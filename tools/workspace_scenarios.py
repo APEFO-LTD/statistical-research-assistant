@@ -28,6 +28,7 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
+    "data-master",
 )
 
 
@@ -119,6 +120,16 @@ async def apply(app, name: str) -> None:
             research_field="Educational psychology", experience="some",
             explanations="standard")
         app.navigate("settings")
+        return
+    if name == "data-master":
+        # SAI Phase 1 (audit N5/N6): the 98-column synthetic master fixture,
+        # the wide dictionary and preview the audit found clipped.
+        import tempfile
+        from windows_gui_e2e import master_fixture
+
+        folder = Path(tempfile.mkdtemp(prefix="sai-master-"))
+        await app.load_path(str(master_fixture(folder)))
+        app.navigate("data")
         return
     if name in {"data", "guided", "results", "catalog", "form", "reports"}:
         await app.load_sample("sample_scale.csv")

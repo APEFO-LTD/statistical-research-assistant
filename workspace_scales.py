@@ -52,6 +52,7 @@ class ScalesCard:
         self.running = False
         self._loaded_for = object()
         self._saved: dict | None = None
+        self._shown: tuple = ()          # what the last render showed beside the fields
 
     # ------------------------------------------------------------- storage
     def _project(self):
@@ -141,11 +142,44 @@ class ScalesCard:
         gone = set(names)
         self._items(index, [n for n in self.definitions[index].items if n not in gone])
 
+    # Typing (SAI Phase 1, audit N3): a keystroke in the name, the minimum or
+    # the range changes the definition, and the page is rebuilt only when
+    # what it shows beside the field changes (a problem solved or a scale
+    # becoming ready, so an action is enabled at once), never for every
+    # keystroke (Stage 34.5). What is typed is kept as typed (a space in
+    # "LON SUM" is not removed under the caret). When the field is left the
+    # value is trimmed, saved and shown (``_commit``); an action trims first.
+    def _typed(self, index: int, definition: sr.ScaleDefinition) -> None:
+        self.definitions[index] = definition
+        if self._signature() != self._shown:
+            self.app.render()
+
+    def _signature(self) -> tuple:
+        s = self.app.session
+        columns = list(map(str, s.df.columns))
+        views = [_trim(d) for d in self.definitions]
+        editing = views[self.editing] if self.editing is not None and \
+            self.editing < len(views) else None
+        return (tuple(d.name for d in views if not sr.scoring_problems(d, columns)),
+                tuple(d.name for d in views if not sr.reliability_problems(d, s.df, s)),
+                tuple(map(repr, sr.scoring_problems(editing, columns))) if editing else ())
+
     def _name(self, index: int, value: str) -> None:
         from dataclasses import replace
 
-        self._set(index, replace(self.definitions[index], name=(value or "").strip()),
-                  save=False)
+        self._typed(index, replace(self.definitions[index], name=value or ""))
+
+    def _trimmed(self) -> None:
+        from dataclasses import replace
+
+        self.definitions = [d if d.name == d.name.strip() else replace(d, name=d.name.strip())
+                            for d in self.definitions]
+
+    def _commit(self, e=None) -> None:
+        """A typed field was left: trim, keep in the project and show it."""
+        self._trimmed()
+        self._save()
+        self.app.render()
 
     def _method(self, index: int, value: str) -> None:
         from dataclasses import replace
@@ -155,14 +189,14 @@ class ScalesCard:
     def _minimum(self, index: int, value: str) -> None:
         from dataclasses import replace
 
-        self._set(index, replace(self.definitions[index], min_answered=sr.parse_count(value)),
-                  save=False)
+        self._typed(index, replace(self.definitions[index],
+                                   min_answered=sr.parse_count(value)))
 
     def _range(self, index: int, which: str, value: str) -> None:
         d = self.definitions[index]
         number = sr.parse_number(value)
         low, high = (number, d.high) if which == "low" else (d.low, number)
-        self._set(index, d.with_range(low, high), save=False)
+        self._typed(index, d.with_range(low, high))
 
     def _reverse(self, index: int, item: str, value: bool) -> None:
         self._set(index, self.definitions[index].with_reverse(item, value))
@@ -181,13 +215,15 @@ class ScalesCard:
     # ------------------------------------------------------------- actions
     def ready_to_score(self) -> list[sr.ScaleDefinition]:
         columns = list(map(str, self.app.session.df.columns))
-        return [d for d in self.definitions if not sr.scoring_problems(d, columns)]
+        return [d for d in map(_trim, self.definitions) if not sr.scoring_problems(d, columns)]
 
     def ready_to_check(self) -> list[sr.ScaleDefinition]:
         s = self.app.session
-        return [d for d in self.definitions if not sr.reliability_problems(d, s.df, s)]
+        return [d for d in map(_trim, self.definitions)
+                if not sr.reliability_problems(d, s.df, s)]
 
     def _score_all(self, e=None) -> None:
+        self._trimmed()
         app, s = self.app, self.app.session
         ready = self.ready_to_score()
         if not ready:
@@ -233,6 +269,7 @@ class ScalesCard:
         self.app.render()
 
     async def _check_all(self, e=None) -> None:
+        self._trimmed()
         app, s = self.app, self.app.session
         ready = self.ready_to_check()
         if not ready or self.running:
@@ -311,6 +348,7 @@ class ScalesCard:
     # -------------------------------------------------------------- layout
     def build(self) -> ft.Control:
         self._load()
+        self._shown = self._signature()
         app, ui, s = self.app, self.app.ui, self.app.session
         content: list[ft.Control] = []
         for index, definition in enumerate(self.definitions):
@@ -360,6 +398,10 @@ class ScalesCard:
             return ui.t("scales.state.checked", alpha=result.alpha.text(),
                         omega=result.omega.text(), n=result.n_complete), "success"
         if definition.name and definition.name in s.df.columns:
+            waits = sr.reliability_problems(definition, s.df, s)
+            if waits:                       # N2: said on the row, not only in the editor
+                key, values = waits[0]
+                return ui.t("scales.state.scored_waiting", reason=ui.t(key, **values)), "warning"
             return ui.t("scales.state.scored"), "info"
         problems = sr.scoring_problems(definition, s.df.columns)
         if problems:
@@ -407,7 +449,7 @@ class ScalesCard:
                              on_change=lambda e: self._name(index, e.control.value),
                              data="scales-name", hint=ui.t("scales.name_hint"))
         name.key = "scales-name"
-        name.on_blur = wc.handler(self._save)
+        name.on_blur = wc.handler(self._commit)
         parts: list[ft.Control] = [name]
         parts.append(wv.role_panel(
             ui, key=PANEL, title=ui.t("scales.items"), offered=offered, left_out=left_out,
@@ -440,7 +482,7 @@ class ScalesCard:
                                                                      e.control.value),
                                      data="scales-high")
                 low.key, high.key = "scales-low", "scales-high"
-                low.on_blur = high.on_blur = wc.handler(self._save)
+                low.on_blur = high.on_blur = wc.handler(self._commit)
                 parts.append(ft.Row([low, high, wc.caption(ui, ui.t("scales.range_body"))],
                                     wrap=True, spacing=tk.SPACE_3))
         parts.append(wc.section_label(ui, ui.t("scales.rule")))
@@ -451,7 +493,7 @@ class ScalesCard:
                                 data="scales-min", hint=ui.t("scales.min_hint",
                                                              count=len(d.items)))
         minimum.key = "scales-min"
-        minimum.on_blur = wc.handler(self._save)
+        minimum.on_blur = wc.handler(self._commit)
         parts.append(ft.Row([
             wc.segmented(ui, [("mean", ui.t("scales.method.mean")),
                               ("sum", ui.t("scales.method.sum"))], d.method,
@@ -464,6 +506,11 @@ class ScalesCard:
                                  on_change=lambda e: self._confirm(index, "one_construct",
                                                                    bool(e.control.value)),
                                  data="scales-confirm-one_construct"))
+        stale = d.stale_reasons("one_construct")
+        if stale:                           # N2: a genuine change, said, never silent
+            parts.append(wc.text(ui, ui.t("scales.stale", what=", ".join(
+                ui.t(f"scales.stale.{part}") for part in stale)), tk.TYPE_CAPTION,
+                color=ui.p.warning, data="scales-stale-one_construct"))
         if s.has_data and sr.totals_among(s.df, d):
             parts.append(wc.checkbox(ui, ui.t("scales.not_totals",
                                               names=", ".join(sr.totals_among(s.df, d))),
@@ -484,6 +531,15 @@ class ScalesCard:
                             padding=tk.SPACE_4, bgcolor=ui.p.surface_alt,
                             border_radius=ui.radius("control"), data="scales-editor",
                             key=f"scales-editor-{index}")
+
+
+def _trim(definition: sr.ScaleDefinition) -> sr.ScaleDefinition:
+    """The definition as it will be scored: its name without surrounding
+    spaces (what is typed is kept as typed until the field is left)."""
+    from dataclasses import replace
+
+    name = definition.name or ""
+    return definition if name == name.strip() else replace(definition, name=name.strip())
 
 
 def _number_text(value) -> str:

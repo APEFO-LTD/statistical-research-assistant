@@ -188,7 +188,8 @@ class PanelLogicTests(unittest.TestCase):
                                                   "task.copy_notice", "results.repeat",
                                                   "results.other", "catalog.recent",
                                                   "analyze.recent"))]
-        self.assertEqual(len(keys), 51)
+        # 51 of UX-3, plus the six Stage 37 role names of SAI Phase 1 (audit N1).
+        self.assertEqual(len(keys), 57)
         for key in keys:
             self.assertEqual(len(TABLE[key]), 3, key)
             self.assertTrue(all(TABLE[key]), key)

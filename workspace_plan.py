@@ -243,10 +243,10 @@ class ResearchPlanCard:
         status = project.hypothesis_status()
         rows: list[ft.Control] = [wc.caption(ui, ui.t("plan.body"))]
         for key, multiline in PLAN_FIELDS:
-            rows.append(wc.text_field(
+            rows.append(wc.wide(wc.text_field(
                 ui, ui.t(f"plan.{key}"), self.draft.get(key, ""), multiline=multiline,
                 on_change=lambda e, k=key: self._set(k, e.control.value or ""),
-                data=f"plan-{key}"))
+                data=f"plan-{key}")))
         rows += self._questions()
         rows.append(wc.section_label(ui, ui.t("plan.hypotheses")))
         for index, hypothesis in enumerate(self.draft["hypotheses"]):
@@ -287,11 +287,11 @@ class ResearchPlanCard:
             shown = ([wc.caption(ui, ui.t("plan.q.from_project"), data=f"plan-q{index}-auto")]
                      if question.get("id") == self.auto_question else [])
             rows.append(ft.Container(ft.Column(shown + [
-                wc.text_field(ui, ui.t("plan.q.text", n=number), question.get("text", ""),
-                              multiline=True,
-                              on_change=lambda e, i=index: self._set_question(
-                                  i, "text", e.control.value or ""),
-                              data=f"plan-q{index}-text"),
+                wc.wide(wc.text_field(ui, ui.t("plan.q.text", n=number),
+                                      question.get("text", ""), multiline=True,
+                                      on_change=lambda e, i=index: self._set_question(
+                                          i, "text", e.control.value or ""),
+                                      data=f"plan-q{index}-text")),
                 ft.Row([
                     wc.dropdown(ui, ui.t("plan.q.type"), kinds, question.get("type") or None,
                                 on_select=lambda e, i=index: self._set_question_type(
@@ -303,7 +303,8 @@ class ResearchPlanCard:
                               lambda e, i=index: self._remove_question(i), kind="quiet",
                               icon=ft.Icons.DELETE_OUTLINE, data=f"plan-q{index}-remove"),
                 ], wrap=True, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            ], spacing=tk.SPACE_2), data=f"plan-q{index}"))
+            ], spacing=tk.SPACE_2, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+                data=f"plan-q{index}"))
         if not questions:
             rows.append(wc.caption(ui, ui.t("plan.q.none")))
         rows.append(ft.Row([wc.button(ui, ui.t("plan.q.add"), lambda e: self.add_question(),
@@ -338,11 +339,11 @@ class ResearchPlanCard:
         hint = ui.t(rw.draft_keys(question["type"])[0]) if question and question.get("type") \
             else None
         for key, multiline in HYPOTHESIS_TEXT:
-            fields.append(wc.text_field(
+            fields.append(wc.wide(wc.text_field(
                 ui, ui.t(f"plan.h.{key}"), str(hypothesis.get(key, "")), multiline=multiline,
                 hint=hint if key == "text" else None,
                 on_change=lambda e, i=index, k=key: self._set_hypothesis(i, k, e.control.value or ""),
-                data=f"plan-h{index}-{key}"))
+                data=f"plan-h{index}-{key}")))
         fields += self._planned_method(index, hypothesis)
         fields += self._planned_roles(index, hypothesis)
         fields.append(ft.Row([
@@ -365,10 +366,10 @@ class ResearchPlanCard:
             label = ("plan.h.reason" if changes == ["designation"] else
                      "plan.h.remove_reason" if changes == ["removed"] else
                      "plan.h.change_reason")
-            fields.append(wc.text_field(
+            fields.append(wc.wide(wc.text_field(
                 ui, ui.t(label), self.reasons.get(hypothesis["id"], ""), multiline=True,
                 on_change=lambda e, h=hypothesis["id"]: self._set_reason(h, e.control.value or ""),
-                data=f"plan-h{index}-reason"))
+                data=f"plan-h{index}-reason")))
         fields.append(wc.button(ui, ui.t("plan.remove"), lambda e, i=index: self._remove(i),
                                 icon=ft.Icons.DELETE_OUTLINE, data=f"plan-h{index}-remove"))
         title = hypothesis.get("text") or ui.t("plan.h.untitled")

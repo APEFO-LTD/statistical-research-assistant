@@ -4870,6 +4870,17 @@ T.update({
     "vars.role.predictors": ("a predictor", "prognozētājs", "предиктор"),
     "vars.role.items": ("an item", "jautājums", "пункт"),
     "vars.role.variable": ("the variable", "mainīgais", "переменная"),
+    # SAI Phase 1 (audit N1): the Stage 37 roles. LV/RU are drafts for native review.
+    "vars.role.mediators": ("a mediator (M)", "mediators (M)", "медиатор (M)"),
+    "vars.role.w": ("the moderator (W)", "moderators (W)", "модератор (W)"),
+    "vars.role.factors": ("a categorical covariate", "kategoriāls kovariāts",
+                          "категориальная ковариата"),
+    "vars.role.product_a": ("the first part of the product term",
+                            "reizinājuma pirmais loceklis", "первый множитель произведения"),
+    "vars.role.product_b": ("the second part of the product term",
+                            "reizinājuma otrais loceklis", "второй множитель произведения"),
+    "vars.role.variables": ("a described variable", "aprakstāmais mainīgais",
+                            "описываемая переменная"),
     # The items of a scale score (Data → Prepare), for its reliability.
     "pick.score_items": ("Items of {score} ({count})", "{score} jautājumi ({count})",
                          "Пункты {score} ({count})"),
@@ -5333,6 +5344,21 @@ T.update({
                             "Aprēķināta; ticamība vēl nav pārbaudīta.",
                             "Подсчитана; надёжность ещё не проверена."),
     "scales.state.ready": ("Ready to be scored.", "Gatava aprēķinam.", "Готова к подсчёту."),
+    # SAI Phase 1 (audit N2). LV/RU are drafts for native review.
+    "scales.state.scored_waiting": ("Scored. Before its reliability is checked: {reason}",
+                                    "Aprēķināta. Pirms ticamības pārbaudes: {reason}",
+                                    "Подсчитана. Перед проверкой надёжности: {reason}"),
+    "scales.stale": ("Your confirmation was given for {what}, so it no longer holds. "
+                     "Confirm again if it is still true for this definition.",
+                     "Jūsu apstiprinājums tika dots {what}, tāpēc tas vairs nav spēkā. "
+                     "Apstipriniet vēlreiz, ja tas joprojām attiecas uz šo definīciju.",
+                     "Ваше подтверждение было дано для {what}, поэтому оно больше не "
+                     "действует. Подтвердите снова, если оно верно и для этого определения."),
+    "scales.stale.items": ("other items", "citiem apgalvojumiem", "других пунктов"),
+    "scales.stale.reverse": ("other reverse-keyed items", "citiem apgrieztajiem apgalvojumiem",
+                             "других обратных пунктов"),
+    "scales.stale.range": ("another response range", "citam atbilžu diapazonam",
+                           "другого диапазона ответов"),
     "scales.unnamed": ("(no name yet)", "(vēl bez nosaukuma)", "(ещё без имени)"),
     "scales.facts": ("{items} items · {reverse} reversed · {rule} · at least {minimum} answered",
                      "{items} apgalvojumi · {reverse} apgriezti · {rule} · vismaz {minimum} "

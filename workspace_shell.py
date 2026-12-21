@@ -186,6 +186,7 @@ class WorkspaceApp:
         self.pages: dict[str, object] = {}
         self.root: ft.Control | None = None
         self.status_text: ft.Text | None = None
+        self.status_bar: ft.Container | None = None
         self.status_icon: ft.Icon | None = None
         # The page sits in a list so that Flet's keyed list reconciliation
         # applies (a single `content` field is always replaced wholesale).
@@ -812,6 +813,15 @@ class WorkspaceApp:
     def _render_chrome(self):
         self.sidebar_host.content = self._sidebar()
         self.context_host.content = self._context_bar()
+        # SAI Phase 1 (audit N4): the status bar is built once with the
+        # window; it takes the current theme and text size at every render
+        # (in dark mode it stayed white).
+        if self.status_bar is not None:
+            ui = self.ui
+            self.status_bar.bgcolor = ui.p.surface
+            self.status_bar.border = ft.Border(top=ft.BorderSide(1, ui.p.border))
+            self.status_text.color = ui.p.text
+            self.status_text.size = ui.size(13)
 
     def status(self, message: str, tone: str = "info"):
         if self.status_text is None:
@@ -859,13 +869,14 @@ class WorkspaceApp:
         self.status_icon = ft.Icon(ft.Icons.INFO_OUTLINE, size=16, visible=False)
         self.status_text = ft.Text("", size=ui.size(13), color=ui.p.text, selectable=True,
                                    data="workspace-status")
-        status_bar = ft.Container(
+        status_bar = self.status_bar = ft.Container(
             content=ft.Semantics(
                 live_region=True,
                 content=ft.Row([self.status_icon, self.status_text], spacing=tk.SPACE_2),
             ),
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_1 + 2),
             bgcolor=ui.p.surface, border=ft.Border(top=ft.BorderSide(1, ui.p.border)),
+            data="workspace-status-bar",
         )
         main = ft.Column(
             [self.context_host,
@@ -1450,20 +1461,26 @@ class DataPage:
                     on_select=self._on_source, width=300,
                     data="data-source"))
         stats = ft.ResponsiveRow([
-            wc.stat(ui, ui.t("data.source"), s.source_name, col={"xs": 12, "md": 6, "lg": 3}),
+            wc.stat(ui, ui.t("data.source"), s.source_name, col={"xs": 12, "md": 6, "lg": 3},
+                    max_lines=1, data="data-source-name"),
             wc.stat(ui, ui.t("data.rows"), str(len(df)), col={"xs": 6, "md": 3, "lg": 3}),
             wc.stat(ui, ui.t("data.variables"), str(len(df.columns)),
                     col={"xs": 6, "md": 3, "lg": 3}),
             wc.stat(ui, ui.t("data.missing"), str(s.missing_cells()),
                     col={"xs": 12, "md": 6, "lg": 3}),
         ], spacing=tk.SPACE_3, run_spacing=tk.SPACE_3)
+        # SAI Phase 1 (audit N5): what the researcher must do first, the
+        # variable dictionary, comes right after the summary; Export, a
+        # secondary action, follows the preparation work instead of pushing
+        # the dictionary below the fold.
         return app.constrained(ft.Column([
             ft.Container(header, key=ft.ScrollKey("data-top")), stats, self._next_step(),
-            ft.Container(self.export.build(), key=ft.ScrollKey("data-export")),
             ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables")),
             ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
             ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups")), self._preview(),
-            self._import_options(), self._preparation_card(), self._sample_picker(),
+            self._import_options(), self._preparation_card(),
+            ft.Container(self.export.build(), key=ft.ScrollKey("data-export")),
+            self._sample_picker(),
         ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
     def footer(self) -> ft.Control | None:
@@ -1502,7 +1519,7 @@ class DataPage:
         for info in s.variables.values():
             level = wc.dropdown(ui, "", _level_options(ui), info.confirmed,
                                 on_select=lambda e, n=info.name: self._confirm(n, e.control.value),
-                                width=230, data=f"level-{info.name}")
+                                width=200, data=f"level-{info.name}")
             level.label = None
             level.tooltip = ui.t("design.level_of", name=info.name)
             level.dense = True
@@ -1519,10 +1536,11 @@ class DataPage:
                 ft.DataCell(name),
                 ft.DataCell(wc.text(ui, ui.t(f"storage.{info.storage}"),
                                     color=ui.p.text_secondary)),
-                ft.DataCell(wc.text(ui, s.value_summary(info.name, ui.language),
-                                    color=ui.p.text_secondary,
-                                    max_lines=2, data=f"values-{info.name}")),
-                ft.DataCell(wc.text(ui, suggestion, color=ui.p.text_secondary)),
+                ft.DataCell(ft.Container(wc.text(ui, s.value_summary(info.name, ui.language),
+                                                 color=ui.p.text_secondary, max_lines=2,
+                                                 data=f"values-{info.name}"), width=230)),
+                ft.DataCell(ft.Container(wc.text(ui, suggestion, color=ui.p.text_secondary,
+                                                 max_lines=2), width=170)),
                 ft.DataCell(level),
                 ft.DataCell(wc.text(ui, str(info.missing))),
                 ft.DataCell(wc.text(ui, str(info.distinct))),
@@ -1531,7 +1549,7 @@ class DataPage:
             columns=[ft.DataColumn(wc.text(ui, c, tk.TYPE_LABEL, weight=ft.FontWeight.W_600))
                      for c in columns],
             rows=rows, heading_row_height=40, data_row_min_height=48, data_row_max_height=56,
-            column_spacing=tk.SPACE_5, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
+            column_spacing=tk.SPACE_4, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt, data="data-dictionary",
         )
         pending = s.pending_levels()
@@ -1549,7 +1567,11 @@ class DataPage:
             ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
         ], spacing=tk.SPACE_2)
-        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.AUTO), accept],
+        # SAI Phase 1 (audit N5/N6): the explicit bulk confirmation above the
+        # rows (not below 98 of them); a horizontal scrollbar that is always
+        # shown, so no column is clipped out of reach.
+        return wc.card(ui, [accept, ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                           data="data-dictionary-scroll")],
                        title=ui.t("data.dictionary"), description=ui.t("data.dictionary.help"))
 
     def _confirm(self, name: str, level: str):
@@ -1580,7 +1602,8 @@ class DataPage:
             column_spacing=tk.SPACE_5, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt,
         )
-        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.AUTO)],
+        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                   data="data-preview-scroll")],
                        title=ui.t("data.preview", count=min(self.PREVIEW_ROWS, len(df))),
                        data="data-preview")
 

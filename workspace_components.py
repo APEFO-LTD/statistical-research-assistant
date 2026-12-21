@@ -313,15 +313,19 @@ def action_tile(ui: Ui, icon, title: str, body: str, button_label: str, *,
     )
 
 
-def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None) -> ft.Container:
-    controls = [caption(ui, label), text(ui, value, tk.TYPE_TITLE_M, selectable=True)]
+def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None,
+         max_lines: int | None = None, data=None) -> ft.Container:
+    """A summary tile. ``max_lines`` keeps a long value (a file name) to its
+    lines with an ellipsis; the whole value is the tooltip (SAI Phase 1, N6)."""
+    controls = [caption(ui, label), text(ui, value, tk.TYPE_TITLE_M, selectable=True,
+                                         max_lines=max_lines, data=data)]
     if detail:
         controls.append(caption(ui, detail, selectable=True))
     return ft.Container(
         content=ft.Column(controls, spacing=2, tight=True),
         bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"),
         padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_3),
-        col=col,
+        col=col, tooltip=value if max_lines else None,
     )
 
 
@@ -472,6 +476,14 @@ def text_field(ui: Ui, label: str, value: str = "", *, width: int | None = None,
         border_radius=ui.radius("control"), border_color=ui.p.border_strong,
         focused_border_color=ui.p.focus, text_size=ui.size(14),
     )
+
+
+def wide(field: ft.Control) -> ft.Row:
+    """A field that takes the width of its card (SAI Phase 1, audit N7): in
+    a card's column a text field without a width keeps a narrow default
+    width; in a row it can expand."""
+    field.expand = True
+    return ft.Row([field], data=f"{getattr(field, 'data', None) or 'field'}-row")
 
 
 def checkbox(ui: Ui, label: str, value: bool = False, on_change=None, *,

@@ -18,8 +18,12 @@ A definition says, for one scale:
 * ``confirms``: the scale's confirmations, each with what it was given for
   (Stage 36.8, K1): ``one_construct`` (the items are meant to measure one
   construct, the design confirmation of item diagnostics) and, when the
-  values of an item look like a total, ``items_not_totals`` (D5). A change
-  of the items, the reversed items or the response range clears them.
+  values of an item look like a total, ``items_not_totals`` (D5). Each is
+  stored with the items, reversed items and response range it was given
+  for, and holds only while they are the same (SAI Phase 1, audit N2: a
+  change makes it stale and the card says why; it is never silently
+  cleared, and a specification typed back to the same values is the one
+  that was confirmed).
 
 Scoring uses the very functions of Data → Prepare (``reverse_item`` for a
 reversed item, into ``<item>_reverse``, then ``score_scale``), so a scale
@@ -79,28 +83,39 @@ class ScaleDefinition:
     def holds(self, key: str) -> bool:
         return self.confirms.get(key) == self.scope(key)
 
+    def stale_reasons(self, key: str) -> list[str]:
+        """What changed since a stored confirmation was given (``items``,
+        ``reverse``, ``range``); empty when it holds or was never given."""
+        given = self.confirms.get(key)
+        if not isinstance(given, dict) or given == self.scope(key):
+            return []
+        now = self.scope(key)
+        return [part for part in ("items", "reverse", "range") if given.get(part) != now.get(part)]
+
     def with_items(self, items) -> "ScaleDefinition":
-        """New items: reversed items no longer among them are dropped, and the
-        confirmations no longer hold (they were given for other items)."""
+        """New items: reversed items no longer among them are dropped. The
+        stored confirmations stay with what they were given for, so they no
+        longer hold (:meth:`holds`) unless the items are the same again."""
         items = tuple(dict.fromkeys(str(name) for name in items))
         kept = tuple(name for name in self.reverse if name in items)
-        return replace(self, items=items, reverse=kept, confirms=_held(self, items, kept))
+        return replace(self, items=items, reverse=kept)
 
     def with_reverse(self, item: str, value: bool) -> "ScaleDefinition":
         """Mark (``value``) or unmark one item as reverse-keyed: the explicit
-        confirmation of that item. Other confirmations are cleared."""
+        confirmation of that item. The scale's confirmations no longer hold
+        unless the reversed items are the same again (:meth:`holds`)."""
         if item not in self.items:
             raise ValueError(f"{item} is not an item of {self.name}.")
         reverse = [name for name in self.reverse if name != item]
         if value:
             reverse.append(item)
         reverse = tuple(name for name in self.items if name in set(reverse))
-        return replace(self, reverse=reverse, confirms={})
+        return replace(self, reverse=reverse)
 
     def with_range(self, low, high) -> "ScaleDefinition":
-        changed = (low, high) != (self.low, self.high)
-        return replace(self, low=low, high=high, confirms={} if changed and self.reverse
-                       else dict(self.confirms))
+        """The response range of the reversed items; a confirmation given for
+        another range no longer holds (:meth:`holds`)."""
+        return replace(self, low=low, high=high)
 
     def confirm(self, key: str, value: bool) -> "ScaleDefinition":
         if key not in CONFIRMATIONS:
@@ -134,14 +149,6 @@ class ScaleDefinition:
                     if key in CONFIRMATIONS and isinstance(value, dict)}
         return cls(data["name"], items, reverse, _number(data.get("low")),
                    _number(data.get("high")), method, minimum, confirms)
-
-
-def _held(definition: ScaleDefinition, items, reverse) -> dict:
-    """The confirmations that still hold after the items changed (none, unless
-    the items and reversed items are the same as before)."""
-    if tuple(items) == definition.items and tuple(reverse) == definition.reverse:
-        return dict(definition.confirms)
-    return {}
 
 
 def _number(value) -> float | None:
