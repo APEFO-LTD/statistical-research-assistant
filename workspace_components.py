@@ -559,8 +559,10 @@ def constrained(content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> f
     )
 
 
-def expansion_handler(opened: set, key: str):
-    """``on_change`` for an ExpansionTile that records its state in ``opened``."""
+def expansion_handler(opened: set, key: str, on_open: Callable[[], None] | None = None):
+    """``on_change`` for an ExpansionTile that records its state in ``opened``.
+    ``on_open`` is called when the section opens (SAI Phase 6, D26: the page
+    renders the children it builds only while the section is open)."""
 
     def remember(e):
         value = None
@@ -571,17 +573,31 @@ def expansion_handler(opened: set, key: str):
         if value is None:
             value = bool(getattr(e.control, "expanded", key not in opened))
         (opened.add if value else opened.discard)(key)
+        if value and on_open is not None:
+            on_open()
 
     return remember
 
 
-def expansion(ui: Ui, title: ft.Control, controls: list[ft.Control], *, key: str,
-              opened: set, subtitle: ft.Control | None = None, data=None) -> ft.Container:
+def expansion(ui: Ui, title: ft.Control, controls: list[ft.Control] | None = None, *,
+              key: str, opened: set, subtitle: ft.Control | None = None, data=None,
+              build: Callable[[], list[ft.Control]] | None = None,
+              on_open: Callable[[], None] | None = None) -> ft.Container:
     """A collapsible section whose open/closed state lives in ``opened`` (a set
-    the page keeps), so a re-render never closes what the researcher opened."""
+    the page keeps), so a re-render never closes what the researcher opened.
+
+    SAI Phase 6 (D26): with ``build`` the children are built only while the
+    section is open, and ``on_open`` renders the page again when it opens. A
+    page sent to the client is frozen (Issue #80), so the children cannot be
+    added to the shown section in place."""
+    is_open = key in opened
+    if build is not None:
+        controls = build() if is_open else []
     tile = ft.ExpansionTile(
-        title=title, subtitle=subtitle, controls=controls, expanded=key in opened,
-        on_change=expansion_handler(opened, key), bgcolor=ui.p.surface,
+        title=title, subtitle=subtitle, controls=list(controls or []), expanded=is_open,
+        on_change=expansion_handler(opened, key, on_open if build is not None and not is_open
+                                    else None),
+        bgcolor=ui.p.surface,
         collapsed_bgcolor=ui.p.surface, key=key, data=data,
     )
     return ft.Container(tile, border=ft.Border.all(1, ui.p.border),

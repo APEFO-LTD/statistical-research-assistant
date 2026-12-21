@@ -566,6 +566,7 @@ class PsychometricsJourneyTests(unittest.TestCase):
             ws.segment("result-view", "result-view-tables")
             self.assertFalse(ws.find("result-estimates-folded", ft.ExpansionTile).expanded)
             self.assertTrue(callable(e2e.open_verified_estimates))
+            ws.expand("result-estimates-folded")   # D26: its rows are built when it opens
             label_text = f"{e2e.ALPHA_IF_DELETED}: {e2e.ALPHA_ITEM}"
             columns, rows = table_rows(ws, f"{app.session.results[-1].run.title}: "
                                            "verified estimates")

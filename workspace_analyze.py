@@ -1911,11 +1911,13 @@ class ResultsPage:
                 # rows for a 20-item scale) is folded under its number and
                 # title, so that the method's own tables below it are read
                 # first. Nothing is removed; the Word report is unchanged.
+                # SAI Phase 6 (D26): its rows are built when the fold opens.
                 tables.append(wc.expansion(
                     ui, ft.Column([wc.text(ui, ui.t("results.table_number", number=1),
                                            tk.TYPE_LABEL, weight=ft.FontWeight.W_700),
                                    wc.text(ui, title, tk.TYPE_BODY, italic=True)], spacing=2),
-                    [wc.apa_table(ui, columns, values, note=note)],
+                    build=lambda: [wc.apa_table(ui, columns, values, note=note)],
+                    on_open=self.app.render,
                     key=f"estimates-{entry.id}", opened=self.opened,
                     subtitle=wc.caption(ui, count_text(ui.language, len(rows), "rows"),
                                         data="result-estimates-count"),

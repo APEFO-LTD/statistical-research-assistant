@@ -4,7 +4,8 @@ it is opened; the workspace imports the analysis and chart modules when they
 are first used (``lazy_module``). The numbers are not touched: the same
 functions run. D21: the Data page builds only the view shown of its two
 growing views, and shows a long dictionary and a wide preview in pages.
-D24: a result's Tables view is built only while it is shown."""
+D24: a result's Tables view is built only while it is shown. D26: the
+long list of verified estimates folded in it is built when the fold opens."""
 
 from __future__ import annotations
 
@@ -873,6 +874,102 @@ class ResultTablesWhileShownTests(unittest.TestCase):
         self.assertEqual(ws.app.pages["results"].view, "checks")
         self.assertEqual((self.cards(ws), self.tables(ws)), ([], []))
         self.assertTrue(ws.find("result-checks"))
+
+
+
+class FoldedEstimatesWhenOpenTests(unittest.TestCase):
+    """SAI Phase 6 (D26): the long list of verified estimates, folded above
+    the method's own tables (D16), is built when its fold opens: 2,555 of the
+    Tables view's 3,258 controls for a 20-item scale. While it is closed, its
+    number, title and row count are shown."""
+
+    def workspace(self):
+        from test_sai_phase3 import run_item_diagnostics
+        from workspace_harness import Workspace
+
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        entry = run_item_diagnostics(ws)          # opens the Tables view
+        return ws, entry
+
+    @staticmethod
+    def fold(ws):
+        import flet as ft
+
+        return ws.find("result-estimates-folded", ft.ExpansionTile)
+
+    def rows_in_fold(self, ws) -> list[list[str]]:
+        import flet as ft
+
+        return [[row.cells[0].content.value for row in table.rows]
+                for table in ws.controls(self.fold(ws)) if isinstance(table, ft.DataTable)]
+
+    def test_the_rows_are_built_when_the_fold_opens(self):
+        ws, entry = self.workspace()
+        run = entry.run
+        rows = run.evidence().rows
+        self.assertGreater(len(rows), 30)
+        self.assertFalse(self.fold(ws).expanded)
+        self.assertEqual(self.rows_in_fold(ws), [], "not built while folded")
+        self.assertEqual(ws.find("result-estimates-count").value, f"{len(rows)} rows")
+        self.assertTrue(ws.has_text("Table 1"))
+        self.assertTrue(ws.has_text(f"{run.title}: verified estimates"))
+        ws.expand("result-estimates-folded")      # the page renders as it opens
+        self.assertTrue(self.fold(ws).expanded)
+        self.assertEqual(self.rows_in_fold(ws), [[row.parameter for row in rows]],
+                         "every verified estimate, one row each, in order")
+        ws.expand("result-estimates-folded", False)
+        ws.app.render()
+        self.assertFalse(self.fold(ws).expanded)
+        self.assertEqual(self.rows_in_fold(ws), [])
+        # Opening a fold computes nothing again.
+        self.assertEqual(len(ws.app.session.results), 1)
+        self.assertIs(ws.app.session.results[-1].run, run)
+
+    def test_an_open_fold_stays_open_across_renders_and_views(self):
+        ws, entry = self.workspace()
+        count = len(entry.run.evidence().rows)
+        ws.expand("result-estimates-folded")
+        ws.app.render()
+        ws.segment("result-view", "result-view-summary")
+        ws.segment("result-view", "result-view-tables")
+        self.assertTrue(self.fold(ws).expanded)
+        self.assertEqual([len(rows) for rows in self.rows_in_fold(ws)], [count])
+
+    def test_a_section_with_its_children_given_is_unchanged(self):
+        import flet as ft
+        from workspace_harness import Workspace
+
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        ui = ws.app.ui
+        opened: set = set()
+        built: list = []
+        renders: list = []
+
+        def build():
+            built.append(1)
+            return [ft.Text("row")]
+
+        def section(**kwargs):
+            return wc.expansion(ui, ft.Text("Section"), key="lazy", opened=opened,
+                                on_open=lambda: renders.append("lazy"), **kwargs).content
+
+        tile = section(build=build)
+        self.assertEqual((tile.controls, built, tile.expanded), ([], [], False))
+        tile.on_change(SimpleNamespace(control=tile, data=True))
+        self.assertEqual((opened, renders), ({"lazy"}, ["lazy"]), "opening renders the page")
+        tile = section(build=build)
+        self.assertEqual(([c.value for c in tile.controls], tile.expanded), (["row"], True))
+        tile.on_change(SimpleNamespace(control=tile, data=False))
+        self.assertEqual((opened, renders), (set(), ["lazy"]), "closing renders nothing")
+        # Without build: the children are built while closed and opening
+        # renders nothing, as before D26.
+        given = wc.expansion(ui, ft.Text("Section"), [ft.Text("child")], key="given",
+                             opened=opened, on_open=lambda: renders.append("given")).content
+        self.assertEqual([c.value for c in given.controls], ["child"])
+        given.on_change(SimpleNamespace(control=given, data=True))
+        self.assertEqual((opened, renders), ({"given"}, ["lazy"]))
 
 
 if __name__ == "__main__":

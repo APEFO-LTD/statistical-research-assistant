@@ -631,3 +631,40 @@ On 2026-12-21 the owner reported that a competing statistics program is named *S
   - A rename, simulated in a fresh interpreter, reaches the texts in all three languages, *About*, the R syntax header, the report note and the brand image's title, and no text still says *SAI*.
 - **Tests changed with the design:** `tests/test_sai_brand.ExportProvenanceTests.test_reports_syntax_tables_and_figures_name_sai` read the raw templates, which now hold `{product}`. It now fills them in as the program does and asserts the same literal names (`SAI 1.0.0 (apefo.ltd)`, `# R syntax written by SAI 1.0.0 (Scientific Analysis Interface)`).
 - **Not in this slice (owner):** the public name; trademark clearance; renaming the brand files or redrawing the mark.
+
+## D26. Phase 6: the folded list of verified estimates is built when it opens
+
+After D24, the largest Results page is a result's *Tables* view: in T3 (one 20-item scale) it has 3,258 controls, of which 2,555 are the verified estimates folded above the item table (D16). The fold was closed, and its rows were built all the same.
+
+- **The rows are built when the fold opens.** Opening it renders the page again with them. A page sent to the client is frozen (Issue #80), so the rows cannot be added to the shown fold in place. Closing it renders nothing; the rows go at the next render.
+- **While it is closed** the fold shows what it did: *Table 1*, the title *… : verified estimates* and the row count.
+- **Unchanged:**
+  - the rows themselves: every verified estimate, one row each, in the same order, with the same notes;
+  - the Expert presentation, which shows the list as an open table (D17), and a short list (30 rows or fewer), which is never folded;
+  - an opened fold stays open across renders and views, as before;
+  - the other folds of the workspace: they are given their children, as before (`wc.expansion` builds lazily only with `build`);
+  - the Word and text reports. Nothing is computed again when the fold opens, and no statistic changed.
+- **Measured** in the harness, in this container. Before is `20aa465`, run alternately with this change: three runs, each the median of five renders.
+
+  | Results page, *Tables* view, the fold closed | Controls | One render |
+  |---|---|---|
+  | T3 (one 20-item scale) | 1,101 instead of 3,651 | 48–51 ms instead of 103–106 ms |
+  | T7 (every result after a restart) | 1,122 instead of 3,672 | 40–44 ms instead of 93–99 ms |
+  | T10 (four reliability results) | 1,137 instead of 3,687 | 41–43 ms instead of 98–101 ms |
+
+  With the fold open, the page has the same controls as before, and a render takes as long, within the spread between runs (95–121 ms). Opening the fold is that render.
+- **Interactions:** the Stage 37 recording gives the same numbers as `20aa465`: all 440 values, interactions and scrolling included.
+- **Seen in a browser.** An item analysis of the synthetic 10-item scale was served as a Flet web page (a setup for this check, not committed) and driven in Chromium.
+  - Closed, the fold showed *Table 1*, its title and *145 rows*. The page had no *Parameter* column header, and *Table 2*, the item table, followed.
+  - After a click on the fold, its table was shown in place, with the column header *Parameter* and its rows in order: Cronbach's α 0.57 [0.47, 0.65], McDonald's ω total 0.71, *Mean: ZEP01* 3.03.
+  - The screenshots were for this check and are not in the repository.
+- **Windows.** The journeys open the fold before they read it (`open_verified_estimates`), and wait up to 6 s for its rows, in three attempts. Nothing changed in the driver.
+- **Tests changed with the design.** The harness reads controls a person cannot see. Two tests read the rows of a closed fold; each now opens it first, as a person and the Windows journey do, and its assertions are unchanged:
+  - `tests/test_sai_phase3.LongEstimatesTests.test_a_scales_verified_estimates_are_folded_above_its_item_table`;
+  - `tests/test_stage368_acceptance` (the psychometrics journey reads the row α if item deleted).
+  - The harness has `Workspace.expand(data, value)`, which opens or closes a section as the client does (Flet 1.1 sends a boolean).
+- **Pinned by** `tests/test_sai_phase6.FoldedEstimatesWhenOpenTests`, 3 tests. Two of them fail on `20aa465`.
+  - The rows are not built while the fold is closed, its count and title are shown, and opening it renders every verified estimate, one row each, in order. Closing it and a render drop them; nothing is computed again.
+  - An opened fold stays open, with its rows, across renders and views.
+  - `wc.expansion`: with `build`, opening calls `on_open` and closing does not; with its children given, a section is built as before.
+- **Not in this slice:** the Settings page (545 controls) and the Analyze page (524).

@@ -563,6 +563,10 @@ class LongEstimatesTests(unittest.TestCase):
         fold = ws.find("result-estimates-folded", ft.ExpansionTile)
         self.assertFalse(fold.expanded, "folded")
         self.assertEqual(ws.find("result-estimates-count").value, f"{len(rows)} rows")
+        # SAI Phase 6 (D26): the rows are built when the fold opens, as a
+        # person (and the Windows journey) opens it to read them.
+        ws.expand("result-estimates-folded")
+        fold = ws.find("result-estimates-folded", ft.ExpansionTile)
         inside = [c for c in ws.controls(fold) if isinstance(c, ft.DataTable)]
         self.assertEqual([len(t.rows) for t in inside], [len(rows)], "nothing removed")
         card = ws.find("result-table")
@@ -571,7 +575,6 @@ class LongEstimatesTests(unittest.TestCase):
                          "the item table follows, outside the fold")
         texts = [c.value for c in ws.controls(card) if isinstance(c, ft.Text)]
         self.assertLess(texts.index("Table 1"), texts.index("Table 2"), "numbers unchanged")
-        ws.dispatch(fold.on_change, type("E", (), {"data": "true", "control": fold})())
         ws.app.render()
         self.assertTrue(ws.find("result-estimates-folded", ft.ExpansionTile).expanded,
                         "opened, it stays open")
