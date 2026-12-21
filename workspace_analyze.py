@@ -1766,38 +1766,6 @@ class ResultsPage:
                                                                   run_spacing=tk.SPACE_3)],
                                             title=ui.t("results.estimates"),
                                             data="result-estimates"))
-        tables: list[ft.Control] = []
-        if rows:
-            dash = lambda value: "—" if value == "Not calculated" else value  # noqa: E731
-            columns = ("Parameter", "Estimate", "95% CI", "p")
-            values = tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows)
-            note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
-            title = f"{run.title}: verified estimates"
-            if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
-                # SAI Phase 3 (D16): a long list of verified estimates (282
-                # rows for a 20-item scale) is folded under its number and
-                # title, so that the method's own tables below it are read
-                # first. Nothing is removed; the Word report is unchanged.
-                tables.append(wc.expansion(
-                    ui, ft.Column([wc.text(ui, ui.t("results.table_number", number=1),
-                                           tk.TYPE_LABEL, weight=ft.FontWeight.W_700),
-                                   wc.text(ui, title, tk.TYPE_BODY, italic=True)], spacing=2),
-                    [wc.apa_table(ui, columns, values, note=note)],
-                    key=f"estimates-{entry.id}", opened=self.opened,
-                    subtitle=wc.caption(ui, count_text(ui.language, len(rows), "rows"),
-                                        data="result-estimates-count"),
-                    data="result-estimates-folded"))
-            else:
-                tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note))
-        for number, table in enumerate(run.tables, start=2 if rows else 1):
-            tables.append(wc.apa_table(ui, table.columns, table.rows, number=number,
-                                       title=table.title, note=ui.t("results.sig_note")))
-        if run.section == "omnibus" and not run.tables:
-            tables.append(wc.button(ui, ui.t("results.posthoc"),
-                                    wc.handler(self._posthoc, entry.id),
-                                    icon=ft.Icons.COMPARE_ARROWS, data="result-posthoc"))
-        views["tables"].append(wc.card(ui, tables or [wc.caption(ui, ui.t("results.no_table"))],
-                                       title=ui.t("results.table"), data="result-table"))
         checks = [wc.checkbox(ui, assumption, assumption in reviewed,
                               on_change=lambda e, a=assumption, i=entry.id: self._review(
                                   i, a, e.control.value), data=f"review-{index}")
@@ -1827,8 +1795,16 @@ class ResultsPage:
             self.view = "tables" if self.app.expert else "summary"
             if self.app.guided:
                 self.opened.add(f"interpretation-{entry.id}")
-        offered = [name for name in self.VIEWS if views[name]]
+        # The Tables view is always offered: its card says when there is no table.
+        offered = [name for name in self.VIEWS if views[name] or name == "tables"]
         shown = self.view if self.view in offered else offered[0]
+        # SAI Phase 6 (D24): the Tables view grows with the result (an item
+        # analysis of 20 items: 282 verified estimates and the item tables,
+        # 3,258 of the page's 3,651 controls), and every page update compares
+        # the whole page: it is built only while it is shown, as the Data
+        # page's dictionary and preview are (D21).
+        if shown == "tables":
+            views["tables"].append(self._table_card(entry, rows))
         # Unconfirmed checks and cautions are named on the other views (a
         # click shows them), so no view hides them.
         alerts = []
@@ -1917,6 +1893,44 @@ class ResultsPage:
         return ft.Column(sections, spacing=tk.SPACE_4, data=f"result-detail-{entry.id}",
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                          key=ft.ScrollKey("result-detail"))
+
+    def _table_card(self, entry, rows) -> ft.Control:
+        """The result's Tables view: its verified estimates and the method's
+        own tables (SAI Phase 6, D24: built only while that view is shown)."""
+        ui = self.app.ui
+        run = entry.run
+        tables: list[ft.Control] = []
+        if rows:
+            dash = lambda value: "—" if value == "Not calculated" else value  # noqa: E731
+            columns = ("Parameter", "Estimate", "95% CI", "p")
+            values = tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows)
+            note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
+            title = f"{run.title}: verified estimates"
+            if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
+                # SAI Phase 3 (D16): a long list of verified estimates (282
+                # rows for a 20-item scale) is folded under its number and
+                # title, so that the method's own tables below it are read
+                # first. Nothing is removed; the Word report is unchanged.
+                tables.append(wc.expansion(
+                    ui, ft.Column([wc.text(ui, ui.t("results.table_number", number=1),
+                                           tk.TYPE_LABEL, weight=ft.FontWeight.W_700),
+                                   wc.text(ui, title, tk.TYPE_BODY, italic=True)], spacing=2),
+                    [wc.apa_table(ui, columns, values, note=note)],
+                    key=f"estimates-{entry.id}", opened=self.opened,
+                    subtitle=wc.caption(ui, count_text(ui.language, len(rows), "rows"),
+                                        data="result-estimates-count"),
+                    data="result-estimates-folded"))
+            else:
+                tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note))
+        for number, table in enumerate(run.tables, start=2 if rows else 1):
+            tables.append(wc.apa_table(ui, table.columns, table.rows, number=number,
+                                       title=table.title, note=ui.t("results.sig_note")))
+        if run.section == "omnibus" and not run.tables:
+            tables.append(wc.button(ui, ui.t("results.posthoc"),
+                                    wc.handler(self._posthoc, entry.id),
+                                    icon=ft.Icons.COMPARE_ARROWS, data="result-posthoc"))
+        return wc.card(ui, tables or [wc.caption(ui, ui.t("results.no_table"))],
+                       title=ui.t("results.table"), data="result-table")
 
     OTHERS = 5     # other results listed at the end of a result
     LONG_ESTIMATES = 30          # D16: more verified estimates than this are folded

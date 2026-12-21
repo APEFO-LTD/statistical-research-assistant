@@ -561,7 +561,9 @@ class PsychometricsJourneyTests(unittest.TestCase):
 
             # The verified estimates: the row the journey reads. They are
             # folded above the item table (SAI Phase 3, D16), and the journey
-            # opens them first (open_verified_estimates).
+            # opens them first (open_verified_estimates), in the Tables view
+            # (result_view; SAI Phase 6, D24: built only while shown).
+            ws.segment("result-view", "result-view-tables")
             self.assertFalse(ws.find("result-estimates-folded", ft.ExpansionTile).expanded)
             self.assertTrue(callable(e2e.open_verified_estimates))
             label_text = f"{e2e.ALPHA_IF_DELETED}: {e2e.ALPHA_ITEM}"

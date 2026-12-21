@@ -550,3 +550,48 @@ Since D21 the bulk confirmation of a dictionary in pages was above its rows. A r
   - the specification's keyboard shortcut for the bulk confirmation (`Ctrl+Shift+C`);
   - the tick and the button on one line;
   - the bar on Windows, with Narrator.
+
+## D24. Phase 6: a result's *Tables* view is built only while it is shown
+
+In the Stage 37 recording, the largest page of each kind is now the Results page: 3,651–3,687 controls, against 1,494 for the Data page (after D21–D23), 545 for Settings and 524 for Analyze. In T3 (*define and score one 20-item scale, check its reliability*), 3,258 of the Results page's 3,651 controls are in the result's *Tables* view: the 282 verified estimates, folded (D16), and the item tables. The view is hidden while the summary is shown, which is how a result opens (D12). Flet 1.1 compares the whole page on every update (D21), and every click that renders the Results page builds all of it again.
+
+- **The *Tables* view is built only while it is shown**, as the Data page's dictionary and preview are (D21). It holds the verified estimates and the method's own tables.
+- **Built in every view, as before:** the other views (*Summary*, *Checks*, *Report text*, *Provenance*), and the interpretation, the AI panel and the exports below them. The *Tables* view is always offered, also for a result without a table, where it says so.
+- **Unchanged:**
+  - the tables themselves: the same rows, numbers, notes and order, and the long list of verified estimates still folded (D16);
+  - the Word and text reports;
+  - the Expert presentation, which opens a new result at its tables (D17);
+  - the chips that name the unconfirmed checks and the cautions on every other view.
+- **Nothing is computed again** when a view is opened, and no statistic, formula or output changed.
+- **Measured** in the harness, in this container. Before is `7112ae0`, run alternately with this change: three runs, each the median of five renders.
+
+  | Results page in the summary view | Controls | One render |
+  |---|---|---|
+  | T3 (one 20-item scale) | 394 instead of 3,651 | 39–45 ms instead of 113–180 ms |
+  | T7 (every result after a restart) | 415 instead of 3,672 | about 27 ms instead of 102–120 ms |
+  | T10 (four reliability results) | 430 instead of 3,687 | about 28 ms instead of 103–116 ms |
+
+  The *Tables* view has the same controls as before, and a render there takes as long, within the spread between runs (100–180 ms).
+- **Interactions:** the Stage 37 recording gives the same numbers as `7112ae0` (novice 52 interactions and about 12,082 px of scrolling; supervisor 20 and about 6,047 px).
+- **Seen in a browser.** The `results` scenario (a Mann–Whitney test) was served as a Flet web page and driven in Chromium.
+  - In the summary view, no table was in the page's accessibility tree.
+  - After a click on *Tables*, the page showed *Table 1* with the column header *Parameter* and its verified estimates: N = 32, the test statistic 139.500 with p = .668, and the rank-biserial r .090.
+  - The screenshots were for this check and are not in the repository.
+- **Windows.** UI Automation sees only what is shown, so the journeys that read the tables already open the *Tables* view first (`result_view(gui, "tables")`). Nothing changed in the driver.
+- **Tests changed with the design.** The harness reads hidden controls; a person cannot. 15 tests in 6 modules read the tables while another view was shown: 18 failures, counting subtests. Each now opens the *Tables* view first, as a person and the Windows journey do, and keeps its assertions:
+  - `tests/test_sai_phase3.ResultViewTests.test_one_view_at_a_time_and_nothing_is_removed` asserts every view's sections whenever that view is shown, and an empty *Tables* view while another is shown, as D21 changed the Data page's test;
+  - `tests/test_stage368_acceptance.PsychometricsJourneyTests.test_scale_check_shows_what_the_driver_computes_and_totals_get_no_coefficient` reads the verified estimates and the item table in the *Tables* view;
+  - `tests/test_stage368_ai_gate` reads the result's table in its view:
+    - in `assert_recovered`, the result intact after a failed AI request (6 tests, 9 failures with subtests);
+    - after a hostile reply, every validated value on screen (Gate 10);
+    - the analysis and reports without AI;
+  - `tests/test_workspace_assistant`: two tests read the result's table after an AI request;
+  - `tests/test_workspace_disclosure.PrimaryResultTests.test_the_figure_follows_the_summary_before_estimates_and_tables` asserts the summary view's three parts in order, then all four with the *Tables* view;
+  - `tests/test_workspace_journeys`: two journeys read the tables in their view. The view switch is not counted as a research decision; the decision count is asserted before it.
+- **Pinned by** `tests/test_sai_phase6.ResultTablesWhileShownTests`, 3 tests. Two of them fail on `7112ae0`.
+  - No table while another view is shown, and every verified estimate, one row each, while the *Tables* view is. Opening a view computes nothing again.
+  - The Expert presentation opens a new result at its tables.
+  - From the *Tables* view, the chip that names the unconfirmed checks opens *Checks*.
+- **Not in this slice:**
+  - The long list of verified estimates, folded in the *Tables* view, is still built while folded: 2,555 of the view's 3,258 controls in T3. Building it when the fold opens would need the page to render as it opens.
+  - Other pages: Settings (545 controls) and Analyze (524).

@@ -253,7 +253,9 @@ class RefusalTests(AssistantCase):
         ws.app.navigate("results")
         self.assertIn("no model is chosen", texts(ws, "ai-not-ready"))
         self.assertEqual(self.mock.requests, [])
-        # The rest of the result works as before.
+        # The rest of the result works as before (its tables in their view:
+        # SAI Phase 6, D24).
+        ws.segment("result-view", "result-view-tables")
         self.assertTrue(ws.find("result-table"))
         self.assertTrue(ws.find("export-docx"))
 
@@ -367,6 +369,7 @@ class ErrorTests(AssistantCase):
         self.send(ws)
         self.assertIn("OpenAI could not be reached", texts(ws, "ai-error"))
         self.assertIn("everything else works offline", texts(ws, "ai-error"))
+        ws.segment("result-view", "result-view-tables")          # SAI Phase 6 (D24)
         self.assertTrue(ws.find("result-table"), "the result is still on screen")
 
     def test_the_daily_limit(self):

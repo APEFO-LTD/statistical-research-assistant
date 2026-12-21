@@ -34,6 +34,7 @@ INSIDE = {"summary": ("result-summary", "result-figure", "result-estimates"),
           "report": ("result-report-section", "result-report"),
           "provenance": ("result-provenance",)}
 BELOW = ("result-interpretation-section", "ai-panel", "result-exports")
+RESULT_LAZY_VIEWS = ("tables",)     # D24: built only while shown
 
 
 def run_groups(ws: Workspace, outcome: str = "stress_q1"):
@@ -71,14 +72,25 @@ class ResultViewTests(unittest.TestCase):
                           "Provenance"])
 
     def test_one_view_at_a_time_and_nothing_is_removed(self):
+        """Every section is in its view whenever that view is shown. SAI
+        Phase 6 (D24): the Tables view, which grows with the result, is
+        built only while shown; the others stay on the page, hidden."""
         ws = self.workspace()
         run_groups(ws)
         for name in VIEWS:
             ws.segment("result-view", f"result-view-{name}")
             self.assertEqual(self.shown(ws), [name])
-            for other in VIEWS:          # every section is still built, in its own view
-                for data in INSIDE[other]:
-                    self.assertIn(data, self.inside(ws, other), (name, other, data))
+            for data in INSIDE[name]:
+                self.assertIn(data, self.inside(ws, name), (name, data))
+            for other in VIEWS:
+                if other == name:
+                    continue
+                if other in RESULT_LAZY_VIEWS:
+                    self.assertEqual(self.inside(ws, other), {f"result-view-{other}-panel"},
+                                     (name, other))
+                else:
+                    for data in INSIDE[other]:
+                        self.assertIn(data, self.inside(ws, other), (name, other, data))
 
     def test_the_report_view_holds_the_whole_report_text_selectable(self):
         ws = self.workspace()

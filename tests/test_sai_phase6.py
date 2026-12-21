@@ -3,7 +3,8 @@ interface (``workspace_boot``), which is imported and built the first time
 it is opened; the workspace imports the analysis and chart modules when they
 are first used (``lazy_module``). The numbers are not touched: the same
 functions run. D21: the Data page builds only the view shown of its two
-growing views, and shows a long dictionary and a wide preview in pages."""
+growing views, and shows a long dictionary and a wide preview in pages.
+D24: a result's Tables view is built only while it is shown."""
 
 from __future__ import annotations
 
@@ -804,6 +805,74 @@ class BulkConfirmationInViewTests(unittest.TestCase):
                                  T["data.accept_confirm"][index])
 
     text = staticmethod(DataPageInPagesTests.text)
+
+
+
+class ResultTablesWhileShownTests(unittest.TestCase):
+    """SAI Phase 6 (D24): a result's Tables view grows with the result (an
+    item analysis of 20 items: 3,258 of the page's 3,651 controls) and is
+    built only while it is shown. The other views, and the interpretation,
+    the AI panel and the exports below them, are built in every view."""
+
+    def workspace(self, presentation: str = "standard"):
+        from workspace_harness import Workspace
+
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        ws.app.set_presentation(presentation, announce=False)
+        ws.run(ws.app.load_sample("sample_scale.csv"))
+        ws.app.session.confirm_level("stress_q1", "ordinal")
+        ws.app.session.confirm_level("group", "nominal")
+        ws.run(ws.app.pages["analyze"]._execute(
+            "groups", {"outcome": "stress_q1", "group": "group"}, {}, {"independent": True}))
+        self.assertEqual(ws.app.route, "results")
+        return ws
+
+    @staticmethod
+    def tables(ws) -> list:
+        import flet as ft
+
+        return [c for c in ws.controls() if isinstance(c, ft.DataTable)]
+
+    @staticmethod
+    def cards(ws) -> list:
+        return [c for c in ws.controls() if getattr(c, "data", None) == "result-table"]
+
+    def test_the_tables_are_built_while_their_view_is_shown(self):
+        ws = self.workspace()
+        entry = ws.app.session.results[-1]
+        report = entry.run.report
+        self.assertEqual(ws.app.pages["results"].view, "summary")
+        self.assertEqual((self.cards(ws), self.tables(ws)), ([], []))
+        self.assertTrue(ws.find("result-view-tables"), "the view is still offered")
+        ws.segment("result-view", "result-view-tables")
+        self.assertEqual(len(self.cards(ws)), 1)
+        self.assertTrue(ws.has_text(f"{entry.run.title}: verified estimates"))
+        [table] = self.tables(ws)            # every verified estimate, one row each
+        self.assertEqual([row.cells[0].content.value for row in table.rows],
+                         [row.parameter for row in entry.run.evidence().rows])
+        for name in ("summary", "checks", "report", "provenance"):
+            ws.segment("result-view", f"result-view-{name}")
+            self.assertEqual((self.cards(ws), self.tables(ws)), ([], []), name)
+        # A view shows what was computed; nothing is computed again.
+        self.assertEqual(len(ws.app.session.results), 1)
+        self.assertIs(ws.app.session.results[-1].run, entry.run)
+        self.assertEqual(entry.run.report, report)
+
+    def test_the_expert_presentation_opens_a_new_result_at_its_tables(self):
+        ws = self.workspace("expert")
+        self.assertEqual(ws.app.pages["results"].view, "tables")
+        self.assertEqual(len(self.cards(ws)), 1)
+        self.assertTrue(self.tables(ws))
+
+    def test_the_tables_view_names_the_checks_not_confirmed(self):
+        ws = self.workspace()
+        ws.segment("result-view", "result-view-tables")
+        self.assertTrue(ws.find("result-view-unreviewed"))
+        ws.click("result-view-unreviewed")       # a click shows them
+        self.assertEqual(ws.app.pages["results"].view, "checks")
+        self.assertEqual((self.cards(ws), self.tables(ws)), ([], []))
+        self.assertTrue(ws.find("result-checks"))
 
 
 if __name__ == "__main__":

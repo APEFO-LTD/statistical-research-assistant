@@ -74,6 +74,9 @@ class XlsxToApaReportJourney(unittest.TestCase):
         self.assertEqual(entry.run.result.p_value, expected.result.p_value)
         self.assertIn("I confirm that the two groups contain independent observations",
                       entry.confirmations)
+        # Reading the tables: their view (SAI Phase 6, D24: built only while
+        # shown). A view, not a decision.
+        ws.segment("result-view", "result-view-tables")
         self.assertTrue(ws.find("result-table"))
         self.assertTrue(ws.find("result-figure"))
         self.assertTrue(ws.has_text("Table 1"))
@@ -247,6 +250,7 @@ class PreparationToFactorJourney(unittest.TestCase):
         expected = runs.run_factor(prepared, items, "efa", 2, "oblimin", True)
         self.assertEqual(run.report, expected.report)
         self.assertTrue((run.result.loadings == expected.result.loadings).all())
+        ws.segment("result-view", "result-view-tables")          # SAI Phase 6 (D24)
         self.assertTrue(ws.has_text("Component / factor loading matrix"))
 
 

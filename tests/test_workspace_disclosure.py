@@ -81,6 +81,11 @@ class PrimaryResultTests(unittest.TestCase):
 
     def test_the_figure_follows_the_summary_before_estimates_and_tables(self):
         ws = self.run_groups(1440)
+        self.assertEqual(data_order(ws, ["result-summary", "result-figure", "result-estimates",
+                                         "result-table"]),
+                         ["result-summary", "result-figure", "result-estimates"])
+        # SAI Phase 6 (D24): the tables are built while their view is shown.
+        ws.segment("result-view", "result-view-tables")
         order = data_order(ws, ["result-summary", "result-figure", "result-estimates",
                                 "result-table"])
         self.assertEqual(order, ["result-summary", "result-figure", "result-estimates",
