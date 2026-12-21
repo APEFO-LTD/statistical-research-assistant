@@ -308,3 +308,25 @@ The audit (recommendation 6) and `docs/STAGE37_UX_METRICS.md` §3: the 20-item i
   - the card is about 650 px high; it was about 5,900 px;
   - the item table starts about 140 px down; it started about 5,400 px down.
 - **Pinned by** `tests/test_sai_phase3.py` (`LongEstimatesTests`). No new text: the row count is the reviewed `count_text` of "rows".
+
+## D17. Phase 4: Guided, Standard and Expert are three presentations of one state
+
+The adaptive UX specification (§1) asks for one application with three presentation levels over the same project state, switched without loss (§1.2): nothing reset, nothing computed again, the level kept per user and not in the project file. The product owner added two limits: an estimator is never switched automatically because an assumption test crossed a threshold, and no mandatory scientific confirmation is removed to save a step.
+
+- **The level is the researcher's own setting.** `presentation` in `settings.json` (`guided`, `standard` or `expert`; *Standard* by default). It is never written into a project, so a supervisor who opens a student's project sees it in their own level. A level a later version adds is kept in the file and shown as *Standard*; *Reset settings* returns to *Standard*.
+- **Where it is switched:** top right in the context bar on every page, a button that names the level and opens the three, each with what it shows first and its key (three buttons side by side broke the bar's chips onto a second row in windows up to about 1,500 px wide); `Alt+1`, `Alt+2`, `Alt+3` (`AltGr`, which Windows reports as `Ctrl+Alt`, is left to the keyboard layout), and the command palette. The status line says that the project, data, analyses and results are unchanged and that nothing was calculated again.
+- **What a level changes** (only what a page shows first):
+
+  | | Guided | Standard | Expert |
+  |---|---|---|---|
+  | A result shown for the first time opens at | *Summary*, with its interpretation open | *Summary* | *Tables* |
+  | The interpretation's depth, until one is chosen | plain | by the researcher profile, as before | technical |
+  | A long list of verified estimates (D16) | folded | folded | an open table |
+  | A method's options (*All methods*) | folded under the values in use, which the fold names; open while an option has to be chosen | shown | shown |
+
+- **What no level changes:** the analysis being set up and its options, the confirmations a method asks for (the same boxes in every level, never inside the options fold), when *Run* is possible, the unconfirmed checks and cautions named next to a result's views, every number, the report text and the project file. A level never chooses or changes an option. The specification's automatic robust switch (Levene → Welch, Breusch–Pagan → HC3, Ljung–Box → HAC) is not implemented: a method or an option is changed only by the researcher, with the alternatives and their reasons shown as before.
+- **The Analyze page's** "Guided" choice (a method recommended from the research question) is renamed *By question*, so that *Guided* names the level only, also for screen readers and the Windows journeys, which find controls by name.
+- **The command palette** (`Ctrl+K`, every page and level): the pages with their shortcuts, the Data views, the project's 20 newest results by title, the three levels, the theme, the interface languages and *Open data file*. Every word typed must appear in a command; `↑`/`↓` move the highlight, `Enter` opens and `Esc` closes. A command only opens or shows something: none runs an analysis, gives a confirmation, changes, exports or deletes data, or sends anything. While the palette is open the page shortcuts wait (`Ctrl+Enter` does not run the analysis behind it). *Help → Keyboard shortcuts* lists `Ctrl+K` and `Alt+1 / Alt+2 / Alt+3`.
+- **Not in this slice** (the specification's later items): density stays its own setting (*Settings → Text and density*), so that switching the level never overwrites the researcher's density; the *Why this choice?* drawer; the variable dock, split panes, `F6` pane cycle and syntax export; the first-launch offer of *Guided*.
+- **Texts.** 22 drafts for native review (`DRAFT_TEXTS.md`, Phase 4).
+- **Pinned by** `tests/test_sai_phase4.py`.

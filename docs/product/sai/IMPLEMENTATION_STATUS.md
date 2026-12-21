@@ -60,7 +60,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - links that never opened under Flet 1.1 (AI privacy policy, release notes);
     - the Results page's "Report copied" confirmation, which was dropped.
 
-- **Phase 3, hybrid desktop UX** (D12–D16), in progress:
+- **Phase 3, hybrid desktop UX** (D12–D16):
   - a result is read in views — *Summary*, *Tables*, *Checks*, *Report text*, *Provenance* — with the interpretation, AI drafts and exports below them on every view;
   - unconfirmed checks and cautions are named next to the views, and a click shows them; nothing is removed, and no number or confirmation changed;
   - a new result opens at its summary, and going back to a result keeps the chosen view;
@@ -79,6 +79,14 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - a long list of verified estimates is folded in *Tables* (D16), under its number and title, with its row count; the method's own tables follow it, open. For a 10-item scale the item table now starts about 140 px down instead of about 5,400 px (layout estimate). Nothing is removed;
   - fixed on the way, in *Data → Prepare*: scoring a second scale by its name group crashed after *Apply transformation* ("Frozen controls cannot be updated", the Issue #80 kind). The crash was there before Phase 3 (reproduced on `ac361d8`). A column now keeps its box from one working copy to the next; pinned by `test_a_second_scale_by_its_name_group_after_apply`.
 
+- **Phase 4, presentation levels** (D17), the first slice:
+  - *Guided*, *Standard* and *Expert* are three presentations of one state: the researcher's own setting (`settings.json`, *Standard* by default), never written into a project;
+  - switched from a button top right on every page that names the level and opens the three, each with what it shows first; `Alt+1`, `Alt+2`, `Alt+3`; or the command palette;
+  - a level changes only what a page shows first: where a new result opens (*Summary*, or *Tables* in Expert), the interpretation (open and plain in Guided, technical in Expert, until a depth is chosen), the long verified-estimates list (an open table in Expert), and a method's options (folded under the values in use in Guided);
+  - switching keeps the analysis being set up, its options and confirmations and every result, and computes nothing; the same confirmations are asked in every level, and no option or estimator is ever changed by the level or by an assumption test;
+  - the Analyze page's "Guided" choice is renamed *By question*;
+  - the command palette (`Ctrl+K`, every page): pages, Data views, results by title, the levels, the theme and the languages; it only opens or shows, and the page shortcuts wait while it is open.
+
 ## Remaining (in order)
 
 1. **Phase 1, open items:**
@@ -93,7 +101,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer.
-4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
+4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
 
@@ -109,7 +117,8 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | build (a, b), compare, native-dpi, pruned-runtime (the fixed test), unittest, update, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys: 25 of 26 journeys passed, *import-resume* included; *export-data* failed in the test driver (below). installer: 25 of 26 journeys passed on the installed program; *export-data* failed in the test driver. |
 | `21a584e` Phase 3: result views, Home, empty Data page | 1,936 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, pruned-runtime, unittest, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. update failed: in *installed-data*, a click on *Create project* had no effect (below), and *update-a-to-b* then had no project to open. gui-journeys and installer were running. |
 | `ac361d8` Windows driver: Export and review-120 | the 13 test modules that use the Windows driver: 165 tests, all passed | build (a, b), compare, native-dpi, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. unittest, pruned-runtime, gui-journeys and installer were running. |
-| `adf69fc` Phase 3: the Data page in views (D14), with the *Prepare* fix (`28837e7`) | 1,946 tests, all passed (14 skipped); web state checks: 11 of 11 passed | pushed; not read yet |
+| `adf69fc` Phase 3: the Data page in views (D14), with the *Prepare* fix (`28837e7`) | 1,946 tests, all passed (14 skipped); web state checks: 11 of 11 passed | build (a, b), compare, native-dpi, pruned-runtime, unittest, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys and installer were running. |
+| `3a7aade` Phase 3: the research question once (D15, `bbdf7e8`); long verified estimates folded (D16) | 1,955 tests, all passed (14 skipped); web state checks: 11 of 11 passed when run alone (run beside the full suite, *import-120-next-item* timed out after 400 s) | pushed; not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -137,8 +146,6 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 3's planned changes are in (D12–D16); their Windows journeys run with the next push.
-
-Then Phase 4: Guided, Standard and Expert on one state. An estimator is never switched automatically because an assumption test crossed a threshold.
+Phase 4's first slice (D17) is in: Guided, Standard and Expert on one state, and the command palette. Then Phase 5: the traceability chain, and supervisor review as a read-only `.sra-review.json` sidecar (D5), with no tamper-proof claim.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.

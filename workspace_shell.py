@@ -55,6 +55,8 @@ SAMPLES = (
     ("sample_factor.csv", "sample.factor"),
 )
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
+# SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
+PRESENTATION_KEYS = ("Alt+1", "Alt+2", "Alt+3")
 # Pages with a sidebar name (the last page offered on Home is named by it).
 _NAV_KEYS = {f"nav.{key}" for key in AREAS + ("project", "settings", "help")}
 _ACTIVE: "weakref.ReferenceType[WorkspaceApp] | None" = None
@@ -169,6 +171,8 @@ class WorkspaceApp:
         self.text_scale = settings.get("text_scale")       # per cent
         self.density = settings.get("density")
         self.typeface = settings.get("typeface")
+        # SAI Phase 4 (D17): Guided, Standard or Expert (set_presentation).
+        self.presentation = settings.get("presentation")
         tk.apply_density(self.density)
         self.area = "home"
         self.route = "home"          # sub-route (e.g. "import" under questionnaires)
@@ -210,6 +214,9 @@ class WorkspaceApp:
         from workspace_settings import SettingsPage
 
         self.hub = ProjectHub(self)
+        from workspace_palette import CommandPalette
+
+        self.palette = CommandPalette(self)      # Ctrl+K (SAI Phase 4, D17)
 
         self.pages = {
             "home": HomePage(self), "project": ProjectPage(self), "data": DataPage(self),
@@ -1091,6 +1098,7 @@ class WorkspaceApp:
             ui.t("context.theme_dark") if s.theme == "light" else ui.t("context.theme_light"),
             on_click=lambda e: self.toggle_theme(), data="context-theme")
         right = [
+            self._presentation_switch(),
             wc.chip(ui, ui.t("context.local"), "success", icon=ft.Icons.LOCK_OUTLINE,
                     tooltip=ui.t("context.local_tip"), data="context-local"),
             theme, language, languages,
@@ -1234,6 +1242,62 @@ class WorkspaceApp:
         self._save(start_interface=value)
         self.render()
 
+    def set_presentation(self, level: str, *, announce: bool = True) -> None:
+        """SAI Phase 4 (D17): Guided, Standard or Expert (Alt+1, Alt+2, Alt+3).
+        Only what the pages show at once changes. The project, its data, the
+        analysis being set up, the confirmations given and every result stay
+        as they are, and nothing is computed again. The level is the
+        researcher's own setting (settings.json); it is never written into a
+        project file, so a supervisor who opens the project sees it in their
+        own level."""
+        if level not in us.PRESENTATIONS or level == self.presentation:
+            return
+        self.presentation = level
+        self._save(presentation=level)
+        self.render()
+        if announce:
+            self.status(self.t("presentation.changed", level=self.t(f"presentation.{level}")),
+                        "info")
+
+    @property
+    def expert(self) -> bool:
+        return self.presentation == "expert"
+
+    @property
+    def guided(self) -> bool:
+        return self.presentation == "guided"
+
+    def _presentation_switch(self) -> ft.Control:
+        """The level, top right on every page: a button that names it and
+        opens the three levels, each with what it shows first and its key.
+        (Three buttons side by side did not fit: the context bar's chips
+        broke onto a second row below 1,500 px.)"""
+        ui = self.ui
+        current = ui.t(f"presentation.{self.presentation}")
+        items = []
+        for level, keys in zip(us.PRESENTATIONS, PRESENTATION_KEYS):
+            items.append(ft.PopupMenuItem(
+                content=ft.Column([
+                    ft.Row([wc.text(ui, ui.t(f"presentation.{level}"), tk.TYPE_LABEL,
+                                    weight=ft.FontWeight.W_600),
+                            wc.caption(ui, keys, color=ui.p.text_secondary)],
+                           spacing=tk.SPACE_3),
+                    wc.caption(ui, ui.t(f"presentation.{level}.body"),
+                               color=ui.p.text_secondary)],
+                    spacing=2, tight=True, width=360),
+                checked=level == self.presentation,
+                on_click=lambda e, v=level: self.set_presentation(v),
+                data=f"context-presentation-{level}"))
+        return ft.PopupMenuButton(
+            content=ft.Row([ft.Icon(ft.Icons.TUNE, size=18, color=ui.p.text_secondary),
+                            wc.text(ui, current, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+                            ft.Icon(ft.Icons.ARROW_DROP_DOWN, size=18,
+                                    color=ui.p.text_secondary)],
+                           spacing=tk.SPACE_1, tight=True),
+            items=items, data="context-presentation",
+            tooltip=f"{ui.t('presentation.name', level=current)} ({' / '.join(PRESENTATION_KEYS)})",
+            menu_position=ft.PopupMenuPosition.UNDER)
+
     def reset_settings(self) -> None:
         """Every setting back to its default; research data is not touched."""
         if not self.settings.reset():
@@ -1246,6 +1310,7 @@ class WorkspaceApp:
         self.theme_choice = s.get("theme")
         self.text_scale, self.density, self.typeface = (
             s.get("text_scale"), s.get("density"), s.get("typeface"))
+        self.presentation = s.get("presentation")
         self.last_place, self.last_work = (None, None), (None, None)
         from workspace_export import forget_choices
 
@@ -1267,7 +1332,14 @@ class WorkspaceApp:
 
     async def on_keyboard(self, e: ft.KeyboardEvent):
         key = (e.key or "").upper()
-        if e.ctrl and not e.alt and key in {str(i) for i in range(1, 7)}:
+        if self.palette.shortcut(e, key):
+            pass        # the command palette is open: its keys (arrows, Enter, Esc)
+        elif e.ctrl and not e.alt and not e.shift and key == "K":
+            self.palette.open()
+        elif e.alt and not e.ctrl and not e.shift and key in {k[-1] for k in PRESENTATION_KEYS}:
+            # SAI Phase 4 (D17); AltGr (Ctrl+Alt) is left to the keyboard layout.
+            self.set_presentation(us.PRESENTATIONS[int(key) - 1])
+        elif e.ctrl and not e.alt and key in {str(i) for i in range(1, 7)}:
             self.navigate(AREAS[int(key) - 1])
         elif e.ctrl and not e.alt and key == "7" and self.projects.active:
             self.navigate("project")      # SAI Phase 1 (audit N10): the seventh sidebar item
@@ -1905,7 +1977,8 @@ class DataPage:
 
 
 class HelpPage:
-    SHORTCUTS = (("Ctrl+1 … Ctrl+6", "sc.areas"), ("Ctrl+7", "sc.project"),
+    SHORTCUTS = (("Ctrl+K", "sc.palette"), ("Ctrl+1 … Ctrl+6", "sc.areas"),
+                 ("Ctrl+7", "sc.project"), ("Alt+1 / Alt+2 / Alt+3", "sc.presentation"),
                  ("Ctrl+B", "sc.sidebar"), ("Ctrl+O", "sc.open"), ("Ctrl+Enter", "sc.run"),
                  ("Ctrl+Shift+L", "sc.theme"), ("F1", "sc.help"))
 

@@ -2327,6 +2327,60 @@ _SAI_TEXTS = {
         "Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku.",
         "Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете "
         "поле."),
+    # Phase 4 (D17): the presentation level, the command palette, and the
+    # Analyze page's way of choosing a method (renamed so that "Guided" means
+    # the level only).
+    "presentation.guided": ("Guided", "Ar norādēm", "С подсказками"),
+    "presentation.standard": ("Standard", "Standarta", "Стандартный"),
+    "presentation.expert": ("Expert", "Eksperta", "Экспертный"),
+    "presentation.guided.body": (
+        "A result opens with its interpretation in plain words; a method's options are folded "
+        "under the values in use.",
+        "Rezultāts atveras ar interpretāciju vienkāršos vārdos; metodes iestatījumi ir sakļauti "
+        "zem izmantotajām vērtībām.",
+        "Результат открывается с интерпретацией простыми словами; параметры метода свёрнуты под "
+        "используемыми значениями."),
+    "presentation.standard.body": (
+        "A result opens at its summary; a method's options are shown in full.",
+        "Rezultāts atveras pie kopsavilkuma; metodes iestatījumi redzami pilnībā.",
+        "Результат открывается на сводке; параметры метода показаны полностью."),
+    "presentation.expert.body": (
+        "A result opens at its tables, long tables open, with the technical interpretation.",
+        "Rezultāts atveras pie tabulām, garās tabulas ir atvērtas, interpretācija ir tehniska.",
+        "Результат открывается на таблицах, длинные таблицы раскрыты, интерпретация "
+        "техническая."),
+    "presentation.name": ("Presentation: {level}", "Režīms: {level}", "Режим: {level}"),
+    "presentation.changed": (
+        "Presentation: {level}. The project, data, analyses and results are unchanged; nothing "
+        "was calculated again.",
+        "Režīms: {level}. Projekts, dati, analīzes un rezultāti nav mainīti; nekas netika "
+        "aprēķināts no jauna.",
+        "Режим: {level}. Проект, данные, анализы и результаты не изменились; ничего не "
+        "пересчитано."),
+    "palette.title": ("Commands", "Komandas", "Команды"),
+    "palette.field": ("Type a page, view, result or setting",
+                      "Ierakstiet lapu, skatu, rezultātu vai iestatījumu",
+                      "Введите страницу, вид, результат или настройку"),
+    "palette.keys": ("↑ ↓ choose · Enter open · Esc close",
+                     "↑ ↓ izvēlēties · Enter atvērt · Esc aizvērt",
+                     "↑ ↓ выбрать · Enter открыть · Esc закрыть"),
+    "palette.none": ("Nothing matches “{query}”.", "Nekas neatbilst “{query}”.",
+                     "Ничего не найдено по запросу «{query}»."),
+    "palette.group.page": ("Page", "Lapa", "Страница"),
+    "palette.group.view": ("View", "Skats", "Вид"),
+    "palette.group.result": ("Result", "Rezultāts", "Результат"),
+    "palette.group.setting": ("Setting", "Iestatījums", "Настройка"),
+    "palette.data_view": ("Data: {view}", "Dati: {view}", "Данные: {view}"),
+    "palette.language": ("Interface language: {name}", "Saskarnes valoda: {name}",
+                         "Язык интерфейса: {name}"),
+    "sc.palette": ("Commands: pages, views, results and settings",
+                   "Komandas: lapas, skati, rezultāti un iestatījumi",
+                   "Команды: страницы, виды, результаты и настройки"),
+    "sc.presentation": ("Guided, Standard or Expert presentation",
+                        "Režīms: ar norādēm, standarta vai eksperta",
+                        "Режим: с подсказками, стандартный или экспертный"),
+    "analyze.mode.guided": ("By question", "Pēc jautājuma", "По вопросу"),
+    "form.options_fold": ("Methodological options", "Metodes iestatījumi", "Параметры метода"),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

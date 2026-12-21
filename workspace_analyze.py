@@ -197,6 +197,7 @@ class AnalyzePage:
         # at its first run; nothing confirmed is copied).
         self.filters: dict[str, str] = {}
         self.copy_of: dict | None = None
+        self.opened: set[str] = set()      # D17: the Guided options fold, once opened
 
     def rerun(self, entry) -> None:
         """Open a saved result's analysis for the current data. The researcher
@@ -1405,12 +1406,29 @@ class AnalyzePage:
             on_select=lambda e, n=name: self._confirm_level(n, e.control.value), width=300,
             data=f"form-level-{name}") for name in unknown]
         missing = [c for c in needed if c.key not in holding]
+        unchosen = self._unchosen_text(ui, self.method, self.form_options)
         content: list[ft.Control] = [
             ft.Row(roles, wrap=True, spacing=tk.SPACE_4) if not any(r.multiple for r in spec.roles)
             else ft.Column(roles, spacing=tk.SPACE_2)]
         if level_fixes:
             content.append(ft.Row(level_fixes, wrap=True, spacing=tk.SPACE_3))
-        if option_controls:
+        if option_controls and self.app.guided:
+            # SAI Phase 4 (D17): Guided folds a method's options under the
+            # values in use, named on the fold, so a changed option is never
+            # out of sight; an option still to be chosen opens the fold.
+            key = f"form-options-{spec.key}"
+            if unchosen:
+                self.opened.add(key)
+            content.append(wc.expansion(
+                ui, wc.text(ui, ui.t("form.options_fold"), tk.TYPE_LABEL,
+                            weight=ft.FontWeight.W_600),
+                [ft.Container(ft.Row(option_controls, wrap=True, spacing=tk.SPACE_3),
+                              padding=tk.SPACE_4)],
+                key=key, opened=self.opened,
+                subtitle=wc.caption(ui, self._options_in_use(ui, spec),
+                                    data="form-options-values"),
+                data="form-options-fold"))
+        elif option_controls:
             content += [wc.section_label(ui, ui.t("form.options")),
                         ft.Row(option_controls, wrap=True, spacing=tk.SPACE_3)]
         if totals:
@@ -1424,7 +1442,6 @@ class AnalyzePage:
         if other:
             content.append(wc.notice(ui, problems_text(ui, other), "warning",
                                      data="form-problems"))
-        unchosen = self._unchosen_text(ui, self.method, self.form_options)
         if unchosen:
             content.append(wc.notice(ui, unchosen, "warning", data="form-choose-option"))
         content.append(ft.Row([
@@ -1439,6 +1456,20 @@ class AnalyzePage:
         ], spacing=tk.SPACE_3))
         return [wc.card(ui, content, title=spec.title, description=spec.summary,
                         data=f"form-{spec.key}")]
+
+    def _options_in_use(self, ui, spec) -> str:
+        """The values a method runs with, as the Guided fold names them
+        ("Bootstrap samples: 5000 · Confidence level: 95%"); an option still
+        to be chosen is left out (its notice says so)."""
+        shown = []
+        for option in spec.options:
+            value = self.form_options.get(option.key, option.default)
+            choices = dict(option.choices)
+            if value is None or value not in choices:
+                continue
+            shown.append(f"{engine_label(ui.language, option.label)}: "
+                         f"{engine_label(ui.language, choices[value])}")
+        return " · ".join(shown)
 
     def _form_pick(self, role, value):
         self.form_roles[role] = value or None
@@ -1742,7 +1773,7 @@ class ResultsPage:
             values = tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows)
             note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
             title = f"{run.title}: verified estimates"
-            if len(rows) > self.LONG_ESTIMATES and run.tables:
+            if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
                 # SAI Phase 3 (D16): a long list of verified estimates (282
                 # rows for a 20-item scale) is folded under its number and
                 # title, so that the method's own tables below it are read
@@ -1789,10 +1820,13 @@ class ResultsPage:
                                            title=ui.t("results.provenance"),
                                            data="result-provenance"))
         if entry.id not in self._viewed:
-            # A result shown for the first time opens at its summary; going
-            # back to one shown before keeps the view chosen.
+            # A result shown for the first time opens at its summary (in the
+            # Expert presentation at its tables, D17); going back to one shown
+            # before keeps the view chosen. Guided opens its interpretation.
             self._viewed.add(entry.id)
-            self.view = "summary"
+            self.view = "tables" if self.app.expert else "summary"
+            if self.app.guided:
+                self.opened.add(f"interpretation-{entry.id}")
         offered = [name for name in self.VIEWS if views[name]]
         shown = self.view if self.view in offered else offered[0]
         # Unconfirmed checks and cautions are named on the other views (a
@@ -2034,7 +2068,13 @@ class ResultsPage:
         return rows
 
     def _default_depth(self) -> str:
-        """Doctoral and faculty profiles start with the technical depth."""
+        """The Expert presentation starts with the technical depth and Guided
+        with the plain one (D17); otherwise doctoral and faculty profiles
+        start with the technical depth. A depth chosen is kept (self.depth)."""
+        if self.app.expert:
+            return "professor"
+        if self.app.guided:
+            return "student"
         return "professor" if self.app.profile.study_level in ("doctoral", "faculty") \
             else "student"
 

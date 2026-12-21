@@ -56,3 +56,32 @@ The page asks for the research question once: Q1 of the plan is the project's qu
 | `plan.details_written` | {count} of {total} written | Aizpildīti lauki: {count} no {total} | Заполнено полей: {count} из {total} |
 | `plan.q.from_project` | Q1 is the project's research question, kept in the project when you leave the field. Choose its kind to use it in the plan; it is saved with the next plan version. | Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku. Izvēlieties tā veidu, lai to izmantotu plānā; tas tiks saglabāts ar nākamo plāna versiju. | Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете поле. Выберите его тип, чтобы использовать его в плане; он сохранится со следующей версией плана. |
 | `plan.q.linked` | Q1 is the project's research question, kept in the project when you leave the field. | Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku. | Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете поле. |
+
+## Phase 4 — Guided, Standard and Expert; the command palette (D17)
+
+The presentation level is named *Guided*, *Standard* and *Expert* (never "beginner" or "pro"). The Analyze page's way of choosing a method by the research question was also called *Guided*; it is renamed *By question* (`analyze.mode.guided`) so that the word means the level only. *Režīms* / *Режим* names the level in Latvian and Russian.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `presentation.guided` | Guided | Ar norādēm | С подсказками |
+| `presentation.standard` | Standard | Standarta | Стандартный |
+| `presentation.expert` | Expert | Eksperta | Экспертный |
+| `presentation.guided.body` | A result opens with its interpretation in plain words; a method's options are folded under the values in use. | Rezultāts atveras ar interpretāciju vienkāršos vārdos; metodes iestatījumi ir sakļauti zem izmantotajām vērtībām. | Результат открывается с интерпретацией простыми словами; параметры метода свёрнуты под используемыми значениями. |
+| `presentation.standard.body` | A result opens at its summary; a method's options are shown in full. | Rezultāts atveras pie kopsavilkuma; metodes iestatījumi redzami pilnībā. | Результат открывается на сводке; параметры метода показаны полностью. |
+| `presentation.expert.body` | A result opens at its tables, long tables open, with the technical interpretation. | Rezultāts atveras pie tabulām, garās tabulas ir atvērtas, interpretācija ir tehniska. | Результат открывается на таблицах, длинные таблицы раскрыты, интерпретация техническая. |
+| `presentation.name` | Presentation: {level} | Režīms: {level} | Режим: {level} |
+| `presentation.changed` | Presentation: {level}. The project, data, analyses and results are unchanged; nothing was calculated again. | Režīms: {level}. Projekts, dati, analīzes un rezultāti nav mainīti; nekas netika aprēķināts no jauna. | Режим: {level}. Проект, данные, анализы и результаты не изменились; ничего не пересчитано. |
+| `palette.title` | Commands | Komandas | Команды |
+| `palette.field` | Type a page, view, result or setting | Ierakstiet lapu, skatu, rezultātu vai iestatījumu | Введите страницу, вид, результат или настройку |
+| `palette.keys` | ↑ ↓ choose · Enter open · Esc close | ↑ ↓ izvēlēties · Enter atvērt · Esc aizvērt | ↑ ↓ выбрать · Enter открыть · Esc закрыть |
+| `palette.none` | Nothing matches “{query}”. | Nekas neatbilst “{query}”. | Ничего не найдено по запросу «{query}». |
+| `palette.group.page` | Page | Lapa | Страница |
+| `palette.group.view` | View | Skats | Вид |
+| `palette.group.result` | Result | Rezultāts | Результат |
+| `palette.group.setting` | Setting | Iestatījums | Настройка |
+| `palette.data_view` | Data: {view} | Dati: {view} | Данные: {view} |
+| `palette.language` | Interface language: {name} | Saskarnes valoda: {name} | Язык интерфейса: {name} |
+| `sc.palette` | Commands: pages, views, results and settings | Komandas: lapas, skati, rezultāti un iestatījumi | Команды: страницы, виды, результаты и настройки |
+| `sc.presentation` | Guided, Standard or Expert presentation | Režīms: ar norādēm, standarta vai eksperta | Режим: с подсказками, стандартный или экспертный |
+| `analyze.mode.guided` | By question | Pēc jautājuma | По вопросу |
+| `form.options_fold` | Methodological options | Metodes iestatījumi | Параметры метода |
