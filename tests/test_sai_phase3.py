@@ -564,6 +564,124 @@ class LongEstimatesTests(unittest.TestCase):
                               if isinstance(c, ft.DataTable)]), 1 + len(entry.run.tables))
 
 
+class _Rect:
+    def __init__(self, left, top, right, bottom):
+        self.left, self.top, self.right, self.bottom = left, top, right, bottom
+
+    def width(self):
+        return self.right - self.left
+
+    def height(self):
+        return self.bottom - self.top
+
+
+class _Element:
+    """A UI Automation element as the Windows driver reads it. ``moves``:
+    its reported position follows the page's scroll (False: a row of an
+    open fold, as UI Automation reported it in the CI run of 3a7aade)."""
+
+    def __init__(self, name, box, moves=True):
+        self.name, self.box, self.moves = name, list(box), moves
+
+    @property
+    def element_info(self):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(name=self.name, control_type="Text",
+                               rectangle=_Rect(*self.box))
+
+
+class _Tree:
+    """The page of the CI run of 3a7aade as the driver saw it: the open fold
+    of verified estimates, its rows where they were when it opened, and the
+    item table below it moving with the page; one wheel notch is 100 px."""
+
+    def __init__(self, rows_move=False):
+        self.items = [_Element("Table 1\nScale quality: α, ω and item diagnostics: "
+                               "verified estimates\n145 rows", (706, 181, 1770, 253))]
+        moves = rows_move
+
+        def fold_row(top, *cells):
+            self.items.append(_Element("", (706, top, 1213, top + 56), moves))
+            for left, right, text in zip((706, 1003, 1078, 1175), (1004, 1079, 1176, 1213),
+                                         cells):
+                self.items.append(_Element(text, (left, top, right, top + 56), moves))
+
+        self.items += [_Element(text, (left, 253, right, 293), moves) for left, right, text in
+                       ((706, 1004, "Parameter"), (1003, 1079, "Estimate"),
+                        (1078, 1176, "95% CI"), (1175, 1213, "p"))]
+        fold_row(2645, "α if deleted: ZEP04", "0.72", "—", "—")
+        fold_row(2701, "Δα if deleted: ZEP04", "0.15", "—", "—")
+        # The item table, 6,045 px further down the page than the label
+        # is reported: after the page scrolled that far, level with it.
+        for left, right, text in ((705, 768, "ZEP04"), (767, 821, "2.94"), (820, 875, "1.01"),
+                                  (953, 1120, "-.56"), (1119, 1213, ".72")):
+            self.items.append(_Element(text, (left, 2633, right, 2690)))
+
+    def elements(self):
+        return self.items
+
+    def query(self, name=None, **_):
+        return [e for e in self.items if e.name == name]
+
+    def content_box(self):
+        return 250, 110, 1910, 990
+
+    def footer_top(self):
+        return 920
+
+    def wheel(self, clicks, at=None):
+        for element in self.items:
+            if element.moves:
+                element.box[1] += 100 * clicks
+                element.box[3] += 100 * clicks
+
+    def find(self, name):
+        return self.query(name)[0]
+
+
+class FoldDriverTests(unittest.TestCase):
+    """D16 in the Windows journeys: UI Automation kept reporting the rows of
+    the open fold where they were when it opened, and the driver read the
+    row of α if deleted: ZEP04 with the cells of the item table's ZEP04 row
+    ('2.94', its mean). The row is read in the tree's order; the fold's
+    header places the row for the screenshot."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / "tools"))
+        import windows_gui_e2e
+
+        cls.e2e = windows_gui_e2e
+
+    def test_a_row_is_read_with_its_own_cells(self):
+        tree, label = _Tree(), "α if deleted: ZEP04"
+        mixed = [text for _, text in self.e2e.row_cells(tree, tree.find(label))]
+        self.assertEqual(mixed[:3], ["ZEP04", label, "2.94"], "the CI run's reading")
+        self.assertEqual(self.e2e.cell_after(tree, label, timeout=0),
+                         ("0.72", [label, "0.72", "—", "—"]))
+
+    def test_a_merged_row_is_read_by_its_lines(self):
+        tree = _Tree()
+        tree.items.insert(1, _Element("Cronbach’s α\n0.57\n[0.47, 0.65]\n—", (706, 293, 1213, 349)))
+        self.assertEqual(self.e2e.cell_after(tree, "Cronbach’s α", timeout=0),
+                         ("0.57", ["Cronbach’s α", "0.57", "[0.47, 0.65]", "—"]))
+        self.assertEqual(self.e2e.cell_after(tree, "McDonald’s ω total", timeout=0), (None, []))
+
+    def test_the_header_places_a_row_of_the_open_fold(self):
+        for rows_move in (False, True):
+            with self.subTest(rows_move=rows_move):
+                tree = _Tree(rows_move)
+                header = tree.items[0]
+                box = self.e2e.fold_row_into_view(tree, header, tree.find("Parameter"),
+                                                  tree.find("α if deleted: ZEP04"))
+                self.assertIsNotNone(box)
+                left, top, right, bottom = box
+                self.assertEqual((left, right, bottom - top), (706, 1004, 56))
+                self.assertEqual(top, header.box[3] + 2645 - 253, "where it is shown")
+                self.assertTrue(110 + 40 <= top and bottom + 20 <= 920, "on screen")
+
+
 class ScenarioTests(unittest.TestCase):
     def test_the_results_checks_scenario_shows_the_checks_view(self):
         sys.path.insert(0, str(ROOT / "tools"))

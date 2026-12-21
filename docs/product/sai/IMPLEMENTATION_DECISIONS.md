@@ -308,6 +308,7 @@ The audit (recommendation 6) and `docs/STAGE37_UX_METRICS.md` §3: the 20-item i
   - the card is about 650 px high; it was about 5,900 px;
   - the item table starts about 140 px down; it started about 5,400 px down.
 - **Pinned by** `tests/test_sai_phase3.py` (`LongEstimatesTests`). No new text: the row count is the reviewed `count_text` of "rows".
+- **On Windows, UI Automation reports the rows of an open fold where they were when it opened.** In the first CI run with the fold (`3a7aade`), the tree saved at the failure reported *α if deleted: ZEP10* at y = 6,677, while the screenshot shows it at about y = 630; the fold's header and the item table below it were reported where they are shown. The *psychometrics* journey took the cells reported at a row's height, and the item table's ZEP04 row was reported at the old height of *α if deleted: ZEP04*: the driver read '2.94' (that row's mean) instead of the row's own 0.72. The program showed the right value. The driver now reads a row in the tree's order, where its cells follow its label, places the row for the screenshot from the fold's header, and closes the fold before it reads the item table. The check is unchanged: the value shown must equal the driver's numpy value (`FoldDriverTests` rebuilds the positions of the saved tree). A screen reader's focus rectangle uses the same positions, so after a scroll it can be drawn where the row was; this is not checked with Narrator yet.
 
 ## D17. Phase 4: Guided, Standard and Expert are three presentations of one state
 

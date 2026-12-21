@@ -2830,17 +2830,23 @@ def wait_any(gui: Gui, wanted: dict, timeout: float = 30, *, scroll: bool = True
     raise StepFailure(f"none of these appeared: {list(wanted)}")
 
 
-def shot_at(gui: Gui, element, title: str) -> Path | None:
+def shot_at(gui: Gui, element, title: str, *, box=None) -> Path | None:
     """A screenshot with ``element`` on screen (what is being verified, not
-    another part of the page), and a close-up of it next to it."""
-    with contextlib.suppress(Exception):
-        gui.scroll_into_view(element)
+    another part of the page), and a close-up of it next to it. ``box``
+    (left, top, right, bottom) is where the element is shown when UI
+    Automation reports it elsewhere (a row of an opened fold, see
+    fold_row_into_view); the page is then not scrolled again."""
+    if box is None:
+        with contextlib.suppress(Exception):
+            gui.scroll_into_view(element)
     path = gui.shot(title)
     with contextlib.suppress(Exception):
-        box = element.element_info.rectangle
+        if box is None:
+            rect = element.element_info.rectangle
+            box = (rect.left, rect.top, rect.right, rect.bottom)
         left, top, right, bottom = gui.window_box()
-        crop = (max(box.left - 160, left) - left, max(box.top - 90, top) - top,
-                min(box.right + 160, right) - left, min(box.bottom + 90, bottom) - top)
+        crop = (max(box[0] - 160, left) - left, max(box[1] - 90, top) - top,
+                min(box[2] + 160, right) - left, min(box[3] + 90, bottom) - top)
         gui.grab().crop(crop).save(path.with_name(path.stem + "-closeup.png"))
     return path
 
@@ -2881,6 +2887,24 @@ def column_cell(gui: Gui, header_anchor, header: str, row_anchor) -> str | None:
     if header in names and len(names) == len(values):
         return values[names.index(header)]
     return None
+
+
+def cell_after(gui: Gui, label: str, timeout: float = 20) -> tuple[str | None, list[str]]:
+    """The text of the cell after the cell ``label`` in its table row, and
+    the row from the label on, as UI Automation lists the page: a row's
+    cells left to right, or a merged row's lines (see row_cells). Screen
+    positions are not used, so a row of an opened fold is read with its own
+    cells (see fold_row_into_view). Waits for the label without scrolling."""
+    deadline = time.monotonic() + timeout
+    while True:
+        lines = [line for _, text in screen_texts(gui)
+                 for line in text.split("\n") if line.strip()]
+        if label in lines[:-1]:
+            at = lines.index(label)
+            return lines[at + 1], lines[at:at + 4]
+        if time.monotonic() > deadline:
+            return None, []
+        time.sleep(0.5)
 
 
 def toggle_state(element):
@@ -3039,16 +3063,21 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
     label = f"{ALPHA_IF_DELETED}: {ALPHA_ITEM}"
     with journey.step(f"verified estimates: {label} as the driver computes it"):
         result_view(gui, "tables")
-        open_verified_estimates(gui)
-        row, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(label)}(?:\n|$)", timeout=150,
-                           moves=90)
-        cells = [text for _, text in row_cells(gui, row)]
-        journey.facts["verified_estimate_row"] = cells
-        value = cells[cells.index(label) + 1] if label in cells[:-1] else None
+        header, first_row = open_verified_estimates(gui)
+        # Its row in the tree's order, not by screen position: see
+        # fold_row_into_view (the CI run of 3a7aade read this row with the
+        # cells of the item table's ZEP04 row).
+        value, shown = cell_after(gui, label)
+        journey.facts["verified_estimate_row"] = shown
         expect(value is not None and same_as_shown(expected["alpha_if_deleted"], value),
                f"{label} shown as {value!r}; the driver's numpy value "
                f"{expected['alpha_if_deleted']:.4f}")
-        shot_at(gui, row, "alpha if deleted, verified estimates")
+        row = gui.query(label)[0]
+        shot_at(gui, row, "alpha if deleted, verified estimates",
+                box=fold_row_into_view(gui, header, first_row, row))
+        # Closed again, as a person leaves it once the line is read: the item
+        # table below is then where UI Automation reports it.
+        journey.facts["verified_estimates_closed"] = close_verified_estimates(gui, header)
     with journey.step(f"the α-if-item-deleted table: {ALPHA_ITEM} as the driver computes it"):
         find_text(gui, item_table_title(expected), timeout=180, moves=120)
         header, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(ALPHA_IF_DELETED)}(?:\n|$)",
@@ -3927,20 +3956,34 @@ def open_interpretation(gui: Gui) -> None:
     raise StepFailure("the Interpretation section did not open")
 
 
-def open_verified_estimates(gui: Gui) -> None:
+VERIFIED_ESTIMATES = re.escape(": verified estimates") + r"(\n|$)"
+
+
+def fold_rows(gui: Gui, wait: float):
+    """The column header *Parameter* of the open fold of verified estimates
+    (None: it is closed), looked up in the tree, not on screen: see
+    fold_row_into_view. The method's own tables name their columns
+    otherwise, and a closed fold builds none of its rows."""
+    deadline = time.monotonic() + wait
+    while True:
+        found = gui.query("Parameter")
+        if found or time.monotonic() > deadline:
+            return found[0] if found else None
+        time.sleep(0.5)
+
+
+def open_verified_estimates(gui: Gui) -> tuple[object, object]:
     """Open the folded list of verified estimates in the result's Tables view
     (SAI Phase 3, D16: a list of more than 30 rows, above the method's own
     tables, is folded under its number and title), unless it is open
-    already: a click on an open section closes it. Its column header
-    *Parameter* shows that it is open; the method's own tables name their
-    columns otherwise, and a closed fold builds none of its rows."""
-    pattern = re.escape(": verified estimates") + r"(\n|$)"
-    find_text(gui, regex=pattern, first="up")
+    already: a click on an open section closes it. Returns its header and
+    its table's first row, the column header *Parameter*."""
+    header, _ = find_text(gui, regex=VERIFIED_ESTIMATES, first="up")
     for attempt in range(3):
-        with contextlib.suppress(StepFailure):
-            find_text(gui, "Parameter", exact=True, timeout=6, moves=3)
-            return
-        header, _ = find_text(gui, regex=pattern, first="up")
+        first_row = fold_rows(gui, wait=1 if attempt == 0 else 6)
+        if first_row is not None:
+            return header, first_row
+        header, _ = find_text(gui, regex=VERIFIED_ESTIMATES, first="up")
         if not gui.clickable(header):
             raise StepFailure("the verified estimates' header cannot be scrolled into view")
         if attempt == 0:
@@ -3951,7 +3994,51 @@ def open_verified_estimates(gui: Gui) -> None:
             except Exception:
                 Gui.activate(header)
         time.sleep(1.0)
-    raise StepFailure("the verified estimates did not open")
+    first_row = fold_rows(gui, wait=6)
+    if first_row is None:
+        raise StepFailure("the verified estimates did not open")
+    return header, first_row
+
+
+def fold_row_into_view(gui: Gui, header, first_row, row) -> tuple[int, int, int, int] | None:
+    """Scroll ``row``, a row of the open fold under ``header`` whose first
+    row is ``first_row``, onto the screen; returns where it is shown (left,
+    top, right, bottom), or None.
+
+    UI Automation keeps reporting the rows of an open fold (an
+    ExpansionTile) where they were when it opened, however the page
+    scrolls, while its header and everything outside it move with the page.
+    In the CI run of 3a7aade the row "α if deleted: ZEP04" was reported
+    about 6,000 px below where it was shown, level with the item table's
+    ZEP04 row, and was read with that row's cells. The rows keep their
+    distances from one another and the first row starts where the header
+    ends, so the header places a row (also once the positions are right)."""
+    with contextlib.suppress(Exception):
+        own, first = row.element_info.rectangle, first_row.element_info.rectangle
+        below, height = own.top - first.top, own.height()
+        _, top, _, bottom = gui.content_box()
+        lowest = (gui.footer_top() or bottom) - 20 - height
+        for _ in range(60):
+            shown = header.element_info.rectangle.bottom + below
+            if top + 40 <= shown <= lowest:
+                return own.left, shown, own.right, shown + height
+            gui.wheel(-2 if shown > lowest else 2)
+    return None
+
+
+def close_verified_estimates(gui: Gui, header) -> bool:
+    """Close the fold opened by open_verified_estimates with a click on its
+    header (it moves with the page); True once its rows have left the tree."""
+    if fold_rows(gui, wait=0) is not None:
+        gui.scroll_into_view(header)
+        if gui.clickable(header):
+            header.click_input()
+    deadline = time.monotonic() + 10
+    while fold_rows(gui, wait=0) is not None:
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.5)
+    return True
 
 
 def saved_entries(gui: Gui, title: str, method: str, wait: float = 15) -> dict:
