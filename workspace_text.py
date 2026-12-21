@@ -635,9 +635,10 @@ T: dict[str, tuple[str, str, str]] = {
                            "Ko pētījums salīdzina vai saista, un kam jābūt spēkā metodei.",
                            "Что исследование сравнивает или связывает и что должно выполняться для метода."),
     "journey.method": ("Method", "Metode", "Метод"),
-    "journey.method.tip": ("The recommended method and its alternatives, or any of the 15 methods.",
-                           "Ieteiktā metode un alternatīvas vai jebkura no 15 metodēm.",
-                           "Рекомендуемый метод и альтернативы или любой из 15 методов."),
+    # SAI Phase 1 (audit N10): no method count that goes stale when methods are added.
+    "journey.method.tip": ("The recommended method and its alternatives, or any method under “All methods”.",
+                           "Ieteiktā metode un alternatīvas vai jebkura metode sadaļā “Visas metodes”.",
+                           "Рекомендуемый метод и альтернативы или любой метод в разделе «Все методы»."),
     "journey.result": ("Result", "Rezultāts", "Результат"),
     "journey.result.tip": ("Estimates, figure, assumptions and where the numbers come from.",
                            "Novērtējumi, attēls, pieņēmumi un skaitļu izcelsme.",
@@ -1216,6 +1217,13 @@ T: dict[str, tuple[str, str, str]] = {
     "results.estimates": ("Key estimates", "Galvenie novērtējumi", "Ключевые оценки"),
     "results.table": ("APA-style table", "APA stila tabula", "Таблица в стиле APA"),
     "results.figure": ("Figure", "Attēls", "Рисунок"),
+    # SAI Phase 1 (audit N9): the caption under a result's figure carries the
+    # number the PNG and Word exports print.
+    "results.figure_caption": ("Figure {number}. {title}", "{number}. attēls. {title}",
+                               "Рисунок {number}. {title}"),
+    "results.figure_number_invalid": ("Enter a whole number from 1 to 999.",
+                                      "Ievadiet veselu skaitli no 1 līdz 999.",
+                                      "Введите целое число от 1 до 999."),
     "results.enlarge": ("Enlarge figure", "Palielināt attēlu", "Увеличить рисунок"),
     "results.interpretation": ("Interpretation", "Interpretācija", "Интерпретация"),
     "results.notes": ("Researcher interpretation (optional, unverified)",
@@ -1374,7 +1382,8 @@ T: dict[str, tuple[str, str, str]] = {
     "plan.saved": ("Saved as version {version}. Earlier versions are kept.", "Saglabāts kā {version}. versija. Iepriekšējās versijas tiek glabātas.", "Сохранено как версия {version}. Прежние версии сохраняются."),
     "plan.unchanged": ("No changes since the last version.", "Kopš pēdējās versijas nav izmaiņu.", "Изменений с последней версии нет."),
     "plan.invalid": ("The plan was not saved: {reason}", "Plāns netika saglabāts: {reason}", "План не сохранён: {reason}"),
-    "plan.history": ("Plan history ({count} versions)", "Plāna vēsture ({count} versijas)", "История плана (версий: {count})"),
+    # SAI Phase 1 (audit N10): "{versions}" is count_text(…, "versions"): "1 version", not "1 versions".
+    "plan.history": ("Plan history ({versions})", "Plāna vēsture ({versions})", "История плана ({versions})"),
     "plan.version_line": ("Version {version} · {when} · {count} hypotheses · {runs} results existed", "{version}. versija · {when} · hipotēzes: {count} · rezultāti jau bija: {runs}", "Версия {version} · {when} · гипотез: {count} · результатов уже было: {runs}"),
     "plan.standing.confirmatory": ("Planned before any result", "Plānota pirms jebkura rezultāta", "Запланирована до любых результатов"),
     "plan.standing.added_after_results": ("Added after {runs} results were calculated: exploratory unless justified", "Pievienota pēc {runs} rezultātu aprēķina: izpētes, ja nav pamatots citādi", "Добавлена после расчёта результатов ({runs}): поисковая, если не обосновано иное"),
@@ -1439,6 +1448,8 @@ T: dict[str, tuple[str, str, str]] = {
     "q.preview_phone": ("Phone width", "Tālruņa platums", "Ширина телефона"),
     "q.add": ("Add question", "Pievienot jautājumu", "Добавить вопрос"),
     "q.template": ("Start from a template", "Sākt no veidnes", "Начать с шаблона"),
+    # SAI Phase 1 (audit N10): the button under the template list (it said "Continue").
+    "q.template.use": ("Use this template", "Izmantot šo veidni", "Использовать этот шаблон"),
     "q.import": ("Import PDF / Word…", "Importēt PDF / Word…", "Импорт PDF / Word…"),
     "q.empty": ("No questions yet. Add one or start from a template.",
                 "Jautājumu vēl nav. Pievienojiet vai sāciet no veidnes.",
@@ -1986,7 +1997,11 @@ T: dict[str, tuple[str, str, str]] = {
         "Nav obligāts un pēc noklusējuma izslēgts. Metožu ieteikumi balstās uz dokumentētiem, deterministiskiem noteikumiem un citētiem avotiem. Kad iestatījumos pievienojat pakalpojumu sniedzēju ar savu API atslēgu, katram rezultātam ir sadaļa “MI asistents”: tas sagatavo skaidrojumu un teksta melnrakstus, ko pārbaudāt jūs, un nekad neaprēķina un nemaina rezultātu. Katru pieprasījumu vispirms redzat, un tas tiek nosūtīts tikai pēc pogas “Sūtīt”; skaitļi, kuru nav nosūtītajā tekstā, tiek atzīmēti. Bez pakalpojumu sniedzēja vai interneta savienojuma viss pārējais darbojas kā līdz šim.",
         "Необязателен и по умолчанию выключен. Рекомендации по методам основаны на документированных детерминированных правилах и источниках. Когда вы подключите провайдера со своим API-ключом в настройках, у каждого результата появится раздел «ИИ-помощник»: он готовит черновики пояснений и текста для вашей проверки и никогда не вычисляет и не меняет результат. Каждый запрос сначала показывается вам и отправляется только после нажатия «Отправить», а числа, которых нет в отправленном тексте, отмечаются. Без провайдера или интернета всё остальное работает как прежде.",
     ),
-    "sc.areas": ("Go to Home … Reports", "Pāriet uz Sākums … Atskaites", "Перейти: Главная … Отчёты"),
+    # SAI Phase 1 (audit N10): each shortcut is named (the Project page is not
+    # one of Ctrl+1 … Ctrl+6; it has Ctrl+7 while a project is open).
+    "sc.areas": ("Go to {areas}", "Pāriet uz: {areas}", "Перейти: {areas}"),
+    "sc.project": ("Go to the open project's page", "Pāriet uz atvērtā projekta lapu",
+                   "Перейти на страницу открытого проекта"),
     "sc.sidebar": ("Collapse or expand the sidebar", "Sakļaut vai izvērst sānjoslu",
                    "Свернуть или развернуть панель"),
     "sc.open": ("Open a data file", "Atvērt datu failu", "Открыть файл данных"),
@@ -4870,6 +4885,9 @@ T.update({
     "vars.role.predictors": ("a predictor", "prognozētājs", "предиктор"),
     "vars.role.items": ("an item", "jautājums", "пункт"),
     "vars.role.variable": ("the variable", "mainīgais", "переменная"),
+    # SAI Phase 1 (audit N8): the marker of a prepared dataset, shown in the
+    # interface language (stored in projects as " (prepared)"). LV/RU drafts.
+    "data.prepared_suffix": ("(prepared)", "(sagatavota)", "(подготовленная)"),
     # SAI Phase 1 (audit N1): the Stage 37 roles. LV/RU are drafts for native review.
     "vars.role.mediators": ("a mediator (M)", "mediators (M)", "медиатор (M)"),
     "vars.role.w": ("the moderator (W)", "moderators (W)", "модератор (W)"),
@@ -5232,6 +5250,9 @@ PLURALS: dict[str, dict[str, tuple[str, ...]]] = {
     # Stage 37 (D11): a report section's parts ("1 part", not "1 parts").
     "parts": {"en": ("part", "parts"), "lv": ("daļa", "daļas", "daļu"),
               "ru": ("часть", "части", "частей")},
+    # SAI Phase 1 (audit N10): the plan's saved versions.
+    "versions": {"en": ("version", "versions"), "lv": ("versija", "versijas", "versiju"),
+                 "ru": ("версия", "версии", "версий")},
 }
 
 

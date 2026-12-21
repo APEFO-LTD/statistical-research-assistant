@@ -37,7 +37,7 @@ import flet as ft
 import research_workflow as rw
 import workspace_components as wc
 import workspace_tokens as tk
-from workspace_text import label as engine_label
+from workspace_text import count_text, label as engine_label
 
 EMPTY_PLAN = {"objectives": "", "design": "", "population": "", "ethics": "",
               "preregistration": "", "questions": [], "hypotheses": []}
@@ -270,7 +270,8 @@ class ResearchPlanCard:
                                          runs=v["runs_before"])
                                 + (f" · {v['note']}" if v["note"] else ""),
                                 data=f"plan-version-{v['version']}") for v in history]
-            rows.append(wc.expansion(ui, wc.text(ui, ui.t("plan.history", count=len(history)),
+            versions = count_text(ui.language, len(history), "versions")
+            rows.append(wc.expansion(ui, wc.text(ui, ui.t("plan.history", versions=versions),
                                                  tk.TYPE_LABEL), lines, key="plan-history",
                                      opened=self.opened, data="plan-history"))
         return wc.card(ui, rows, title=ui.t("plan.title"), data="project-plan")

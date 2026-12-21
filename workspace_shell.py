@@ -799,6 +799,19 @@ class WorkspaceApp:
         except Exception:  # pragma: no cover - no page on screen
             pass
 
+    def scroll_to_top(self) -> None:
+        """Show the page on screen from its top: a view that replaces another
+        on the same route (an analysis form opened from the catalog) must
+        not open at the scroll position of the view before it (SAI Phase 1,
+        audit N11). The page keeps its key, so its scroll position is kept."""
+        column = self.page_control
+        if column is None or self.page is None:
+            return
+        try:
+            self.page.run_task(column.scroll_to, offset=0, duration=0)
+        except Exception:  # pragma: no cover - no page on screen
+            pass
+
     def reveal(self, key: str) -> None:
         """Scroll the page on screen to the control with ``ft.ScrollKey(key)``
         (an item reached with the keyboard, or restored after a restart)."""
@@ -925,9 +938,12 @@ class WorkspaceApp:
         fg = ui.p.on_accent_subtle if selected else ui.p.text_secondary
         row = [ft.Icon(icon, size=20, color=ui.p.accent if selected else ui.p.text_secondary)]
         if expanded:
+            # SAI Phase 1 (audit N8): a long label (RU "Классический интерфейс")
+            # takes a second line instead of being cut in the 232 px sidebar.
             row.append(ft.Text(label, size=ui.size(14), color=fg, expand=True,
                                weight=ft.FontWeight.W_600 if selected else ft.FontWeight.W_500,
-                               max_lines=1, overflow=ft.TextOverflow.ELLIPSIS))
+                               max_lines=2, overflow=ft.TextOverflow.ELLIPSIS,
+                               style=ft.TextStyle(height=1.15)))
             if badge:
                 row.append(ft.Container(
                     ft.Text(badge, size=ui.size(12), color=ui.p.on_accent_subtle),
@@ -939,6 +955,8 @@ class WorkspaceApp:
             content=ft.Row([indicator, *row], spacing=tk.SPACE_3,
                            vertical_alignment=ft.CrossAxisAlignment.CENTER),
             on_click=on_click, data=f"nav-{key}",
+            # No tooltip while the label is shown: Windows UI Automation adds a
+            # tooltip to the button's name, which the journeys match exactly.
             tooltip=None if expanded else label,
             height=tk.CONTROL_HEIGHT,
             style=ft.ButtonStyle(
@@ -1023,10 +1041,15 @@ class WorkspaceApp:
         left: list[ft.Control] = [self._project_chip()]
         if s.has_data:
             rows, cols = len(s.df), len(s.df.columns)
+            # SAI Phase 1 (audit N8): "(prepared)" in the interface language,
+            # and a long file name shortened so the bar stays on one row; the
+            # whole name is in the tooltip.
+            name = shown_source(ui, s.source_name)
             left.append(wc.chip(
-                ui, f"{s.source_name} · {count_text(ui.language, rows, 'rows')} · "
+                ui, f"{shorten(name, 28)} · {count_text(ui.language, rows, 'rows')} · "
                 f"{count_text(ui.language, cols, 'variables')}", "neutral",
-                icon=ft.Icons.TABLE_CHART_OUTLINED, tooltip=ui.t("context.open_data_tip"),
+                icon=ft.Icons.TABLE_CHART_OUTLINED,
+                tooltip=f"{name}\n{ui.t('context.open_data_tip')}",
                 on_click=lambda e: self.navigate("data"), data="context-dataset"))
             pending = s.pending_levels()
             if pending:
@@ -1231,6 +1254,8 @@ class WorkspaceApp:
         key = (e.key or "").upper()
         if e.ctrl and not e.alt and key in {str(i) for i in range(1, 7)}:
             self.navigate(AREAS[int(key) - 1])
+        elif e.ctrl and not e.alt and key == "7" and self.projects.active:
+            self.navigate("project")      # SAI Phase 1 (audit N10): the seventh sidebar item
         elif e.ctrl and key == "B":
             self.toggle_sidebar()
         elif e.ctrl and key == "O":
@@ -1407,6 +1432,23 @@ class HomePage:
         self.app.render()
 
 
+PREPARED_SUFFIX = " (prepared)"     # the stored marker of a prepared dataset's name
+
+
+def shown_source(ui, name: str) -> str:
+    """A dataset name as shown: the stored English marker " (prepared)"
+    (kept in projects for compatibility) in the interface language."""
+    name = name or ""
+    if name.endswith(PREPARED_SUFFIX):
+        return f"{name[:-len(PREPARED_SUFFIX)]} {ui.t('data.prepared_suffix')}"
+    return name
+
+
+def shorten(text: str, limit: int) -> str:
+    """``text`` cut to ``limit`` characters with an ellipsis."""
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
 class DataPage:
     PREVIEW_ROWS = 12
 
@@ -1461,8 +1503,8 @@ class DataPage:
                     on_select=self._on_source, width=300,
                     data="data-source"))
         stats = ft.ResponsiveRow([
-            wc.stat(ui, ui.t("data.source"), s.source_name, col={"xs": 12, "md": 6, "lg": 3},
-                    max_lines=1, data="data-source-name"),
+            wc.stat(ui, ui.t("data.source"), shown_source(ui, s.source_name),
+                    col={"xs": 12, "md": 6, "lg": 3}, max_lines=1, data="data-source-name"),
             wc.stat(ui, ui.t("data.rows"), str(len(df)), col={"xs": 6, "md": 3, "lg": 3}),
             wc.stat(ui, ui.t("data.variables"), str(len(df.columns)),
                     col={"xs": 6, "md": 3, "lg": 3}),
@@ -1797,8 +1839,8 @@ class DataPage:
 
 
 class HelpPage:
-    SHORTCUTS = (("Ctrl+1 … Ctrl+6", "sc.areas"), ("Ctrl+B", "sc.sidebar"),
-                 ("Ctrl+O", "sc.open"), ("Ctrl+Enter", "sc.run"),
+    SHORTCUTS = (("Ctrl+1 … Ctrl+6", "sc.areas"), ("Ctrl+7", "sc.project"),
+                 ("Ctrl+B", "sc.sidebar"), ("Ctrl+O", "sc.open"), ("Ctrl+Enter", "sc.run"),
                  ("Ctrl+Shift+L", "sc.theme"), ("F1", "sc.help"))
 
     def __init__(self, app: WorkspaceApp):
@@ -1806,7 +1848,12 @@ class HelpPage:
 
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        shortcuts = [wc.labeled(ui, keys, ui.t(key)) for keys, key in self.SHORTCUTS]
+        # Each area is named with its key (SAI Phase 1, audit N10), from the
+        # same list the keys navigate by, so the text cannot drift from them.
+        areas = ", ".join(f"{number} {ui.t(f'nav.{area}')}"
+                          for number, area in enumerate(AREAS, start=1))
+        shortcuts = [wc.labeled(ui, keys, ui.t(key, areas=areas) if key == "sc.areas"
+                                else ui.t(key)) for keys, key in self.SHORTCUTS]
         cards = [
             wc.page_header(ui, ui.t("help.title")),
             wc.card(ui, shortcuts, title=ui.t("help.shortcuts"), data="help-shortcuts"),

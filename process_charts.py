@@ -142,23 +142,54 @@ def _path_diagram(ax, result) -> None:
     ax.set_ylim(0, 10)
     k = len(spec.mediators)
 
-    def box(x, y, text):
-        ax.text(x, y, textwrap.fill(text, 16), ha="center", va="center", fontsize=8,
-                bbox=dict(boxstyle="round,pad=0.4", facecolor="#EEF2FA", edgecolor=COLORS[0]))
+    def box(x, y, text, values=""):
+        shown = textwrap.fill(text, 24 if values else 16) + (f"\n{values}" if values else "")
+        return ax.text(x, y, shown, ha="center", va="center", fontsize=8,
+                       bbox=dict(boxstyle="round,pad=0.4", facecolor="#EEF2FA",
+                                 edgecolor=COLORS[0]))
+
+    def on_path(x, y, text):
+        # SAI Phase 1 (audit N9): each estimate sits on its own arrow, over a
+        # white patch, so that it never touches another line and is never
+        # read against the wrong path.
+        ax.text(x, y, text, ha="center", va="center", fontsize=8, color=COLORS[1], zorder=3,
+                bbox=dict(boxstyle="round,pad=0.15", facecolor="white", edgecolor="none"))
 
     box(1.4, 2.2, f"X: {spec.x}")
     box(8.6, 2.2, f"Y: {spec.y}")
-    ys = np.linspace(8.4, 5.4, k) if k > 1 else [7.6]
+    # Three or four parallel mediators fan out from X so closely that no spot
+    # on the arrows keeps a label clear of the neighbouring paths: there the
+    # estimates are printed inside each mediator's box instead.
+    crowded = k > 2
+    ys = np.linspace(9.2, 4.8, k) if crowded else (np.linspace(8.4, 5.4, k) if k > 1 else [7.6])
     for j, (mediator, y) in enumerate(zip(spec.mediators, ys)):
-        box(5.0, y, f"M: {mediator}")
         a = result.estimate(f"a:m{j}").value
         b = result.estimate(f"b:m{j}").value
-        ax.annotate("", xy=(4.0, y - 0.3), xytext=(2.0, 2.9),
+        a_name, b_name = (f"$a_{j + 1}$", f"$b_{j + 1}$") if k > 1 else ("a", "b")
+        name = f"M{j + 1}: {mediator}" if k > 1 else f"M: {mediator}"
+        if crowded:
+            # The arrows meet the middle of the box's left and right sides
+            # (positions relative to the box itself, so they hold whatever
+            # the name's width), which keeps them clear of the other boxes.
+            label = box(5.0, y, name, f"{a_name} = {a:.3f}   {b_name} = {b:.3f}")
+            edge = label.get_bbox_patch()
+            ax.annotate("", xy=(0.0, 0.5), xycoords=label, xytext=(2.0, 2.9),
+                        textcoords="data", arrowprops=dict(arrowstyle="->", color="#333333",
+                                                           patchB=edge, shrinkB=1))
+            ax.annotate("", xy=(8.0, 2.9), xycoords="data", xytext=(1.0, 0.5),
+                        textcoords=label, arrowprops=dict(arrowstyle="->", color="#333333",
+                                                          patchA=edge, shrinkA=1))
+            continue
+        box(5.0, y, name)
+        a_end, b_start = (4.0, y - 0.3), (6.0, y - 0.3)
+        ax.annotate("", xy=a_end, xytext=(2.0, 2.9),
                     arrowprops=dict(arrowstyle="->", color="#333333"))
-        ax.annotate("", xy=(8.0, 2.9), xytext=(6.0, y - 0.3),
+        ax.annotate("", xy=(8.0, 2.9), xytext=b_start,
                     arrowprops=dict(arrowstyle="->", color="#333333"))
-        ax.text(2.7, (y + 2.9) / 2, f"a = {a:.3f}", fontsize=8, color=COLORS[1], ha="right")
-        ax.text(7.3, (y + 2.9) / 2, f"b = {b:.3f}", fontsize=8, color=COLORS[1], ha="left")
+        # Where the arrows of two parallel mediators lie furthest apart: 70 %
+        # of the way from X to M and 30 % of the way from M to Y.
+        on_path(2.0 + 0.7 * 2.0, 2.9 + 0.7 * (a_end[1] - 2.9), f"{a_name} = {a:.3f}")
+        on_path(6.0 + 0.3 * 2.0, b_start[1] + 0.3 * (2.9 - b_start[1]), f"{b_name} = {b:.3f}")
     ax.annotate("", xy=(7.4, 2.2), xytext=(2.6, 2.2),
                 arrowprops=dict(arrowstyle="->", color="#333333"))
     direct = result.estimate("direct").value

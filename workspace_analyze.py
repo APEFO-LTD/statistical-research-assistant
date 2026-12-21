@@ -1166,6 +1166,7 @@ class AnalyzePage:
         self.form_confirms, self.form_scopes = dict(self.confirms), dict(self.confirm_scopes)
         self.form_reconfirm = set()
         self.app.render()
+        self.app.scroll_to_top()          # the form starts at its top (audit N11)
 
     async def _run_guided(self, e=None):
         """Run the analysis on screen (Run, Run again, Ctrl+Enter) — only with
@@ -1324,6 +1325,7 @@ class AnalyzePage:
         self.message = (self.app.t("analyze.recent_notice", method=METHODS[key].title,
                                    time=f"{entry.created:%H:%M}"), "info")
         self.app.render()
+        self.app.scroll_to_top()          # the form starts at its top (audit N11)
 
     def _open_method(self, key: str):
         self.method = key
@@ -1332,6 +1334,7 @@ class AnalyzePage:
         self.form_options = default_options(METHODS[key])
         self.message = None
         self.app.render()
+        self.app.scroll_to_top()          # the form starts at its top (audit N11)
 
     def _form_holding(self) -> dict:
         """The form's confirmations that hold for its analysis (Stage 36.8,
@@ -1698,11 +1701,14 @@ class ResultsPage:
                                                 data="result-answer")],
                                    title=ui.t("results.answer"), data="result-summary")
         if run.png:
-            from apa_figures import section_embeds_figure_header
+            from apa_figures import screen_figure_png
 
-            embedded = section_embeds_figure_header(run.section)
+            # SAI Phase 1 (audit N9): the chart's own fixed "Figure N" header
+            # is not shown; the caption carries the number set under
+            # Exports, the one the PNG and Word exports print.
+            caption = self._figure_caption(run)
             figure_card = wc.card(ui, [wc.figure(
-                ui, run.png, caption_text="" if embedded else run.title,
+                ui, screen_figure_png(run.png, run.section), caption_text=caption,
                 on_enlarge=lambda e: self._enlarge(run), enlarge_label=ui.t("results.enlarge"),
                 max_height=360 if wide and answer else 460), self._edit_chart(entry)],
                 title=ui.t("results.figure"), data="result-figure")
@@ -2034,11 +2040,37 @@ class ResultsPage:
         self.feedback[entry.id] = await copy_to_clipboard(self.app, entry.run.png)
         self.app.render()
 
+    def _figure_no(self) -> int | None:
+        """The figure number typed under Exports, when it is a whole number
+        from 1 to 999 (the range the exports accept); otherwise None."""
+        text = (self.figure_number or "").strip()
+        if not text.isdigit():
+            return None
+        number = int(text)
+        return number if 1 <= number <= 999 else None
+
+    def _figure_caption(self, run) -> str:
+        number = self._figure_no()
+        if number is None:
+            return run.title
+        return self.app.ui.t("results.figure_caption", number=number, title=run.title)
+
+    def _figure_typed(self, e) -> None:
+        # Kept as typed; the page is not rebuilt per keystroke (Stage 34.5).
+        self.figure_number = e.control.value or ""
+
+    def _figure_left(self, e=None) -> None:
+        # Leaving the field shows the number in the caption (or the error).
+        self.app.render()
+
     def _enlarge(self, run):
+        from apa_figures import screen_figure_png
+
         ui = self.app.ui
         dialog = ft.AlertDialog(
-            title=wc.heading(ui, run.title, tk.TYPE_TITLE_S),
-            content=ft.Container(ft.Image(src=run.png, fit=ft.BoxFit.CONTAIN),
+            title=wc.heading(ui, self._figure_caption(run), tk.TYPE_TITLE_S),
+            content=ft.Container(ft.Image(src=screen_figure_png(run.png, run.section),
+                                          fit=ft.BoxFit.CONTAIN),
                                  width=min(1100, self.app.content_width),
                                  bgcolor="#FFFFFF"),
             actions=[wc.button(ui, ui.t("common.close"),
@@ -2081,15 +2113,19 @@ class ResultsPage:
     def _exports(self, entry, evidence, reviewed) -> ft.Control:
         ui = self.app.ui
         run = entry.run
-        figure_number = wc.text_field(ui, "Figure number", self.figure_number, width=150,
-                                      on_change=lambda e: setattr(self, "figure_number",
-                                                                  e.control.value or "1"))
+        figure_number = wc.text_field(ui, ui.t("chart.figure_number"), self.figure_number,
+                                      width=170, on_change=self._figure_typed,
+                                      data="export-figure-number")
+        figure_number.on_blur = self._figure_left
+        figure_number.on_submit = self._figure_left
+        if self._figure_no() is None:
+            figure_number.error_text = ui.t("results.figure_number_invalid")
         # The outcome of the last save or copy sits right under the buttons.
         feedback = ([wc.notice(ui, *self.feedback[entry.id], data="result-feedback")]
                     if entry.id in self.feedback else [])
         settings = wc.caption(ui, ui.t(
             "prov.export_settings", reviewed=len([a for a in evidence.assumptions if a in reviewed]),
-            total=len(evidence.assumptions), figure=self.figure_number or "1",
+            total=len(evidence.assumptions), figure=self._figure_no() or "—",
             title=self.app.session.report.title or "—",
             notes=ui.t("common.yes") if entry.note.strip() else ui.t("common.no")),
             data="result-export-settings")
@@ -2122,6 +2158,7 @@ class ResultsPage:
 
         run = entry.run
         section = run.section
+        number = self._figure_no() or 1
         if kind == "text":
             output = AnalysisOutput(title=run.title, report=self.complete_report(run), png=run.png)
             return f"{section}_report.txt", lambda path: save_selected_output(path, output, "text")
@@ -2131,7 +2168,7 @@ class ResultsPage:
                     "omega" if section == "reliability" and "omega" in run.title.lower()
                     else section)
                 png = make_apa7_export_png(
-                    run.png, run.title, figure_number=int((self.figure_number or "1").strip()),
+                    run.png, run.title, figure_number=number,
                     note=note, strip_embedded_caption=section_embeds_figure_header(section))
                 output = AnalysisOutput(title=run.title, report=self.complete_report(run), png=png)
                 return save_selected_output(path, output, "image")
@@ -2143,10 +2180,15 @@ class ResultsPage:
         return f"{section}_apa7_draft.docx", lambda path: save_apa_docx(
             path, evidence, reviewed=reviewed, researcher_notes=notes,
             study_title=self.app.session.report.title, figure_title=run.title,
-            figure_note=figure_note)
+            figure_note=figure_note, figure_number=number)
 
     async def _save(self, entry, kind: str):
         app = self.app
+        if (kind == "image" or (kind == "docx" and entry.run.png)) and self._figure_no() is None:
+            # Never export a number other than the one in the field.
+            self.feedback[entry.id] = (app.t("results.figure_number_invalid"), "warning")
+            app.render()
+            return
         if kind == "docx" and not await app.projects.ensure_result(entry):
             self.feedback[entry.id] = (app.t("results.not_reproducible"), "warning")
             app.render()

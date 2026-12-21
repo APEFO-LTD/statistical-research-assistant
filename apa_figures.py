@@ -5,6 +5,7 @@ requires figure number, italic title, legible axes and figure notes; users
 must still check journal-specific image resolution, captions and ordering.
 """
 
+from functools import lru_cache
 from io import BytesIO
 import textwrap
 
@@ -73,6 +74,52 @@ def section_embeds_figure_header(section: str) -> bool:
     return section in EMBEDDED_CAPTION_SECTIONS
 
 
+# The band at the top of an embedded-caption chart that holds its fixed
+# "Figure N" and italic title: about the top 10 % of the image.
+HEADER_FRACTION = 0.10
+
+
+def embedded_header_rows(image: Image.Image) -> int:
+    """How many rows at the top hold the chart's own "Figure N" header.
+
+    The fixed 10 % band can end on the title's last line (its underscores
+    and descenders), so the cut moves down to the first blank row between
+    8.5 % and 14 % of the height; a chart with no blank row there (its plot
+    reaches into the band) is cut at the fixed 10 %. Plot pixels below the
+    header are never removed (SAI Phase 1, audit N9)."""
+    height = image.height
+    fixed = int(height * HEADER_FRACTION)
+    gray = image.convert("L")
+    for row in range(int(height * 0.085), int(height * 0.14)):
+        line = gray.crop((0, row, image.width, row + 1))
+        if line.getextrema()[0] >= 245:
+            return max(row, 1)
+    return fixed
+
+
+@lru_cache(maxsize=8)
+def screen_figure_png(png: bytes, section: str) -> bytes:
+    """The figure as the Results page shows it (SAI Phase 1, audit N9).
+
+    A chart that prints a fixed legacy "Figure N" header (see
+    ``EMBEDDED_CAPTION_SECTIONS``) is shown without that header, the band the
+    PNG export removes too, so that the only figure number on screen is the
+    one the researcher sets and exports. Its note band stays. Every other
+    chart is returned unchanged, as is anything that is not a readable PNG.
+    """
+    if not section_embeds_figure_header(section) or not png.startswith(PNG_SIGNATURE):
+        return png
+    try:
+        with Image.open(BytesIO(png)) as opened:
+            image = opened.convert("RGB")
+        top = embedded_header_rows(image)
+        output = BytesIO()
+        image.crop((0, top, image.width, image.height)).save(output, format="PNG")
+        return output.getvalue()
+    except Exception:  # noqa: BLE001 - a figure that cannot be cropped is shown whole
+        return png
+
+
 def make_apa7_export_png(
     original_png: bytes, title: str, *,
     figure_number: int = 1, note: str = DEFAULT_NOTE,
@@ -107,7 +154,7 @@ def make_apa7_export_png(
         # layouts reserve roughly 10–15% top and 8–12% bottom for captions.
         # Crop *only* those reserved margins; the axes retain the whole
         # statistical image. User-specified title/note replace them below.
-        top = int(source_image.height * 0.10)
+        top = embedded_header_rows(source_image)
         bottom = int(source_image.height * 0.925)
         if bottom - top < 50:
             raise ValueError("Original PNG too short to replace its caption.")

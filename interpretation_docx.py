@@ -162,10 +162,17 @@ def build_apa_docx(
     figure_title: str = "",
     figure_note: str = "",
     include_original_report: bool = True,
+    figure_number: int = 1,
 ) -> Document:
-    """Create a reviewable Word document, not a claimed journal-ready manuscript."""
+    """Create a reviewable Word document, not a claimed journal-ready manuscript.
+
+    ``figure_number`` is the number the researcher gave the figure (the
+    Results page's field, 1–999), printed above it (SAI Phase 1, audit N9)."""
     if not isinstance(evidence, AnalysisEvidence):
         raise ValueError("A calculated analysis snapshot is required.")
+    if isinstance(figure_number, bool) or not isinstance(figure_number, int) \
+            or not 1 <= figure_number <= 999:
+        raise ValueError("Figure number must be a whole number from 1 to 999.")
     if len(researcher_notes) > 10_000:
         raise ValueError("Researcher interpretation is too long (limit: 10,000 characters).")
     if len(study_title) > 250 or len(figure_title) > 250 or len(figure_note) > 1000:
@@ -245,7 +252,7 @@ def build_apa_docx(
 
     if evidence.figure_png is not None:
         document.add_heading("Figure", level=1)
-        _title(document, "Figure 1", figure_title.strip() or evidence.title)
+        _title(document, f"Figure {figure_number}", figure_title.strip() or evidence.title)
         body = _figure_body(evidence.figure_png, evidence.section)
         with Image.open(body) as figure:
             ratio = figure.height / figure.width
@@ -297,6 +304,7 @@ def save_apa_docx(
     figure_title: str = "",
     figure_note: str = "",
     include_original_report: bool = True,
+    figure_number: int = 1,
 ) -> Path:
     """Write only to a user-chosen local .docx destination."""
     destination = Path(path).expanduser()
@@ -308,6 +316,7 @@ def save_apa_docx(
         evidence, reviewed=reviewed, researcher_notes=researcher_notes,
         study_title=study_title, figure_title=figure_title,
         figure_note=figure_note, include_original_report=include_original_report,
+        figure_number=figure_number,
     )
     document.save(destination)
     return destination

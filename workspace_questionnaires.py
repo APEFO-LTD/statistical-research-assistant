@@ -280,7 +280,7 @@ class QuestionnairesPage:
             wc.caption(ui, ui.t("q.drag_hint")),
             wc.divider(ui),
             templates,
-            wc.button(ui, ui.t("common.continue"), self._load_template, kind="quiet",
+            wc.button(ui, ui.t("q.template.use"), self._load_template, kind="quiet",
                       icon=ft.Icons.AUTO_AWESOME_MOSAIC_OUTLINED, data="q-template-load"),
         ], title=ui.t("q.questions"), padding=tk.SPACE_4, data="q-list-pane")
 
