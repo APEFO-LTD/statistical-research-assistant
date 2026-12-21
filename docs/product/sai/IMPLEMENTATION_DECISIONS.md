@@ -347,3 +347,24 @@ The traceability chain of the specification is research question → hypothesis 
 - **Not in this slice:** the way back from a report section to its hypothesis, and a trace of the variables' preparation steps.
 - **Texts.** 10 drafts for native review (`DRAFT_TEXTS.md`, Phase 5).
 - **Pinned by** `tests/test_sai_phase5.py` (`TraceTests`).
+
+## D19. Phase 5: a supervisor reviews a package; the comments are a sidecar
+
+D5 set the rules; this is the first review built on them.
+
+- **Where:** Home → *Review a package…*, beside *Restore from backup…*, or *Supervisor review* in the command palette. A browser gives the program a file's content but not its place, so a review is written in the desktop program; the page says so when a package comes without its path.
+- **Reading the package.** It is validated as an import validates it: each file against the SHA-256 in its manifest, unsafe paths and oversized archives refused. Its project is read from a temporary copy, deleted afterwards. The package stays byte-for-byte unchanged, with its modification time, and nothing is added to the supervisor's projects. One change in `project_store`: the package reader can take the bytes already read, so the SHA-256 shown is that of the bytes validated.
+- **What the page shows:** the project's title; the package's file, export time and SHA-256; the review file's name; the research question; the hypotheses; and each result with its number, when it was calculated, the hypothesis it tests, whether its data changed after it was calculated, and its report text (folded).
+- **Comments** are written on the project, a hypothesis or a result, under the supervisor's name. The name is asked once per session; when a review is opened again it is taken from the review's last comment. Each comment field names what it is about ("Comment on result 1").
+- **The review file** is `<package>.sra-review.json`, next to the package. It holds the format (`sai-review`, version 1) and the package's name, SHA-256, size, project id, title and export time. Each comment holds its id, UTC time, author, target (kind, id, and its label when written), text, and the SHA-256 of the package it was written for.
+- **Append-only.** The program reads the review file again before adding a comment, adds it, and never edits or removes one. A review file it cannot read, one of another project, or one written by a newer version is left unchanged, and no comment is added until the file is moved or renamed. A package that changed on disk after it was opened takes no comment; the page asks to open it again.
+- **What is said about the package:**
+  - when every comment names the package's SHA-256: "Verified unchanged since the review was written: the package's SHA-256 is the one every comment names";
+  - otherwise, how many comments were written for another version; each of them is marked *Another version*;
+  - a comment on a hypothesis or result that the opened version does not have is listed apart;
+  - always: "A SHA-256 shows whether the content differs. It does not prove who made a file, and neither file is signed." No text calls the package or the review tamper-proof; a test checks the review texts.
+- **What a review cannot change:** results, hypotheses, standings and protocol records. The package is never written.
+- **Not in this slice:** the review inside the student's own project (the student opens their package on the same page, with the review file next to it, and reads the comments); replies and resolved comments; the review as a document; a review in the browser.
+- **Screenshot scenarios** `project-trace` (D18) and `review` (`tools/workspace_scenarios.py`).
+- **Texts.** 44 drafts for native review (`DRAFT_TEXTS.md`, Phase 5).
+- **Pinned by** `tests/test_sai_review.py`.

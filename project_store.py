@@ -1372,10 +1372,13 @@ def _safe_member(name: str) -> bool:
     return ".." not in parts and "." not in parts and all(parts)
 
 
-def _read_package(source: Path) -> dict[str, Any]:
-    """Validated contents of a ``.sra`` package: {name: bytes, 'manifest.json': dict}."""
+def _read_package(source: Path, data: bytes | None = None) -> dict[str, Any]:
+    """Validated contents of a ``.sra`` package: {name: bytes, 'manifest.json': dict}.
+
+    ``data`` is the package's content when it was read already (supervisor
+    review, SAI D5: the SHA-256 it records is then of the bytes validated)."""
     try:
-        archive = zipfile.ZipFile(source)
+        archive = zipfile.ZipFile(io.BytesIO(data) if data is not None else source)
     except (OSError, zipfile.BadZipFile) as error:
         raise ProjectFormatError(f"{source.name} is not a project backup: {error}") from error
     with archive:

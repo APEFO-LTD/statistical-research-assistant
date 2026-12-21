@@ -72,7 +72,7 @@ class CommandPalette:
             routes.insert(1, "project")
             keys["project"] = "Ctrl+7"
         keys["help"] = "F1"
-        for route in routes + ["settings", "help"]:
+        for route in routes + ["settings", "help", "review"]:
             found.append(Command(f"page-{route}", ui.t(f"nav.{route}"), page, keys.get(route, ""),
                                  lambda r=route: app.navigate(r)))
         if app.session.has_data:

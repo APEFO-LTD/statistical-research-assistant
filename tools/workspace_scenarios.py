@@ -30,6 +30,7 @@ SCENARIOS = (
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
     "data-master", "project-plan", "help-about", "results-checks", "data-export",
+    "project-trace", "review",
 )
 
 
@@ -98,6 +99,56 @@ async def project_page(app) -> None:
     app.navigate("project")
 
 
+async def traced_project(app) -> None:
+    """SAI Phase 5 (D18): a project with Q1 and H1, the research task that
+    tests H1, and its result in the report."""
+    s = app.session
+    app.projects.create("Sleep and stress (fictional)")
+    await app.load_sample("sample_scale.csv")
+    app.projects.project.save_plan({
+        "objectives": "Fictional objectives.",
+        "questions": [{"id": "a1b2c3d4e5f6", "type": "compare",
+                       "text": "Do the groups differ in stress? (fictional)"}],
+        "hypotheses": [{"id": "0a1b2c3d4e5f", "question_id": "a1b2c3d4e5f6",
+                        "text": "Group A reports more stress than group B (fictional).",
+                        "direction": "two-sided", "priority": "primary", "alpha": 0.05}],
+    })
+    # As the plan editor saves it: Q1 is the project's research question (D15),
+    # and the editor starts again from the saved plan.
+    app.projects.set_research_question("Do the groups differ in stress? (fictional)")
+    app.pages["project"].plan.draft = None
+    page = app.pages["analyze"]
+    page.create_for_hypothesis("0a1b2c3d4e5f")
+    s.confirm_level("stress_q1", "ordinal")
+    s.confirm_level("group", "nominal")
+    await page._execute("groups", {"outcome": "stress_q1", "group": "group"}, {},
+                        {"independent": True})
+    s.toggle_report(s.results[-1].id)
+
+
+async def review(app) -> None:
+    """SAI Phase 5 (D19): a supervisor's review of the traced project's
+    package, with a comment on the project and one on the result."""
+    from tempfile import mkdtemp
+    from types import SimpleNamespace
+
+    import supervisor_review as sr
+
+    await traced_project(app)
+    folder = Path(mkdtemp(prefix="sai-review-"))
+    package = Path(app.projects.export(app.projects.info().id,
+                                       folder / "Sleep_and_stress_fictional.sra", None))
+    await app.hub.close()
+    opened = sr.read_package(package)
+    sr.add_comment(opened, author="Dr. Fictional", label="The project",
+                   text="The question is clear. Name the population in it.")
+    run = opened.runs[0]
+    sr.add_comment(opened, author="Dr. Fictional", kind="run", target=run.id,
+                   label=f"Result 1: {run.title}",
+                   text="Report the effect size with its confidence interval.")
+    await app.pages["review"].open_files([SimpleNamespace(path=str(package), name=package.name)])
+
+
 async def apply(app, name: str) -> None:
     """Drive ``app`` (a WorkspaceApp) into the named state."""
     s = app.session
@@ -111,6 +162,15 @@ async def apply(app, name: str) -> None:
         app.navigate("help")
         await asyncio.sleep(1.5)
         workspace_about.open_about(app)
+        return
+    if name == "project-trace":
+        await traced_project(app)
+        app.navigate("project")
+        await asyncio.sleep(1.5)            # the page on screen first, then scrolled
+        await app._scroll_to_section("project-hypotheses")
+        return
+    if name == "review":
+        await review(app)
         return
     if name in {"project", "project-plan"}:
         await project_page(app)

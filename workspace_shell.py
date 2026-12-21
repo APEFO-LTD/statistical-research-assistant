@@ -211,6 +211,7 @@ class WorkspaceApp:
         from workspace_library import LibraryPage
         from workspace_projects import ProjectHub, ProjectPage
         from workspace_questionnaires import ImportPage, QuestionnairesPage
+        from workspace_review import ReviewPage
         from workspace_settings import SettingsPage
 
         self.hub = ProjectHub(self)
@@ -226,6 +227,8 @@ class WorkspaceApp:
             "help": HelpPage(self), "charts": ChartStudioPage(self),
             # Stage 37.3: the project's research library (from the Project page).
             "library": LibraryPage(self),
+            # SAI Phase 5 (D19): a supervisor's review of a project package.
+            "review": ReviewPage(self),
         }
         self.session.subscribe(self._on_session_change)
         from survey_storage import get_survey
@@ -634,7 +637,8 @@ class WorkspaceApp:
                       "results": "result", "reports": "report", "charts": "result"}
     # Pages that belong to an area of the sidebar (Chart Studio is part of Results,
     # the research library of the open project is part of its Project page).
-    SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project"}
+    SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project",
+                  "review": "home"}
     SECTION_KEYS = {("data", "data"): "data-top", ("data", "variables"): "data-variables",
                     ("analyze", "design"): "step-design", ("analyze", "method"): "step-method",
                     ("analyze", "variables"): "step-variables",

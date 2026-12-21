@@ -170,6 +170,11 @@ class ProjectHub:
                         data="project-show-archived"),
             wc.button(ui, ui.t("project.restore_backup"), action=self.restore_action,
                       kind="quiet", icon=ft.Icons.RESTORE, data="project-restore-backup"),
+            # SAI Phase 5 (D19): read a student's package and comment on it,
+            # without restoring it as a project.
+            wc.button(ui, ui.t("review.start"), action=app.pages["review"].open_action,
+                      kind="quiet", icon=ft.Icons.RATE_REVIEW_OUTLINED,
+                      data="project-review-package"),
         ]
         content.append(ft.Row(footer, wrap=True, spacing=tk.SPACE_3,
                               vertical_alignment=ft.CrossAxisAlignment.CENTER))

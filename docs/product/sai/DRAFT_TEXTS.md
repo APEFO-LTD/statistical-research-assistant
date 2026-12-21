@@ -102,3 +102,54 @@ One line per research task that tests a hypothesis, on the Project page. *Result
 | `trace.result_stale` | Result {number} needs attention | Rezultātam {number} jāpievērš uzmanība | Результат {number} требует внимания |
 | `trace.in_report` | In the report | Iekļauts atskaitē | В отчёте |
 | `trace.not_in_report` | Not in the report yet | Vēl nav atskaitē | Ещё не в отчёте |
+
+## Phase 5 — supervisor review of a project package (D19)
+
+The *Supervisor review* page (Home → *Review a package…*, or the command palette). *Verified unchanged since the review was written* is said only when the package's SHA-256 is the one every comment names; no text calls the package or the review tamper-proof (D5).
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `nav.review` | Supervisor review | Vadītāja recenzija | Рецензия руководителя |
+| `review.start` | Review a package… | Recenzēt pakotni… | Рецензировать пакет… |
+| `review.body` | Open a student's project package (.sra) to read its plan and results and comment on them. The package is only read: it stays byte-for-byte unchanged and is not added to your projects. The comments are saved in a separate file next to it, which you send back. | Atveriet studenta projekta pakotni (.sra), lai izlasītu tās plānu un rezultātus un tos komentētu. Pakotne tiek tikai lasīta: tā paliek nemainīta līdz pēdējam baitam un netiek pievienota jūsu projektiem. Komentāri tiek saglabāti atsevišķā failā blakus tai, un šo failu jūs nosūtāt atpakaļ. | Откройте пакет проекта студента (.sra), чтобы прочитать его план и результаты и прокомментировать их. Пакет только читается: он остаётся неизменным до последнего байта и не добавляется в ваши проекты. Комментарии сохраняются в отдельном файле рядом с ним, и этот файл вы отправляете обратно. |
+| `review.open` | Open package… | Atvērt pakotni… | Открыть пакет… |
+| `review.desktop_only` | A review is written in the desktop program: the comments are saved in a file next to the package. | Recenziju raksta darbvirsmas programmā: komentāri tiek saglabāti failā blakus pakotnei. | Рецензия пишется в настольной программе: комментарии сохраняются в файле рядом с пакетом. |
+| `review.open_failed` | The package could not be opened for review: {error} | Pakotni neizdevās atvērt recenzēšanai: {error} | Не удалось открыть пакет для рецензии: {error} |
+| `review.file` | File | Fails | Файл |
+| `review.exported` | Exported | Eksportēts | Экспортирован |
+| `review.saved_in` | Comments saved in | Komentāri tiek saglabāti | Комментарии сохраняются в |
+| `review.none` | No comments yet. They will be saved in {name}; the package is not changed. | Komentāru vēl nav. Tie tiks saglabāti failā {name}; pakotne netiek mainīta. | Комментариев пока нет. Они будут сохранены в {name}; пакет не изменяется. |
+| `review.verified` | Verified unchanged since the review was written: the package's SHA-256 is the one every comment names. | Pārbaudīts, ka nav mainīts kopš recenzijas rakstīšanas: pakotnes SHA-256 ir tas, ko norāda katrs komentārs. | Проверено: не изменён с момента написания рецензии — SHA-256 пакета тот же, что указан в каждом комментарии. |
+| `review.other_version` | Comments written for another version of this package: {count}. Its SHA-256 differs from the one they name, so what they say may no longer apply. | Komentāri, kas rakstīti citai šīs pakotnes versijai: {count}. Tās SHA-256 atšķiras no tajos norādītā, tāpēc teiktais var vairs neattiekties. | Комментарии, написанные к другой версии этого пакета: {count}. Его SHA-256 отличается от указанного в них, поэтому сказанное может уже не относиться к нему. |
+| `review.sha_note` | A SHA-256 shows whether the content differs. It does not prove who made a file, and neither file is signed. | SHA-256 parāda, vai saturs atšķiras. Tas nepierāda, kas failu izveidoja, un neviens no failiem nav parakstīts. | SHA-256 показывает, отличается ли содержимое. Он не доказывает, кто создал файл, и ни один из файлов не подписан. |
+| `review.state.unreadable` | The review file {name} could not be read ({detail}). It was left unchanged; no comment can be added until it is moved or renamed. | Recenzijas failu {name} neizdevās nolasīt ({detail}). Tas atstāts nemainīts; komentārus nevar pievienot, kamēr tas nav pārvietots vai pārdēvēts. | Не удалось прочитать файл рецензии {name} ({detail}). Он оставлен без изменений; комментарии нельзя добавить, пока он не перемещён или не переименован. |
+| `review.state.newer` | The review file {name} was written by a newer version of SAI. It was left unchanged; add comments with that version. | Recenzijas failu {name} ir rakstījusi jaunāka SAI versija. Tas atstāts nemainīts; pievienojiet komentārus ar šo versiju. | Файл рецензии {name} записан более новой версией SAI. Он оставлен без изменений; добавляйте комментарии в той версии. |
+| `review.state.other_project` | The review file {name} belongs to another project. It was left unchanged; no comment can be added until it is moved or renamed. | Recenzijas fails {name} pieder citam projektam. Tas atstāts nemainīts; komentārus nevar pievienot, kamēr tas nav pārvietots vai pārdēvēts. | Файл рецензии {name} относится к другому проекту. Он оставлен без изменений; комментарии нельзя добавить, пока он не перемещён или не переименован. |
+| `review.author` | Your name | Jūsu vārds | Ваше имя |
+| `review.author_hint` | Saved with each comment | Tiek saglabāts ar katru komentāru | Сохраняется с каждым комментарием |
+| `review.author_needed` | Write your name first: it is saved with each comment. | Vispirms ierakstiet savu vārdu: tas tiek saglabāts ar katru komentāru. | Сначала напишите своё имя: оно сохраняется с каждым комментарием. |
+| `review.about_project` | The project | Projekts | Проект |
+| `review.question` | Research question: {text} | Pētījuma jautājums: {text} | Исследовательский вопрос: {text} |
+| `review.no_question` | No research question is written. | Pētījuma jautājums nav uzrakstīts. | Исследовательский вопрос не записан. |
+| `review.hypotheses` | Hypotheses | Hipotēzes | Гипотезы |
+| `review.no_hypotheses` | The plan has no hypotheses. | Plānā nav hipotēžu. | В плане нет гипотез. |
+| `review.results` | Results | Rezultāti | Результаты |
+| `review.no_results` | The package has no results. | Pakotnē nav rezultātu. | В пакете нет результатов. |
+| `review.result` | Result {number}: {title} | Rezultāts {number}: {title} | Результат {number}: {title} |
+| `review.calculated` | Calculated {date} | Aprēķināts {date} | Рассчитан {date} |
+| `review.tests` | Tests H{h} | Pārbauda H{h} | Проверяет H{h} |
+| `review.stale` | Its data changed after it was calculated | Tā dati mainījās pēc aprēķina | Его данные изменились после расчёта |
+| `review.report_text` | Report text | Atskaites teksts | Текст отчёта |
+| `review.comment_project` | Comment on the project | Komentārs par projektu | Комментарий к проекту |
+| `review.comment_h` | Comment on H{h} | Komentārs par H{h} | Комментарий к H{h} |
+| `review.comment_result` | Comment on result {number} | Komentārs par rezultātu {number} | Комментарий к результату {number} |
+| `review.add` | Add comment | Pievienot komentāru | Добавить комментарий |
+| `review.added` | Comment saved in {name}. The package was not changed. | Komentārs saglabāts failā {name}. Pakotne netika mainīta. | Комментарий сохранён в {name}. Пакет не изменён. |
+| `review.comment_empty` | Write the comment first. | Vispirms uzrakstiet komentāru. | Сначала напишите комментарий. |
+| `review.failed` | The comment was not saved: {error} | Komentārs netika saglabāts: {error} | Комментарий не сохранён: {error} |
+| `review.changed` | The package changed after it was opened, and the comment was not saved. Open it again to review the version that is there now. | Pakotne mainījās pēc atvēršanas, un komentārs netika saglabāts. Atveriet to vēlreiz, lai recenzētu pašreizējo versiju. | Пакет изменился после открытия, и комментарий не сохранён. Откройте его снова, чтобы рецензировать текущую версию. |
+| `review.this_version` | This version | Šai versijai | К этой версии |
+| `review.another_version` | Another version | Citai versijai | К другой версии |
+| `review.another_version_body` | Written for a package with another SHA-256 | Rakstīts pakotnei ar citu SHA-256 | Написан к пакету с другим SHA-256 |
+| `review.elsewhere` | Comments on what this version does not have | Komentāri par to, kā šajā versijā nav | Комментарии к тому, чего нет в этой версии |
+| `review.elsewhere_body` | These comments name a hypothesis or result that is not in this version of the package. | Šie komentāri attiecas uz hipotēzi vai rezultātu, kas nav šajā pakotnes versijā. | Эти комментарии относятся к гипотезе или результату, которых нет в этой версии пакета. |

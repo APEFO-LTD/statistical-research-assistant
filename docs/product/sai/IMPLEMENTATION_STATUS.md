@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; Phase 4's first slice (D17) done; Phase 5 in progress: the hypothesis trace (D18) done, supervisor review next |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19) done; Phase 6 next |
 
 ## Done
 
@@ -87,10 +87,13 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - the Analyze page's "Guided" choice is renamed *By question*;
   - the command palette (`Ctrl+K`, every page): pages, Data views, results by title, the levels, the theme and the languages; it only opens or shows, and the page shortcuts wait while it is open.
 
-- **Phase 5, traceability** (D18), the first slice:
+- **Phase 5, traceability and supervisor review** (D18, D19), the first slice:
   - each hypothesis on the Project page shows its trace, one line per research task that tests it: *Variables* → *Analysis* → *Result* → *In the report*;
   - the variables are those its latest result used (before a run, those chosen); a result whose data changed says it needs attention; each step opens what it names;
-  - the trace only reads: nothing is run, recorded or stored, and no check or confirmation moved.
+  - the trace only reads: nothing is run, recorded or stored, and no check or confirmation moved;
+  - *Supervisor review* (Home → *Review a package…*, or the palette) opens a `.sra` package read-only: it stays byte-for-byte unchanged and is not added to the supervisor's projects;
+  - comments on the project, a hypothesis or a result go into `<package>.sra-review.json` next to it, each with the package's SHA-256, the project id and the run or hypothesis id; the program only adds comments, and leaves a review file it cannot use unchanged;
+  - the page says "Verified unchanged since the review was written" only when every comment names the package's SHA-256, marks comments written for another version, and says that a SHA-256 does not prove who made a file. Nothing is called tamper-proof.
 
 ## Remaining (in order)
 
@@ -107,7 +110,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer.
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
-5. **Phase 5, the rest:** supervisor review as a read-only `.sra-review.json` sidecar (D5), with no tamper-proof claim; the way back from a report section to its hypothesis (D18, *Not in this slice*).
+5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
 
 ## Tests and CI (this branch)
@@ -124,6 +127,8 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `ac361d8` Windows driver: Export and review-120 | the 13 test modules that use the Windows driver: 165 tests, all passed | build (a, b), compare, native-dpi, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. unittest, pruned-runtime, gui-journeys and installer were running. |
 | `adf69fc` Phase 3: the Data page in views (D14), with the *Prepare* fix (`28837e7`) | 1,946 tests, all passed (14 skipped); web state checks: 11 of 11 passed | build (a, b), compare, native-dpi, pruned-runtime, unittest, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys and installer were running. |
 | `3a7aade` Phase 3: the research question once (D15, `bbdf7e8`); long verified estimates folded (D16) | 1,955 tests, all passed (14 skipped); web state checks: 11 of 11 passed when run alone (run beside the full suite, *import-120-next-item* timed out after 400 s) | pushed; not read yet |
+| `b62d136` Phase 4: Guided, Standard and Expert; the command palette (D17) | 1,977 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone) | pushed; not read yet |
+| `cc4a226` Phase 5: the hypothesis trace (D18) | the 17 affected modules: 264 tests, all passed | committed with D19; one full suite for both (below) |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -158,6 +163,6 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 5's first slice (D18) is in: each hypothesis traces to the report. Next: supervisor review as a read-only `.sra-review.json` sidecar (D5): the project package is opened read-only and stays byte-for-byte unchanged; comments are anchored by the package's SHA-256, the project id and the run ids; the program says "verified unchanged since the review was written", never "tamper-proof". Then Phase 6.
+Phase 5's first slice is in: each hypothesis traces to the report (D18), and a supervisor reviews a package with the comments in a `.sra-review.json` sidecar (D19). Next: Phase 6, profiled performance work (startup imports, the control count of long pages, wide tables), measured before and after, with no change to any statistical result.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
