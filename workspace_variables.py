@@ -426,11 +426,20 @@ class PreparationItems:
             else:
                 names.append(column)
         self.names, self.left_out, self.query = names, left_out, ""
-        self.boxes = {}
+        # A column keeps its box from one working copy to the next (Apply
+        # makes a new one). A new box under the same key would take the old
+        # one's place on screen as a frozen control (Flet 1.1), and the next
+        # name group or Select shown, which ticks boxes, would then raise
+        # "Frozen controls cannot be updated" (an Issue #80 kind of crash).
+        kept, self.boxes = self.boxes, {}
         for name in names:
-            box = ft.Checkbox(label=name, value=False, data=f"{self.KEY}-{name}",
-                              on_change=self._ticked)
-            box.key = f"{self.KEY}-{name}"
+            box = kept.get(name)
+            if box is None:
+                box = ft.Checkbox(label=name, value=False, data=f"{self.KEY}-{name}",
+                                  on_change=self._ticked)
+                box.key = f"{self.KEY}-{name}"
+            else:
+                box.value = False                   # a new working copy: nothing ticked
             self.boxes[name] = box
         if self._look is not None:
             self.field.value = ""
