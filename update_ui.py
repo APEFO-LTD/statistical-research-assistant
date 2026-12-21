@@ -342,10 +342,12 @@ class UpdateDialog:
         self.cancel.set()
         self.page.pop_dialog()
 
-    def notes(self, e=None):
+    async def notes(self, e=None):
         url = self.offer.manifest.release_notes_url if self.offer else ""
         if url:
-            self.page.launch_url(url)
+            # Flet 1.1 has no Page.launch_url (the former call raised and
+            # opened nothing); the UrlLauncher service opens it.
+            await ft.UrlLauncher().launch_url(url)
 
     def later(self, e=None):
         if self.offer and self.offer.manifest:

@@ -29,6 +29,7 @@ import weakref
 import flet as ft
 import pandas as pd
 
+import app_identity
 import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
@@ -1006,18 +1007,27 @@ class WorkspaceApp:
             ui, ft.Icons.MENU_OPEN if self.sidebar_expanded else ft.Icons.MENU,
             ui.t("nav.collapse") if self.sidebar_expanded else ui.t("nav.expand"),
             on_click=lambda e: self.toggle_sidebar(), data="nav-toggle")
+        # SAI Phase 2: the mark (brand/, drawn by tools/make_brand_assets.py);
+        # the former icon tile only if the mark cannot be read.
+        mark = app_identity.mark_png(64)
         brand_children: list[ft.Control] = [
+            ft.Image(src=mark, width=32, height=32, data="brand-mark",
+                     semantics_label=app_identity.DISPLAY_NAME,
+                     tooltip=None if self.sidebar_expanded else app_identity.DISPLAY_NAME)
+            if mark else
             ft.Container(ft.Icon(ft.Icons.INSIGHTS, color=ui.p.on_accent, size=18),
                          bgcolor=ui.p.accent, width=32, height=32, border_radius=8,
                          alignment=ft.Alignment.CENTER),
         ]
         if self.sidebar_expanded:
             brand_children.append(ft.Column(
-                [ft.Text(ui.t("app.name"), size=ui.size(13), weight=ft.FontWeight.W_600,
-                         color=ui.p.text, max_lines=2)],
-                spacing=2, expand=True))
+                [ft.Text(ui.t("app.name"), size=ui.size(15), weight=ft.FontWeight.W_700,
+                         color=ui.p.text, max_lines=1, data="brand-name"),
+                 ft.Text(ui.t("app.long_name"), size=ui.size(12), color=ui.p.text_muted,
+                         max_lines=2, data="brand-long-name")],
+                spacing=0, expand=True))
         brand = ft.Row(brand_children, spacing=tk.SPACE_3,
-                       vertical_alignment=ft.CrossAxisAlignment.START)
+                       vertical_alignment=ft.CrossAxisAlignment.CENTER)
         width = tk.SIDEBAR_EXPANDED if self.sidebar_expanded else tk.SIDEBAR_COLLAPSED
         return ft.Container(
             content=ft.Column(
@@ -1871,6 +1881,51 @@ class HelpPage:
         cards.append(wc.card(ui, [wc.text(ui, ui.t("help.interfaces.body"), tk.TYPE_BODY_L)],
                              title=ui.t("help.interfaces"), actions=actions,
                              data="help-interfaces"))
+        cards.append(self.about())
         return app.constrained(ft.Column(cards, spacing=tk.SPACE_5,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                                tk.READING_MAX_WIDTH + 200)
+
+    def about(self) -> ft.Control:
+        """Help → About SAI (Phase 2): the product, its developer and notice,
+        and this build exactly as ``build_info.json`` records it. Nothing is
+        invented: a source checkout shows the source version and channel, a
+        distributed build says whether it is signed, and no update is
+        announced here (Settings → Updates checks)."""
+        import update_ui
+        from project_store import SCHEMA_VERSION
+
+        app, ui = self.app, self.app.ui
+        build = app_identity.build_info()
+        mark = app_identity.mark_png(256)
+        names = ft.Column(
+            [wc.text(ui, app_identity.DISPLAY_NAME, tk.TYPE_TITLE_S, selectable=True,
+                     data="help-about-name"),
+             wc.text(ui, app_identity.TAGLINE, color=ui.p.text_secondary, selectable=True,
+                     data="help-about-tagline")],
+            spacing=tk.SPACE_1, expand=True)
+        heading = ft.Row(
+            ([ft.Image(src=mark, width=56, height=56, semantics_label=app_identity.DISPLAY_NAME,
+                       data="help-about-mark")] if mark else []) + [names],
+            spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        lines = update_ui.version_lines(app.session.language, build)
+        lines.append(ui.t("help.about.format", format=SCHEMA_VERSION))
+        details = ft.Column([wc.text(ui, line, selectable=True, data="help-about-build")
+                             for line in lines], spacing=2)
+        rows = [heading, details,
+                wc.text(ui, ui.t("help.about.developer", developer=app_identity.DEVELOPER),
+                        selectable=True, data="help-about-developer"),
+                wc.text(ui, f"{app_identity.COPYRIGHT} · {app_identity.LICENSE_NAME}",
+                        selectable=True, data="help-about-notice"),
+                wc.caption(ui, ui.t("help.about.former", former=app_identity.FORMER_NAME),
+                           data="help-about-former")]
+        site = app_identity.WEBSITE.split("//", 1)[-1]
+        # The client opens the link inside the click (Flet 1.1 has no
+        # Page.launch_url).
+        actions = [wc.button(ui, site, action=ft.OpenUrl(app_identity.WEBSITE),
+                             kind="quiet", icon=ft.Icons.OPEN_IN_NEW,
+                             tooltip=ui.t("help.about.site_tip", url=app_identity.WEBSITE),
+                             data="help-about-website")]
+        card = wc.card(ui, rows, title=ui.t("help.about"), actions=actions, data="help-about")
+        card.key = ft.ScrollKey("help-about")
+        return card

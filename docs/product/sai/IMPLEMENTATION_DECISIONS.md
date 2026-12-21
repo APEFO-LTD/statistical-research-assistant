@@ -142,3 +142,26 @@ Small laptop windows and narrow one-pane layouts are first-class. Nothing may ne
 - **`import-pointer-affordances` (intermittent, web).** The check enabled Flutter's semantics tree before the heavy 120-item scenario had booted, so every control read as missing. The web checker now waits for the accessibility placeholder and then for the tree. The assertions are unchanged.
 - **SQLite migration integrity.** A format-5 project opened by this build keeps every row of every table, passes `PRAGMA integrity_check` and `PRAGMA foreign_key_check`, and its backup is the untouched format-5 data (`MigrationIntegrityTests`). This is content equality, not byte identity, because the migration adds a table.
 - **Left for Phase 3 (redesign, not defects).** These audit layout findings stay open: duplicate creation banners on Home, *Key estimates* beside the APA table, three *Open CSV / Excel…* buttons on an empty Data page, and the long item-diagnostics dump.
+
+## D10. Phase 2: SAI is a visible name; the identifiers stay
+
+- **Renamed on screen**:
+  - the window title (`SAI — Scientific Analysis Interface`);
+  - the startup screen and Flet's boot screen;
+  - the sidebar (the mark, "SAI" and "Scientific Analysis Interface");
+  - the new *Help → About SAI* card;
+  - the executable's icon (`assets/icon_windows.png`, the finished Windows icon that `flet build` uses);
+  - the executable's copyright notice: `Copyright (c) 2026 APEFO LTD`, the notice of `LICENSE`.
+- **Kept**, because an installed program, an update, a shortcut, a data folder or a project depends on them (`tests/test_sai_brand.py::FrozenIdentifierTests`):
+  - `app_identity.NAME`, `APP_ID`, `INSTALLER_APP_ID` and `MUTEX`;
+  - the update endpoints and their `sra-update-*.json` manifests;
+  - the installer's `AppName`, and the install folder and Start-menu shortcut named after it;
+  - `DataFolder`;
+  - the `.sra` backups and project format 6;
+  - the SAV export mark;
+  - `[tool.flet] company`, which names Flutter's own per-user folder.
+- **No SRA → SAI migration is needed**: nothing that holds data was renamed. About SAI says so in one sentence, so existing researchers know where their work is.
+- **Not decided here (owner)**: the installer's publisher (`AppPublisher`, `--publisher`, today "Statistical Research Assistant") is the identity that signing certificates and update signatures are checked against. It stays until the owner chooses the legal publisher and the certificate subject. The same goes for trademark clearance of "SAI" (Q5).
+- **About SAI shows only what the build records** (`build_info.json` through `update_ui.version_lines`): the version, the channel, the build and commit when present, and the signature state of a distributed build. A source checkout claims neither signed nor unsigned. About SAI does not check for or announce updates; that stays in Settings → Updates.
+- **The mark** is one geometry in `tools/make_brand_assets.py`: a navy tile, a light normal curve on its baseline, and the band within one standard deviation in teal. The script writes the SVG and draws every PNG and the six-size ICO from those coordinates, and the tests check that the committed files match it. Product names (SAI, Scientific Analysis Interface, APEFO LTD) and the tagline stay in English in every language. The LV/RU texts of About SAI are drafts for native review (`DRAFT_TEXTS.md`).
+- **Found while building About SAI**: Flet 1.1 has no `Page.launch_url`. The *privacy policy* button of an AI provider and *Release notes* in the update dialog raised and opened nothing. Both now open their page, through `ft.OpenUrl` (in the click) and the `UrlLauncher` service.

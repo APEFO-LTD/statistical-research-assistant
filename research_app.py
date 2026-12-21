@@ -33,6 +33,7 @@ from apa_figures import (
 from variable_rules import looks_like_identifier
 from descriptive_charts import make_descriptive_chart
 from reliability import analyze_cronbach
+import app_identity
 from reliability_reporting import apa_reliability_report, ALPHA_GUIDE
 from reliability_charts import make_reliability_chart
 from omega_analysis import analyze_omega
@@ -131,7 +132,7 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
     start interface (``interface`` overrides both). ``startup`` is an optional
     :class:`startup_diagnostics.StartupTimeline`.
     """
-    page.title = "Statistical Research Assistant"
+    page.title = app_identity.DISPLAY_NAME
     # The launcher restores the saved window (window_state); only a page
     # opened without it gets the default size.
     if not getattr(page.window, "width", None):

@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phase 1 done (checkpoint pushed; Windows preview from PR #82 CI) → Phase 2 (SAI branding) |
+| Current milestone | Phase 1 done; Phase 2 (SAI branding) done → Phase 3 (hybrid desktop UX) |
 
 ## Done
 
@@ -43,13 +43,24 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - the hosted-panel test.
   - SQLite migration: a format-5 project keeps every row and passes `integrity_check` and `foreign_key_check`, and its backup is untouched (`MigrationIntegrityTests`). Earlier tests cover the rest: the format-5 reader refuses format 6 without writing a byte (`test_stage37_store`), and a failed migration leaves the old format untouched (`test_project_store`).
 
+- **Phase 2, SAI branding** (D10):
+  - the mark: `brand/sai-mark.svg`, PNG at 16/24/32/48/64/256, a six-size `brand/sai.ico` and the Windows executable icon `assets/icon_windows.png`, all drawn from one geometry by `tools/make_brand_assets.py`;
+  - the window title, the startup and boot screens, and the sidebar show SAI;
+  - *Help → About SAI* reads `build_info.json`: version, channel, build and commit, signature state, project format, developer, © 2026 APEFO LTD · MIT License, the former name, and a link to apefo.ltd;
+  - identifiers, installer name, folders, updates, `.sra` and the schema are unchanged (pinned by `tests/test_sai_brand.py`);
+  - fixed in passing: links that never opened under Flet 1.1 (AI privacy policy, release notes).
+
 ## Remaining (in order)
 
 1. **Phase 1, open items:**
    - the owner's manual acceptance of issue #80 (the issue stays open);
    - Narrator and native LV/RU review (not performed: no Windows desktop or native speaker here);
    - the Windows preview, built by PR #82's CI.
-2. **Phase 2:** SAI mark (SVG/PNG/ICO), `Help → About SAI` from `build_info.json`, visible branding with frozen identifiers.
+2. **Phase 2, open items:**
+   - the owner's choice of the legal publisher and certificate subject (`AppPublisher`);
+   - trademark clearance for "SAI" (Q5);
+   - native review of the About texts (`DRAFT_TEXTS.md`);
+   - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling).
 3. **Phase 3:** shell, navigation and Home; data workspace; scales; result tabs.
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice.
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
@@ -71,4 +82,9 @@ The installer link is recorded here for each milestone.
 
 ## Next action
 
-Phase 2. Start by designing one original SAI mark: an SVG source, then PNG at 16/24/32/48/64/256 and a multi-size ICO, in the palette Navy #163A5F, Teal #1D6F5C, Light #F6F7F9 and Dark #14181F. Then build an accessible `Help → About SAI` that reads `build_info.json`, and do not invent a version or a signature status. Keep these frozen: the app identifiers, the update channel, the data folders, `.sra` and the schema.
+Phase 3, hybrid desktop UX. Start with the shell, navigation and Home:
+- Home leads with the research projects;
+- one *Open CSV / Excel…* entry on an empty Data page;
+- results in tabs, with the long item diagnostics folded.
+
+Keep every scientific confirmation and every stored number unchanged, and measure the interaction counts before and after with `docs/stage37/measure_baseline.py` / `tools/ux_metrics.py`.

@@ -84,7 +84,8 @@ CATEGORY_TITLES = {
 # here. Matching is case-sensitive, by whole word.
 SAME_IN_ALL_LANGUAGES = frozenset({
     # Product, platform and file-format names.
-    "Statistical Research Assistant", "Windows", "macOS", "GitHub", "Word", "Excel",
+    "Statistical Research Assistant", "SAI", "Scientific Analysis Interface", "APEFO LTD",
+    "Windows", "macOS", "GitHub", "Word", "Excel",
     "CSV", "TSV", "XLSX", "DOCX", "PDF", "PNG", "SVG", "JSON", "TXT", "UTF-8", "UTF-16",
     # Software, standards and identifiers cited as such.
     "SPSS", "APA", "OCR", "API", "ID", "SHA-256", "Tesseract", "PDFium",

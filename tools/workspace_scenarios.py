@@ -12,6 +12,7 @@ drift apart.
 from __future__ import annotations
 
 import argparse
+import asyncio
 import os
 from pathlib import Path
 import sys
@@ -28,7 +29,7 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
-    "data-master", "project-plan",
+    "data-master", "project-plan", "help-about",
 )
 
 
@@ -102,6 +103,12 @@ async def apply(app, name: str) -> None:
     s = app.session
     if name in {"home", "help", "settings"}:
         app.navigate(name)
+        return
+    if name == "help-about":
+        # SAI Phase 2: Help → About SAI, scrolled into view.
+        app.navigate("help")
+        await asyncio.sleep(1.5)
+        app.reveal("help-about")
         return
     if name in {"project", "project-plan"}:
         await project_page(app)
@@ -284,9 +291,10 @@ def serve(scenario: str, port: int, language: str, theme: str) -> None:
         if scenario.startswith("classic"):
             await classic(page, scenario)
             return
+        import app_identity
         from user_settings import UserSettings, path_for
 
-        page.title = "Statistical Research Assistant — workspace"
+        page.title = app_identity.DISPLAY_NAME
         page.padding = 0
         # A settings file of its own, never made from this computer's files
         # (the scenario's language and theme are what the screenshot shows).

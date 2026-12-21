@@ -34,6 +34,39 @@ UPDATE_ENDPOINTS = {
                "sra-update-preview.json",
 }
 
+# ------------------------------------------------------------ SAI (Phase 2)
+# What the researcher sees. Display only: NAME, APP_ID, INSTALLER_APP_ID,
+# MUTEX, the update endpoints and the data folders above keep their
+# Statistical Research Assistant values, so an installed program updates in
+# place, its folder, shortcuts and research data stay where they are, and
+# projects (.sra, project_store.SCHEMA_VERSION) open unchanged.
+PRODUCT = "SAI"
+PRODUCT_LONG = "Scientific Analysis Interface"
+DISPLAY_NAME = f"{PRODUCT} — {PRODUCT_LONG}"
+TAGLINE = "Research with clarity."
+DEVELOPER = "APEFO LTD"
+WEBSITE = "https://apefo.ltd"
+COPYRIGHT = "© 2026 APEFO LTD"        # the notice of LICENSE
+LICENSE_NAME = "MIT License"           # LICENSE
+FORMER_NAME = NAME
+# The mark (tools/make_brand_assets.py draws brand/ from one geometry).
+BRAND_DIR = "brand"
+MARK_SIZES = (16, 24, 32, 48, 64, 256)
+
+
+@lru_cache(maxsize=len(MARK_SIZES))
+def mark_png(size: int = 64) -> bytes:
+    """The SAI mark drawn at ``size`` pixels (``brand/sai-mark-<size>.png``).
+    Empty if the file cannot be read, so a damaged installation still starts
+    (callers then show no mark)."""
+    if size not in MARK_SIZES:
+        raise ValueError(f"The mark is drawn at {MARK_SIZES} px, not {size}")
+    try:
+        return (Path(__file__).resolve().parent / BRAND_DIR / f"sai-mark-{size}.png").read_bytes()
+    except OSError:
+        return b""
+
+
 _SEMVER = re.compile(
     r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
     r"(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?"
@@ -170,7 +203,7 @@ def describe(info: BuildInfo | None = None) -> dict:
     except Exception:   # pragma: no cover - the store always imports
         SCHEMA_VERSION = None
     return {
-        "name": NAME, "version": info.version, "channel": info.channel,
+        "name": NAME, "product": DISPLAY_NAME, "version": info.version, "channel": info.channel,
         "build": info.build or "-", "commit": (info.commit or "-")[:12],
         "built_at": info.built_at or "-", "signed": info.signed,
         "project_format": SCHEMA_VERSION, "python": platform.python_version(),

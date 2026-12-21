@@ -5,10 +5,12 @@
 
 # Shown in the executable's file properties (the build template's default
 # was the placeholder "Your Company"). The research data folder does not
-# depend on these names (app_paths.py).
+# depend on these names (app_paths.py). `company` stays as it is (SAI Phase
+# 2): Flutter keeps its own per-user files under the company and product
+# names. `copyright` is the notice of LICENSE.
 [tool.flet]
 company = "Statistical Research Assistant"
-copyright = "Copyright (c) 2026 Statistical Research Assistant"
+copyright = "Copyright (c) 2026 APEFO LTD"
 
 # Files of the repository that the running application never reads
 # (issue #23; checked with a source search), the CI diagnostics folders that
@@ -40,12 +42,13 @@ package_files = ["**/tests", "**/test", "**.lib", "**.pxi", "PIL/_avif.*"]
 [tool.flet.boot_screen]
 name = "flet"
 
+# The SAI palette (Phase 2), the same as the startup screen (app.py).
 [tool.flet.boot_screen.flet]
 theme_mode = "light"
-bgcolor_light = "#F5F7FC"
+bgcolor_light = "#F6F7F9"
 spinner_size = 34
-spinner_color_light = "#2755A1"
+spinner_color_light = "#1D6F5C"
 text_color_light = "#415570"
-startup_message = "Starting Statistical Research Assistant…"
-prepare_message = "Preparing Statistical Research Assistant for first use…"
+startup_message = "Starting SAI…"
+prepare_message = "Preparing SAI for first use…"
 fade_out_duration = 150

@@ -69,13 +69,17 @@ import flet as ft
 
 TIMELINE.mark("flet_imported")
 
-BACKGROUND = "#F5F7FC"
+# The SAI palette (Phase 2): Light, Navy and Teal; the boot screen before it
+# ([tool.flet.boot_screen] in pyproject.toml) uses the same background.
+BACKGROUND = "#F6F7F9"
+NAVY = "#163A5F"
+TEAL = "#1D6F5C"
 SPLASH_TEXT = {
-    "en": ("Statistical Research Assistant", "Starting… loading statistics libraries",
+    "en": ("SAI", "Starting… loading statistics libraries",
            "Preparing the workspace…", "The application could not start."),
-    "lv": ("Statistical Research Assistant", "Startē… ielādē statistikas bibliotēkas",
+    "lv": ("SAI", "Startē… ielādē statistikas bibliotēkas",
            "Sagatavo darba vidi…", "Lietotni neizdevās palaist."),
-    "ru": ("Statistical Research Assistant", "Запуск… загрузка статистических библиотек",
+    "ru": ("SAI", "Запуск… загрузка статистических библиотек",
            "Подготовка рабочей области…", "Не удалось запустить приложение."),
 }
 
@@ -100,18 +104,26 @@ def _language(settings=None) -> str:
 
 
 def build_splash(language: str = "en") -> tuple[ft.Control, ft.Text]:
+    import app_identity
+
     title, message, _, _ = SPLASH_TEXT[language]
     status = ft.Text(message, size=13, color="#536781")
+    mark = app_identity.mark_png(64)
+    heading: list[ft.Control] = [ft.Image(src=mark, width=56, height=56,
+                                          semantics_label=app_identity.DISPLAY_NAME)] if mark else []
+    heading += [ft.Text(title, size=24, weight="bold", color=NAVY),
+                ft.Text(app_identity.PRODUCT_LONG, size=13, color="#536781")]
     view = ft.Container(
         expand=True, alignment=ft.Alignment.CENTER, bgcolor=BACKGROUND,
         content=ft.Column(
             tight=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER,
             spacing=14,
             controls=[
-                ft.Text(title, size=24, weight="bold", color="#172A43"),
-                ft.ProgressRing(width=34, height=34, stroke_width=3, color="#2755A1"),
+                ft.Column(heading, tight=True, spacing=4,
+                          horizontal_alignment=ft.CrossAxisAlignment.CENTER),
+                ft.ProgressRing(width=34, height=34, stroke_width=3, color=TEAL),
                 status,
-                ft.Text("Local processing only · no uploads", size=11, color="#8391A5"),
+                ft.Text("Local processing only · no uploads", size=11, color="#536781"),
             ],
         ),
         data="startup-splash",
@@ -179,7 +191,9 @@ async def start(page, *, import_workspace=None, timeline: StartupTimeline = TIME
     timeline.mark("page_connected")
     settings = _settings()
     language = _language(settings)
-    page.title = "Statistical Research Assistant"
+    import app_identity     # the standard library only, like this module
+
+    page.title = app_identity.DISPLAY_NAME
     page.bgcolor = BACKGROUND
     page.theme_mode = ft.ThemeMode.LIGHT
     page.padding = 0

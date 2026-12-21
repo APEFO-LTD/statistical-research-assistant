@@ -14,6 +14,8 @@ on:
       - "app.py"
       - "window_guard.py"
       - "app_identity.py"
+      - "brand/**"
+      - "assets/**"
       - "app_paths.py"
       - "data_ui.py"
       - "legacy_data.py"

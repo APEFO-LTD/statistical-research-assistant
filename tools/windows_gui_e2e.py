@@ -130,7 +130,11 @@ for _path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(_path))
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-WINDOW_TITLE = "Statistical Research Assistant"
+# The window is found by its process; its title is the fallback. SAI Phase 2
+# names the window "SAI — Scientific Analysis Interface"; an earlier build
+# (the in-app update journey starts from one) is still "Statistical Research
+# Assistant".
+WINDOW_TITLES = ("SAI — Scientific Analysis Interface", "Statistical Research Assistant")
 CONTROL_TYPES_CLICKABLE = ("Button", "MenuItem", "ListItem", "TabItem", "Hyperlink",
                            "CheckBox", "RadioButton", "Text", "Group", "Custom", "Pane")
 
@@ -318,7 +322,8 @@ class Gui:
             with contextlib.suppress(Exception):
                 for window in Desktop(backend="uia").windows():
                     try:
-                        if window.process_id() == self.process.pid or WINDOW_TITLE in window.window_text():
+                        if (window.process_id() == self.process.pid
+                                or any(t in window.window_text() for t in WINDOW_TITLES)):
                             rect = window.rectangle()
                             if rect.width() > 300 and rect.height() > 200:
                                 self.handle = window.handle

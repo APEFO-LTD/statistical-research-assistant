@@ -15,8 +15,11 @@ LANGS = ("en", "lv", "ru")
 
 T: dict[str, tuple[str, str, str]] = {
     # ------------------------------------------------------------ shell
-    "app.name": ("Statistical Research Assistant", "Statistical Research Assistant",
-                 "Statistical Research Assistant"),
+    # SAI Phase 2: the product's names (app_identity.PRODUCT, PRODUCT_LONG)
+    # stay the same in every language.
+    "app.name": ("SAI", "SAI", "SAI"),
+    "app.long_name": ("Scientific Analysis Interface", "Scientific Analysis Interface",
+                      "Scientific Analysis Interface"),
     "app.tagline": ("Research workspace", "Pētījumu darba vide", "Исследовательская среда"),
     "nav.home": ("Home", "Sākums", "Главная"),
     "nav.data": ("Data", "Dati", "Данные"),
@@ -2236,6 +2239,28 @@ _STAGE37_SHELL = {
 }
 T.update(_STAGE37_SHELL)
 DRAFT_KEYS = frozenset(_STAGE37_SHELL)
+
+
+# SAI Phase 2: Help → About SAI. The LV and RU texts are drafts for native
+# review, listed in docs/product/sai/DRAFT_TEXTS.md (SAI_DRAFT_KEYS).
+_SAI_TEXTS = {
+    "help.about": ("About SAI", "Par SAI", "О программе SAI"),
+    "help.about.developer": ("Developed by {developer}", "Izstrādātājs: {developer}",
+                             "Разработчик: {developer}"),
+    "help.about.format": ("Project format: {format}", "Projekta formāts: {format}",
+                          "Формат проекта: {format}"),
+    "help.about.former": (
+        "SAI was previously called {former}. Your projects, settings, research data and "
+        "updates are unchanged.",
+        "Agrāk SAI sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un "
+        "atjauninājumi nav mainījušies.",
+        "Раньше программа SAI называлась {former}. Ваши проекты, настройки, "
+        "исследовательские данные и обновления не изменились."),
+    "help.about.site_tip": ("Opens {url} in your browser", "Atver {url} pārlūkprogrammā",
+                            "Открывает {url} в браузере"),
+}
+T.update(_SAI_TEXTS)
+SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)
 
 
 # Guided advisor explanations (workspace_methods.advise).
