@@ -1601,7 +1601,17 @@ def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
             before = row.element_info.rectangle.top
             row.click_input()
             time.sleep(1.5)
+            # A read of the tree while Flutter rebuilds it (the editor opens
+            # below the row) can miss the row although it stayed in place:
+            # the screenshot and tree saved at the failure showed item 60
+            # where it was (CI, b9444f6). Read again for a few seconds; a
+            # row that left the screen stays missing.
             after_rows = gui.query(regex=re.escape(prefix))
+            for _ in range(8):
+                if after_rows:
+                    break
+                time.sleep(0.5)
+                after_rows = gui.query(regex=re.escape(prefix))
             expect(after_rows, f"item {number} left the screen after the click")
             moved = after_rows[0].element_info.rectangle.top - before
             journey.facts[f"item_{number}_moved_px"] = moved
@@ -4490,7 +4500,11 @@ def journey_export_data(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the Export card offers a copy of the data first"):
         nav(gui, "nav.data")
         gui.wait_text(T("export.title.data"))
-        gui.find(T("export.save.xlsx"), control_type=("Button", "Text"))
+        # SAI Phase 1 (audit N5) put Export after the preparation work: below
+        # the 98-row dictionary, the scales, the groups and the preview. The
+        # driver scrolls down to it as a person does; 15 s of scrolling ended
+        # at the preview (CI, 9c8d546 to d8517b1).
+        gui.find(T("export.save.xlsx"), control_type=("Button", "Text"), timeout=60)
     options = export_options()
     for kind, name in EXPORT_FILES:
         target = work / name

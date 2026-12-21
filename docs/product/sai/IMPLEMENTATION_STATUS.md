@@ -82,7 +82,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
-3. **Phase 3, the rest:** the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); scales; the long item diagnostics folded inside *Tables*.
+3. **Phase 3, the rest:** the Data page in views (*Variables* | *Scales* | *Preview* | *Prepare* | *Export*; adaptive UX specification §3.5 and audit recommendation 2: Export is today ~7,000 px down for 98 variables); the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); scales; the long item diagnostics folded inside *Tables*.
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
@@ -93,16 +93,26 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 
 | Commit | Local full suite | CI on PR #82 |
 |---|---|---|
-| `9c8d546` Phase 1 checkpoint | not completed locally (the run was stopped) | unittest, update, windows-ocr-bundle, native-dpi, research-journey, sqlite, workspace-screenshots passed. pruned-runtime failed: `MigrationIntegrityTests` compared `last_opened_at`, which moved by a second (fixed in `8d60a22`). gui-journeys failed: in *import-resume*, the restarted program's window stayed hidden for 301 s, although its log says the window guard showed it after 3.5 s; every journey after it then had no window. The installer job was running. |
-| `b9444f6` Phase 2 | 1,912 tests, 1 failure: a chart test took the sidebar's new mark for the chart image (fixed in `d8517b1`) | unittest failed (the same test); pruned-runtime failed (as above); update and windows-ocr-bundle passed; the rest were running. |
-| `d8517b1` Phase 2 aligned | 1,923 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, research-journey, sqlite and workspace-screenshots passed; the rest were running. |
+| `9c8d546` Phase 1 checkpoint | not completed locally (the run was stopped) | unittest, update, windows-ocr-bundle, native-dpi, research-journey, sqlite, workspace-screenshots passed. pruned-runtime failed: `MigrationIntegrityTests` compared `last_opened_at`, which moved by a second (fixed in `8d60a22`). gui-journeys failed: in *import-resume*, the restarted program's window stayed hidden for 301 s, although its log says the window guard showed it after 3.5 s; every journey after it then had no window. installer: the installed program passed 25 of 26 journeys; *export-data* failed in the test driver (below). |
+| `b9444f6` Phase 2 | 1,912 tests, 1 failure: a chart test took the sidebar's new mark for the chart image (fixed in `d8517b1`) | unittest failed (the same test); pruned-runtime failed (as above); update and windows-ocr-bundle passed. installer: 24 of 26 journeys passed; *export-data* and, once, *review-120* failed in the test driver (below). |
+| `d8517b1` Phase 2 aligned | 1,923 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, research-journey, sqlite, workspace-screenshots, unittest, pruned-runtime, update and windows-ocr-bundle passed. installer: the unsigned installer was built and installed; 25 of 26 journeys passed on the installed program; *export-data* failed in the test driver (below). gui-journeys was running. |
 | `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | running |
+
+The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
+- *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
+- *review-120* (once, `b9444f6`): the tree was read 1.5 s after the click on item 60 and did not list the row, although the screenshot and tree saved at the failure show item 60 in place (y = 832). The driver now reads the tree again for up to 4 s; a row that left the screen still fails the step, and the 40 px limit is unchanged.
+
+Both driver changes are in the commit after `21a584e`.
 
 The hidden window after a restart (`9c8d546`, *import-resume*) is not explained yet. It is the same kind of failure as the intermittent `stage36-tasks` restart (D9). It is watched on the next Windows runs, and is not counted as passed.
 
 ## Previews
 
-No preview installer has been delivered yet: the `installer` job of PR #82 was still running for `9c8d546`, `b9444f6`, `d8517b1` and `8d60a22` when it was read. A preview from this branch is **unsigned**: no signing keys are configured, and no installer is described as signed.
+A preview from this branch is **unsigned**: no signing keys are configured, and no installer is described as signed.
+
+| Milestone | Installer | Where | Checks on the installed program |
+|---|---|---|---|
+| Phase 2 (`d8517b1`) | `StatisticalResearchAssistant-1.0.0-preview.111-Setup.exe` (channel preview, build 111, `"signed": false` in its build identity; built from PR #82's merge commit `1149175`) | GitHub Actions run 50813933257, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; artifacts expire) | installed and started; 25 of 26 journeys passed; *export-data* failed in the test driver (see Tests and CI). Not a release: for testing only. |
 
 ## Known limitations and owner decisions
 
@@ -112,9 +122,8 @@ No preview installer has been delivered yet: the `installer` job of PR #82 was s
 
 ## Next action
 
-Phase 3, hybrid desktop UX. Start with the shell, navigation and Home:
-- Home leads with the research projects;
-- one *Open CSV / Excel…* entry on an empty Data page;
-- results in tabs, with the long item diagnostics folded.
+Phase 3 continues with the Data page in views, like the result views (D12): *Variables* | *Scales* | *Preview* | *Prepare* | *Export* on the same page and the same state, one view at a time, nothing removed, and every confirmation unchanged (the bulk use of suggestions still needs the researcher's tick). The Windows journeys that use the scales, the groups, the preparation or the export then click their view first (`tools/windows_gui_e2e.py`), and the web state checks are run again.
 
-Keep every scientific confirmation and every stored number unchanged, and measure the interaction counts before and after with `docs/stage37/measure_baseline.py` / `tools/ux_metrics.py`.
+Then: the project page's three question boxes (measured against the AC-10 pins), and Phase 4 (Guided, Standard and Expert on one state; an estimator is never switched automatically because an assumption test crossed a threshold).
+
+Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
