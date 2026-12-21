@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17), Phase 5 (D18, D19) and Phase 6 (D20) done |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); two slices of Phase 6 (D20, D21) |
 
 ## Done
 
@@ -101,6 +101,12 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - The workspace keeps its own look while the classic interface is built. Before this change, the classic build's page updates would have drawn the classic theme around the workspace.
   - The analysis and chart modules are imported on first use. The first analysis of a session pays 1.1 s here, in its worker thread; a chart shown before any analysis pays 0.7 s.
   - The classic interface as the start interface is unchanged. No formula, seed or confirmation changed.
+- **Phase 6, the Data page's control count** (D21), the second slice. Measured before and after in the harness, in this container (D21 has the table).
+  - The *Variables* and *Preview* views, which grow with the data, are built only while shown. With 300 variables the page has 1,405 controls instead of 14,740. Choosing a level takes 27 ms instead of 225 ms, and ticking the bulk confirmation 87 ms instead of 739 ms.
+  - More than 50 variables: the dictionary shows 50 at a time. The search (names, patterns, ranges) is above the rows, and *Previous page · Page 1 of 2 · Next page* below them. A file with more than 50 columns is previewed 50 columns at a time.
+  - *Review the variables* opens the page with the first level still to confirm.
+  - The bulk confirmation still needs its tick and covers every page, and says so. No level is set by a page or a search, and no statistic changed.
+  - In the Stage 37 recording, T2 (the 98 levels) reads both pages: 5 interactions instead of 4 (*Next page*), and about 7,664 px of scrolling instead of 10,448.
 
 ## Remaining (in order)
 
@@ -118,7 +124,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; the control count of long pages and wide tables; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; the specification's filter chips for the dictionary (*All | Numeric | Categorical | Missing >5%*) and a bulk confirmation that stays in view (D21); other long pages; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -143,7 +149,11 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `49db6b6` Windows journeys: startup timings (D20) | the 15 test modules that use the Windows driver (`test_sai_phase6` included): 213 tests, all passed | CI ran on `bf1e6b0` (below) |
 | `bf1e6b0` status record | documentation only | all 13 jobs passed, gui-journeys and installer included: the first Windows runs of Phase 6. installer: the unsigned preview `1.0.0-preview.119` was built, installed, and passed all 26 journeys (see *Previews*). The Windows startup numbers are in D20. |
 | `c49f7c3` status record | documentation only, the same code as `bf1e6b0` | 12 of 13 jobs passed. gui-journeys failed in the test driver, in three journeys run by one program (below). Fixed in the driver in `93a6d3c`. |
-| `93a6d3c` Windows driver: another program in front; *All quantitative* | the 15 test modules that use the Windows driver: 219 tests, all passed (`DriverFrontTests` included) | pushed; not read yet |
+| `93a6d3c` Windows driver: another program in front; *All quantitative* | the 15 test modules that use the Windows driver: 219 tests, all passed (`DriverFrontTests` included) | 11 of 13 jobs passed. gui-journeys passed, and its log says the driver did not have to bring the program to the front (0 times). windows-research-journey failed: a driver unit test on the Windows runner (below); fixed in `c32142b`, where that job passed. installer failed: two journeys on the installed program, *settings-language* and *variable-picker*, after a restart with the pointer left on a button (below); the driver fix is `89c920f`, not yet run on Windows CI. The installer that job built (`1.0.0-preview.121`, unsigned) is not a recorded preview. |
+| `31cb15c` status record | documentation only | pushed with `993a622` and `c32142b` |
+| `993a622` Phase 6: the Data page builds only the view shown; the dictionary and the preview in pages (D21) | the full suite: 2,031 tests; 1 failure and 1 error, two tests that read the import options in the hidden *Preview* view (fixed in `89c920f`, D21); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D21); the dictionary's pages seen in Chromium | pushed |
+| `c32142b` Windows driver: no screen check before the program's window is known; log lines on a cp1252 console | `DriverFrontTests` and `DriverGeometryTests`: 11 tests, all passed, also with a cp1252 console | pushed. Read once, with gui-journeys and installer still running: windows-research-journey passed. unittest and pruned-runtime failed on the two tests that read the import options in the hidden *Preview* view, the two the full suite on `993a622` found; fixed in `89c920f`. The other 8 jobs passed. |
+| `89c920f` Windows driver: the pointer rests off the program while it starts; two tests open the *Preview* view (D21) | the full suite: 2,035 tests, all passed (14 skipped); `DriverFrontTests` and `DriverGeometryTests`: 13 tests, all passed, `DriverFrontTests` also with a cp1252 console | pushed |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -161,6 +171,17 @@ The gui-journeys failure on `c49f7c3` has two causes in the test driver; the scr
 - *confirmations*: the driver cleared the *Age* box 0.8 s after pressing *All quantitative (10)*, while the box was still clear, so it left it. The program then ticked all ten, and the analysis ran with 10 outcomes instead of 8.
 
 The fix (`93a6d3c`) changes no assertion. Before a click, a tick or typing, the driver checks that the window at that point is the program's, and after a start that the program has the keyboard; otherwise it brings the program to the front, as a person would, says so in the log and lists it in the report (`front_events`). After *All quantitative*, it waits until the panel says the boxes are ticked. The update journey's own check, that a new version comes to the front by itself, is unchanged. The installer job of the same code (`bf1e6b0`) passed these three journeys.
+
+The windows-research-journey failure on `93a6d3c` was in the driver's new check, run by a unit test. The test's stand-in window has no handle. On the Windows runner, the click point was looked up on the real screen, where the runner's console is. The driver then printed the Russian label *Язык* to a console without UTF-8, which raised `UnicodeEncodeError`. The program was not involved. In `c32142b` the check compares nothing until the program's window is known, and the driver's log lines escape what a console cannot show. Two tests pin both, one of them with a cp1252 console. No assertion changed.
+
+The installer-job failure on `93a6d3c` (run 50886145765) followed a restart with the pointer left on a button; the screen recording, the screenshots and the saved trees show it:
+- *settings-language*: the driver clicked *LV* in the top bar, then restarted the program. The pointer was still on *LV*, and the new window came up maximized with *LV* under it. Its tooltip (*Latviešu*) opened. While it was open, UI Automation listed nothing in the window but its title bar (`content reaches y=22`), so *Analīze* was not found, although the screenshot shows it. The journey's cleanup restarted the program in English with the pointer still there: the tooltip opened again, and the list was empty again.
+- *variable-picker* ran on that English program. Its first seven steps passed, once the pointer had moved. In the keyboard step, UI Automation reported the window's own pane as focused after every Tab (25 times), although the tree listed every control.
+- The installer jobs of `bf1e6b0` and `c49f7c3`, the same program code, passed both journeys. In the gui-journeys run of `c49f7c3`, the screenshot after the same restart shows no tooltip. The driver change in `93a6d3c` only reads which window is in front and which is at a point; it moves nothing.
+
+In `89c920f` the driver rests the pointer at the top of the screen, on the maximized window's title bar, before each start and before it looks for the program after an update. A person who starts the program from the Start menu, the taskbar or an icon does not have the pointer on one of its buttons. The driver also says when UI Automation lists nothing but the title bar. No assertion changed.
+
+An accessibility observation is left open; the driver change does not fix it. In a just-started window, while a tooltip that opened under the pointer was showing, UI Automation listed no control of the program. In the program started that way, Tab focus was later reported only as the window's pane. A screen reader would have nothing to read during that time. It was not reproduced on demand, and the cause, in the program or in Flutter's accessibility on Windows, is not known. It is to be checked with Narrator, starting the program with the pointer where a top-bar button will be.
 
 ## Previews
 
@@ -184,9 +205,18 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - Issue #80 stays open until the owner's manual check.
 - Signing is not configured (owner-controlled keys).
 - Q5 (trademark), and Q8–Q11, are open (D3).
+- Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
 ## Next action
 
-Phase 6's first slice is in (D20). The research workspace starts without the classic interface: it is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s). The classic interface is built the first time it is opened. All 13 jobs passed on `bf1e6b0`, and its unsigned preview (`1.0.0-preview.119`) passed all 26 journeys installed. The gui-journeys failure on `c49f7c3` was in the test driver (another program's window in front after a restart, and a box read too early); the driver fix (`93a6d3c`) is read once at the next milestone. Next in Phase 6: the control count of long pages and wide tables, measured before and after, with no change to any statistical result.
+Phase 6 has two slices in.
+- D20: the research workspace starts without the classic interface. It is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s).
+- D21: the Data page builds only the view shown, and shows a long dictionary and a wide preview in pages of 50. With 300 variables it has 1,405 controls instead of 14,740, and choosing a level takes 27 ms instead of 225 ms.
+
+On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. The unit test on the Windows runner passes with its fix (`c32142b`). The fix for the pointer left on a button across a restart (`89c920f`) has not run on Windows CI yet. The accessibility observation from that run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
+
+Next in Phase 6, with no change to any statistical result:
+- a second classic start in one Windows job (D20);
+- the dictionary's filter chips, and a bulk confirmation that stays in view (D21).
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
