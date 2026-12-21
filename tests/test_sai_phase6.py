@@ -27,6 +27,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import app_preferences  # noqa: E402
 from test_stage37_shell_journeys import Program  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+import workspace_components as wc  # noqa: E402
 from workspace_harness import FakePage  # noqa: E402
 from workspace_text import T  # noqa: E402
 
@@ -362,7 +363,7 @@ class DataPageInPagesTests(unittest.TestCase):
         ws = self.workspace(50)
         self.assertEqual(self.rows(ws), [f"var_{i:03d}" for i in range(50)])
         for data in ("data-dictionary-search", "data-dictionary-range", "data-dictionary-next",
-                     "data-accept-all-pages"):
+                     "data-accept-all-pages", "data-dictionary-filter"):
             self.assertEqual(ws.find_all(data), [], data)
 
     def test_more_than_fifty_variables_are_shown_fifty_at_a_time(self):
@@ -431,28 +432,32 @@ class DataPageInPagesTests(unittest.TestCase):
         self.assertEqual({n: v.confirmed for n, v in session.variables.items()},
                          {n: v.suggested for n, v in session.variables.items()})
 
-    def test_the_review_step_shows_the_page_of_the_first_level_to_confirm(self):
+    def test_the_review_step_lists_the_levels_still_to_confirm(self):
+        # D21 showed the page of the first level to confirm; D22 shows the
+        # "To confirm" filter instead, so the levels to confirm are together.
         ws = self.workspace(120)
         session = ws.app.session
         for name in list(session.variables)[:60]:
             session.confirm_level(name, "scale", "data")
         ws.app.render()
-        # On page 1 every level is confirmed: the next step leads to page 2.
+        # On page 1 every level is confirmed: the next step lists the others.
         ws.click("data-next-levels")
-        self.assertEqual(self.rows(ws)[0], "var_050")
+        self.assertEqual(self.rows(ws), [f"var_{i:03d}" for i in range(60, 110)])
+        self.assertEqual(wc.chosen(ws.find("data-dictionary-filter")), "pending")
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Found 60 of 120; showing 1–50")
         self.assertEqual(ws.find_all("data-next-levels"), [], "the first one is shown")
         # From another view, too, and with a search that hides it.
         ws.type("data-dictionary-search", "var_00*")
         self.assertTrue(ws.find_all("data-next-levels"))
         ws.segment("data-view", "data-view-export")
         ws.click("data-next-levels")
-        self.assertEqual((ws.app.pages["data"].view, self.rows(ws)[0]), ("variables", "var_050"))
+        self.assertEqual((ws.app.pages["data"].view, self.rows(ws)[0]), ("variables", "var_060"))
         self.assertEqual(ws.find("data-dictionary-search").value, "")
         # The journey strip's and the context bar's way in (open_section).
-        ws.click("data-dictionary-previous")
+        ws.segment("data-dictionary-filter", "all")
         ws.app.navigate("analyze")
         ws.app.navigate("data", section="variables")
-        self.assertEqual(self.rows(ws)[0], "var_050")
+        self.assertEqual(self.rows(ws)[0], "var_060")
 
     def test_the_two_growing_views_are_built_only_while_shown(self):
         counts = {}
@@ -511,6 +516,181 @@ class DataPageInPagesTests(unittest.TestCase):
             with self.subTest(language=language):
                 ws = self.workspace(120, language)
                 self.assertEqual(self.text(ws, "data-dictionary-range"), expected)
+
+
+def mixed(columns: int = 120, rows: int = 40, seed: int = 1):
+    """Synthetic data with the facts the dictionary's filters list: columns
+    3, 13, … are stored as text; 0, 7, 14, … miss 5 of 40 values (12.5%);
+    11 and 22 miss 2 of 40 (5%, not over 5%)."""
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(seed)
+    frame = {}
+    for i in range(columns):
+        values = np.round(rng.normal(0, 1, size=rows), 3).astype(object)
+        if i % 10 == 3:
+            values = np.array([f"t{int(v * 10)}" for v in rng.normal(0, 1, size=rows)],
+                              dtype=object)
+        if i % 7 == 0:
+            values[:5] = None
+        elif i in (11, 22):
+            values[:2] = None
+        frame[f"var_{i:03d}"] = values
+    return pd.DataFrame(frame)
+
+
+class DictionaryFilterTests(unittest.TestCase):
+    """SAI Phase 6 (D22): a dictionary in pages has filters above its rows,
+    each with how many variables it lists: All, To confirm, Numbers, Text
+    and Missing over 5%. They are facts of the file and what is still to
+    confirm, never a measurement level; no filter sets a level, and the bulk
+    confirmation still covers every variable."""
+
+    TEXT = [f"var_{i:03d}" for i in range(120) if i % 10 == 3]
+    MISSING = [f"var_{i:03d}" for i in range(120) if i % 7 == 0]
+
+    def workspace(self, language: str = "en", data=None):
+        from workspace_harness import Workspace
+
+        ws = Workspace(language=language)
+        self.addCleanup(ws.close)
+        ws.app.session.set_dataset(mixed() if data is None else data, "mixed_120.csv")
+        ws.app.navigate("data")
+        return ws
+
+    rows = staticmethod(DataPageInPagesTests.rows)
+    text = staticmethod(DataPageInPagesTests.text)
+
+    @staticmethod
+    def labels(ws) -> list[str]:
+        return [button.content for button in ws.find("data-dictionary-filter").controls]
+
+    def test_the_filters_list_facts_of_the_file_with_their_counts(self):
+        ws = self.workspace()
+        self.assertEqual(self.labels(ws), ["All (120)", "To confirm (120)", "Numbers (108)",
+                                           "Text (12)", "Missing over 5% (18)"])
+        self.assertEqual(wc.chosen(ws.find("data-dictionary-filter")), "all")
+        ws.segment("data-dictionary-filter", "text")
+        self.assertEqual(self.rows(ws), self.TEXT)
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Found 12 of 120; showing 1–12")
+        ws.segment("data-dictionary-filter", "missing")
+        self.assertEqual(self.rows(ws), self.MISSING)
+        self.assertNotIn("var_011", self.rows(ws), "5% is not over 5%")
+        ws.segment("data-dictionary-filter", "number")
+        numbers = [name for name in ws.app.session.variables if name not in self.TEXT]
+        self.assertEqual(self.rows(ws), numbers[:50])
+        ws.click("data-dictionary-next")
+        self.assertEqual(self.rows(ws), numbers[50:100])
+        self.assertEqual(self.text(ws, "data-dictionary-range"),
+                         "Found 108 of 120; showing 51–100")
+        ws.segment("data-dictionary-filter", "all")
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Variables 1–50 of 120")
+
+    def test_to_confirm_keeps_the_rows_it_listed_while_they_are_confirmed(self):
+        ws = self.workspace()
+        ws.segment("data-dictionary-filter", "pending")
+        self.assertEqual(self.text(ws, "data-dictionary-filter-note"),
+                         T["data.dict.filter.pending_note"][0])
+        first = self.rows(ws)
+        for name in first[:3]:
+            ws.choose(f"level-{name}", "scale")
+        ws.app.render()
+        # The rows stay where they were; the count says what is left.
+        self.assertEqual(self.rows(ws), first)
+        self.assertEqual(self.labels(ws)[1], "To confirm (117)")
+        # The next page starts where the first ended: no row is skipped.
+        ws.click("data-dictionary-next")
+        self.assertEqual(self.rows(ws)[0], "var_050")
+        # Chosen again, the filter lists what is still to confirm.
+        ws.segment("data-dictionary-filter", "pending")
+        self.assertEqual(self.rows(ws)[:2], ["var_003", "var_004"])
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Found 117 of 120; showing 1–50")
+
+    def test_to_confirm_lists_a_variable_added_while_it_is_chosen(self):
+        # A new version of the same data (a score, prepared columns) keeps
+        # the view and the filter; the new variable waits for its level and
+        # is in the list without choosing the filter again.
+        ws = self.workspace()
+        session = ws.app.session
+        ws.segment("data-dictionary-filter", "pending")
+        for name in list(session.variables):
+            session.confirm_level(name, "scale", "data")
+        frame = session.df.copy()
+        frame["score_new"] = 1.0
+        session.add_prepared_columns(frame, [{"kind": "test", "params": {},
+                                              "output_columns": ["score_new"]}])
+        ws.app.render()
+        self.assertEqual(wc.chosen(ws.find("data-dictionary-filter")), "pending")
+        self.assertEqual(self.labels(ws)[1], "To confirm (1)")
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Found 121 of 121; showing 1–50")
+        ws.click("data-dictionary-next")
+        ws.click("data-dictionary-next")
+        self.assertEqual(self.rows(ws)[-1], "score_new")
+        self.assertEqual(ws.find_all("data-next-levels"), [], "it is shown")
+        # From page 1, the next step's way to it lists it alone.
+        ws.click("data-dictionary-previous")
+        ws.click("data-dictionary-previous")
+        ws.click("data-next-levels")
+        self.assertEqual(self.rows(ws), ["score_new"])
+
+    def test_the_search_looks_within_the_filter(self):
+        ws = self.workspace()
+        ws.segment("data-dictionary-filter", "text")
+        ws.type("data-dictionary-search", "var_0*")
+        self.assertEqual(self.rows(ws), self.TEXT[:10])
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Found 10 of 120; showing 1–10")
+        # A range keeps the data's order.
+        ws.type("data-dictionary-search", "var_000..var_050")
+        self.assertEqual(self.rows(ws), ["var_003", "var_013", "var_023", "var_033", "var_043"])
+        ws.type("data-dictionary-search", "")
+        ws.segment("data-dictionary-filter", "missing")
+        ws.type("data-dictionary-search", "var_003")
+        self.assertEqual(self.rows(ws), [])
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "No variable matches “var_003”.")
+
+    def test_a_filter_that_lists_nothing_says_so(self):
+        ws = self.workspace(data=wide(120))          # numbers only
+        self.assertEqual(self.labels(ws)[3], "Text (0)")
+        ws.segment("data-dictionary-filter", "text")
+        self.assertEqual(self.rows(ws), [])
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "No variable is in this list.")
+
+    def test_no_filter_sets_a_level_and_the_bulk_confirmation_covers_all(self):
+        ws = self.workspace()
+        session = ws.app.session
+        for key in ws.app.pages["data"].FILTERS:
+            ws.segment("data-dictionary-filter", key)
+        self.assertEqual(session.pending_levels(), 120)
+        ws.segment("data-dictionary-filter", "text")
+        self.assertTrue(ws.find("data-accept").disabled, "not before the tick")
+        ws.check("data-accept-confirm", True)
+        ws.click("data-accept")
+        # Every suggestion is confirmed, on every page and whatever the
+        # filter; a variable without a suggestion is left to the researcher.
+        self.assertEqual({n: v.confirmed for n, v in session.variables.items()},
+                         {n: v.suggested for n, v in session.variables.items()})
+        self.assertNotEqual(session.level("var_000"), "unknown")
+        self.assertEqual(session.pending_levels(), sum(
+            1 for v in session.variables.values() if v.suggested == "unknown"))
+
+    def test_another_dataset_opens_with_every_variable(self):
+        ws = self.workspace()
+        ws.segment("data-dictionary-filter", "pending")
+        ws.app.session.set_dataset(mixed(130, seed=2), "mixed_130.csv")
+        ws.app.render()
+        page = ws.app.pages["data"]
+        self.assertEqual((page.dictionary_filter, page.dictionary_pending), ("all", []))
+        self.assertEqual(self.text(ws, "data-dictionary-range"), "Variables 1–50 of 130")
+
+    def test_the_filters_speak_latvian_and_russian(self):
+        for language, expected in (
+                ("lv", ["Visi (120)", "Jāapstiprina (120)", "Skaitļi (108)", "Teksts (12)",
+                        "Trūkst vairāk nekā 5 % (18)"]),
+                ("ru", ["Все (120)", "Ждут подтверждения (120)", "Числа (108)", "Текст (12)",
+                        "Пропусков больше 5 % (18)"])):
+            with self.subTest(language=language):
+                self.assertEqual(self.labels(self.workspace(language)), expected)
 
 
 if __name__ == "__main__":

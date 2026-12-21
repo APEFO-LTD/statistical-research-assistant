@@ -178,3 +178,18 @@ On the Data page's *Variables* view, a dataset with more than 50 variables shows
 | `data.dict.previous` | Previous page | Iepriekšējā lapa | Предыдущая страница |
 | `data.dict.next` | Next page | Nākamā lapa | Следующая страница |
 | `data.dict.accept_all_pages` | Confirming at once covers the variables on every page, not only those shown. | Apstiprinot uzreiz, tiek aptverti mainīgie visās lapās, ne tikai redzamie. | Подтверждение сразу охватывает переменные на всех страницах, а не только показанные. |
+
+## Phase 6 — the dictionary's filters (D22)
+
+A dictionary in pages (more than 50 variables) has filters between the search and the rows, each with how many variables it lists. *To confirm* keeps the variables it listed while they are confirmed, until another filter is chosen, and says so; a variable that waits for its level later joins it. *Review the variables* and the journey strip's *Variables* open it.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `data.dict.filter` | Show | Rādīt | Показать |
+| `data.dict.filter.all` | All ({count}) | Visi ({count}) | Все ({count}) |
+| `data.dict.filter.pending` | To confirm ({count}) | Jāapstiprina ({count}) | Ждут подтверждения ({count}) |
+| `data.dict.filter.number` | Numbers ({count}) | Skaitļi ({count}) | Числа ({count}) |
+| `data.dict.filter.text` | Text ({count}) | Teksts ({count}) | Текст ({count}) |
+| `data.dict.filter.missing` | Missing over 5% ({count}) | Trūkst vairāk nekā 5 % ({count}) | Пропусков больше 5 % ({count}) |
+| `data.dict.filter.pending_note` | The variables you confirm stay in this list until you choose another one. | Apstiprinātie mainīgie paliek šajā sarakstā, līdz izvēlaties citu. | Подтверждённые переменные остаются в этом списке, пока вы не выберете другой. |
+| `data.dict.none_filter` | No variable is in this list. | Šajā sarakstā nav neviena mainīgā. | В этом списке нет ни одной переменной. |

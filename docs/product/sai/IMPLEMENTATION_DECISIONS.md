@@ -475,3 +475,40 @@ The next Phase 6 item was the number of controls on long pages. Flet 1.1 compare
   - the specification's filter chips (*All | Numeric | Categorical | Missing >5%*);
   - a bulk confirmation that stays in view (T2 still scrolls about 2,264 px back up to tick it);
   - other long pages, partial page updates, `sai_core`.
+
+## D22. Phase 6: the dictionary's filters; *To confirm* lists the levels still to confirm
+
+Since D21 a dictionary of more than 50 variables is shown 50 at a time. The way to the levels still to confirm led to the page with the first of them, and the others could be on any page. The adaptive UX specification (§3.5) asks for filter chips above the rows: *All | Numeric | Categorical | Missing >5%*.
+
+- **Filters between the search and the rows**, in a dictionary of pages: *All (120) · To confirm (120) · Numbers (108) · Text (12) · Missing over 5% (18)*. Each says how many variables it lists. Up to 50 variables the one table is unchanged, without filters.
+- **No filter is a measurement level.** *Numeric | Categorical* would show the program's suggested level as a fact of the variable, while the level is the researcher's to confirm. The filters list facts of the file instead: how a column is stored (*Numbers*, *Text*), its share of missing values, and what is still to confirm. *Missing over 5%* lists the variables with more than 5% of the rows missing; exactly 5% is not listed.
+- ***To confirm* keeps the rows it listed.** A variable confirmed while the list is shown stays in it until another filter is chosen, and a line under the filters says so. If confirmed rows left the list, the rows after them would move up, and the next page would skip one row per confirmation. The count on the chip is what is still to confirm (*To confirm (117)*). A variable that waits for its level later, such as a new score from *Prepare*, joins the list at its place in the data.
+- **The way to the levels still to confirm opens *To confirm*.** The next step's *Review the variables*, the journey strip's *Variables* and the context bar's levels to confirm show it from its first page, with the search cleared. D21 showed the page with the first of them. The next step still offers *Review the variables* when the first variable still to confirm is not among the rows shown.
+- **The search looks within the filter's list.** Ranges keep the data's order. The line above the rows says what is shown (*Found 12 of 120; showing 1–12*). A filter with no variable says *No variable is in this list.*
+- **The confirmations are unchanged.** No filter or search sets a level. The bulk confirmation still needs its tick and still covers every variable, on every page, whatever the filter; its line has said so since D21. No statistic, formula or output changed.
+- **Texts:** 8 new keys in English, Latvian and Russian (`DRAFT_TEXTS.md`, *Phase 6 — the dictionary's filters (D22)*). The Latvian and Russian texts are drafts; no native speaker has reviewed them.
+- **Measured** in the harness, in this container. Before is `89c920f`, run alternately with this change: two runs, each the median of five samples.
+  - Controls with *Variables* shown: 1,405 → 1,414 at 98 and at 300 columns; 1,415 with *To confirm* and its line.
+  - Choosing a level: 26–27 ms before and after, also within *To confirm*.
+  - Choosing a filter: 86–102 ms, about as long as *Next page* (D21). Both build the 50 rows again.
+  - Opening the page and rendering it again: within the spread between runs.
+- **Interactions** (`tools/ux_metrics.py`, the Stage 37 recording; the scroll is an estimate):
+  - T3, score a 20-item scale and confirm its level: 15 interactions, as before, and about 1,941 px of scrolling instead of about 4,507 px. *Review the variables* lists the new score alone, at the top, instead of opening the page it is on.
+  - T2, the 98 levels: 5 interactions, as before, and about 7,850 px instead of about 7,664 px. The filters' row is above the rows of both pages it reads. T2 chooses no filter: every level is still to confirm, and it reads them all.
+  - The other eight tasks are unchanged. Novice scrolling in all: about 13,691 px instead of about 16,071 px.
+- **Seen in a browser.** The `data-master` scenario (98 variables) was served as a Flet web page and driven in Chromium. Under the search were *Show* and *All (98) · To confirm (98) · Numbers (97) · Text (1) · Missing over 5% (0)*, then *Variables 1–50 of 98*. *Numbers* and *Text* are the words of the dictionary's *Stored as* column. After a click on *To confirm (98)*, the chip was marked as chosen, and the line under the filters and *Found 98 of 98; showing 1–50* were shown. The screenshots were for this check and are not in the repository.
+- **Tests changed with the design.** `tests/test_sai_phase6.DataPageInPagesTests.test_the_review_step_shows_the_page_of_the_first_level_to_confirm` (D21) is now `test_the_review_step_lists_the_levels_still_to_confirm`. The same three ways in now show *To confirm*. With the first 60 of 120 levels confirmed, the rows are `var_060` to `var_109` and the line says *Found 60 of 120; showing 1–50*; D21 showed page 2, from `var_050`. `test_up_to_fifty_variables_are_one_table_without_pages` also asserts that there are no filters.
+- **Pinned by** `tests/test_sai_phase6.DictionaryFilterTests`, 8 tests on synthetic data:
+  - the five filters with their counts, and the rows each lists (5% missing is not over 5%);
+  - *To confirm* keeps its rows while they are confirmed, its next page starts where the first ended, and chosen again it lists what is left;
+  - a variable added while *To confirm* is shown is in the list, and the next step lists it alone;
+  - the search within a filter, with a pattern and a range;
+  - a filter with no variable says so;
+  - no filter sets a level, and the bulk confirmation covers every variable;
+  - another dataset opens with *All*;
+  - the Latvian and Russian labels.
+- **Not in this slice:**
+  - a bulk confirmation that stays in view (T2 still scrolls back up to tick it);
+  - filters for the preview's columns;
+  - the filters on Windows: the Windows journeys choose no filter. They confirm the levels with the bulk confirmation, above the rows, and the journey strip's *Variables* still finds the dictionary;
+  - a native speaker's review of the Latvian and Russian texts.

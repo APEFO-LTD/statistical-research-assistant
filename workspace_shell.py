@@ -1594,6 +1594,10 @@ class DataPage:
         self.dictionary_page = 0
         self.dictionary_query = ""
         self.preview_page = 0
+        # SAI Phase 6 (D22): the dictionary's filter, and the variables the
+        # "To confirm" filter holds (those still to confirm when chosen).
+        self.dictionary_filter = "all"
+        self.dictionary_pending: list[str] = []
 
     # SAI Phase 3 (D14): the page is read in views, one at a time, instead of
     # one long column (Export was ~7,000 px down for 98 variables). Nothing
@@ -1609,24 +1613,78 @@ class DataPage:
     def open_section(self, section: str | None) -> None:
         """A navigation to a part of the page (the journey strip's
         *Variables*, the context bar's levels to confirm) shows its view,
-        at the dictionary's page with the first level still to confirm."""
+        with the levels still to confirm (D22: the "To confirm" filter)."""
         if section == "variables":
             self.view = "variables"
-            self._page_of_first_pending()
+            self._show_pending()
 
     # SAI Phase 6 (D21): more variables than this are shown a page at a time
     # (adaptive UX specification §3.5, "50 rows/page" with a search).
     DICTIONARY_PAGE = 50
+    # SAI Phase 6 (D22): the dictionary's filters (§3.5, "filter chips"):
+    # facts of the file and what is still to confirm. None of them is a
+    # measurement level, which the researcher confirms (the specification's
+    # "Numeric | Categorical" would be the program's guess shown as a fact).
+    FILTERS = ("all", "pending", "number", "text", "missing")
+    MISSING_SHARE = 0.05             # "Missing over 5%": more than 5% of the rows
 
-    def _page_of_first_pending(self) -> None:
-        """Show the dictionary's page that holds the first variable whose
-        level is still to be confirmed (with the search cleared), if any."""
-        names = list(self.app.session.variables)
-        pending = [i for i, name in enumerate(names)
-                   if self.app.session.variables[name].confirmed == "unknown"]
-        if pending and len(names) > self.DICTIONARY_PAGE:
+    def _show_pending(self) -> None:
+        """In a dictionary of pages with levels still to confirm: the "To
+        confirm" filter, from its first page, with the search cleared (D22).
+        Up to 50 variables the one table shows them all, without filters."""
+        if len(self.app.session.variables) > self.DICTIONARY_PAGE and \
+                self.app.session.pending_levels():
             self.dictionary_query = ""
-            self.dictionary_page = pending[0] // self.DICTIONARY_PAGE
+            self._choose_filter("pending", render=False)
+
+    def _in_filter(self, key: str, info, rows: int) -> bool:
+        if key == "pending":
+            return info.confirmed == "unknown"
+        if key in ("number", "text"):
+            return info.storage == key
+        if key == "missing":
+            return rows > 0 and info.missing / rows > self.MISSING_SHARE
+        return True
+
+    def _filtered(self, names: list[str]) -> list[str]:
+        """The names the dictionary's filter lists, in the data's order.
+        "To confirm" lists every variable still to confirm, a new score's
+        too, and keeps those confirmed since it was chosen."""
+        s = self.app.session
+        if self.dictionary_filter == "pending":
+            held = set(self.dictionary_pending)
+            return [name for name in names
+                    if name in held or s.variables[name].confirmed == "unknown"]
+        rows = len(s.df) if s.df is not None else 0
+        return [name for name in names
+                if self._in_filter(self.dictionary_filter, s.variables[name], rows)]
+
+    def _choose_filter(self, key: str, *, render: bool = True) -> None:
+        """Another filter, from its first page. "To confirm" holds the
+        variables still to confirm when it is chosen: a row confirmed then
+        stays, and the pages do not move under the reader (a list that
+        dropped each confirmed row would skip one row per confirmation at
+        the next page)."""
+        self.dictionary_filter, self.dictionary_page = key, 0
+        self.dictionary_pending = [name for name, info in self.app.session.variables.items()
+                                   if info.confirmed == "unknown"] if key == "pending" else []
+        if render:
+            self.app.render()
+
+    def _dictionary_filters(self) -> ft.Control:
+        """Above the rows, below the search: the filters, each with how many
+        variables it lists ("To confirm": how many are still to confirm)."""
+        ui, s = self.app.ui, self.app.session
+        rows = len(s.df) if s.df is not None else 0
+        options = [(key, ui.t(f"data.dict.filter.{key}", count=sum(
+            1 for info in s.variables.values() if self._in_filter(key, info, rows))))
+            for key in self.FILTERS]
+        chips = wc.choice_chips(ui, ui.t("data.dict.filter"), options, self.dictionary_filter,
+                                self._choose_filter, data="data-dictionary-filter")
+        note = [wc.caption(ui, ui.t("data.dict.filter.pending_note"),
+                           data="data-dictionary-filter-note")] \
+            if self.dictionary_filter == "pending" else []
+        return ft.Column([chips, *note], spacing=tk.SPACE_1, tight=True)
 
     def _pending_out_of_sight(self) -> bool:
         """Whether the dictionary is in pages and the first variable whose
@@ -1640,12 +1698,13 @@ class DataPage:
 
     def _dictionary_names(self) -> tuple[list[str], int, int]:
         """The variables on the dictionary's page, the page shown and the
-        number of variables the search found (all without a search)."""
+        number of variables the filter and the search list (D22: the search
+        looks within the filter's list; ranges keep the data's order)."""
         from workspace_variables import filter_names
 
         names = list(self.app.session.variables)
-        found = filter_names(names, self.dictionary_query, names) if len(names) > \
-            self.DICTIONARY_PAGE else names
+        found = filter_names(self._filtered(names), self.dictionary_query, names) \
+            if len(names) > self.DICTIONARY_PAGE else names
         pages = max(1, -(-len(found) // self.DICTIONARY_PAGE))
         page = min(max(self.dictionary_page, 0), pages - 1)
         first = page * self.DICTIONARY_PAGE
@@ -1679,14 +1738,17 @@ class DataPage:
                               data="data-dictionary-search")
         field.key = "data-dictionary-search"
         first, last = page * size + 1, min((page + 1) * size, found)
-        shown = (ui.t("data.dict.none", query=query) if not found else
+        narrowed = bool(query) or self.dictionary_filter != "all"
+        shown = (ui.t("data.dict.none", query=query) if not found and query else
+                 ui.t("data.dict.none_filter") if not found else
                  ui.t("data.dict.range_found", first=first, last=last, found=found,
-                      total=len(names)) if query else
+                      total=len(names)) if narrowed else
                  ui.t("data.dict.range", first=first, last=last, total=len(names)))
         return ft.Column([
             ft.Row([field, ft.Container(wc.caption(ui, search_hint(
                 ui, names, "data.dict.search_hint")), expand=True)],
                    spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            self._dictionary_filters(),
             wc.text(ui, shown, tk.TYPE_LABEL, color=ui.p.text_secondary,
                     data="data-dictionary-range"),
         ], spacing=tk.SPACE_2)
@@ -1759,6 +1821,7 @@ class DataPage:
         if dataset != self._view_dataset:
             self._view_dataset, self.view = dataset, "variables"
             self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
+            self.dictionary_filter, self.dictionary_pending = "all", []
         shown = self.view if self.view in self.VIEWS else "variables"
         # SAI Phase 6 (D21): the two views that grow with the number of
         # variables, the dictionary and the 12-row preview, are built only
@@ -1793,9 +1856,9 @@ class DataPage:
         return self.app.pages["project"].hypotheses.footer_for("data")
 
     def _review_levels(self, e=None) -> None:
-        """The next step's *Review the variables*: the Variables view, at
-        the page with the first level still to confirm (D14, D21)."""
-        self._page_of_first_pending()
+        """The next step's *Review the variables*: the Variables view, with
+        the levels still to confirm (D14; D22: the "To confirm" filter)."""
+        self._show_pending()
         self._set_view("data-view-variables")
 
     async def _on_source(self, e):

@@ -2565,6 +2565,24 @@ _SAI_TEXTS = {
         "Apstiprinot uzreiz, tiek aptverti mainīgie visās lapās, ne tikai redzamie.",
         "Подтверждение сразу охватывает переменные на всех страницах, а не только "
         "показанные."),
+    # Phase 6 (D22): the dictionary's filters, facts of the file and what is
+    # still to confirm (no filter is a measurement level).
+    "data.dict.filter": ("Show", "Rādīt", "Показать"),
+    "data.dict.filter.all": ("All ({count})", "Visi ({count})", "Все ({count})"),
+    "data.dict.filter.pending": ("To confirm ({count})", "Jāapstiprina ({count})",
+                                 "Ждут подтверждения ({count})"),
+    "data.dict.filter.number": ("Numbers ({count})", "Skaitļi ({count})", "Числа ({count})"),
+    "data.dict.filter.text": ("Text ({count})", "Teksts ({count})", "Текст ({count})"),
+    "data.dict.filter.missing": ("Missing over 5% ({count})",
+                                 "Trūkst vairāk nekā 5 % ({count})",
+                                 "Пропусков больше 5 % ({count})"),
+    "data.dict.filter.pending_note": (
+        "The variables you confirm stay in this list until you choose another one.",
+        "Apstiprinātie mainīgie paliek šajā sarakstā, līdz izvēlaties citu.",
+        "Подтверждённые переменные остаются в этом списке, пока вы не выберете другой."),
+    "data.dict.none_filter": ("No variable is in this list.",
+                              "Šajā sarakstā nav neviena mainīgā.",
+                              "В этом списке нет ни одной переменной."),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)
