@@ -408,4 +408,5 @@ Phase 6 starts with a measurement, and so does this slice. It is item 1 of Phase
   - a fresh-process start that imports neither the classic interface nor SciPy, statsmodels or matplotlib;
   - modules imported on first use;
   - the first open, its look, its language and its failure.
-- **Not in this slice:** Windows numbers, to be read from the CI's start check and `startup.log`; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).
+- **Windows evidence.** The Windows journeys read the program's `startup.log` and report it in `gui-e2e-result.json` (`startup_timings`) and in the job's log. They report each start's phases and each first open of the classic interface. The *startup-workspace* journey also records how long its first click on *Classic interface* took (`classic_first_open_seconds`). It now waits up to 120 s for the classic interface instead of 30 s, because that click does the work a start used to do, and a start is given 300 s. What the journey checks is unchanged.
+- **Not in this slice:** Windows numbers, to be read from that evidence at the next milestone; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).

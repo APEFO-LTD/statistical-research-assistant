@@ -241,16 +241,36 @@ def top_windows(pid: int | None = None) -> list[dict]:
     return found
 
 
-def window_guard_events(log: Path) -> list[dict]:
-    """The ``window_guard`` lines of the program's startup log."""
-    events = []
+def startup_log_records(log: Path) -> list[dict]:
+    """Every JSON line of the program's startup log, in order: a record per
+    start (``outcome`` and ``phases``) and later events (``event``)."""
+    records = []
     with contextlib.suppress(OSError):
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
             with contextlib.suppress(ValueError):
                 record = json.loads(line)
-                if isinstance(record, dict) and record.get("event") == "window_guard":
-                    events.append(record)
-    return events
+                if isinstance(record, dict):
+                    records.append(record)
+    return records
+
+
+def window_guard_events(log: Path) -> list[dict]:
+    """The ``window_guard`` lines of the program's startup log."""
+    return [r for r in startup_log_records(log) if r.get("event") == "window_guard"]
+
+
+def startup_timings(log: Path) -> dict:
+    """SAI Phase 6 (D20) on Windows: each start's phases, in seconds from the
+    launcher's first line, and each first open of the classic interface
+    (imported and built beside the workspace), from the startup log."""
+    records = startup_log_records(log)
+    starts = [{"outcome": r.get("outcome"),
+               **{p.get("phase"): p.get("seconds") for p in r.get("phases") or ()
+                  if isinstance(p, dict)}}
+              for r in records if "phases" in r]
+    classic = [{key: r.get(key) for key in ("outcome", "seconds", "error") if key in r}
+               for r in records if r.get("event") == "classic_interface"]
+    return {"starts": starts, "classic_interface": classic}
 
 
 # ====================================================================== app
@@ -4876,8 +4896,13 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
             gui.find(T("nav.classic"), control_type=("Button", "Text"), scroll=False)
             gui.shot("the research workspace at start")
         with journey.step("the classic interface is one click away"):
+            # The first open imports and builds the classic interface beside
+            # the workspace (SAI Phase 6, D20): the work a start used to do,
+            # for which a start is given 300 s.
+            clicked = time.monotonic()
             gui.click(T("nav.classic"), control_type=("Button", "Text"))
-            gui.wait_text(CLASSIC_BANNER, timeout=30, scroll=False)
+            gui.wait_text(CLASSIC_BANNER, timeout=120, scroll=False)
+            journey.facts["classic_first_open_seconds"] = round(time.monotonic() - clicked, 1)
             gui.find(CLASSIC_OPEN_WORKSPACE, control_type="Button", scroll=False)
             gui.shot("classic interface")
         with journey.step("and the classic Home leads back to the workspace"):
@@ -5427,6 +5452,14 @@ def main(argv=None) -> int:
     report["window_guard"] = window_guard_events(out / "app-logs" / "startup.log")
     print(f"window guard: {len(report['window_guard'])} intervention(s)"
           + "".join(f"\n  {event}" for event in report["window_guard"]), flush=True)
+    # SAI Phase 6 (D20): the Windows startup phases, read from the same log.
+    report["startup_timings"] = startup_timings(out / "app-logs" / "startup.log")
+    timings = report["startup_timings"]
+    print(f"startup: {len(timings['starts'])} start(s); workspace or classic shown at "
+          + ", ".join(str(start.get("interface_ready")) for start in timings["starts"])
+          + " s; first open of the classic interface: "
+          + (", ".join(f"{event.get('seconds')} s ({event.get('outcome')})"
+                       for event in timings["classic_interface"]) or "none"), flush=True)
     (out / "gui-e2e-result.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
                                              encoding="utf-8")
     for name in ("ancova_report.txt", "combined_report.txt", "pilot_responses.csv",

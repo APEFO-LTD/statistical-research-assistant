@@ -100,6 +100,36 @@ class StartModuleTests(unittest.TestCase):
         self.assertEqual(result.stdout.strip(), "[] True True")
 
 
+class WindowsEvidenceTests(unittest.TestCase):
+    """The Windows journeys report each start's phases and each first open of
+    the classic interface from the program's startup log (D20)."""
+
+    def test_the_startup_log_gives_the_windows_timings(self):
+        lines = [
+            {"time": "t1", "outcome": "ok", "phases": [
+                {"phase": "splash_shown", "seconds": 0.3},
+                {"phase": "workspace_imported", "seconds": 1.2},
+                {"phase": "interface_ready", "seconds": 1.6}], "python": "3.12"},
+            {"event": "window_guard", "outcome": "shown"},
+            {"event": "classic_interface", "outcome": "ok", "seconds": 4.2},
+            {"event": "classic_interface", "outcome": "failed", "error": "ImportError: x"},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "startup.log"
+            log.write_text("\n".join([json.dumps(line) for line in lines] + ["not json"]),
+                           encoding="utf-8")
+            timings = e2e.startup_timings(log)
+            self.assertEqual(e2e.window_guard_events(log), [lines[1]])
+            self.assertEqual(e2e.startup_timings(Path(folder) / "missing.log"),
+                             {"starts": [], "classic_interface": []})
+        self.assertEqual(timings["starts"], [{"outcome": "ok", "splash_shown": 0.3,
+                                              "workspace_imported": 1.2,
+                                              "interface_ready": 1.6}])
+        self.assertEqual(timings["classic_interface"],
+                         [{"outcome": "ok", "seconds": 4.2},
+                          {"outcome": "failed", "error": "ImportError: x"}])
+
+
 class OnFirstUseTests(unittest.TestCase):
     def test_a_name_is_the_module_s_own(self):
         import json as module
