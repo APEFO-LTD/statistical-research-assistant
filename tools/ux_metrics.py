@@ -773,7 +773,17 @@ class Meter(CountingWorkspace):
     @property
     def viewport(self) -> float:
         return float(self.page.height) - (tk.CONTEXT_BAR_HEIGHT + 8) - STATUS_BAR \
-            - 2 * tk.SPACE_5
+            - 2 * tk.SPACE_5 - self.pinned_height()
+
+    def pinned_height(self) -> float:
+        """The bars pinned below the page (``page.footer()``: the project's
+        next step; D23: the bulk confirmation of a dictionary in pages) take
+        their estimated height from the page's scrolling area. Before D23
+        the estimate left them out."""
+        stack = getattr(self.app, "_page_stack", None) if self.app is not None else None
+        pinned = list(getattr(stack, "controls", None) or [])[1:]
+        return sum(Layout(c, self.app.content_width, self.page.width).height
+                   for c in pinned if _visible(c))
 
     def layout(self) -> Layout | None:
         column = self.app.page_control if self.app is not None else None

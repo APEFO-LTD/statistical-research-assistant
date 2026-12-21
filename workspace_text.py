@@ -2583,6 +2583,14 @@ _SAI_TEXTS = {
     "data.dict.none_filter": ("No variable is in this list.",
                               "Šajā sarakstā nav neviena mainīgā.",
                               "В этом списке нет ни одной переменной."),
+    # Phase 6 (D23): in a dictionary in pages, the bulk confirmation is in a
+    # bar below the page that stays in view; the card says where it is.
+    "data.accept_pinned": (
+        "The tick and the button for this are in the bar at the bottom of the window, "
+        "which stays in view while you read the rows.",
+        "Atzīme un poga tam ir joslā loga apakšā, kas paliek redzama, kamēr lasāt rindas.",
+        "Отметка и кнопка для этого — на панели внизу окна; она остаётся на виду, "
+        "пока вы читаете строки."),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

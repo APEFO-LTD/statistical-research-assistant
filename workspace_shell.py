@@ -1852,8 +1852,15 @@ class DataPage:
         ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
     def footer(self) -> ft.Control | None:
-        """Stage 37.0b: the next action, below the page (design §7.9)."""
-        return self.app.pages["project"].hypotheses.footer_for("data")
+        """Stage 37.0b: the next action, below the page (design §7.9). SAI
+        Phase 6 (D23): above it, while it applies, the bulk confirmation of
+        a dictionary in pages (``_accept_pinned``)."""
+        bars = [self._accept_bar() if self._accept_pinned() else None,
+                self.app.pages["project"].hypotheses.footer_for("data")]
+        bars = [bar for bar in bars if bar is not None]
+        if len(bars) < 2:
+            return bars[0] if bars else None
+        return ft.Column(bars, spacing=0, tight=True)
 
     def _review_levels(self, e=None) -> None:
         """The next step's *Review the variables*: the Variables view, with
@@ -1936,23 +1943,12 @@ class DataPage:
             column_spacing=tk.SPACE_4, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt, data="data-dictionary",
         )
-        pending = s.pending_levels()
-        # A disabled button says why, and what to do instead.
-        reason = (ui.t("data.accept_none_left") if not pending else
-                  None if self.accept_checked else ui.t("data.accept_tick_first"))
+        # SAI Phase 6 (D23): pinned below the page, the bulk confirmation
+        # leaves the card its explanation and a line that says where it is.
         accept = ft.Column([
             wc.caption(ui, ui.t("data.accept_explain")),
-            ft.Row([
-                wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
-                            on_change=self._accept_checked, data="data-accept-confirm"),
-                wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
-                          disabled=not (self.accept_checked and pending), tooltip=reason,
-                          data="data-accept"),
-            ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
-            *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
-              if len(s.variables) > self.DICTIONARY_PAGE else []),
-        ], spacing=tk.SPACE_2)
+            wc.caption(ui, ui.t("data.accept_pinned"), data="data-accept-pinned"),
+        ], spacing=tk.SPACE_2) if self._accept_pinned() else self._accept_block()
         # SAI Phase 1 (audit N5/N6): the explicit bulk confirmation above the
         # rows (not below 98 of them); a horizontal scrollbar that is always
         # shown, so no column is clipped out of reach. SAI Phase 6 (D21):
@@ -1966,19 +1962,76 @@ class DataPage:
                             *([self._dictionary_pages(page, found)] if paged else [])],
                        title=ui.t("data.dictionary"), description=ui.t("data.dictionary.help"))
 
+    def _accept_block(self, *, pinned: bool = False) -> ft.Control:
+        """The bulk confirmation: the tick that records the check against the
+        questionnaire or codebook, the button, why the button is disabled,
+        and, in pages, that it covers every page. In the card it follows its
+        explanation; pinned below the page (D23) the card keeps that."""
+        ui, s = self.app.ui, self.app.session
+        pending = s.pending_levels()
+        # A disabled button says why, and what to do instead.
+        reason = (ui.t("data.accept_none_left") if not pending else
+                  None if self.accept_checked else ui.t("data.accept_tick_first"))
+        return ft.Column([
+            *([] if pinned else [wc.caption(ui, ui.t("data.accept_explain"))]),
+            ft.Row([
+                wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
+                            on_change=self._accept_checked, data="data-accept-confirm"),
+                wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
+                          disabled=not (self.accept_checked and pending), tooltip=reason,
+                          data="data-accept"),
+            ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
+            *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
+              if len(s.variables) > self.DICTIONARY_PAGE else []),
+        ], spacing=tk.SPACE_1 if pinned else tk.SPACE_2)
+
+    def _accept_pinned(self) -> bool:
+        """SAI Phase 6 (D23): whether the bulk confirmation is in the bar
+        below the page, which stays in view while the rows are read: in the
+        *Variables* view of a dictionary in pages, while a level is still to
+        confirm. Up to 50 variables it stays above the rows (audit N5)."""
+        s = self.app.session
+        shown = self.view if self.view in self.VIEWS else "variables"
+        return bool(s.has_data and shown == "variables"
+                    and len(s.variables) > self.DICTIONARY_PAGE and s.pending_levels())
+
+    def _accept_bar(self) -> ft.Control:
+        ui = self.app.ui
+        return ft.Container(self._accept_block(pinned=True),
+                            padding=ft.Padding.symmetric(horizontal=tk.SPACE_4,
+                                                         vertical=tk.SPACE_2),
+                            bgcolor=ui.p.surface, border=ft.Border.only(
+                                top=ft.BorderSide(1, ui.p.border)),
+                            data="data-accept-bar")
+
     def _confirm(self, name: str, level: str):
+        pinned = self._accept_pinned()
         self.app.session.confirm_level(name, level or "unknown", "data")
         self.app.status(self.app.t("design.saved_level"), "success")
+        if self._accept_pinned() != pinned:
+            # D23: the last level confirmed takes the bar away (a level set
+            # back to "Not confirmed" brings it); other choices render nothing.
+            self.app.render()
 
     def _accept_checked(self, e):
         self.accept_checked = bool(e.control.value)
         self.app.render()
 
     def _accept(self, e=None):
+        pinned = self._accept_pinned()
         changed = self.app.session.accept_suggestions()
         self.accept_checked = False
         self.app.status(self.app.t("data.accept_done", count=changed), "success")
+        done = pinned and not self._accept_pinned()
+        if done:
+            # D23: the bar that held the button is gone with the last level.
+            # The page goes back to its top, where the next step says what
+            # is done and what follows, and the keyboard focus to its button.
+            self.app.request_focus("data-next-analyze")
         self.app.render()
+        if done:
+            self.app.scroll_to_key("data-top")
 
     # ------------------------------------------------------------- preview
     def _preview(self) -> ft.Control:

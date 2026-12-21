@@ -388,11 +388,14 @@ class DataPageInPagesTests(unittest.TestCase):
 
     def test_the_pages_are_below_the_rows_and_the_search_above_them(self):
         ws = self.workspace(120)
+        # D23: the bulk confirmation is in the bar below the page while a
+        # level is left; above the rows, the line that says where it is.
         order = [c.data for c in ws.controls(ws.find("data-view-variables-panel"))
-                 if c.data in ("data-accept-confirm", "data-dictionary-search", "data-dictionary",
+                 if c.data in ("data-accept-pinned", "data-dictionary-search", "data-dictionary",
                                "data-dictionary-next")]
-        self.assertEqual(order, ["data-accept-confirm", "data-dictionary-search",
+        self.assertEqual(order, ["data-accept-pinned", "data-dictionary-search",
                                  "data-dictionary", "data-dictionary-next"])
+        self.assertIn(ws.find("data-accept-confirm"), ws.controls(ws.find("data-accept-bar")))
 
     def test_the_search_finds_names_patterns_and_ranges(self):
         ws = self.workspace(120)
@@ -691,6 +694,116 @@ class DictionaryFilterTests(unittest.TestCase):
                         "Пропусков больше 5 % (18)"])):
             with self.subTest(language=language):
                 self.assertEqual(self.labels(self.workspace(language)), expected)
+
+
+class BulkConfirmationInViewTests(unittest.TestCase):
+    """SAI Phase 6 (D23): in a dictionary in pages, while a level is still
+    to confirm, the bulk confirmation is in a bar below the page, which
+    stays in view while the rows are read. The same tick, button and texts:
+    the button still needs the tick and still covers every variable. Up to
+    50 variables it stays above the rows."""
+
+    BLOCK = ("data-accept-confirm", "data-accept", "data-accept-reason")
+
+    def workspace(self, columns: int = 120, language: str = "en"):
+        from workspace_harness import Workspace
+
+        ws = Workspace(language=language)
+        self.addCleanup(ws.close)
+        ws.app.session.set_dataset(wide(columns), f"wide_{columns}.csv")
+        ws.app.navigate("data")
+        return ws
+
+    @staticmethod
+    def bar(ws):
+        found = ws.find_all("data-accept-bar")
+        return found[0] if found else None
+
+    def in_bar(self, ws) -> list:
+        return [c.data for c in ws.controls(self.bar(ws)) if c.data in self.BLOCK]
+
+    def test_up_to_fifty_variables_it_stays_above_the_rows(self):
+        ws = self.workspace(50)
+        self.assertIsNone(self.bar(ws))
+        self.assertEqual(ws.find_all("data-accept-pinned"), [])
+        panel = ws.controls(ws.find("data-view-variables-panel"))
+        self.assertIn(ws.find("data-accept-confirm"), panel)
+
+    def test_in_pages_it_is_in_the_bar_below_the_page_on_every_page(self):
+        ws = self.workspace(120)
+        self.assertEqual(self.in_bar(ws), list(self.BLOCK))
+        self.assertIn(self.bar(ws), ws.controls(ws.find("workspace-footer")))
+        # Above the rows: the explanation, and where the tick and button are.
+        self.assertEqual(self.text(ws, "data-accept-pinned"), T["data.accept_pinned"][0])
+        self.assertEqual(self.text(ws, "data-accept-all-pages"), T["data.dict.accept_all_pages"][0])
+        panel = ws.find("data-view-variables-panel")
+        self.assertFalse([c for c in ws.controls(panel) if c.data in self.BLOCK])
+        # A page, a filter and a search keep it; another view has none.
+        ws.click("data-dictionary-next")
+        ws.segment("data-dictionary-filter", "pending")
+        ws.type("data-dictionary-search", "var_1*")
+        self.assertEqual(self.in_bar(ws), list(self.BLOCK))
+        ws.segment("data-view", "data-view-scales")
+        self.assertIsNone(self.bar(ws))
+        ws.segment("data-view", "data-view-variables")
+        self.assertIsNotNone(self.bar(ws))
+
+    def test_the_bar_needs_its_tick_and_covers_every_page(self):
+        ws = self.workspace(120)
+        session = ws.app.session
+        ws.click("data-dictionary-next")
+        self.assertTrue(ws.find("data-accept").disabled, "not before the tick")
+        self.assertEqual(self.text(ws, "data-accept-reason"), T["data.accept_tick_first"][0])
+        ws.check("data-accept-confirm", True)
+        self.assertFalse(ws.find("data-accept").disabled)
+        ws.click("data-accept")
+        self.assertEqual(session.pending_levels(), 0)
+        self.assertEqual({n: v.confirmed for n, v in session.variables.items()},
+                         {n: v.suggested for n, v in session.variables.items()})
+        # The page goes back to its top, where the next step is, and the
+        # keyboard focus to its button: the one it was on is gone.
+        handler, args, _ = ws.page.tasks[-1]
+        self.assertEqual((handler.__name__, args), ("_scroll_to_key", ("data-top",)))
+        self.assertEqual(ws.page.focus_requests()[-1].data, "data-next-analyze")
+        # Nothing is left to confirm: no bar, and the card says so.
+        self.assertIsNone(self.bar(ws))
+        self.assertEqual(self.text(ws, "data-accept-reason"), T["data.accept_none_left"][0])
+        self.assertIn(ws.find("data-accept-confirm"),
+                      ws.controls(ws.find("data-view-variables-panel")))
+
+    def test_the_last_level_confirmed_by_hand_takes_the_bar_away(self):
+        ws = self.workspace(120)
+        session = ws.app.session
+        for name in list(session.variables)[1:]:
+            session.confirm_level(name, "scale", "data")
+        ws.app.render()
+        self.assertIsNotNone(self.bar(ws), "one level is left")
+        ws.choose("level-var_000", "scale")
+        self.assertIsNone(self.bar(ws))
+        self.assertEqual(self.text(ws, "data-accept-reason"), T["data.accept_none_left"][0])
+        # Set back to "Not confirmed", a level brings the bar back.
+        ws.choose("level-var_001", "unknown")
+        self.assertEqual(self.in_bar(ws), list(self.BLOCK))
+
+    def test_the_bar_is_above_the_project_s_next_step(self):
+        ws = self.workspace(120)
+        ws.app.projects.create("Fictional bulk confirmation")
+        ws.app.navigate("data")
+        footer = ws.find("workspace-footer")
+        order = [c.data for c in ws.controls(footer)
+                 if c.data in ("data-accept-bar", "footer-next-action")]
+        self.assertEqual(order, ["data-accept-bar", "footer-next-action"])
+
+    def test_the_bar_speaks_latvian_and_russian(self):
+        for language, index in (("lv", 1), ("ru", 2)):
+            with self.subTest(language=language):
+                ws = self.workspace(120, language)
+                self.assertEqual(self.text(ws, "data-accept-pinned"),
+                                 T["data.accept_pinned"][index])
+                self.assertEqual(ws.find("data-accept-confirm").label,
+                                 T["data.accept_confirm"][index])
+
+    text = staticmethod(DataPageInPagesTests.text)
 
 
 if __name__ == "__main__":

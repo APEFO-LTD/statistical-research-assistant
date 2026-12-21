@@ -193,3 +193,11 @@ A dictionary in pages (more than 50 variables) has filters between the search an
 | `data.dict.filter.missing` | Missing over 5% ({count}) | Trūkst vairāk nekā 5 % ({count}) | Пропусков больше 5 % ({count}) |
 | `data.dict.filter.pending_note` | The variables you confirm stay in this list until you choose another one. | Apstiprinātie mainīgie paliek šajā sarakstā, līdz izvēlaties citu. | Подтверждённые переменные остаются в этом списке, пока вы не выберете другой. |
 | `data.dict.none_filter` | No variable is in this list. | Šajā sarakstā nav neviena mainīgā. | В этом списке нет ни одной переменной. |
+
+## Phase 6 — the bulk confirmation in view (D23)
+
+In a dictionary in pages, while a level is still to confirm, the tick and the button that confirm the remaining levels at once are in a bar at the bottom of the window, which stays in view. The card above the rows keeps the explanation and says where they are.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `data.accept_pinned` | The tick and the button for this are in the bar at the bottom of the window, which stays in view while you read the rows. | Atzīme un poga tam ir joslā loga apakšā, kas paliek redzama, kamēr lasāt rindas. | Отметка и кнопка для этого — на панели внизу окна; она остаётся на виду, пока вы читаете строки. |

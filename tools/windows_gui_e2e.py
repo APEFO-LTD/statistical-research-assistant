@@ -5393,8 +5393,9 @@ def journey_variable_picker(gui: Gui, work: Path, journey: Journey) -> None:
     open_data(gui, journey, csv_path)
     with journey.step("confirm the measurement levels of the 98 variables"):
         nav(gui, "nav.data")
-        # The bulk acceptance sits below the 98-row dictionary (≈ 5,500 px):
-        # further than Gui.find scrolls.
+        # The bulk acceptance was once below the 98-row dictionary (≈ 5,500 px),
+        # further than Gui.find scrolls. Since D23 a dictionary in pages has it
+        # in the bar below the page, in view; the long search finds it at once.
         find_text(gui, T("data.accept_confirm"), exact=True, control_type="CheckBox",
                   timeout=180, moves=80)
         gui.check(T("data.accept_confirm"))

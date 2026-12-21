@@ -512,3 +512,41 @@ Since D21 a dictionary of more than 50 variables is shown 50 at a time. The way 
   - filters for the preview's columns;
   - the filters on Windows: the Windows journeys choose no filter. They confirm the levels with the bulk confirmation, above the rows, and the journey strip's *Variables* still finds the dictionary;
   - a native speaker's review of the Latvian and Russian texts.
+
+## D23. Phase 6: the bulk confirmation of a dictionary in pages stays in view
+
+Since D21 the bulk confirmation of a dictionary in pages was above its rows. A researcher who checks the suggestions of 98 variables reads two pages and then goes back up to the tick and the button: in the Stage 37 recording, T2 scrolled about 2,264 px back up. The adaptive UX specification asks for a bulk confirmation bar that stays in view (§3.5, and its table of confirmations: "Top sticky Bulk Confirmation Bar on Data page").
+
+- **In a dictionary in pages (more than 50 variables), while a level is still to confirm, the bulk confirmation is in a bar below the page.** The bar stays in view while the rows are read, on every page and with any filter or search. It holds the same tick (*I checked these levels against the questionnaire or codebook*), the same button and the same lines: why the button is disabled, and that it covers every page. The project's next step stays under it.
+- **Below the page, not above it.** The workspace already keeps a page's main actions on screen below the scrolling content: the import review and the project's next step. A page of the dictionary read to its end leaves the eye at the bottom, where its pages are (D21). A bar above the page would sit above the page's title and views, away from the rows it acts on.
+- **The card above the rows keeps the explanation** (*Choose each variable's level … Or, after checking the suggestions …, confirm all remaining ones at once.*) and says where the tick and the button are: *The tick and the button for this are in the bar at the bottom of the window, which stays in view while you read the rows.*
+- **When no level is left to confirm, the bar goes.** The card shows the block again, with the disabled button and *Every variable already has a confirmed level.* A level set back to *Not confirmed* brings the bar back. These are the only level choices that render the page again; other choices still render nothing (D21).
+- **After the bulk confirmation from the bar, the page goes back to its top.** There the next step says what is done (*All 98 variables have a confirmed measurement level.*) and what follows, and the keyboard focus goes to its button, *Choose an analysis*: the button that had the focus is gone with the bar.
+- **Up to 50 variables nothing changed:** the bulk confirmation stays above the rows (audit N5).
+- **The confirmation is unchanged.** The button still needs the tick, which records the check against the questionnaire or codebook, and still covers every variable on every page. No statistic, formula or output changed.
+- **Measured** in the harness, in this container. Before is `3bc28e9`, run alternately with this change: three runs, each the median of five samples.
+  - With 98 and with 300 variables the page has 1,418 controls instead of 1,414, 7 of them in the bar.
+  - Opening the page, rendering it again, choosing a level and ticking the bulk confirmation take as long as before, within the spread between runs. For example, ticking at 300 variables: 85 ms, before 90 ms.
+- **Interactions** (`tools/ux_metrics.py`, the Stage 37 recording; the scroll is an estimate):
+  - **The estimate changed.** It now takes the bars pinned below a page (the project's next step, and now the bulk confirmation) out of the window's height; before, it left them out. With the new estimate, `3bc28e9` gives T2 about 8,018 px instead of 7,850, and the novice tasks about 14,491 px instead of 13,691. The numbers below all use the new estimate.
+  - T2, the 98 levels: 5 interactions, as before, and about 5,684 px instead of about 8,018 px. The tick and the button are in view at the end of page 2.
+  - T3: 15 interactions, as before, and about 1,994 px instead of about 2,069 px. It starts at the top of the page, where T2's bulk confirmation left it.
+  - The other eight tasks are unchanged. Novice scrolling in all: about 12,082 px instead of about 14,491 px.
+- **Seen in a browser.** The `data-master` scenario (98 variables) was served as a Flet web page and driven in Chromium.
+  - With the page scrolled about 3,000 px down, the bar was at the bottom of the window: the tick, the button, *Tick the box first…* and *Confirming at once covers the variables on every page…*.
+  - After the tick and the button, the page was at its top with *Next: choose an analysis* and *All 98 variables have a confirmed measurement level.* The keyboard focus was on *Choose an analysis*, and the status line said *98 levels confirmed from suggestions.*
+  - The tick and the button take two lines in the bar, as they did above the rows. With its two lines of text the bar is about 150 px high in a 1440 × 900 window.
+  - The screenshots were for this check and are not in the repository.
+- **Tests changed with the design.** `tests/test_sai_phase6.DataPageInPagesTests.test_the_pages_are_below_the_rows_and_the_search_above_them` (D21) asserted the order of the tick, the search, the rows and the pages in the view. While a level is left, the tick is now in the bar. The test asserts the order of the line that says where it is, the search, the rows and the pages, and that the tick is in the bar.
+- **Pinned by** `tests/test_sai_phase6.BulkConfirmationInViewTests`, 6 tests:
+  - up to 50 variables, the block stays above the rows, without a bar;
+  - in pages, the bar holds the tick, the button and the reason below the page, also on another page and with a filter and a search; another view has no bar;
+  - the bar's button needs the tick and covers every page. Then the page goes to its top and the focus to the next step's button, the bar goes, and the card says no level is left;
+  - the last level confirmed by hand takes the bar away, and a level set back to *Not confirmed* brings it back;
+  - the bar is above the project's next step;
+  - the Latvian and Russian texts.
+- **Windows.** The journey that confirms the 98 levels (*variable-picker*) looks for the tick by its name and scrolls until it finds it; it now finds it in the bar. The other journeys confirm the levels of smaller files, where nothing changed. Only a comment changed in the driver.
+- **Not in this slice:**
+  - the specification's keyboard shortcut for the bulk confirmation (`Ctrl+Shift+C`);
+  - the tick and the button on one line;
+  - the bar on Windows, with Narrator.
