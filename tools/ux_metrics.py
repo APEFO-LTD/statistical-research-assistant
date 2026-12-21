@@ -704,6 +704,7 @@ class Meter(CountingWorkspace):
         self._renders = 0
         self._route = "classic"
         self._section = None
+        self._scrolls_seen = 0
         self._closed = False
 
     # ---------------------------------------------------------------- start
@@ -795,13 +796,27 @@ class Meter(CountingWorkspace):
         if section and section != self._section:
             self._section = section
             key = app.SECTION_KEYS.get((app.route, section))
-            layout = self.layout()
-            if key and layout is not None:
-                target = self.find_where(lambda c: getattr(getattr(c, "key", None), "value",
-                                                           None) == key)
-                box = layout.boxes.get(id(target)) if target is not None else None
-                if box is not None and box[0] is None:
-                    self.scroll[app.route] = max(0.0, min(box[1], layout.height - self.viewport))
+            if key:
+                self._scrolled_to(key)
+        # D21: a scroll the program asks for without a navigation
+        # (WorkspaceApp.scroll_to_key), such as the dictionary's next page
+        # back to its first row. A navigation's own is the section's above.
+        tasks = getattr(self.page, "tasks", [])
+        for handler, args, _ in tasks[self._scrolls_seen:]:
+            if getattr(handler, "__name__", "") == "_scroll_to_key" and args:
+                self._scrolled_to(args[0])
+        self._scrolls_seen = len(tasks)
+
+    def _scrolled_to(self, key: str) -> None:
+        """The page scrolled by the program to the control keyed ``key``."""
+        layout = self.layout()
+        if layout is None:
+            return
+        target = self.find_where(lambda c: getattr(getattr(c, "key", None), "value",
+                                                   None) == key)
+        box = layout.boxes.get(id(target)) if target is not None else None
+        if box is not None and box[0] is None:
+            self.scroll[self.app.route] = max(0.0, min(box[1], layout.height - self.viewport))
 
     def _move(self, start: float, height: float, total: float, *, read: bool = False,
               key: str | None = None, view: float | None = None) -> None:
@@ -1148,12 +1163,21 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
             seg.facts["fixture"] = "Stage 37 master (180 × 98)"
             session = ws.app.session
             wanted = master_levels(session.df.columns)
-            # Corrected as the rows are met, reading from the top.
+            # Corrected as the rows are met, reading from the top: a page of
+            # 50 variables at a time since D21, its pages below its rows.
             fixes = [name for name, info in session.variables.items()
                      if info.suggested != wanted[name]]
-            for name in fixes:
-                ws.choose(f"level-{name}", wanted[name])
-            ws.read("data-dictionary")          # every suggestion is checked, to the last row
+            left = list(fixes)
+            while True:
+                for name in [n for n in left if present(ws, f"level-{n}")]:
+                    ws.choose(f"level-{name}", wanted[name])
+                    left.remove(name)
+                ws.read("data-dictionary")      # every suggestion is checked, to the last row
+                if not present(ws, "data-dictionary-next") or ws.find("data-dictionary-next").disabled:
+                    break
+                ws.click("data-dictionary-next")
+            ensure(not left, f"rows never met: {left}")
+            seg.facts["dictionary_pages"] = ws.app.pages["data"].dictionary_page + 1
             ws.check("data-accept-confirm")
             ws.click("data-accept")
             wrong = {n: session.level(n) for n in wanted if session.level(n) != wanted[n]}

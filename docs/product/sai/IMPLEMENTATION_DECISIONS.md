@@ -421,3 +421,56 @@ Phase 6 starts with a measurement, and so does this slice. It is item 1 of Phase
   - The workspace start is faster on Windows too, most of all the job's first start. Before, that start also imported the classic interface and the statistical libraries, for the first time in the job.
   - The classic interface as the start interface was slower in this job: 3.756 s instead of 2.479 s. Its import took 3.188 s instead of 2.084 s. A possible reason, not proven: the job's earlier starts no longer read the classic interface's modules, so this start was the first to read them, like the first start before. Each job has one such start. In this container the two are the same (1.482 s and 1.589 s, the ranges overlap). A second classic start in the same job would tell.
 - **Not in this slice:** that second classic start; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).
+
+## D21. Phase 6: the Data page builds only the view shown; a long dictionary comes in pages
+
+The next Phase 6 item was the number of controls on long pages. Flet 1.1 compares the whole page on every `page.update()` (`ObjectPatch.from_diff`), and the status line calls it after each choice. So one click costs time in proportion to everything on the page. With the 98-variable master fixture the Data page had 5,044 controls; with 300 variables it had 14,740. Choosing one level then took 225 ms, and ticking the bulk confirmation 739 ms (harness, this container). cProfile puts that time in the page comparison, not in any statistics. The dictionary (6,628 controls at 300 variables) and the preview (7,847) were 14,475 of the 14,740 controls, and both were built even while hidden in another view (D14).
+
+- **Only the view shown is built, for the two views that grow with the data.** *Variables* (the dictionary) and *Preview* (12 rows of every column, with the import options) are built while they are shown. *Scales*, *Prepare* and *Export* are small and stay on the page, hidden, as in D14. *Prepare* holds the preparation tools, which must stay on the page (Issue #80).
+- **More than 50 variables: the dictionary shows 50 at a time.** This follows the adaptive UX specification (§3.5, "50 rows/page" with a search). Up to 50 variables, the dictionary is unchanged.
+  - Above the rows: a search and which variables are shown (*Variables 51–98 of 98*; *Found 10 of 98; showing 1–10*). The search takes names, parts of names, `*` patterns and `first..last` ranges, as in the variable panels (`workspace_variables.filter_names`).
+  - Below the rows: *Previous page · Page 1 of 2 · Next page*. A page read to its end leaves the eye there. A page change scrolls back to the top of the dictionary (`WorkspaceApp.scroll_to_key`).
+- **The preview of a file with more than 50 columns shows 50 columns at a time** (*Columns 1–50 of 300*), with the same two buttons above its 12 rows.
+- **The way to the levels still to confirm leads to their page.** The next step's *Review the variables*, the journey strip's *Variables* and the context bar's levels to confirm open the page with the first variable still to confirm, and clear the search. In the *Variables* view, the next step offers *Review the variables* when that variable is not among the rows shown: it is on another page, or the search hides it.
+- **The confirmations are unchanged.** The bulk confirmation stays above the rows and still needs its tick. It still covers every variable, on every page, and a new line under it says so: *Confirming at once covers the variables on every page, not only those shown.* A page or a search sets no level. No statistic, formula or output changed.
+- **Measured.** The harness (`tests/workspace_harness.py`) times each action from its handler to the end of its page update; nothing is drawn. One run of five samples each (median), in this container. Before is `31cb15c`; after is this change, run alternately with before on the same machine. The 13-column differences in choosing a level and switching views are within the spread of a few milliseconds between runs.
+
+| Data page | 13 columns | 98 columns | 300 columns |
+|---|---:|---:|---:|
+| Controls on the page, *Variables* shown | 964 → 580 | 5,044 → 1,405 | 14,740 → 1,405 |
+| Controls on the page, *Preview* shown | 965 → 653 | 5,045 → 1,619 | 14,741 → 1,619 |
+| Open the Data page | 73 → 72 ms | 389 → 154 ms | 906 → 217 ms |
+| Render the page again | 40 → 27 ms | 192 → 59 ms | 553 → 69 ms |
+| Tick the bulk confirmation | 57 → 43 ms | 219 → 80 ms | 739 → 87 ms |
+| Choose one variable's level | 22 → 27 ms | 75 → 27 ms | 225 → 27 ms |
+| Switch *Preview* ↔ *Variables* | 57 → 61 ms | 263 → 114 ms | 991 → 121 ms |
+| *Next page*; a search | — | 109 ms; 96 ms | 87 ms; 87 ms |
+
+  The benchmark suite (`docs/product/sai/benchmarks/run_stage37_benchmarks.py --suite flet`) gives the same picture. At 13, 98 and 300 columns the page had 964, 5,044 and 14,740 controls and rendered again in a median 35.2, 171.9 and 476.1 ms before. It now has 580, 1,405 and 1,405 controls and renders in 25.9, 54.1 and 81.2 ms.
+- **Interactions** (`tools/ux_metrics.py`, the Stage 37 recording; the scroll is an estimate):
+  - T2, confirm the levels of the 98 variables, reads both pages: 5 interactions instead of 4, and about 7,664 px of scrolling instead of about 10,448 px. The added interaction is *Next page*. The page size is the specification's 50; with it, T2 pays one click.
+  - T3 scrolls about 4,507 px instead of about 7,145 px: the score's level is confirmed on page 2, reached from the next step.
+  - The other eight tasks are unchanged. The mandatory confirmations are still counted: `data-accept-confirm` in T2 and `design-confirm-one_construct` in T3.
+- **Seen in a browser.** The `data-master` scenario (98 variables) was served as a Flet web page and driven in Chromium. Above the rows were the search and *Variables 1–50 of 98*. Below them were the two buttons. After *Next page* the page was back at the top of the dictionary, with *Variables 51–98 of 98*. The screenshots were for this check and are not in the repository.
+- **Tests changed with the design.**
+  - `tests/test_sai_phase3.DataViewTests.test_one_view_at_a_time_and_nothing_is_removed` asserted that every view's parts stay on the page while another view is shown (D14). It now asserts three things. Each view has all its parts whenever it is shown. The three small views stay on the page, hidden. The dictionary and the preview are empty while hidden.
+  - `tests/test_stage37_variable_panel.VariablePickerJourneyTests.test_the_walk` now opens the *Scales* view before the scales register, as the Windows driver does (`data_view(gui, "scales")`). Before, the harness clicked into the hidden view. Its assertion is unchanged: the journey's search field is the only field with that label.
+  - In `tools/ux_metrics.py`, T2 reads every page. The meter now follows a scroll the program asks for without a navigation (`WorkspaceApp.scroll_to_key`), as it already followed a navigation's.
+- **Pinned by** `tests/test_sai_phase6.DataPageInPagesTests`, 11 tests:
+  - no pages up to 50 variables, and pages of 50 above that, with the scroll back to the first row;
+  - the search above the rows and the pages below them;
+  - names, patterns, ranges and no match;
+  - a level chosen on page 2 belongs to that variable;
+  - the bulk confirmation needs its tick and covers every page;
+  - the way to the first level still to confirm;
+  - the two views built only while shown, with the same number of controls at 120 and 300 variables;
+  - the preview's pages of columns;
+  - another dataset opens at page 1 without a search;
+  - the Latvian and Russian texts.
+  
+  `tests/test_stage37_ux_metrics` checks that T2 read 2 pages.
+- **Not in this slice:**
+  - Windows timings for this change: the Windows journeys do not time the Data page;
+  - the specification's filter chips (*All | Numeric | Categorical | Missing >5%*);
+  - a bulk confirmation that stays in view (T2 still scrolls about 2,264 px back up to tick it);
+  - other long pages, partial page updates, `sai_core`.

@@ -2539,6 +2539,32 @@ _SAI_TEXTS = {
         "ir failā startup.log.",
         "Не удалось открыть классический интерфейс. Исследовательская среда не изменилась; "
         "причина записана в startup.log."),
+    # Phase 6 (D21): the variable dictionary in pages of 50, with a search.
+    "data.dict.search_hint": (
+        "A name, a pattern such as {pattern} or a range such as {range}.",
+        "Nosaukums, šablons, piemēram, {pattern}, vai diapazons, piemēram, {range}.",
+        "Имя, шаблон, например {pattern}, или диапазон, например {range}."),
+    "data.dict.range": ("Variables {first}–{last} of {total}",
+                        "Mainīgie {first}–{last} no {total}",
+                        "Переменные {first}–{last} из {total}"),
+    "data.dict.range_found": ("Found {found} of {total}; showing {first}–{last}",
+                              "Atrasti {found} no {total}; redzami {first}–{last}",
+                              "Найдено {found} из {total}; показаны {first}–{last}"),
+    "data.dict.none": ("No variable matches “{query}”.",
+                       "Neviens mainīgais neatbilst “{query}”.",
+                       "Ни одна переменная не подходит под «{query}»."),
+    "data.preview.columns": ("Columns {first}–{last} of {total}",
+                             "Kolonnas {first}–{last} no {total}",
+                             "Столбцы {first}–{last} из {total}"),
+    "data.dict.page": ("Page {page} of {pages}", "{page}. lapa no {pages}",
+                       "Страница {page} из {pages}"),
+    "data.dict.previous": ("Previous page", "Iepriekšējā lapa", "Предыдущая страница"),
+    "data.dict.next": ("Next page", "Nākamā lapa", "Следующая страница"),
+    "data.dict.accept_all_pages": (
+        "Confirming at once covers the variables on every page, not only those shown.",
+        "Apstiprinot uzreiz, tiek aptverti mainīgie visās lapās, ne tikai redzamie.",
+        "Подтверждение сразу охватывает переменные на всех страницах, а не только "
+        "показанные."),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

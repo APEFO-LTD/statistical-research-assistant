@@ -162,3 +162,19 @@ The status line of the research workspace while the classic interface is importe
 |---|---|---|---|
 | `classic.loading` | Opening the classic interface… | Atver klasisko saskarni… | Открывается классический интерфейс… |
 | `classic.failed` | The classic interface could not be opened. The research workspace is unchanged; the reason is in startup.log. | Klasisko saskarni neizdevās atvērt. Pētniecības darba vide nav mainīta; iemesls ir failā startup.log. | Не удалось открыть классический интерфейс. Исследовательская среда не изменилась; причина записана в startup.log. |
+
+## Phase 6 — the variable dictionary in pages (D21)
+
+On the Data page's *Variables* view, a dataset with more than 50 variables shows the dictionary 50 rows at a time: the search and the variables shown above the rows, the previous and the next page below them. The bulk confirmation stays above the search and still covers every variable, and says so. The *Preview* view shows such a file 50 columns at a time, with the same two buttons above its 12 rows.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `data.dict.search_hint` | A name, a pattern such as {pattern} or a range such as {range}. | Nosaukums, šablons, piemēram, {pattern}, vai diapazons, piemēram, {range}. | Имя, шаблон, например {pattern}, или диапазон, например {range}. |
+| `data.dict.range` | Variables {first}–{last} of {total} | Mainīgie {first}–{last} no {total} | Переменные {first}–{last} из {total} |
+| `data.dict.range_found` | Found {found} of {total}; showing {first}–{last} | Atrasti {found} no {total}; redzami {first}–{last} | Найдено {found} из {total}; показаны {first}–{last} |
+| `data.dict.none` | No variable matches “{query}”. | Neviens mainīgais neatbilst “{query}”. | Ни одна переменная не подходит под «{query}». |
+| `data.preview.columns` | Columns {first}–{last} of {total} | Kolonnas {first}–{last} no {total} | Столбцы {first}–{last} из {total} |
+| `data.dict.page` | Page {page} of {pages} | {page}. lapa no {pages} | Страница {page} из {pages} |
+| `data.dict.previous` | Previous page | Iepriekšējā lapa | Предыдущая страница |
+| `data.dict.next` | Next page | Nākamā lapa | Следующая страница |
+| `data.dict.accept_all_pages` | Confirming at once covers the variables on every page, not only those shown. | Apstiprinot uzreiz, tiek aptverti mainīgie visās lapās, ne tikai redzamie. | Подтверждение сразу охватывает переменные на всех страницах, а не только показанные. |

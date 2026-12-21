@@ -452,6 +452,20 @@ class WorkspaceApp:
                 except Exception:    # no event loop (tests): the section is still marked
                     pass
 
+    def scroll_to_key(self, key: str) -> None:
+        """Ask the client to scroll the page on screen to the control keyed
+        ``key`` (an ``ft.ScrollKey``) without a navigation, such as the
+        dictionary's next page back to its first row (D21)."""
+        if self.page is None:
+            return
+        try:
+            self.page.run_task(self._scroll_to_key, key)
+        except Exception:    # no event loop
+            pass
+
+    async def _scroll_to_key(self, key: str):
+        await self._scroll_to_section(key)
+
     async def _scroll_to_section(self, key: str):
         control = self.page_control
         if control is not None:
@@ -1575,6 +1589,11 @@ class DataPage:
                         "user_missing": "missing"}
         self.view = "variables"          # SAI Phase 3: the part of the page shown (VIEWS)
         self._view_dataset = None        # the dataset that view was chosen for
+        # SAI Phase 6 (D21): the dictionary's page and search, and the
+        # preview's page of columns, kept while the same dataset is open.
+        self.dictionary_page = 0
+        self.dictionary_query = ""
+        self.preview_page = 0
 
     # SAI Phase 3 (D14): the page is read in views, one at a time, instead of
     # one long column (Export was ~7,000 px down for 98 variables). Nothing
@@ -1589,9 +1608,104 @@ class DataPage:
 
     def open_section(self, section: str | None) -> None:
         """A navigation to a part of the page (the journey strip's
-        *Variables*, the context bar's levels to confirm) shows its view."""
+        *Variables*, the context bar's levels to confirm) shows its view,
+        at the dictionary's page with the first level still to confirm."""
         if section == "variables":
             self.view = "variables"
+            self._page_of_first_pending()
+
+    # SAI Phase 6 (D21): more variables than this are shown a page at a time
+    # (adaptive UX specification §3.5, "50 rows/page" with a search).
+    DICTIONARY_PAGE = 50
+
+    def _page_of_first_pending(self) -> None:
+        """Show the dictionary's page that holds the first variable whose
+        level is still to be confirmed (with the search cleared), if any."""
+        names = list(self.app.session.variables)
+        pending = [i for i, name in enumerate(names)
+                   if self.app.session.variables[name].confirmed == "unknown"]
+        if pending and len(names) > self.DICTIONARY_PAGE:
+            self.dictionary_query = ""
+            self.dictionary_page = pending[0] // self.DICTIONARY_PAGE
+
+    def _pending_out_of_sight(self) -> bool:
+        """Whether the dictionary is in pages and the first variable whose
+        level is still to be confirmed is not among the rows shown."""
+        variables = self.app.session.variables
+        if len(variables) <= self.DICTIONARY_PAGE:
+            return False
+        first = next((name for name, info in variables.items() if info.confirmed == "unknown"),
+                     None)
+        return first is not None and first not in self._dictionary_names()[0]
+
+    def _dictionary_names(self) -> tuple[list[str], int, int]:
+        """The variables on the dictionary's page, the page shown and the
+        number of variables the search found (all without a search)."""
+        from workspace_variables import filter_names
+
+        names = list(self.app.session.variables)
+        found = filter_names(names, self.dictionary_query, names) if len(names) > \
+            self.DICTIONARY_PAGE else names
+        pages = max(1, -(-len(found) // self.DICTIONARY_PAGE))
+        page = min(max(self.dictionary_page, 0), pages - 1)
+        first = page * self.DICTIONARY_PAGE
+        return found[first:first + self.DICTIONARY_PAGE], page, len(found)
+
+    def _to_dictionary_page(self, page: int) -> None:
+        """Another page of the dictionary, from its first row: the buttons
+        are below the rows, so the page goes back up to the dictionary."""
+        self.dictionary_page = page
+        self.app.render()
+        self.app.scroll_to_key("data-variables")
+
+    def _to_preview_page(self, page: int) -> None:
+        self.preview_page = page
+        self.app.render()
+
+    def _search_dictionary(self, query: str) -> None:
+        self.dictionary_query, self.dictionary_page = query, 0
+        self.app.render()
+
+    def _dictionary_search(self, page: int, found: int) -> ft.Control:
+        """Above the rows, when the variables are more than one page: the
+        search (names, patterns and ranges, as in the variable panels) and
+        which variables are shown."""
+        from workspace_variables import search_hint
+
+        ui, names = self.app.ui, list(self.app.session.variables)
+        size, query = self.DICTIONARY_PAGE, self.dictionary_query.strip()
+        field = wc.text_field(ui, ui.t("vars.search"), self.dictionary_query, width=320,
+                              on_change=lambda e: self._search_dictionary(e.control.value or ""),
+                              data="data-dictionary-search")
+        field.key = "data-dictionary-search"
+        first, last = page * size + 1, min((page + 1) * size, found)
+        shown = (ui.t("data.dict.none", query=query) if not found else
+                 ui.t("data.dict.range_found", first=first, last=last, found=found,
+                      total=len(names)) if query else
+                 ui.t("data.dict.range", first=first, last=last, total=len(names)))
+        return ft.Column([
+            ft.Row([field, ft.Container(wc.caption(ui, search_hint(
+                ui, names, "data.dict.search_hint")), expand=True)],
+                   spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            wc.text(ui, shown, tk.TYPE_LABEL, color=ui.p.text_secondary,
+                    data="data-dictionary-range"),
+        ], spacing=tk.SPACE_2)
+
+    def _dictionary_pages(self, page: int, found: int) -> ft.Control:
+        """Below the rows, where a page read to its end leaves the eye: the
+        previous and the next page."""
+        ui = self.app.ui
+        pages = max(1, -(-found // self.DICTIONARY_PAGE))
+        return ft.Row([
+            wc.button(ui, ui.t("data.dict.previous"), lambda e: self._to_dictionary_page(page - 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
+                      data="data-dictionary-previous", key="data-dictionary-previous"),
+            wc.text(ui, ui.t("data.dict.page", page=page + 1, pages=pages), tk.TYPE_LABEL,
+                    color=ui.p.text_secondary, data="data-dictionary-page"),
+            wc.button(ui, ui.t("data.dict.next"), lambda e: self._to_dictionary_page(page + 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_RIGHT, disabled=page >= pages - 1,
+                      data="data-dictionary-next", key="data-dictionary-next"),
+        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
     def _dataset_key(self) -> tuple:
         """Which dataset is open: another one opens at *Variables*, while a
@@ -1644,15 +1758,23 @@ class DataPage:
         dataset = self._dataset_key()
         if dataset != self._view_dataset:
             self._view_dataset, self.view = dataset, "variables"
+            self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
+        shown = self.view if self.view in self.VIEWS else "variables"
+        # SAI Phase 6 (D21): the two views that grow with the number of
+        # variables, the dictionary and the 12-row preview, are built only
+        # while they are shown (with 300 variables they were 14,500 of the
+        # page's 14,740 controls, and every page update diffs them all).
+        # The other views are small and are always built: Prepare hosts the
+        # preparation tools, which stay on the page (Issue #80).
         views = {
-            "variables": [ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables"))],
+            "variables": [ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables"))]
+            if shown == "variables" else [],
             "scales": [ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
                        ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups"))],
-            "preview": [self._preview(), self._import_options()],
+            "preview": [self._preview(), self._import_options()] if shown == "preview" else [],
             "prepare": [self._preparation_card()],
             "export": [ft.Container(self.export.build(), key=ft.ScrollKey("data-export"))],
         }
-        shown = self.view if self.view in views else "variables"
         switch = wc.segmented(ui, [(f"data-view-{name}", ui.t(label))
                                    for name, label in self.VIEWS.items()],
                               f"data-view-{shown}", self._set_view, data="data-view", wrap=True)
@@ -1670,6 +1792,12 @@ class DataPage:
         """Stage 37.0b: the next action, below the page (design §7.9)."""
         return self.app.pages["project"].hypotheses.footer_for("data")
 
+    def _review_levels(self, e=None) -> None:
+        """The next step's *Review the variables*: the Variables view, at
+        the page with the first level still to confirm (D14, D21)."""
+        self._page_of_first_pending()
+        self._set_view("data-view-variables")
+
     async def _on_source(self, e):
         await self._use_source(e.control.value)
 
@@ -1684,10 +1812,11 @@ class DataPage:
         if pending:
             # D14: the levels are confirmed in the Variables view. From any
             # other view (a score made in Prepare, for one) the next step
-            # leads there in one click.
-            actions = [] if self.view not in self.VIEWS or self.view == "variables" else [
-                wc.button(ui, ui.t("next.review_levels"),
-                          lambda e: self._set_view("data-view-variables"), kind="primary",
+            # leads there in one click; D21: so it does from another page of
+            # the dictionary, or a search that hides the first of them.
+            elsewhere = self.view in self.VIEWS and self.view != "variables"
+            actions = [] if not (elsewhere or self._pending_out_of_sight()) else [
+                wc.button(ui, ui.t("next.review_levels"), self._review_levels, kind="primary",
                           icon=ft.Icons.RULE, data="data-next-levels")]
             return wc.notice(ui, ui.t("data.next_levels_body", count=pending, total=total), "info",
                              title=ui.t("next.levels"), actions=actions, data="data-next")
@@ -1706,7 +1835,9 @@ class DataPage:
                    ui.t("data.col.level"), ui.t("data.col.missing"),
                    ui.t("data.col.distinct")]
         rows = []
-        for info in s.variables.values():
+        names, page, found = self._dictionary_names()
+        self.dictionary_page = page
+        for info in (s.variables[name] for name in names):
             level = wc.dropdown(ui, "", _level_options(ui), info.confirmed,
                                 on_select=lambda e, n=info.name: self._confirm(n, e.control.value),
                                 width=200, data=f"level-{info.name}")
@@ -1756,12 +1887,20 @@ class DataPage:
                           data="data-accept"),
             ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
+            *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
+              if len(s.variables) > self.DICTIONARY_PAGE else []),
         ], spacing=tk.SPACE_2)
         # SAI Phase 1 (audit N5/N6): the explicit bulk confirmation above the
         # rows (not below 98 of them); a horizontal scrollbar that is always
-        # shown, so no column is clipped out of reach.
-        return wc.card(ui, [accept, ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
-                                           data="data-dictionary-scroll")],
+        # shown, so no column is clipped out of reach. SAI Phase 6 (D21):
+        # more than one page of variables adds the search above the rows and
+        # the pages below them; the bulk confirmation still covers every
+        # variable, on every page (and says so).
+        paged = len(s.variables) > self.DICTIONARY_PAGE
+        return wc.card(ui, [accept, *([self._dictionary_search(page, found)] if paged else []),
+                            ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                   data="data-dictionary-scroll"),
+                            *([self._dictionary_pages(page, found)] if paged else [])],
                        title=ui.t("data.dictionary"), description=ui.t("data.dictionary.help"))
 
     def _confirm(self, name: str, level: str):
@@ -1782,6 +1921,23 @@ class DataPage:
     def _preview(self) -> ft.Control:
         ui, df = self.app.ui, self.app.session.df
         head = df.head(self.PREVIEW_ROWS)
+        # SAI Phase 6 (D21): a file with more than 50 columns is previewed
+        # 50 columns at a time (300 columns were 3,600 cells in one table).
+        size, total = self.DICTIONARY_PAGE, len(head.columns)
+        pages = max(1, -(-total // size))
+        page = self.preview_page = min(max(self.preview_page, 0), pages - 1)
+        head = head.iloc[:, page * size:(page + 1) * size]
+        pager = [] if total <= size else [ft.Row([
+            wc.button(ui, ui.t("data.dict.previous"), lambda e: self._to_preview_page(page - 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
+                      data="data-preview-previous", key="data-preview-previous"),
+            wc.text(ui, ui.t("data.preview.columns", first=page * size + 1,
+                             last=min((page + 1) * size, total), total=total),
+                    tk.TYPE_LABEL, color=ui.p.text_secondary, data="data-preview-range"),
+            wc.button(ui, ui.t("data.dict.next"), lambda e: self._to_preview_page(page + 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_RIGHT, disabled=page >= pages - 1,
+                      data="data-preview-next", key="data-preview-next"),
+        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
         table = ft.DataTable(
             columns=[ft.DataColumn(wc.text(ui, str(c), tk.TYPE_LABEL, weight=ft.FontWeight.W_600))
                      for c in head.columns],
@@ -1792,8 +1948,8 @@ class DataPage:
             column_spacing=tk.SPACE_5, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt,
         )
-        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
-                                   data="data-preview-scroll")],
+        return wc.card(ui, [*pager, ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                           data="data-preview-scroll")],
                        title=ui.t("data.preview", count=min(self.PREVIEW_ROWS, len(df))),
                        data="data-preview")
 

@@ -818,6 +818,11 @@ class VariablePickerJourneyTests(MasterFixture, unittest.TestCase):
             # (the harness diffs every update as Flet 1.1 does, frozen
             # controls included), then the register saved in the project.
             ws.click("nav-data")
+            # The register is in the Scales view, which the Windows driver
+            # opens first (data_view(gui, "scales"), D14); since D21 the
+            # Variables view, with the dictionary's own search, is built
+            # only while it is shown.
+            ws.segment("data-view", "data-view-scales")
             self.assertEqual(label(ws, "scales-add"), T("scales.add"))
             ws.click("scales-add")
             field = ws.find("scales-name")

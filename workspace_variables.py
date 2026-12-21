@@ -224,8 +224,9 @@ def _ft():
     return ft
 
 
-def search_hint(ui, offered: list[str]) -> str:
-    """The examples under the search field, taken from the data itself."""
+def search_hint(ui, offered: list[str], key: str = "vars.search_hint") -> str:
+    """The examples under the search field, taken from the data itself
+    (``key``: the text that holds them, ``{pattern}`` and ``{range}``)."""
     groups = name_groups(offered)
     if groups:
         stem, members = max(groups, key=lambda group: len(group[1]))
@@ -235,7 +236,7 @@ def search_hint(ui, offered: list[str]) -> str:
         span = f"{offered[0]}..{offered[min(len(offered), 5) - 1]}"
     else:
         pattern, span = "item*", "item1..item5"
-    return ui.t("vars.search_hint", pattern=pattern, range=span)
+    return ui.t(key, pattern=pattern, range=span)
 
 
 MAX_GROUP_BUTTONS = 10

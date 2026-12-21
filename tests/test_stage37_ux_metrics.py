@@ -204,6 +204,9 @@ class ToolRunTests(unittest.TestCase):
     def test_every_task_produced_what_it_names(self):
         facts = {t["task"]: {k: v for s in t["segments"] for k, v in s["facts"].items()}
                  for t in self.results["tasks"]}
+        # D21: the 98 levels are read on both pages of 50, to the last row.
+        self.assertEqual(facts["T2"]["dictionary_pages"], 2)
+        self.assertEqual(facts["T2"]["corrections"], ["sex_code"])
         self.assertTrue(facts["T3"]["alpha"])
         self.assertEqual(facts["T3"]["score"], um.LON_SCORE)
         self.assertEqual(facts["T4"]["pairs"], 8)

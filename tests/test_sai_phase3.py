@@ -220,6 +220,7 @@ DATA_INSIDE = {"variables": ("data-accept-confirm", "data-accept", "data-diction
                "preview": ("data-preview", "data-import-options", "data-reimport"),
                "prepare": ("data-preparation", "data-prepare"),
                "export": ("export-data", "export-format-data", "export-save-data")}
+LAZY_VIEWS = ("variables", "preview")     # D21: built only while shown
 
 
 class DataViewTests(unittest.TestCase):
@@ -255,12 +256,22 @@ class DataViewTests(unittest.TestCase):
             ("data-view-export", "Export")])
 
     def test_one_view_at_a_time_and_nothing_is_removed(self):
+        """Every part is in its view whenever that view is shown. SAI
+        Phase 6 (D21): the two views that grow with the data (the dictionary
+        and the preview) are built only while shown; the others stay on the
+        page, hidden (Prepare hosts the preparation tools, Issue #80)."""
         ws = self.workspace()
         for name in DATA_VIEWS:
             ws.segment("data-view", f"data-view-{name}")
             self.assertEqual(self.shown(ws), [name])
-            for other in DATA_VIEWS:          # every part is still on the page
-                self.assertTrue(set(DATA_INSIDE[other]) <= self.inside(ws, other), other)
+            self.assertTrue(set(DATA_INSIDE[name]) <= self.inside(ws, name), name)
+            for other in DATA_VIEWS:
+                if other == name:
+                    continue
+                if other in LAZY_VIEWS:
+                    self.assertEqual(self.inside(ws, other), {f"data-view-{other}-panel"}, other)
+                else:
+                    self.assertTrue(set(DATA_INSIDE[other]) <= self.inside(ws, other), other)
 
     def test_the_summary_and_the_next_step_stay_above_every_view(self):
         ws = self.workspace()
