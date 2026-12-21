@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); five slices of Phase 6 (D20–D24) |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); five slices of Phase 6 (D20–D24); D25: *SAI* is a temporary internal codename, and the product's name is written in one place |
 
 ## Done
 
@@ -120,6 +120,11 @@ This is the single continuation document for the SAI work. Decisions are recorde
 - **Phase 6, a result's tables only while shown** (D24), the fifth slice.
   - A result's *Tables* view (its verified estimates and the method's own tables) is built only while it is shown, as the Data page's dictionary is (D21). The other views, and the sections below them, are built in every view. The tables, the reports and every number are unchanged.
   - In the Stage 37 recording, the Results page in the summary view has 394–430 controls instead of 3,651–3,687, and a render takes 27–45 ms instead of 102–180 ms. The *Tables* view takes as long as before. The interaction counts and the scrolling are unchanged.
+- **Product identity: *SAI* is a temporary internal codename** (D25), at the owner's request of 2026-12-21: a competing statistics program is named *SAI Statistics*.
+  - Every name the researcher sees comes from `app_identity` (`PRODUCT`, `PRODUCT_LONG`, `DISPLAY_NAME`): the texts in three languages, the start screen, the exports and reports, and the brand images' generator. A rename changes those lines, the build's two startup messages and the redrawn brand images (D25 lists them).
+  - Nothing visible changed: the 1,995 texts are identical in English, Latvian and Russian. Identifiers, the installer's `AppId`, folders, project formats, update endpoints, the `.sav` export mark, the brand files and the design tokens are kept.
+  - No irreversible public step under the SAI name (release, tag, store listing, update-channel entry, domain, trademark filing) until the owner approves a public name. Previews stay unsigned CI artifacts.
+  - The competitive analysis has a brief, evidence-based *SAI Statistics* addendum; the product's differentiation is the complete research lifecycle.
 
 ## Remaining (in order)
 
@@ -129,7 +134,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - the Windows preview, built by PR #82's CI.
 2. **Phase 2, open items:**
    - the owner's choice of the legal publisher and certificate subject (`AppPublisher`);
-   - trademark clearance for "SAI" (Q5);
+   - a distinct public product name: *SAI* is a temporary internal codename (D25); trademark clearance stays open (Q5);
    - native review of the About texts, including the LV/RU tagline and description (`DRAFT_TEXTS.md`);
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
@@ -172,6 +177,8 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `80b7a0c` status record | documentation only | read once: 12 of 13 jobs passed, gui-journeys included; installer was still running. |
 | `7112ae0` Phase 6: the bulk confirmation of a dictionary in pages stays in view (D23) | the full suite: 2,049 tests, all passed (14 skipped); before it, the 45 modules that touch the Data page, its texts or the Stage 37 recording: 799 tests, all passed (3 skipped); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D23); the bar seen in Chromium | pushed |
 | `99d89b7` Phase 6: a result's *Tables* view is built only while it is shown (D24) | the full suite: 2,052 tests, all passed (14 skipped); before it, the 40 modules that touch the Results page: 579 tests, all passed (4 skipped), and the 3 new tests; web state checks: 11 of 11 passed (run alone); the Results page profile and the Stage 37 recording before and after (D24); the *Tables* view seen in Chromium | pushed |
+| `25354d1` status record | documentation only | read once: 9 of 13 jobs passed (build a and b, compare, native-dpi, update, windows-ocr-bundle, windows-research-journey, windows-sqlite, workspace-screenshots); gui-journeys, installer, pruned-runtime and unittest were still running. |
+| `20aa465` Product identity: *SAI* as an internal codename (D25) | the full suite: 2,057 tests, all passed (14 skipped); before it, the 28 modules that read the changed outputs: 447 tests, 1 failure (the locale audit reads the start screen's texts as a literal, which the first version no longer was; fixed before the commit), then the locale audit, start-screen, brand, identity and CSV-guard modules: all passed; the 5 new tests, 3 of which fail on `99d89b7`; all 1,995 texts compared before and after, none differs | not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -224,6 +231,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - Issue #80 stays open until the owner's manual check.
 - Signing is not configured (owner-controlled keys).
 - Q5 (trademark), and Q8–Q11, are open (D3).
+- *SAI* is a temporary internal codename (D25): the public name is the owner's decision, and nothing irreversible is published under the SAI name before it.
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
 ## Next action
@@ -234,6 +242,8 @@ Phase 6 has five slices in.
 - D22: a dictionary in pages has filters (*All · To confirm · Numbers · Text · Missing over 5%*), and the way to the levels still to confirm opens *To confirm*. No filter is a measurement level or sets one.
 - D23: in a dictionary in pages, the bulk confirmation stays in view, in a bar below the page, while a level is still to confirm. It still needs its tick.
 - D24: a result's *Tables* view is built only while it is shown. In the summary view the Results page has about 400 controls instead of about 3,650, and a render takes 27–45 ms instead of 102–180 ms.
+
+D25, at the owner's request: *SAI* is a temporary internal codename until the owner approves a public name, and the name is written once, in `app_identity`. Nothing visible changed.
 
 On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. Their fixes (`c32142b`, `89c920f`) passed in the CI of `31fc4d7`, all 13 jobs, and its unsigned preview `1.0.0-preview.123` is recorded under *Previews*. The accessibility observation from the `93a6d3c` run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
 
