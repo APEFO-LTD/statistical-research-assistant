@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); three slices of Phase 6 (D20–D22) |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); five slices of Phase 6 (D20–D24) |
 
 ## Done
 
@@ -112,6 +112,14 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - *Review the variables*, the journey strip's *Variables* and the context bar's levels to confirm open *To confirm*. It keeps the rows it listed while they are confirmed, so its pages do not move, and a variable that waits for its level later joins it.
   - No filter sets a level; the bulk confirmation still needs its tick and covers every variable. The page has 1,414 controls instead of 1,405; choosing a filter takes 86–102 ms, as *Next page* does.
   - In the Stage 37 recording, T3 confirms the new score's level with about 1,941 px of scrolling instead of 4,507; T2 scrolls about 7,850 px instead of 7,664 (the filters' row). The interaction counts are unchanged.
+- **Phase 6, the bulk confirmation in view** (D23), the fourth slice.
+  - In a dictionary in pages, while a level is still to confirm, the tick and the button that confirm the remaining levels at once are in a bar below the page, which stays in view while the rows are read. The card above the rows keeps the explanation and says where they are. Up to 50 variables nothing changed.
+  - When no level is left the bar goes. After the bulk confirmation from the bar, the page goes back to its top, where the next step is, and the keyboard focus goes to its button.
+  - The button still needs the tick and covers every variable. No statistic changed.
+  - The Stage 37 recording now takes the bars pinned below a page out of the window's height. With that estimate, T2 scrolls about 5,684 px instead of 8,018, and the novice tasks about 12,082 px instead of 14,491. The interaction counts are unchanged.
+- **Phase 6, a result's tables only while shown** (D24), the fifth slice.
+  - A result's *Tables* view (its verified estimates and the method's own tables) is built only while it is shown, as the Data page's dictionary is (D21). The other views, and the sections below them, are built in every view. The tables, the reports and every number are unchanged.
+  - In the Stage 37 recording, the Results page in the summary view has 394–430 controls instead of 3,651–3,687, and a render takes 27–45 ms instead of 102–180 ms. The *Tables* view takes as long as before. The interaction counts and the scrolling are unchanged.
 
 ## Remaining (in order)
 
@@ -129,7 +137,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; a bulk confirmation that stays in view (D21, D22); filters for the preview's columns (D22); other long pages; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; filters for the preview's columns (D22); the bulk confirmation's keyboard shortcut, and its bar on Windows with Narrator (D23); the folded verified estimates built when they open (D24); other long pages (Settings, Analyze); the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -159,8 +167,11 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `993a622` Phase 6: the Data page builds only the view shown; the dictionary and the preview in pages (D21) | the full suite: 2,031 tests; 1 failure and 1 error, two tests that read the import options in the hidden *Preview* view (fixed in `89c920f`, D21); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D21); the dictionary's pages seen in Chromium | pushed |
 | `c32142b` Windows driver: no screen check before the program's window is known; log lines on a cp1252 console | `DriverFrontTests` and `DriverGeometryTests`: 11 tests, all passed, also with a cp1252 console | pushed. Read once, with gui-journeys and installer still running: windows-research-journey passed. unittest and pruned-runtime failed on the two tests that read the import options in the hidden *Preview* view, the two the full suite on `993a622` found; fixed in `89c920f`. The other 8 jobs passed. |
 | `89c920f` Windows driver: the pointer rests off the program while it starts; two tests open the *Preview* view (D21) | the full suite: 2,035 tests, all passed (14 skipped); `DriverFrontTests` and `DriverGeometryTests`: 13 tests, all passed, `DriverFrontTests` also with a cp1252 console | pushed |
-| `31fc4d7` status record | documentation only | pushed |
+| `31fc4d7` status record | documentation only | all 13 jobs passed, gui-journeys and installer included, so the driver fixes `c32142b` and `89c920f` are confirmed on Windows: *settings-language* and *variable-picker* passed in the installer job. installer: the unsigned preview `1.0.0-preview.123` was built, installed, and passed all 26 journeys (see *Previews*). |
 | `3bc28e9` Phase 6: the dictionary's filters (D22) | the full suite: 2,043 tests, all passed (14 skipped); before it, the 45 modules that touch the Data page, its texts or the Stage 37 recording: 793 tests, all passed (3 skipped); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D22); the filters seen in Chromium | pushed |
+| `80b7a0c` status record | documentation only | read once: 12 of 13 jobs passed, gui-journeys included; installer was still running. |
+| `7112ae0` Phase 6: the bulk confirmation of a dictionary in pages stays in view (D23) | the full suite: 2,049 tests, all passed (14 skipped); before it, the 45 modules that touch the Data page, its texts or the Stage 37 recording: 799 tests, all passed (3 skipped); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D23); the bar seen in Chromium | pushed |
+| `99d89b7` Phase 6: a result's *Tables* view is built only while it is shown (D24) | the full suite: 2,052 tests, all passed (14 skipped); before it, the 40 modules that touch the Results page: 579 tests, all passed (4 skipped), and the 3 new tests; web state checks: 11 of 11 passed (run alone); the Results page profile and the Stage 37 recording before and after (D24); the *Tables* view seen in Chromium | pushed |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -186,7 +197,7 @@ The installer-job failure on `93a6d3c` (run 50886145765) followed a restart with
 - *variable-picker* ran on that English program. Its first seven steps passed, once the pointer had moved. In the keyboard step, UI Automation reported the window's own pane as focused after every Tab (25 times), although the tree listed every control.
 - The installer jobs of `bf1e6b0` and `c49f7c3`, the same program code, passed both journeys. In the gui-journeys run of `c49f7c3`, the screenshot after the same restart shows no tooltip. The driver change in `93a6d3c` only reads which window is in front and which is at a point; it moves nothing.
 
-In `89c920f` the driver rests the pointer at the top of the screen, on the maximized window's title bar, before each start and before it looks for the program after an update. A person who starts the program from the Start menu, the taskbar or an icon does not have the pointer on one of its buttons. The driver also says when UI Automation lists nothing but the title bar. No assertion changed.
+In `89c920f` the driver rests the pointer at the top of the screen, on the maximized window's title bar, before each start and before it looks for the program after an update. A person who starts the program from the Start menu, the taskbar or an icon does not have the pointer on one of its buttons. The driver also says when UI Automation lists nothing but the title bar. No assertion changed. In the CI of `31fc4d7`, the first to run this fix, both journeys passed in the installer job, and all 13 jobs passed.
 
 An accessibility observation is left open; the driver change does not fix it. In a just-started window, while a tooltip that opened under the pointer was showing, UI Automation listed no control of the program. In the program started that way, Tab focus was later reported only as the window's pane. A screen reader would have nothing to read during that time. It was not reproduced on demand, and the cause, in the program or in Flutter's accessibility on Windows, is not known. It is to be checked with Narrator, starting the program with the pointer where a top-bar button will be.
 
@@ -199,6 +210,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 | Phase 2 (`d8517b1`) | `StatisticalResearchAssistant-1.0.0-preview.111-Setup.exe` (channel preview, build 111, `"signed": false` in its build identity; built from PR #82's merge commit `1149175`) | GitHub Actions run 50813933257, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; artifacts expire) | installed and started; 25 of 26 journeys passed; *export-data* failed in the test driver (see Tests and CI). Not a release: for testing only. |
 | Phases 3–5 (`95e7151`) | `StatisticalResearchAssistant-1.0.0-preview.118-Setup.exe` (channel preview, build 118, `"signed": false` in its build identity; built from PR #82's merge commit `4ea4813`) | GitHub Actions run 50863038299, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; it expires on 2027-01-04) | installed and started; all 26 journeys passed, and *installed-reopen* passed both times it ran. It does not have Phase 6 (`fee3c6b`). Not a release: for testing only. |
 | Phase 6, first slice (`bf1e6b0`) | `StatisticalResearchAssistant-1.0.0-preview.119-Setup.exe` (channel preview, build 119, `"signed": false` in its build identity; built from PR #82's merge commit `3565d6a`) | GitHub Actions run 50873630965, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; it expires on 2027-01-04) | installed and started; all 26 journeys passed, and *installed-reopen* passed both times it ran. Not a release: for testing only. |
+| Phase 6, second slice (`31fc4d7`) | `StatisticalResearchAssistant-1.0.0-preview.123-Setup.exe` (channel preview, build 123, `"signed": false` in its build identity; built from PR #82's merge commit `67eb9f3`) | GitHub Actions run 50903024751, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; it expires on 2027-01-04) | installed and started; all 26 journeys passed, and *installed-reopen* passed both times it ran. It has D20 and D21, not D22–D24. Not a release: for testing only. |
 
 ## Strategy (recorded, not started)
 
@@ -216,15 +228,17 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 6 has three slices in.
+Phase 6 has five slices in.
 - D20: the research workspace starts without the classic interface. It is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s).
 - D21: the Data page builds only the view shown, and shows a long dictionary and a wide preview in pages of 50. With 300 variables it has 1,405 controls instead of 14,740, and choosing a level takes 27 ms instead of 225 ms.
 - D22: a dictionary in pages has filters (*All · To confirm · Numbers · Text · Missing over 5%*), and the way to the levels still to confirm opens *To confirm*. No filter is a measurement level or sets one.
+- D23: in a dictionary in pages, the bulk confirmation stays in view, in a bar below the page, while a level is still to confirm. It still needs its tick.
+- D24: a result's *Tables* view is built only while it is shown. In the summary view the Results page has about 400 controls instead of about 3,650, and a render takes 27–45 ms instead of 102–180 ms.
 
-On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. The unit test on the Windows runner passes with its fix (`c32142b`). The fix for the pointer left on a button across a restart (`89c920f`) has not run on Windows CI yet. The accessibility observation from that run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
+On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. Their fixes (`c32142b`, `89c920f`) passed in the CI of `31fc4d7`, all 13 jobs, and its unsigned preview `1.0.0-preview.123` is recorded under *Previews*. The accessibility observation from the `93a6d3c` run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
 
 Next in Phase 6, with no change to any statistical result:
 - a second classic start in one Windows job (D20);
-- a bulk confirmation that stays in view (D21, D22).
+- the folded verified estimates built when they open (D24), and the Settings and Analyze pages, each measured before and after.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
