@@ -1557,6 +1557,8 @@ class ResultsPage:
         self.opened: set[str] = set()      # expanded sections (kept across renders)
         self._seen: set[int] = set()
         self.depth: str | None = None   # interpretation: "student" or "professor"
+        self.view = "summary"            # SAI Phase 3: the result view shown (VIEWS)
+        self._viewed: set[int] = set()   # results shown before: their view is kept
         self.feedback: dict[int, tuple[str, str]] = {}
         self.figure_number = "1"
         from workspace_assistant import AssistantPanel
@@ -1579,6 +1581,8 @@ class ResultsPage:
         """Another project: nothing said about its results' exports."""
         self.feedback = {}
         self.export.feedback = None
+        self.view = "summary"
+        self._viewed = set()
 
     def build(self) -> ft.Control:
         app, ui, s = self.app, self.app.ui, self.app.session
@@ -1712,19 +1716,25 @@ class ResultsPage:
                 on_enlarge=lambda e: self._enlarge(run), enlarge_label=ui.t("results.enlarge"),
                 max_height=360 if wide and answer else 460), self._edit_chart(entry)],
                 title=ui.t("results.figure"), data="result-figure")
+        # SAI Phase 3: the result is read in views (summary, tables, checks,
+        # report text, provenance) instead of one long column; what the
+        # researcher acts on (interpretation, AI drafts, exports) stays below
+        # them on every view.
+        views: dict[str, list[ft.Control]] = {name: [] for name in self.VIEWS}
         # The primary result first: the summary and its figure, side by side
         # when the detail column is wide enough, before estimates and tables.
         if summary_card is not None and figure_card is not None and wide:
-            sections.append(ft.Row([ft.Container(summary_card, expand=1),
-                                    ft.Container(figure_card, expand=1)],
-                                   spacing=tk.SPACE_4, data="result-primary",
-                                   vertical_alignment=ft.CrossAxisAlignment.START))
+            views["summary"].append(ft.Row([ft.Container(summary_card, expand=1),
+                                            ft.Container(figure_card, expand=1)],
+                                           spacing=tk.SPACE_4, data="result-primary",
+                                           vertical_alignment=ft.CrossAxisAlignment.START))
         else:
-            sections += [card for card in (summary_card, figure_card) if card is not None]
+            views["summary"] += [card for card in (summary_card, figure_card) if card is not None]
         if estimates:
-            sections.append(wc.card(ui, [ft.ResponsiveRow(estimates, spacing=tk.SPACE_3,
-                                                          run_spacing=tk.SPACE_3)],
-                                    title=ui.t("results.estimates"), data="result-estimates"))
+            views["summary"].append(wc.card(ui, [ft.ResponsiveRow(estimates, spacing=tk.SPACE_3,
+                                                                  run_spacing=tk.SPACE_3)],
+                                            title=ui.t("results.estimates"),
+                                            data="result-estimates"))
         tables: list[ft.Control] = []
         if rows:
             dash = lambda value: "—" if value == "Not calculated" else value  # noqa: E731
@@ -1740,8 +1750,8 @@ class ResultsPage:
             tables.append(wc.button(ui, ui.t("results.posthoc"),
                                     wc.handler(self._posthoc, entry.id),
                                     icon=ft.Icons.COMPARE_ARROWS, data="result-posthoc"))
-        sections.append(wc.card(ui, tables or [wc.caption(ui, ui.t("results.no_table"))],
-                                title=ui.t("results.table"), data="result-table"))
+        views["tables"].append(wc.card(ui, tables or [wc.caption(ui, ui.t("results.no_table"))],
+                                       title=ui.t("results.table"), data="result-table"))
         checks = [wc.checkbox(ui, assumption, assumption in reviewed,
                               on_change=lambda e, a=assumption, i=entry.id: self._review(
                                   i, a, e.control.value), data=f"review-{index}")
@@ -1749,13 +1759,52 @@ class ResultsPage:
         unreviewed = len([a for a in evidence.assumptions if a not in reviewed])
         cautions = [wc.text(ui, "• " + w, tk.TYPE_BODY, color=ui.p.text_secondary, selectable=True)
                     for w in evidence.warnings]
-        sections.append(wc.card(ui, [
+        views["checks"].append(wc.card(ui, [
             *checks,
             *([wc.chip(ui, ui.t("results.unreviewed", count=unreviewed), "warning")]
               if unreviewed else []),
             wc.text(ui, evidence.limitation, tk.TYPE_BODY, color=ui.p.text_secondary),
             *cautions,
         ], title=ui.t("results.checks"), data="result-checks"))
+        views["report"].append(wc.card(ui, [wc.text(ui, run.report, tk.TYPE_BODY, selectable=True,
+                                                    data="result-report")],
+                                       title=ui.t("results.report"),
+                                       data="result-report-section"))
+        views["provenance"].append(wc.card(ui, self._provenance(entry, evidence),
+                                           title=ui.t("results.provenance"),
+                                           data="result-provenance"))
+        if entry.id not in self._viewed:
+            # A result shown for the first time opens at its summary; going
+            # back to one shown before keeps the view chosen.
+            self._viewed.add(entry.id)
+            self.view = "summary"
+        offered = [name for name in self.VIEWS if views[name]]
+        shown = self.view if self.view in offered else offered[0]
+        # Unconfirmed checks and cautions are named on the other views (a
+        # click shows them), so no view hides them.
+        alerts = []
+        if shown != "checks" and unreviewed:
+            alerts.append(wc.chip(ui, ui.t("results.unreviewed", count=unreviewed), "warning",
+                                  on_click=lambda e: self._set_view("checks"),
+                                  data="result-view-unreviewed"))
+        if shown != "checks" and evidence.warnings:
+            alerts.append(wc.chip(ui, ui.t("results.view.cautions",
+                                           count=len(evidence.warnings)), "warning",
+                                  on_click=lambda e: self._set_view("checks"),
+                                  data="result-view-cautions"))
+        switch = [wc.segmented(ui, [(f"result-view-{name}", ui.t(self.VIEWS[name]))
+                                    for name in offered],
+                               f"result-view-{shown}", self._set_view, data="result-view",
+                               wrap=True)]
+        if alerts:          # the chips move to the next line together
+            switch.append(ft.Row(alerts, spacing=tk.SPACE_2, wrap=True, tight=True,
+                                 data="result-view-alerts"))
+        sections.append(ft.Row(switch, wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2,
+                               vertical_alignment=ft.CrossAxisAlignment.CENTER))
+        for name, controls in views.items():
+            sections.append(ft.Column(controls, spacing=tk.SPACE_4, visible=name == shown,
+                                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                                      data=f"result-view-{name}-panel"))
         from interpretation_wizard import interpretation_summary
 
         # Saved with the result as it is typed (one row of the project).
@@ -1812,14 +1861,6 @@ class ResultsPage:
             subtitle=wc.caption(ui, ui.t("results.interpretation_hint")),
             data="result-interpretation-section"))
         sections.append(self.assistant.section(entry))
-        sections.append(wc.expansion(
-            ui, wc.heading(ui, ui.t("results.report"), tk.TYPE_TITLE_S),
-            [ft.Container(wc.text(ui, run.report, tk.TYPE_BODY, selectable=True,
-                                  data="result-report"), padding=tk.SPACE_4)],
-            key=f"report-{entry.id}", opened=self.opened, data="result-report-section"))
-        provenance = self._provenance(entry, evidence)
-        sections.append(wc.card(ui, provenance, title=ui.t("results.provenance"),
-                                data="result-provenance"))
         sections.append(self._exports(entry, evidence, reviewed))
         others = self._others(entry)
         if others is not None:
@@ -1829,6 +1870,14 @@ class ResultsPage:
                          key=ft.ScrollKey("result-detail"))
 
     OTHERS = 5     # other results listed at the end of a result
+    # SAI Phase 3: the views of a result (name: label key), in reading order.
+    VIEWS = {"summary": "results.answer", "tables": "results.view.tables",
+             "checks": "results.view.checks", "report": "results.view.report",
+             "provenance": "results.view.provenance"}
+
+    def _set_view(self, key: str) -> None:
+        self.view = key.removeprefix("result-view-")
+        self.app.render()
 
     def _others(self, current) -> ft.Control | None:
         """Stage 37 (Issue #68): the newest other results at the end of this

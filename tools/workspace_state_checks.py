@@ -77,7 +77,8 @@ def _labels(*keys: str):
 
 
 def _clickable_kinds() -> list[str]:
-    """One control of each clickable kind on the Results page (role:label)."""
+    """One control of each clickable kind on the Results page (role:label),
+    its Checks view shown (SAI Phase 3)."""
     from workspace_text import T
 
     return [
@@ -125,13 +126,14 @@ def _pointer_everywhere(result) -> bool:
 
 # name, scenario, mode, text (or a function giving the arguments), what must hold
 CHECKS = (
-    ("results-scroll-then-check", "results", "scroll", "",
+    ("results-scroll-then-check", "results-checks", "scroll", "",
      lambda r: _near(r["moved_by"]) and r["checked_after"] == "true"),
     ("reports-type-title", "reports", "type", "Fictional stress study",
      lambda r: r["kept_everything"]),
     ("questionnaire-120-item-60", "questionnaire-120", "list", "Fictional statement 60.",
      lambda r: _near(r["moved_by"]) and r["kept_typing"]),
-    ("results-section-stays-open", "results", "expand", "Interpretation",
+    # SAI Phase 3: the checks to tick are the result's Checks view.
+    ("results-section-stays-open", "results-checks", "expand", "Interpretation",
      lambda r: r["still_open"]),
     ("import-120-item-60", "import-120", "list", _import_120_args,
      lambda r: _near(r["moved_by"]) and r["kept_typing"]),
@@ -149,7 +151,7 @@ CHECKS = (
      _labels("data.accept_confirm", "data.accept_suggestions"),
      lambda r: any("levels confirmed from suggestions" in said for said in r["announced"])),
     # Anything that can be clicked shows a pointer and a hover state (#32).
-    ("results-pointer-affordances", "results", "affordance", _clickable_kinds,
+    ("results-pointer-affordances", "results-checks", "affordance", _clickable_kinds,
      _pointer_everywhere),
     ("import-pointer-affordances", "import-120", "affordance", _import_clickable_kinds,
      _pointer_everywhere),

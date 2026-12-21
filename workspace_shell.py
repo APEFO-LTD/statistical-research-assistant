@@ -1372,10 +1372,13 @@ class HomePage:
         body = ft.Column([
             wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle")),
             *self._continue(),
-            tiles,
-            *how,
+            # SAI Phase 3 (audit: Home buried the research projects below the
+            # fold): the projects lead, and the other ways to start follow.
             ft.Column(app.hub.section(), spacing=tk.SPACE_3, data="home-projects",
                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+            wc.heading(ui, ui.t("home.start"), tk.TYPE_TITLE_M, data="home-start"),
+            tiles,
+            *how,
             wc.heading(ui, ui.t("home.continue"), tk.TYPE_TITLE_M),
             ft.ResponsiveRow(continue_cards, spacing=tk.SPACE_4, run_spacing=tk.SPACE_4),
             wc.notice(ui, ui.t("home.privacy"), "neutral", data="home-privacy"),
@@ -1488,21 +1491,19 @@ class DataPage:
     def build(self) -> ft.Control:
         self.hosted_now = []
         app, ui, s = self.app, self.app.ui, self.app.session
-        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=[
-            wc.button(ui, ui.t("data.open"), action=app.open_data_action, kind="primary",
-                      icon=ft.Icons.FOLDER_OPEN, data="data-open"),
-        ])
+        open_data = wc.button(ui, ui.t("data.open"), action=app.open_data_action, kind="primary",
+                              icon=ft.Icons.FOLDER_OPEN, data="data-open")
         if not s.has_data:
+            # SAI Phase 3: one Open CSV / Excel… entry on an empty page, where
+            # the empty state asks for it (the header had a second one).
             return app.constrained(ft.Column([
-                header,
+                wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle")),
                 wc.empty_state(ui, ft.Icons.TABLE_CHART_OUTLINED, ui.t("data.empty.title"),
-                               ui.t("data.empty.body"), actions=[
-                                   wc.button(ui, ui.t("data.open"), action=app.open_data_action,
-                                             kind="primary"),
-                               ], data="data-empty"),
+                               ui.t("data.empty.body"), actions=[open_data], data="data-empty"),
                 self._sample_picker(),
                 self._path_fallback(),
             ], spacing=tk.SPACE_5))
+        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=[open_data])
         df = s.df
         if app.projects.active:
             # Every dataset of the project stays available; this one is in use.

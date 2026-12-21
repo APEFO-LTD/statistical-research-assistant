@@ -180,7 +180,7 @@ The first Phase 2 commit (b9444f6) was checked against `sai_brand_identity_and_m
   - It shows the mark, the name, the tagline, the description, the build lines, the project format, the developer, the notice, a two-sentence privacy and responsibility statement, and the former name.
   - *Copy diagnostics info* copies the product, build, project format, interface language, operating system, Python and Flet versions, in English. It copies no path, project, name or research data.
   - *Check for updates* opens the existing update dialog.
-  - The menu-bar entry (*Help → About SAI*) waits for a menu bar (Phase 3).
+  - *Help → About SAI* is the Help area's *About SAI* button (*Help & privacy* in the sidebar, or F1). No desktop menu bar was added in Phase 3 (D12): the shell has none, and a bar holding a single Help menu would be a second way to navigate. The specification's keyboard route to commands is the command palette (`Ctrl+K`), planned with the Expert view (Phase 4).
 - **Links are live, not planned**: the website (`https://apefo.ltd`, HTTP 200 on 2026-12-21), and the public repository's releases (changelog), issues and `LICENSE` on `main`. The specification asks for no dead `apefo.ltd/*` sub-pages, so there are none.
   - A bundled third-party notices viewer does not exist yet. `licenses.md` is produced as CI evidence, not shipped. Bundling it, and the OCR runtime's source offer, are release blockers (specification §6, risk 4), not Phase 2 work.
 - **Exported files name SAI** (specification §3):
@@ -191,5 +191,48 @@ The first Phase 2 commit (b9444f6) was checked against `sai_brand_identity_and_m
   - A `.sav` file's first note is now "SAI export". Files exported under the former name ("Statistical Research Assistant export") are still recognised on import and their original variable names restored (`data_loader.SAV_EXPORT_MARKS`).
   - An older SRA build reading a new SAI `.sav` keeps the data and SPSS names but does not restore renamed long names. Updating restores them.
 - **Tagline and description** use the specification's LV/RU drafts in those languages, listed for native review in `DRAFT_TEXTS.md`.
+- **The installer's own images** (specification §3, d8517b1): the setup program's icon is `brand/sai.ico`. The wizard's left panel is navy, 164 × 314 px at 100 % (and its 150 % and 200 % sizes), with the white mark and "SAI". The small image at the top right is the tiled mark on white. They are drawn by `tools/make_brand_assets.py` into `packaging/windows/brand/`, which the app does not bundle.
+  - They carry no publisher name, so they do not wait for the publisher decision. `AppName`, `AppId` and `AppPublisher` are unchanged.
+  - The installer speaks English and Russian, as before. Inno Setup ships no Latvian messages file; a Latvian installer needs a third-party translation and native review (open).
 - **Found on the way**: `workspace_components.button` dropped `on_click` whenever a client action was given, so the Results page's "Report copied" confirmation never appeared. An `on_click` given with an action now runs after it.
+
+## D12. Phase 3: a result is read in views
+
+The audit and the adaptive UX specification ask for results in tabs instead of one long column (an item analysis of 20 items was about 13,000 px long). The Results page now shows one view of a result at a time.
+
+- **The views**, in reading order:
+  - *Summary*: the answer, the figure and the key estimates;
+  - *Tables*: the APA-style tables, the verified estimates first;
+  - *Checks*: the assumption checks to confirm, the limitation and the cautions;
+  - *Report text*: the whole report, selectable (it was a folded section);
+  - *Provenance*: the method and provenance card.
+- **A switch, not Flet tabs.** A `TabBarView` needs a bounded height and cannot sit inside the scrolling page. The switch is the existing segmented control (keyboard-focusable buttons, named by their text).
+- **Nothing is removed.** Every section is still built; the views only show one at a time. The numbers, the confirmations and their wording are unchanged, and so are the exports.
+- **What the researcher acts on stays below the views, on every view**: the interpretation (with the note), the AI drafts, the exports and the other results.
+- **No view hides a problem.** Unconfirmed checks and cautions are named next to the switch on every other view, as warning chips; a click on a chip shows the checks. The Checks view names them in its own card.
+- **Which view opens.** A result shown for the first time opens at its summary. Going back to a result shown before keeps the view chosen, so results can be compared view by view. Another project starts at the summary.
+- **Interactions.**
+  - Confirming an assumption takes one more click: the *Checks* view. Each confirmation is still one tick.
+  - The tables, the report text and the provenance are one click away instead of a long scroll. The report text was already one click away (its folded section).
+  - The pinned counts are unchanged and pass: AC-10 (20 interactions, `tests/test_stage37_ux.py`) and the eleven scales (`tests/test_sai_phase1.py`). They read a result's summary only. In the Stage 37 recording (`tools/ux_metrics.py`), T7, "review every result", now reads the summary view of each result. Reading every view of a result costs four clicks.
+- **Labels.** The switch uses short labels: *Summary* (reviewed), and *Tables*, *Checks*, *Report text*, *Provenance*, plus "Cautions: {count}". The new LV/RU labels are drafts for native review (`DRAFT_TEXTS.md`). The cards inside keep their reviewed titles.
+- **Checks that drive the real program.**
+  - Web: `results-scroll-then-check`, `results-pointer-affordances` and `results-section-stays-open` run on a new `results-checks` scenario, where the Checks view is shown: they tick an assumption check, and the Summary view has none.
+    - The scroll check now always scrolls a little (at most 200 px) before it ticks, even when the checkbox starts in view, so a page that jumps back to the top is still caught. This is stricter than before.
+    - The section check stops with a clear message, not a script error, when a page has no checkbox to tick.
+  - Windows: the psychometrics journey opens *Tables* before it reads the verified estimates. The report-composition journey opens *Checks* before it ticks or reads assumption checks, in three places.
+
+## D13. Phase 3: Home leads with the projects; one Open entry on an empty Data page
+
+- **Home** (audit: "Home buries *Research projects* at the bottom fold; 4 hero cards compete with project-first habit"). The order is now:
+  1. the page title;
+  2. *Continue where you left off*, when there is a place to continue;
+  3. the research projects (the current one, the list, and *Create project*);
+  4. *Other ways to start*: the four start tiles (open data, build a questionnaire, import a document, sample data);
+  5. *How it works*;
+  6. *Continue* (current dataset, recent files, saved questionnaires);
+  7. the privacy note.
+
+  Nothing was removed, and no action changed. Only the order changed, and the new heading *Other ways to start* (LV/RU drafts in `DRAFT_TEXTS.md`) was added.
+- **An empty Data page has one *Open CSV / Excel…***. Before, it had two: one in the page header and one in the empty state. The one in the empty state stays, with the folder icon and the `data-open` name it had in the header. Once a dataset is open, the header carries it again, to open another file. *Load sample data* and the typed-path fallback are other actions and stay.
 

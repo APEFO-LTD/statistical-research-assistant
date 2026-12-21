@@ -3007,8 +3007,8 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
         for confirmation in scale_check_confirmations():
             gui.check(confirmation)
         gui.click(regex="^" + re.escape(T("rec.run", method="")), control_type="Button")
-        # The result opens at its summary; its export buttons lie below two
-        # tables (145 and 10 rows), beyond what Gui.wait_text scrolls to.
+        # The result opens at its summary view (SAI Phase 3); its two tables
+        # (145 and 10 rows) are the Tables view, opened below.
         find_text(gui, regex=SUMMARY.pattern, timeout=300, first="up")
     with journey.step("Cronbach's α and McDonald's ω as the driver computes them"):
         element, text = find_text(gui, regex=SUMMARY.pattern, timeout=60, first="up")
@@ -3026,6 +3026,7 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
         shot_at(gui, element, "alpha and omega")
     label = f"{ALPHA_IF_DELETED}: {ALPHA_ITEM}"
     with journey.step(f"verified estimates: {label} as the driver computes it"):
+        result_view(gui, "tables")
         row, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(label)}(?:\n|$)", timeout=150,
                            moves=90)
         cells = [text for _, text in row_cells(gui, row)]
@@ -3861,6 +3862,16 @@ def section_box(gui: Gui, language: str, key: str = LEFT_OUT):
     return box
 
 
+def result_view(gui: Gui, name: str) -> None:
+    """Show one view of the open result (SAI Phase 3): ``summary``,
+    ``tables``, ``checks``, ``report`` or ``provenance``. A result shown for
+    the first time opens at its summary; going back to one keeps the view."""
+    from workspace_analyze import ResultsPage
+
+    gui.click(regex=segment(T(ResultsPage.VIEWS[name])), control_type="Button")
+    time.sleep(0.8)
+
+
 def open_interpretation(gui: Gui) -> None:
     """Open a result's Interpretation section (it holds the researcher's
     note), unless it is open already: a click on an open section closes it.
@@ -3996,6 +4007,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the batch result: one check reviewed and a researcher's note"):
         press_in_row(gui, f"2. {batch}", T("reports.open_result"))
         gui.wait_text(batch, timeout=30)
+        result_view(gui, "checks")
         box = gui.check(checks["reviewed"])
         open_interpretation(gui)
         gui.type_into(T("results.notes"), REPORT_NOTE)
@@ -4046,6 +4058,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("after the restart: the note and the reviewed check are back"):
         press_in_row(gui, f"2. {batch}", T("reports.open_result"))
         gui.wait_text(batch, timeout=30)
+        result_view(gui, "checks")
         reviewed = toggle_state(gui.find(checks["reviewed"], control_type="CheckBox"))
         still_open = toggle_state(gui.find(checks["open"], control_type="CheckBox"))
         open_interpretation(gui)
@@ -4088,6 +4101,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text(DESCRIPTIVE_UCLA, timeout=120)
         from interpretation_wizard import METHOD_PROFILES
 
+        result_view(gui, "checks")
         described = confirmation_states(gui, METHOD_PROFILES["descriptive"].assumptions)
         open_interpretation(gui)
         note = gui.value(gui.find(T("results.notes"), control_type="Edit"))

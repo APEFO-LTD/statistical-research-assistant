@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phase 1 done; Phase 2 (SAI branding) done → Phase 3 (hybrid desktop UX) |
+| Current milestone | Phase 1 and Phase 2 done; Phase 3 (hybrid desktop UX) in progress: result views, Home and the empty Data page done |
 
 ## Done
 
@@ -54,10 +54,20 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - links to apefo.ltd, the changelog, issues and the licence were all checked live on 2026-12-21;
     - *Copy diagnostics info* holds no private data; the focus starts on *Close* and Esc closes it;
   - exported files name SAI: Word, R syntax, the Excel provenance sheet and the APA figure PNG. `.sav` files say "SAI export", and the former mark is still recognised;
-  - identifiers, installer name, folders, updates, `.sra` and the schema are unchanged (pinned by `tests/test_sai_brand.py`, 29 tests);
+  - the installer: the setup icon, and the wizard's navy side panel and small image at 100/150/200 % (no publisher name on them);
+  - identifiers, installer name, folders, updates, `.sra` and the schema are unchanged (pinned by `tests/test_sai_brand.py`, 31 tests);
   - fixed in passing:
     - links that never opened under Flet 1.1 (AI privacy policy, release notes);
     - the Results page's "Report copied" confirmation, which was dropped.
+
+- **Phase 3, hybrid desktop UX** (D12, D13), in progress:
+  - a result is read in views — *Summary*, *Tables*, *Checks*, *Report text*, *Provenance* — with the interpretation, AI drafts and exports below them on every view;
+  - unconfirmed checks and cautions are named next to the views, and a click shows them; nothing is removed, and no number or confirmation changed;
+  - a new result opens at its summary, and going back to a result keeps the chosen view;
+  - pinned by `tests/test_sai_phase3.py`; the three web checks that tick a result's check run on a `results-checks` scenario, and the scroll check is now stricter;
+  - the Windows journeys open the *Tables* or *Checks* view where they read them;
+  - Home leads with the research projects; the four start tiles follow under *Other ways to start*;
+  - an empty Data page has one *Open CSV / Excel…* (it had two).
 
 ## Remaining (in order)
 
@@ -71,19 +81,28 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - native review of the About texts, including the LV/RU tagline and description (`DRAFT_TEXTS.md`);
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
-   - the installer's navy sidebar bitmap (specification §3), which waits for the publisher decision because it carries the publisher's name.
-3. **Phase 3:** shell, navigation and Home; data workspace; scales; result tabs.
-4. **Phase 4:** Guided, Standard and Expert as one vertical slice.
+   - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
+3. **Phase 3, the rest:** the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); scales; the long item diagnostics folded inside *Tables*.
+4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
 
 ## Tests and CI (this branch)
 
-Recorded per milestone, with the commit SHA.
+Recorded per milestone, with the commit SHA. "Running" means the job had not finished when it was read (2026-12-21); CI is read once per milestone, not polled.
+
+| Commit | Local full suite | CI on PR #82 |
+|---|---|---|
+| `9c8d546` Phase 1 checkpoint | not completed locally (the run was stopped) | unittest, update, windows-ocr-bundle, native-dpi, research-journey, sqlite, workspace-screenshots passed. pruned-runtime failed: `MigrationIntegrityTests` compared `last_opened_at`, which moved by a second (fixed in `8d60a22`). gui-journeys failed: in *import-resume*, the restarted program's window stayed hidden for 301 s, although its log says the window guard showed it after 3.5 s; every journey after it then had no window. The installer job was running. |
+| `b9444f6` Phase 2 | 1,912 tests, 1 failure: a chart test took the sidebar's new mark for the chart image (fixed in `d8517b1`) | unittest failed (the same test); pruned-runtime failed (as above); update and windows-ocr-bundle passed; the rest were running. |
+| `d8517b1` Phase 2 aligned | 1,923 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, research-journey, sqlite and workspace-screenshots passed; the rest were running. |
+| `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | running |
+
+The hidden window after a restart (`9c8d546`, *import-resume*) is not explained yet. It is the same kind of failure as the intermittent `stage36-tasks` restart (D9). It is watched on the next Windows runs, and is not counted as passed.
 
 ## Previews
 
-The installer link is recorded here for each milestone.
+No preview installer has been delivered yet: the `installer` job of PR #82 was still running for `9c8d546`, `b9444f6`, `d8517b1` and `8d60a22` when it was read. A preview from this branch is **unsigned**: no signing keys are configured, and no installer is described as signed.
 
 ## Known limitations and owner decisions
 

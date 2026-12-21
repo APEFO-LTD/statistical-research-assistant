@@ -19,3 +19,16 @@ These Latvian and Russian texts were drafted for SAI and have **not** been revie
 | `help.about.site_tip` | Opens {url} in your browser | Atver {url} pārlūkprogrammā | Открывает {url} в браузере |
 | `help.about.copy` | Copy diagnostics info | Kopēt diagnostikas datus | Копировать диагностику |
 | `help.about.copied` | Diagnostics info copied: version, build and system only, no project data. | Diagnostikas informācija nokopēta: tikai versija, būvējums un sistēma, bez projekta datiem. | Сведения для диагностики скопированы: только версия, сборка и система, без данных проекта. |
+
+## Phase 3 — the views of a result (Results) and Home
+
+The Summary view keeps its reviewed label (`results.answer`); the card titles inside the views keep theirs (`results.table`, `results.checks`, `results.report`, `results.provenance`).
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `results.view.tables` | Tables | Tabulas | Таблицы |
+| `results.view.checks` | Checks | Pārbaudes | Проверки |
+| `results.view.report` | Report text | Ziņojuma teksts | Текст отчёта |
+| `results.view.provenance` | Provenance | Izcelsme | Происхождение |
+| `results.view.cautions` | Cautions: {count} | Brīdinājumi: {count} | Предупреждения: {count} |
+| `home.start` | Other ways to start | Citi veidi, kā sākt | Другие способы начать |

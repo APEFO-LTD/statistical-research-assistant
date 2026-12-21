@@ -431,8 +431,10 @@ def step_card(ui: Ui, number: int, title: str, content: list[ft.Control], *,
 
 def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
               on_change: Callable[[str], None], *, data=None,
-              tooltips: dict[str, str] | None = None, compact: bool = False) -> ft.Control:
-    """Accessible two-to-four way switch built from buttons (keyboard focusable)."""
+              tooltips: dict[str, str] | None = None, compact: bool = False,
+              wrap: bool = False) -> ft.Control:
+    """Accessible two-to-four way switch built from buttons (keyboard focusable).
+    ``wrap``: long options continue on a second line in a narrow window."""
     controls = []
     for key, label in options:
         selected = key == value
@@ -451,7 +453,7 @@ def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
             tooltip=(tooltips or {}).get(key),
         ))
     return ft.Container(
-        content=ft.Row(controls, spacing=tk.SPACE_1, tight=True),
+        content=ft.Row(controls, spacing=tk.SPACE_1, tight=True, wrap=wrap),
         bgcolor=ui.p.surface_alt, border_radius=ui.radius("control") + 2,
         padding=3, data=data,
     )

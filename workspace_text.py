@@ -2288,6 +2288,16 @@ _SAI_TEXTS = {
         "datiem.",
         "Сведения для диагностики скопированы: только версия, сборка и система, без данных "
         "проекта."),
+    # SAI Phase 3: the views of a result (Results), and the cautions named
+    # next to them so that no view hides them.
+    "results.view.tables": ("Tables", "Tabulas", "Таблицы"),
+    "results.view.checks": ("Checks", "Pārbaudes", "Проверки"),
+    "results.view.report": ("Report text", "Ziņojuma teksts", "Текст отчёта"),
+    "results.view.provenance": ("Provenance", "Izcelsme", "Происхождение"),
+    "results.view.cautions": ("Cautions: {count}", "Brīdinājumi: {count}",
+                              "Предупреждения: {count}"),
+    # SAI Phase 3: Home, below the research projects.
+    "home.start": ("Other ways to start", "Citi veidi, kā sākt", "Другие способы начать"),
 }
 T.update(_SAI_TEXTS)
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

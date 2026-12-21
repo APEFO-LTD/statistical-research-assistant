@@ -58,7 +58,11 @@ async function scrollCheck(url) {
     let boxes = await semanticNodes(page, 'checkbox');
     if (!boxes.length) throw new Error('no checkbox on the page');
     const target = boxes[0];
-    const distance = Math.max(0, Math.round(target.y - 450));
+    // Scroll a little even when the checkbox is in view already (SAI Phase 3:
+    // a result's checks open near the top of their view), so a page that
+    // jumps back to the top on the click is still caught.
+    const distance = Math.max(0, Math.round(target.y - 450),
+                              Math.min(200, Math.round(target.y - 200)));
     await page.mouse.move(900, 500);
     for (let moved = 0; moved < distance; moved += 200) {
       await page.mouse.wheel(0, Math.min(200, distance - moved));
@@ -294,6 +298,7 @@ async function expandCheck(url, header) {
     const expanded = await countNodes();
     const boxes = await semanticNodes(page, 'checkbox');
     const box = boxes.find((b) => b.y > 80 && b.y < 860) || boxes[0];
+    if (!box) throw new Error('no checkbox on the page to tick');
     await page.mouse.click(box.x, box.y);
     await page.waitForTimeout(2500);
     const afterCheck = await countNodes();

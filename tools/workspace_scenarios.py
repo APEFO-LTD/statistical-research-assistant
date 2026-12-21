@@ -29,7 +29,7 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
-    "data-master", "project-plan", "help-about",
+    "data-master", "project-plan", "help-about", "results-checks",
 )
 
 
@@ -147,14 +147,14 @@ async def apply(app, name: str) -> None:
         await app.load_path(str(master_fixture(folder)))
         app.navigate("data")
         return
-    if name in {"data", "guided", "results", "catalog", "form", "reports"}:
+    if name in {"data", "guided", "results", "catalog", "form", "reports", "results-checks"}:
         await app.load_sample("sample_scale.csv")
     if name == "data":
         s.confirm_level("group", "nominal")
         app.navigate("data")
         return
     page = app.pages["analyze"]
-    if name in {"guided", "results", "reports"}:
+    if name in {"guided", "results", "reports", "results-checks"}:
         page.mode = "guided"
         page._set_goal("compare")
         page.selection = {"outcome": "stress_q1", "group": "group"}
@@ -165,6 +165,9 @@ async def apply(app, name: str) -> None:
         if name == "guided":
             return
         await page._run_guided()
+        if name == "results-checks":
+            # SAI Phase 3: the result's Checks view (its assumption checks).
+            app.pages["results"]._set_view("result-view-checks")
         if name == "reports":
             s.toggle_report(s.results[-1].id)
             page._set_goal("scale")
