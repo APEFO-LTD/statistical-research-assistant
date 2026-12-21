@@ -1400,7 +1400,8 @@ def _read_package(source: Path) -> dict[str, Any]:
         except ValueError as error:
             raise ProjectFormatError("The backup manifest is unreadable.") from error
         if manifest.get("format") != PACKAGE_FORMAT:
-            raise ProjectFormatError("This file is not a Statistical Research Assistant project backup.")
+            raise ProjectFormatError(
+                "This file is not a project backup from SAI or Statistical Research Assistant.")
         if int(manifest.get("format_version", 0)) > PACKAGE_VERSION:
             raise ProjectFormatError("The backup was made by a newer version of the application.")
         try:

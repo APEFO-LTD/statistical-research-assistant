@@ -1,13 +1,21 @@
 # SAI — texts drafted for native review
 
-These Latvian and Russian texts were drafted for SAI and have **not** been reviewed by a native speaker. `workspace_text.SAI_DRAFT_KEYS` lists the keys, and `tests/test_sai_brand.py` checks that each one appears here. Product names stay the same in every language: SAI, Scientific Analysis Interface, APEFO LTD and the tagline "Research with clarity." (D10).
+These Latvian and Russian texts were drafted for SAI and have **not** been reviewed by a native speaker. `workspace_text.SAI_DRAFT_KEYS` lists the keys, and `tests/test_sai_brand.py` checks that each one appears here. Product names stay the same in every language: SAI, Scientific Analysis Interface and APEFO LTD (D10). The tagline and the description use the Latvian and Russian drafts of the brand specification (`sai_brand_identity_and_migration.md`, "Multilingual Copy Specification"), which also asks for native review before any public release.
 
-## Phase 2 — Help → About SAI
+## Phase 2 — About SAI (Help → About SAI, Settings → Updates → About SAI)
 
 | Key | English | Latviešu (draft) | Русский (draft) |
 |---|---|---|---|
 | `help.about` | About SAI | Par SAI | О программе SAI |
+| `help.about.tagline` | Research with clarity. | Pētniecība ar skaidrību. | Исследования с ясностью. |
+| `help.about.description` | Integrated workspace for academic research, statistical analysis, psychometrics, and reproducible scientific reporting. | Integrēta darba vide akadēmiskiem pētījumiem, statistiskajai analīzei, psihometrijai un reproducējamai zinātniskai ziņošanai. | Интегрированная среда для академических исследований, статистического анализа, психометрии и воспроизводимой научной отчётности. |
 | `help.about.developer` | Developed by {developer} | Izstrādātājs: {developer} | Разработчик: {developer} |
 | `help.about.format` | Project format: {format} | Projekta formāts: {format} | Формат проекта: {format} |
+| `help.about.responsibility` | Projects and data are processed on this computer and leave it only when you export them or confirm an AI request. Statistical choices and their interpretation remain the researcher's responsibility. | Projekti un dati tiek apstrādāti šajā datorā un to atstāj tikai tad, ja tos eksportējat vai apstiprināt MI pieprasījumu. Par statistiskajām izvēlēm un to interpretāciju atbild pētnieks. | Проекты и данные обрабатываются на этом компьютере и покидают его, только когда вы их экспортируете или подтверждаете запрос к ИИ. За выбор статистических методов и интерпретацию результатов отвечает исследователь. |
 | `help.about.former` | SAI was previously called {former}. Your projects, settings, research data and updates are unchanged. | Agrāk SAI sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un atjauninājumi nav mainījušies. | Раньше программа SAI называлась {former}. Ваши проекты, настройки, исследовательские данные и обновления не изменились. |
+| `help.about.changelog` | Changelog | Izmaiņu žurnāls | Журнал изменений |
+| `help.about.issue` | Report an issue | Ziņot par kļūdu | Сообщить о проблеме |
+| `help.about.license` | License | Licence | Лицензия |
 | `help.about.site_tip` | Opens {url} in your browser | Atver {url} pārlūkprogrammā | Открывает {url} в браузере |
+| `help.about.copy` | Copy diagnostics info | Kopēt diagnostikas datus | Копировать диагностику |
+| `help.about.copied` | Diagnostics info copied: version, build and system only, no project data. | Diagnostikas informācija nokopēta: tikai versija, būvējums un sistēma, bez projekta datiem. | Сведения для диагностики скопированы: только версия, сборка и система, без данных проекта. |

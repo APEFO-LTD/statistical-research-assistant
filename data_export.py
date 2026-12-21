@@ -933,7 +933,9 @@ def _sav_values(values: pd.Series, column: SavColumn) -> pd.Series:
 
 
 def sav_notes(codebook: Codebook, plan: SavPlan, exported: str) -> list[str]:
-    notes = [f"Statistical Research Assistant export, {exported}",
+    from data_loader import SAV_EXPORT_MARK
+
+    notes = [f"{SAV_EXPORT_MARK}, {exported}",
              utf8_cut(f"Dataset: {codebook.dataset}", SAV_NOTE_BYTES),
              f"Rows: {codebook.rows}; variables: {codebook.columns}"]
     if codebook.sha256:
@@ -1546,7 +1548,7 @@ def scales_sheet(codebook: Codebook) -> Sheet:
 def provenance_rows(codebook: Codebook, facts: dict) -> list:
     """Key/value rows: what was exported, from which data version."""
     rows = [[("Export", "text"), ("Value", "text")]]
-    for key, value in (("Program", f"Statistical Research Assistant {codebook.app_version}"),
+    for key, value in (("Program", f"SAI {codebook.app_version} (Scientific Analysis Interface)"),
                        ("Exported", codebook.created),
                        ("Dataset", codebook.dataset), ("Rows", codebook.rows),
                        ("Variables", codebook.columns),

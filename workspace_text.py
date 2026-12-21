@@ -2258,6 +2258,36 @@ _SAI_TEXTS = {
         "исследовательские данные и обновления не изменились."),
     "help.about.site_tip": ("Opens {url} in your browser", "Atver {url} pārlūkprogrammā",
                             "Открывает {url} в браузере"),
+    "help.about.tagline": ("Research with clarity.", "Pētniecība ar skaidrību.",
+                           "Исследования с ясностью."),
+    "help.about.description": (
+        "Integrated workspace for academic research, statistical analysis, psychometrics, and "
+        "reproducible scientific reporting.",
+        "Integrēta darba vide akadēmiskiem pētījumiem, statistiskajai analīzei, psihometrijai "
+        "un reproducējamai zinātniskai ziņošanai.",
+        "Интегрированная среда для академических исследований, статистического анализа, "
+        "психометрии и воспроизводимой научной отчётности."),
+    "help.about.responsibility": (
+        "Projects and data are processed on this computer and leave it only when you export "
+        "them or confirm an AI request. Statistical choices and their interpretation remain "
+        "the researcher's responsibility.",
+        "Projekti un dati tiek apstrādāti šajā datorā un to atstāj tikai tad, ja tos "
+        "eksportējat vai apstiprināt MI pieprasījumu. Par statistiskajām izvēlēm un to "
+        "interpretāciju atbild pētnieks.",
+        "Проекты и данные обрабатываются на этом компьютере и покидают его, только когда вы "
+        "их экспортируете или подтверждаете запрос к ИИ. За выбор статистических методов и "
+        "интерпретацию результатов отвечает исследователь."),
+    "help.about.changelog": ("Changelog", "Izmaiņu žurnāls", "Журнал изменений"),
+    "help.about.issue": ("Report an issue", "Ziņot par kļūdu", "Сообщить о проблеме"),
+    "help.about.license": ("License", "Licence", "Лицензия"),
+    "help.about.copy": ("Copy diagnostics info", "Kopēt diagnostikas datus",
+                        "Копировать диагностику"),
+    "help.about.copied": (
+        "Diagnostics info copied: version, build and system only, no project data.",
+        "Diagnostikas informācija nokopēta: tikai versija, būvējums un sistēma, bez projekta "
+        "datiem.",
+        "Сведения для диагностики скопированы: только версия, сборка и система, без данных "
+        "проекта."),
 }
 T.update(_SAI_TEXTS)
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

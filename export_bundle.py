@@ -347,7 +347,7 @@ def _r_string(text: str) -> str:
 
 
 R_HEADER = """# {title}
-# R syntax written by Statistical Research Assistant {version} for result R{number}.
+# R syntax written by SAI {version} (Scientific Analysis Interface) for result R{number}.
 # Verified for this method: the program's tests run this script with base R
 # (package stats) on the bundle's CSV and compare the check values with the
 # engine's unrounded numbers (docs/STAGE37_EXPORT.md).

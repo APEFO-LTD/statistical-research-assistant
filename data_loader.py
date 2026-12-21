@@ -26,7 +26,12 @@ from variable_rules import looks_like_identifier
 SUPPORTED_EXTENSIONS = {".csv", ".tsv", ".xlsx", ".xlsm", ".sav", ".zsav"}
 SAV_EXTENSIONS = {".sav", ".zsav"}
 # The first note of a .sav file this program exported (data_export.sav_notes).
-SAV_EXPORT_MARK = "Statistical Research Assistant export"
+# SAI writes "SAI export" (SAI Phase 2); files exported under the program's
+# former name begin with the old mark and are recognised the same way, so
+# their original variable names are still restored (brand specification §5).
+SAV_EXPORT_MARK = "SAI export"
+LEGACY_SAV_EXPORT_MARK = "Statistical Research Assistant export"
+SAV_EXPORT_MARKS = (SAV_EXPORT_MARK, LEGACY_SAV_EXPORT_MARK)
 ENCODINGS = ("utf-8-sig", "utf-16", "cp1257", "cp1251", "cp1252")
 SEPARATORS = {"auto": None, "comma": ",", "semicolon": ";", "tab": "\t", "pipe": "|"}
 DECIMALS = {"auto", "dot", "comma"}
@@ -268,7 +273,7 @@ def _raw_table(path: Path, options: ImportOptions, book: dict | None = None):
         if restored is not None:
             warnings.append(
                 f"Formula protection removed from {restored[0]} text cell(s): this CSV "
-                "was exported by Statistical Research Assistant and the file written "
+                "was exported by SAI (or Statistical Research Assistant) and the file written "
                 f"with it ({restored[1]}) matches it."
             )
         if shortened:
@@ -609,7 +614,7 @@ def sav_renames(notes) -> dict[str, str]:
     """{SPSS name: original name} from the notes of a .sav file this program
     exported ("Renamed: NAME = original", or the original on "+ " lines)."""
     notes = [str(n) for n in (notes or [])]
-    if not notes or not notes[0].startswith(SAV_EXPORT_MARK):
+    if not notes or not notes[0].startswith(SAV_EXPORT_MARKS):
         return {}
     renames: dict[str, str] = {}
     current, parts = None, []

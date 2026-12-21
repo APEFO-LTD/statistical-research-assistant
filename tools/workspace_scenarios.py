@@ -105,10 +105,12 @@ async def apply(app, name: str) -> None:
         app.navigate(name)
         return
     if name == "help-about":
-        # SAI Phase 2: Help → About SAI, scrolled into view.
+        # SAI Phase 2: Help → About SAI (the dialog).
+        import workspace_about
+
         app.navigate("help")
         await asyncio.sleep(1.5)
-        app.reveal("help-about")
+        workspace_about.open_about(app)
         return
     if name in {"project", "project-plan"}:
         await project_page(app)

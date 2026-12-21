@@ -466,7 +466,9 @@ class ChartStudioGuardTests(unittest.TestCase):
         ws.click("chart-apply")
         self.assertTrue(ws.has_text("Type a number"))
         self.assertEqual(self.entry.charts.view.font_size, 10.0, "the view is unchanged")
-        image = next(c for c in ws.controls() if isinstance(c, ft.Image))
+        # The chart's image (since SAI Phase 2 the sidebar's mark is an image too).
+        image = next(c for c in ws.controls()
+                     if isinstance(c, ft.Image) and c.data != "brand-mark")
         self.assertTrue(image.semantics_label.startswith("Boxplots of 8 Variables"),
                         "the image carries its text alternative")
 

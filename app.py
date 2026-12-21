@@ -73,7 +73,6 @@ TIMELINE.mark("flet_imported")
 # ([tool.flet.boot_screen] in pyproject.toml) uses the same background.
 BACKGROUND = "#F6F7F9"
 NAVY = "#163A5F"
-TEAL = "#1D6F5C"
 SPLASH_TEXT = {
     "en": ("SAI", "Starting… loading statistics libraries",
            "Preparing the workspace…", "The application could not start."),
@@ -121,7 +120,7 @@ def build_splash(language: str = "en") -> tuple[ft.Control, ft.Text]:
             controls=[
                 ft.Column(heading, tight=True, spacing=4,
                           horizontal_alignment=ft.CrossAxisAlignment.CENTER),
-                ft.ProgressRing(width=34, height=34, stroke_width=3, color=TEAL),
+                ft.ProgressRing(width=34, height=34, stroke_width=3, color=NAVY),
                 status,
                 ft.Text("Local processing only · no uploads", size=11, color="#536781"),
             ],

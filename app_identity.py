@@ -27,6 +27,14 @@ REPOSITORY = "adriano18/statistical-research-assistant"
 MUTEX = "StatisticalResearchAssistant.Running"
 BUILD_INFO = "build_info.json"
 CHANNELS = ("stable", "preview")
+# The public repository's pages, linked from About SAI (all checked live on
+# 2026-12-21). REPOSITORY above keeps the old slug the installed updater
+# polls; GitHub forwards it to this one.
+SOURCE_URL = "https://github.com/APEFO-LTD/statistical-research-assistant"
+RELEASES_URL = f"{SOURCE_URL}/releases"
+ISSUES_URL = f"{SOURCE_URL}/issues"
+LICENSE_URL = f"{SOURCE_URL}/blob/main/LICENSE"
+
 UPDATE_ENDPOINTS = {
     # GitHub's "latest" release excludes drafts and pre-releases.
     "stable": f"https://github.com/{REPOSITORY}/releases/latest/download/sra-update-stable.json",

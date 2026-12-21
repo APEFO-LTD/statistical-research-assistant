@@ -31,6 +31,7 @@ from typing import Callable
 import flet as ft
 
 import user_settings as us
+import workspace_about
 import workspace_components as wc
 import workspace_tokens as tk
 
@@ -306,6 +307,8 @@ class SettingsPage:
                               lambda e=None: update_ui.open_dialog(app.page, Path(__file__)
                                                                    .resolve().parent, language),
                               icon=ft.Icons.SYSTEM_UPDATE_ALT, data="settings-updates-check"))
+        rows.append(wc.button(ui, ui.t("help.about"), lambda e=None: workspace_about.open_about(app),
+                              kind="quiet", icon=ft.Icons.INFO_OUTLINE, data="settings-about"))
         card = wc.card(ui, rows, title=update_ui.t(language, "title"), data="settings-updates")
         card.key = ft.ScrollKey(section_key("updates"))
         return card

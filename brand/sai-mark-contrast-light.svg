@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="sai-title">
+  <title id="sai-title">SAI — Scientific Analysis Interface</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#FFFFFF"/>
+  <rect x="56" y="120" width="148" height="12" fill="#000000"/>
+  <rect x="124" y="52" width="12" height="148" fill="#000000"/>
+  <rect x="152" y="60" width="44" height="12" fill="#000000"/>
+  <rect x="168" y="60" width="12" height="48" fill="#000000"/>
+  <rect x="152" y="96" width="44" height="12" fill="#000000"/>
+  <rect x="64" y="144" width="44" height="12" fill="#000000"/>
+  <rect x="80" y="144" width="12" height="48" fill="#000000"/>
+  <rect x="64" y="180" width="44" height="12" fill="#000000"/>
+</svg>

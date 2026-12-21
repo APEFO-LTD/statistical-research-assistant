@@ -30,6 +30,7 @@ import flet as ft
 import pandas as pd
 
 import app_identity
+import workspace_about
 import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
@@ -1865,7 +1866,10 @@ class HelpPage:
         shortcuts = [wc.labeled(ui, keys, ui.t(key, areas=areas) if key == "sc.areas"
                                 else ui.t(key)) for keys, key in self.SHORTCUTS]
         cards = [
-            wc.page_header(ui, ui.t("help.title")),
+            # About SAI opens from the top of Help (brand specification §4).
+            wc.page_header(ui, ui.t("help.title"), actions=[
+                wc.button(ui, ui.t("help.about"), lambda e: workspace_about.open_about(app),
+                          icon=ft.Icons.INFO_OUTLINE, data="help-about")]),
             wc.card(ui, shortcuts, title=ui.t("help.shortcuts"), data="help-shortcuts"),
             wc.card(ui, [wc.text(ui, ui.t("help.privacy.body"), tk.TYPE_BODY_L)],
                     title=ui.t("help.privacy")),
@@ -1881,51 +1885,6 @@ class HelpPage:
         cards.append(wc.card(ui, [wc.text(ui, ui.t("help.interfaces.body"), tk.TYPE_BODY_L)],
                              title=ui.t("help.interfaces"), actions=actions,
                              data="help-interfaces"))
-        cards.append(self.about())
         return app.constrained(ft.Column(cards, spacing=tk.SPACE_5,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                                tk.READING_MAX_WIDTH + 200)
-
-    def about(self) -> ft.Control:
-        """Help → About SAI (Phase 2): the product, its developer and notice,
-        and this build exactly as ``build_info.json`` records it. Nothing is
-        invented: a source checkout shows the source version and channel, a
-        distributed build says whether it is signed, and no update is
-        announced here (Settings → Updates checks)."""
-        import update_ui
-        from project_store import SCHEMA_VERSION
-
-        app, ui = self.app, self.app.ui
-        build = app_identity.build_info()
-        mark = app_identity.mark_png(256)
-        names = ft.Column(
-            [wc.text(ui, app_identity.DISPLAY_NAME, tk.TYPE_TITLE_S, selectable=True,
-                     data="help-about-name"),
-             wc.text(ui, app_identity.TAGLINE, color=ui.p.text_secondary, selectable=True,
-                     data="help-about-tagline")],
-            spacing=tk.SPACE_1, expand=True)
-        heading = ft.Row(
-            ([ft.Image(src=mark, width=56, height=56, semantics_label=app_identity.DISPLAY_NAME,
-                       data="help-about-mark")] if mark else []) + [names],
-            spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
-        lines = update_ui.version_lines(app.session.language, build)
-        lines.append(ui.t("help.about.format", format=SCHEMA_VERSION))
-        details = ft.Column([wc.text(ui, line, selectable=True, data="help-about-build")
-                             for line in lines], spacing=2)
-        rows = [heading, details,
-                wc.text(ui, ui.t("help.about.developer", developer=app_identity.DEVELOPER),
-                        selectable=True, data="help-about-developer"),
-                wc.text(ui, f"{app_identity.COPYRIGHT} · {app_identity.LICENSE_NAME}",
-                        selectable=True, data="help-about-notice"),
-                wc.caption(ui, ui.t("help.about.former", former=app_identity.FORMER_NAME),
-                           data="help-about-former")]
-        site = app_identity.WEBSITE.split("//", 1)[-1]
-        # The client opens the link inside the click (Flet 1.1 has no
-        # Page.launch_url).
-        actions = [wc.button(ui, site, action=ft.OpenUrl(app_identity.WEBSITE),
-                             kind="quiet", icon=ft.Icons.OPEN_IN_NEW,
-                             tooltip=ui.t("help.about.site_tip", url=app_identity.WEBSITE),
-                             data="help-about-website")]
-        card = wc.card(ui, rows, title=ui.t("help.about"), actions=actions, data="help-about")
-        card.key = ft.ScrollKey("help-about")
-        return card

@@ -43,12 +43,21 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - the hosted-panel test.
   - SQLite migration: a format-5 project keeps every row and passes `integrity_check` and `foreign_key_check`, and its backup is untouched (`MigrationIntegrityTests`). Earlier tests cover the rest: the format-5 reader refuses format 6 without writing a byte (`test_stage37_store`), and a failed migration leaves the old format untouched (`test_project_store`).
 
-- **Phase 2, SAI branding** (D10):
-  - the mark: `brand/sai-mark.svg`, PNG at 16/24/32/48/64/256, a six-size `brand/sai.ico` and the Windows executable icon `assets/icon_windows.png`, all drawn from one geometry by `tools/make_brand_assets.py`;
-  - the window title, the startup and boot screens, and the sidebar show SAI;
-  - *Help → About SAI* reads `build_info.json`: version, channel, build and commit, signature state, project format, developer, © 2026 APEFO LTD · MIT License, the former name, and a link to apefo.ltd;
-  - identifiers, installer name, folders, updates, `.sra` and the schema are unchanged (pinned by `tests/test_sai_brand.py`);
-  - fixed in passing: links that never opened under Flet 1.1 (AI privacy policy, release notes).
+- **Phase 2, SAI branding** (D10, aligned with the brand specification in D11):
+  - the mark is the specification's recommended "Precision Instrument": a navy tile, a white axis cross and two confidence-interval bars.
+    - Files: `brand/sai-mark.svg`, two high-contrast SVGs, PNG at 16/24/32/48/64/256, a six-size `brand/sai.ico`, and the Windows executable icon `assets/icon_windows.png`. `tools/make_brand_assets.py` draws them all.
+    - 16–48 px are placed by hand on whole pixels.
+  - the window title, the startup and boot screens (navy spinner) and the sidebar show SAI;
+  - *About SAI* is a dialog, opened from the top of Help and from Settings → Updates:
+    - it reads `build_info.json`: version, channel, build and commit, signature state, and project format;
+    - it shows the developer, © 2026 APEFO LTD · MIT License, the description, the privacy and responsibility statement and the former name;
+    - links to apefo.ltd, the changelog, issues and the licence were all checked live on 2026-12-21;
+    - *Copy diagnostics info* holds no private data; the focus starts on *Close* and Esc closes it;
+  - exported files name SAI: Word, R syntax, the Excel provenance sheet and the APA figure PNG. `.sav` files say "SAI export", and the former mark is still recognised;
+  - identifiers, installer name, folders, updates, `.sra` and the schema are unchanged (pinned by `tests/test_sai_brand.py`, 29 tests);
+  - fixed in passing:
+    - links that never opened under Flet 1.1 (AI privacy policy, release notes);
+    - the Results page's "Report copied" confirmation, which was dropped.
 
 ## Remaining (in order)
 
@@ -59,8 +68,10 @@ This is the single continuation document for the SAI work. Decisions are recorde
 2. **Phase 2, open items:**
    - the owner's choice of the legal publisher and certificate subject (`AppPublisher`);
    - trademark clearance for "SAI" (Q5);
-   - native review of the About texts (`DRAFT_TEXTS.md`);
-   - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling).
+   - native review of the About texts, including the LV/RU tagline and description (`DRAFT_TEXTS.md`);
+   - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
+   - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
+   - the installer's navy sidebar bitmap (specification §3), which waits for the publisher decision because it carries the publisher's name.
 3. **Phase 3:** shell, navigation and Home; data workspace; scales; result tabs.
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice.
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.

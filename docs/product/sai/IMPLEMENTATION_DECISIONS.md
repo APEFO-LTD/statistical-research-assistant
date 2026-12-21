@@ -149,7 +149,7 @@ Small laptop windows and narrow one-pane layouts are first-class. Nothing may ne
   - the window title (`SAI — Scientific Analysis Interface`);
   - the startup screen and Flet's boot screen;
   - the sidebar (the mark, "SAI" and "Scientific Analysis Interface");
-  - the new *Help → About SAI* card;
+  - the new *About SAI* dialog (see D11);
   - the executable's icon (`assets/icon_windows.png`, the finished Windows icon that `flet build` uses);
   - the executable's copyright notice: `Copyright (c) 2026 APEFO LTD`, the notice of `LICENSE`.
 - **Kept**, because an installed program, an update, a shortcut, a data folder or a project depends on them (`tests/test_sai_brand.py::FrozenIdentifierTests`):
@@ -158,10 +158,38 @@ Small laptop windows and narrow one-pane layouts are first-class. Nothing may ne
   - the installer's `AppName`, and the install folder and Start-menu shortcut named after it;
   - `DataFolder`;
   - the `.sra` backups and project format 6;
-  - the SAV export mark;
   - `[tool.flet] company`, which names Flutter's own per-user folder.
 - **No SRA → SAI migration is needed**: nothing that holds data was renamed. About SAI says so in one sentence, so existing researchers know where their work is.
 - **Not decided here (owner)**: the installer's publisher (`AppPublisher`, `--publisher`, today "Statistical Research Assistant") is the identity that signing certificates and update signatures are checked against. It stays until the owner chooses the legal publisher and the certificate subject. The same goes for trademark clearance of "SAI" (Q5).
-- **About SAI shows only what the build records** (`build_info.json` through `update_ui.version_lines`): the version, the channel, the build and commit when present, and the signature state of a distributed build. A source checkout claims neither signed nor unsigned. About SAI does not check for or announce updates; that stays in Settings → Updates.
-- **The mark** is one geometry in `tools/make_brand_assets.py`: a navy tile, a light normal curve on its baseline, and the band within one standard deviation in teal. The script writes the SVG and draws every PNG and the six-size ICO from those coordinates, and the tests check that the committed files match it. Product names (SAI, Scientific Analysis Interface, APEFO LTD) and the tagline stay in English in every language. The LV/RU texts of About SAI are drafts for native review (`DRAFT_TEXTS.md`).
+- **About SAI shows only what the build records** (`build_info.json` through `update_ui.version_lines`): the version, the channel, the build and commit when present, and the signature state of a distributed build. A source checkout claims neither signed nor unsigned. About SAI does not announce updates; its *Check for updates* button opens the existing update dialog.
+- **The mark**: superseded by D11 (the first draft, a normal curve, did not follow the brand specification's recommended concept). Product names (SAI, Scientific Analysis Interface, APEFO LTD) stay the same in every language. The LV/RU texts of About SAI are drafts for native review (`DRAFT_TEXTS.md`).
 - **Found while building About SAI**: Flet 1.1 has no `Page.launch_url`. The *privacy policy* button of an AI provider and *Release notes* in the update dialog raised and opened nothing. Both now open their page, through `ft.OpenUrl` (in the click) and the `UrlLauncher` service.
+
+## D11. Phase 2 aligned with the brand specification
+
+The first Phase 2 commit (b9444f6) was checked against `sai_brand_identity_and_migration.md` and four things were changed to follow it.
+
+- **The mark is the recommended "Precision Instrument" concept**: a Prussian Navy tile carrying a white axis cross and two confidence-interval bars (a stem with a cap at each end) in opposite quadrants, mirrored through the crossing. `tools/make_brand_assets.py` draws it from our own coordinates; the mockups in the specification stay illustrative (D3).
+  - The 256-unit master puts every edge on a multiple of four units, so the 64, 256 and 1024 px drawings fall on whole pixels.
+  - 48, 32, 24 and 16 px are placed by hand on whole pixels ("optical simplification by size"): two-pixel axes, and at 16 px a bold cross with two minimal interval ticks. Inside the tile every pixel is navy or white.
+  - High-contrast variants: `brand/sai-mark-contrast-dark.svg` (white on black) and `-light.svg` (black on white).
+  - The boot screen's and startup screen's spinner is navy, and the boot message reads "Starting SAI — Scientific Analysis Interface…".
+- **About SAI is a dialog** (specification §4), opened by an *About SAI* button at the top of Help and by *About SAI* in Settings → Updates.
+  - It is at most 560 px wide and scrolls inside a small window while its buttons stay in view.
+  - The focus starts on *Close*, Esc closes it, and every value can be selected.
+  - It shows the mark, the name, the tagline, the description, the build lines, the project format, the developer, the notice, a two-sentence privacy and responsibility statement, and the former name.
+  - *Copy diagnostics info* copies the product, build, project format, interface language, operating system, Python and Flet versions, in English. It copies no path, project, name or research data.
+  - *Check for updates* opens the existing update dialog.
+  - The menu-bar entry (*Help → About SAI*) waits for a menu bar (Phase 3).
+- **Links are live, not planned**: the website (`https://apefo.ltd`, HTTP 200 on 2026-12-21), and the public repository's releases (changelog), issues and `LICENSE` on `main`. The specification asks for no dead `apefo.ltd/*` sub-pages, so there are none.
+  - A bundled third-party notices viewer does not exist yet. `licenses.md` is produced as CI evidence, not shipped. Bundling it, and the OCR runtime's source offer, are release blockers (specification §6, risk 4), not Phase 2 work.
+- **Exported files name SAI** (specification §3):
+  - Word reports: "Generated by SAI {version} (apefo.ltd) on {date} …", in EN, LV and RU;
+  - R syntax: "# R syntax written by SAI {version} (Scientific Analysis Interface)";
+  - the Excel provenance sheet: "Program: SAI {version} (Scientific Analysis Interface)";
+  - the APA figure PNG's `Software` tag: "SAI — Scientific Analysis Interface (APA 7-style export)", still without a version.
+  - A `.sav` file's first note is now "SAI export". Files exported under the former name ("Statistical Research Assistant export") are still recognised on import and their original variable names restored (`data_loader.SAV_EXPORT_MARKS`).
+  - An older SRA build reading a new SAI `.sav` keeps the data and SPSS names but does not restore renamed long names. Updating restores them.
+- **Tagline and description** use the specification's LV/RU drafts in those languages, listed for native review in `DRAFT_TEXTS.md`.
+- **Found on the way**: `workspace_components.button` dropped `on_click` whenever a client action was given, so the Results page's "Report copied" confirmation never appeared. An `on_click` given with an action now runs after it.
+

@@ -72,6 +72,12 @@ Compression={#Compression}
 SolidCompression=yes
 LZMAUseSeparateProcess=yes
 WizardStyle=modern
+; SAI brand (Phase 2): Setup.exe's icon and the wizard's navy side panel and
+; small header image at 100, 150 and 200 % (Inno Setup picks the size for the
+; screen). tools/make_brand_assets.py writes them; SourcePath is this folder.
+SetupIconFile={#SourcePath}..\..\brand\sai.ico
+WizardImageFile={#SourcePath}brand\wizard-100.bmp,{#SourcePath}brand\wizard-150.bmp,{#SourcePath}brand\wizard-200.bmp
+WizardSmallImageFile={#SourcePath}brand\wizard-small-100.bmp,{#SourcePath}brand\wizard-small-150.bmp,{#SourcePath}brand\wizard-small-200.bmp
 ; The researcher closes the application (or the application closes itself
 ; for an update); setup never terminates it.
 CloseApplications=no

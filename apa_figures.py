@@ -198,7 +198,7 @@ def make_apa7_export_png(
             metadata={
                 "Title": f"Figure {figure_number}: {' '.join(title.split())}",
                 "Description": effective_note,
-                "Software": "Statistical Research Assistant (APA 7-style export)",
+                "Software": "SAI — Scientific Analysis Interface (APA 7-style export)",
             },
         )
         return output.getvalue()

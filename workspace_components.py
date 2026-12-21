@@ -146,7 +146,10 @@ def button(ui: Ui, label: str, on_click=None, *, kind: str = "secondary",
            icon=None, tooltip: str | None = None, disabled: bool = False,
            action=None, data=None, key=None, autofocus: bool = False) -> ft.Control:
     """``autofocus``: the button has the keyboard focus when it first appears
-    (the safe or main answer of a dialog, Stage 37 U11)."""
+    (the safe or main answer of a dialog, Stage 37 U11). ``action`` is a
+    Flet client action (open a link, copy text, pick files) that runs inside
+    the click; an ``on_click`` given with it still runs afterwards (before
+    SAI Phase 2 it was dropped, so "Report copied" never showed)."""
     kwargs = dict(content=label, icon=icon, style=_button_style(ui, kind=kind),
                   tooltip=tooltip, disabled=disabled, height=tk.CONTROL_HEIGHT,
                   data=data)
@@ -156,7 +159,7 @@ def button(ui: Ui, label: str, on_click=None, *, kind: str = "secondary",
         kwargs["key"] = key
     if action is not None:
         kwargs["action"] = action
-    else:
+    if on_click is not None or action is None:
         kwargs["on_click"] = on_click
     if kind == "quiet":
         return ft.TextButton(**kwargs)
