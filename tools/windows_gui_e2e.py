@@ -268,6 +268,18 @@ def describe_window(window: dict | None) -> str:
     return f"{window['title'][:60]!r} ({window['class'][:40]}, process {window['pid']})"
 
 
+def say(text: str) -> None:
+    """Print one line of the driver's log. A console that cannot show a
+    character gets an escape instead of an error: a Windows runner's
+    console without UTF-8 mode (cp1252) cannot show a Russian label such as
+    "Язык" (the windows-research-journey job of 93a6d3c)."""
+    try:
+        print(text, flush=True)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(text.encode(encoding, "backslashreplace").decode(encoding), flush=True)
+
+
 def startup_log_records(log: Path) -> list[dict]:
     """Every JSON line of the program's startup log, in order: a record per
     start (``outcome`` and ``phases``) and later events (``event``)."""
@@ -547,7 +559,13 @@ class Gui:
         the clicks of three journeys, and the typing after them, went to
         that console. A person sees the other window and brings the program
         to the front first; so does the driver, and the report lists each
-        time (front_events). Returns whether the program is in front."""
+        time (front_events). Returns whether the program is in front; it
+        never raises. Before the program's window is known (no handle) there
+        is nothing to compare with, and nothing is checked: so for the
+        unit tests' stand-in windows, which on a Windows runner would
+        otherwise be compared with the runner's real screen."""
+        if self.handle is None:
+            return True
         if point is None:
             try:
                 left, top, right, bottom = self.window_box()
@@ -563,10 +581,10 @@ class Gui:
         ok, at_point, focus = in_front()
         if ok:
             return True
-        print(f"  [window] {why}: a window of another program is in front of the program "
-              f"(at {point}: {describe_window(at_point)}"
-              + (f"; keyboard: {describe_window(focus)}" if keyboard else "")
-              + "); bringing the program to the front", flush=True)
+        say(f"  [window] {why}: a window of another program is in front of the program "
+            f"(at {point}: {describe_window(at_point)}"
+            + (f"; keyboard: {describe_window(focus)}" if keyboard else "")
+            + "); bringing the program to the front")
         if len(self.front_events) < 10:
             self.shot("another program in front")
         self.bring_to_front()
@@ -574,8 +592,8 @@ class Gui:
         self.front_events.append({"why": why, "point": list(point), "at_point": at_point,
                                   "keyboard": focus, "in_front_after": after})
         if not after:
-            print("  [window] the program is still not in front; the next click or typing "
-                  "may not reach it", flush=True)
+            say("  [window] the program is still not in front; the next click or typing "
+                "may not reach it")
         return after
 
     @staticmethod

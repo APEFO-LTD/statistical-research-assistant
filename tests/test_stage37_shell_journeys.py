@@ -595,6 +595,31 @@ class DriverFrontTests(unittest.TestCase):
         self.assertFalse(gui.keep_in_front(gui.click_point(questionnaires), why="click"))
         self.assertFalse(gui.front_events[0]["in_front_after"])
 
+    def test_before_the_program_s_window_is_known_nothing_is_compared(self):
+        # The unit tests' stand-in windows have no handle. On a Windows
+        # runner the point would otherwise be looked up on the real screen,
+        # where the runner's console is (windows-research-journey, 93a6d3c).
+        language = _Element("Button", "Язык", (10, 271, 221, 311))
+        gui = self.gui([language])
+        gui.handle = None
+        gui.window_at = lambda x, y: self.fail("the screen was looked up")
+        gui.click("Язык", control_type="Button", settle=0)
+        self.assertEqual(self.order, ["Язык"])
+        self.assertEqual(gui.front_events, [])
+
+    def test_a_label_the_console_cannot_show_is_escaped_not_an_error(self):
+        import io
+
+        language = _Element("Button", "Язык", (10, 271, 221, 311))
+        gui = self.gui([language])
+        console = io.TextIOWrapper(io.BytesIO(), encoding="cp1252")
+        with mock.patch("sys.stdout", console):
+            self.assertTrue(gui.keep_in_front(gui.click_point(language), why="click 'Язык'"))
+            console.flush()
+            said = console.buffer.getvalue().decode("cp1252")
+        self.assertIn("click '\\u042f\\u0437\\u044b\\u043a'", said)
+        self.assertEqual(self.order, ["front"])
+
     def test_all_quantitative_waits_until_the_boxes_are_ticked(self):
         calls = []
         gui = SimpleNamespace(click=lambda *a, **k: calls.append(("click", a[0])),
