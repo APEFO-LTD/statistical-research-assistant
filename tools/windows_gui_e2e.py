@@ -200,6 +200,8 @@ def ctypes_user32():
                                     ctypes.c_int, ctypes.c_int, wintypes.UINT]
     user32.BringWindowToTop.argtypes = [wintypes.HWND]
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.GetSystemMetrics.argtypes = [ctypes.c_int]
+    user32.SetCursorPos.argtypes = [ctypes.c_int, ctypes.c_int]
     return user32
 
 
@@ -354,10 +356,32 @@ class Gui:
             env["SRA_UI"] = self.start_ui
         return env
 
+    # Where the pointer rests while the program starts: the top of the
+    # screen, half way across, which is the title bar of the maximized
+    # window (y 0 to 22) and no control of the program.
+    POINTER_REST_Y = 4
+
+    def rest_pointer(self) -> None:
+        """Before the program starts: the pointer rests at the top of the
+        screen, on no control of the program. A person starts the program
+        from the Start menu, the taskbar or an icon, so the pointer is not
+        still on the control clicked last. In CI run 50886145765 (93a6d3c,
+        installer job) it was: after "LV in the top bar" and a restart, the
+        new window came up with LV under the pointer, its tooltip
+        ("Latviešu") opened, and while it was open UI Automation listed
+        nothing in the window but its title bar ("content reaches y=22"),
+        twice. Never raises: on a computer that is not Windows it does
+        nothing."""
+        with contextlib.suppress(Exception):
+            user32 = ctypes_user32()
+            width = user32.GetSystemMetrics(0)                   # SM_CXSCREEN
+            user32.SetCursorPos(int(width) // 2, self.POINTER_REST_Y)
+
     def start(self, timeout: float = 300, *, ready: str | None = None) -> None:
         from pywinauto import Desktop
         from pywinauto.application import Application
 
+        self.rest_pointer()
         self.process = subprocess.Popen([str(self.exe)], cwd=str(self.exe.parent),
                                         env=self.environment())
         deadline = time.monotonic() + timeout
@@ -435,6 +459,9 @@ class Gui:
         from pywinauto import Desktop
         from pywinauto.application import Application
 
+        # Off the button that started the update (it moves no window and
+        # leaves the front as it is).
+        self.rest_pointer()
         self.process, self.win, self.handle, self.window_pid = None, None, None, None
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline and not self.handle:
@@ -619,6 +646,10 @@ class Gui:
         with contextlib.suppress(Exception):
             print(f"  [window] {self.win.window_text()!r} at {self.window_box()}; "
                   f"content reaches y={bottom}", flush=True)
+        with contextlib.suppress(Exception):
+            if bottom <= max(self.window_box()[1], 0) + 40:
+                # Run 50886145765: a tooltip under the pointer (see rest_pointer()).
+                say("  [window] UI Automation lists nothing in the window but its title bar")
 
     def stop(self, *, graceful: bool = True) -> None:
         if self.process is None and self.window_pid:

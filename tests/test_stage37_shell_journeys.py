@@ -620,6 +620,64 @@ class DriverFrontTests(unittest.TestCase):
         self.assertIn("click '\\u042f\\u0437\\u044b\\u043a'", said)
         self.assertEqual(self.order, ["front"])
 
+    def test_the_pointer_rests_off_the_program_before_it_starts(self):
+        # CI run 50886145765 (installer job): the pointer stayed on LV across
+        # a restart; the new window's "Latviešu" tooltip opened under it, and
+        # while it was open UI Automation listed nothing but the title bar.
+        calls = []
+        user32 = SimpleNamespace(
+            GetSystemMetrics=lambda index: {0: 1920, 1: 1080}[index],
+            SetCursorPos=lambda x, y: calls.append(("pointer", x, y)))
+
+        class Launched(Exception):
+            pass
+
+        def launch(*args, **kwargs):
+            calls.append(("launch",))
+            raise Launched
+
+        gui = DriverGeometryTests.gui(self, MAXIMIZED, [])
+        application = SimpleNamespace(Application=None)
+        modules = {"pywinauto": SimpleNamespace(Desktop=None, application=application),
+                   "pywinauto.application": application}
+        with mock.patch.dict(sys.modules, modules), \
+                mock.patch.object(e2e, "ctypes_user32", return_value=user32), \
+                mock.patch.object(e2e.subprocess, "Popen", launch):
+            with self.assertRaises(Launched):
+                gui.start()
+            self.assertEqual(calls, [("pointer", 960, 4), ("launch",)])
+            # After an in-app update: before the new window is looked for.
+            calls.clear()
+            with mock.patch.object(e2e, "top_windows", side_effect=Launched):
+                with self.assertRaises(Launched):
+                    gui.attach()
+            self.assertEqual(calls, [("pointer", 960, 4)])
+        # On the maximized window's title bar (y 0 to 22 in that run), above
+        # every control of the program.
+        self.assertLess(gui.POINTER_REST_Y, 22)
+        # Never an error where there is no Windows.
+        with mock.patch.object(e2e, "ctypes_user32", side_effect=OSError("no user32")):
+            gui.rest_pointer()
+
+    def test_a_window_with_nothing_but_its_title_bar_is_said(self):
+        import io
+
+        title_bar = [_Element("MenuItem", "System", (0, 0, 22, 22)),
+                     _Element("Button", "Close", (1872, 0, 1920, 22))]
+        for elements, said in ((title_bar, True),
+                               (title_bar + [_Element("Button", "Analīze", (10, 280, 221, 320))],
+                                False)):
+            gui = DriverGeometryTests.gui(self, MAXIMIZED, elements)
+            gui.close_menus = lambda: None
+            gui.win.window_text = lambda: "SAI — Scientific Analysis Interface"
+            # No real window is maximized on a Windows runner.
+            with mock.patch("ctypes.windll", create=True), \
+                    mock.patch.object(e2e.time, "sleep"), \
+                    mock.patch("sys.stdout", new_callable=io.StringIO) as out:
+                gui.maximize()
+            self.assertEqual("nothing in the window but its title bar" in out.getvalue(), said,
+                             out.getvalue())
+
     def test_all_quantitative_waits_until_the_boxes_are_ticked(self):
         calls = []
         gui = SimpleNamespace(click=lambda *a, **k: calls.append(("click", a[0])),

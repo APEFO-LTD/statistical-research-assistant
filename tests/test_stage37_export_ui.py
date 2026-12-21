@@ -183,6 +183,9 @@ class DataExportTests(WorkspaceCase):
         self.ws.click("nav-data")
         self.assertEqual(self.ws.find("label-q1").value, "Fictional item one")
         self.assertTrue(pd.isna(self.ws.app.session.df["q1"].iloc[1]))
+        # The import options are in the Preview view (D21: a hidden view is
+        # not built, and a person opens it to reach them).
+        self.ws.segment("data-view", "data-view-preview")
         option = self.ws.find("data-opt-user-missing")
         self.assertEqual(option.label, T("data.opt.user_missing"))
         self.ws.choose("data-opt-user-missing", "codes")

@@ -333,6 +333,9 @@ class TranslatedScreensTests(unittest.TestCase):
             try:
                 self.assertTrue(ws.run(ws.app.load_sample("sample_scale.csv")))
                 ws.click("nav-data")
+                # The import options are in the Preview view (D21: a hidden
+                # view is not built, and a person opens it to reach them).
+                ws.segment("data-view", "data-view-preview")
                 dropdowns = self.dropdowns(ws)
                 self.assertIn(comma, dropdowns[separator], language)
                 self.assertIn(sheet, dropdowns, language)
