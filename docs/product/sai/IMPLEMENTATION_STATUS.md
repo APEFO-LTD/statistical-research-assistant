@@ -60,7 +60,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - links that never opened under Flet 1.1 (AI privacy policy, release notes);
     - the Results page's "Report copied" confirmation, which was dropped.
 
-- **Phase 3, hybrid desktop UX** (D12–D15), in progress:
+- **Phase 3, hybrid desktop UX** (D12–D16), in progress:
   - a result is read in views — *Summary*, *Tables*, *Checks*, *Report text*, *Provenance* — with the interpretation, AI drafts and exports below them on every view;
   - unconfirmed checks and cautions are named next to the views, and a click shows them; nothing is removed, and no number or confirmation changed;
   - a new result opens at its summary, and going back to a result keeps the chosen view;
@@ -76,6 +76,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - the Windows journeys show the *Scales* or *Export* view first, and a new screenshot scenario, `data-export`, shows the Export view.
     - the recorded Stage 37 flows (`tools/ux_metrics.py`) follow the views too: a control counts as on screen only in the view that is shown, and T10 opens each reliability result from the Results list;
   - the project page asks for the research question once (D15). Q1 of the plan is the project's question, kept in the project when its field is left, so there is no separate *Question* card; a project whose question differs from Q1 keeps its card. *Objectives* replaces *Objectives and research questions*, and the study's description is one folded section (*Study details*, "2 of 5 written"). AC-10 stays at 20 and the Stage 36 beginner flow at 23;
+  - a long list of verified estimates is folded in *Tables* (D16), under its number and title, with its row count; the method's own tables follow it, open. For a 10-item scale the item table now starts about 140 px down instead of about 5,400 px (layout estimate). Nothing is removed;
   - fixed on the way, in *Data → Prepare*: scoring a second scale by its name group crashed after *Apply transformation* ("Frozen controls cannot be updated", the Issue #80 kind). The crash was there before Phase 3 (reproduced on `ac361d8`). A column now keeps its box from one working copy to the next; pinned by `test_a_second_scale_by_its_name_group_after_apply`.
 
 ## Remaining (in order)
@@ -91,7 +92,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
-3. **Phase 3, the rest:** the long list of verified estimates folded inside *Tables* (282 rows for a 20-item scale, above the item table; audit recommendation 6).
+3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer.
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
@@ -136,7 +137,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 3 continues with the long list of verified estimates folded inside *Tables* (D16).
+Phase 3's planned changes are in (D12–D16); their Windows journeys run with the next push.
 
 Then Phase 4: Guided, Standard and Expert on one state. An estimator is never switched automatically because an assumption test crossed a threshold.
 

@@ -559,7 +559,11 @@ class PsychometricsJourneyTests(unittest.TestCase):
             self.assertTrue(0 <= e2e.number_shown(shown["omega"]) <= 1)
             self.assertEqual((int(shown["k"]), int(shown["n"])), (expected["k"], expected["n"]))
 
-            # The verified estimates: the row the journey reads.
+            # The verified estimates: the row the journey reads. They are
+            # folded above the item table (SAI Phase 3, D16), and the journey
+            # opens them first (open_verified_estimates).
+            self.assertFalse(ws.find("result-estimates-folded", ft.ExpansionTile).expanded)
+            self.assertTrue(callable(e2e.open_verified_estimates))
             label_text = f"{e2e.ALPHA_IF_DELETED}: {e2e.ALPHA_ITEM}"
             columns, rows = table_rows(ws, f"{app.session.results[-1].run.title}: "
                                            "verified estimates")

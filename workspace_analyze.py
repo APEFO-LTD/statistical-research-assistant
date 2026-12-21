@@ -1738,11 +1738,26 @@ class ResultsPage:
         tables: list[ft.Control] = []
         if rows:
             dash = lambda value: "—" if value == "Not calculated" else value  # noqa: E731
-            tables.append(wc.apa_table(
-                ui, ("Parameter", "Estimate", "95% CI", "p"),
-                tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows),
-                number=1, title=f"{run.title}: verified estimates",
-                note=ui.t("results.sig_note") + " " + ui.t("results.dash_note")))
+            columns = ("Parameter", "Estimate", "95% CI", "p")
+            values = tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows)
+            note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
+            title = f"{run.title}: verified estimates"
+            if len(rows) > self.LONG_ESTIMATES and run.tables:
+                # SAI Phase 3 (D16): a long list of verified estimates (282
+                # rows for a 20-item scale) is folded under its number and
+                # title, so that the method's own tables below it are read
+                # first. Nothing is removed; the Word report is unchanged.
+                tables.append(wc.expansion(
+                    ui, ft.Column([wc.text(ui, ui.t("results.table_number", number=1),
+                                           tk.TYPE_LABEL, weight=ft.FontWeight.W_700),
+                                   wc.text(ui, title, tk.TYPE_BODY, italic=True)], spacing=2),
+                    [wc.apa_table(ui, columns, values, note=note)],
+                    key=f"estimates-{entry.id}", opened=self.opened,
+                    subtitle=wc.caption(ui, count_text(ui.language, len(rows), "rows"),
+                                        data="result-estimates-count"),
+                    data="result-estimates-folded"))
+            else:
+                tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note))
         for number, table in enumerate(run.tables, start=2 if rows else 1):
             tables.append(wc.apa_table(ui, table.columns, table.rows, number=number,
                                        title=table.title, note=ui.t("results.sig_note")))
@@ -1870,6 +1885,7 @@ class ResultsPage:
                          key=ft.ScrollKey("result-detail"))
 
     OTHERS = 5     # other results listed at the end of a result
+    LONG_ESTIMATES = 30          # D16: more verified estimates than this are folded
     # SAI Phase 3: the views of a result (name: label key), in reading order.
     VIEWS = {"summary": "results.answer", "tables": "results.view.tables",
              "checks": "results.view.checks", "report": "results.view.report",

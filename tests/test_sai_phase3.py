@@ -3,6 +3,8 @@ tables, checks, report text, provenance) instead of one long column (D12),
 and so is the Data page (variables, scales, preview, prepare, export; D14).
 The project page asks for the research question once: the plan's Q1 is the
 project's question, and the study's description is one folded section (D15).
+A long list of verified estimates is folded in Tables, above the method's
+own tables (D16).
 
 Nothing is removed: every section is still built, one view is shown at a
 time, the unconfirmed checks and cautions are named next to the views on
@@ -494,6 +496,72 @@ class ProjectQuestionTests(unittest.TestCase):
         self.assertEqual(title.value, "Pētījuma apraksts")
         self.assertEqual(ws.find("plan-details-written").value, "Aizpildīti lauki: 0 no 5")
 
+
+def run_item_diagnostics(ws: Workspace):
+    """A 10-item synthetic scale: 145 verified estimates and a 10-row item table."""
+    import warnings
+
+    import stage36_fixtures as fx
+    from workspace_methods import METHODS, default_options, required_confirmations, run_method
+
+    assert ws.run(ws.app.load_path(str(fx.fixture(fx.ITEMS_CSV))))
+    session = ws.app.session
+    for name in fx.ITEMS:
+        session.confirm_level(name, "ordinal")
+    spec = METHODS["item_diagnostics"]
+    chosen = {**default_options(spec), "ci": "0"}
+    needed = list(required_confirmations(spec, chosen))
+    confirms = {c.key: True for c in needed}
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        run = run_method("item_diagnostics", session, {"items": list(fx.ITEMS)}, chosen, confirms)
+    entry = session.add_result(run, [c.label for c in needed], method="item_diagnostics",
+                               roles={"items": list(fx.ITEMS)}, options=chosen,
+                               confirms=confirms)
+    ws.app.navigate("results")
+    ws.segment("result-view", "result-view-tables")
+    return entry
+
+
+class LongEstimatesTests(unittest.TestCase):
+    """D16: the verified estimates of a scale (14 per item) came before its
+    item table, which was found only after scrolling past them."""
+
+    def workspace(self) -> Workspace:
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        return ws
+
+    def test_a_scales_verified_estimates_are_folded_above_its_item_table(self):
+        ws = self.workspace()
+        entry = run_item_diagnostics(ws)
+        rows = entry.run.evidence().rows
+        self.assertGreater(len(rows), 30)
+        fold = ws.find("result-estimates-folded", ft.ExpansionTile)
+        self.assertFalse(fold.expanded, "folded")
+        self.assertEqual(ws.find("result-estimates-count").value, f"{len(rows)} rows")
+        inside = [c for c in ws.controls(fold) if isinstance(c, ft.DataTable)]
+        self.assertEqual([len(t.rows) for t in inside], [len(rows)], "nothing removed")
+        card = ws.find("result-table")
+        tables = [c for c in ws.controls(card) if isinstance(c, ft.DataTable)]
+        self.assertEqual([len(t.rows) for t in tables], [len(rows), len(entry.run.tables[0].rows)],
+                         "the item table follows, outside the fold")
+        texts = [c.value for c in ws.controls(card) if isinstance(c, ft.Text)]
+        self.assertLess(texts.index("Table 1"), texts.index("Table 2"), "numbers unchanged")
+        ws.dispatch(fold.on_change, type("E", (), {"data": "true", "control": fold})())
+        ws.app.render()
+        self.assertTrue(ws.find("result-estimates-folded", ft.ExpansionTile).expanded,
+                        "opened, it stays open")
+
+    def test_a_short_list_of_verified_estimates_stays_open(self):
+        ws = self.workspace()
+        ws.run(ws.app.load_sample("sample_scale.csv"))
+        entry = run_groups(ws)
+        ws.segment("result-view", "result-view-tables")
+        self.assertLessEqual(len(entry.run.evidence().rows), 30)
+        self.assertFalse(ws.find_all("result-estimates-folded"))
+        self.assertEqual(len([c for c in ws.controls(ws.find("result-table"))
+                              if isinstance(c, ft.DataTable)]), 1 + len(entry.run.tables))
 
 
 class ScenarioTests(unittest.TestCase):

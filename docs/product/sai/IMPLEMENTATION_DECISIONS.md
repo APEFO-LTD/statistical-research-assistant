@@ -296,3 +296,15 @@ The project page asked for the same sentence in three boxes: the *Question* card
   - The page is shorter: on the sample project at 1440 px (the `project` screenshot scenario), *Data sources* starts about 550 px higher. The Question card is gone, and the five study fields are one folded line.
 - **Texts.** `plan.objectives`, `plan.details`, `plan.details_written`, `plan.q.linked` and the reworded `plan.q.from_project` are drafts for native review (`DRAFT_TEXTS.md`). The SAI texts are now applied last in `workspace_text.py`, so that a reworded text of a later table (`plan.q.from_project`, Stage 37.0b) is the one shown.
 - **Pinned by** `tests/test_sai_phase3.py` (`ProjectQuestionTests`). Three tests that read or typed the Question card read Q1 now, keeping what they check: the question is kept in the project and shown again on reopening (`test_workspace_journey_strip`); it is written through on saving the plan (`test_stage37_plan_editor`); it takes the card's width (`test_stage37_settings`, U10).
+
+## D16. Phase 3: a long list of verified estimates is folded in *Tables*
+
+The audit (recommendation 6) and `docs/STAGE37_UX_METRICS.md` §3: the 20-item item-diagnostics result showed its "verified estimates" table, 282 rows (14 values per item), before the 20-row item table. Reading it to its end was about 13,100 px of the estimate. D12 gave the tables their own view, but in that view the long list still came first.
+
+- **What is folded:** the verified-estimates table (Table 1) when it has more than 30 rows and the method has tables of its own. The fold's line keeps the table's number and title, with its row count ("145 rows" for a 10-item scale). The method's own tables, the item table for one, follow it, open.
+- **What is not:** a short list (a *t* test, a correlation), and a long list that is the result's only table. They stay open, as before.
+- **Nothing is removed.** Every row is in the fold, and the tables keep their numbers. The summary's key estimates, the report text, the Word report and the provenance are unchanged. Once opened, the fold stays open when the result is shown again.
+- **Measured** with the layout estimate of `tools/ux_metrics.py`, on the 10-item synthetic scale (`tests/stage36_fixtures.py`, 145 verified estimates), the Tables card 1,100 px wide:
+  - the card is about 650 px high; it was about 5,900 px;
+  - the item table starts about 140 px down; it started about 5,400 px down.
+- **Pinned by** `tests/test_sai_phase3.py` (`LongEstimatesTests`). No new text: the row count is the reviewed `count_text` of "rows".

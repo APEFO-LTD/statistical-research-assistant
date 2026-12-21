@@ -3019,7 +3019,8 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
             gui.check(confirmation)
         gui.click(regex="^" + re.escape(T("rec.run", method="")), control_type="Button")
         # The result opens at its summary view (SAI Phase 3); its two tables
-        # (145 and 10 rows) are the Tables view, opened below.
+        # (145 and 10 rows) are the Tables view, opened below, where the 145
+        # verified estimates are folded above the item table (D16).
         find_text(gui, regex=SUMMARY.pattern, timeout=300, first="up")
     with journey.step("Cronbach's α and McDonald's ω as the driver computes them"):
         element, text = find_text(gui, regex=SUMMARY.pattern, timeout=60, first="up")
@@ -3038,6 +3039,7 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
     label = f"{ALPHA_IF_DELETED}: {ALPHA_ITEM}"
     with journey.step(f"verified estimates: {label} as the driver computes it"):
         result_view(gui, "tables")
+        open_verified_estimates(gui)
         row, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(label)}(?:\n|$)", timeout=150,
                            moves=90)
         cells = [text for _, text in row_cells(gui, row)]
@@ -3923,6 +3925,33 @@ def open_interpretation(gui: Gui) -> None:
                 Gui.activate(header)
         time.sleep(1.0)
     raise StepFailure("the Interpretation section did not open")
+
+
+def open_verified_estimates(gui: Gui) -> None:
+    """Open the folded list of verified estimates in the result's Tables view
+    (SAI Phase 3, D16: a list of more than 30 rows, above the method's own
+    tables, is folded under its number and title), unless it is open
+    already: a click on an open section closes it. Its column header
+    *Parameter* shows that it is open; the method's own tables name their
+    columns otherwise, and a closed fold builds none of its rows."""
+    pattern = re.escape(": verified estimates") + r"(\n|$)"
+    find_text(gui, regex=pattern, first="up")
+    for attempt in range(3):
+        with contextlib.suppress(StepFailure):
+            find_text(gui, "Parameter", exact=True, timeout=6, moves=3)
+            return
+        header, _ = find_text(gui, regex=pattern, first="up")
+        if not gui.clickable(header):
+            raise StepFailure("the verified estimates' header cannot be scrolled into view")
+        if attempt == 0:
+            header.click_input()
+        else:
+            try:
+                header.expand()
+            except Exception:
+                Gui.activate(header)
+        time.sleep(1.0)
+    raise StepFailure("the verified estimates did not open")
 
 
 def saved_entries(gui: Gui, title: str, method: str, wait: float = 15) -> dict:
