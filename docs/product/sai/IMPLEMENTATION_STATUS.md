@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19) done; Phase 6 next |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17), Phase 5 (D18, D19) and Phase 6 (D20) done |
 
 ## Done
 
@@ -95,6 +95,13 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - comments on the project, a hypothesis or a result go into `<package>.sra-review.json` next to it, each with the package's SHA-256, the project id and the run or hypothesis id; the program only adds comments, and leaves a review file it cannot use unchanged;
   - the page says "Verified unchanged since the review was written" only when every comment names the package's SHA-256, marks comments written for another version, and says that a SHA-256 does not prove who made a file. Nothing is called tamper-proof.
 
+- **Phase 6, profiled performance** (D20), the first slice. It was measured before and after with `tools/startup_profile.py`: fresh processes through the launcher, the median of 5 runs, in this Linux container, so these are not Windows numbers.
+  - The research workspace starts without the classic interface. It is shown at 0.500 s instead of 1.834 s, with a peak of 88.2 MiB instead of 232.7 MiB. By then pandas is the only heavy module imported.
+  - The classic interface is imported and built the first time it is opened (1.194 s here), beside the workspace, and connected to it as before. A failed build leaves the workspace as it was, and `startup.log` keeps the reason.
+  - The workspace keeps its own look while the classic interface is built. Before this change, the classic build's page updates would have drawn the classic theme around the workspace.
+  - The analysis and chart modules are imported on first use. The first analysis of a session pays 1.1 s here, in its worker thread; a chart shown before any analysis pays 0.7 s.
+  - The classic interface as the start interface is unchanged. No formula, seed or confirmation changed.
+
 ## Remaining (in order)
 
 1. **Phase 1, open items:**
@@ -111,7 +118,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
+6. **Phase 6, the rest:** the startup numbers on Windows, from the CI's start check and `startup.log`; a background warm-up of the analysis modules after the start, if those numbers show the first-use waits matter (D20); the control count of long pages and wide tables; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -129,8 +136,11 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `3a7aade` Phase 3: the research question once (D15, `bbdf7e8`); long verified estimates folded (D16) | 1,955 tests, all passed (14 skipped); web state checks: 11 of 11 passed when run alone (run beside the full suite, *import-120-next-item* timed out after 400 s) | 11 of 13 jobs passed. gui-journeys and installer failed at the same step of *psychometrics*, in the test driver: it read the fold's row *α if deleted: ZEP04* with the cells of the item table's ZEP04 row ('2.94'; the program showed 0.72). Fixed in the driver (below; D16). |
 | `b62d136` Phase 4: Guided, Standard and Expert; the command palette (D17) | 1,977 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone) | when read: sqlite passed; the other jobs were running. They run the driver before its D16 fix. |
 | `cc4a226` Phase 5: the hypothesis trace (D18) | the 17 affected modules: 264 tests, all passed | committed with D19; one full suite for both (below) |
-| `d0e1395` Phase 5: supervisor review in a sidecar file (D19) | 1,998 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone) | pushed with the driver fix; not read yet |
-| `e51b12c` Windows driver: rows of an open fold (D16) | the 14 test modules that use the Windows driver: 200 tests, all passed (`FoldDriverTests` included) | pushed; not read yet |
+| `d0e1395` Phase 5: supervisor review in a sidecar file (D19) | 1,998 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone) | CI ran on `95e7151` (below) |
+| `e51b12c` Windows driver: rows of an open fold (D16) | the 14 test modules that use the Windows driver: 200 tests, all passed (`FoldDriverTests` included) | CI ran on `95e7151` (below) |
+| `95e7151` status record | documentation only | when read: build (a, b), compare, native-dpi, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys, installer, pruned-runtime and unittest were running, so the driver fix is not yet confirmed on Windows. |
+| `fee3c6b` Phase 6: the workspace starts without the classic interface (D20) | 2,013 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone); startup profile before and after in D20 | pushed with `49db6b6`; CI runs on the branch head |
+| `49db6b6` Windows journeys: startup timings (D20) | the 15 test modules that use the Windows driver (`test_sai_phase6` included): 213 tests, all passed | pushed; not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -165,6 +175,6 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 5's first slice is in: each hypothesis traces to the report (D18), and a supervisor reviews a package with the comments in a `.sra-review.json` sidecar (D19). The Windows driver reads the rows of the open fold of verified estimates in the tree's order (`e51b12c`, D16); its CI is read at the next milestone. Next: Phase 6, profiled performance work (startup imports, the control count of long pages, wide tables), measured before and after, with no change to any statistical result.
+Phase 6's first slice is in (D20). The research workspace starts without the classic interface: it is shown at 0.500 s instead of 1.834 s here, and the classic interface is built the first time it is opened. The Windows driver's fold fix (`e51b12c`, D16) is confirmed only when gui-journeys and installer pass on Windows. They were running when `95e7151` was read, and are read again at the next milestone, together with the Windows startup phases that the journeys now report (`49db6b6`: `startup_timings` in `gui-e2e-result.json`). Next in Phase 6: the control count of long pages and wide tables, measured before and after, with no change to any statistical result.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
