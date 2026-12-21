@@ -2,6 +2,8 @@
 
 These Latvian and Russian texts were drafted for SAI and have **not** been reviewed by a native speaker. `workspace_text.SAI_DRAFT_KEYS` lists the keys, and `tests/test_sai_brand.py` checks that each one appears here. Product names stay the same in every language: SAI, Scientific Analysis Interface and APEFO LTD (D10). The tagline and the description use the Latvian and Russian drafts of the brand specification (`sai_brand_identity_and_migration.md`, "Multilingual Copy Specification"), which also asks for native review before any public release.
 
+In `workspace_text.py` these texts write the product's name as `{product}`, filled in from `app_identity.PRODUCT` when the module loads (D25: *SAI* is a temporary internal codename until the owner approves a public name). The tables below show the texts as they read today, with *SAI*.
+
 ## Phase 2 — About SAI (Help → About SAI, Settings → Updates → About SAI)
 
 | Key | English | Latviešu (draft) | Русский (draft) |

@@ -14,6 +14,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image
 
+import app_identity
 from output_workspace import PNG_SIGNATURE
 
 
@@ -198,7 +199,7 @@ def make_apa7_export_png(
             metadata={
                 "Title": f"Figure {figure_number}: {' '.join(title.split())}",
                 "Description": effective_note,
-                "Software": "SAI — Scientific Analysis Interface (APA 7-style export)",
+                "Software": f"{app_identity.DISPLAY_NAME} (APA 7-style export)",
             },
         )
         return output.getvalue()

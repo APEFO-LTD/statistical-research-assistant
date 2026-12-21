@@ -1,3 +1,5 @@
+> **Status (2026-12-21, D25):** *SAI* is a temporary internal codename until the owner approves a distinct public product name: a competing statistics program is named *SAI Statistics* (see the competitive analysis addendum in [`independent_product_ux_audit.md`](./independent_product_ux_audit.md), §6). Irreversible public branding and distribution under the SAI name are deferred. The name shown in the application is written once, in `app_identity.py` (`docs/product/sai/IMPLEMENTATION_DECISIONS.md`, D25). The text below is preserved as written.
+
 > **Preservation & Visual Provenance Note:** Preserved verbatim from the independent audit of Stage 37 integration commit `fb00e61` (only machine-local URI links and absolute asset paths were converted to portable GitHub relative paths; no audit findings or limitations were altered). All embedded interface wireframes, brand boards, and mockups in this document are **illustrative design mockups**; for an **actual live Stage 37 product screenshot**, see [`actual_stage37_help_live.png`](./assets/actual_stage37_help_live.png) and the index in [`README.md`](./README.md).
 
 # SAI — Scientific Analysis Interface

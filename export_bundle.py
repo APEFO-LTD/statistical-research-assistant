@@ -38,6 +38,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
+import app_identity
 import csv_safety
 import data_export as de
 
@@ -347,7 +348,7 @@ def _r_string(text: str) -> str:
 
 
 R_HEADER = """# {title}
-# R syntax written by SAI {version} (Scientific Analysis Interface) for result R{number}.
+# R syntax written by {product} {version} ({product_long}) for result R{number}.
 # Verified for this method: the program's tests run this script with base R
 # (package stats) on the bundle's CSV and compare the check values with the
 # engine's unrounded numbers (docs/STAGE37_EXPORT.md).
@@ -395,6 +396,8 @@ def r_syntax(number: int, entry, df: pd.DataFrame, csv_name: str, version: str
         return None, "the engine's result object is not available", {}
     header = R_HEADER.format(title=f"R{number}. {entry.run.title}".replace("\n", " "),
                              version=version, number=number,
+                             product=app_identity.PRODUCT,
+                             product_long=app_identity.PRODUCT_LONG,
                              script=f"syntax/R{number}_{method}.R",
                              csv=_r_string(f"data/{csv_name}"))
     var = lambda name: f"num({_r_string(name)})"  # noqa: E731

@@ -43,6 +43,14 @@ UPDATE_ENDPOINTS = {
 }
 
 # ------------------------------------------------------------ SAI (Phase 2)
+# D25 (2026-12-21): "SAI" is a temporary internal codename until the owner
+# approves a distinct public name (a competing statistics program is named
+# SAI Statistics). Every name the researcher sees comes from PRODUCT,
+# PRODUCT_LONG and DISPLAY_NAME below: the texts (workspace_text), exports,
+# reports, the start screen and the brand images (tools/make_brand_assets.py)
+# read them; pyproject.toml's startup messages must match them
+# (tests/test_product_identity.py). A rename changes these lines and those
+# messages, and redraws the brand images.
 # What the researcher sees. Display only: NAME, APP_ID, INSTALLER_APP_ID,
 # MUTEX, the update endpoints and the data folders above keep their
 # Statistical Research Assistant values, so an installed program updates in

@@ -33,6 +33,7 @@ from pathlib import Path
 import tempfile
 import uuid
 
+import app_identity
 import project_store as ps
 
 REVIEW_FORMAT = "sai-review"
@@ -222,7 +223,8 @@ def load_review(package: Package) -> Review:
             return Review(path, "unreadable", detail="the review file is too large")
         document = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(document, dict) or document.get("format") != REVIEW_FORMAT:
-            return Review(path, "unreadable", detail="it is not a SAI review file")
+            return Review(path, "unreadable",
+                          detail=f"it is not a {app_identity.PRODUCT} review file")
         if int(document.get("format_version", 0)) > REVIEW_VERSION:
             return Review(path, "newer", detail="it was written by a newer version")
         raw = document.get("comments")

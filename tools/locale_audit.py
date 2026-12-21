@@ -64,6 +64,9 @@ from typing import Callable, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLBACKEND", "Agg")
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import app_identity  # noqa: E402  (D25: the product's names)
 
 LANGS = ("en", "lv", "ru")
 TRANSLATIONS = ("lv", "ru")
@@ -84,7 +87,7 @@ CATEGORY_TITLES = {
 # here. Matching is case-sensitive, by whole word.
 SAME_IN_ALL_LANGUAGES = frozenset({
     # Product, platform and file-format names.
-    "Statistical Research Assistant", "SAI", "Scientific Analysis Interface", "APEFO LTD",
+    app_identity.NAME, app_identity.PRODUCT, app_identity.PRODUCT_LONG, app_identity.DEVELOPER,
     "Windows", "macOS", "GitHub", "Word", "Excel",
     "CSV", "TSV", "XLSX", "DOCX", "PDF", "PNG", "SVG", "JSON", "TXT", "UTF-8", "UTF-16",
     # Software, standards and identifiers cited as such.

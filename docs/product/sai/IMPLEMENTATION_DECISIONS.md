@@ -77,7 +77,7 @@ The feature statuses at the baseline `fb00e61`, before this continuation:
 | Q2 | Classic interface | Kept until feature parity is verified (owner instruction). |
 | Q3 | Licence | **Resolved by the owner:** MIT, © 2026 APEFO LTD (`LICENSE` on `main`, 2026-11-29). No GPL code may run in the program's own process; pingouin is used only in the test lock. The OCR runtime's GPL/LGPL parts still need their notices and a source offer per release. |
 | Q4 | Publisher and copyright line | Owner-provided: "© 2026 APEFO LTD", https://apefo.ltd. Verifying the legal entity stays the owner's task. |
-| Q5 | Trademark clearance for "SAI" | Open (owner) |
+| Q5 | Trademark clearance for "SAI" | Open (owner). Since D25, *SAI* is an internal codename until the owner approves a public name |
 | Q6 | `.sra` vs. `.saiproj` | **Keep `.sra`.** No breaking migration for a rename. |
 | Q7 | Russian | Kept: EN/LV quick switch, RU in Settings. Existing RU preferences are never reset. |
 | Q8–Q11 | Large-data pack, OCR packaging, Narrator gate, discipline-pack order | Open (owner). Nothing in the stabilisation milestones depends on them. |
@@ -595,3 +595,39 @@ In the Stage 37 recording, the largest page of each kind is now the Results page
 - **Not in this slice:**
   - The long list of verified estimates, folded in the *Tables* view, is still built while folded: 2,555 of the view's 3,258 controls in T3. Building it when the fold opens would need the page to render as it opens.
   - Other pages: Settings (545 controls) and Analyze (524).
+
+## D25. *SAI* is a temporary internal codename; the product's name is written in one place
+
+On 2026-12-21 the owner reported that a competing statistics program is named *SAI Statistics* (SAI Bilişim, Gaziantep, Türkiye: saistatistics.com, github.com/saibilisim/sai-statistics), and asked that *SAI* be treated as a temporary internal codename until the owner approves a distinct public name.
+
+- **The evidence**, read on 2026-12-21 from the program's website, its repository's README and its TRADEMARK.md:
+  - its optional AI assistant is itself called "SAI";
+  - its trademark policy names "SAI Statistics", "SAI Bilişim" and its logo and icon as trademarks of SAI Bilişim, and asks that they, "or a confusingly similar name", not be used as a product, company or domain name without written permission.
+  - Whether these marks are registered, and where, was not checked. No legal conclusion is drawn here: the public name and trademark clearance (Q5) are the owner's decisions.
+- **Deferred:** no irreversible public step under the SAI name until the owner approves a public name: no public release, tag or GitHub Release, store listing, update-channel entry, domain or trademark filing. Previews stay unsigned CI artifacts behind GitHub sign-in, as before. The installer already names the program *Statistical Research Assistant* (`AppName`, `AppPublisher`, shortcuts and the Windows apps list), and keeps doing so.
+- **The name is written once**, in `app_identity.py`: `PRODUCT`, `PRODUCT_LONG` and `DISPLAY_NAME` (built from the two). Every visible name reads them:
+  - the texts: `workspace_text` writes `{product}` where the name goes and fills it in once, when the module loads (`_name_the_product`). *About SAI*, the former-name note and the newer-review message are such texts. `app.name` and `app.long_name` are the two names themselves;
+  - the start screen: its title is `app_identity.PRODUCT`, and `app.SPLASH_TEXT` keeps only the three translated texts;
+  - the exports: the codebook's *Program* row, the R syntax header, the report note (Word) and the APA figure's *Software* field;
+  - three messages that name the program (`data_loader`, `supervisor_review`, `project_store`);
+  - the tools: the brand images' generator (the SVG title and the name on the installer's side panel), the Windows driver's window titles, and the locale audit's names that stay the same in every language.
+- **Nothing visible changed today.** All 1,995 texts were compared in English, Latvian and Russian before and after the change, and none differs. The committed brand images are still what the generator draws (`tests/test_sai_brand.py`).
+- **Kept, whatever the name:**
+  - the identifiers: `NAME`, `APP_ID`, the installer's `AppId` (`INSTALLER_APP_ID`), `MUTEX`, `REPOSITORY` and the update endpoints;
+  - the data folders and the project formats;
+  - the `.sav` export mark `SAI export`, a format marker in files already written. A rename would add a new mark beside it in `data_loader.SAV_EXPORT_MARKS`, as the former name's mark was kept;
+  - the brand files' names (`sai-mark-*.png`, `sai.ico`), the mark, the design tokens and the visual references.
+- **A rename changes:**
+  1. `PRODUCT` and `PRODUCT_LONG` in `app_identity.py`;
+  2. the two startup messages in `pyproject.toml` (`[tool.flet.boot_screen.flet]`), which a test requires to match;
+  3. the brand images, redrawn with `tools/make_brand_assets.py`;
+  4. the tests and documents that state today's name (`tests/test_sai_brand.py`, `docs/product/sai/`).
+  - In Latvian and Russian the name is inserted as it is written ("Par {product}", "О программе {product}"). That suits an acronym; a name that declines would need its texts reviewed by a native speaker.
+- **The competitor** is in the competitive analysis: an addendum to §6 of `independent_product_ux_audit.md`, with the facts above and the product's own differentiation, the complete research lifecycle. Nothing of its code, images or branding was copied.
+- **Notes** at the top of `docs/product/sai/README.md` and of the brand specification say that *SAI* is an internal codename; their text is preserved as written.
+- **Pinned by** `tests/test_product_identity.py`, 5 tests. Three of them fail on `99d89b7`.
+  - Application modules write the name only in `app_identity.py` (string constants, docstrings aside). The `.sav` export mark is the only exception, and it is still recognised.
+  - The build's startup messages are made of the names; `DISPLAY_NAME` is made of the two.
+  - A rename, simulated in a fresh interpreter, reaches the texts in all three languages, *About*, the R syntax header, the report note and the brand image's title, and no text still says *SAI*.
+- **Tests changed with the design:** `tests/test_sai_brand.ExportProvenanceTests.test_reports_syntax_tables_and_figures_name_sai` read the raw templates, which now hold `{product}`. It now fills them in as the program does and asserts the same literal names (`SAI 1.0.0 (apefo.ltd)`, `# R syntax written by SAI 1.0.0 (Scientific Analysis Interface)`).
+- **Not in this slice (owner):** the public name; trademark clearance; renaming the brand files or redrawing the mark.

@@ -430,12 +430,21 @@ class ExportProvenanceTests(unittest.TestCase):
         import export_bundle
         import report_docx
 
+        # D25: the templates write the name as {product}, which the program
+        # fills in from app_identity (tests/test_product_identity.py); the
+        # texts are checked as written.
         for language, labels in report_docx.LABELS.items():
             with self.subTest(language=language):
-                self.assertIn("SAI {version} (apefo.ltd)", labels["generated"])
+                note = labels["generated"].format(product=app_identity.PRODUCT,
+                                                  version="1.0.0", date="2026-12-21",
+                                                  project="Demo")
+                self.assertIn("SAI 1.0.0 (apefo.ltd)", note)
                 self.assertNotIn("Statistical Research Assistant", labels["generated"])
-        self.assertIn("# R syntax written by SAI {version} (Scientific Analysis Interface)",
-                      export_bundle.R_HEADER)
+        header = export_bundle.R_HEADER.format(
+            title="R1. Demo", version="1.0.0", number=1, script="syntax/R1_demo.R",
+            csv='"data/demo.csv"', product=app_identity.PRODUCT,
+            product_long=app_identity.PRODUCT_LONG)
+        self.assertIn("# R syntax written by SAI 1.0.0 (Scientific Analysis Interface)", header)
         codebook = data_export.Codebook(dataset="demo.csv", rows=2, columns=1, sha256="",
                                         variables=[], app_version="1.0.0")
         rows = data_export.provenance_rows(codebook, {})

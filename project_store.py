@@ -60,6 +60,8 @@ from typing import Any, Iterable
 import uuid
 import zipfile
 
+import app_identity
+
 SCHEMA_VERSION = 6
 PACKAGE_FORMAT = "sra-project"
 PACKAGE_VERSION = 1
@@ -1404,7 +1406,8 @@ def _read_package(source: Path, data: bytes | None = None) -> dict[str, Any]:
             raise ProjectFormatError("The backup manifest is unreadable.") from error
         if manifest.get("format") != PACKAGE_FORMAT:
             raise ProjectFormatError(
-                "This file is not a project backup from SAI or Statistical Research Assistant.")
+                f"This file is not a project backup from {app_identity.PRODUCT} or "
+                f"{app_identity.NAME}.")
         if int(manifest.get("format_version", 0)) > PACKAGE_VERSION:
             raise ProjectFormatError("The backup was made by a newer version of the application.")
         try:

@@ -131,10 +131,12 @@ for _path in (ROOT, ROOT / "tests"):
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 # The window is found by its process; its title is the fallback. SAI Phase 2
-# names the window "SAI — Scientific Analysis Interface"; an earlier build
-# (the in-app update journey starts from one) is still "Statistical Research
-# Assistant".
-WINDOW_TITLES = ("SAI — Scientific Analysis Interface", "Statistical Research Assistant")
+# names the window app_identity.DISPLAY_NAME ("SAI — Scientific Analysis
+# Interface"; D25: SAI is a codename); an earlier build (the in-app update
+# journey starts from one) is still app_identity.NAME.
+import app_identity  # noqa: E402
+
+WINDOW_TITLES = (app_identity.DISPLAY_NAME, app_identity.NAME)
 CONTROL_TYPES_CLICKABLE = ("Button", "MenuItem", "ListItem", "TabItem", "Hyperlink",
                            "CheckBox", "RadioButton", "Text", "Group", "Custom", "Pane")
 

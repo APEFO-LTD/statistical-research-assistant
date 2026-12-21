@@ -11,15 +11,16 @@ see docs/UX_STAGE33_SPEC.md §9.
 
 from __future__ import annotations
 
+import app_identity as _identity
+
 LANGS = ("en", "lv", "ru")
 
 T: dict[str, tuple[str, str, str]] = {
     # ------------------------------------------------------------ shell
     # SAI Phase 2: the product's names (app_identity.PRODUCT, PRODUCT_LONG)
-    # stay the same in every language.
-    "app.name": ("SAI", "SAI", "SAI"),
-    "app.long_name": ("Scientific Analysis Interface", "Scientific Analysis Interface",
-                      "Scientific Analysis Interface"),
+    # stay the same in every language. D25: they are read from there.
+    "app.name": (_identity.PRODUCT,) * 3,
+    "app.long_name": (_identity.PRODUCT_LONG,) * 3,
     "app.tagline": ("Research workspace", "Pētījumu darba vide", "Исследовательская среда"),
     "nav.home": ("Home", "Sākums", "Главная"),
     "nav.data": ("Data", "Dati", "Данные"),
@@ -2244,17 +2245,17 @@ DRAFT_KEYS = frozenset(_STAGE37_SHELL)
 # SAI Phase 2: Help → About SAI. The LV and RU texts are drafts for native
 # review, listed in docs/product/sai/DRAFT_TEXTS.md (SAI_DRAFT_KEYS).
 _SAI_TEXTS = {
-    "help.about": ("About SAI", "Par SAI", "О программе SAI"),
+    "help.about": ("About {product}", "Par {product}", "О программе {product}"),
     "help.about.developer": ("Developed by {developer}", "Izstrādātājs: {developer}",
                              "Разработчик: {developer}"),
     "help.about.format": ("Project format: {format}", "Projekta formāts: {format}",
                           "Формат проекта: {format}"),
     "help.about.former": (
-        "SAI was previously called {former}. Your projects, settings, research data and "
-        "updates are unchanged.",
-        "Agrāk SAI sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un "
+        "{product} was previously called {former}. Your projects, settings, research "
+        "data and updates are unchanged.",
+        "Agrāk {product} sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un "
         "atjauninājumi nav mainījušies.",
-        "Раньше программа SAI называлась {former}. Ваши проекты, настройки, "
+        "Раньше программа {product} называлась {former}. Ваши проекты, настройки, "
         "исследовательские данные и обновления не изменились."),
     "help.about.site_tip": ("Opens {url} in your browser", "Atver {url} pārlūkprogrammā",
                             "Открывает {url} в браузере"),
@@ -2457,12 +2458,12 @@ _SAI_TEXTS = {
         "Не удалось прочитать файл рецензии {name} ({detail}). Он оставлен без изменений; "
         "комментарии нельзя добавить, пока он не перемещён или не переименован."),
     "review.state.newer": (
-        "The review file {name} was written by a newer version of SAI. It was left unchanged; "
-        "add comments with that version.",
-        "Recenzijas failu {name} ir rakstījusi jaunāka SAI versija. Tas atstāts nemainīts; "
-        "pievienojiet komentārus ar šo versiju.",
-        "Файл рецензии {name} записан более новой версией SAI. Он оставлен без изменений; "
-        "добавляйте комментарии в той версии."),
+        "The review file {name} was written by a newer version of {product}. It was left "
+        "unchanged; add comments with that version.",
+        "Recenzijas failu {name} ir rakstījusi jaunāka {product} versija. Tas atstāts "
+        "nemainīts; pievienojiet komentārus ar šo versiju.",
+        "Файл рецензии {name} записан более новой версией {product}. Он оставлен без "
+        "изменений; добавляйте комментарии в той версии."),
     "review.state.other_project": (
         "The review file {name} belongs to another project. It was left unchanged; no comment "
         "can be added until it is moved or renamed.",
@@ -5859,3 +5860,21 @@ T.update({
 # replace older ones, including those of tables later in this module
 # (plan.q.from_project, Stage 37.0b).
 T.update(_SAI_TEXTS)
+
+
+def _name_the_product(table: dict) -> None:
+    """D25: "{product}" and "{product_long}" in the texts become the product's
+    names from app_identity, once, here. "SAI" is a temporary codename until
+    the owner approves a public name, so the name is written in one place."""
+    names = {"{product}": _identity.PRODUCT, "{product_long}": _identity.PRODUCT_LONG}
+    for key, row in table.items():
+        if any(token in text for text in row for token in names):
+            filled = []
+            for text in row:
+                for token, value in names.items():
+                    text = text.replace(token, value)
+                filled.append(text)
+            table[key] = tuple(filled)
+
+
+_name_the_product(T)

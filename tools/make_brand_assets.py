@@ -33,10 +33,14 @@ Outputs (committed; tests/test_sai_brand.py checks them):
 from __future__ import annotations
 
 from pathlib import Path
+import sys
 
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import app_identity  # noqa: E402  (D25: the name drawn comes from here)
 BRAND = ROOT / "brand"
 ASSETS = ROOT / "assets"
 # Installer art lives beside the installer script, outside the app bundle.
@@ -101,7 +105,7 @@ def svg(tile: str = NAVY, glyph: str = WHITE) -> str:
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" '
         'role="img" aria-labelledby="sai-title">\n'
-        '  <title id="sai-title">SAI — Scientific Analysis Interface</title>\n'
+        f'  <title id="sai-title">{app_identity.DISPLAY_NAME}</title>\n'
         f'  <rect x="{left}" y="{top}" width="{right - left}" height="{bottom - top}" '
         f'rx="{RADIUS}" fill="{tile}"/>\n'
         + _rects_svg(MASTER, glyph)
@@ -167,9 +171,9 @@ def wizard(width: int, height: int) -> Image.Image:
                 ((width - side) // 2, round(height * 0.22)))
     pen = ImageDraw.Draw(panel)
     font = _font(round(width * 0.24))
-    left, top, right, bottom = pen.textbbox((0, 0), "SAI", font=font)
+    left, top, right, bottom = pen.textbbox((0, 0), app_identity.PRODUCT, font=font)
     pen.text(((width - (right - left)) // 2 - left, round(height * 0.22) + side + round(width * 0.08)),
-             "SAI", font=font, fill=WHITE)
+             app_identity.PRODUCT, font=font, fill=WHITE)
     return panel
 
 

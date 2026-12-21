@@ -53,6 +53,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
+import app_identity
 import csv_safety
 from variable_rules import looks_like_identifier
 
@@ -1548,7 +1549,8 @@ def scales_sheet(codebook: Codebook) -> Sheet:
 def provenance_rows(codebook: Codebook, facts: dict) -> list:
     """Key/value rows: what was exported, from which data version."""
     rows = [[("Export", "text"), ("Value", "text")]]
-    for key, value in (("Program", f"SAI {codebook.app_version} (Scientific Analysis Interface)"),
+    program = f"{app_identity.PRODUCT} {codebook.app_version} ({app_identity.PRODUCT_LONG})"
+    for key, value in (("Program", program),
                        ("Exported", codebook.created),
                        ("Dataset", codebook.dataset), ("Rows", codebook.rows),
                        ("Variables", codebook.columns),

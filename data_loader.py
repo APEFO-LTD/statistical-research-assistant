@@ -20,6 +20,7 @@ from typing import Any
 
 import pandas as pd
 
+import app_identity
 from variable_rules import looks_like_identifier
 
 
@@ -273,8 +274,8 @@ def _raw_table(path: Path, options: ImportOptions, book: dict | None = None):
         if restored is not None:
             warnings.append(
                 f"Formula protection removed from {restored[0]} text cell(s): this CSV "
-                "was exported by SAI (or Statistical Research Assistant) and the file written "
-                f"with it ({restored[1]}) matches it."
+                f"was exported by {app_identity.PRODUCT} (or {app_identity.NAME}) and the file "
+                f"written with it ({restored[1]}) matches it."
             )
         if shortened:
             warnings.append(

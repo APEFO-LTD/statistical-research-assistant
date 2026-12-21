@@ -76,12 +76,14 @@ TIMELINE.mark("flet_imported")
 # ([tool.flet.boot_screen] in pyproject.toml) uses the same background.
 BACKGROUND = "#F6F7F9"
 NAVY = "#163A5F"
+# The startup texts per language: starting, preparing, failed. The title is
+# the product's name, the same in every language (app_identity.PRODUCT; D25).
 SPLASH_TEXT = {
-    "en": ("SAI", "Starting… loading statistics libraries",
+    "en": ("Starting… loading statistics libraries",
            "Preparing the workspace…", "The application could not start."),
-    "lv": ("SAI", "Startē… ielādē statistikas bibliotēkas",
+    "lv": ("Startē… ielādē statistikas bibliotēkas",
            "Sagatavo darba vidi…", "Lietotni neizdevās palaist."),
-    "ru": ("SAI", "Запуск… загрузка статистических библиотек",
+    "ru": ("Запуск… загрузка статистических библиотек",
            "Подготовка рабочей области…", "Не удалось запустить приложение."),
 }
 
@@ -125,7 +127,8 @@ def _language(settings=None) -> str:
 def build_splash(language: str = "en") -> tuple[ft.Control, ft.Text]:
     import app_identity
 
-    title, message, _, _ = SPLASH_TEXT[language]
+    title = app_identity.PRODUCT
+    message, _, _ = SPLASH_TEXT[language]
     status = ft.Text(message, size=13, color="#536781")
     mark = app_identity.mark_png(64)
     heading: list[ft.Control] = [ft.Image(src=mark, width=56, height=56,
@@ -151,7 +154,7 @@ def build_splash(language: str = "en") -> tuple[ft.Control, ft.Text]:
 
 
 def show_failure(page, language: str, log_path: Path | None, error: BaseException) -> None:
-    _, _, _, headline = SPLASH_TEXT[language]
+    _, _, headline = SPLASH_TEXT[language]
     where = str(log_path) if log_path else "(no writable log folder)"
     page.controls.clear()
     page.add(ft.Container(
@@ -244,7 +247,7 @@ async def start(page, *, import_workspace=None, timeline: StartupTimeline = TIME
     try:
         workspace = await asyncio.to_thread(importer)
         timeline.mark("workspace_imported")
-        status.value = SPLASH_TEXT[language][2]
+        status.value = SPLASH_TEXT[language][1]
         page.update()
         await workspace.main(page, startup=timeline)
         timeline.mark("interface_ready")
