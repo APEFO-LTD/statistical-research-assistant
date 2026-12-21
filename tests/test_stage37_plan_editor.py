@@ -76,7 +76,11 @@ class QuestionRowTests(Case):
         ws.click("plan-save")
         self.assertEqual(ws.app.projects.research_question(), QUESTION,
                          "the AI overview and the report read the project's question")
-        self.assertEqual(ws.find("project-question").value, QUESTION)
+        # SAI Phase 3 (D15): the page shows the question once, as Q1 (it had
+        # a Question card with the same text above the plan).
+        self.assertEqual(ws.find("plan-q0-text").value, QUESTION)
+        self.assertEqual(ws.find("plan-q0-linked").value, T["plan.q.linked"][0])
+        self.assertFalse(ws.find_all("project-question-card"))
 
 
 class PlannedVariablesTests(Case):

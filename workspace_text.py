@@ -2305,8 +2305,30 @@ _SAI_TEXTS = {
     "data.view.preview": ("Preview", "Priekšskatījums", "Предпросмотр"),
     "data.view.prepare": ("Prepare", "Sagatavošana", "Подготовка"),
     "data.view.export": ("Export", "Eksports", "Экспорт"),
+    # SAI Phase 3 (D15): the project page asks for the research question
+    # once. Q1 is the project's question, so "Objectives" no longer asks for
+    # research questions too, and the study's description is one section.
+    # The "kept in the project when you leave the field" wording is that of
+    # the reviewed project.question_body.
+    "plan.objectives": ("Objectives", "Mērķi", "Цели исследования"),
+    "plan.details": ("Study details", "Pētījuma apraksts", "Описание исследования"),
+    "plan.details_written": ("{count} of {total} written", "Aizpildīti lauki: {count} no {total}",
+                             "Заполнено полей: {count} из {total}"),
+    "plan.q.from_project": (
+        "Q1 is the project's research question, kept in the project when you leave the field. "
+        "Choose its kind to use it in the plan; it is saved with the next plan version.",
+        "Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku. "
+        "Izvēlieties tā veidu, lai to izmantotu plānā; tas tiks saglabāts ar nākamo plāna versiju.",
+        "Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете "
+        "поле. Выберите его тип, чтобы использовать его в плане; он сохранится со следующей "
+        "версией плана."),
+    "plan.q.linked": (
+        "Q1 is the project's research question, kept in the project when you leave the field.",
+        "Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku.",
+        "Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете "
+        "поле."),
 }
-T.update(_SAI_TEXTS)
+T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)
 
 
@@ -5567,3 +5589,9 @@ T.update({
 T.update({
     "role.variables": ("Variables", "Mainīgie", "Переменные"),
 })
+
+
+# SAI: the SAI texts above (_SAI_TEXTS, drafts listed in DRAFT_TEXTS.md)
+# replace older ones, including those of tables later in this module
+# (plan.q.from_project, Stage 37.0b).
+T.update(_SAI_TEXTS)

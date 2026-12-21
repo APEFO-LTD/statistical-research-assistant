@@ -60,7 +60,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - links that never opened under Flet 1.1 (AI privacy policy, release notes);
     - the Results page's "Report copied" confirmation, which was dropped.
 
-- **Phase 3, hybrid desktop UX** (D12–D14), in progress:
+- **Phase 3, hybrid desktop UX** (D12–D15), in progress:
   - a result is read in views — *Summary*, *Tables*, *Checks*, *Report text*, *Provenance* — with the interpretation, AI drafts and exports below them on every view;
   - unconfirmed checks and cautions are named next to the views, and a click shows them; nothing is removed, and no number or confirmation changed;
   - a new result opens at its summary, and going back to a result keeps the chosen view;
@@ -75,6 +75,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - AC-10 stays at 20 and the eleven scales take 48 (≤ 50);
     - the Windows journeys show the *Scales* or *Export* view first, and a new screenshot scenario, `data-export`, shows the Export view.
     - the recorded Stage 37 flows (`tools/ux_metrics.py`) follow the views too: a control counts as on screen only in the view that is shown, and T10 opens each reliability result from the Results list;
+  - the project page asks for the research question once (D15). Q1 of the plan is the project's question, kept in the project when its field is left, so there is no separate *Question* card; a project whose question differs from Q1 keeps its card. *Objectives* replaces *Objectives and research questions*, and the study's description is one folded section (*Study details*, "2 of 5 written"). AC-10 stays at 20 and the Stage 36 beginner flow at 23;
   - fixed on the way, in *Data → Prepare*: scoring a second scale by its name group crashed after *Apply transformation* ("Frozen controls cannot be updated", the Issue #80 kind). The crash was there before Phase 3 (reproduced on `ac361d8`). A column now keeps its box from one working copy to the next; pinned by `test_a_second_scale_by_its_name_group_after_apply`.
 
 ## Remaining (in order)
@@ -90,7 +91,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
-3. **Phase 3, the rest:** the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); the long item diagnostics folded inside *Tables*.
+3. **Phase 3, the rest:** the long list of verified estimates folded inside *Tables* (282 rows for a 20-item scale, above the item table; audit recommendation 6).
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
@@ -107,6 +108,7 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | build (a, b), compare, native-dpi, pruned-runtime (the fixed test), unittest, update, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys: 25 of 26 journeys passed, *import-resume* included; *export-data* failed in the test driver (below). installer: 25 of 26 journeys passed on the installed program; *export-data* failed in the test driver. |
 | `21a584e` Phase 3: result views, Home, empty Data page | 1,936 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, pruned-runtime, unittest, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. update failed: in *installed-data*, a click on *Create project* had no effect (below), and *update-a-to-b* then had no project to open. gui-journeys and installer were running. |
 | `ac361d8` Windows driver: Export and review-120 | the 13 test modules that use the Windows driver: 165 tests, all passed | build (a, b), compare, native-dpi, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. unittest, pruned-runtime, gui-journeys and installer were running. |
+| `adf69fc` Phase 3: the Data page in views (D14), with the *Prepare* fix (`28837e7`) | 1,946 tests, all passed (14 skipped); web state checks: 11 of 11 passed | pushed; not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -134,7 +136,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 3 continues with the project page's three question boxes (*Question*, *Objectives and research questions* and *Research question Q1*), measured against the AC-10 pins, and then the long item diagnostics folded inside *Tables*.
+Phase 3 continues with the long list of verified estimates folded inside *Tables* (D16).
 
 Then Phase 4: Guided, Standard and Expert on one state. An estimator is never switched automatically because an assumption test crossed a threshold.
 

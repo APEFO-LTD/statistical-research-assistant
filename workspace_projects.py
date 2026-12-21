@@ -533,9 +533,13 @@ class ProjectPage:
         if hub.feedback:
             body.append(wc.notice(ui, hub.feedback[0], hub.feedback[1], data="project-feedback"))
         views = self.hypotheses.views()
-        body += [self._next(datasets), self._question(), self.plan.build(),
-                 self.hypotheses.list_card(views), self._sources(datasets), self._questionnaires(),
-                 self._results(), self._report(), self._library()]
+        body.append(self._next(datasets))
+        # SAI Phase 3 (D15): the research question is asked for once. Where
+        # the plan's Q1 is the project's question, Q1 is where it is written.
+        if not self.plan.shows_question():
+            body.append(self._question())
+        body += [self.plan.build(), self.hypotheses.list_card(views), self._sources(datasets),
+                 self._questionnaires(), self._results(), self._report(), self._library()]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4, data="project-dashboard",
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 

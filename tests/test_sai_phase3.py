@@ -1,6 +1,8 @@
 """SAI Phase 3 (hybrid desktop UX): a result is read in views (summary,
 tables, checks, report text, provenance) instead of one long column (D12),
 and so is the Data page (variables, scales, preview, prepare, export; D14).
+The project page asks for the research question once: the plan's Q1 is the
+project's question, and the study's description is one folded section (D15).
 
 Nothing is removed: every section is still built, one view is shown at a
 time, the unconfirmed checks and cautions are named next to the views on
@@ -372,6 +374,126 @@ class DataViewTests(unittest.TestCase):
             with self.subTest(language=language):
                 ws = self.workspace(language)
                 self.assertEqual([label for _, label in self.labels(ws)], labels)
+
+
+QUESTION = "Is shorter sleep related to higher stress? (fictional)"
+PLAN_KEYS = ("objectives", "design", "population", "ethics", "preregistration")
+
+
+class ProjectQuestionTests(unittest.TestCase):
+    """D15: the Question card, *Objectives and research questions* and Q1
+    asked for the same sentence three times."""
+
+    def workspace(self, language: str = "en") -> Workspace:
+        ws = Workspace(language=language)
+        self.addCleanup(ws.close)
+        ws.app.projects.create("Fictional question study")
+        ws.app.navigate("project")
+        return ws
+
+    def reopen(self, ws: Workspace) -> None:
+        ws.app.pages["project"].plan.draft = None         # the page opens the project anew
+        ws.app.navigate("project")
+
+    def leave(self, ws: Workspace, data: str = "plan-q0-text") -> None:
+        ws.dispatch(ws.find(data).on_blur, None)          # the harness types without a blur
+
+    def test_a_new_project_asks_for_the_question_once_as_q1(self):
+        ws = self.workspace()
+        self.assertFalse(ws.find_all("project-question-card"), "no separate Question card")
+        field = ws.find("plan-q0-text", ft.TextField)
+        self.assertEqual(field.label, T["plan.q.text"][0].format(n=1))
+        self.assertEqual(field.hint_text, T["project.question_hint"][0])
+        self.assertEqual(ws.find("plan-q0-auto").value, T["plan.q.from_project"][0])
+        labels = [c.label for c in ws.controls(ws.find("project-dashboard"))
+                  if isinstance(c, ft.TextField) and isinstance(c.label, str)]
+        self.assertEqual([label for label in labels if "question" in label.lower()],
+                         [field.label], "one field asks for a research question")
+        self.assertEqual(ws.find("plan-objectives").label, "Objectives")
+
+    def test_q1_is_kept_in_the_project_when_the_field_is_left(self):
+        ws = self.workspace()
+        ws.type("plan-q0-text", QUESTION)
+        self.assertEqual(ws.app.projects.research_question(), "", "typing alone writes nothing")
+        self.leave(ws)
+        self.assertEqual(ws.app.projects.research_question(), QUESTION)
+        self.assertTrue(ws.app.journey_status()["question"])
+        self.assertEqual(ws.find("plan-q0-linked").value, T["plan.q.linked"][0])
+        self.assertFalse(ws.find_all("project-question-card"))
+        ws.type("plan-q0-text", QUESTION + " Revised.")
+        self.leave(ws)
+        self.assertEqual(ws.app.projects.research_question(), QUESTION + " Revised.")
+        self.assertFalse(ws.app.projects.project.plan(), "the plan is saved by Save plan version")
+        self.reopen(ws)
+        self.assertEqual(ws.find("plan-q0-text").value, QUESTION + " Revised.")
+        self.assertFalse(ws.find_all("project-question-card"))
+
+    def test_a_saved_q1_that_says_the_projects_question_is_that_question(self):
+        ws = self.workspace()
+        ws.app.projects.set_research_question(QUESTION)
+        ws.app.projects.project.save_plan({"questions": [
+            {"id": "0123456789ab", "type": "relate", "text": QUESTION}], "hypotheses": []})
+        self.reopen(ws)
+        self.assertFalse(ws.find_all("project-question-card"))
+        self.assertEqual(ws.find("plan-q0-linked").value, T["plan.q.linked"][0])
+        self.assertIsNotNone(ws.find("plan-q0-text").on_blur)
+
+    def test_a_different_project_question_keeps_its_card(self):
+        # Nothing is merged or overwritten: a project's question that Q1
+        # does not say stays in its own card, as before.
+        ws = self.workspace()
+        ws.app.projects.set_research_question("Does sleep relate to stress? (fictional)")
+        ws.app.projects.project.save_plan({"questions": [
+            {"id": "0123456789ab", "type": "relate", "text": QUESTION}], "hypotheses": []})
+        self.reopen(ws)
+        self.assertEqual(ws.find("project-question").value,
+                         "Does sleep relate to stress? (fictional)")
+        self.assertEqual(ws.find("plan-q0-text").value, QUESTION)
+        self.assertFalse(ws.find_all("plan-q0-linked") + ws.find_all("plan-q0-auto"))
+        self.assertIsNone(ws.find("plan-q0-text").on_blur)
+        ws.click("plan-save")
+        self.assertEqual(ws.app.projects.research_question(),
+                         "Does sleep relate to stress? (fictional)", "not written through")
+
+    def test_removing_q1_brings_the_card_back_and_a_new_q1_takes_the_question(self):
+        ws = self.workspace()
+        ws.type("plan-q0-text", QUESTION)
+        self.leave(ws)
+        ws.click("plan-q0-remove")
+        self.assertEqual(ws.find("project-question").value, QUESTION,
+                         "still the project's question")
+        ws.click("plan-add-question")
+        self.assertEqual(ws.find("plan-q0-text").value, QUESTION, "the new Q1 starts from it")
+        self.assertFalse(ws.find_all("project-question-card"), "and is that question")
+
+    def test_the_study_details_are_one_folded_section_before_the_questions(self):
+        ws = self.workspace()
+        details = ws.find("plan-details", ft.ExpansionTile)
+        self.assertFalse(details.expanded, "closed while nothing is written")
+        self.assertEqual(ws.find("plan-details-written").value, "0 of 5 written")
+        inside = {getattr(c, "data", None) for c in ws.controls(details)}
+        self.assertTrue({f"plan-{key}" for key in PLAN_KEYS} <= inside)
+        order = [getattr(c, "data", None) for c in ws.controls(ws.find("project-plan"))]
+        self.assertLess(order.index("plan-details"), order.index("plan-q0-text"))
+        ws.type("plan-objectives", "Fictional aims")
+        ws.type("plan-design", "Cross-sectional (fictional)")
+        ws.click("plan-save")
+        saved = ws.app.projects.project.plan()["plan"]
+        self.assertEqual((saved["objectives"], saved["design"]),
+                         ("Fictional aims", "Cross-sectional (fictional)"))
+        self.assertEqual(ws.find("plan-details-written").value, "2 of 5 written")
+        self.reopen(ws)
+        self.assertTrue(ws.find("plan-details", ft.ExpansionTile).expanded,
+                        "open on a project where some of it is written")
+
+    def test_the_texts_are_translated(self):
+        ws = self.workspace("lv")
+        self.assertEqual(ws.find("plan-q0-auto").value, T["plan.q.from_project"][1])
+        self.assertEqual(ws.find("plan-objectives").label, "Mērķi")
+        title = ws.find("plan-details", ft.ExpansionTile).title
+        self.assertEqual(title.value, "Pētījuma apraksts")
+        self.assertEqual(ws.find("plan-details-written").value, "Aizpildīti lauki: 0 no 5")
+
 
 
 class ScenarioTests(unittest.TestCase):

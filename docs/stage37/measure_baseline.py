@@ -124,8 +124,10 @@ def beginner(folder: Path) -> dict:
     ws.type("project-new-title", "Fictional loneliness and coping study")
     ws.click("project-create")
     ws.done("1 project: title, Create project")
-    ws.type("project-question", "Is loneliness related to how students cope with stress?")
-    ws.app.pages["project"].save_question()            # saved when the field loses focus
+    # SAI Phase 3 (D15): the question is the plan's Q1 (the page had a
+    # Question card above the plan); kept in the project on leaving the field.
+    ws.type("plan-q0-text", "Is loneliness related to how students cope with stress?")
+    ws.app.pages["project"].plan._keep_question()   # saved when the field loses focus
     ws.done("2 research question: one text field")
     ws.click("plan-add")
     ws.type("plan-h0-text", "Loneliness (UCLA) is associated with each of the eight SACS scales.")

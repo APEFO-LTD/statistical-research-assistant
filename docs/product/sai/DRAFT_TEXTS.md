@@ -44,3 +44,15 @@ The LV and RU words are those of reviewed labels elsewhere (`data.variables`, `s
 | `data.view.preview` | Preview | Priekšskatījums | Предпросмотр |
 | `data.view.prepare` | Prepare | Sagatavošana | Подготовка |
 | `data.view.export` | Export | Eksports | Экспорт |
+
+## Phase 3 — the project page's research question (D15)
+
+The page asks for the research question once: Q1 of the plan is the project's question. *Objectives* replaces *Objectives and research questions*, and the study's description is one folded section. The phrase "kept in the project when you leave the field" (*saglabājas projektā, kad pametat lauku* / *сохраняется в проекте, когда вы покидаете поле*) is that of the reviewed `project.question_body`. `plan.objectives` and `plan.q.from_project` replace their earlier texts.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `plan.objectives` | Objectives | Mērķi | Цели исследования |
+| `plan.details` | Study details | Pētījuma apraksts | Описание исследования |
+| `plan.details_written` | {count} of {total} written | Aizpildīti lauki: {count} no {total} | Заполнено полей: {count} из {total} |
+| `plan.q.from_project` | Q1 is the project's research question, kept in the project when you leave the field. Choose its kind to use it in the plan; it is saved with the next plan version. | Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku. Izvēlieties tā veidu, lai to izmantotu plānā; tas tiks saglabāts ar nākamo plāna versiju. | Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете поле. Выберите его тип, чтобы использовать его в плане; он сохранится со следующей версией плана. |
+| `plan.q.linked` | Q1 is the project's research question, kept in the project when you leave the field. | Q1 ir projekta pētījuma jautājums; tas saglabājas projektā, kad pametat lauku. | Q1 — исследовательский вопрос проекта; он сохраняется в проекте, когда вы покидаете поле. |

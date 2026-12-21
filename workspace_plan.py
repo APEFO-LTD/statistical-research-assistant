@@ -25,6 +25,12 @@ overwritten. Every hypothesis shows its standing:
 That standing is derived from when it entered the plan, not from the
 researcher's wish. Typing changes only the draft: the page is not re-rendered
 on every keystroke.
+
+SAI Phase 3 (D15): the project page asks for the research question once.
+Q1 that says the project's research question (or a project without one) is
+that question: the page shows no separate Question card, and Q1 is kept in
+the project when its field is left. The study's description (objectives,
+design, population, ethics, preregistration) is one folded section.
 """
 
 from __future__ import annotations
@@ -87,6 +93,12 @@ class ResearchPlanCard:
             self.auto_question = self.linked_question = None
             self.draft.setdefault("questions", [])
             self._show_question_row()
+            self._link_question()
+            # D15: the study's description is open where some of it is written.
+            if any(str(self.draft.get(key) or "").strip() for key, _ in PLAN_FIELDS):
+                self.opened.add(self.DETAILS)
+            else:
+                self.opened.discard(self.DETAILS)
         self.draft.setdefault("questions", [])
         self.draft.setdefault("hypotheses", [])
         self._refresh_question_row()
@@ -103,6 +115,52 @@ class ResearchPlanCard:
                     "text": self.app.research_question().strip()}
         self.draft["questions"] = [question]
         self.auto_question = self.linked_question = question["id"]
+
+    def _link_question(self) -> None:
+        """SAI Phase 3 (D15): Q1 is the project's research question when
+        both say the same, or the project has none yet. The page then asks
+        for the question once, as Q1, and keeps it in the project when the
+        field is left (``_keep_question``)."""
+        if self.linked_question is not None:
+            return
+        questions = self.draft.get("questions") or []
+        if not questions or not questions[0].get("id"):
+            return
+        current = self.app.research_question().strip()
+        if not current or current == str(questions[0].get("text") or "").strip():
+            self.linked_question = questions[0]["id"]
+
+    def shows_question(self) -> bool:
+        """Whether Q1 is the project's research question (D15): the project
+        page then shows no separate Question card."""
+        draft = self.current_draft()
+        questions = (draft or {}).get("questions") or []
+        return bool(questions) and questions[0].get("id") == self.linked_question
+
+    def _keep_question(self, e=None) -> None:
+        """Q1 that is the project's research question is kept in the
+        project when the field is left, as the Question card's field was.
+        The page is drawn again only when the journey's Question step
+        changes (the click that moved the focus is not redrawn under the
+        pointer for nothing)."""
+        from project_store import ProjectError
+
+        if self.draft is None or not self.app.projects.active:
+            return
+        questions = self.draft.get("questions") or []
+        if not questions or questions[0].get("id") != self.linked_question:
+            return
+        text = str(questions[0].get("text") or "").strip()
+        current = self.app.research_question().strip()
+        if text == current:
+            return
+        try:
+            self.app.projects.set_research_question(text)
+        except (ProjectError, OSError) as error:
+            self.app.hub._failed(error)
+            return
+        if bool(text) != bool(current):
+            self.app.render()                   # the journey's Question step
 
     def _write_through(self, plan: dict) -> None:
         """Q1 taken from the project's research question keeps that row up to
@@ -241,12 +299,7 @@ class ResearchPlanCard:
             return ft.Container(visible=False)
         self._sync(project)
         status = project.hypothesis_status()
-        rows: list[ft.Control] = [wc.caption(ui, ui.t("plan.body"))]
-        for key, multiline in PLAN_FIELDS:
-            rows.append(wc.wide(wc.text_field(
-                ui, ui.t(f"plan.{key}"), self.draft.get(key, ""), multiline=multiline,
-                on_change=lambda e, k=key: self._set(k, e.control.value or ""),
-                data=f"plan-{key}")))
+        rows: list[ft.Control] = [wc.caption(ui, ui.t("plan.body")), self._details()]
         rows += self._questions()
         rows.append(wc.section_label(ui, ui.t("plan.hypotheses")))
         for index, hypothesis in enumerate(self.draft["hypotheses"]):
@@ -276,6 +329,26 @@ class ResearchPlanCard:
                                      opened=self.opened, data="plan-history"))
         return wc.card(ui, rows, title=ui.t("plan.title"), data="project-plan")
 
+    DETAILS = "plan-details"
+
+    def _details(self) -> ft.Control:
+        """SAI Phase 3 (D15): objectives, design, population, ethics and
+        preregistration, folded in one section (open on a project where some
+        of it is written; the researcher's choice is kept). Its subtitle
+        counts what is written."""
+        ui = self.app.ui
+        fields = [wc.wide(wc.text_field(
+            ui, ui.t(f"plan.{key}"), self.draft.get(key, ""), multiline=multiline,
+            on_change=lambda e, k=key: self._set(k, e.control.value or ""),
+            data=f"plan-{key}")) for key, multiline in PLAN_FIELDS]
+        written = sum(1 for key, _ in PLAN_FIELDS if str(self.draft.get(key) or "").strip())
+        return wc.expansion(
+            ui, wc.text(ui, ui.t("plan.details"), tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+            fields, key=self.DETAILS, opened=self.opened,
+            subtitle=wc.caption(ui, ui.t("plan.details_written", count=written,
+                                         total=len(PLAN_FIELDS)), data="plan-details-written"),
+            data=self.DETAILS)
+
     def _questions(self) -> list[ft.Control]:
         """Stage 37.0a: the typed research questions (kind and sentence)."""
         ui = self.app.ui
@@ -285,14 +358,25 @@ class ResearchPlanCard:
                                   wc.caption(ui, ui.t("plan.questions_body"))]
         for index, question in enumerate(questions):
             number = index + 1
-            shown = ([wc.caption(ui, ui.t("plan.q.from_project"), data=f"plan-q{index}-auto")]
-                     if question.get("id") == self.auto_question else [])
+            # D15: Q1 that is the project's research question says so; it is
+            # where the question is written (the page has no Question card).
+            linked = index == 0 and question.get("id") == self.linked_question
+            if question.get("id") == self.auto_question:
+                shown = [wc.caption(ui, ui.t("plan.q.from_project"), data=f"plan-q{index}-auto")]
+            elif linked:
+                shown = [wc.caption(ui, ui.t("plan.q.linked"), data=f"plan-q{index}-linked")]
+            else:
+                shown = []
+            field = wc.text_field(ui, ui.t("plan.q.text", n=number), question.get("text", ""),
+                                  multiline=True,
+                                  hint=ui.t("project.question_hint") if linked else None,
+                                  on_change=lambda e, i=index: self._set_question(
+                                      i, "text", e.control.value or ""),
+                                  data=f"plan-q{index}-text")
+            if linked:
+                field.on_blur = self._keep_question
             rows.append(ft.Container(ft.Column(shown + [
-                wc.wide(wc.text_field(ui, ui.t("plan.q.text", n=number),
-                                      question.get("text", ""), multiline=True,
-                                      on_change=lambda e, i=index: self._set_question(
-                                          i, "text", e.control.value or ""),
-                                      data=f"plan-q{index}-text")),
+                wc.wide(field),
                 # SAI Phase 1 (AC-10, audit recommendation 3): the kinds as
                 # buttons, all visible, one click (the dropdown took two).
                 wc.choice_chips(ui, ui.t("plan.q.type"), kinds, question.get("type") or None,
@@ -420,6 +504,8 @@ class ResearchPlanCard:
     def _remove_question(self, index: int) -> None:
         removed = self.draft["questions"].pop(index)
         self._use_question(removed.get("id"))
+        if removed.get("id") == self.linked_question:
+            self.linked_question = None          # the Question card shows the question again
         for hypothesis in self.draft["hypotheses"]:
             if hypothesis.get("question_id") == removed.get("id"):
                 hypothesis["question_id"] = ""
@@ -443,6 +529,8 @@ class ResearchPlanCard:
         if not (prefill and empty):
             text = self.app.research_question().strip() if not questions else ""
             questions.append({"id": uuid.uuid4().hex[:12], "type": "", "text": text})
+            if len(questions) == 1:
+                self.linked_question = questions[0]["id"]     # D15: the project's question
         self.app.render()
 
     def add_hypothesis_for(self, number: int) -> None:
@@ -703,6 +791,7 @@ class ResearchPlanCard:
         self.draft.setdefault("questions", [])
         self.auto_question = None
         self._show_question_row()
+        self._link_question()
         self.reasons = {}
         self.removing = []
         self.app.render()

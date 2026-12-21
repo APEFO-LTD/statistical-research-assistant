@@ -277,3 +277,22 @@ The audit (N5, recommendation 2) and the adaptive UX specification (§3.5) ask f
 - **Checks that drive the real program.**
   - Windows: *stage36-groups* and the scales-register steps show *Scales* first. *export-data* shows *Export*, so it no longer needs the longer search of `ac361d8`.
   - Web: `data-status-announced` runs on *Variables*, as before. A new screenshot scenario, `data-export`, shows the Export view of the master fixture.
+
+## D15. Phase 3: the project page asks for the research question once
+
+The project page asked for the same sentence in three boxes: the *Question* card ("Research question or hypothesis"), the plan's *Objectives and research questions*, and *Research question Q1*, which showed the Question card's text by itself (Stage 37.0b). The audit counts them as "*three* overlapping question boxes" that a student faces before writing H1 (`independent_product_ux_audit.md`, cognitive overload on Home and Project).
+
+- **Q1 is the project's research question** when both say the same, or the project has none yet. This covers every new project, and every plan whose Q1 was taken from the project's question.
+  - The page then shows no separate *Question* card. Q1 is where the question is written, with the card's example as its hint.
+  - Q1 is kept in the project when its field is left, as the card's field was. The journey's *Question* step, the AI overview and the report read it there. The page is drawn again only when the *Question* step changes.
+  - Q1 says so under its field: "Q1 is the project's research question, kept in the project when you leave the field." Before its kind is chosen, it adds how it enters the plan (the Stage 37.0b caption, reworded).
+  - Saving the plan still writes Q1 through to the project's question (Stage 37.0b), for a Q1 written without leaving its field.
+- **Nothing is merged or overwritten.** A project whose question differs from Q1 keeps its *Question* card, as before, and Q1 stays a question of the plan only. Removing Q1 brings the card back with the project's question; a new first question starts from it and is that question again.
+- **The study's description is one folded section**, *Study details*, before the research questions: objectives, design, population, ethics and preregistration. Its subtitle counts what is written ("2 of 5 written"). It is closed on a new project and open on a project where some of it is written; the researcher's choice is kept while the project is open.
+- ***Objectives*** replaces *Objectives and research questions*: the research questions are the typed questions below it. The stored field is the same (`objectives`), so nothing saved changes.
+- **Interactions.** The question is still one text field, now Q1's:
+  - AC-10 is unchanged (20): it already wrote the question as Q1.
+  - The Stage 36 beginner flow (`docs/stage37/measure_baseline.py`) writes the question in Q1 instead of the card's field: 23 interactions, as before.
+  - The page is shorter: on the sample project at 1440 px (the `project` screenshot scenario), *Data sources* starts about 550 px higher. The Question card is gone, and the five study fields are one folded line.
+- **Texts.** `plan.objectives`, `plan.details`, `plan.details_written`, `plan.q.linked` and the reworded `plan.q.from_project` are drafts for native review (`DRAFT_TEXTS.md`). The SAI texts are now applied last in `workspace_text.py`, so that a reworded text of a later table (`plan.q.from_project`, Stage 37.0b) is the one shown.
+- **Pinned by** `tests/test_sai_phase3.py` (`ProjectQuestionTests`). Three tests that read or typed the Question card read Q1 now, keeping what they check: the question is kept in the project and shown again on reopening (`test_workspace_journey_strip`); it is written through on saving the plan (`test_stage37_plan_editor`); it takes the card's width (`test_stage37_settings`, U10).
