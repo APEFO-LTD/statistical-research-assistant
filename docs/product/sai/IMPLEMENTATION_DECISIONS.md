@@ -409,4 +409,15 @@ Phase 6 starts with a measurement, and so does this slice. It is item 1 of Phase
   - modules imported on first use;
   - the first open, its look, its language and its failure.
 - **Windows evidence.** The Windows journeys read the program's `startup.log` and report it in `gui-e2e-result.json` (`startup_timings`) and in the job's log. They report each start's phases and each first open of the classic interface. The *startup-workspace* journey also records how long its first click on *Classic interface* took (`classic_first_open_seconds`). It now waits up to 120 s for the classic interface instead of 30 s, because that click does the work a start used to do, and a start is given 300 s. What the journey checks is unchanged.
-- **Not in this slice:** Windows numbers, to be read from that evidence at the next milestone; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).
+- **Windows numbers.** Read from that evidence: the `startup.log` of the packaged program in the *gui-journeys* job, on a GitHub-hosted Windows runner. Each job starts the program 13 times. "Before" is the job of `95e7151`; "after" is the job of `c49f7c3`, which has the same code as `fee3c6b` and `49db6b6`. The time is when the workspace (or the classic interface) is shown, in seconds from the launcher's first line.
+
+| Start on Windows (CI) | Before (`95e7151`) | After (`c49f7c3`) |
+|---|---:|---:|
+| Research workspace, the job's first start | 6.293 s | 1.607 s |
+| Research workspace, the 11 later starts: median [range] | 2.646 s [2.436–3.011] | 1.430 s [1.369–1.527] |
+| Classic interface as the start interface (one start) | 2.479 s | 3.756 s |
+| First open of the classic interface from the workspace | built at every start | 2.568 s (2.335 s in the job of `bf1e6b0`) |
+
+  - The workspace start is faster on Windows too, most of all the job's first start. Before, that start also imported the classic interface and the statistical libraries, for the first time in the job.
+  - The classic interface as the start interface was slower in this job: 3.756 s instead of 2.479 s. Its import took 3.188 s instead of 2.084 s. A possible reason, not proven: the job's earlier starts no longer read the classic interface's modules, so this start was the first to read them, like the first start before. Each job has one such start. In this container the two are the same (1.482 s and 1.589 s, the ranges overlap). A second classic start in the same job would tell.
+- **Not in this slice:** that second classic start; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).

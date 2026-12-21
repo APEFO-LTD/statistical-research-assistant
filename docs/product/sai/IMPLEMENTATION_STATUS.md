@@ -118,7 +118,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the startup numbers on Windows, from the CI's start check and `startup.log`; a background warm-up of the analysis modules after the start, if those numbers show the first-use waits matter (D20); the control count of long pages and wide tables; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; the control count of long pages and wide tables; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -139,8 +139,11 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `d0e1395` Phase 5: supervisor review in a sidecar file (D19) | 1,998 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone) | CI ran on `95e7151` (below) |
 | `e51b12c` Windows driver: rows of an open fold (D16) | the 14 test modules that use the Windows driver: 200 tests, all passed (`FoldDriverTests` included) | CI ran on `95e7151` (below) |
 | `95e7151` status record | documentation only | all 13 jobs passed, gui-journeys and installer included, so the driver's fold fix (`e51b12c`) is confirmed on Windows; *psychometrics* passed. installer: the unsigned preview `1.0.0-preview.118` was built, installed, and passed all 26 journeys (see *Previews*). The first read, while four jobs were still running, saw 9 passed. |
-| `fee3c6b` Phase 6: the workspace starts without the classic interface (D20) | 2,013 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone); startup profile before and after in D20 | pushed with `49db6b6`; CI runs on the branch head |
-| `49db6b6` Windows journeys: startup timings (D20) | the 15 test modules that use the Windows driver (`test_sai_phase6` included): 213 tests, all passed | pushed; not read yet |
+| `fee3c6b` Phase 6: the workspace starts without the classic interface (D20) | 2,013 tests, all passed (14 skipped); web state checks: 11 of 11 passed (run alone); startup profile before and after in D20 | pushed with `49db6b6`; CI ran on `bf1e6b0` (below) |
+| `49db6b6` Windows journeys: startup timings (D20) | the 15 test modules that use the Windows driver (`test_sai_phase6` included): 213 tests, all passed | CI ran on `bf1e6b0` (below) |
+| `bf1e6b0` status record | documentation only | all 13 jobs passed, gui-journeys and installer included: the first Windows runs of Phase 6. installer: the unsigned preview `1.0.0-preview.119` was built, installed, and passed all 26 journeys (see *Previews*). The Windows startup numbers are in D20. |
+| `c49f7c3` status record | documentation only, the same code as `bf1e6b0` | 12 of 13 jobs passed. gui-journeys failed in the test driver, in three journeys run by one program (below). Fixed in the driver in `93a6d3c`. |
+| `93a6d3c` Windows driver: another program in front; *All quantitative* | the 15 test modules that use the Windows driver: 219 tests, all passed (`DriverFrontTests` included) | pushed; not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -152,6 +155,13 @@ The *installed-data* failure on `21a584e` (update job) is not explained yet. The
 
 The hidden window after a restart (`9c8d546`, *import-resume*) is not explained yet. It is the same kind of failure as the intermittent `stage36-tasks` restart (D9). It is watched on the next Windows runs, and is not counted as passed.
 
+The gui-journeys failure on `c49f7c3` has two causes in the test driver; the screenshots and logs saved by the run show both:
+- *import-resume* restarts the program. After the restart, the runner's own console window (`C:\ProgramData\GitHub\Host`) was in front of the program's new window and covered most of it. The driver's click on *Questionnaires* went to that console, so the unfinished review was never offered. Windows lets a new window come to the front only when the process in front allows it, and the driver is not that process. The program's window was found and was not hidden: this is not the `9c8d546` failure.
+- *negative-paths*, in the same program: the project title was typed into the console, and *Create project*, right of the console, reached the program, which answered *Enter a title for the project.*
+- *confirmations*: the driver cleared the *Age* box 0.8 s after pressing *All quantitative (10)*, while the box was still clear, so it left it. The program then ticked all ten, and the analysis ran with 10 outcomes instead of 8.
+
+The fix (`93a6d3c`) changes no assertion. Before a click, a tick or typing, the driver checks that the window at that point is the program's, and after a start that the program has the keyboard; otherwise it brings the program to the front, as a person would, says so in the log and lists it in the report (`front_events`). After *All quantitative*, it waits until the panel says the boxes are ticked. The update journey's own check, that a new version comes to the front by itself, is unchanged. The installer job of the same code (`bf1e6b0`) passed these three journeys.
+
 ## Previews
 
 A preview from this branch is **unsigned**: no signing keys are configured, and no installer is described as signed.
@@ -160,6 +170,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 |---|---|---|---|
 | Phase 2 (`d8517b1`) | `StatisticalResearchAssistant-1.0.0-preview.111-Setup.exe` (channel preview, build 111, `"signed": false` in its build identity; built from PR #82's merge commit `1149175`) | GitHub Actions run 50813933257, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; artifacts expire) | installed and started; 25 of 26 journeys passed; *export-data* failed in the test driver (see Tests and CI). Not a release: for testing only. |
 | Phases 3–5 (`95e7151`) | `StatisticalResearchAssistant-1.0.0-preview.118-Setup.exe` (channel preview, build 118, `"signed": false` in its build identity; built from PR #82's merge commit `4ea4813`) | GitHub Actions run 50863038299, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; it expires on 2027-01-04) | installed and started; all 26 journeys passed, and *installed-reopen* passed both times it ran. It does not have Phase 6 (`fee3c6b`). Not a release: for testing only. |
+| Phase 6, first slice (`bf1e6b0`) | `StatisticalResearchAssistant-1.0.0-preview.119-Setup.exe` (channel preview, build 119, `"signed": false` in its build identity; built from PR #82's merge commit `3565d6a`) | GitHub Actions run 50873630965, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; it expires on 2027-01-04) | installed and started; all 26 journeys passed, and *installed-reopen* passed both times it ran. Not a release: for testing only. |
 
 ## Strategy (recorded, not started)
 
@@ -176,6 +187,6 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 6's first slice is in (D20). The research workspace starts without the classic interface: it is shown at 0.500 s instead of 1.834 s here, and the classic interface is built the first time it is opened. The Windows driver's fold fix (`e51b12c`, D16) is confirmed: all 13 jobs passed on `95e7151`, and its unsigned preview (`1.0.0-preview.118`) passed all 26 journeys installed. The CI of `bf1e6b0` is read once at the next milestone, together with the Windows startup phases that the journeys now report (`49db6b6`: `startup_timings` in `gui-e2e-result.json`). Next in Phase 6: the control count of long pages and wide tables, measured before and after, with no change to any statistical result.
+Phase 6's first slice is in (D20). The research workspace starts without the classic interface: it is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s). The classic interface is built the first time it is opened. All 13 jobs passed on `bf1e6b0`, and its unsigned preview (`1.0.0-preview.119`) passed all 26 journeys installed. The gui-journeys failure on `c49f7c3` was in the test driver (another program's window in front after a restart, and a box read too early); the driver fix (`93a6d3c`) is read once at the next milestone. Next in Phase 6: the control count of long pages and wide tables, measured before and after, with no change to any statistical result.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
