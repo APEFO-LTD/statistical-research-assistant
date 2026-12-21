@@ -1,0 +1,169 @@
+{
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "git_head": "fb00e61",
+    "timestamp_utc": "2026-12-21T09:38:46Z"
+  },
+  "ast_coupling": {
+    "total_modules": 161,
+    "total_loc": 81646,
+    "core_modules": 131,
+    "core_loc": 56227,
+    "workspace_ui_modules": 26,
+    "workspace_ui_loc": 17761,
+    "classic_ui_modules": 4,
+    "classic_ui_loc": 7658,
+    "core_to_ui_leaks": {},
+    "workspace_modules_importing_pandas": [
+      "workspace_shell",
+      "workspace_variables"
+    ]
+  },
+  "cold_imports": [
+    {
+      "module": "flet",
+      "wall_ms": 89.1,
+      "peak_rss_mib": 18.5
+    },
+    {
+      "module": "numpy",
+      "wall_ms": 144.0,
+      "peak_rss_mib": 23.6
+    },
+    {
+      "module": "pyreadstat",
+      "wall_ms": 261.3,
+      "peak_rss_mib": 31.9
+    },
+    {
+      "module": "pandas",
+      "wall_ms": 525.1,
+      "peak_rss_mib": 62.3
+    },
+    {
+      "module": "workspace_shell",
+      "wall_ms": 586.1,
+      "peak_rss_mib": 69.6
+    },
+    {
+      "module": "matplotlib.pyplot",
+      "wall_ms": 838.3,
+      "peak_rss_mib": 59.5
+    },
+    {
+      "module": "scipy.stats",
+      "wall_ms": 1430.0,
+      "peak_rss_mib": 89.2
+    },
+    {
+      "module": "statsmodels.api",
+      "wall_ms": 2563.8,
+      "peak_rss_mib": 155.6
+    },
+    {
+      "module": "research_app",
+      "wall_ms": 4208.5,
+      "peak_rss_mib": 207.7
+    }
+  ],
+  "dataset_scaling": [
+    {
+      "shape": "180x98",
+      "rows": 180,
+      "cols": 98,
+      "df_ram_mb": 0.14,
+      "csv_mb": 0.12,
+      "load_ms": 418.7,
+      "hash_ms": 27.1,
+      "build_dict_ms": 74.3,
+      "describe12_ms": 54.4,
+      "corr8_ms": 184.1,
+      "linear_model_ms": 20.8,
+      "mediation_m4_b5000_ms": 1372.4,
+      "peak_rss_mib": 178.7
+    },
+    {
+      "shape": "10000x80",
+      "rows": 10000,
+      "cols": 80,
+      "df_ram_mb": 6.5,
+      "csv_mb": 5.22,
+      "load_ms": 14725.2,
+      "hash_ms": 916.8,
+      "build_dict_ms": 295.0,
+      "describe12_ms": 107.4,
+      "corr8_ms": 206.4,
+      "linear_model_ms": 105.7,
+      "mediation_m4_b5000_ms": 14035.4,
+      "peak_rss_mib": 976.2
+    },
+    {
+      "shape": "100000x30",
+      "rows": 100000,
+      "cols": 30,
+      "df_ram_mb": 26.89,
+      "csv_mb": 19.39,
+      "load_ms": 56491.2,
+      "hash_ms": 3580.9,
+      "build_dict_ms": 626.7,
+      "describe12_ms": 224.0,
+      "corr8_ms": 673.6,
+      "linear_model_ms": 777.3,
+      "mediation_m4_b500_ms": 12738.8,
+      "peak_rss_mib": 1058.2
+    },
+    {
+      "shape": "500000x15",
+      "rows": 500000,
+      "cols": 15,
+      "df_ram_mb": 77.25,
+      "csv_mb": 47.66,
+      "load_error": "ValueError: Dataset exceeds 5 million cells or 1,000 columns. Split the source file into smaller research datasets.",
+      "hash_ms": 8272.8,
+      "peak_rss_mib": 1155.1
+    }
+  ],
+  "flet_render_latency": [
+    {
+      "columns": 13,
+      "mounted_controls": 902,
+      "first_nav_ms": 269.1,
+      "median_rerender_ms": 120.3,
+      "samples_ms": [
+        133.0,
+        129.2,
+        120.3,
+        109.3,
+        105.0
+      ]
+    },
+    {
+      "columns": 98,
+      "mounted_controls": 4812,
+      "first_nav_ms": 846.5,
+      "median_rerender_ms": 521.4,
+      "samples_ms": [
+        833.0,
+        464.7,
+        497.5,
+        598.0,
+        521.4
+      ]
+    },
+    {
+      "columns": 300,
+      "mounted_controls": 14104,
+      "first_nav_ms": 2454.4,
+      "median_rerender_ms": 1522.2,
+      "samples_ms": [
+        1922.2,
+        1522.2,
+        1492.4,
+        1380.5,
+        1542.6
+      ]
+    }
+  ]
+}
