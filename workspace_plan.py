@@ -293,10 +293,12 @@ class ResearchPlanCard:
                                       on_change=lambda e, i=index: self._set_question(
                                           i, "text", e.control.value or ""),
                                       data=f"plan-q{index}-text")),
+                # SAI Phase 1 (AC-10, audit recommendation 3): the kinds as
+                # buttons, all visible, one click (the dropdown took two).
+                wc.choice_chips(ui, ui.t("plan.q.type"), kinds, question.get("type") or None,
+                                lambda kind, i=index: self._set_question_type(i, kind),
+                                data=f"plan-q{index}-type"),
                 ft.Row([
-                    wc.dropdown(ui, ui.t("plan.q.type"), kinds, question.get("type") or None,
-                                on_select=lambda e, i=index: self._set_question_type(
-                                    i, e.control.value), width=360, data=f"plan-q{index}-type"),
                     wc.button(ui, ui.t("next.add_hypothesis_button", q=number),
                               lambda e, n=number: self.add_hypothesis_for(n), kind="quiet",
                               icon=ft.Icons.ADD, data=f"plan-q{index}-add-hypothesis"),

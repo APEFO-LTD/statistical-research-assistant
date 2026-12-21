@@ -4095,7 +4095,7 @@ STAGE37_REASON = "Fictional: the p-values are two-sided; each sign is compared w
 
 
 def stage37_kinds() -> list[str]:
-    """The kinds of research question, as the plan's dropdown lists them."""
+    """The kinds of research question, as the plan's kind buttons show them."""
     from research_workflow import QUESTION_TYPES
 
     return [T(f"goal.{kind}") for kind in QUESTION_TYPES]
@@ -4176,7 +4176,9 @@ def journey_stage37_hypothesis(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("Q1: the research question and its kind"):
         gui.wait_text(T("plan.q.from_project"), timeout=20)    # Q1 is there by itself
         gui.type_into(T("plan.q.text", n=1), STAGE37_QUESTION)
-        gui.choose(T("plan.q.type"), T("goal.relate"), options=stage37_kinds())
+        # The kinds are buttons since SAI Phase 1 (AC-10): one click picks one.
+        gui.wait_text(T("plan.q.type"), timeout=10)
+        gui.click(T("goal.relate"), control_type=("Button", "Text"))
         gui.wait_text(T("next.add_hypothesis", q=1), timeout=20)
     with journey.step("H1: primary, less (one-sided)"):
         gui.click(T("next.add_hypothesis_button", q=1), control_type="Button")

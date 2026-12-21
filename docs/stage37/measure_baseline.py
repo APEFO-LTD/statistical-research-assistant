@@ -260,8 +260,8 @@ def beginner_37(folder: Path, *, show: bool = True) -> Measured:
     ws.click("project-create")
     ws.done("1 project: title, Create project")
     ws.type("plan-q0-text", QUESTION)               # Q1 is shown by itself
-    ws.choose("plan-q0-type", "relate")
-    ws.done("2 Q1: its text and its kind (a dropdown)")
+    ws.segment("plan-q0-type", "relate")
+    ws.done("2 Q1: its text and its kind (one of the kind buttons)")
     ws.click("next-add-hypothesis")
     ws.type("plan-h0-text", H1)
     ws.click("plan-save")

@@ -454,6 +454,47 @@ def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
     )
 
 
+def choice_chips(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
+                 on_change: Callable[[str], None], *, data=None) -> ft.Control:
+    """One choice among a handful of options, all shown at once as buttons
+    that wrap: one click picks one (a dropdown takes two: open, pick). The
+    chosen one is marked by a check and a border, not by colour alone. Built
+    from buttons like :func:`segmented` (each keyboard focusable, named by its
+    text for screen readers); ``label`` names the group above it."""
+    buttons = []
+    for key, text_value in options:
+        selected = key == value
+        buttons.append(ft.Button(
+            content=text_value, data=key, height=34,
+            icon=ft.Icons.CHECK if selected else None,
+            on_click=lambda e, k=key: on_change(k),
+            style=ft.ButtonStyle(
+                bgcolor=ui.p.accent_subtle if selected else ui.p.surface,
+                color=ui.p.on_accent_subtle if selected else ui.p.text,
+                icon_color=ui.p.on_accent_subtle,
+                side=ft.BorderSide(1.5 if selected else 1,
+                                   ui.p.accent if selected else ui.p.border_strong),
+                shape=ft.RoundedRectangleBorder(radius=ui.radius("control")),
+                elevation=0, padding=ft.Padding.symmetric(horizontal=tk.SPACE_3),
+                text_style=ft.TextStyle(
+                    size=ui.size(14),
+                    weight=ft.FontWeight.W_600 if selected else ft.FontWeight.W_500),
+            ),
+        ))
+    return ft.Column([
+        caption(ui, label),
+        ft.Row(buttons, wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2, data=data),
+    ], spacing=tk.SPACE_1, tight=True)
+
+
+def chosen(group: ft.Control) -> str | None:
+    """The key of the option :func:`choice_chips` shows as chosen, or None."""
+    for control in getattr(group, "controls", ()):
+        if isinstance(control, ft.Button) and control.icon == ft.Icons.CHECK:
+            return control.data
+    return None
+
+
 def dropdown(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
              on_select=None, *, width: int | None = 280, data=None,
              disabled: bool = False, tooltip: str | None = None) -> ft.Dropdown:

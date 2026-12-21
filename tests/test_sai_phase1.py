@@ -496,5 +496,43 @@ class N11FormScrollTests(_Opened, unittest.TestCase):
         self.assertEqual(kwargs.get("offset"), 0)
 
 
+
+# ------------------------------------------------------------- AC-10, theme
+class AC10QuestionKindTests(_Opened, unittest.TestCase):
+    """AC-10: the kind of a research question is one click (all kinds are
+    shown as buttons), so the measured beginner flow meets ≤ 20."""
+
+    def test_the_kinds_are_buttons_and_one_click_chooses_one(self):
+        import flet as ft
+        import research_workflow as rw
+        import workspace_components as wc
+
+        ws = self.opened()
+        ws.app.navigate("project")
+        group = ws.find("plan-q0-type")
+        keys = [b.data for b in ws.controls(group) if isinstance(b, ft.Button)]
+        self.assertEqual(keys, list(rw.QUESTION_TYPES))
+        self.assertIsNone(wc.chosen(group))
+        ws.segment("plan-q0-type", "relate")
+        self.assertEqual(wc.chosen(ws.find("plan-q0-type")), "relate")
+        self.assertEqual(ws.app.pages["project"].plan.draft["questions"][0]["type"], "relate")
+
+
+class DarkThemeTextTests(unittest.TestCase):
+    """Found while checking AC-10 in the dark theme: the text typed in a field
+    and its hint were drawn black on the dark surface, because the theme's
+    text styles had no colour and Flet uses them in place of Flutter's."""
+
+    def test_every_text_style_and_the_hint_take_the_palettes_colours(self):
+        import workspace_tokens as tk
+
+        for mode in ("light", "dark"):
+            p = tk.palette(mode)
+            theme = tk.build_theme(mode)
+            for role in tk.MATERIAL_SIZES:
+                self.assertEqual(getattr(theme.text_theme, role).color, p.text, (mode, role))
+            self.assertEqual(theme.hint_color, p.text_muted, mode)
+
+
 if __name__ == "__main__":
     unittest.main()

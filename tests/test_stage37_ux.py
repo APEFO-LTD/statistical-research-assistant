@@ -6,9 +6,9 @@ measurement aid), driven through the real workspace controls with the Stage 36
 page changes and system dialogs are counted apart. The numbers below are the
 measured ones; docs/STAGE37_UX_RESULTS.md records them with the design's
 thresholds (beginner ≤ 20 interactions, ≤ 5 typed fields, ≤ 4 page changes;
-professor ≤ 6 and ≤ 2). The beginner flow measures 21 interactions, one over
-the threshold: the question's kind is a dropdown (2), where the prototype
-counted one click. Synthetic data only.
+professor ≤ 6 and ≤ 2). The beginner flow measured 21 interactions while the
+question's kind was a dropdown (2); since SAI Phase 1 the kinds are buttons
+(one click) and the flow meets AC-10 with 20. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -43,8 +43,9 @@ class Stage37FlowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             beginner, professor = m.measure_37(Path(folder), show=False)
             try:
-                self.assertEqual(totals(beginner), (21, 5, 4, 2),
+                self.assertEqual(totals(beginner), (20, 5, 4, 2),
                                  "beginner: interactions, typed, page changes, dialogs")
+                self.assertLessEqual(totals(beginner)[0], 20, "AC-10: interactions")
                 self.assertEqual(beginner.pages[:4], ["project", "data", "analyze", "reports"],
                                  "the routes of the flow (the set-up for the professor follows)")
                 self.assertLessEqual(totals(beginner)[1], 5, "AC-10: typed fields")

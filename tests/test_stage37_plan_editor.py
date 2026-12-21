@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import flet as ft  # noqa: E402
+import workspace_components as wc  # noqa: E402
 
 from test_stage36_ux_baseline import CountingWorkspace  # noqa: E402
 from test_stage37_ui import (  # noqa: E402
@@ -41,7 +42,7 @@ class QuestionRowTests(Case):
         ws.app.pages["project"].plan.draft = None         # the page opens the project anew
         ws.app.navigate("project")
         self.assertEqual(ws.find("plan-q0-text").value, QUESTION)
-        self.assertIsNone(ws.find("plan-q0-type").value, "kind not chosen")
+        self.assertIsNone(wc.chosen(ws.find("plan-q0-type")), "kind not chosen")
         self.assertEqual(ws.find("plan-q0-auto").value, T["plan.q.from_project"][0])
         self.assertEqual(ws.find("plan-h0-question").value, "", "not linked to a question")
         self.assertEqual(title(ws), ws.app.t("next.create_analysis", h=1),
@@ -69,7 +70,7 @@ class QuestionRowTests(Case):
         ws = self.workspace()
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         ws.type("plan-h0-text", H1)
         ws.click("plan-save")
@@ -83,7 +84,7 @@ class PlannedVariablesTests(Case):
         ws = self.workspace()
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         ws.type("plan-h0-text", H1)
         return ws
@@ -139,7 +140,7 @@ class PlannedVariablesTests(Case):
         ws.app.projects.create("Fictional study without data")
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         x, y = ws.find("plan-h0-role-x", ft.TextField), ws.find("plan-h0-role-y", ft.TextField)
         self.assertEqual(x.hint_text, T["plan.h.roles_hint"][0])
@@ -167,7 +168,7 @@ class PlannedVariablesTests(Case):
         ws = self.planned_roles()
         ws.choose("plan-h0-role-x", "UCLA")
         ws.check("plan-h0-role-y-AssertiveAction")
-        ws.choose("plan-q0-type", "compare")
+        ws.segment("plan-q0-type", "compare")
         draft = ws.app.pages["project"].plan.draft["hypotheses"][0]
         self.assertNotIn("roles", draft, "x and y are not roles of a group comparison")
         self.assertTrue(ws.find_all("plan-h0-role-group"))

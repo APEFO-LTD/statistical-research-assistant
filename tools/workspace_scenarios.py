@@ -28,7 +28,7 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
-    "data-master",
+    "data-master", "project-plan",
 )
 
 
@@ -103,8 +103,15 @@ async def apply(app, name: str) -> None:
     if name in {"home", "help", "settings"}:
         app.navigate(name)
         return
-    if name == "project":
+    if name in {"project", "project-plan"}:
         await project_page(app)
+        if name == "project-plan":
+            # Q1 with its kind chosen and a hypothesis (the plan's question row).
+            plan = app.pages["project"].plan
+            app.navigate("project")
+            plan._set_question(0, "text", "Is shorter sleep related to higher stress? (fictional)")
+            plan._set_question_type(0, "relate")
+            plan.add_hypothesis_for(1)
         return
     if name in {"projects", "results-stale"}:
         await projects(app)

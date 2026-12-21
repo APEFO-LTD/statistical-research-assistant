@@ -350,7 +350,7 @@ class ReportByHypothesisTests(Case):
         for index, (kind, text, direction) in enumerate(self.PLAN):
             ws.click("plan-add-question")
             ws.type(f"plan-q{index}-text", f"Fictional question {index + 1}?")
-            ws.choose(f"plan-q{index}-type", kind)
+            ws.segment(f"plan-q{index}-type", kind)
             ws.click(f"plan-q{index}-add-hypothesis")
             ws.type(f"plan-h{index}-text", text)
             ws.choose(f"plan-h{index}-direction", direction)

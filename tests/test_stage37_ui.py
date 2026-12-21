@@ -58,7 +58,7 @@ def write_plan(ws, *, direction: str = "less") -> str:
     ws.app.navigate("project")
     ws.click("plan-add-question")
     ws.type("plan-q0-text", QUESTION)
-    ws.choose("plan-q0-type", "relate")
+    ws.segment("plan-q0-type", "relate")
     ws.click("plan-q0-add-hypothesis")
     ws.type("plan-h0-text", H1)
     ws.choose("plan-h0-direction", direction)
@@ -142,7 +142,7 @@ class NextActionBarTests(Case):
         ws.app.navigate("project")
         ws.click("plan-add-question")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         self.assertEqual(title(ws), ws.app.t("next.add_hypothesis", q=1))
         ws.click("next-add-hypothesis")
         hypothesis = ws.app.pages["project"].plan.draft["hypotheses"][0]
