@@ -421,6 +421,9 @@ class WorkspaceApp:
         self.route = route
         self.section = section
         self.area = self.SUB_ROUTES.get(route, route)
+        opener = getattr(self.pages.get(route), "open_section", None)
+        if opener is not None and section:
+            opener(section)           # a page in views shows the section's view (D14)
         self._remember_place()
         if refresh:
             self.render()
@@ -1065,7 +1068,8 @@ class WorkspaceApp:
             pending = s.pending_levels()
             if pending:
                 left.append(wc.chip(ui, ui.t("context.levels_pending", count=pending), "warning",
-                                    icon=ft.Icons.RULE, on_click=lambda e: self.navigate("data"),
+                                    icon=ft.Icons.RULE,
+                                    on_click=lambda e: self.navigate("data", section="variables"),
                                     data="context-pending"))
         else:
             left.append(wc.chip(ui, ui.t("context.no_data"), "neutral",
@@ -1487,6 +1491,34 @@ class DataPage:
         self.options = {"sheet": None, "header_row": "1", "data_start": "", "separator": "auto",
                         "decimal": "auto", "encoding": "auto", "missing": "NA;N/A;NULL",
                         "user_missing": "missing"}
+        self.view = "variables"          # SAI Phase 3: the part of the page shown (VIEWS)
+        self._view_dataset = None        # the dataset that view was chosen for
+
+    # SAI Phase 3 (D14): the page is read in views, one at a time, instead of
+    # one long column (Export was ~7,000 px down for 98 variables). Nothing
+    # is removed; the parts not shown are kept on the page, hidden.
+    VIEWS = {"variables": "data.view.variables", "scales": "data.view.scales",
+             "preview": "data.view.preview", "prepare": "data.view.prepare",
+             "export": "data.view.export"}
+
+    def _set_view(self, key: str) -> None:
+        self.view = key.removeprefix("data-view-")
+        self.app.render()
+
+    def open_section(self, section: str | None) -> None:
+        """A navigation to a part of the page (the journey strip's
+        *Variables*, the context bar's levels to confirm) shows its view."""
+        if section == "variables":
+            self.view = "variables"
+
+    def _dataset_key(self) -> tuple:
+        """Which dataset is open: another one opens at *Variables*, while a
+        new version of the same one (scores, prepared columns) keeps the
+        view. In a project every version has its own dataset id, so the
+        file's name tells the datasets apart."""
+        s = self.app.session
+        name = (s.source_name or "").removesuffix(" (prepared)")
+        return (name, getattr(s, "dataset_survey_id", None))
 
     def build(self) -> ft.Control:
         self.hosted_now = []
@@ -1524,16 +1556,31 @@ class DataPage:
                     col={"xs": 12, "md": 6, "lg": 3}),
         ], spacing=tk.SPACE_3, run_spacing=tk.SPACE_3)
         # SAI Phase 1 (audit N5): what the researcher must do first, the
-        # variable dictionary, comes right after the summary; Export, a
-        # secondary action, follows the preparation work instead of pushing
-        # the dictionary below the fold.
+        # variable dictionary, comes right after the summary. SAI Phase 3
+        # (D14): each part of the work is a view of the page; the dataset's
+        # summary and the next step stay above every view.
+        dataset = self._dataset_key()
+        if dataset != self._view_dataset:
+            self._view_dataset, self.view = dataset, "variables"
+        views = {
+            "variables": [ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables"))],
+            "scales": [ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
+                       ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups"))],
+            "preview": [self._preview(), self._import_options()],
+            "prepare": [self._preparation_card()],
+            "export": [ft.Container(self.export.build(), key=ft.ScrollKey("data-export"))],
+        }
+        shown = self.view if self.view in views else "variables"
+        switch = wc.segmented(ui, [(f"data-view-{name}", ui.t(label))
+                                   for name, label in self.VIEWS.items()],
+                              f"data-view-{shown}", self._set_view, data="data-view", wrap=True)
         return app.constrained(ft.Column([
             ft.Container(header, key=ft.ScrollKey("data-top")), stats, self._next_step(),
-            ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables")),
-            ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
-            ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups")), self._preview(),
-            self._import_options(), self._preparation_card(),
-            ft.Container(self.export.build(), key=ft.ScrollKey("data-export")),
+            ft.Row([switch], wrap=True),      # the switch keeps its own width
+            *(ft.Column(controls, spacing=tk.SPACE_5, visible=name == shown,
+                        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                        data=f"data-view-{name}-panel")
+              for name, controls in views.items()),
             self._sample_picker(),
         ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
@@ -1553,8 +1600,15 @@ class DataPage:
         app, ui, s = self.app, self.app.ui, self.app.session
         pending, total = s.pending_levels(), len(s.variables)
         if pending:
+            # D14: the levels are confirmed in the Variables view. From any
+            # other view (a score made in Prepare, for one) the next step
+            # leads there in one click.
+            actions = [] if self.view not in self.VIEWS or self.view == "variables" else [
+                wc.button(ui, ui.t("next.review_levels"),
+                          lambda e: self._set_view("data-view-variables"), kind="primary",
+                          icon=ft.Icons.RULE, data="data-next-levels")]
             return wc.notice(ui, ui.t("data.next_levels_body", count=pending, total=total), "info",
-                             title=ui.t("next.levels"), data="data-next")
+                             title=ui.t("next.levels"), actions=actions, data="data-next")
         return wc.notice(ui, ui.t("data.next_analyze_body", total=total), "success",
                          title=ui.t("next.analyze"), actions=[
                              wc.button(ui, ui.t("next.choose_analysis"),

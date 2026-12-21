@@ -245,7 +245,9 @@ class HypothesisPanel:
         """Do what the button of the next action names."""
         app = self.app
         plan = app.pages["project"].plan
-        if action in ("sample_data", "review_levels"):
+        if action == "review_levels":
+            app.navigate("data", section="variables")      # the Variables view (D14)
+        elif action == "sample_data":
             app.navigate("data")
         elif action in ("questionnaire", "continue_draft"):
             app.navigate("questionnaires")

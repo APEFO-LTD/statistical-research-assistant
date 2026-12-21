@@ -60,14 +60,22 @@ This is the single continuation document for the SAI work. Decisions are recorde
     - links that never opened under Flet 1.1 (AI privacy policy, release notes);
     - the Results page's "Report copied" confirmation, which was dropped.
 
-- **Phase 3, hybrid desktop UX** (D12, D13), in progress:
+- **Phase 3, hybrid desktop UX** (D12–D14), in progress:
   - a result is read in views — *Summary*, *Tables*, *Checks*, *Report text*, *Provenance* — with the interpretation, AI drafts and exports below them on every view;
   - unconfirmed checks and cautions are named next to the views, and a click shows them; nothing is removed, and no number or confirmation changed;
   - a new result opens at its summary, and going back to a result keeps the chosen view;
   - pinned by `tests/test_sai_phase3.py`; the three web checks that tick a result's check run on a `results-checks` scenario, and the scroll check is now stricter;
   - the Windows journeys open the *Tables* or *Checks* view where they read them;
   - Home leads with the research projects; the four start tiles follow under *Other ways to start*;
-  - an empty Data page has one *Open CSV / Excel…* (it had two).
+  - an empty Data page has one *Open CSV / Excel…* (it had two);
+  - the Data page is read in views (D14): *Variables*, *Scales*, *Preview*, *Prepare* and *Export*, under the dataset's summary and next step:
+    - with the 98-variable master fixture, *Export* and *Add a scale* are one click away and on the first screen; they were about 7,400 px and 6,300 px down;
+    - nothing is removed, and no confirmation changed; the next step leads to *Variables* while levels are still to be confirmed;
+    - a measured flow now fails if it operates a control in a view that is not shown (`strict_views`). This corrected one count: the re-measured Stage 36 beginner flow is 23 interactions, not 22 (D14);
+    - AC-10 stays at 20 and the eleven scales take 48 (≤ 50);
+    - the Windows journeys show the *Scales* or *Export* view first, and a new screenshot scenario, `data-export`, shows the Export view.
+    - the recorded Stage 37 flows (`tools/ux_metrics.py`) follow the views too: a control counts as on screen only in the view that is shown, and T10 opens each reliability result from the Results list;
+  - fixed on the way, in *Data → Prepare*: scoring a second scale by its name group crashed after *Apply transformation* ("Frozen controls cannot be updated", the Issue #80 kind). The crash was there before Phase 3 (reproduced on `ac361d8`). A column now keeps its box from one working copy to the next; pinned by `test_a_second_scale_by_its_name_group_after_apply`.
 
 ## Remaining (in order)
 
@@ -82,7 +90,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
-3. **Phase 3, the rest:** the Data page in views (*Variables* | *Scales* | *Preview* | *Prepare* | *Export*; adaptive UX specification §3.5 and audit recommendation 2: Export is today ~7,000 px down for 98 variables); the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); scales; the long item diagnostics folded inside *Tables*.
+3. **Phase 3, the rest:** the project page's three question boxes (audit: *Question*, *Objectives and research questions* and *Research question Q1*; they feed the AC-10 flow, so a change must be measured against its pinned counts); the long item diagnostics folded inside *Tables*.
 4. **Phase 4:** Guided, Standard and Expert as one vertical slice, with the command palette (`Ctrl+K`).
 5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
@@ -96,13 +104,17 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `9c8d546` Phase 1 checkpoint | not completed locally (the run was stopped) | unittest, update, windows-ocr-bundle, native-dpi, research-journey, sqlite, workspace-screenshots passed. pruned-runtime failed: `MigrationIntegrityTests` compared `last_opened_at`, which moved by a second (fixed in `8d60a22`). gui-journeys failed: in *import-resume*, the restarted program's window stayed hidden for 301 s, although its log says the window guard showed it after 3.5 s; every journey after it then had no window. installer: the installed program passed 25 of 26 journeys; *export-data* failed in the test driver (below). |
 | `b9444f6` Phase 2 | 1,912 tests, 1 failure: a chart test took the sidebar's new mark for the chart image (fixed in `d8517b1`) | unittest failed (the same test); pruned-runtime failed (as above); update and windows-ocr-bundle passed. installer: 24 of 26 journeys passed; *export-data* and, once, *review-120* failed in the test driver (below). |
 | `d8517b1` Phase 2 aligned | 1,923 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, research-journey, sqlite, workspace-screenshots, unittest, pruned-runtime, update and windows-ocr-bundle passed. installer: the unsigned installer was built and installed; 25 of 26 journeys passed on the installed program; *export-data* failed in the test driver (below). gui-journeys was running. |
-| `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | running |
+| `8d60a22` migration test fix | test-only change; the test was also run with a 1.2 s pause before the migrating open: passed | build (a, b), compare, native-dpi, pruned-runtime (the fixed test), unittest, update, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. gui-journeys: 25 of 26 journeys passed, *import-resume* included; *export-data* failed in the test driver (below). installer: 25 of 26 journeys passed on the installed program; *export-data* failed in the test driver. |
+| `21a584e` Phase 3: result views, Home, empty Data page | 1,936 tests, all passed (14 skipped) | build (a, b), compare, native-dpi, pruned-runtime, unittest, windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. update failed: in *installed-data*, a click on *Create project* had no effect (below), and *update-a-to-b* then had no project to open. gui-journeys and installer were running. |
+| `ac361d8` Windows driver: Export and review-120 | the 13 test modules that use the Windows driver: 165 tests, all passed | build (a, b), compare, native-dpi, update (*installed-data* passed), windows-ocr-bundle, research-journey, sqlite and workspace-screenshots passed. unittest, pruned-runtime, gui-journeys and installer were running. |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
 - *review-120* (once, `b9444f6`): the tree was read 1.5 s after the click on item 60 and did not list the row, although the screenshot and tree saved at the failure show item 60 in place (y = 832). The driver now reads the tree again for up to 4 s; a row that left the screen still fails the step, and the 40 px limit is unchanged.
 
-Both driver changes are in the commit after `21a584e`.
+Both driver changes are in `ac361d8`. With the Data page in views, *export-data* now shows the *Export* view first and needs no longer search.
+
+The *installed-data* failure on `21a584e` (update job) is not explained yet. The screen recording saved by the run shows the click: *Create project* takes its pressed colour and the title field loses focus. Then nothing happens: no project, no message and no error. The same program passed this journey on `ac361d8`, and in every installer job. Flet 1.1 drops an event whose control is no longer on the page, and logs that only at debug level; this is a possible cause, not a proven one. It is watched on the next runs, and is not counted as passed.
 
 The hidden window after a restart (`9c8d546`, *import-resume*) is not explained yet. It is the same kind of failure as the intermittent `stage36-tasks` restart (D9). It is watched on the next Windows runs, and is not counted as passed.
 
@@ -122,8 +134,8 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 3 continues with the Data page in views, like the result views (D12): *Variables* | *Scales* | *Preview* | *Prepare* | *Export* on the same page and the same state, one view at a time, nothing removed, and every confirmation unchanged (the bulk use of suggestions still needs the researcher's tick). The Windows journeys that use the scales, the groups, the preparation or the export then click their view first (`tools/windows_gui_e2e.py`), and the web state checks are run again.
+Phase 3 continues with the project page's three question boxes (*Question*, *Objectives and research questions* and *Research question Q1*), measured against the AC-10 pins, and then the long item diagnostics folded inside *Tables*.
 
-Then: the project page's three question boxes (measured against the AC-10 pins), and Phase 4 (Guided, Standard and Expert on one state; an estimator is never switched automatically because an assumption test crossed a threshold).
+Then Phase 4: Guided, Standard and Expert on one state. An estimator is never switched automatically because an assumption test crossed a threshold.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.

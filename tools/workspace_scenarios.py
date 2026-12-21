@@ -29,7 +29,7 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
-    "data-master", "project-plan", "help-about", "results-checks",
+    "data-master", "project-plan", "help-about", "results-checks", "data-export",
 )
 
 
@@ -137,15 +137,18 @@ async def apply(app, name: str) -> None:
             explanations="standard")
         app.navigate("settings")
         return
-    if name == "data-master":
+    if name in {"data-master", "data-export"}:
         # SAI Phase 1 (audit N5/N6): the 98-column synthetic master fixture,
-        # the wide dictionary and preview the audit found clipped.
+        # the wide dictionary and preview the audit found clipped. SAI Phase
+        # 3 (D14): data-export shows the page's Export view.
         import tempfile
         from windows_gui_e2e import master_fixture
 
         folder = Path(tempfile.mkdtemp(prefix="sai-master-"))
         await app.load_path(str(master_fixture(folder)))
         app.navigate("data")
+        if name == "data-export":
+            app.pages["data"]._set_view("data-view-export")
         return
     if name in {"data", "guided", "results", "catalog", "form", "reports", "results-checks"}:
         await app.load_sample("sample_scale.csv")

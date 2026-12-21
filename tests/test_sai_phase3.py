@@ -1,11 +1,13 @@
 """SAI Phase 3 (hybrid desktop UX): a result is read in views (summary,
-tables, checks, report text, provenance) instead of one long column.
+tables, checks, report text, provenance) instead of one long column (D12),
+and so is the Data page (variables, scales, preview, prepare, export; D14).
 
-Nothing is removed: every section of a result is still built, one view is
-shown at a time, the unconfirmed checks and cautions are named next to the
-views on every other view, and what the researcher acts on (interpretation,
-AI drafts, exports) stays below the views. Fictional data only; drives the
-real controls through the test harness."""
+Nothing is removed: every section is still built, one view is shown at a
+time, the unconfirmed checks and cautions are named next to the views on
+every other view, and what the researcher acts on (interpretation, AI
+drafts, exports) stays below the result views; the dataset's summary and
+next step stay above the Data views. Fictional data only; drives the real
+controls through the test harness."""
 
 from __future__ import annotations
 
@@ -206,6 +208,170 @@ class HomeAndDataTests(unittest.TestCase):
         self.assertEqual([b.data for b in buttons], ["data-open"])
         with self.assertRaises(AssertionError):
             ws.find("data-empty")
+
+
+DATA_VIEWS = ("variables", "scales", "preview", "prepare", "export")
+DATA_INSIDE = {"variables": ("data-accept-confirm", "data-accept", "data-dictionary"),
+               "scales": ("scales-card", "scales-add", "groups-card"),
+               "preview": ("data-preview", "data-import-options", "data-reimport"),
+               "prepare": ("data-preparation", "data-prepare"),
+               "export": ("export-data", "export-format-data", "export-save-data")}
+
+
+class DataViewTests(unittest.TestCase):
+    """SAI Phase 3 (D14): the Data page is read in views. The dataset's
+    summary and the next step stay above them; nothing is removed."""
+
+    def workspace(self, language: str = "en") -> Workspace:
+        ws = Workspace(language=language)
+        self.addCleanup(ws.close)
+        ws.run(ws.app.load_sample("sample_scale.csv"))
+        ws.app.navigate("data")
+        return ws
+
+    def panel(self, ws: Workspace, name: str):
+        return ws.find(f"data-view-{name}-panel", ft.Column)
+
+    def shown(self, ws: Workspace) -> list[str]:
+        return [name for name in DATA_VIEWS if self.panel(ws, name).visible]
+
+    def inside(self, ws: Workspace, name: str) -> set:
+        return {getattr(c, "data", None) for c in ws.controls(self.panel(ws, name))}
+
+    def labels(self, ws: Workspace) -> list[tuple[str, str]]:
+        return [(c.data, c.content) for c in ws.controls(ws.find("data-view"))
+                if isinstance(c, ft.Button)]
+
+    def test_a_dataset_opens_at_its_variables_with_every_view_offered(self):
+        ws = self.workspace()
+        self.assertEqual(self.shown(ws), ["variables"])
+        self.assertEqual(self.labels(ws), [
+            ("data-view-variables", "Variables"), ("data-view-scales", "Scales"),
+            ("data-view-preview", "Preview"), ("data-view-prepare", "Prepare"),
+            ("data-view-export", "Export")])
+
+    def test_one_view_at_a_time_and_nothing_is_removed(self):
+        ws = self.workspace()
+        for name in DATA_VIEWS:
+            ws.segment("data-view", f"data-view-{name}")
+            self.assertEqual(self.shown(ws), [name])
+            for other in DATA_VIEWS:          # every part is still on the page
+                self.assertTrue(set(DATA_INSIDE[other]) <= self.inside(ws, other), other)
+
+    def test_the_summary_and_the_next_step_stay_above_every_view(self):
+        ws = self.workspace()
+        ws.segment("data-view", "data-view-export")
+        order = data_order(ws, ["data-open", "data-source-name", "data-next", "data-view",
+                                *(f"data-view-{name}-panel" for name in DATA_VIEWS),
+                                "data-sample"])
+        self.assertEqual(order[:4], ["data-open", "data-source-name", "data-next", "data-view"])
+        self.assertEqual(order[-1], "data-sample")
+        for name in DATA_VIEWS:
+            self.assertNotIn("data-next", self.inside(ws, name))
+
+    def test_a_new_version_keeps_the_view_and_another_dataset_opens_at_variables(self):
+        ws = self.workspace()
+        ws.segment("data-view", "data-view-scales")
+        session = ws.app.session
+        frame = session.df.copy()
+        frame["stress_total"] = frame[["stress_q1", "stress_q2"]].sum(axis=1)
+        session.add_derived_column(frame, "stress_total", "scale",
+                                   {"kind": "test", "params": {}, "output_columns": ["stress_total"]})
+        ws.app.render()
+        self.assertEqual(self.shown(ws), ["scales"], "a score of the same dataset")
+        ws.run(ws.app.load_sample("sample_three_groups.csv"))
+        ws.app.navigate("data")
+        self.assertEqual(self.shown(ws), ["variables"], "another dataset")
+
+    def test_the_levels_to_confirm_lead_to_the_variables_view(self):
+        ws = self.workspace()
+        self.assertTrue(ws.app.session.pending_levels())
+        ws.segment("data-view", "data-view-export")
+        ws.click("context-pending")
+        self.assertEqual((ws.app.route, self.shown(ws)), ("data", ["variables"]))
+        ws.segment("data-view", "data-view-preview")
+        ws.app.navigate("analyze")
+        ws.click("journey-variables")             # the journey strip's Variables step
+        self.assertEqual((ws.app.route, self.shown(ws)), ("data", ["variables"]))
+        ws.segment("data-view", "data-view-preview")
+        ws.app.navigate("home")
+        ws.app.navigate("data")                   # the page keeps the view chosen
+        self.assertEqual(self.shown(ws), ["preview"])
+
+    def test_the_next_step_leads_to_the_variables_from_another_view(self):
+        # A score made in Prepare needs its level confirmed: the next step,
+        # above every view, offers the Variables view in one click.
+        ws = self.workspace("lv")
+        self.assertTrue(ws.app.session.pending_levels())
+        self.assertEqual(ws.find_all("data-next-levels"), [], "already at the variables")
+        for name in ("scales", "preview", "prepare", "export"):
+            ws.segment("data-view", f"data-view-{name}")
+            button = ws.find("data-next-levels", ft.Button)
+            self.assertEqual(button.content, "Pārskatīt mainīgos")
+            self.assertIn(button, ws.controls(ws.find("data-next")))
+            ws.click("data-next-levels")
+            self.assertEqual(self.shown(ws), ["variables"])
+            self.assertEqual(ws.find_all("data-next-levels"), [])
+        ws.check("data-accept-confirm")          # the suggestions, accepted in the Variables view
+        ws.click("data-accept")
+        self.assertFalse(ws.app.session.pending_levels())
+        ws.segment("data-view", "data-view-export")
+        self.assertEqual(ws.find_all("data-next-levels"), [], "nothing left to confirm")
+        self.assertIn(ws.find("data-next-analyze", ft.Button), ws.controls(ws.find("data-next")))
+
+    def test_the_preparation_tools_stay_hosted_when_the_view_changes(self):
+        # Issue #80: the classic preparation panel is a hosted control,
+        # changed in place; switching views must neither rebuild nor freeze it.
+        ws = self.workspace()
+        ws.segment("data-view", "data-view-prepare")
+        ws.click("data-prepare")
+        page = ws.app.pages["data"]
+        panel = page._preparation[0]
+        self.assertIn(panel, page.hosted_now)
+        epoch = ws.app._page_epoch
+        for name in ("export", "variables", "prepare"):
+            ws.segment("data-view", f"data-view-{name}")
+            self.assertIs(page._preparation[0], panel)
+            self.assertIn(panel, page.hosted_now)
+            self.assertIn(panel, ws.controls(self.panel(ws, "prepare")))
+        self.assertEqual(ws.app._page_epoch, epoch, "the hosted panel was added once")
+        ws.app.update_hosted(panel)               # its own changes are still sent
+
+    def test_export_and_the_scales_are_one_click_and_one_screen_away(self):
+        # The 98-variable master fixture: the former single column put Export
+        # ≈ 7,400 px down (tools/ux_metrics.Layout estimate).
+        import tempfile
+        import warnings
+
+        sys.path.insert(0, str(ROOT / "tools"))
+        import ux_metrics as um
+        import windows_gui_e2e as e2e
+
+        warnings.simplefilter("ignore")
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        self.assertTrue(ws.run(ws.app.load_path(str(e2e.master_fixture(Path(folder.name))))))
+        ws.app.navigate("data")
+
+        def top(data):
+            layout = um.Layout(ws.app.page_control.controls[0], ws.app.content_width,
+                               ws.page.width)
+            return layout.boxes[id(ws.find(data))][1]
+
+        for view, data in (("export", "export-data"), ("scales", "scales-add")):
+            ws.segment("data-view", f"data-view-{view}")
+            self.assertLess(top(data), 800, f"{data} on the first screen")
+
+    def test_the_view_labels_are_translated(self):
+        for language, labels in (("lv", ["Mainīgie", "Skalas", "Priekšskatījums",
+                                         "Sagatavošana", "Eksports"]),
+                                 ("ru", ["Переменные", "Шкалы", "Предпросмотр",
+                                         "Подготовка", "Экспорт"])):
+            with self.subTest(language=language):
+                ws = self.workspace(language)
+                self.assertEqual([label for _, label in self.labels(ws)], labels)
 
 
 class ScenarioTests(unittest.TestCase):

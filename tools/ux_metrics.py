@@ -104,7 +104,8 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import flet as ft  # noqa: E402
 
 import stage36_fixtures as fx  # noqa: E402
-from test_stage36_ux_baseline import LEVELS as STAGE36_LEVELS, CountingWorkspace  # noqa: E402
+from test_stage36_ux_baseline import (  # noqa: E402
+    LEVELS as STAGE36_LEVELS, CountingWorkspace, hidden_ids)
 from workspace_harness import FakePage  # noqa: E402
 import workspace_tokens as tk  # noqa: E402
 
@@ -659,6 +660,8 @@ class Meter(CountingWorkspace):
     repeated variable selections, focus losses, re-renders and the scroll
     estimate. Interactions outside a task (set-up) are not recorded."""
 
+    strict_views = True        # only what is on screen (SAI Phase 3, D14)
+
     def __init__(self, root: Path, recorder: Recorder, *, width: int = 1440, height: int = 800):
         # The program's own start, not the harness's direct WorkspaceApp: the
         # same data folder at every start (a restart), settings beside it.
@@ -855,9 +858,11 @@ class Meter(CountingWorkspace):
         """Of the controls ``candidates`` (data keys) that do the same, the one
         on the page that needs the least scrolling, and that distance."""
         best, distance = None, math.inf
+        hidden = hidden_ids(self.page.controls[0])
         for data in candidates:
-            if self.find_where(lambda c, d=data: getattr(c, "data", None) == d) is None:
-                continue
+            control = self.find_where(lambda c, d=data: getattr(c, "data", None) == d)
+            if control is None or id(control) in hidden:
+                continue        # not on the page, or in a view that is not shown (D14)
             away = self.reach(data)
             if away < distance:
                 best, distance = data, away
@@ -917,6 +922,10 @@ class Meter(CountingWorkspace):
 
     def _observe(self, kind: str, control, label: str, run, *, value=None, field=False):
         """Run one interaction on ``control`` through ``run`` and observe it."""
+        if self.strict_views and self.page.controls:
+            if id(control) in hidden_ids(self.page.controls[0]):
+                raise AssertionError(f"{label} is in a part of the page that is not shown: "
+                                     "show its view first")
         segment = self.segment
         scrolled = segment.scroll_px if segment is not None else 0.0
         if segment is not None:
@@ -1149,6 +1158,7 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
 
         with rec.task(ws, "T3") as seg:
             seg.facts["fixture"] = "Stage 37 master, SYN_LON_01–20"
+            ws.segment_click("data-view", "data-view-prepare")     # the Prepare view (D14)
             ws.click("data-prepare")
             prep = _preparation(ws)
             ws.choose_control(prep["method"], "Transformation", "scale")
@@ -1168,6 +1178,8 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
             expected = session.df[list(LON_ITEMS)].mean(axis=1)
             ensure((session.df[LON_SCORE] - expected).abs().max() < 1e-9, "a wrong score")
             if session.level(LON_SCORE) != "scale":
+                if present(ws, "data-next-levels"):
+                    ws.click("data-next-levels")     # the Variables view, from the next step (D14)
                 ws.choose(f"level-{LON_SCORE}", "scale")
             ensure(session.level(LON_SCORE) == "scale", "the score's level is not confirmed")
             ws.click("nav-analyze")
@@ -1371,7 +1383,7 @@ def scales_student(rec: Recorder, root: Path, files: dict, *, width: int, height
         with rec.task(ws, "T9") as seg:
             seg.facts["fixture"] = "Stage 37 master: SYN_LON, SYN_SUP, SYN_WELL, SYN_COPE 1–7"
             before = len(session.results)
-            if present(ws, "scales-add"):
+            if exists(ws, "scales-add"):          # in the Scales view since D14
                 seg.facts["path"] = "scales register (Data page)"
                 _register_path(ws)
             else:
@@ -1398,6 +1410,7 @@ def scales_student(rec: Recorder, root: Path, files: dict, *, width: int, height
 
 
 def _register_path(ws: Meter) -> None:
+    ws.segment_click("data-view", "data-view-scales")          # the Scales view (D14)
     for name, items, method, minimum, by_range in FOUR_SCALES:
         ws.click("scales-add")
         ws.type("scales-name", name)
@@ -1417,6 +1430,7 @@ def _register_path(ws: Meter) -> None:
 
 def _single_scale_path(ws: Meter) -> None:
     session = ws.app.session
+    ws.segment_click("data-view", "data-view-prepare")         # the Prepare view (D14)
     ws.click("data-prepare")
     prep = _preparation(ws)
     ws.choose_control(prep["method"], "Transformation", "scale")
@@ -1445,6 +1459,8 @@ def _single_scale_path(ws: Meter) -> None:
         ws.click("data-accept")
     for name in scores:
         if session.level(name) != "scale":
+            if present(ws, "data-next-levels"):
+                ws.click("data-next-levels")     # the Variables view, from the next step (D14)
             ws.choose(f"level-{name}", "scale")
     for name, items, _, _, by_range in FOUR_SCALES:
         if ws.app.route != "analyze":
@@ -1490,16 +1506,28 @@ def scales_professor(rec: Recorder, root: Path, facts: dict, *, width: int,
                     elif ws.app.route != "results":
                         ws.click("nav-results")
                     if not ws.find_all(f"result-detail-{entry.id}"):
-                        ws.choose("results-picker", str(entry.id))
+                        # The Results list in a wide window, its picker in a narrow one.
+                        if present(ws, f"result-{entry.id}"):
+                            ws.click(f"result-{entry.id}")
+                        else:
+                            ws.choose("results-picker", str(entry.id))
                 ws.read(f"result-detail-{entry.id}")
             seg.facts["results"] = len(results)
     finally:
         ws.close()
 
 
-def present(ws: Meter, data: str) -> bool:
-    """Whether a control with exactly this data key is on screen."""
+def exists(ws: Meter, data: str) -> bool:
+    """Whether the program has a control with exactly this data key on this
+    page, in any of its views: what the program offers, not what is shown."""
     return ws.find_where(lambda c: getattr(c, "data", None) == data) is not None
+
+
+def present(ws: Meter, data: str) -> bool:
+    """Whether a control with exactly this data key is on screen: on the
+    page, and not in a view that is not shown (D14)."""
+    control = ws.find_where(lambda c: getattr(c, "data", None) == data)
+    return control is not None and id(control) not in hidden_ids(ws.page.controls[0])
 
 
 def item_choices(ws: Meter) -> int:

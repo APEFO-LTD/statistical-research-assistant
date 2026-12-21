@@ -32,3 +32,15 @@ The Summary view keeps its reviewed label (`results.answer`); the card titles in
 | `results.view.provenance` | Provenance | Izcelsme | Происхождение |
 | `results.view.cautions` | Cautions: {count} | Brīdinājumi: {count} | Предупреждения: {count} |
 | `home.start` | Other ways to start | Citi veidi, kā sākt | Другие способы начать |
+
+## Phase 3 — the views of the Data page
+
+The LV and RU words are those of reviewed labels elsewhere (`data.variables`, `scales.title`, `groups.preview`), except *Sagatavošana* / *Подготовка* and *Eksports* / *Экспорт*, which are new. The card titles inside the views keep their reviewed texts.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `data.view.variables` | Variables | Mainīgie | Переменные |
+| `data.view.scales` | Scales | Skalas | Шкалы |
+| `data.view.preview` | Preview | Priekšskatījums | Предпросмотр |
+| `data.view.prepare` | Prepare | Sagatavošana | Подготовка |
+| `data.view.export` | Export | Eksports | Экспорт |

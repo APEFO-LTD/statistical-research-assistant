@@ -2298,6 +2298,13 @@ _SAI_TEXTS = {
                               "Предупреждения: {count}"),
     # SAI Phase 3: Home, below the research projects.
     "home.start": ("Other ways to start", "Citi veidi, kā sākt", "Другие способы начать"),
+    # SAI Phase 3 (D14): the views of the Data page. "Prepare" is the name
+    # the messages already use ("Recode it in Data → Prepare first").
+    "data.view.variables": ("Variables", "Mainīgie", "Переменные"),
+    "data.view.scales": ("Scales", "Skalas", "Шкалы"),
+    "data.view.preview": ("Preview", "Priekšskatījums", "Предпросмотр"),
+    "data.view.prepare": ("Prepare", "Sagatavošana", "Подготовка"),
+    "data.view.export": ("Export", "Eksports", "Экспорт"),
 }
 T.update(_SAI_TEXTS)
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

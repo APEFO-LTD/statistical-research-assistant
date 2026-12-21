@@ -2559,6 +2559,7 @@ def journey_stage36_groups(gui: Gui, work: Path, journey: Journey) -> None:
     accept_levels(gui, journey)
     with journey.step("the existing UCLA_Level is offered for UCLA"):
         nav(gui, "nav.data")
+        data_view(gui, "scales")           # groups from a scale: the Scales view (D14)
         gui.choose(T("groups.source"), "UCLA", options=["Age", "UCLA", *SCALES])
         gui.wait_text("UCLA_Level already groups UCLA", timeout=20)
     with journey.step("three quantile groups previewed, then created"):
@@ -3882,6 +3883,17 @@ def result_view(gui: Gui, name: str) -> None:
     time.sleep(0.8)
 
 
+def data_view(gui: Gui, name: str) -> None:
+    """Show one view of the Data page (SAI Phase 3, D14): ``variables``,
+    ``scales`` (with the groups from a scale), ``preview`` (with the import
+    options), ``prepare`` or ``export``. A dataset opens at its variables;
+    the page keeps the view chosen."""
+    from workspace_shell import DataPage
+
+    gui.click(regex=segment(T(DataPage.VIEWS[name])), control_type="Button")
+    time.sleep(0.8)
+
+
 def open_interpretation(gui: Gui) -> None:
     """Open a result's Interpretation section (it holds the researcher's
     note), unless it is open already: a click on an open section closes it.
@@ -4499,12 +4511,12 @@ def journey_export_data(gui: Gui, work: Path, journey: Journey) -> None:
     open_data(gui, journey, csv_path)
     with journey.step("the Export card offers a copy of the data first"):
         nav(gui, "nav.data")
+        # SAI Phase 3 (D14): Export is a view of the Data page, one click
+        # away (it was below the 98-row dictionary, the scales, the groups,
+        # the preview and the preparation).
+        data_view(gui, "export")
         gui.wait_text(T("export.title.data"))
-        # SAI Phase 1 (audit N5) put Export after the preparation work: below
-        # the 98-row dictionary, the scales, the groups and the preview. The
-        # driver scrolls down to it as a person does; 15 s of scrolling ended
-        # at the preview (CI, 9c8d546 to d8517b1).
-        gui.find(T("export.save.xlsx"), control_type=("Button", "Text"), timeout=60)
+        gui.find(T("export.save.xlsx"), control_type=("Button", "Text"))
     options = export_options()
     for kind, name in EXPORT_FILES:
         target = work / name
@@ -4958,6 +4970,7 @@ def scales_register_steps(gui: Gui, journey: Journey, offered: int) -> None:
     """The scales register on the Data page, clicked with the mouse."""
     with journey.step("scales register: a scale added, named and its items searched"):
         nav(gui, "nav.data")
+        data_view(gui, "scales")           # the register: the Scales view (D14)
         find_text(gui, T("scales.add"), exact=True, control_type="Button", timeout=60,
                   moves=80)
         gui.click(T("scales.add"), control_type="Button")

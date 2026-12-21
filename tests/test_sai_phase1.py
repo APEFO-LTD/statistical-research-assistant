@@ -582,6 +582,8 @@ class ElevenScalesTests(_Opened, unittest.TestCase):
 
         ws.type = counted_type
         ws.counts.clear()
+        ws.strict_views = True                    # only what is on screen (SAI Phase 3, D14)
+        ws.segment("data-view", "data-view-scales")       # the Scales view: one click
         for name, items, method, minimum, by_range in ELEVEN_SCALES:
             ws.click("scales-add")
             ws.type("scales-name", name)
@@ -605,7 +607,7 @@ class ElevenScalesTests(_Opened, unittest.TestCase):
             ws.click("scales-check-all")
         interactions = ws.total + len(segments)
         self.assertLessEqual(interactions, 50, "11 scales: interactions")
-        self.assertEqual(interactions, 11 * 4 + 3)
+        self.assertEqual(interactions, 1 + 11 * 4 + 3)   # the view, 4 per scale, 3 for all
         self.assertEqual(len(typed), 11 * 2 + 8, "typed fields (names, minimums, 8 ranges)")
         frame = session.df
         for name, items, method, minimum, _ in ELEVEN_SCALES:

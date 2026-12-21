@@ -26,8 +26,31 @@ import stage36_fixtures as fx  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 
 
+def hidden_ids(root) -> set[int]:
+    """``id()`` of every control under a part of the page that is not shown
+    (``visible=False`` on it or above it)."""
+    from ux_inventory import _children
+
+    hidden, seen, stack = set(), set(), [(root, False)]
+    while stack:
+        control, under = stack.pop()
+        if control is None or id(control) in seen:
+            continue
+        seen.add(id(control))
+        under = under or getattr(control, "visible", True) is False
+        if under:
+            hidden.add(id(control))
+        stack.extend((child, under) for child in _children(control))
+    return hidden
+
+
 class CountingWorkspace(Workspace):
     """The workspace harness, counting what a researcher does."""
+
+    # SAI Phase 3 (D14): pages are read in views. A measured flow sets this,
+    # so that a control in a view that is not shown cannot be operated
+    # without the click that shows its view (and is counted).
+    strict_views = False
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -38,7 +61,17 @@ class CountingWorkspace(Workspace):
     def total(self) -> int:
         return sum(self.counts.values())
 
+    def on_screen(self, data: str) -> None:
+        """With ``strict_views``: fail if the control ``data`` is not shown."""
+        if not self.strict_views or not self.page.controls:
+            return
+        control = self.find(data)
+        if id(control) in hidden_ids(self.page.controls[0]):
+            raise AssertionError(f"{data} is in a part of the page that is not shown: "
+                                 "show its view first")
+
     def click(self, data: str):
+        self.on_screen(data)
         self.counts["click"] += 1
         before = self.app.route
         result = super().click(data)
@@ -47,20 +80,32 @@ class CountingWorkspace(Workspace):
         return result
 
     def choose(self, data: str, value):
+        self.on_screen(data)
         self.counts["choose"] += 2          # open the list, pick the entry
         return super().choose(data, value)
 
     def check(self, data: str, value: bool = True):
+        self.on_screen(data)
         self.counts["check"] += 1
         return super().check(data, value)
+
+    def type(self, data: str, value: str):
+        self.on_screen(data)
+        return super().type(data, value)
+
+    def segment(self, data: str, key: str):
+        self.on_screen(data)
+        return super().segment(data, key)
 
 
 LEVELS = {"Code": "id", "Age": "scale", "Sex": "nominal", "UCLA": "scale",
           "UCLA_Level": "ordinal", **{name: "scale" for name in fx.SCALES}}
 
 
-def prepared_workspace(root=None) -> CountingWorkspace:
+def prepared_workspace(root=None, *, strict: bool = False) -> CountingWorkspace:
+    """``strict``: only what is on screen can be operated (a measured flow)."""
     ws = CountingWorkspace(root=root)
+    ws.strict_views = strict
     if not ws.app.projects.active:
         ws.app.projects.create("Fictional UX study")
     assert ws.run(ws.app.load_path(str(fx.fixture(fx.CSV))))
@@ -84,7 +129,7 @@ class Stage36Workflows(unittest.TestCase):
     def test_eight_correlations_in_one_batch(self):
         """Target (spec §4): goal, UCLA, the scales, Run — the researcher
         stays in the task and sees one table of 8 pairs."""
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         entries = ws.app.session.results
@@ -101,7 +146,7 @@ class Stage36Workflows(unittest.TestCase):
 
     def test_return_to_the_task_and_run_it_again(self):
         """Target (spec §15): back to the earlier settings in 1–2 actions."""
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         ws.click("nav-results")
@@ -118,7 +163,7 @@ class Stage36Workflows(unittest.TestCase):
 
     def test_groups_on_the_same_eight_scales(self):
         """The second question reuses the first task's eight scales in one action."""
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         task = ws.app.session.tasks[0]
@@ -140,7 +185,7 @@ class Stage36Workflows(unittest.TestCase):
               "(before: refused after Run)")
 
     def test_a_single_group_comparison_by_a_small_level_variable(self):
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         ws.click("nav-analyze")
         ws.click("goal-compare")
@@ -162,7 +207,7 @@ class Stage36Workflows(unittest.TestCase):
 
         import analysis_runs
 
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         entry = ws.app.session.results[0]
@@ -190,7 +235,7 @@ class Stage36Workflows(unittest.TestCase):
 
         import image_clipboard
 
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         ws.click("task-edit-chart")
@@ -208,7 +253,7 @@ class Stage36Workflows(unittest.TestCase):
         add the task's result (one family of 8), open Reports, export."""
         from docx import Document
 
-        ws = prepared_workspace()
+        ws = prepared_workspace(strict=True)
         self.addCleanup(ws.close)
         eight_correlations(ws)
         ws.counts.clear()
@@ -230,7 +275,7 @@ class Stage36Workflows(unittest.TestCase):
         import tempfile
 
         with tempfile.TemporaryDirectory() as folder:
-            ws = prepared_workspace(root=Path(folder))
+            ws = prepared_workspace(root=Path(folder), strict=True)
             try:
                 eight_correlations(ws)
                 project_id = ws.app.projects.info().id
@@ -238,6 +283,7 @@ class Stage36Workflows(unittest.TestCase):
             finally:
                 ws.close()
             again = CountingWorkspace(root=Path(folder))
+            again.strict_views = True
             try:
                 again.app.projects.open(project_id)
                 tasks = again.app.session.tasks

@@ -60,7 +60,9 @@ class Stage37FlowTests(unittest.TestCase):
                 professor.close()
 
     def test_the_stage_36_and_today_baselines_are_unchanged(self):
-        """The 37.0b pages add no step to the flows measured before it."""
+        """The 37.0b pages add no step to the flows measured before it. SAI
+        Phase 3 (D12) adds one click to the Stage 36 beginner flow: its
+        review ticks are in the result's Checks view (22 → 23)."""
         m = measurement()
         with tempfile.TemporaryDirectory() as folder:
             facts = self._quiet(m.beginner, Path(folder))
@@ -76,7 +78,7 @@ class Stage37FlowTests(unittest.TestCase):
             result = function(*args)
         text = out.getvalue()
         if function.__name__ == "beginner":
-            assert "TOTAL" in text and " 22     10      5" in text, text
+            assert "TOTAL" in text and " 23     10      5" in text, text
         else:
             assert " 14      0      6" in text, text
         return result

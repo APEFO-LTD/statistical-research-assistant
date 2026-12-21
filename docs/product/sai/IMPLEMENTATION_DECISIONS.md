@@ -236,3 +236,44 @@ The audit and the adaptive UX specification ask for results in tabs instead of o
   Nothing was removed, and no action changed. Only the order changed, and the new heading *Other ways to start* (LV/RU drafts in `DRAFT_TEXTS.md`) was added.
 - **An empty Data page has one *Open CSV / Excel…***. Before, it had two: one in the page header and one in the empty state. The one in the empty state stays, with the folder icon and the `data-open` name it had in the header. Once a dataset is open, the header carries it again, to open another file. *Load sample data* and the typed-path fallback are other actions and stay.
 
+
+## D14. Phase 3: the Data page is read in views
+
+The audit (N5, recommendation 2) and the adaptive UX specification (§3.5) ask for the Data page in sub-views. With the 98-variable master fixture the page was one column of about 8,000 px: *Export data* started about 7,400 px down and *Add a scale* about 6,300 px down (estimates of `tools/ux_metrics.Layout` at 1440 px). The Windows journey that looks for Export ran out of time while still scrolling to it (`ac361d8`).
+
+- **The views**, in the order of the work:
+  - *Variables*: the variable dictionary, with the bulk confirmation above its rows;
+  - *Scales*: the scales register, and the groups made from a scale;
+  - *Preview*: the first 12 rows, and the import options (how the file is read);
+  - *Prepare*: the validated preparation tools;
+  - *Export*: the copy of the data with its codebook.
+- **Above every view**: the header with *Open CSV / Excel…* (and, in a project, the dataset in use), the summary tiles and the next step. *Load sample data* stays below the views.
+- **The switch** is the segmented control of the result views (D12): keyboard-focusable buttons named by their text.
+- **Nothing is removed.** Every part is still built; one is shown. No confirmation changed: the bulk use of the suggestions still needs the researcher's tick, each level is confirmed per variable, and each scale keeps its one-construct confirmation.
+- **Which view opens.**
+  - A dataset opens at *Variables*.
+  - A new version of the same dataset keeps the view: scores, prepared columns, a derived column. In a project each version has its own dataset id, so the file's name tells datasets apart.
+  - Another dataset opens at *Variables*: another file, or a questionnaire's responses.
+  - The context bar's "N to confirm", the journey strip's *Variables* step and the plan's *review the levels* action open *Variables*.
+  - Leaving the page and coming back keeps the view.
+  - While levels are still to be confirmed, the next step offers *Review the variables* from any other view, and it opens *Variables*. A score made in *Prepare*, for one, has its level confirmed there. The label is the reviewed one of the plan's action.
+- **Issue #80.** The preparation tools are a hosted control, changed in place. Switching views keeps the same object, adds it to the page once, and its own changes are still sent (`tests/test_sai_phase3.py`).
+- **Interactions.**
+  - *Export* and *Add a scale* are one click away, on the first screen at 1440 × 800, instead of a scroll of about 7,400 px and 6,300 px.
+  - The eleven scales: 48 interactions (47 + the *Scales* view), still at most 50.
+  - AC-10 is unchanged (20): it confirms the levels in *Variables*, the view a dataset opens at.
+  - In the Stage 37 recording (`tools/ux_metrics.py`), T3 shows *Prepare* first, and then the next step's *Review the variables* to confirm the score's level. T9 shows *Scales* first.
+- **A measured flow only operates what is on screen.** `CountingWorkspace.strict_views` is set for every measured flow: AC-10 (`Measured`), the Stage 37 recording (`Meter`), the eleven scales and the Stage 36 baselines. A control in a view that is not shown then fails the measurement instead of being operated for free.
+  - This found one count that D12 left out. The Stage 36 beginner flow, re-measured on today's program (`docs/stage37/measure_baseline.py`), ticks its review checks in the result's *Checks* view: 23 interactions, not 22.
+  - D12's statement that the pinned counts were unchanged holds for AC-10 and the eleven scales, not for that re-measured flow.
+  - The Stage 37 recording follows the views too. A control counts as on screen only in the view that is shown: `present()` and the choice of the nearest control leave out the other views. Whether the program has a scales register is asked of every view (`exists()`).
+  - T10 now opens each reliability result from the Results list. It used the links of the scales register, which are in the *Scales* view.
+- **Found on the way: a crash in *Prepare*.** Scoring a second scale there crashed, before this change too (on `ac361d8`, for one).
+  - *Apply transformation* made the item list again, with new boxes under the same keys. Flet 1.1 froze them, as in Issue #80.
+  - The next name group or *Select shown* then raised "Frozen controls cannot be updated", so a second scale could not be chosen.
+  - A column now keeps its box from one working copy to the next; a new working copy still starts with nothing ticked.
+  - `tests/test_stage37_variable_panel.py` (`test_a_second_scale_by_its_name_group_after_apply`) failed before the fix.
+- **Labels.** *Variables*, *Scales*, *Preview*, *Prepare* and *Export*. *Prepare* is the name the messages already use ("Recode it in Data → Prepare first"). The LV/RU labels are drafts for native review (`DRAFT_TEXTS.md`).
+- **Checks that drive the real program.**
+  - Windows: *stage36-groups* and the scales-register steps show *Scales* first. *export-data* shows *Export*, so it no longer needs the longer search of `ac361d8`.
+  - Web: `data-status-announced` runs on *Variables*, as before. A new screenshot scenario, `data-export`, shows the Export view of the master fixture.
