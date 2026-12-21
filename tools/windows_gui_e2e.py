@@ -241,6 +241,33 @@ def top_windows(pid: int | None = None) -> list[dict]:
     return found
 
 
+def window_info(hwnd) -> dict | None:
+    """The process, class and title of a top-level window (Win32); None
+    when there is no window or it cannot be told (e.g. not on Windows)."""
+    import ctypes
+    from ctypes import wintypes
+
+    if not hwnd:
+        return None
+    try:
+        user32 = ctypes_user32()
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        name = ctypes.create_unicode_buffer(128)
+        user32.GetClassNameW(hwnd, name, 128)
+        title = ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, title, 256)
+        return {"hwnd": int(hwnd), "pid": owner.value, "class": name.value, "title": title.value}
+    except Exception:
+        return None
+
+
+def describe_window(window: dict | None) -> str:
+    if window is None:
+        return "unknown"
+    return f"{window['title'][:60]!r} ({window['class'][:40]}, process {window['pid']})"
+
+
 def startup_log_records(log: Path) -> list[dict]:
     """Every JSON line of the program's startup log, in order: a record per
     start (``outcome`` and ``phases``) and later events (``event``)."""
@@ -291,6 +318,9 @@ class Gui:
         # SRA_UI for the program's starts: None is the normal start (Stage 37:
         # the research workspace, or the researcher's choice in Settings).
         self.start_ui: str | None = None
+        # Each time a window of another program was in front of the program
+        # where the driver was about to click or type (keep_in_front()).
+        self.front_events: list[dict] = []
 
     # ----------------------------------------------------------- lifecycle
     def environment(self) -> dict:
@@ -365,6 +395,10 @@ class Gui:
         # 1200 x 720 inside a maximized frame). No set_focus(): pywinauto
         # presses Alt for it, which can leave the system menu waiting.
         self.maximize()
+        # Windows lets a new window take the front only from the process in
+        # front; this driver is not (run 50874100761: after a restart the
+        # runner's console window stayed in front of the new window).
+        self.keep_in_front(why="after the start", keyboard=True)
 
     def wait_ready(self, ready: str | None, deadline: float) -> None:
         # The workspace is ready when its Home page offers to create a project
@@ -473,6 +507,85 @@ class Gui:
             time.sleep(0.5)
             print(f"  [window] brought to the front by the driver: in front={self.in_front()}",
                   flush=True)
+
+    @staticmethod
+    def window_at(x: int, y: int) -> dict | None:
+        """The top-level window that a click at this screen point reaches."""
+        from ctypes import wintypes
+
+        try:
+            user32 = ctypes_user32()
+            hit = user32.WindowFromPoint(wintypes.POINT(int(x), int(y)))
+            return window_info(user32.GetAncestor(hit, 2) if hit else None)    # GA_ROOT
+        except Exception:
+            return None
+
+    @staticmethod
+    def foreground() -> dict | None:
+        """The window that receives the keyboard."""
+        try:
+            return window_info(ctypes_user32().GetForegroundWindow())
+        except Exception:
+            return None
+
+    def own_window(self, window: dict | None) -> bool:
+        """Whether a top-level window is the program's (its window, or a
+        dialog it shows such as the Windows Open dialog). A window that
+        cannot be told counts as the program's."""
+        if window is None:
+            return True
+        ours = {self.window_pid, self.process.pid if self.process is not None else None}
+        return window["hwnd"] == self.handle or window["pid"] in ours - {None}
+
+    def keep_in_front(self, point: tuple[int, int] | None = None, *, why: str,
+                      keyboard: bool = False) -> bool:
+        """Before a click: the program, not a window of another program,
+        must be at the click point (the window's centre when none is given);
+        with ``keyboard`` it must also receive the keyboard. In CI run
+        50874100761 the runner's console window ("C:\\ProgramData\\GitHub\\
+        Host") stayed in front of the program's new window after a restart:
+        the clicks of three journeys, and the typing after them, went to
+        that console. A person sees the other window and brings the program
+        to the front first; so does the driver, and the report lists each
+        time (front_events). Returns whether the program is in front."""
+        if point is None:
+            try:
+                left, top, right, bottom = self.window_box()
+            except Exception:
+                return True
+            point = ((left + right) // 2, (top + bottom) // 2)
+
+        def in_front() -> tuple[bool, dict | None, dict | None]:
+            at_point = self.window_at(*point)
+            focus = self.foreground() if keyboard else None
+            return self.own_window(at_point) and self.own_window(focus), at_point, focus
+
+        ok, at_point, focus = in_front()
+        if ok:
+            return True
+        print(f"  [window] {why}: a window of another program is in front of the program "
+              f"(at {point}: {describe_window(at_point)}"
+              + (f"; keyboard: {describe_window(focus)}" if keyboard else "")
+              + "); bringing the program to the front", flush=True)
+        if len(self.front_events) < 10:
+            self.shot("another program in front")
+        self.bring_to_front()
+        after = in_front()[0]
+        self.front_events.append({"why": why, "point": list(point), "at_point": at_point,
+                                  "keyboard": focus, "in_front_after": after})
+        if not after:
+            print("  [window] the program is still not in front; the next click or typing "
+                  "may not reach it", flush=True)
+        return after
+
+    @staticmethod
+    def click_point(element, *, box: bool = False) -> tuple[int, int]:
+        """Where click_input() clicks: the centre, or for a checkbox or radio
+        button the box itself at the left end of its row (see check())."""
+        rect = element.element_info.rectangle
+        if box:
+            return rect.left + min(20, rect.width() // 2), rect.top + rect.height() // 2
+        return (rect.left + rect.right) // 2, (rect.top + rect.bottom) // 2
 
     def maximize(self) -> None:
         import ctypes
@@ -872,7 +985,10 @@ class Gui:
         element = self.find(name, regex=regex, control_type=control_type, index=index,
                             timeout=timeout, page_only=page_only)
         info = element.element_info
-        if info.control_type in ("RadioButton", "CheckBox"):
+        box = info.control_type in ("RadioButton", "CheckBox")
+        self.keep_in_front(self.click_point(element, box=box),
+                           why=f"click {str(name or regex)[:50]!r}")
+        if box:
             # On the button itself: its row spans the page (see check()).
             rect = info.rectangle
             element.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
@@ -887,6 +1003,7 @@ class Gui:
 
         field = self.find(label if regex is None else None, regex=regex, control_type="Edit",
                           index=index)
+        self.keep_in_front(self.click_point(field), why=f"type into {str(label or regex)[:50]!r}")
         field.click_input()
         time.sleep(0.3)
         if clear:
@@ -922,6 +1039,7 @@ class Gui:
 
         if state() == value:
             return box
+        self.keep_in_front(self.click_point(box, box=True), why=f"check {label[:50]!r}")
         rect = box.element_info.rectangle
         box.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
         time.sleep(0.8)
@@ -2459,7 +2577,7 @@ def run_eight_correlations(gui: Gui) -> str:
     gui.click(regex="^" + re.escape(T("goal.relate")) + r"\b",
               control_type=("Button", "Text", "Group", "Custom"))
     gui.choose(T("role.x"), option_label("UCLA", "scale"), options=stage36_options())
-    gui.click(T("pick.all_scale", count=9), control_type="Button")
+    pick_all_quantitative(gui, 9)
     gui.check(option_label("Age", "scale"), False)
     gui.click(T("rec.use_instead"), control_type="Button", index=0)   # Spearman
     gui.click(regex="^" + re.escape(T("rec.run", method="")) + "Spearman",
@@ -2475,6 +2593,16 @@ def click_chip(gui: Gui, label: str) -> None:
     """A chip or tile: named by its label, sometimes followed by a tooltip."""
     gui.click(regex="^" + re.escape(label) + CHIP_END,
               control_type=("Button", "Text", "Group", "Custom"), page_only=True)
+
+
+def pick_all_quantitative(gui: Gui, count: int) -> None:
+    """Press "All quantitative (N)" and wait until the panel says N are
+    selected, as a person sees the boxes ticked before clearing one. CI run
+    50874100761 read the Age box 0.8 s after the press, while it was still
+    clear, so it was left alone; the program then ticked all ten, and the
+    analysis ran with 10 outcomes instead of 8."""
+    gui.click(T("pick.all_scale", count=count), control_type="Button")
+    gui.wait_text(T("vars.count", selected=count, total="").rstrip(), timeout=20)
 
 
 def journey_stage36_charts(gui: Gui, work: Path, journey: Journey) -> None:
@@ -2497,7 +2625,7 @@ def journey_stage36_charts(gui: Gui, work: Path, journey: Journey) -> None:
         click_chip(gui, T("goal.compare"))
         gui.choose(T("role.group"), option_label("UCLA_Level", "ordinal"),
                    options=stage36_options())
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
         # The recommendation (which needs the outcomes too) explains the small
@@ -2595,7 +2723,7 @@ def journey_stage36_groups(gui: Gui, work: Path, journey: Journey) -> None:
     title = T("task.title_compare", group="UCLA_groups", count=8)
     with journey.step("the eight scales by the new groups: one Kruskal–Wallis batch"):
         gui.click(T("groups.use_existing", name="UCLA_groups"), control_type="Button")
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
         gui.check("I confirm the groups contain independent participants")
@@ -3810,7 +3938,7 @@ def journey_confirmations(gui: Gui, work: Path, journey: Journey) -> None:
         click_chip(gui, T("goal.compare"))
         gui.choose(T("role.group"), option_label("UCLA_Level", "ordinal"),
                    options=stage36_options())
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
         gui.wait_text("fewer than five values", timeout=20)
@@ -4403,7 +4531,7 @@ def journey_stage37_hypothesis(gui: Gui, work: Path, journey: Journey) -> None:
         expect(record_count() == 1, "the link of the task to H1 was not recorded")
     with journey.step("UCLA with the eight scales, Spearman, Run"):
         gui.choose(T("role.x"), option_label("UCLA", "scale"), options=stage36_options())
-        gui.click(T("pick.all_scale", count=9), control_type="Button")
+        pick_all_quantitative(gui, 9)
         gui.check(option_label("Age", "scale"), False)
         gui.click(T("rec.use_instead"), control_type="Button", index=0)   # Spearman
         gui.click(regex="^" + re.escape(T("rec.run", method="")) + "Spearman",
@@ -5452,6 +5580,11 @@ def main(argv=None) -> int:
     report["window_guard"] = window_guard_events(out / "app-logs" / "startup.log")
     print(f"window guard: {len(report['window_guard'])} intervention(s)"
           + "".join(f"\n  {event}" for event in report["window_guard"]), flush=True)
+    # The driver's side (Gui.keep_in_front): each time a window of another
+    # program was in front of the program where a click or typing was due.
+    report["front_events"] = gui.front_events
+    print(f"another program in front: {len(gui.front_events)} time(s)"
+          + "".join(f"\n  {event}" for event in gui.front_events), flush=True)
     # SAI Phase 6 (D20): the Windows startup phases, read from the same log.
     report["startup_timings"] = startup_timings(out / "app-logs" / "startup.log")
     timings = report["startup_timings"]

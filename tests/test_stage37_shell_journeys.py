@@ -511,5 +511,103 @@ class DriverGeometryTests(unittest.TestCase):
         self.assertFalse(self.gui(MAXIMIZED, [under]).clickable(under))
 
 
+PROGRAM = {"hwnd": 100, "pid": 7, "class": e2e.FLUTTER_WINDOW_CLASS,
+           "title": "SAI — Scientific Analysis Interface"}
+# CI run 50874100761: the runner's console window in front of the program
+# after a restart (step 192's screenshot), from (55, 45) to (1085, 672).
+CONSOLE = {"hwnd": 200, "pid": 9, "class": "CASCADIA_HOSTING_WINDOW_CLASS",
+           "title": "C:\\ProgramData\\GitHub\\Host"}
+
+
+class DriverFrontTests(unittest.TestCase):
+    """A click reaches the program, not a window of another program in
+    front of it (CI run 50874100761: after a restart the runner's console
+    window stayed in front, and three journeys clicked and typed into it)."""
+
+    def gui(self, elements, *, console=True, focus=None, stays=False):
+        gui = DriverGeometryTests.gui(self, MAXIMIZED, elements)
+        gui.handle, gui.window_pid = PROGRAM["hwnd"], PROGRAM["pid"]
+        self.order, self.covered = [], console
+
+        def window_at(x, y):
+            covered = self.covered and 55 <= x < 1085 and 45 <= y < 672
+            return dict(CONSOLE if covered else PROGRAM)
+
+        def bring_to_front():
+            self.order.append("front")
+            self.covered = self.covered and stays
+
+        gui.window_at, gui.bring_to_front = window_at, bring_to_front
+        gui.foreground = lambda: focus
+        for element in elements:
+            element.click_input = (lambda e: lambda **_: (self.order.append(e.element_info.name),
+                                                          setattr(e, "clicks", e.clicks + 1)))(element)
+        return gui
+
+    def test_the_program_comes_to_the_front_before_a_covered_click(self):
+        questionnaires = _Element("Button", "Questionnaires", (10, 271, 221, 311))
+        gui = self.gui([questionnaires])
+        e2e.nav(gui, "nav.questionnaires")
+        self.assertEqual(self.order, ["front", "Questionnaires"])
+        self.assertEqual(len(gui.front_events), 1)
+        event = gui.front_events[0]
+        self.assertEqual(event["at_point"]["title"], CONSOLE["title"])
+        self.assertTrue(event["in_front_after"])
+        self.assertEqual(event["point"], [115, 291], "the centre that click_input() clicks")
+
+    def test_a_click_the_program_receives_is_left_alone(self):
+        create = _Element("Button", "Create project", (1531, 449, 1678, 489))
+        gui = self.gui([create])           # right of the console
+        gui.click("Create project", control_type="Button", settle=0)
+        # Nor does a dialog of the program itself (the Windows Open dialog)
+        # count as another program.
+        self.assertTrue(gui.own_window({"hwnd": 300, "pid": 7, "class": "#32770", "title": "Open"}))
+        self.assertFalse(gui.own_window(CONSOLE))
+        self.assertEqual((self.order, gui.front_events), (["Create project"], []))
+
+    def test_typing_and_ticking_reach_the_program(self):
+        title = _Element("Edit", "New project title", (489, 443, 1519, 494))
+        box = _Element("CheckBox", "Age · Quantitative", (521, 621, 1671, 662))
+        gui = self.gui([title, box])
+        keyboard = SimpleNamespace(send_keys=lambda *a, **k: self.order.append("keys"))
+        with mock.patch.dict(sys.modules, {"pywinauto": SimpleNamespace(keyboard=keyboard)}):
+            gui.type_into("New project title", "Fictional negative paths")
+        self.assertEqual(self.order, ["front", "New project title", "keys", "keys"])
+        self.covered, self.order = True, []
+        box.get_toggle_state = lambda: 1 if box.clicks else 0
+        gui.check("Age · Quantitative")
+        self.assertEqual(self.order[:2], ["front", "Age · Quantitative"])
+        # The box itself, at the left end of its row, is the point checked.
+        self.assertEqual(gui.front_events[-1]["point"], [541, 641])
+
+    def test_after_the_start_the_program_also_gets_the_keyboard(self):
+        gui = self.gui([], console=False, focus=dict(CONSOLE))
+        self.assertTrue(gui.keep_in_front(why="after the start"), "the point alone")
+        self.assertEqual(self.order, [])
+        gui.foreground = lambda: dict(CONSOLE) if "front" not in self.order else dict(PROGRAM)
+        self.assertTrue(gui.keep_in_front(why="after the start", keyboard=True))
+        self.assertEqual(self.order, ["front"])
+        self.assertEqual(gui.front_events[0]["keyboard"]["title"], CONSOLE["title"])
+
+    def test_a_window_still_in_front_is_reported(self):
+        questionnaires = _Element("Button", "Questionnaires", (10, 271, 221, 311))
+        gui = self.gui([questionnaires], stays=True)
+        self.assertFalse(gui.keep_in_front(gui.click_point(questionnaires), why="click"))
+        self.assertFalse(gui.front_events[0]["in_front_after"])
+
+    def test_all_quantitative_waits_until_the_boxes_are_ticked(self):
+        calls = []
+        gui = SimpleNamespace(click=lambda *a, **k: calls.append(("click", a[0])),
+                              wait_text=lambda text, **k: calls.append(("wait", text)))
+        e2e.pick_all_quantitative(gui, 10)
+        self.assertEqual(calls, [("click", "All quantitative (10)"), ("wait", "Selected: 10 of")])
+        # The panel's own count line (workspace_variables) contains it.
+        self.assertIn(calls[1][1], e2e.T("vars.count", selected=10, total=11))
+        self.assertNotIn(calls[1][1], e2e.T("vars.count", selected=0, total=11))
+        # Every press of the button in the journeys goes through it.
+        source = (ROOT / "tools" / "windows_gui_e2e.py").read_text(encoding="utf-8")
+        self.assertEqual(source.count('T("pick.all_scale"'), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
