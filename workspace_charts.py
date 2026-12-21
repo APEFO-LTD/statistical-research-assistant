@@ -14,12 +14,13 @@ import re
 
 import flet as ft
 
-import chart_studio as cs
 import chart_views as cv
+from lazy_module import OnFirstUse
 import workspace_components as wc
 import workspace_tokens as tk
 
-KIND_ORDER = cs.KINDS
+# Drawing a chart imports matplotlib and SciPy: on first use (SAI Phase 6).
+cs = OnFirstUse("chart_studio")
 LEGENDS = ("best", "outside", "upper right", "upper left", "lower right", "lower left", "none")
 LEGEND_KEYS = {"best": "auto", "outside": "outside", "upper right": "upper_right",
                "upper left": "upper_left", "lower right": "lower_right",

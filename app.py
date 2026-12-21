@@ -1,11 +1,14 @@
 """Desktop entry point: show a light startup screen at once, then load the app.
 
-The research workspace (``research_app``) imports pandas, SciPy, statsmodels,
+The classic interface (``research_app``) imports pandas, SciPy, statsmodels,
 pingouin and matplotlib, which can take many seconds on a cold Windows start
 (antivirus scanning, first launch). Importing them before ``ft.run`` used to
 leave the native window black until everything was loaded. This launcher
 imports only Flet and the standard library, paints a startup screen, imports
-the workspace in a background thread, then swaps in the real interface.
+the start interface in a background thread, then swaps in the real interface:
+the research workspace (``workspace_boot``, SAI Phase 6: without the classic
+interface, which is built the first time it is opened), or the classic
+interface when the researcher chose it as the start interface.
 
 Every launch appends phase timings to a local ``startup.log`` (see
 ``startup_diagnostics``). A failure is shown in the window with the log
@@ -91,6 +94,23 @@ def _settings():
         return user_settings.load_quietly()
     except Exception:
         return None
+
+
+def start_module(settings=None) -> str:
+    """The module of the start interface: ``research_app`` when the classic
+    interface starts (``SRA_UI=classic`` for one run, else the researcher's
+    choice in Settings), else ``workspace_boot``, the research workspace
+    without the classic interface (SAI Phase 6)."""
+    chosen = None
+    try:
+        import user_settings
+
+        chosen = user_settings.start_interface_override()
+        if chosen is None and settings is not None:
+            chosen = settings.get("start_interface")
+    except Exception:
+        pass
+    return "research_app" if chosen == "classic" else "workspace_boot"
 
 
 def _language(settings=None) -> str:
@@ -219,7 +239,8 @@ async def start(page, *, import_workspace=None, timeline: StartupTimeline = TIME
             await page.window.center()
         except Exception:
             pass
-    importer = import_workspace or (lambda: importlib.import_module("research_app"))
+    module = start_module(settings)
+    importer = import_workspace or (lambda: importlib.import_module(module))
     try:
         workspace = await asyncio.to_thread(importer)
         timeline.mark("workspace_imported")

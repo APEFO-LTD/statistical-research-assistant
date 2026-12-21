@@ -81,6 +81,10 @@ class ClassicBridge:
     project_root: Path | None = None
     store_language: Callable[[str], None] | None = None
     preparation: Callable[[], tuple[ft.Control, Callable]] | None = None
+    # SAI Phase 6: the normal start shows the workspace without the classic
+    # interface (workspace_boot); this builds it the first time it is opened
+    # and fills in the connections above. True once it is built.
+    load_classic: Callable[[], Awaitable[bool]] | None = None
 
 
 def workspace_settings_path() -> Path:
@@ -1330,6 +1334,8 @@ class WorkspaceApp:
 
     async def return_to_classic(self, e=None):
         if self.bridge.return_to_classic is None:
+            return
+        if self.bridge.load_classic is not None and not await self.bridge.load_classic():
             return
         await self.hand_dataset_to_classic()
         self.bridge.return_to_classic()

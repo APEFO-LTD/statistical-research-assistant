@@ -19,7 +19,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Callable
 
-import analysis_runs as runs
+from lazy_module import OnFirstUse
+
+# Imported when a method first runs (SAI Phase 6): ``analysis_runs`` imports
+# every analysis module, and with them SciPy, statsmodels and matplotlib; the
+# catalog and the advisor need none of them.
+runs = OnFirstUse("analysis_runs")
 
 # ------------------------------------------------------------ catalog model
 

@@ -39,10 +39,11 @@ from workspace_harness import FakePage, Workspace  # noqa: E402
 
 
 class Program(Workspace):
-    """The program as the launcher starts it, on a fake page: the classic
-    interface built and the start interface shown (the harness otherwise
-    builds the workspace alone). ``restart()`` is a new start on the same
-    data folder."""
+    """The program as the launcher starts it, on a fake page: the research
+    workspace, with the classic interface built the first time it is opened
+    (SAI Phase 6), or the classic interface when it is the start interface
+    (the harness otherwise builds the workspace alone). ``restart()`` is a
+    new start on the same data folder."""
 
     def __init__(self, root: Path):
         self.root = Path(root)
@@ -50,7 +51,8 @@ class Program(Workspace):
         self._closed = False
         self.saved = []
         self._patches = [
-            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": ""}),
+            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": "",
+                                         "SRA_LOG_DIR": str(self.root / "logs")}),
             mock.patch.object(app_preferences, "preferences_path",
                               lambda: self.root / "home" / "preferences.json"),
         ]
@@ -59,12 +61,18 @@ class Program(Workspace):
         self._start()
 
     def _start(self):
-        import research_app
+        """The launcher's start module (SAI Phase 6: ``workspace_boot``, the
+        workspace without the classic interface, unless the classic
+        interface is the start interface) and its ``main``."""
+        import importlib
+
+        import app
         from flet.controls.context import _context_page
 
         self.page = FakePage(1440)
         self._token = _context_page.set(self.page)
-        asyncio.run(research_app.main(self.page))
+        start = importlib.import_module(app.start_module(app._settings()))
+        asyncio.run(start.main(self.page))
         self._token_page = self.page
 
     @property

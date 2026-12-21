@@ -2529,6 +2529,16 @@ _SAI_TEXTS = {
         "Šie komentāri attiecas uz hipotēzi vai rezultātu, kas nav šajā pakotnes versijā.",
         "Эти комментарии относятся к гипотезе или результату, которых нет в этой версии "
         "пакета."),
+    # Phase 6: the classic interface is built the first time it is opened.
+    "classic.loading": ("Opening the classic interface…", "Atver klasisko saskarni…",
+                        "Открывается классический интерфейс…"),
+    "classic.failed": (
+        "The classic interface could not be opened. The research workspace is unchanged; "
+        "the reason is in startup.log.",
+        "Klasisko saskarni neizdevās atvērt. Pētniecības darba vide nav mainīta; iemesls "
+        "ir failā startup.log.",
+        "Не удалось открыть классический интерфейс. Исследовательская среда не изменилась; "
+        "причина записана в startup.log."),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

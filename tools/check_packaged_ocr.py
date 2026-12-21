@@ -75,7 +75,10 @@ def main() -> int:
                        "legacy_data", "data_ui", "window_guard",
                        # Stage 37 (#68): the settings file, the window, the Settings hub.
                        "app_preferences", "user_settings", "window_state",
-                       "workspace_settings"):
+                       "workspace_settings",
+                       # SAI Phase 6: the normal start and the modules the
+                       # workspace imports on first use (by name, not import).
+                       "workspace_boot", "lazy_module", "chart_studio", "chart_views"):
             if module not in modules:
                 raise SystemExit(f"Packaged application lacks module {module}")
         # The interface opens these; [tool.flet.app].exclude must never drop them.

@@ -19,8 +19,11 @@ from typing import Any, Callable, Mapping
 
 import pandas as pd
 
-import chart_studio as cs
+from lazy_module import OnFirstUse
 from variable_rules import looks_like_identifier
+
+# Drawing a chart imports matplotlib and SciPy: on first use (SAI Phase 6).
+cs = OnFirstUse("chart_studio")
 
 STATE_VERSION = 1
 MAX_VIEWS = 12

@@ -83,6 +83,7 @@ import asyncio
 from collections import Counter
 import contextlib
 import dataclasses
+import importlib
 import importlib.util
 import json
 import math
@@ -681,7 +682,8 @@ class Meter(CountingWorkspace):
         self.routes: list[str] = []
         self.saved: list[Path] = []
         self._patches = [
-            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": ""}),
+            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": "",
+                                         "SRA_LOG_DIR": str(self.root / "logs")}),
             mock.patch.object(app_preferences, "preferences_path",
                               lambda: self.root / "preferences.json"),
             mock.patch.object(workspace_shell, "workspace_settings_path",
@@ -706,13 +708,17 @@ class Meter(CountingWorkspace):
 
     # ---------------------------------------------------------------- start
     def start(self) -> None:
-        """``research_app.main`` on the page, as the packaged program runs it
-        after its splash. If the classic interface opens, its *Open the
-        preview* button is the researcher's first click (counted)."""
-        import research_app
+        """The start interface's ``main`` on the page, as the packaged
+        program runs it after its splash (``app.start_module``: SAI Phase 6,
+        the research workspace without the classic interface, or
+        ``research_app`` when the classic interface is the start interface).
+        If the classic interface opens, its *Open the preview* button is the
+        researcher's first click (counted)."""
+        import app
         from workspace_shell import active_app
 
-        asyncio.run(research_app.main(self.page))
+        start = importlib.import_module(app.start_module(app._settings()))
+        asyncio.run(start.main(self.page))
         root = self.page.controls[0] if self.page.controls else None
         classic = getattr(root, "data", None) != "workspace-root"
         if classic:

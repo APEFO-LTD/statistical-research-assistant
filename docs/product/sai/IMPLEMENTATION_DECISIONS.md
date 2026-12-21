@@ -369,3 +369,43 @@ D5 set the rules; this is the first review built on them.
 - **Screenshot scenarios** `project-trace` (D18) and `review` (`tools/workspace_scenarios.py`).
 - **Texts.** 44 drafts for native review (`DRAFT_TEXTS.md`, Phase 5).
 - **Pinned by** `tests/test_sai_review.py`.
+
+## D20. Phase 6: the research workspace starts without the classic interface
+
+Phase 6 starts with a measurement, and so does this slice. It is item 1 of Phase A in `architecture_and_multidisciplinary_strategy.md`: the classic interface is loaded when it is first opened, and the statistical libraries when an analysis first needs them. Nothing is rewritten in another language.
+
+- **How it is measured.** `tools/startup_profile.py` (new) starts the launcher (`app.start`) in a fresh Python process on a page without a Flet client, in a new, empty data folder. It records:
+  - each startup phase, in seconds from the launcher's first line;
+  - the peak resident memory;
+  - which heavy modules are imported by the time the start interface is ready.
+  
+  Five runs, one after the other, in this Linux container (4 CPUs, Python 3.12, Flet 1.1.2). The table gives the median, with the fastest and slowest run in brackets. The "before" runs used the same tool on a copy of `d0e1395`. These are not Windows numbers: a Windows start also pays for the Flet client and antivirus scanning, and its phases are in each computer's `startup.log`.
+- **What the start waited for.** The launcher imported `research_app`, the classic interface, together with pandas, SciPy, statsmodels, pingouin, matplotlib and the classic screens. It built the classic interface, then the workspace. `python -X importtime` of the workspace build shows what it still imported without the classic interface:
+  - `analysis_runs`, 1.1 s, with SciPy, statsmodels and pingouin, imported through `workspace_analyze` → `workspace_methods`;
+  - `chart_studio`, 0.7 s, with matplotlib and SciPy, imported through `workspace_charts` and `chart_views`.
+
+| Start | Workspace (or classic) shown | Peak memory | Imported by then |
+|---|---:|---:|---|
+| Research workspace, before (`d0e1395`) | 1.834 s [1.745–1.954] | 232.7 MiB [232.4–233.0] | pandas, SciPy, statsmodels, matplotlib, the classic interface |
+| Research workspace, now | 0.500 s [0.479–0.557] | 88.2 MiB [88.0–88.5] | pandas |
+| Classic interface as the start interface, before | 1.482 s [1.461–1.660] | 215.5 MiB | as before |
+| Classic interface as the start interface, now | 1.589 s [1.474–1.636] | 215.3 MiB | unchanged (the ranges overlap) |
+
+- **The start module.** `app.start_module` chooses it. `workspace_boot` (new) is the normal start. `research_app` starts when the classic interface is the start interface, either in Settings or for one run with `SRA_UI=classic`.
+- **The classic interface is built the first time it is opened**, beside the workspace. Any way of opening it does this: *Classic interface*, the Settings and Help entries, or the import page's classic survey import. It is connected to the workspace as before (Stage 37): one dataset and one language. A dataset opened in the workspace goes to it, and its *Open the research workspace* returns to the same workspace. It is built once.
+  - While it is built, the status line says *Opening the classic interface…*. In this container that takes 1.194 s [1.167–1.373]: the time the start used to spend on every launch.
+  - If the build fails, the workspace stays on screen, the status line says so, and `startup.log` keeps the reason in a `classic_interface` line, as it does the time of a build that worked. The next click tries again. Two quick clicks build it once.
+- **The workspace keeps its look while the classic interface is built.** The classic build updates the page five times: four from the survey screens and one from the navigation. A test found that each of these updates would have drawn the classic theme, background and padding around the workspace for a moment. The classic look is now kept aside and put on by `return_to_classic`.
+- **Analysis and chart modules are imported on first use.** `lazy_module.OnFirstUse` imports `analysis_runs` when a method first runs, and `chart_studio` when a chart is first drawn. Every name is looked up on the module at each use, so the same functions run, and a test that patches the module patches what runs. No formula, seed, sample size, confirmation or output changed.
+- **What moved, and where it is paid.**
+  - The first analysis of a session imports `analysis_runs`: 1.1 s here. This happens in the analysis's worker thread (`asyncio.to_thread`), while the workspace shows the analysis as running.
+  - A chart shown before any analysis in the session, for example from a reopened project, imports `chart_studio` on the interface thread: 0.7 s here. After an analysis it takes 0.07 s.
+  - Nothing is imported in the background after the start. Concurrent imports of the same libraries from two threads were not worth their risk for this saving. If the Windows numbers show these waits matter, a background warm-up after the start is the next step.
+- **Packaging.** `flet build` packages every module of the folder. `tools/check_packaged_ocr.py` now also requires `workspace_boot`, `lazy_module`, `chart_studio` and `chart_views` in the package, because they are imported by name.
+- **Tests start as the launcher does.** The journeys' `Program` (`tests/test_stage37_shell_journeys.py`) and `tools/ux_metrics.py` use `app.start_module`. Both now write `startup.log` in their temporary folder (`SRA_LOG_DIR`).
+- **Pinned by** `tests/test_sai_phase6.py`, 12 tests:
+  - the start module for each choice;
+  - a fresh-process start that imports neither the classic interface nor SciPy, statsmodels or matplotlib;
+  - modules imported on first use;
+  - the first open, its look, its language and its failure.
+- **Not in this slice:** Windows numbers, to be read from the CI's start check and `startup.log`; the background warm-up above; the other Phase A items (the CSV reader, hashing, partial page updates, `sai_core`).

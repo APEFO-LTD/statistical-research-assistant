@@ -153,3 +153,12 @@ The *Supervisor review* page (Home → *Review a package…*, or the command pal
 | `review.another_version_body` | Written for a package with another SHA-256 | Rakstīts pakotnei ar citu SHA-256 | Написан к пакету с другим SHA-256 |
 | `review.elsewhere` | Comments on what this version does not have | Komentāri par to, kā šajā versijā nav | Комментарии к тому, чего нет в этой версии |
 | `review.elsewhere_body` | These comments name a hypothesis or result that is not in this version of the package. | Šie komentāri attiecas uz hipotēzi vai rezultātu, kas nav šajā pakotnes versijā. | Эти комментарии относятся к гипотезе или результату, которых нет в этой версии пакета. |
+
+## Phase 6 — the classic interface, built the first time it is opened (D20)
+
+The status line of the research workspace while the classic interface is imported and built (the first click on *Classic interface* after a start), and if that fails. The workspace stays as it was.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `classic.loading` | Opening the classic interface… | Atver klasisko saskarni… | Открывается классический интерфейс… |
+| `classic.failed` | The classic interface could not be opened. The research workspace is unchanged; the reason is in startup.log. | Klasisko saskarni neizdevās atvērt. Pētniecības darba vide nav mainīta; iemesls ir failā startup.log. | Не удалось открыть классический интерфейс. Исследовательская среда не изменилась; причина записана в startup.log. |
