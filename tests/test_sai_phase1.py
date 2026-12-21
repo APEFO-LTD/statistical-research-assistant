@@ -638,8 +638,12 @@ class MigrationIntegrityTests(unittest.TestCase):
     the untouched format-5 database. Content equality, not byte identity:
     the migration adds a table, so the file itself changes."""
 
+    # Opening a project records when it was opened (project_store: UPDATE
+    # project SET last_opened_at); that one value is meant to change.
+    OPENED = {("project", "last_opened_at")}
+
     @staticmethod
-    def _rows(path):
+    def _rows(path, *, without=()):
         import sqlite3
         from contextlib import closing
 
@@ -647,8 +651,20 @@ class MigrationIntegrityTests(unittest.TestCase):
             tables = [r[0] for r in db.execute(
                 "SELECT name FROM sqlite_master WHERE type='table' "
                 "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
-            return {table: sorted(map(repr, db.execute(f'SELECT * FROM "{table}"')))
-                    for table in tables}
+            found = {}
+            for table in tables:
+                columns = ", ".join(f'"{r[1]}"' for r in db.execute(f'PRAGMA table_info("{table}")')
+                                    if (table, r[1]) not in without)
+                found[table] = sorted(map(repr, db.execute(f'SELECT {columns} FROM "{table}"')))
+            return found
+
+    @staticmethod
+    def _opened_at(path) -> str:
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(path)) as db:
+            return db.execute("SELECT last_opened_at FROM project").fetchone()[0]
 
     @staticmethod
     def _checks(path):
@@ -684,18 +700,22 @@ class MigrationIntegrityTests(unittest.TestCase):
                 db.execute("DROP TABLE protocol_records")
                 db.execute("PRAGMA user_version = 5")
             before = self._rows(database)
+            kept_before = self._rows(database, without=self.OPENED)
+            opened_before = self._opened_at(database)
             self.assertEqual(self._checks(database), ([("ok",)], [], 5))
             self.assertTrue(any(before.values()), "the fixture holds rows")
 
             with ps.ProjectStore(base / "projects").open(info.id):
                 pass                                            # opening migrates
 
-            after = self._rows(database)
+            after = self._rows(database, without=self.OPENED)
             self.assertEqual(self._checks(database), ([("ok",)], [], 6))
             self.assertEqual(set(after) - set(before), {"protocol_records"},
                              "the migration only adds")
-            self.assertEqual({table: after[table] for table in before}, before,
+            self.assertEqual({table: after[table] for table in before}, kept_before,
                              "every row of every table it had is kept")
+            self.assertGreaterEqual(self._opened_at(database), opened_before,
+                                    "only the time of opening moves, forward")
             self.assertEqual(after["protocol_records"], [])
             backups = list((base / "projects" / ps.BACKUPS).glob(f"{info.id}-v5-*.sqlite3"))
             self.assertEqual(len(backups), 1)
