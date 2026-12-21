@@ -85,3 +85,20 @@ The presentation level is named *Guided*, *Standard* and *Expert* (never "beginn
 | `sc.presentation` | Guided, Standard or Expert presentation | Režīms: ar norādēm, standarta vai eksperta | Режим: с подсказками, стандартный или экспертный |
 | `analyze.mode.guided` | By question | Pēc jautājuma | По вопросу |
 | `form.options_fold` | Methodological options | Metodes iestatījumi | Параметры метода |
+
+## Phase 5 — the trace from a hypothesis to the report (D18)
+
+One line per research task that tests a hypothesis, on the Project page. *Result {number} needs attention* is said of a result whose data changed or was removed after it was calculated (the reviewed `project.stale.*` reasons).
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `trace.label` | From H{h} to the report | No H{h} līdz atskaitei | От H{h} до отчёта |
+| `trace.variables` | Variables: {names} | Mainīgie: {names} | Переменные: {names} |
+| `trace.more` | and {count} more | un vēl {count} | и ещё {count} |
+| `trace.no_variables` | Variables not chosen | Mainīgie nav izvēlēti | Переменные не выбраны |
+| `trace.analysis` | Analysis: {title} | Analīze: {title} | Анализ: {title} |
+| `trace.no_result` | Not run yet | Vēl nav palaista | Ещё не выполнен |
+| `trace.result` | Result {number} | Rezultāts {number} | Результат {number} |
+| `trace.result_stale` | Result {number} needs attention | Rezultātam {number} jāpievērš uzmanība | Результат {number} требует внимания |
+| `trace.in_report` | In the report | Iekļauts atskaitē | В отчёте |
+| `trace.not_in_report` | Not in the report yet | Vēl nav atskaitē | Ещё не в отчёте |

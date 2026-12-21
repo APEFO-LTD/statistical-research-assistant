@@ -330,3 +330,20 @@ The adaptive UX specification (§1) asks for one application with three presenta
 - **Not in this slice** (the specification's later items): density stays its own setting (*Settings → Text and density*), so that switching the level never overwrites the researcher's density; the *Why this choice?* drawer; the variable dock, split panes, `F6` pane cycle and syntax export; the first-launch offer of *Guided*.
 - **Texts.** 22 drafts for native review (`DRAFT_TEXTS.md`, Phase 4).
 - **Pinned by** `tests/test_sai_phase4.py`.
+
+## D18. Phase 5: each hypothesis shows its trace to the report
+
+The traceability chain of the specification is research question → hypothesis → variables → analysis → result → report. The plan already links each hypothesis to its question, and a hypothesis's detail lists its analyses with their steps (Stage 37.0a). The rest of the chain was read on four pages: which variables an analysis used, whether it had been run, which result is the latest, and whether that result is in the report.
+
+- **Where:** on the Project page, under each hypothesis's chips, always shown, in every presentation level. One line per research task that tests the hypothesis; a hypothesis that no task tests yet has no line.
+- **The steps of a line:**
+  - *Variables:* the variables its latest result used; before a run, those chosen for the task; *Variables not chosen* (a warning) when there are none. Three are named and the rest counted ("a, b, c and 2 more"); the chip's tooltip names all of them.
+  - *Analysis:* the task's title, or the method's title.
+  - *Result:* the latest result's number; *needs attention* when its data changed or were removed after it was calculated (the reviewed stale reasons); *Not run yet* before a run.
+  - *Report:* *In the report* or *Not in the report yet*, from the latest result.
+- **Each step opens what it names:** the Data page's *Variables* view; the Analyze page with that task; the result on the Results page; the Reports page when the result is in the report, otherwise the result, where it is added to the report.
+- **The trace only reads.** It is built from the facts that the hypothesis checks read (`research_workflow`). It runs nothing, records nothing and stores nothing new in the project; no check, confirmation or decision moved.
+- **For screen readers** each line is one group named "From H1 to the report".
+- **Not in this slice:** the way back from a report section to its hypothesis, and a trace of the variables' preparation steps.
+- **Texts.** 10 drafts for native review (`DRAFT_TEXTS.md`, Phase 5).
+- **Pinned by** `tests/test_sai_phase5.py` (`TraceTests`).

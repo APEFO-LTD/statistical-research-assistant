@@ -391,11 +391,74 @@ class HypothesisPanel:
                       data=f"hyp-{n}-toggle"),
         ], vertical_alignment=ft.CrossAxisAlignment.START)
         content: list[ft.Control] = [header, ft.Row(chips, wrap=True, spacing=tk.SPACE_2)]
+        content += self._traces(view)
         if opened:
             content += self._detail(view)
         return ft.Container(ft.Column(content, spacing=tk.SPACE_2),
                             border=ft.Border.all(1, ui.p.border), border_radius=ui.radius("card"),
                             padding=tk.SPACE_3, data=f"hyp-{n}")
+
+    TRACE_NAMES = 3          # variables named on a trace; the rest are counted
+
+    def _traces(self, view) -> list[ft.Control]:
+        """SAI Phase 5 (D18): the trace from the hypothesis to the report,
+        one line per research task that tests it: its variables, the
+        analysis, its latest result and whether that result is in the
+        report. Each step opens what it names; the trace changes nothing."""
+        app, ui, n = self.app, self.app.ui, view.facts.number
+        arrow = lambda: ft.Icon(ft.Icons.ARROW_FORWARD, size=14,  # noqa: E731
+                                color=ui.p.text_muted)
+        lines: list[ft.Control] = []
+        for index, analysis in enumerate(view.analyses):
+            data = f"hyp-{n}-trace-{index}"
+            latest = analysis.results[-1] if analysis.results else None
+            # The variables its latest result used; before a run, those chosen.
+            names = list(latest.names) if latest is not None and latest.names else [
+                name for value in (analysis.selection or {}).values()
+                for name in ([value] if isinstance(value, str) else list(value or ()))
+                if name]
+            shown = ", ".join(names[:self.TRACE_NAMES])
+            if len(names) > self.TRACE_NAMES:
+                shown += " " + ui.t("trace.more", count=len(names) - self.TRACE_NAMES)
+            nodes = [
+                wc.chip(ui, ui.t("trace.variables", names=shown) if names
+                        else ui.t("trace.no_variables"), "neutral" if names else "warning",
+                        icon=ft.Icons.TABLE_CHART_OUTLINED, tooltip=", ".join(names) or None,
+                        on_click=lambda e: app.navigate("data", section="variables"),
+                        data=f"{data}-variables"),
+                arrow(),
+                wc.chip(ui, ui.t("trace.analysis", title=analysis.title or rw.method_title(
+                            analysis.method, analysis.options)), "neutral",
+                        icon=ft.Icons.QUERY_STATS,
+                        on_click=wc.handler(app.pages["analyze"].open_task_for,
+                                            analysis.task_id),
+                        data=f"{data}-analysis"),
+                arrow(),
+            ]
+            if latest is None:
+                nodes.append(wc.chip(ui, ui.t("trace.no_result"), "neutral",
+                                     icon=ft.Icons.INSIGHTS_OUTLINED, data=f"{data}-result"))
+            else:
+                nodes += [
+                    wc.chip(ui, ui.t("trace.result_stale" if latest.stale else "trace.result",
+                                     number=latest.key), "warning" if latest.stale else "info",
+                            icon=ft.Icons.INSIGHTS_OUTLINED,
+                            on_click=wc.handler(self.open_result, latest.key),
+                            data=f"{data}-result"),
+                    arrow(),
+                    wc.chip(ui, ui.t("trace.in_report" if latest.in_report
+                                     else "trace.not_in_report"),
+                            "success" if latest.in_report else "neutral",
+                            icon=ft.Icons.DESCRIPTION_OUTLINED,
+                            on_click=(lambda e: app.navigate("reports")) if latest.in_report
+                            else wc.handler(self.open_result, latest.key),
+                            data=f"{data}-report"),
+                ]
+            lines.append(ft.Semantics(
+                label=ui.t("trace.label", h=n), container=True,
+                content=ft.Row(nodes, wrap=True, spacing=tk.SPACE_1,
+                               vertical_alignment=ft.CrossAxisAlignment.CENTER, data=data)))
+        return lines
 
     def _detail(self, view) -> list[ft.Control]:
         app, ui, f = self.app, self.app.ui, view.facts

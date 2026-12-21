@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phase 1 and Phase 2 done; Phase 3 (hybrid desktop UX) in progress: result views, Home and the empty Data page done |
+| Current milestone | Phases 1–3 done; Phase 4's first slice (D17) done; Phase 5 in progress: the hypothesis trace (D18) done, supervisor review next |
 
 ## Done
 
@@ -87,6 +87,11 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - the Analyze page's "Guided" choice is renamed *By question*;
   - the command palette (`Ctrl+K`, every page): pages, Data views, results by title, the levels, the theme and the languages; it only opens or shows, and the page shortcuts wait while it is open.
 
+- **Phase 5, traceability** (D18), the first slice:
+  - each hypothesis on the Project page shows its trace, one line per research task that tests it: *Variables* → *Analysis* → *Result* → *In the report*;
+  - the variables are those its latest result used (before a run, those chosen); a result whose data changed says it needs attention; each step opens what it names;
+  - the trace only reads: nothing is run, recorded or stored, and no check or confirmation moved.
+
 ## Remaining (in order)
 
 1. **Phase 1, open items:**
@@ -102,7 +107,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - a Latvian installer: Inno Setup ships no Latvian messages file (a third-party translation and native review are needed).
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer.
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
-5. **Phase 5:** traceability chain; supervisor review as a read-only sidecar.
+5. **Phase 5, the rest:** supervisor review as a read-only `.sra-review.json` sidecar (D5), with no tamper-proof claim; the way back from a report section to its hypothesis (D18, *Not in this slice*).
 6. **Phase 6:** profiled performance work (lazy imports, control count, wide tables).
 
 ## Tests and CI (this branch)
@@ -138,6 +143,13 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 |---|---|---|---|
 | Phase 2 (`d8517b1`) | `StatisticalResearchAssistant-1.0.0-preview.111-Setup.exe` (channel preview, build 111, `"signed": false` in its build identity; built from PR #82's merge commit `1149175`) | GitHub Actions run 50813933257, artifact *StatisticalResearchAssistant-Setup-unsigned-preview* (sign-in to GitHub needed; artifacts expire) | installed and started; 25 of 26 journeys passed; *export-data* failed in the test driver (see Tests and CI). Not a release: for testing only. |
 
+## Strategy (recorded, not started)
+
+- **Multidisciplinary platform:** the domain research profiles, modular packs and snapshot connectors of `architecture_and_multidisciplinary_strategy.md` (sections 8–9) are the later direction. None of it is started.
+- **Architecture:** no Rust rewrite. Phase 6 is profiled performance work in Python and Flet; a headless `sai_core` is drawn out gradually, module by module, behind the existing tests.
+- **SAI Web:** planned (D2). No public multi-user service is deployed (D4). When it is built, it is browser-local, or institutionally self-hosted with its server named; server-side computation is never described as local.
+- **Installers and updates:** each milestone gets an unsigned preview installer from PR #82's CI, recorded under *Previews*. Nothing is signed, or published to the Stable channel, without the owner's signing keys and approval.
+
 ## Known limitations and owner decisions
 
 - Issue #80 stays open until the owner's manual check.
@@ -146,6 +158,6 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 4's first slice (D17) is in: Guided, Standard and Expert on one state, and the command palette. Then Phase 5: the traceability chain, and supervisor review as a read-only `.sra-review.json` sidecar (D5), with no tamper-proof claim.
+Phase 5's first slice (D18) is in: each hypothesis traces to the report. Next: supervisor review as a read-only `.sra-review.json` sidecar (D5): the project package is opened read-only and stays byte-for-byte unchanged; comments are anchored by the package's SHA-256, the project id and the run ids; the program says "verified unchanged since the review was written", never "tamper-proof". Then Phase 6.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
