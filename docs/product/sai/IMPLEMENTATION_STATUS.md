@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); two slices of Phase 6 (D20, D21) |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); three slices of Phase 6 (D20–D22) |
 
 ## Done
 
@@ -107,6 +107,11 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - *Review the variables* opens the page with the first level still to confirm.
   - The bulk confirmation still needs its tick and covers every page, and says so. No level is set by a page or a search, and no statistic changed.
   - In the Stage 37 recording, T2 (the 98 levels) reads both pages: 5 interactions instead of 4 (*Next page*), and about 7,664 px of scrolling instead of 10,448.
+- **Phase 6, the dictionary's filters** (D22), the third slice.
+  - A dictionary in pages has filters between the search and the rows, each with its count: *All · To confirm · Numbers · Text · Missing over 5%*. None of them is a measurement level: they list how a column is stored, its missing share, and what is still to confirm.
+  - *Review the variables*, the journey strip's *Variables* and the context bar's levels to confirm open *To confirm*. It keeps the rows it listed while they are confirmed, so its pages do not move, and a variable that waits for its level later joins it.
+  - No filter sets a level; the bulk confirmation still needs its tick and covers every variable. The page has 1,414 controls instead of 1,405; choosing a filter takes 86–102 ms, as *Next page* does.
+  - In the Stage 37 recording, T3 confirms the new score's level with about 1,941 px of scrolling instead of 4,507; T2 scrolls about 7,850 px instead of 7,664 (the filters' row). The interaction counts are unchanged.
 
 ## Remaining (in order)
 
@@ -124,7 +129,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; the specification's filter chips for the dictionary (*All | Numeric | Categorical | Missing >5%*) and a bulk confirmation that stays in view (D21); other long pages; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; a bulk confirmation that stays in view (D21, D22); filters for the preview's columns (D22); other long pages; the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -154,6 +159,8 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `993a622` Phase 6: the Data page builds only the view shown; the dictionary and the preview in pages (D21) | the full suite: 2,031 tests; 1 failure and 1 error, two tests that read the import options in the hidden *Preview* view (fixed in `89c920f`, D21); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D21); the dictionary's pages seen in Chromium | pushed |
 | `c32142b` Windows driver: no screen check before the program's window is known; log lines on a cp1252 console | `DriverFrontTests` and `DriverGeometryTests`: 11 tests, all passed, also with a cp1252 console | pushed. Read once, with gui-journeys and installer still running: windows-research-journey passed. unittest and pruned-runtime failed on the two tests that read the import options in the hidden *Preview* view, the two the full suite on `993a622` found; fixed in `89c920f`. The other 8 jobs passed. |
 | `89c920f` Windows driver: the pointer rests off the program while it starts; two tests open the *Preview* view (D21) | the full suite: 2,035 tests, all passed (14 skipped); `DriverFrontTests` and `DriverGeometryTests`: 13 tests, all passed, `DriverFrontTests` also with a cp1252 console | pushed |
+| `31fc4d7` status record | documentation only | pushed |
+| `3bc28e9` Phase 6: the dictionary's filters (D22) | the full suite: 2,043 tests, all passed (14 skipped); before it, the 45 modules that touch the Data page, its texts or the Stage 37 recording: 793 tests, all passed (3 skipped); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D22); the filters seen in Chromium | pushed |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -209,14 +216,15 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 6 has two slices in.
+Phase 6 has three slices in.
 - D20: the research workspace starts without the classic interface. It is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s).
 - D21: the Data page builds only the view shown, and shows a long dictionary and a wide preview in pages of 50. With 300 variables it has 1,405 controls instead of 14,740, and choosing a level takes 27 ms instead of 225 ms.
+- D22: a dictionary in pages has filters (*All · To confirm · Numbers · Text · Missing over 5%*), and the way to the levels still to confirm opens *To confirm*. No filter is a measurement level or sets one.
 
 On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. The unit test on the Windows runner passes with its fix (`c32142b`). The fix for the pointer left on a button across a restart (`89c920f`) has not run on Windows CI yet. The accessibility observation from that run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
 
 Next in Phase 6, with no change to any statistical result:
 - a second classic start in one Windows job (D20);
-- the dictionary's filter chips, and a bulk confirmation that stays in view (D21).
+- a bulk confirmation that stays in view (D21, D22).
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
