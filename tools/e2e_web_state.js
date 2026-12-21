@@ -34,10 +34,20 @@ async function openPage(url) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url, { waitUntil: 'networkidle', timeout: 180000 });
   await page.waitForTimeout(8000);
+  // A heavy scenario (120 items) can take longer than the fixed wait to
+  // boot on a slow runner. Clicking before the accessibility placeholder
+  // exists leaves the semantics tree off, and every control then reads as
+  // missing, so wait for the placeholder (or a tree already on) first ...
+  await page.waitForFunction(
+    () => document.querySelector('flt-semantics-placeholder') || document.querySelector('flt-semantics'),
+    null, { timeout: 90000 }).catch(() => {});
   await page.evaluate(() => {
     const placeholder = document.querySelector('flt-semantics-placeholder');
     if (placeholder) placeholder.click();
   });
+  // ... and then for the tree itself.
+  await page.waitForFunction(() => document.querySelectorAll('flt-semantics').length > 5,
+    null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(2000);
   return { browser, page };
 }

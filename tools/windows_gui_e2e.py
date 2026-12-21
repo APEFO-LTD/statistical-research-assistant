@@ -1337,18 +1337,35 @@ ANCOVA_OPTIONS = [option_label("group", "nominal"), option_label("age", "scale")
                   option_label("baseline_score", "scale"), option_label("wellbeing", "scale")]
 
 
-def open_project(gui: Gui, title: str) -> None:
+def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
     """Open the project ``title`` from Home with its own Open button (its
     accessible name carries the tooltip "Open “title”"), then check that it
-    is the open project: the project page, with this title as its heading."""
+    is the open project: the project page, with this title as its heading.
+
+    Right after a restart Home can list the projects later than one search
+    lasts (the intermittent stage36-tasks failure: no Open button within
+    10 s, and no project open to go to instead), so Home is looked at again
+    until ``timeout``; the failure then says what was missing."""
     nav(gui, "nav.home")
     subtitle = T("project.dashboard_subtitle")
-    try:
-        # Windows exposes the tooltip as an element over the button itself.
-        holder = gui.find(regex=re.escape(T("project.open_named", title=title)),
-                          control_type=("Button", "Group", "Custom", "Text"), timeout=10)
-    except StepFailure:
-        # Already the open project: its row says "Open now" instead.
+    holder = None
+    deadline = time.monotonic() + timeout
+    while holder is None:
+        try:
+            # Windows exposes the tooltip as an element over the button itself.
+            holder = gui.find(regex=re.escape(T("project.open_named", title=title)),
+                              control_type=("Button", "Group", "Custom", "Text"), timeout=10)
+        except StepFailure:
+            # Already the open project: its row says "Open now" instead.
+            if gui.query(T("nav.project"), control_type=("Button", "Text")):
+                break
+            if time.monotonic() > deadline:
+                raise StepFailure(f"Home shows no Open button for {title!r} and no project "
+                                  f"is open (looked for {timeout:.0f} s)") from None
+            print(f"  [open] Home shows no Open button for {title!r} yet; looking again",
+                  flush=True)
+            nav(gui, "nav.home")
+    if holder is None:
         gui.click(T("nav.project"), control_type=("Button", "Text"), timeout=8)
     else:
         rect = holder.element_info.rectangle
@@ -1907,7 +1924,8 @@ def journey_responses(gui: Gui, work: Path, journey: Journey) -> None:
         # Narrow windows show one pane at a time: the list holds the templates.
         if gui.query(T("q.questions"), control_type="Button"):
             gui.click(T("q.questions"), control_type="Button")
-        gui.click(T("common.continue"), control_type=("Button", "Text"))
+        # The template button (named "Continue" before SAI Phase 1, audit N10).
+        gui.click(T("q.template.use"), control_type=("Button", "Text"))
         with contextlib.suppress(StepFailure):
             gui.click(T("q.replace_confirm"), control_type="Button", timeout=5)
         gui.type_into(T("q.survey_title"), "Fictional wellbeing pilot")

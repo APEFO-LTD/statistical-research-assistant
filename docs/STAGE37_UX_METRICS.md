@@ -395,9 +395,16 @@ Re-run on `8c6afb3` and on `5239c09` (and unchanged by `c2d9e85`, which touches 
 | Flow | Interactions | Typed | Pages | Target | Met |
 |---|---:|---:|---:|---|---|
 | Beginner, Stage 37.0 | 21 | 5 | 4 | ≤ 20 · ≤ 5 · ≤ 4 | **no** (21 > 20) |
+| Beginner, SAI Phase 1 | **20** | 5 | 4 | ≤ 20 · ≤ 5 · ≤ 4 | **yes** |
 | Professor, Stage 37.0 | 5 | 0 | 2 | ≤ 6 · ≤ 2 | yes |
 
 This increment does not change the beginner flow (one research question, one batch of correlations, its review and the report); the 21st interaction is the dropdown of Q1's kind (`docs/STAGE37_UX_RESULTS.md`).
+
+SAI Phase 1 replaces that dropdown with one-click kind buttons (no kind preselected), which brings the beginner flow to 20.
+
+### 11.5a Eleven scales (SAI Phase 1, `tests/test_sai_phase1.py::ElevenScalesTests`)
+
+The master fixture's eleven scales (loneliness, support and wellbeing by name group; the eight COPE subscales by item range) are defined, scored and checked for reliability in the Scales card: **47 interactions** (4 per scale, then *Score all*, *Confirm as quantitative* and *Check reliability of all*), **30 typed fields** (the eleven names, the eight ranges and the eleven minimums) and **0 page changes**. Target ≤ 50 interactions: met. The audit's earlier estimate of ≈ 52 counted the typed ranges as interactions; counted that way the flow is 55. Every scale keeps its own one-construct confirmation; scores equal a NumPy oracle (1e-12) and α equals it to 1e-9.
 
 ### 11.6 Full suite
 

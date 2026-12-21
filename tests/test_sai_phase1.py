@@ -1,6 +1,9 @@
 """SAI Phase 1: regression tests for the Stage 37 defects found in the
 independent product audit (docs/product/sai/independent_product_ux_audit.md
-§1.4, N1–N11). Each test failed on the baseline fb00e61 before its fix."""
+§1.4, N1–N11); each N-test failed on the baseline fb00e61 before its fix.
+The remaining classes check the other Phase 1 items: AC-10 (question kinds
+in one click), the dark theme's field text, the eleven-scale workflow and
+SQLite migration integrity."""
 
 import re
 import unittest
@@ -532,6 +535,172 @@ class DarkThemeTextTests(unittest.TestCase):
             for role in tk.MATERIAL_SIZES:
                 self.assertEqual(getattr(theme.text_theme, role).color, p.text, (mode, role))
             self.assertEqual(theme.hint_color, p.text_muted, mode)
+
+
+
+# --------------------------------------------------------------- 11 scales
+# The eleven scales of a full study on the master fixture: loneliness,
+# support and wellbeing by their name groups, and eight coping dimensions by
+# item ranges. The fixture defines only dimension 1 (items 1–7); the other
+# seven are a synthetic split of items 8–52, for measuring the workload only.
+_COPE = ((1, 7), (8, 13), (14, 19), (20, 26), (27, 32), (33, 39), (40, 45), (46, 52))
+ELEVEN_SCALES = (
+    ("LON_SUM", [f"SYN_LON_{n:02d}" for n in range(1, 21)], "sum", 20, None),
+    ("SUP_AVG", [f"SYN_SUP_{n:02d}" for n in range(1, 13)], "mean", 10, None),
+    ("WELL_SUM", [f"SYN_WELL_{n:02d}" for n in range(1, 6)], "sum", 5, None),
+    *((f"COPE{d}_AVG", [f"SYN_COPE_{n:02d}" for n in range(a, b + 1)], "mean", b - a,
+       f"SYN_COPE_{a:02d}..SYN_COPE_{b:02d}") for d, (a, b) in enumerate(_COPE, start=1)),
+)
+
+
+class ElevenScalesTests(_Opened, unittest.TestCase):
+    """The Stage 37 target for a whole study's scales: eleven scales defined,
+    scored, their scores' level confirmed and their reliability checked in
+    ≤ 50 interactions (the counting rule of docs/stage37/measure_baseline.py:
+    a click, a tick or a segment 1, a dropdown 2; typed fields apart). Every
+    scale's own one-construct confirmation is given; scores and α equal an
+    oracle."""
+
+    def test_eleven_scales_in_at_most_fifty_interactions(self):
+        import numpy as np
+
+        ws = self.opened()
+        segments = []
+        original = ws.segment
+
+        def counted_segment(data, key):
+            segments.append(data)
+            return original(data, key)
+
+        ws.segment = counted_segment
+        typed = []
+        original_type = ws.type
+
+        def counted_type(data, value):
+            typed.append(data)
+            return original_type(data, value)
+
+        ws.type = counted_type
+        ws.counts.clear()
+        for name, items, method, minimum, by_range in ELEVEN_SCALES:
+            ws.click("scales-add")
+            ws.type("scales-name", name)
+            if by_range is None:
+                ws.click(f"scales-items:group:{items[0][:-2]}")
+            else:
+                ws.type("scales-items:search", by_range)
+                ws.click("scales-items:select-shown")
+            ws.segment("scales-method", method)
+            ws.type("scales-min", str(minimum))
+            ws.check("scales-confirm-one_construct")
+        card = ws.app.pages["data"].scales
+        self.assertEqual([list(d.items) for d in card.definitions],
+                         [s[1] for s in ELEVEN_SCALES])
+        ws.click("scales-score-all")
+        ws.click("scales-levels")
+        session = ws.app.session
+        before = len(session.results)
+        with _warnings.catch_warnings():
+            _warnings.simplefilter("ignore")
+            ws.click("scales-check-all")
+        interactions = ws.total + len(segments)
+        self.assertLessEqual(interactions, 50, "11 scales: interactions")
+        self.assertEqual(interactions, 11 * 4 + 3)
+        self.assertEqual(len(typed), 11 * 2 + 8, "typed fields (names, minimums, 8 ranges)")
+        frame = session.df
+        for name, items, method, minimum, _ in ELEVEN_SCALES:
+            values = frame[items].to_numpy(dtype=float)
+            answered = (~np.isnan(values)).sum(axis=1)
+            if method == "sum":
+                expected = np.where(answered == len(items), np.nansum(values, axis=1), np.nan)
+            else:
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    expected = np.nansum(values, axis=1) / answered
+            expected = np.where(answered >= minimum, expected, np.nan)
+            self.assertTrue(np.allclose(frame[name].to_numpy(dtype=float), expected,
+                                        equal_nan=True, rtol=0, atol=1e-12), name)
+            self.assertEqual(session.level(name), "scale", name)
+        results = [e for e in session.results[before:] if e.method == "item_diagnostics"]
+        self.assertEqual([list(e.roles["items"]) for e in results], [s[1] for s in ELEVEN_SCALES])
+        for entry, (_name, items, *_rest) in zip(results, ELEVEN_SCALES):
+            complete = frame[items].dropna().to_numpy(dtype=float)
+            k = complete.shape[1]
+            alpha = k / (k - 1) * (1 - complete.var(axis=0, ddof=1).sum()
+                                   / complete.sum(axis=1).var(ddof=1))
+            self.assertAlmostEqual(entry.run.result.alpha.value, alpha, delta=1e-9)
+            self.assertEqual(entry.confirms, {"one_construct": True})
+
+
+class MigrationIntegrityTests(unittest.TestCase):
+    """Phase 1, SQLite migration integrity: a format-5 project (what a 36.8
+    build left) opened by this build keeps every row of every table it had,
+    passes SQLite's own integrity and foreign-key checks, and its backup is
+    the untouched format-5 database. Content equality, not byte identity:
+    the migration adds a table, so the file itself changes."""
+
+    @staticmethod
+    def _rows(path):
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(path)) as db:
+            tables = [r[0] for r in db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table' "
+                "AND name NOT LIKE 'sqlite_%' ORDER BY name")]
+            return {table: sorted(map(repr, db.execute(f'SELECT * FROM "{table}"')))
+                    for table in tables}
+
+    @staticmethod
+    def _checks(path):
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(path)) as db:
+            return (db.execute("PRAGMA integrity_check").fetchall(),
+                    db.execute("PRAGMA foreign_key_check").fetchall(),
+                    db.execute("PRAGMA user_version").fetchone()[0])
+
+    def test_a_format_5_project_keeps_every_row_and_passes_sqlite_checks(self):
+        import sqlite3
+        from contextlib import closing
+
+        _sys.path.insert(0, str(ROOT / "tests"))
+        import project_store as ps
+        import test_stage37_store as store_tests
+
+        with _tempfile.TemporaryDirectory() as folder:
+            base = Path(folder)
+            store = ps.ProjectStore(base / "projects")
+            info = store.create("Format five, every row")
+            with store.open(info.id) as project:
+                project.add_question("Does sleep relate to stress?")
+                dataset = project.import_dataset(ROOT / "examples" / "sample_scale.csv",
+                                                 mode="copy")
+                store_tests.Case.groups_run(self, project, dataset)
+                project.save_plan({"objectives": "Kept", "hypotheses": [
+                    {"text": "Group B reports more stress", "priority": "primary"}]})
+            database = info.path / ps.DB_NAME
+            with closing(sqlite3.connect(database)) as db, db:    # what a 36.8 build left
+                db.execute("DROP TABLE protocol_records")
+                db.execute("PRAGMA user_version = 5")
+            before = self._rows(database)
+            self.assertEqual(self._checks(database), ([("ok",)], [], 5))
+            self.assertTrue(any(before.values()), "the fixture holds rows")
+
+            with ps.ProjectStore(base / "projects").open(info.id):
+                pass                                            # opening migrates
+
+            after = self._rows(database)
+            self.assertEqual(self._checks(database), ([("ok",)], [], 6))
+            self.assertEqual(set(after) - set(before), {"protocol_records"},
+                             "the migration only adds")
+            self.assertEqual({table: after[table] for table in before}, before,
+                             "every row of every table it had is kept")
+            self.assertEqual(after["protocol_records"], [])
+            backups = list((base / "projects" / ps.BACKUPS).glob(f"{info.id}-v5-*.sqlite3"))
+            self.assertEqual(len(backups), 1)
+            self.assertEqual(self._checks(backups[0]), ([("ok",)], [], 5))
+            self.assertEqual(self._rows(backups[0]), before, "the backup is the format-5 data")
 
 
 if __name__ == "__main__":
