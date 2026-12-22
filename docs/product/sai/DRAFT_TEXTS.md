@@ -383,3 +383,48 @@ Changed to the words of the Handbook, so the program uses one word for one thing
 | `reports.layout.below` | Below the figure | Zem attēla | Под рисунком |
 | `reports.layout.invalid` | From 10 to 50 | No 10 līdz 50 | От 10 до 50 |
 | `prov.export_layout` | layout: {name} | noformējums: {name} | оформление: {name} |
+
+## The requirements of a programme (D38)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `reports.layout.guide` | as in the guide | kā norādījumos | как в указаниях |
+| `reports.layout.guide.choice` | As in the guide: margins {left} and {right} mm, spacing {spacing} | Kā norādījumos: malas {left} un {right} mm, rindstarpa {spacing} | Как в указаниях: поля {left} и {right} мм, интервал {spacing} |
+| `reports.layout.guide.hint` | Top and bottom margins: {top} and {bottom} mm. Figure title: {place}. Only the look of the page changes, never a number. | Augšējā un apakšējā mala: {top} un {bottom} mm. Attēla nosaukums: {place}. Mainās tikai lapas izskats, nevis skaitļi. | Верхнее и нижнее поле: {top} и {bottom} мм. Название рисунка: {place}. Меняется только вид страницы, а не числа. |
+| `prov.export_grey` | figures: black and white | attēli: melnbalti | рисунки: чёрно-белые |
+| `reports.figures` | Figures in the files | Attēli failos | Рисунки в файлах |
+| `reports.figures.colour` | In colour | Krāsaini | Цветные |
+| `reports.figures.grey` | Black and white | Melnbalti | Чёрно-белые |
+| `reports.figures.hint` | In black and white, what only colour told apart gets a marker, a dash or a hatching. | Melnbaltos attēlos to, ko atšķīra tikai krāsa, atšķir punktu forma, līnijas veids vai svītrojums. | На чёрно-белых рисунках то, что различал только цвет, различают форма точек, вид линии или штриховка. |
+| `reports.programme` | Requirements of my programme | Manas programmas prasības | Требования моей программы |
+| `reports.programme.none` | No programme chosen | Programma nav izvēlēta | Программа не выбрана |
+| `reports.programme.none_hint` | A profile fills in the settings below from the programme’s published guide and lists what to check. It never changes an analysis. So far there is psychology at RSU and at Daugavpils University. | Profils aizpilda turpmākos iestatījumus pēc programmas publicētajiem norādījumiem un parāda, ko pārbaudīt. Analīzi tas nemaina. Pagaidām ir psiholoģija RSU un Daugavpils Universitātē. | Профиль заполняет настройки ниже по опубликованным указаниям программы и показывает, что проверить. Анализ он не меняет. Пока есть психология в RSU и в Даугавпилсском университете. |
+| `reports.programme.hint` | From the published guide, read on {date}. The university has not reviewed this list. Ask whether a newer guide applies. | No publicētajiem norādījumiem, lasīts {date}. Universitāte šo sarakstu nav pārbaudījusi. Pajautājiet, vai nav jaunāku norādījumu. | По опубликованным указаниям, прочитано {date}. Университет этот список не проверял. Спросите, нет ли более новых указаний. |
+| `reports.programme.old` | This guide was read more than a year ago. Compare it with the current document. | Šie norādījumi lasīti pirms vairāk nekā gada. Salīdziniet tos ar pašreizējo dokumentu. | Эти указания прочитаны больше года назад. Сравните их с нынешним документом. |
+| `reports.programme.newer` | The guides were read again on {date}; this report was set up from the list of {old}. Its settings have stayed as they were. | Norādījumi lasīti vēlreiz {date}; šī atskaite iestatīta pēc {old} saraksta. Tās iestatījumi nav mainīti. | Указания прочитаны снова {date}; этот отчёт настроен по списку от {old}. Его настройки остались прежними. |
+| `reports.req.title` | What the guide asks for | Ko prasa norādījumi | Что просят указания |
+| `reports.req.look` | Worth a look: {count} | Vērts paskatīties: {count} | Стоит посмотреть: {count} |
+| `reports.req.fine` | The settings follow the guide | Iestatījumi atbilst norādījumiem | Настройки соответствуют указаниям |
+| `reports.req.sets` | Filled in from the guide | Aizpildīts pēc norādījumiem | Заполнено по указаниям |
+| `reports.req.always` | Every Word report of this program has it already | Tas jau ir katrā šīs programmas Word atskaitē | Это уже есть в каждом Word-отчёте этой программы |
+| `reports.req.check` | What to check | Ko pārbaudīt | Что проверить |
+| `reports.req.sources` | Where it is written | Kur tas rakstīts | Где это написано |
+| `reports.req.open` | Open the document ({site}) | Atvērt dokumentu ({site}) | Открыть документ ({site}) |
+| `reports.req.differs` | The report has another value now. | Atskaitē tagad ir cita vērtība. | Сейчас в отчёте другое значение. |
+| `reports.req.english` | This report is in English, so its numbers have a decimal point. | Šī atskaite ir angļu valodā, tāpēc skaitļos ir decimālpunkts. | Этот отчёт на английском, поэтому в числах стоит точка. |
+| `reports.req.again` | Take the guide’s values again | Atjaunot norādījumu vērtības | Вернуть значения из указаний |
+| `reports.own.group` | Smallest compared group in this report: n = {n} ({title}). | Mazākā salīdzinātā grupa šajā atskaitē: n = {n} ({title}). | Самая маленькая сравниваемая группа в этом отчёте: n = {n} ({title}). |
+| `reports.own.pairs` | Correlation with the smallest sample in this report: N = {n} ({title}). | Korelācija ar mazāko izlasi šajā atskaitē: N = {n} ({title}). | Корреляция с самой маленькой выборкой в этом отчёте: N = {n} ({title}). |
+| `reports.own.sample` | Smallest sample of a test in this report: N = {n} ({title}). | Mazākā testa izlase šajā atskaitē: N = {n} ({title}). | Самая маленькая выборка проверки в этом отчёте: N = {n} ({title}). |
+| `reports.own.no_sample` | This report has no comparison of groups and no correlation yet. | Šajā atskaitē vēl nav ne grupu salīdzinājuma, ne korelācijas. | В этом отчёте пока нет ни сравнения групп, ни корреляции. |
+| `reports.own.reliability` | Reliability results in this report: {count}. | Ticamības rezultāti šajā atskaitē: {count}. | Результатов о надёжности в этом отчёте: {count}. |
+| `reports.own.no_reliability` | This report has no reliability result yet. | Šajā atskaitē vēl nav ticamības rezultāta. | В этом отчёте пока нет результата о надёжности. |
+| `reports.own.distributions` | Checks of distributions in this report: {count}. | Sadalījumu pārbaudes šajā atskaitē: {count}. | Проверок распределений в этом отчёте: {count}. |
+| `reports.own.no_distributions` | This report has no check of distributions yet. The method for it: {method}. | Šajā atskaitē vēl nav sadalījumu pārbaudes. Metode tai: {method}. | В этом отчёте пока нет проверки распределений. Метод для неё: {method}. |
+| `reports.own.statistics` | In this report: descriptive statistics – {describe}, tests of differences – {differences}, relationships and models – {models}. | Šajā atskaitē: aprakstošā statistika – {describe}, atšķirību testi – {differences}, sakarības un modeļi – {models}. | В этом отчёте: описательная статистика — {describe}, проверки различий — {differences}, связи и модели — {models}. |
+| `reports.own.ai` | Requests to an AI provider recorded in this project: {count}. Name other AI tools too. | Šajā projektā reģistrētie pieprasījumi MI pakalpojumam: {count}. Norādiet arī citus MI rīkus. | Запросов к ИИ-сервису, записанных в этом проекте: {count}. Укажите и другие инструменты ИИ. |
+| `reports.own.no_ai` | No request to an AI provider is recorded in this project. Other AI tools count too. | Šajā projektā nav reģistrētu pieprasījumu MI pakalpojumam. Jānorāda arī citi MI rīki. | В этом проекте не записано запросов к ИИ-сервису. Другие инструменты ИИ тоже нужно указать. |
+| `reports.own.letters` | In this report the program’s own figures have smaller letters. With “Edit chart” a result gets a figure whose letters and width you set. | Šajā atskaitē programmas attēlos burti ir mazāki. Ar “Rediģēt diagrammu” rezultātam var izveidot attēlu, kura burtu lielumu un platumu nosakāt jūs. | В этом отчёте на рисунках программы буквы мельче. Через «Редактировать график» результат получает рисунок, размер букв и ширину которого задаёте вы. |
+| `reports.own.decimals` | Most numbers here have two decimals; those of a regression, a factor analysis and some effect sizes have three. | Lielākajai daļai skaitļu šeit ir divas zīmes aiz komata; regresijai, faktoru analīzei un dažiem efekta lielumiem – trīs. | У большинства чисел здесь два знака после запятой; у регрессии, факторного анализа и некоторых размеров эффекта — три. |
+
+In the Word report: the notes of a correlation triangle (`matrix_n`, `matrix_stars`, `matrix_none`, `matrix_exploratory` in `research_report.py`) and the words *Korelācijas (Pīrsona r)*, *Komponente*, *Īpašvērtība*, *Simulētā 95. procentile* and *1. komponente* (`result_phrases.py`). The 46 rules of the three psychology guides in Latvian and Russian are paraphrases in `handbook/academic_requirements.json`; someone who teaches in each programme should compare them with the guide.

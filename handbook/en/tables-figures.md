@@ -18,7 +18,7 @@ Do not show the same numbers twice. In the text, say what the reader should see 
 - The same number of decimals within a column.
 - The sample size, for each column if it differs.
 
-In a correlation table each coefficient appears once. Leave the other half empty and put a dash on the diagonal.
+In a correlation table each coefficient appears once. Leave the other half empty and put a dash on the diagonal. The Word report writes a correlation matrix this way, with stars for the adjusted *p*. The pairs with their intervals and exact *p* follow in a table of their own.
 
 ## Figures
 
@@ -26,6 +26,8 @@ In a correlation table each coefficient appears once. Leave the other half empty
 - Start the axis of a bar chart at zero.
 - Show the spread or the interval, not only the means.
 - Choose colours that remain distinct in black and white.
+
+Some programmes accept only black-and-white figures. On *Reports*, *Figures in the files* draws them that way: what only colour told apart then differs by marker, dash or hatching.
 
 In the program, *Edit chart* changes titles, colours and fonts without touching the numbers. *Save APA figure PNG* adds the figure number and the title.
 

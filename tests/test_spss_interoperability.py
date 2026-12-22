@@ -143,6 +143,32 @@ class OtherSpssFilesTests(_Files):
         self.assertEqual({f".{e}" for e in DATA_EXTENSIONS}, data_loader.SUPPORTED_EXTENSIONS)
 
 
+class PageTests(_Files):
+    def test_a_weighted_file_after_a_plain_one_leaves_the_page_alive(self):
+        """The note about the weight stands above the preparation tools, which
+        are kept between renders (Issue #80). When it appeared, they changed
+        places, were frozen with the page, and the page could not be shown
+        any more (docs D38)."""
+        from workspace_harness import Workspace
+
+        plain = self.folder / "plain.csv"
+        plain.write_text("a,b\n1,2\n3,4\n5,7\n", encoding="utf-8")
+        ws = Workspace(language="lv")
+        self.addCleanup(ws.close)
+        self.assertTrue(ws.run(ws.app.load_path(str(plain))))
+        ws.app.navigate("data")
+        ws.segment("data-view", "data-view-prepare")
+        ws.click("data-prepare")
+        panel = ws.app.pages["data"]._preparation[0]
+        for path in (self.weighted(), plain):
+            self.assertTrue(ws.run(ws.app.load_path(str(path))))
+            ws.app.navigate("data")
+            self.assertEqual(bool(ws.find_all("data-weighted")), path != plain)
+            self.assertFalse(ws.has_text("Frozen controls"))
+            self.assertIs(ws.app.pages["data"]._preparation[0], panel)
+            self.assertFalse(getattr(panel, "_frozen", False))
+
+
 class ValuesTests(_Files):
     def test_codes_stay_values_when_asked(self):
         """The option of the import, unchanged by this work."""

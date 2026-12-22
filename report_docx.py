@@ -36,14 +36,15 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
+from docx.text.paragraph import Paragraph
 
 import app_identity
 from interpretation_docx import (
-    _figure_body, _style, _table_borders, _title, place_figure, set_language,
+    CAPTION_ROOM, _figure_body, _note, _style, _table_borders, _title, place_figure, set_language,
 )
 from number_style import PROGRAM
 from report_layout import APA7, ReportLayout
-from table_layout import Layout, layout
+from table_layout import Layout, height, layout
 from workspace_text import source_name
 
 MAX_BLOCKS = 200
@@ -136,14 +137,15 @@ class ReportBlock:
     figure_from_studio: bool = False
 
 
-def _studio_figure(entry, numbers=PROGRAM):
+def _studio_figure(entry, numbers=PROGRAM, grey: bool = False):
     """(png, title, note) of the chart view chosen for the report, or None;
-    ``numbers`` is the wording of the report (``result_language.Wording``)."""
+    ``numbers`` is the wording of the report (``result_language.Wording``),
+    ``grey`` asks for black and white."""
     state = getattr(entry, "charts", None)
     if state is None or getattr(state, "report", None) is None:
         return None
     try:
-        return state.report_figure(numbers)
+        return state.report_figure(numbers, grey)
     except ValueError:
         return None          # an undrawable view: the result's own figure is used
 
@@ -219,28 +221,50 @@ class _Pages:
         self.turned = turned
         return True
 
-    def table(self, label: str, table) -> None:
-        """The caption and the table under it, on a page they fit on."""
+    def table(self, label: str, table, note_label: str = "Note."):
+        """The caption, the table and its note under it, on a page they fit
+        on. Returns the last of them, for :func:`_apart`."""
         fit = layout(table.columns, table.rows, portrait=self._width(False),
                      landscape=self._width(True))
         self.turn(fit.landscape)
         _title(self.document, label, str(table.title), apart=True)
-        _word_table(self.document, table, fit)
+        word = _word_table(self.document, table, fit)
+        section = self.document.sections[-1]
+        page = (section.page_height - section.top_margin - section.bottom_margin) / Inches(1)
+        if height(table.columns, table.rows, fit) < page - CAPTION_ROOM:
+            _hold_together(word, with_next=bool(table.note))
+        if table.note:
+            _note(self.document, table.note, note_label, single=True)
+        return self.document.element.body.sectPr.getprevious()
 
 
-def _word_table(document, table, fit: Layout) -> None:
+def _apart(table_end, document) -> None:
+    """A little room between a table and the text after it."""
+    after = table_end.getnext()
+    if after is not None and after.tag == qn("w:p"):
+        Paragraph(after, document).paragraph_format.space_before = Pt(10)
+
+
+LONG_TEXT = 24          # characters; a column with a longer cell reads better from the left
+
+
+def _word_table(document, table, fit: Layout):
+    """Heads and cells stand in the middle of their columns, and the names of
+    the rows, or long texts, begin at the left; no head is bold. So APA has it
+    ("Table setup" on its site) and so do the guides of RSU and DU (D38)."""
     columns = [str(c) for c in table.columns]
     rows = [[str(v) for v in row] for row in table.rows]
     if not columns or len(columns) * (len(rows) + 1) > MAX_TABLE_CELLS:
         raise ValueError(f"Table “{table.title}” is too large for a report.")
     word = document.add_table(rows=1, cols=len(columns))
     word.alignment = WD_TABLE_ALIGNMENT.CENTER
+    left = {0} | {n for n in range(len(columns))
+                  if any(len(row[n]) > LONG_TEXT for row in rows if n < len(row))}
     for cell, label in zip(word.rows[0].cells, columns):
         cell.text = label
         for paragraph in cell.paragraphs:
             paragraph.paragraph_format.line_spacing = 1
-            for run in paragraph.runs:
-                run.bold = True
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     # The header row repeats on every page of a long table.
     header_properties = word.rows[0]._tr.get_or_add_trPr()
     repeat = OxmlElement("w:tblHeader")
@@ -248,12 +272,25 @@ def _word_table(document, table, fit: Layout) -> None:
     header_properties.append(repeat)
     for values in rows:
         cells = word.add_row().cells
-        for cell, value in zip(cells, values + [""] * (len(columns) - len(values))):
+        for n, (cell, value) in enumerate(zip(cells, values + [""] * (len(columns)
+                                                                      - len(values)))):
             cell.text = value
             for paragraph in cell.paragraphs:
                 paragraph.paragraph_format.line_spacing = 1
+                if n not in left:
+                    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _table_borders(word)
     _fit(word, fit)
+    return word
+
+
+def _hold_together(word, *, with_next: bool) -> None:
+    """A table that fits on a page is not divided between two, as the guides
+    ask; its last row stays with the note, if there is one."""
+    rows = list(word.rows)
+    for row in rows if with_next else rows[:-1]:
+        for paragraph in row._tr.iter(qn("w:p")):
+            Paragraph(paragraph, word).paragraph_format.keep_with_next = True
 
 
 def _fit(word, fit: Layout) -> None:
@@ -428,6 +465,7 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
     for number, section in enumerate(plan.sections, start=1):
         pages.turn(False)
         document.add_heading(f"{number}. {section.title}", level=1)
+        table_end = None
         for item in section.items:
             if item.kind != "table":
                 pages.turn(False)
@@ -449,8 +487,10 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
                     paragraph.add_run(item.text).italic = True
             elif item.kind == "table":
                 table_number += 1
-                pages.table(labels["table"].format(number=table_number),
-                            _TableView(item.title, item.columns, item.rows))
+                table_end = pages.table(labels["table"].format(number=table_number),
+                                        _TableView(item.title, item.columns, item.rows,
+                                                   item.note), labels["note"])
+                continue
             elif item.kind == "figure" and item.image:
                 figure_number += 1
                 place_figure(document,
@@ -458,6 +498,9 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
                              page_layout, label=labels["figure"].format(number=figure_number),
                              title=item.title, note=item.note, note_label=labels["note"],
                              apart=True)
+            if table_end is not None and item.kind in ("paragraph", "list", "note", "warning"):
+                _apart(table_end, document)
+            table_end = None
     return document
 
 
@@ -466,6 +509,7 @@ class _TableView:
     title: str
     columns: tuple
     rows: tuple
+    note: str = ""
 
 
 def default_file_name(title: str, when: datetime | None = None) -> str:

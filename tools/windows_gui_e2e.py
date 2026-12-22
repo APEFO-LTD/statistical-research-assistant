@@ -3914,6 +3914,7 @@ REPORT_NOTE = "Fictional reading: loneliness goes with more cautious action."
 LEFT_OUT = "limitations"                                  # the section left out (research_report)
 REPORT_LANGUAGES = ["English", "Latviešu", "Русский"]       # the report language dropdown
 REPORT_LAYOUTS = ("apa7", "thesis", "own")                  # the layout dropdown (D37)
+PROGRAMME = "du-psychology-2023"                              # its requirements (D38)
 
 
 def run_button() -> str:
@@ -4305,6 +4306,28 @@ def word_layout(document) -> dict:
                       if line._p.findall(".//" + qn("w:drawing"))]}
 
 
+def programme_choices() -> list[str]:
+    """The list *Requirements of my programme* as an English interface has it."""
+    import requirement_profiles as rp
+
+    return [T("reports.programme.none"), *(p.name("en") for p in rp.offered())]
+
+
+def pictures_in_colour(document) -> list[bool]:
+    """Of each picture of a Word file, whether it has a colour (D38)."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    found = []
+    for part in document.part.package.iter_parts():
+        if str(part.partname).startswith("/word/media/"):
+            with Image.open(BytesIO(part.blob)) as picture:
+                red, green, blue = picture.convert("RGB").split()
+                found.append(not red.tobytes() == green.tobytes() == blue.tobytes())
+    return found
+
+
 def report_checks(batch: str) -> dict[str, str]:
     """The batch result's first assumption check (reviewed) and its second
     (left open), as the Latvian report writes them."""
@@ -4328,7 +4351,9 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     thesis (D37). After a restart all of it is back, and the Word report has
     the results in that order, the title, no left-out section, the reviewed
     check marked in Latvian, the margins of the layout and the titles of the
-    figures below them. A second project created in the hub shows none of it.
+    figures below them. Then a programme is chosen, and the next Word report
+    has the pages of its guide and no colour in its figures (D38). A second
+    project created in the hub shows none of it.
     tests/test_stage368_review_journeys.py walks the same flow."""
     import research_report as rr
     from stage36_fixtures import generator
@@ -4465,6 +4490,37 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
                and pages["below"] == [f"{n}. attēls. {title}" for n, title in
                                       enumerate(TITLES_LV, start=1)],
                f"the layout of the Word report: {pages}")
+        expect(all(pictures_in_colour(document)), "a figure of the first report has no colour")
+    with journey.step("the requirements of a programme fill in the settings"):
+        import requirement_profiles as rp
+
+        programme = rp.find(PROGRAMME)
+        gui.choose(T("reports.programme"), programme.name("en"), options=programme_choices(),
+                   current=T("reports.programme.none"))
+        element, _ = find_text(gui, T("reports.programme.hint", date=programme.read_on),
+                               exact=True, first="up")
+        (saved,) = project_query(gui, REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                                      "'report_settings' ORDER BY id DESC LIMIT 1")
+        saved = json.loads(saved[0])
+        journey.facts["saved_programme"] = saved
+        guide = programme.settings()["layout"]
+        expect(saved.get("programme") == {"id": PROGRAMME, "read_on": programme.read_on}
+               and saved.get("grey") is True and saved.get("layout") == guide.to_dict(),
+               f"the programme's settings saved in the project: {saved}")
+        shot_at(gui, element, "requirements of a programme")
+    path = work / "report_programme.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), path, kind="docx",
+                    contains=(REPORT_TITLE, REPORT_NOTE))
+    with journey.step("the Word report as the guide has it"):
+        document = Document(str(path))
+        pages, colours = word_layout(document), pictures_in_colour(document)
+        journey.facts["word_report_programme"] = {**pages, "colours": colours}
+        expect(pages["margins"] == [getattr(guide, side) for side in SIDES]
+               and pages["spacing"] == guide.spacing and len(pages["below"]) == len(TITLES_LV)
+               and all(line.startswith(f"{n}. attēls. ")
+                       for n, line in enumerate(pages["below"], start=1)),
+               f"the pages of the programme's Word report: {pages}")
+        expect(colours and not any(colours), f"figures in colour: {colours}")
     # A second project, created in the hub (Home), with a result of its own.
     create_project(gui, journey, SECOND_REPORT_PROJECT)
     open_data(gui, journey, csv_path)

@@ -30,9 +30,10 @@ _WIDTHS = {
     "I": 333, "J": 389, "M": 889, "W": 944,
     **dict.fromkeys("жмшщыюфЖМШЩЫЮФ", 800),
 }
-_OTHER, _BOLD = 540, 1.1
+_OTHER = 540
 _PADDING = 0.16                       # inches: what Word leaves beside the text of a cell
 _LONGEST_LINE = 2.4                   # inches: a longer cell is meant to wrap
+_LINE = 1.15                          # a line of text, in its type size
 # Where a line may break: at a space, but not inside an interval, a pair of
 # degrees of freedom (2, 153) or a statement (< 0,001), and after a dash
 # between two words (Šapiro–Vilka).
@@ -49,12 +50,12 @@ class Layout:
     landscape: bool = False
 
 
-def text_width(text: str, size: float, *, bold: bool = False) -> float:
+def text_width(text: str, size: float) -> float:
     """The width of ``text`` in inches."""
     letters = unicodedata.normalize("NFD", text)
     units = sum(_WIDTHS.get(letter, _OTHER) for letter in letters
                 if not unicodedata.combining(letter))
-    return units / 1000 * size / 72 * (_BOLD if bold else 1)
+    return units / 1000 * size / 72
 
 
 def measure(columns, rows) -> list[tuple[float, float]]:
@@ -62,11 +63,27 @@ def measure(columns, rows) -> list[tuple[float, float]]:
     in type of one point."""
     found = []
     for place, head in enumerate(columns):
-        cells = [(str(head), True), *((str(row[place]), False) for row in rows if place < len(row))]
-        found.append((max(text_width(word, 1, bold=bold) for text, bold in cells
-                          for word in _BREAK.split(text)),
-                      max(text_width(text, 1, bold=bold) for text, bold in cells)))
+        cells = [str(head), *(str(row[place]) for row in rows if place < len(row))]
+        found.append((max(text_width(word, 1) for text in cells for word in _BREAK.split(text)),
+                      max(text_width(text, 1) for text in cells)))
     return found
+
+
+def _lines(text: str, width: float, size: float) -> int:
+    """How many lines a cell of this width needs, its words set one by one."""
+    count, used = 1, 0.0
+    for word in _BREAK.split(text):
+        needed = text_width(word, size)
+        if used and used + needed > width - _PADDING:
+            count, used = count + 1, 0.0
+        used += needed + text_width(" ", size)
+    return count
+
+
+def height(columns, rows, fit: Layout) -> float:
+    """About how tall the table is, in inches, single-spaced."""
+    return sum(max(_lines(str(cell), width, fit.size) for cell, width in zip(row, fit.widths))
+               for row in (columns, *rows)) * fit.size * _LINE / 72
 
 
 def needs(measured: list[tuple[float, float]], size: float) -> tuple[list[float], list[float]]:

@@ -15,7 +15,13 @@ Universitātes, fakultātes un studiju programmas noslēguma darbam nosaka savas
 3. Meklējiet prasības par izlasi, vajadzīgo statistiku, decimālzīmēm, tabulām un MI rīkiem.
 4. Ja savai programmai neko neatrodat, jautājiet programmas direktoram, kuri norādījumi attiecas uz jums.
 
-## Malas, rindstarpa un nosaukumi programmā
+## Manas programmas prasības
+
+Lapā *Atskaites* izvēlnē *Manas programmas prasības* ir psiholoģijas norādījumi RSU (bakalaura un maģistra) un Daugavpils Universitātē. Izvēlieties savējos, un programma aizpilda to, ko norādījumi saka par atskaites izskatu: malas, rindstarpu, attēla nosaukuma vietu, melnbaltus attēlus un decimālkomatu. Zem izvēles ir pārējās prasības ar lappusēm un blakus tām – jūsu pašu skaitļi, piemēram, mazākās grupas lielums.
+
+Analīzes un skaitļi nemainās, un katru iestatījumu varat mainīt. Programma jūsu darbu nevērtē. Norādījumos ir vārdi *parasti* un *vēlams*, tāpēc mazāks skaitlis ir iemesls aprunāties ar vadītāju, nevis kļūda.
+
+## Malas, rindstarpa un nosaukumi citām programmām
 
 Lapā *Atskaites* izvēlne *Word faila noformējums* nosaka, kā izskatās Word faili. Izvēlei *Noslēguma darbs* ir vērtības, ko turpmāk minētie dokumenti prasa visbiežāk: kreisā mala 30 mm, pārējās 20 mm, rindstarpa 1,5, attēla numurs un nosaukums zem attēla. Tās neder katrai fakultātei, tāpēc salīdziniet ar savējām un, ja tās atšķiras, izvēlieties *Savas vērtības*. Izvēle glabājas projektā un nemaina nevienu skaitli.
 

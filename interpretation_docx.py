@@ -72,6 +72,10 @@ def _style(document: Document, layout: ReportLayout = APA7):
         style.paragraph_format.space_before = Pt(10)
         style.paragraph_format.space_after = Pt(2)
         style.paragraph_format.keep_with_next = True
+    # Word's own Title has a coloured line under it; a thesis has none.
+    line = document.styles["Title"].element.pPr.find(qn("w:pBdr"))
+    if line is not None:
+        document.styles["Title"].element.pPr.remove(line)
     # APA level 3: flush left, bold italic (every result title of a report).
     third = document.styles["Heading 3"]
     third.font.name = "Times New Roman"
@@ -137,13 +141,17 @@ def _title(document, label: str, heading: str, *, apart: bool = False):
     title.add_run(heading).italic = True
 
 
-def _note(document, text: str, label: str = "Note."):
-    """Accept both plain note text and one that has its label already."""
+def _note(document, text: str, label: str = "Note.", *, single: bool = False):
+    """Accept both plain note text and one that has its label already. The
+    note of a table may stand as close as the table (``single``)."""
     body = text.strip()
     for known in {"Note.", label}:
         if body.lower().startswith(known.lower()):
             body = body[len(known):].strip()
     paragraph = document.add_paragraph()
+    if single:
+        paragraph.paragraph_format.line_spacing = 1
+        paragraph.paragraph_format.space_before = Pt(3)
     paragraph.add_run(label).italic = True
     if body:
         paragraph.add_run(" " + body)
@@ -294,8 +302,6 @@ def build_apa_docx(
         for para in place.paragraphs:
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
             para.paragraph_format.line_spacing = 1
-        for run in place.paragraphs[0].runs:
-            run.bold = True
     for entry in evidence.rows:
         cells = table.add_row().cells
         for place, value in zip(
@@ -308,8 +314,6 @@ def build_apa_docx(
                 para.paragraph_format.line_spacing = 1
                 if place is not cells[0]:
                     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-                for run in para.runs:
-                    run.font.size = Pt(10)
     _table_borders(table)
     _note(document, say(
         "N and individual estimates are taken from the completed calculation "

@@ -211,11 +211,20 @@ class ReportSettings:
     numbers: str | None = None
     # D37: margins, spacing and the place of a figure's title in Word files.
     layout: ReportLayout = APA7
+    # D38: the figures of the files are black and white.
+    grey: bool = False
+    # D38: the programme whose guide the settings were taken from, and the day
+    # that guide was read: (id, "2026-12-22").
+    programme: tuple[str, str] | None = None
 
     def to_dict(self) -> dict:
         chosen = {"numbers": self.numbers} if self.numbers else {}
         if self.layout != APA7:
             chosen["layout"] = self.layout.to_dict()
+        if self.grey:
+            chosen["grey"] = True
+        if self.programme:
+            chosen["programme"] = dict(zip(("id", "read_on"), self.programme))
         return {"title": self.title, "sections_off": sorted(self.sections_off),
                 "language": self.language, **chosen}
 
@@ -223,11 +232,16 @@ class ReportSettings:
     def from_dict(cls, data: dict | None) -> "ReportSettings":
         data = data if isinstance(data, dict) else {}
         language, numbers = data.get("language"), data.get("numbers")
+        programme = data.get("programme")
+        programme = programme if isinstance(programme, dict) else {}
         return cls(title=str(data.get("title") or ""),
                    sections_off=frozenset(str(s) for s in data.get("sections_off") or ()),
                    language=language if language in ("en", "lv", "ru") else None,
                    numbers=numbers if numbers in STYLES else None,
-                   layout=ReportLayout.from_dict(data.get("layout")))
+                   layout=ReportLayout.from_dict(data.get("layout")),
+                   grey=data.get("grey") is True,
+                   programme=(str(programme["id"]), str(programme.get("read_on") or ""))
+                   if programme.get("id") else None)
 
 
 @dataclass

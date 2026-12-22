@@ -18,7 +18,7 @@ Nerādiet vienus un tos pašus skaitļus divreiz. Tekstā pasakiet, kas lasītā
 - Vienā kolonnā vienāds ciparu skaits aiz komata.
 - Izlases apjoms, katrai kolonnai savs, ja tas atšķiras.
 
-Korelāciju tabulā katrs koeficients ir vienu reizi. Otru pusi atstājiet tukšu un uz diagonāles lieciet domuzīmi.
+Korelāciju tabulā katrs koeficients ir vienu reizi. Otru pusi atstājiet tukšu un uz diagonāles lieciet domuzīmi. Word atskaite korelāciju matricu raksta tieši tā, ar zvaigznītēm koriģētajam *p*. Pāri ar intervāliem un precīzo *p* ir nākamajā tabulā.
 
 ## Attēli
 
@@ -26,6 +26,8 @@ Korelāciju tabulā katrs koeficients ir vienu reizi. Otru pusi atstājiet tukš
 - Stabiņu diagrammas asi sāciet no nulles.
 - Rādiet izkliedi vai intervālu, ne tikai vidējos.
 - Izvēlieties krāsas, kas atšķiras arī melnbaltā drukā.
+
+Dažās studiju programmās attēliem jābūt melnbaltiem. Lapā *Atskaites* izvēlne *Attēli failos* tos tādus uzzīmē: to, ko atšķīra tikai krāsa, tad atšķir punktu forma, līnijas veids vai svītrojums.
 
 Programmā *Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot skaitļus. *Saglabāt APA attēlu PNG* pievieno attēla numuru un nosaukumu.
 

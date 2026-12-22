@@ -77,7 +77,10 @@ on:
       - "result_language.py"
       - "result_phrases.py"
       - "table_layout.py"
+      - "figure_grey.py"
       - "report_layout.py"
+      - "report_tables.py"
+      - "requirement_profiles.py"
       - ".github/workflows/windows-package.yml"
 
 permissions:

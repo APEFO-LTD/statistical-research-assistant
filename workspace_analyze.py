@@ -18,6 +18,7 @@ import uuid
 
 import flet as ft
 
+from figure_grey import grey_png
 from number_style import STYLES, NumberStyle, usual
 import report_layout as rl
 from result_language import Wording
@@ -2369,7 +2370,8 @@ class ResultsPage:
             title=self.app.session.report.title or "—",
             notes=ui.t("common.yes") if entry.note.strip() else ui.t("common.no"))
             + " · " + ui.t("prov.export_layout", name=ui.t(
-                f"reports.layout.{self.app.session.report.layout.name}")),
+                "reports.layout." + self.app.pages["reports"].requirements.layout_name()))
+            + (" · " + ui.t("prov.export_grey") if self.app.session.report.grey else ""),
             data="result-export-settings")
         return wc.card(ui, [ft.Row([
             wc.button(ui, ui.t("results.copy"), lambda e, i=entry.id: self._copied(i),
@@ -2391,8 +2393,17 @@ class ResultsPage:
         self.feedback[entry_id] = (self.app.t("results.copied"), "success")
         self.app.render()
 
-    def export_payload(self, entry, kind: str):
-        """(suggested name, writer(path)) — writers use the classic export code."""
+    async def grey_figure(self, entry) -> bytes | None:
+        """The result's figure in black and white, when the report has such
+        figures (D38); else None. Its words are those of the page."""
+        if not self.app.session.report.grey or not entry.run.png:
+            return None
+        drawn = await self.app.projects.redrawn(entry, self.app.session.words(entry), grey=True)
+        return drawn or grey_png(self._figure(entry)[0])
+
+    def export_payload(self, entry, kind: str, grey: bytes | None = None):
+        """(suggested name, writer(path)) — writers use the classic export
+        code. ``grey`` is the figure in black and white, if it is wanted."""
         from apa_figures import default_section_figure_note, make_apa7_export_png, plot_only
         from interpretation_docx import save_apa_docx
         from output_workspace import AnalysisOutput, save_selected_output
@@ -2407,6 +2418,7 @@ class ResultsPage:
         chart = entry.method or section
         note = words(default_section_figure_note(chart))
         figure, kept = self._figure(entry) if run.png else (None, False)
+        figure = grey or figure
         if kept:
             note += " " + self._kept_words()
         if kind == "image":
@@ -2435,9 +2447,11 @@ class ResultsPage:
             self.feedback[entry.id] = (app.t("results.not_reproducible"), "warning")
             app.render()
             return
+        grey = None
         if kind != "text":
             await self.draw_figure(entry)
-        name, writer = self.export_payload(entry, kind)
+            grey = await self.grey_figure(entry)
+        name, writer = self.export_payload(entry, kind, grey)
         extension = name.rsplit(".", 1)[-1]
         outcome = await app.save_file(app.t("results.save_" + (
             "txt" if kind == "text" else "png" if kind == "image" else "docx")), name,
@@ -2464,7 +2478,9 @@ class ReportsPage:
         self._wording: Wording | None = None
         self.hosted_now: list[ft.Control] = []
         from workspace_export import ExportPanel
+        from workspace_requirements import Requirements
 
+        self.requirements = Requirements(self)       # D38
         self.export = ExportPanel(app, "reports")    # Stage 37 (#67): one Export action
 
     # Stage 36.8 (K2): the study title, the chosen sections (36.6) and the
@@ -2512,7 +2528,7 @@ class ReportsPage:
         override for this project's outdated results is not carried over."""
         self.include_stale = False
         self.feedback = None
-        self.own_layout, self._margins = False, {}
+        self.leave_own_layout()
         self._preview = None
         self.export.feedback = None
 
@@ -2593,16 +2609,15 @@ class ReportsPage:
                                 self.report_language(),
                                 on_select=lambda e: self._set_language(e.control.value),
                                 width=200, data="reports-language"),
-                    wc.dropdown(ui, ui.t("reports.numbers"),
-                                [(key, ui.t(f"reports.numbers.{key}")) for key in STYLES],
-                                self.number_style().key,
-                                on_select=lambda e: self._set_numbers(e.control.value),
-                                width=280, data="reports-numbers"),
                 ], wrap=True, spacing=tk.SPACE_3),
-                wc.caption(ui, ui.t("reports.numbers_hint"), data="reports-numbers-hint"),
+                self.requirements.build(entries, self.report_language()),
                 self._layout(),
-                *gate,
-                *items,
+                # One control, however many results there are. The preview below
+                # is kept between renders (Issue #80); when a result left the
+                # report it changed places, was frozen with the page, and the
+                # next letter of the title raised (D38).
+                ft.Column([*gate, *items], spacing=tk.SPACE_4,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                 self._structure(),
                 preview,
                 wc.notice(ui, ui.t("reports.export_docx_note"), "neutral"),
@@ -2633,23 +2648,39 @@ class ReportsPage:
         self.app.session.update_report(numbers=chosen)
         self.app.render()
 
+    def _set_figures(self, value: str):
+        self.app.session.update_report(grey=value == "grey")
+        self.app.render()
+
     # ------------------------------------------------- the Word pages (D37)
     def _layout(self) -> ft.Control:
-        """Margins, spacing and the place of a figure's title: a ready layout
-        from a list, or the researcher's own values, whose fields are shown
-        only then."""
-        app, ui, layout = self.app, self.app.ui, self.app.session.report.layout
-        name = rl.OWN if self.own_layout else layout.name
-        article = "university-requirements"
+        """How the report looks: numbers, figures in colour or black and white
+        (D38), and the pages of its Word file (margins, spacing and the place
+        of a figure's title): a ready layout from a list, or the researcher's
+        own values, whose fields are shown only then."""
+        ui, layout, grey = self.app.ui, self.app.session.report.layout, self.app.session.report.grey
+        guide = self.requirements.layout()
+        name = rl.OWN if self.own_layout else self.requirements.layout_name()
+        choices = [(key, ui.t(f"reports.layout.{key}.choice")) for key in (*rl.PRESETS, rl.OWN)]
+        if guide is not None:
+            choices.insert(0, ("guide", ui.t("reports.layout.guide.choice", **{
+                part: rl.written(getattr(guide, part), ui.language)
+                for part in ("left", "right", "spacing")})))
         rows = [ft.Row([
-            wc.dropdown(ui, ui.t("reports.layout"),
-                        [(key, ui.t(f"reports.layout.{key}.choice")) for key in (*rl.PRESETS, rl.OWN)],
-                        name, on_select=lambda e: self._set_layout(e.control.value), width=500,
+            wc.dropdown(ui, ui.t("reports.layout"), choices, name,
+                        on_select=lambda e: self._set_layout(e.control.value), width=500,
                         data="reports-layout"),
-            wc.button(ui, ui.t("handbook.link", title=rh.article_title(article, ui.language)),
-                      lambda e: app.pages["handbook"].consult(article), kind="quiet",
-                      icon=workspace_handbook.ICON, data="reports-layout-requirements"),
-        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
+            wc.dropdown(ui, ui.t("reports.numbers"),
+                        [(key, ui.t(f"reports.numbers.{key}")) for key in STYLES],
+                        self.number_style().key,
+                        on_select=lambda e: self._set_numbers(e.control.value),
+                        width=260, data="reports-numbers"),
+            wc.dropdown(ui, ui.t("reports.figures"),
+                        [(key, ui.t(f"reports.figures.{key}")) for key in ("colour", "grey")],
+                        "grey" if grey else "colour",
+                        on_select=lambda e: self._set_figures(e.control.value),
+                        width=200, data="reports-figures"),
+        ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3)]
         if name == rl.OWN:
             rows.append(ft.Row([
                 *[self._margin_field(side, layout) for side in rl.SIDES],
@@ -2665,7 +2696,15 @@ class ReportsPage:
                                 figure_title=e.control.value)),
             ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3,
                 vertical_alignment=ft.CrossAxisAlignment.START, data="reports-layout-own"))
-        rows.append(wc.caption(ui, ui.t(f"reports.layout.{name}.hint"), data="reports-layout-hint"))
+        rows.append(ft.Column([
+            wc.caption(ui, ui.t(f"reports.layout.{name}.hint", **({
+                "top": rl.written(layout.top, ui.language),
+                "bottom": rl.written(layout.bottom, ui.language),
+                "place": ui.t(f"reports.layout.{layout.figure_title}").lower(),
+            } if name == "guide" else {})), data="reports-layout-hint"),
+            wc.caption(ui, ui.t("reports.numbers_hint"), data="reports-numbers-hint"),
+            *([wc.caption(ui, ui.t("reports.figures.hint"), data="reports-figures-hint")]
+              if grey else [])], spacing=2, tight=True))
         return ft.Column(rows, spacing=tk.SPACE_3)
 
     def _margin_field(self, side: str, layout) -> ft.Control:
@@ -2680,10 +2719,15 @@ class ReportsPage:
             field.error = ui.t("reports.layout.invalid")
         return field
 
+    def leave_own_layout(self) -> None:
+        """A ready layout takes the place of the values typed here."""
+        self.own_layout, self._margins = False, {}
+
     def _set_layout(self, name: str):
         self.own_layout, self._margins = name == rl.OWN, {}
-        if name in rl.PRESETS:
-            self.app.session.update_report(layout=rl.PRESETS[name])
+        layout = {**rl.PRESETS, "guide": self.requirements.layout()}.get(name)
+        if layout is not None:
+            self.app.session.update_report(layout=layout)
         self.app.render()
 
     def _change_layout(self, **values):
@@ -2722,6 +2766,7 @@ class ReportsPage:
         language, wording = self.report_language(), self.wording().afresh()
         charts = Wording(language, wording.numbers)      # Chart Studio draws with it
         infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note, numbers=charts,
+                                grey=s.report.grey,
                                 task_title=task_title(language, entry.method or "",
                                                       entry.roles, entry.options)
                                 if entry.task_id and entry.method else "")
@@ -2754,23 +2799,26 @@ class ReportsPage:
         return inputs
 
     async def write_figures(self, inputs) -> None:
-        """Before a report in Latvian or Russian, or with a decimal comma, is
-        written: the results' own figures are drawn again with its words and
-        numbers, from the results they belong to (charts from Chart Studio
-        come drawn already). A figure that cannot be drawn again is kept, and
-        the report says so under it."""
+        """Before a report in Latvian or Russian, with a decimal comma or in
+        black and white is written: the results' own figures are drawn again
+        with its words and numbers, from the results they belong to (charts
+        from Chart Studio come drawn already). A figure that cannot be drawn
+        again is kept, without its colours in black and white, and the report
+        says so under it when its words are not the report's."""
         # Its own object: a word of a figure is not a sentence of the report.
         app, words = self.app, Wording(inputs.language, inputs.words().numbers)
+        grey = app.session.report.grey
         waiting = [info for info in inputs.results
                    if info.figure and not info.figure_from_studio]
-        if not words.changes or not waiting or "figures" not in inputs.sections:
+        if not (words.changes or grey) or not waiting or "figures" not in inputs.sections:
             return
 
         app.status(app.t("reports.drawing"))
         for info in waiting:
             entry = app.session.result(info.id)
-            figure = None if entry is None else await app.projects.redrawn(entry, words)
-            info.figure, info.figure_kept = figure or info.figure, figure is None
+            figure = None if entry is None else await app.projects.redrawn(entry, words, grey=grey)
+            info.figure_kept = figure is None and words.changes
+            info.figure = figure or (grey_png(info.figure) if grey else info.figure)
         app.status("")
 
     def _structure(self) -> ft.Control:

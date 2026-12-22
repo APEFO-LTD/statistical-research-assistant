@@ -517,7 +517,9 @@
       "en": "A quantitative study uses at least: descriptive statistics in a qualification paper; also inferential tests of differences in a bachelor’s or diploma thesis; also analytical methods in a master’s or student research paper. The clause adds that this depends on the field, and that in the social sciences it may differ or not be required.",
       "lv": "Kvantitatīvā pētījumā izmanto vismaz: kvalifikācijas darbā – aprakstošo statistiku; bakalaura darbā un diplomdarbā – arī slēdzienstatistiku atšķirību novērtēšanai; maģistra un studējošā pētnieciskajā darbā – arī analītiskas statistikas metodes. Punktā norādīts, ka tas atkarīgs no jomas un sociālajās zinātnēs var atšķirties vai nebūt obligāts.",
       "ru": "В количественном исследовании применяют как минимум: в квалификационной работе — описательную статистику; в бакалаврской и дипломной — также проверку различий; в магистерской и исследовательской — также аналитические методы. В пункте оговорено, что это зависит от области и в социальных науках может отличаться или не требоваться."
-     }
+     },
+     "program": "check",
+     "own": "statistics"
     },
     {
      "kind": "ai",
@@ -530,7 +532,9 @@
       "en": "If you used generative AI for text, images or other content, list the tools and describe how you used them, preferably in the introduction. Using them does not free you from responsibility for plagiarism.",
       "lv": "Ja izmantots ģeneratīvais mākslīgais intelekts teksta, attēla vai cita satura radīšanai, darbā uzskaita rīkus un apraksta to lietojumu, ieteicams – ievadā. To izmantošana neatbrīvo no atbildības par plaģiātu.",
       "ru": "Если для текста, изображений или другого содержания использовался генеративный ИИ, перечислите инструменты и опишите их применение, желательно во введении. Их использование не освобождает от ответственности за плагиат."
-     }
+     },
+     "program": "check",
+     "own": "ai"
     },
     {
      "kind": "ethics",
@@ -543,7 +547,8 @@
       "en": "Biomedical studies and studies with data of identified or identifiable people need the permission of the Research Ethics Committee.",
       "lv": "Biomedicīniskiem pētījumiem un pētījumiem ar identificētu vai identificējamu personu datiem vajadzīga Pētījumu ētikas komitejas atļauja.",
       "ru": "Для биомедицинских исследований и исследований с данными установленных или устанавливаемых лиц нужно разрешение Комитета по этике исследований."
-     }
+     },
+     "program": "check"
     },
     {
      "kind": "tables",
@@ -556,7 +561,8 @@
       "en": "A table or figure larger than a third of a page usually goes to the appendix. The faculty sets the length of the thesis.",
       "lv": "Tabulu vai attēlu, kas aizņem vairāk nekā trešdaļu lappuses, parasti ievieto pielikumā. Darba apjomu nosaka fakultāte.",
       "ru": "Таблицу или рисунок больше трети страницы обычно помещают в приложение. Объём работы устанавливает факультет."
-     }
+     },
+     "program": "check"
     }
    ],
    "terms": {
@@ -574,10 +580,16 @@
    "id": "rsu-psychology-bachelor-2022",
    "university": "rsu",
    "scope": "programme",
+   "offered": true,
    "title": {
     "en": "Psychology, bachelor’s programme",
     "lv": "Psiholoģija, bakalaura programma",
     "ru": "Психология, бакалавриат"
+   },
+   "short": {
+    "en": "psychology, bachelor’s",
+    "lv": "psiholoģija, bakalaura programma",
+    "ru": "психология, бакалавриат"
    },
    "applies": {
     "en": "course papers and bachelor’s theses in psychology. This edition of 2022 rests on RSU’s regulation of that year; a newer regulation applies since autumn 2025. Ask whether a newer guide applies.",
@@ -629,9 +641,25 @@
     "reliability_of_scales": true,
     "correlation_table": "each_once",
     "table_title": "above",
-    "figure_title": "above"
+    "figure_title": "above",
+    "figure_colours": "black_and_white"
    },
    "rules": [
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF pp. 33–34",
+      "lv": "PDF 33.–34. lpp.",
+      "ru": "PDF, с. 33–34"
+     },
+     "text": {
+      "en": "Usually at least 30 people in each compared group, and at least 50 in a correlational study. Clinical and experimental studies may have fewer.",
+      "lv": "Parasti vismaz 30 respondentu katrā salīdzināmajā grupā un vismaz 50 korelatīvā pētījumā. Klīniskos un eksperimentālos pētījumos var būt mazāk.",
+      "ru": "Обычно не менее 30 человек в каждой сравниваемой группе и не менее 50 в корреляционном исследовании. В клинических и экспериментальных может быть меньше."
+     },
+     "program": "check",
+     "own": "sample"
+    },
     {
      "kind": "sample",
      "where": {
@@ -640,10 +668,11 @@
       "ru": "PDF, с. 33"
      },
      "text": {
-      "en": "Usually at least 30 people in each compared group, and at least 50 in a correlational study. Clinical and experimental studies may have fewer.",
-      "lv": "Parasti vismaz 30 respondentu katrā salīdzināmajā grupā un vismaz 50 korelatīvā pētījumā. Klīniskos un eksperimentālos pētījumos var būt mazāk.",
-      "ru": "Обычно не менее 30 человек в каждой сравниваемой группе и не менее 50 в корреляционном исследовании. В клинических и экспериментальных может быть меньше."
-     }
+      "en": "Always give the participants’ sex and age, usually with the range, M and SD; with several groups, for each of them.",
+      "lv": "Vienmēr norāda dalībnieku dzimumu un vecumu, parasti ar diapazonu, M un SD; ja ir vairākas grupas, katrai grupai.",
+      "ru": "Всегда указывают пол и возраст участников, обычно с диапазоном, M и SD; если групп несколько — для каждой."
+     },
+     "program": "check"
     },
     {
      "kind": "statistics",
@@ -653,10 +682,26 @@
       "ru": "PDF, с. 36"
      },
      "text": {
-      "en": "Name the program and its version, and the method used for each hypothesis. Begin the results with the reliability of the instruments; it is required for an instrument you adapted or developed.",
-      "lv": "Norāda datu apstrādes programmu un versiju un katrai hipotēzei izmantoto metodi. Rezultātus sāk ar instrumentu drošuma rādītājiem; tie obligāti, ja instruments adaptēts vai izstrādāts.",
-      "ru": "Указывают программу и её версию и метод для каждой гипотезы. Результаты начинают с надёжности методик; она обязательна, если методика адаптирована или разработана автором."
-     }
+      "en": "Name the program used for the calculations (the examples give its version too) and the method used for each hypothesis or question.",
+      "lv": "Nosauc aprēķinu programmu (piemēros minēta arī versija) un katrai hipotēzei vai jautājumam izmantoto metodi.",
+      "ru": "Называют программу для расчётов (в примерах указана и версия) и метод для каждой гипотезы или вопроса."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 36",
+      "lv": "PDF 36. lpp.",
+      "ru": "PDF, с. 36"
+     },
+     "text": {
+      "en": "Begin the results with the reliability of the instruments, for example Cronbach’s α. It is required for an instrument you adapted or developed.",
+      "lv": "Rezultātus sāk ar instrumentu drošuma (ticamības) rādītājiem, piemēram, Kronbaha α. Tie ir obligāti, ja instruments darbā adaptēts vai izstrādāts.",
+      "ru": "Результаты начинают с показателей надёжности инструментов, например α Кронбаха. Они обязательны, если инструмент в работе адаптирован или разработан."
+     },
+     "program": "check",
+     "own": "reliability"
     },
     {
      "kind": "statistics",
@@ -669,7 +714,23 @@
       "en": "Give M and SD (also Mdn when the distribution is clearly skewed), degrees of freedom, p, the direction of the effect and usually an effect size (d, R², η²).",
       "lv": "Norāda M un SD (izteikti asimetriskam sadalījumam arī Mdn), brīvības pakāpes, p, efekta virzienu un visbiežāk arī efekta lielumu (d, R², η²).",
       "ru": "Указывают M и SD (при явно асимметричном распределении также Mdn), степени свободы, p, направление эффекта и чаще всего размер эффекта (d, R², η²)."
-     }
+     },
+     "program": "always"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 54",
+      "lv": "PDF 54. lpp.",
+      "ru": "PDF, с. 54"
+     },
+     "text": {
+      "en": "In Latvian a decimal comma with a zero before it: r = 0,47, p < 0,001.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli: r = 0,47, p < 0,001.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней: r = 0,47, p < 0,001."
+     },
+     "program": "sets",
+     "own": "numbers"
     },
     {
      "kind": "numbers",
@@ -679,23 +740,128 @@
       "ru": "PDF, с. 37 и 54"
      },
      "text": {
-      "en": "Two decimals, up to three for p. In Latvian a decimal comma with a zero before it: r = 0,47, p < 0,001.",
-      "lv": "Divas zīmes aiz komata, p – līdz trim. Latviešu valodā lieto komatu un pirms tā raksta nulli: r = 0,47, p < 0,001.",
-      "ru": "Два знака после запятой, для p — до трёх. На латышском ставят запятую и ноль перед ней: r = 0,47, p < 0,001."
-     }
+      "en": "Two decimals; up to three for p, and sometimes for errors of measurement.",
+      "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
+      "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
+     },
+     "program": "check",
+     "own": "decimals"
     },
     {
      "kind": "tables",
      "where": {
-      "en": "PDF pp. 50 and 53–55",
-      "lv": "PDF 50. un 53.–55. lpp.",
-      "ru": "PDF, с. 50 и 53–55"
+      "en": "PDF pp. 53–54",
+      "lv": "PDF 53.–54. lpp.",
+      "ru": "PDF, с. 53–54"
      },
      "text": {
-      "en": "Tables in APA style with horizontal lines only. The number and the title stand above a table and above a figure. In a correlation table each coefficient appears once, with a dash on the diagonal.",
-      "lv": "Tabulas APA stilā, tikai ar horizontālām līnijām. Numurs un nosaukums – virs tabulas un virs attēla. Korelācijas tabulā katrs koeficients ir vienu reizi, uz diagonāles – domuzīme.",
-      "ru": "Таблицы в стиле APA, только с горизонтальными линиями. Номер и название — над таблицей и над рисунком. В таблице корреляций каждый коэффициент приводится один раз, на диагонали — тире."
-     }
+      "en": "Tables with horizontal lines only and single-spaced; the number in bold and the title in italics above the table; heads centred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi; virs tabulas numurs treknrakstā un nosaukums slīprakstā; kolonnu virsraksti centrēti.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом; над таблицей номер полужирным и название курсивом; заголовки столбцов по центру."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 55",
+      "lv": "PDF 55. lpp.",
+      "ru": "PDF, с. 55"
+     },
+     "text": {
+      "en": "In a correlation table each coefficient appears once, with a dash on the diagonal; the variables are numbered, and the heads are their numbers. The title names the coefficient.",
+      "lv": "Korelāciju tabulā katrs koeficients ir vienu reizi, pa diagonāli – domuzīme; mainīgos numurē, un kolonnu virsrakstos raksta tikai numurus. Nosaukumā norāda koeficienta veidu.",
+      "ru": "В таблице корреляций каждый коэффициент стоит один раз, на диагонали — тире; переменные нумеруют, в заголовках столбцов только их номера. В названии указывают вид коэффициента."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 53",
+      "lv": "PDF 53. lpp.",
+      "ru": "PDF, с. 53"
+     },
+     "text": {
+      "en": "A table with its title and notes fits on one page. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu un piezīmēm nepārsniedz vienu lappusi. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием и примечаниями занимает не больше страницы. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 50",
+      "lv": "PDF 50. lpp.",
+      "ru": "PDF, с. 50"
+     },
+     "text": {
+      "en": "The number of a figure (in bold) and its title (in italics) stand above it.",
+      "lv": "Attēla numuru (treknrakstā) un nosaukumu (slīprakstā) raksta virs attēla.",
+      "ru": "Номер рисунка (полужирным) и его название (курсивом) пишут над рисунком."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 51",
+      "lv": "PDF 51. lpp.",
+      "ru": "PDF, с. 51"
+     },
+     "text": {
+      "en": "Charts are black and white; coloured ones may go into the appendices.",
+      "lv": "Grafiki ir melnbalti; krāsaini pieļaujami pielikumos.",
+      "ru": "Графики чёрно-белые; цветные допускаются в приложениях."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 51",
+      "lv": "PDF 51. lpp.",
+      "ru": "PDF, с. 51"
+     },
+     "text": {
+      "en": "Letters and numbers inside a chart have one size, not less than 10 points (11 is better).",
+      "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10 punktiem (vēlams 11).",
+      "ru": "В графике все буквы и цифры одного размера, не меньше 10 пунктов (лучше 11)."
+     },
+     "program": "check",
+     "own": "letters"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 48",
+      "lv": "PDF 48. lpp.",
+      "ru": "PDF, с. 48"
+     },
+     "text": {
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, the others 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, остальные 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 50",
+      "lv": "PDF 50. lpp.",
+      "ru": "PDF, с. 50"
+     },
+     "text": {
+      "en": "The text refers to every table and figure before it appears.",
+      "lv": "Tekstā ir atsauce uz katru tabulu un attēlu, un tā ir pirms tabulas vai attēla.",
+      "ru": "В тексте есть ссылка на каждую таблицу и каждый рисунок, и она стоит раньше них."
+     },
+     "program": "check"
     },
     {
      "kind": "form",
@@ -708,7 +874,8 @@
       "en": "40–50 pages for an academic and 30–40 for a professional bachelor’s thesis, without appendices.",
       "lv": "Akadēmiskais bakalaura darbs 40–50 lpp., profesionālais 30–40 lpp. bez pielikumiem.",
       "ru": "Академическая бакалаврская работа — 40–50 страниц, профессиональная — 30–40, без приложений."
-     }
+     },
+     "program": "check"
     }
    ],
    "terms": {
@@ -743,10 +910,16 @@
    "id": "rsu-psychology-master-2020",
    "university": "rsu",
    "scope": "programme",
+   "offered": true,
    "title": {
     "en": "Psychology, arts therapies and supervision, master’s programmes",
     "lv": "Psiholoģija, mākslu terapijas un supervīzija, maģistra programmas",
     "ru": "Психология, арт-терапия и супервизия, магистратура"
+   },
+   "short": {
+    "en": "psychology, arts therapies, supervision, master’s",
+    "lv": "psiholoģija, mākslu terapija, supervīzija, maģistrantūra",
+    "ru": "психология, арт-терапия, супервизия, магистратура"
    },
    "applies": {
     "en": "master’s theses in these programmes. It is the third edition, of 2020; ask whether a newer one applies.",
@@ -787,9 +960,85 @@
     "decimals": 2,
     "p_decimals": 3,
     "software_and_version": true,
-    "table_title": "above"
+    "table_title": "above",
+    "figure_colours": "black_and_white",
+    "figure_title": "above",
+    "correlation_table": "each_once",
+    "reliability_of_scales": true
    },
    "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF pp. 29–30",
+      "lv": "PDF 29.–30. lpp.",
+      "ru": "PDF, с. 29–30"
+     },
+     "text": {
+      "en": "Name the program used for the calculations (the examples give its version too) and the method used for each hypothesis or question.",
+      "lv": "Nosauc aprēķinu programmu (piemēros minēta arī versija) un katrai hipotēzei vai jautājumam izmantoto metodi.",
+      "ru": "Называют программу для расчётов (в примерах указана и версия) и метод для каждой гипотезы или вопроса."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "The results usually begin with the reliability of the instruments, for example Cronbach’s α. It is required for an instrument you adapted or developed.",
+      "lv": "Rezultātus parasti sāk ar instrumentu noturīguma (ticamības) rādītājiem, piemēram, Kronbaha α. Tie ir obligāti, ja instruments darbā adaptēts vai izstrādāts.",
+      "ru": "Результаты обычно начинают с показателей надёжности инструментов, например α Кронбаха. Они обязательны, если инструмент в работе адаптирован или разработан."
+     },
+     "program": "check",
+     "own": "reliability"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "Say whether the distributions are normal, with the measures that show it: they support the choice of parametric or nonparametric methods.",
+      "lv": "Norāda, vai sadalījumi atbilst normālajam, un rādītājus, kas to parāda: tie pamato parametrisko vai neparametrisko metožu izvēli.",
+      "ru": "Указывают, нормальны ли распределения, и показатели, по которым это видно: ими обосновывают выбор параметрических или непараметрических методов."
+     },
+     "program": "check",
+     "own": "distributions"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "Give M and SD, preferably also Mdn when the distribution is clearly skewed, and always the sample size: N for the whole sample, n for a part of it.",
+      "lv": "Norāda M un SD, ja sadalījums izteikti asimetrisks – vēlams arī Mdn, un vienmēr izlases apjomu: N kopīgajai izlasei, n apakšizlasei.",
+      "ru": "Указывают M и SD, при явно асимметричном распределении желательно и Mdn, и всегда объём выборки: N для всей выборки, n для её части."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 90",
+      "lv": "PDF 90. lpp.",
+      "ru": "PDF, с. 90"
+     },
+     "text": {
+      "en": "With a one-way ANOVA give F with its degrees of freedom and p, the post hoc test by name and the descriptive statistics; the effect size η² is recommended.",
+      "lv": "Vienfaktora dispersijas analīzē norāda F ar brīvības pakāpēm un p, post hoc testa nosaukumu un aprakstošo statistiku; ieteicams arī efekta lielums η².",
+      "ru": "Для однофакторного дисперсионного анализа указывают F со степенями свободы и p, название post hoc критерия и описательную статистику; рекомендуется и размер эффекта η²."
+     },
+     "program": "always"
+    },
     {
      "kind": "statistics",
      "where": {
@@ -801,20 +1050,8 @@
       "en": "For a regression give R², F with degrees of freedom and p; for a stepwise method also the change at each step.",
       "lv": "Regresijai norāda R², F ar brīvības pakāpēm un p; soļu metodei – arī izmaiņas pēc katra soļa.",
       "ru": "Для регрессии указывают R², F со степенями свободы и p; для пошагового метода — также изменение на каждом шаге."
-     }
-    },
-    {
-     "kind": "statistics",
-     "where": {
-      "en": "PDF p. 90",
-      "lv": "PDF 90. lpp.",
-      "ru": "PDF, с. 90"
      },
-     "text": {
-      "en": "With a one-way ANOVA the effect size η² is recommended.",
-      "lv": "Vienfaktora dispersiju analīzei ieteicams pievienot efekta lielumu η².",
-      "ru": "К однофакторному дисперсионному анализу рекомендуется добавлять размер эффекта η²."
-     }
+     "program": "always"
     },
     {
      "kind": "numbers",
@@ -824,23 +1061,143 @@
       "ru": "PDF, с. 39"
      },
      "text": {
-      "en": "In Latvian a decimal comma with a zero before it; the same number of decimals for measures of one kind.",
-      "lv": "Latviešu valodā lieto komatu un pirms tā nulli; viena tipa rādītājiem – vienāds zīmju skaits.",
-      "ru": "На латышском — запятая и ноль перед ней; у показателей одного типа одинаковое число знаков."
-     }
+      "en": "In Latvian a decimal comma with a zero before it: r = 0,47, p < 0,001.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli: r = 0,47, p < 0,001.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней: r = 0,47, p < 0,001."
+     },
+     "program": "sets",
+     "own": "numbers"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF pp. 31 and 39",
+      "lv": "PDF 31. un 39. lpp.",
+      "ru": "PDF, с. 31 и 39"
+     },
+     "text": {
+      "en": "Two decimals; up to three for p, and sometimes for errors of measurement.",
+      "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
+      "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
+     },
+     "program": "check",
+     "own": "decimals"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38–39",
+      "lv": "PDF 38.–39. lpp.",
+      "ru": "PDF, с. 38–39"
+     },
+     "text": {
+      "en": "Tables with horizontal lines only and single-spaced; the number in bold and the title in italics above the table; heads centred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi; virs tabulas numurs treknrakstā un nosaukums slīprakstā; kolonnu virsraksti centrēti.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом; над таблицей номер полужирным и название курсивом; заголовки столбцов по центру."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38 and 88",
+      "lv": "PDF 38. un 88. lpp.",
+      "ru": "PDF, с. 38 и 88"
+     },
+     "text": {
+      "en": "In the examples of a correlation table each coefficient appears once, with a dash on the diagonal and numbers for heads; the note names the coefficient.",
+      "lv": "Korelāciju tabulu piemēros katrs koeficients ir vienu reizi, pa diagonāli – domuzīme, kolonnu virsrakstos – numuri; koeficienta veids minēts piezīmē.",
+      "ru": "В примерах таблиц корреляций каждый коэффициент стоит один раз, на диагонали — тире, в заголовках столбцов — номера; вид коэффициента назван в примечании."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38–39",
+      "lv": "PDF 38.–39. lpp.",
+      "ru": "PDF, с. 38–39"
+     },
+     "text": {
+      "en": "A table with its title and notes fits on one page. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu un piezīmēm nepārsniedz vienu lappusi. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием и примечаниями занимает не больше страницы. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 39–40",
+      "lv": "PDF 39.–40. lpp.",
+      "ru": "PDF, с. 39–40"
+     },
+     "text": {
+      "en": "The title of a figure (in italics) stands under its number (in bold); in the guide’s examples both are above the figure.",
+      "lv": "Attēla nosaukumu (slīprakstā) raksta zem numura (treknrakstā); norādījumu piemēros abi ir virs attēla.",
+      "ru": "Название рисунка (курсивом) пишут под его номером (полужирным); в примерах указаний оба стоят над рисунком."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 40",
+      "lv": "PDF 40. lpp.",
+      "ru": "PDF, с. 40"
+     },
+     "text": {
+      "en": "Charts are black and white; coloured ones may go into the appendices and, in single cases agreed with the supervisor, into the text.",
+      "lv": "Grafiki ir melnbalti; krāsaini pieļaujami pielikumos un atsevišķos gadījumos, konsultējoties ar darba vadītāju, arī tekstā.",
+      "ru": "Графики чёрно-белые; цветные допускаются в приложениях и в отдельных случаях, по согласованию с руководителем, в тексте."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 40",
+      "lv": "PDF 40. lpp.",
+      "ru": "PDF, с. 40"
+     },
+     "text": {
+      "en": "Letters and numbers inside a chart have one size, from 8 to 14 points (10 is recommended), in a typeface without serifs.",
+      "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, no 8 līdz 14 punktiem (ieteicami 10), burtveidols bez serifa.",
+      "ru": "В графике все буквы и цифры одного размера, от 8 до 14 пунктов (рекомендуется 10), шрифт без засечек."
+     },
+     "program": "check",
+     "own": "letters"
     },
     {
      "kind": "form",
      "where": {
-      "en": "PDF pp. 35–36",
-      "lv": "PDF 35.–36. lpp.",
-      "ru": "PDF, с. 35–36"
+      "en": "PDF p. 36",
+      "lv": "PDF 36. lpp.",
+      "ru": "PDF, с. 36"
      },
      "text": {
-      "en": "50–70 pages; not more than 70 without appendices. Spacing 1.5; left margin 30 mm, the others 20 mm.",
-      "lv": "50–70 lpp.; bez pielikumiem ne vairāk kā 70. Rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
-      "ru": "50–70 страниц; без приложений не более 70. Интервал 1,5; левое поле 30 мм, остальные 20 мм."
-     }
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, the others 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, остальные 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 35",
+      "lv": "PDF 35. lpp.",
+      "ru": "PDF, с. 35"
+     },
+     "text": {
+      "en": "50–70 pages; not more than 70 without appendices.",
+      "lv": "50–70 lpp.; bez pielikumiem ne vairāk kā 70.",
+      "ru": "50–70 страниц; без приложений не больше 70."
+     },
+     "program": "check"
     }
    ],
    "terms": {
@@ -851,6 +1208,32 @@
       "en": "The guide asks for the program; the version appears in its examples.",
       "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
       "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    },
+    "figure_title": {
+     "strength": "usual",
+     "basis": "example",
+     "note": {
+      "en": "Shown in the guide’s examples, not said in its text.",
+      "lv": "Redzams norādījumu piemēros, tekstā nav minēts.",
+      "ru": "Видно в примерах указаний, в тексте не сказано."
+     }
+    },
+    "correlation_table": {
+     "strength": "usual",
+     "basis": "example",
+     "note": {
+      "en": "Shown in the guide’s examples, not said in its text.",
+      "lv": "Redzams norādījumu piemēros, tekstā nav minēts.",
+      "ru": "Видно в примерах указаний, в тексте не сказано."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "usual",
+     "note": {
+      "en": "Required for an instrument you adapted or developed.",
+      "lv": "Obligāti, ja instrumentu adaptējāt vai izstrādājāt pats.",
+      "ru": "Обязательно, если вы адаптировали или разработали инструмент."
      }
     }
    }
@@ -1135,7 +1518,8 @@
       "en": "A lecturer may allow AI tools in a course or, with reasons, forbid them. Using them without permission counts as using an unauthorised aid.",
       "lv": "Docētājs savā kursā var atļaut vai pamatoti aizliegt MI rīkus. Neatļauta vai nesaskaņota izmantošana ir neatļauta palīglīdzekļa izmantošana.",
       "ru": "Преподаватель может разрешить инструменты ИИ в своём курсе или обоснованно запретить их. Использование без разрешения считается использованием недозволенного вспомогательного средства."
-     }
+     },
+     "program": "check"
     },
     {
      "kind": "ethics",
@@ -1161,7 +1545,9 @@
       "en": "AI-generated content without a reference is academic dishonesty, like plagiarism. Refer to the tool, whether you quote or paraphrase it.",
       "lv": "MI ģenerēts saturs bez atsauces ir akadēmisks negodīgums, līdzīgi kā plaģiātisms. Uz rīku atsaucas gan citējot, gan atstāstot.",
       "ru": "Созданное ИИ содержание без ссылки — академическая нечестность, как и плагиат. На инструмент ссылаются и при цитате, и при пересказе."
-     }
+     },
+     "program": "check",
+     "own": "ai"
     }
    ],
    "settings": {
@@ -1172,10 +1558,16 @@
    "id": "du-psychology-2023",
    "university": "du",
    "scope": "programme",
+   "offered": true,
    "title": {
     "en": "Psychology",
     "lv": "Psiholoģija",
     "ru": "Психология"
+   },
+   "short": {
+    "en": "psychology",
+    "lv": "psiholoģija",
+    "ru": "психология"
    },
    "applies": {
     "en": "study papers, bachelor’s and master’s theses in psychology.",
@@ -1226,7 +1618,9 @@
      "per_sample": 50
     },
     "software_and_version": true,
-    "figure_title": "below"
+    "figure_title": "below",
+    "figure_colours": "black_and_white",
+    "reliability_of_scales": true
    },
    "rules": [
     {
@@ -1240,7 +1634,23 @@
       "en": "In a quantitative study one sample should preferably have at least 50 people; experimental and clinical groups may be smaller.",
       "lv": "Kvantitatīvā pētījumā vienas izlases apjoms vēlams ne mazāks par 50 respondentiem; eksperimentālās un klīniskās grupas var būt mazākas.",
       "ru": "В количественном исследовании в одной выборке желательно не менее 50 человек; экспериментальные и клинические группы могут быть меньше."
-     }
+     },
+     "program": "check",
+     "own": "sample"
+    },
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF p. 8",
+      "lv": "PDF 8. lpp.",
+      "ru": "PDF, с. 8"
+     },
+     "text": {
+      "en": "Always give the participants’ age and sex; with several groups, for each of them.",
+      "lv": "Vienmēr norāda dalībnieku vecumu un dzimumu; ja ir vairākas grupas, katrai grupai.",
+      "ru": "Всегда указывают возраст и пол участников; если групп несколько — для каждой."
+     },
+     "program": "check"
     },
     {
      "kind": "statistics",
@@ -1250,10 +1660,26 @@
       "ru": "PDF, с. 7 и 9"
      },
      "text": {
-      "en": "Name the program with its version and the main methods. If you adapted a questionnaire, begin the results with its psychometric properties.",
-      "lv": "Norāda programmu ar versiju un galvenās metodes. Ja aptauja adaptēta, rezultātus sāk ar tās psihometriskajiem rādītājiem.",
-      "ru": "Указывают программу с версией и основные методы. Если опросник адаптирован, результаты начинают с его психометрических показателей."
-     }
+      "en": "Name the program used (the examples give its version too) and the main statistical methods.",
+      "lv": "Nosauc datu apstrādes programmu (piemēros minēta arī versija) un galvenās statistiskās metodes.",
+      "ru": "Называют программу обработки данных (в примерах указана и версия) и основные статистические методы."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 9",
+      "lv": "PDF 9. lpp.",
+      "ru": "PDF, с. 9"
+     },
+     "text": {
+      "en": "If you adapted a questionnaire, begin the results with its psychometric properties.",
+      "lv": "Ja aptauja darbā adaptēta, rezultātus sāk ar tās psihometriskajiem rādītājiem.",
+      "ru": "Если опросник в работе адаптирован, результаты начинают с его психометрических показателей."
+     },
+     "program": "check",
+     "own": "reliability"
     },
     {
      "kind": "numbers",
@@ -1263,10 +1689,27 @@
       "ru": "PDF, с. 15"
      },
      "text": {
-      "en": "Two decimals in tables; a decimal comma with a zero before it.",
-      "lv": "Tabulās divas zīmes aiz komata; lieto komatu un pirms tā raksta nulli.",
-      "ru": "В таблицах два знака; ставят запятую и ноль перед ней."
-     }
+      "en": "In Latvian a decimal comma with a zero before it.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней."
+     },
+     "program": "sets",
+     "own": "numbers"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "Two decimals in tables, except for whole numbers.",
+      "lv": "Tabulās divas zīmes aiz komata, izņemot veselus skaitļus.",
+      "ru": "В таблицах два знака после запятой, кроме целых чисел."
+     },
+     "program": "check",
+     "own": "decimals"
     },
     {
      "kind": "tables",
@@ -1276,23 +1719,113 @@
       "ru": "PDF, с. 15–16"
      },
      "text": {
-      "en": "Tables with horizontal lines only, at most one page long and single-spaced (the guide says: unlike APA); otherwise the APA forms are preferred. The title of a figure stands below it. Figures must be black and white.",
-      "lv": "Tabulas tikai ar horizontālām līnijām, ne garākas par lappusi un ar vienu atstarpi (norādījumos: atšķirībā no APA); citādi vēlamas APA formas. Attēla nosaukums – zem attēla. Attēliem jābūt melnbaltiem.",
-      "ru": "Таблицы только с горизонтальными линиями, не длиннее страницы и с одинарным интервалом (в указаниях: в отличие от APA); в остальном желательны формы APA. Название рисунка — под ним. Рисунки должны быть чёрно-белыми."
-     }
+      "en": "Tables with horizontal lines only and single-spaced (the guide says: unlike APA); heads centred and not bold. Otherwise the APA forms are preferred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi (norādījumos: atšķirībā no APA); kolonnu virsraksti centrēti un nav treknrakstā. Citādi vēlamas APA formas.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом (в указаниях: в отличие от APA); заголовки столбцов по центру и не полужирные. В остальном желательны формы APA."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "A table with its title is at most one page long; a longer one becomes two. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu nepārsniedz vienu lappusi; garāku sadala divās. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием занимает не больше страницы; более длинную делят на две. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "The title of a figure stands below it.",
+      "lv": "Attēla nosaukumu raksta zem attēla.",
+      "ru": "Название рисунка пишут под ним."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "Figures must be black and white.",
+      "lv": "Attēliem jābūt melnbaltiem.",
+      "ru": "Рисунки должны быть чёрно-белыми."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "Letters and numbers inside a figure have one size, not less than 10 points; both axes are named.",
+      "lv": "Attēlā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10; abām asīm ir nosaukums.",
+      "ru": "На рисунке все буквы и цифры одного размера, не меньше 10; обе оси подписаны."
+     },
+     "program": "check",
+     "own": "letters"
     },
     {
      "kind": "form",
      "where": {
-      "en": "PDF pp. 11–12",
-      "lv": "PDF 11.–12. lpp.",
-      "ru": "PDF, с. 11–12"
+      "en": "PDF p. 12",
+      "lv": "PDF 12. lpp.",
+      "ru": "PDF, с. 12"
      },
      "text": {
-      "en": "About 50–60 pages and at least 50 sources for a bachelor’s, 60–70 pages and at least 60 sources for a master’s thesis. Spacing 1.5; left margin 30 mm, right 15 mm, top and bottom 20 mm.",
-      "lv": "Bakalaura darbs aptuveni 50–60 lpp. un vismaz 50 avoti, maģistra darbs 60–70 lpp. un vismaz 60 avoti. Rindstarpa 1,5; kreisā mala 30 mm, labā 15 mm, augšējā un apakšējā 20 mm.",
-      "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников. Интервал 1,5; левое поле 30 мм, правое 15 мм, верхнее и нижнее 20 мм."
-     }
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, right 15 mm, top and bottom 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, labā 15 mm, augšējā un apakšējā 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, правое 15 мм, верхнее и нижнее 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "The text refers to every table before it appears.",
+      "lv": "Tekstā ir atsauce uz katru tabulu, un tā ir pirms tabulas.",
+      "ru": "В тексте есть ссылка на каждую таблицу, и она стоит раньше таблицы."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 11",
+      "lv": "PDF 11. lpp.",
+      "ru": "PDF, с. 11"
+     },
+     "text": {
+      "en": "About 50–60 pages and at least 50 sources for a bachelor’s, 60–70 pages and at least 60 sources for a master’s thesis, without appendices.",
+      "lv": "Bakalaura darbs aptuveni 50–60 lpp. un vismaz 50 avoti, maģistra darbs 60–70 lpp. un vismaz 60 avoti, bez pielikumiem.",
+      "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников, без приложений."
+     },
+     "program": "check"
     }
    ],
    "terms": {
@@ -1314,6 +1847,14 @@
       "en": "The guide asks for the program; the version appears in its examples.",
       "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
       "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "required",
+     "note": {
+      "en": "Only for a questionnaire you adapted.",
+      "lv": "Tikai darbā adaptētai aptaujai.",
+      "ru": "Только для адаптированного в работе опросника."
      }
     }
    }

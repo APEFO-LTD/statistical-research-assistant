@@ -6,7 +6,8 @@ unless the figure is drawn inside :func:`written`: then its texts and tick
 labels are first put into the language and the notation of the report
 (``result_language``, ``number_style``). Points, lines, axes and limits are
 never touched, so the figure shows the same thing with ``0,5`` where it had
-``0.5`` and *Biežums* where it had *Frequency*.
+``0.5`` and *Biežums* where it had *Frequency*. A report in black and white
+has its figures drawn inside ``figure_grey.black_and_white`` as well.
 """
 
 from __future__ import annotations
@@ -14,11 +15,13 @@ from __future__ import annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import wraps
+from io import BytesIO
 import re
 import textwrap
 import threading
 from typing import TYPE_CHECKING
 
+import figure_grey
 from number_style import PROGRAM, NumberStyle
 
 if TYPE_CHECKING:
@@ -58,7 +61,13 @@ def savefig(figure, target, **options) -> None:
     style = _STYLE.get()
     if style.changes:
         rewrite(figure, style)
-    figure.savefig(target, **options)
+    if not (figure_grey.wanted() and options.get("format") == "png"):
+        figure.savefig(target, **options)
+        return
+    figure_grey.tell_apart(figure)
+    drawn = BytesIO()
+    figure.savefig(drawn, **options)
+    target.write(figure_grey.grey_png(drawn.getvalue()))
 
 
 def rewrite(figure, style: "NumberStyle | Wording") -> None:

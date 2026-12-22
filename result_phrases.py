@@ -828,6 +828,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Correlation matrix of {n:n} variables ({method:coefficient})": (
         "Korelāciju matrica: {method}, mainīgo skaits – {n}",
         "Матрица корреляций: {method}, переменных — {n}"),
+    "Correlations ({method:coefficient})": ("Korelācijas ({method})", "Корреляции ({method})"),
     "Correlations ({method:coefficient}) with 95% CI and adjusted p": (
         "Korelācijas ({method}) ar 95% TI un koriģēto p",
         "Корреляции ({method}) с 95% ДИ и скорректированным p"),
@@ -2011,6 +2012,9 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "группах."),
 
     # -------------------------------------------------------------- table heads
+    "Component": ("Komponente", "Компонента"),
+    "Eigenvalue": ("Īpašvērtība", "Собственное значение"),
+    "Simulated 95th percentile": ("Simulētā 95. procentile", "Симулированный 95-й процентиль"),
     "Variable": ("Mainīgais", "Переменная"),
     "Variable 1": ("1. mainīgais", "Переменная 1"),
     "Variable 2": ("2. mainīgais", "Переменная 2"),
@@ -3383,6 +3387,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
 
 # What a cell of a table can hold besides numbers and the researcher's names.
 CELLS: dict[str, tuple[str, str]] = {
+    "Component {i:n}": ("{i}. komponente", "Компонента {i}"),
     "Intercept": ("Konstante", "Константа"),
     "Constant": ("Konstante", "Константа"),
     "Hedges’ g (pooled-SD)": ("Hedžesa g (apvienotā SD)", "g Хеджеса (объединённое SD)"),

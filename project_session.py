@@ -514,14 +514,16 @@ class ProjectBinding:
                 return True
         return False
 
-    async def redrawn(self, entry, words) -> bytes | None:
+    async def redrawn(self, entry, words, *, grey: bool = False) -> bytes | None:
         """The entry's own figure with other words and numbers (``words``: a
         ``NumberStyle`` or a ``Wording``), for a report (D34, D35) and for the
-        screen (D36); None when it cannot be drawn again."""
+        screen (D36), or in black and white (``grey``, D38); None when it
+        cannot be drawn again."""
         import figure_numbers
+        from figure_grey import black_and_white
 
         def draw(make):
-            with figure_numbers.written(words):
+            with figure_numbers.written(words), black_and_white(grey):
                 return make()
 
         if not await self.drawable(entry):

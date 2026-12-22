@@ -1555,6 +1555,12 @@ class Project:
         with self._write() as db:
             _log(db, "ai_request", detail)
 
+    def ai_requests(self) -> int:
+        """How many AI requests that were answered the project has recorded."""
+        with self._db() as db:
+            details = db.execute("SELECT detail FROM events WHERE kind = 'ai_request'").fetchall()
+        return sum(json.loads(row["detail"]).get("outcome", "ok") == "ok" for row in details)
+
     # -------------------------------------------------------- research plan
     def save_plan(self, plan: dict, note: str = "", *,
                   reasons: dict[str, str] | None = None) -> int:

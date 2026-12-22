@@ -49,6 +49,7 @@ import re
 from typing import Iterable
 
 from number_style import PROGRAM, NumberStyle
+import report_tables as rt
 from result_language import LANGUAGES, Wording
 from workspace_text import source_name
 
@@ -107,6 +108,11 @@ TEXT = {
         "assumption_open": "not yet reviewed",
         "no_assumptions": "No assumption to review was recorded for this result.",
         "effects_columns": ("Result", "Estimate", "Value", "95% CI", "p"),
+        "matrix_n": "N = {n} (complete pairs).",
+        "matrix_stars": "{levels}; p adjusted for all pairs of the table: {adjust}.",
+        "matrix_none": "No coefficient has an adjusted p below .05. Adjustment for all pairs of "
+                       "the table: {adjust}.",
+        "matrix_exploratory": "Exploratory coefficients; no p-values are calculated for them.",
         "effects_note": "Estimates as calculated by the analysis engine; intervals are the "
                         "engine's 95% confidence intervals.",
         "researcher_note": "Researcher's note (not verified by the analysis engine):",
@@ -255,6 +261,11 @@ TEXT = {
         "assumption_open": "vēl nav pārbaudīts",
         "no_assumptions": "Šim rezultātam nav reģistrētu pārbaudāmu pieņēmumu.",
         "effects_columns": ("Rezultāts", "Novērtējums", "Vērtība", "95% TI", "p"),
+        "matrix_n": "N = {n} (pilni pāri).",
+        "matrix_stars": "{levels}; p koriģēts visiem tabulas pāriem: {adjust}.",
+        "matrix_none": "Nevienam koeficientam koriģētais p nav mazāks par .05. Korekcija visiem "
+                       "tabulas pāriem: {adjust}.",
+        "matrix_exploratory": "Izpētes koeficienti; p vērtības tiem nav aprēķinātas.",
         "effects_note": "Novērtējumi, kā tos aprēķināja analīzes dzinējs; intervāli ir dzinēja "
                         "95% ticamības intervāli.",
         "researcher_note": "Pētnieka piezīme (analīzes dzinējs to nav pārbaudījis):",
@@ -402,6 +413,11 @@ TEXT = {
         "assumption_open": "ещё не проверено",
         "no_assumptions": "Для этого результата не записано допущений для проверки.",
         "effects_columns": ("Результат", "Оценка", "Значение", "95% ДИ", "p"),
+        "matrix_n": "N = {n} (полные пары).",
+        "matrix_stars": "{levels}; p скорректирован для всех пар таблицы: {adjust}.",
+        "matrix_none": "Ни у одного коэффициента скорректированный p не меньше .05. Поправка для "
+                       "всех пар таблицы: {adjust}.",
+        "matrix_exploratory": "Исследовательские коэффициенты; p-значения для них не рассчитаны.",
         "effects_note": "Оценки рассчитаны движком анализа; интервалы — его 95% доверительные "
                         "интервалы.",
         "researcher_note": "Примечание исследователя (не проверено движком анализа):",
@@ -562,6 +578,8 @@ class ResultInfo:
     # The warnings as the engine wrote them, once ``warnings`` are in the
     # report's language: what a warning is about is read here.
     said: tuple[str, ...] = ()
+    triangle: rt.Triangle | None = None      # of a correlation matrix (D38)
+    parts: tuple = ()                   # ``report`` and ``tables`` as the report writes them
 
 
 @dataclass(frozen=True)
@@ -757,9 +775,51 @@ class _Writer:
         return items
 
 
+def _parts(result: ResultInfo, words: Wording) -> tuple:
+    """The text and the tables of a result in reading order, in the words of
+    the report (D38). A correlation matrix is written as a triangle; the
+    pairs with their intervals and exact p follow it."""
+    parts = []
+    for part in rt.parts(result.report, result.tables):
+        if isinstance(part, str):
+            parts.append(words(part))
+        else:
+            title, columns, rows = words.table(part.title, part.columns, part.rows)
+            parts.append(rt.ReportTable(title.removesuffix(":"), columns, rows))
+    if result.triangle is not None:
+        at = next((i for i, part in enumerate(parts) if not isinstance(part, str)), len(parts))
+        parts[at:at + (result.method == "matrix")] = [_triangle(result, words)]
+    return tuple(parts)
+
+
+def _triangle(result: ResultInfo, words: Wording) -> rt.ReportTable:
+    from workspace_methods import METHODS
+    from workspace_text import label
+
+    found, language = result.triangle, words.language
+    options = {option.key: dict(option.choices) for option in METHODS[result.method].options}
+    kind = options["method"].get(str(result.options.get("method")), "Pearson’s r")
+    title, (head,), _ = words.table(f"Correlations ({kind})", ("Variable",), ())
+    notes = [text(language, "matrix_n", n="–".join(map(str, dict.fromkeys(found.n))))
+             if found.n else ""]
+    if result.method == "matrix":
+        notes.append(text(language, "matrix_exploratory"))
+    else:
+        adjust = str(result.options.get("adjust") or "holm")
+        levels = ", ".join(f"{stars} p < {limit:g}".replace("0.", ".")
+                           for limit, stars in found.levels)
+        notes.append(_sentence(words.numbers, language, "matrix_stars" if levels else
+                               "matrix_none", levels=words.numbers(levels),
+                               adjust=label(language, options["adjust"].get(adjust, adjust))))
+    table = rt.written(found, title=title, head=head, note=" ".join(filter(None, notes)),
+                       number="{}" if language == "en" else "{}.")
+    return replace(table, rows=tuple((row[0], *map(words.cell, row[1:])) for row in table.rows))
+
+
 def _result_blocks(results: list[ResultInfo], counts: dict[int, int], writer: _Writer,
-                   language: str, *, figures: bool) -> list[Item]:
+                   words: Wording, *, figures: bool) -> list[Item]:
     """Result blocks grouped by research task, one heading per task."""
+    language = words.language
     items: list[Item] = []
     done_tasks: set[tuple[str, str]] = set()
     for result in results:
@@ -787,11 +847,12 @@ def _result_blocks(results: list[ResultInfo], counts: dict[int, int], writer: _W
                                               reasons=_reasons(language, result.stale))))
         if counts.get(result.id, 1) > 1:
             items.append(Item("note", text(language, "duplicate", count=counts[result.id])))
-        items += writer.paragraphs(result.report)
-        for table in result.tables:
-            items.append(Item("table", title=str(table.title or result.title),
-                              columns=tuple(str(c) for c in table.columns),
-                              rows=tuple(tuple(str(v) for v in row) for row in table.rows)))
+        for part in result.parts or _parts(result, words):
+            if isinstance(part, str):
+                items += writer.paragraphs(part)
+            else:
+                items.append(Item("table", title=part.title or result.title, columns=part.columns,
+                                  rows=part.rows, note=part.note))
         if figures and result.figure:
             items.append(_figure(result, language))
     return items
@@ -835,11 +896,9 @@ def as_written(inputs: ReportInputs) -> ReportInputs:
         return (words(parameter), words.cell(value), *words.numbers.all((ci, p)),
                 None if adjusted is None else (adjusted[0], words.numbers(adjusted[1])))
 
-    results = [replace(r, title=words(r.title), report=words(r.report),
+    results = [replace(r, title=words(r.title), parts=_parts(r, words),
                        interpretation=words(r.interpretation), warnings=words.all(r.warnings),
-                       said=r.said or r.warnings, rows=rows(r),
-                       tables=tuple(_WrittenTable(*words.table(t.title or "", t.columns, t.rows))
-                                    for t in r.tables))
+                       said=r.said or r.warnings, rows=rows(r))
                for r in inputs.results]
     evidence = {key: replace(e, results=tuple(
         replace(r, title=words(r.title), estimates=tuple(estimate(row) for row in r.estimates),
@@ -861,13 +920,6 @@ def _reasons(language: str, reasons) -> str:
 
         reasons = [stale_reason(language, reason) for reason in reasons]
     return "; ".join(reasons) or "—"
-
-
-@dataclass(frozen=True)
-class _WrittenTable:
-    title: str
-    columns: tuple
-    rows: tuple
 
 
 # ------------------------------------------ hypotheses and evidence (Stage 37.0b)
@@ -1265,7 +1317,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     """The fifteen-section plan of the report (sections without content are
     left out; the researcher chose ``inputs.sections``)."""
     language = inputs.language if inputs.language in TEXT else "en"
-    inputs, numbers = as_written(inputs), inputs.numbers
+    inputs, numbers, words = as_written(inputs), inputs.numbers, inputs.words()
     results, counts = _merge(list(inputs.results))
     writer = _Writer()
     wanted = set(inputs.sections)
@@ -1335,7 +1387,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
         if inputs.questionnaires else [])
 
     # 6. Reliability and measurement quality
-    reliability_items = _result_blocks(measurement, counts, writer, language, figures=False)
+    reliability_items = _result_blocks(measurement, counts, writer, words, figures=False)
     low = [(r, found) for r in measurement if (found := low_reliability(r))]
     for result, (parameter, value) in low:
         reliability_items.append(Item("warning", _sentence(
@@ -1351,7 +1403,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
         for t in inputs.transformations))] if inputs.transformations else [])
 
     # 8. Descriptive statistics
-    add("descriptives", _result_blocks(descriptive, counts, writer, language, figures=False))
+    add("descriptives", _result_blocks(descriptive, counts, writer, words, figures=False))
 
     # 9. Assumption checks (reviews are recorded against the English text)
     from interpretation_i18n import translate_assumption
@@ -1369,7 +1421,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     add("assumptions", assumption_items)
 
     # 10. Hypothesis tests
-    add("tests", _result_blocks(tests, counts, writer, language, figures=False))
+    add("tests", _result_blocks(tests, counts, writer, words, figures=False))
 
     # 11. Effects and confidence intervals
     effect_rows = tuple((r.title, row.parameter, row.estimate, row.ci,
@@ -1472,16 +1524,16 @@ def names_in(entries) -> tuple:
 
 
 def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str = "",
-                numbers: "NumberStyle | Wording" = PROGRAM) -> ResultInfo:
+                numbers: "NumberStyle | Wording" = PROGRAM, grey: bool = False) -> ResultInfo:
     """A workspace ``ResultEntry`` as report input (only saved output). A
     chart from Chart Studio is drawn for the report here, in the language and
-    notation of ``numbers``."""
+    notation of ``numbers`` and, if ``grey``, in black and white."""
     from report_docx import _studio_figure
 
     run = entry.run
     evidence = run.evidence()
     provenance = entry.provenance or {}
-    studio = _studio_figure(entry, numbers)
+    studio = _studio_figure(entry, numbers, grey)
     figure, figure_title, figure_note = studio if studio else (run.png, "", "")
     complete = evidence.n_complete
     if complete is None and provenance.get("complete") is not None:
@@ -1496,7 +1548,9 @@ def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str 
         dataset_sha=str(provenance.get("dataset_sha256") or ""), complete=complete,
         created=entry.created, task_id=entry.task_id, task_title=task_title,
         stale=tuple(entry.stale_reasons or ()), note=note, options=dict(entry.options or {}),
-        run_id=entry.record_id or "")
+        run_id=entry.record_id or "",
+        triangle=rt.triangle(entry.method or "", run.tables or (),
+                             getattr(run.result, "quantities", ())))
 
 
 # --------------------------------------------- hypothesis evidence (adapter)

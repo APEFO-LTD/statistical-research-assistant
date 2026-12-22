@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 import pandas as pd
 
+from figure_grey import black_and_white
 from figure_numbers import written
 from lazy_module import OnFirstUse
 from number_style import PROGRAM, NumberStyle
@@ -284,9 +285,10 @@ class ChartState:
                                        title=self._title(words, spec, None),
                                        description=self.describe(None, spec, words))
 
-    def report_figure(self, numbers: "NumberStyle | Wording" = PROGRAM
+    def report_figure(self, numbers: "NumberStyle | Wording" = PROGRAM, grey: bool = False
                       ) -> tuple[bytes, str, str] | None:
-        """(PNG without the in-image caption, title, note) of the report view.
+        """(PNG without the in-image caption, title, note) of the report view,
+        in black and white if ``grey`` (with the palette made for print).
 
         The Word report sets its own numbered caption and note; the image
         then carries only the plot. A sequential layout contributes its first
@@ -296,10 +298,12 @@ class ChartState:
         if self.report is None:
             return None
         spec = replace(self.views[self.report], caption_in_image=False, figure_number=None)
+        if grey:
+            spec = replace(spec, palette="grayscale")
         data = self.data(spec)
         index = 0 if cs.figure_count(spec, data) > 1 else None
         numbers = self._naming(numbers, spec)
-        with written(numbers):
+        with written(numbers), black_and_white(grey):
             png = cs.render(spec, data, "png", index=0)
         title, note = self._title(numbers, spec, index), cs.figure_note(spec, data, index)
         if not spec.note.strip():

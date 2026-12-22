@@ -42,6 +42,7 @@ import apa_figures  # noqa: E402
 import figure_numbers  # noqa: E402
 import image_clipboard  # noqa: E402
 from interpretation_docx import build_apa_docx  # noqa: E402
+import report_tables as rt  # noqa: E402
 import research_report as rr  # noqa: E402
 from result_language import Wording  # noqa: E402
 from test_number_style import (  # noqa: E402
@@ -240,8 +241,16 @@ class PageTests(ScreenCase):
             words = session.words(entry)
             for table in entry.run.tables:
                 title, columns, rows = words.table(table.title, table.columns, table.rows)
-                kept = [(item.columns, item.rows) for item in tables if item.title == title]
-                self.assertIn((columns, rows), kept, table.title)
+                kept = [rt.ReportTable(item.title, item.columns, item.rows) for item in tables
+                        if item.title == title]
+                if entry.method != "posthoc":
+                    self.assertIn((columns, rows), [(t.columns, t.rows) for t in kept], title)
+                    continue
+                # D38: the text of the engine says more of the same pairs, and the
+                # report has that table once: its differences, intervals and p.
+                (written,) = [t for t in kept if rt._same(t, rt.ReportTable(title, columns, rows))]
+                self.assertLessEqual(set(list(zip(*rows))[1:-1]),        # without *Significant*
+                                     set(list(zip(*written.rows))[1:]), written.columns)
 
     def test_the_numbers_follow_the_report_when_it_is_in_the_same_language(self):
         ws = self.workspace("lv", ("groups",))

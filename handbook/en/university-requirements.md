@@ -15,7 +15,13 @@ Universities, faculties and study programmes set their own rules for a thesis. T
 3. Look for rules on the sample, the required statistics, decimals, tables and AI tools.
 4. If you find nothing for your programme, ask the programme director which guide applies.
 
-## Margins, spacing and titles in the program
+## Requirements of my programme
+
+On *Reports*, *Requirements of my programme* offers the guides of psychology at RSU (bachelor’s and master’s) and at Daugavpils University. Choose yours, and the program fills in what the guide says about the look of a report: margins, line spacing, the place of a figure’s title, black-and-white figures and the decimal comma. Under the choice it lists the other rules with their pages and puts your own numbers beside them, such as the size of your smallest group.
+
+It changes no analysis and no number, and you can change every setting. It does not judge your thesis. The guides say *usually* and *preferably*, so a number below theirs is something to discuss with your supervisor, not an error.
+
+## Margins, spacing and titles for any other programme
 
 On *Reports*, *Layout of the Word file* sets how the Word files look. *Thesis* has the values that the documents below name most often: left margin 30 mm, the others 20 mm, line spacing 1.5, the number and title of a figure below it. They do not suit every faculty, so compare them with yours and take *My own values* where they differ. The choice is kept with the project and never changes a number.
 

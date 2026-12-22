@@ -1889,7 +1889,12 @@ class DataPage:
                                    for name, label in self.VIEWS.items()],
                               f"data-view-{shown}", self._set_view, data="data-view", wrap=True)
         return app.constrained(ft.Column([
-            ft.Container(header, key=ft.ScrollKey("data-top")), stats, *self._weight_note(),
+            ft.Container(header, key=ft.ScrollKey("data-top")),
+            # One control, with or without the note: what stands below it keeps
+            # its place in the page, or the preparation tools would be frozen
+            # with it (Issue #80, docs D38).
+            ft.Column([stats, *self._weight_note()], spacing=tk.SPACE_5,
+                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
             self._next_step(),
             ft.Row([switch], wrap=True),      # the switch keeps its own width
             *(ft.Column(controls, spacing=tk.SPACE_5, visible=name == shown,
