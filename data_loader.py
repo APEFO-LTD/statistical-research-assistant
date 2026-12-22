@@ -338,33 +338,42 @@ def _raw_table(path: Path, options: ImportOptions, book: dict | None = None):
     return raw, chosen_sheet, None, None, warnings
 
 
+# SAI Phase 6 (D28): the number formats are compiled once. Looking each one
+# up again at every call was most of a large file's import (a questionnaire
+# of 20,000 rows made two million calls, each with up to six patterns).
+# What each pattern accepts is unchanged.
+_SIGN = r"[+-]?"
+_PLAIN = re.compile(rf"{_SIGN}\d+(?:\.\d+)?")
+_PLAIN_COMMA = re.compile(rf"{_SIGN}\d+(?:,\d+)?")
+_SPACE_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?: \d{{3}})+(?:[.,]\d+)?")
+_US_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?")
+_EU_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?:\.\d{{3}})+(?:,\d+)?")
+_EXPONENT_DOT = re.compile(rf"{_SIGN}\d+(?:\.\d+)?[eE][+-]?\d+")
+_EXPONENT_COMMA = re.compile(rf"{_SIGN}\d+(?:,\d+)?[eE][+-]?\d+")
+_WHOLE = re.compile(rf"{_SIGN}\d+")
+_LEADING_ZERO = re.compile(r"[+-]?0\d+")
+_DIGIT_SEPARATOR_DIGIT = re.compile(r"\d[,\.]\d")
+
+
 def _numeric_value(value: str, decimal: str) -> float | None:
     """Parse known formats only; reject ambiguous comma grouping in auto mode."""
     token = value.strip().replace("\u00a0", " ").replace("\u202f", " ")
     if not token or "%" in token:
         return None
-    sign = r"[+-]?"
-    plain = rf"{sign}\d+(?:\.\d+)?"
-    plain_comma = rf"{sign}\d+(?:,\d+)?"
-    space_groups = rf"{sign}\d{{1,3}}(?: \d{{3}})+(?:[.,]\d+)?"
-    us_groups = rf"{sign}\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?"
-    eu_groups = rf"{sign}\d{{1,3}}(?:\.\d{{3}})+(?:,\d+)?"
-    if " " in token and re.fullmatch(space_groups, token):
+    if " " in token and _SPACE_GROUPS.fullmatch(token):
         token = token.replace(" ", "")
-    exponent_dot = rf"{sign}\d+(?:\.\d+)?[eE][+-]?\d+"
-    exponent_comma = rf"{sign}\d+(?:,\d+)?[eE][+-]?\d+"
-    if decimal in {"auto", "dot"} and re.fullmatch(exponent_dot, token):
+    if decimal in {"auto", "dot"} and _EXPONENT_DOT.fullmatch(token):
         return float(token)
-    if decimal == "comma" and re.fullmatch(exponent_comma, token):
+    if decimal == "comma" and _EXPONENT_COMMA.fullmatch(token):
         return float(token.replace(",", "."))
     if decimal == "auto":
-        if re.fullmatch(us_groups, token) and "." in token and "," in token:
+        if _US_GROUPS.fullmatch(token) and "." in token and "," in token:
             return float(token.replace(",", ""))
-        if re.fullmatch(eu_groups, token) and "." in token and "," in token:
+        if _EU_GROUPS.fullmatch(token) and "." in token and "," in token:
             return float(token.replace(".", "").replace(",", "."))
-        if re.fullmatch(plain, token):
+        if _PLAIN.fullmatch(token):
             return float(token)
-        if re.fullmatch(plain_comma, token) and "," in token:
+        if _PLAIN_COMMA.fullmatch(token) and "," in token:
             tail = token.rsplit(",", 1)[-1]
             # "1,234" could be one thousand two hundred thirty-four OR 1.234.
             if len(tail) == 3:
@@ -372,16 +381,16 @@ def _numeric_value(value: str, decimal: str) -> float | None:
             return float(token.replace(",", "."))
         return None
     if decimal == "dot":
-        if re.fullmatch(us_groups, token):
+        if _US_GROUPS.fullmatch(token):
             return float(token.replace(",", ""))
-        if re.fullmatch(plain, token):
+        if _PLAIN.fullmatch(token):
             return float(token)
         return None
-    if re.fullmatch(eu_groups, token):
+    if _EU_GROUPS.fullmatch(token):
         return float(token.replace(".", "").replace(",", "."))
-    if re.fullmatch(plain_comma, token):
+    if _PLAIN_COMMA.fullmatch(token):
         return float(token.replace(",", "."))
-    if re.fullmatch(rf"{sign}\d+", token):
+    if _WHOLE.fullmatch(token):
         return float(token)
     return None
 
@@ -394,11 +403,12 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
         if pd.api.types.is_numeric_dtype(column) or looks_like_identifier(name) \
                 or name in keep_text:
             continue
-        observed = [v for v in column if not _blank(v)]
+        blank = [_blank(v) for v in column]
+        observed = [v for v, empty in zip(column, blank) if not empty]
         if not observed:
             continue
         if any(
-            isinstance(value, str) and re.fullmatch(r"[+-]?0\d+", value.strip())
+            isinstance(value, str) and _LEADING_ZERO.fullmatch(value.strip())
             for value in observed
         ):
             warnings.append(
@@ -415,14 +425,18 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
                 "it was not converted or divided by 100 automatically."
             )
             continue
+        # SAI Phase 6 (D28): each distinct text is parsed once per column (a
+        # Likert item has five), and the column is no longer parsed twice.
+        known: dict[str, float | None] = {}
         parsed = []
         for value in observed:
-            parsed.append(_numeric_value(str(value), style))
+            text = str(value)
+            if text not in known:
+                known[text] = _numeric_value(text, style)
+            parsed.append(known[text])
         if all(number is not None for number in parsed):
-            values = [
-                _numeric_value(str(value), style) if not _blank(value) else float("nan")
-                for value in column
-            ]
+            numbers = iter(parsed)
+            values = [float("nan") if empty else next(numbers) for empty in blank]
             frame[name] = pd.to_numeric(pd.Series(values, index=frame.index),
                                         errors="raise")
             converted.append(str(name))
@@ -431,7 +445,7 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
                 f"Variable '{name}' has mixed or ambiguous numeric text; "
                 "kept as categories. Check decimal style and incorrect cells."
             )
-        elif any(re.search(r"\d[,\.]\d", str(x)) for x in observed):
+        elif any(_DIGIT_SEPARATOR_DIGIT.search(str(x)) for x in observed):
             warnings.append(
                 f"Variable '{name}' has ambiguous locale-formatted numbers; "
                 "kept as text. Choose dot/comma decimal style explicitly "

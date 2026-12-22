@@ -677,3 +677,25 @@ D20 left a question open: in the *gui-journeys* job after D20, the one start wit
 - **Both starts are timed** by the driver, from the start to the classic Home's *Open the research workspace*. The journey report has them as `classic_start_seconds`; `startup.log` in the job's artifacts has the launcher's own phase times, as D20 read them.
 - **Nothing else changed:** the journey's checks, the program and its start. The program is started once more in the job.
 - **Run here:** the 15 test modules that import the driver, 254 tests, all passed. The journey itself runs only on Windows, in the CI of PR #82; its numbers are recorded when that CI is read.
+
+## D28. Phase 6: a large file's numbers are read faster
+
+Opening a file turns each text column that holds numbers into numbers (`data_loader._convert_numeric`). In a synthetic questionnaire of 20,000 rows and 56 columns (3.7 MB) that was most of the reading. Each value was tried against up to six patterns, each pattern was looked up again at every call, and a column that converted was parsed twice.
+
+- **The patterns are compiled once, and each distinct text is parsed once per column** (a Likert item has five). A converted column is not parsed a second time.
+- **Unchanged:** what is read as a number and how, in every decimal style; what stays text (codes with leading zeros, percentages, ambiguous groups, mixed columns); the warnings, and their order; missing values, in their own rows. No statistic changed.
+- **Measured** in this container, the reader alone. Before is `20aa465`, run alternately with this change: two rounds, each the median of five reads of a synthetic CSV with 56 columns.
+
+  | Rows | Before | Now |
+  |---|---|---|
+  | 500 | 0.13 s | 0.04 s |
+  | 5,000 | 1.19–1.20 s | 0.25–0.26 s |
+  | 20,000 | 4.76–4.87 s | 0.92–1.06 s |
+
+  The whole import in the workspace, with its first Data page, takes 1.92–2.11 s instead of 5.85–6.17 s for the 20,000 rows (harness; two alternating rounds, each the median of three; the import tests were running at the same time). For an ordinary questionnaire of a few hundred rows the difference is about a tenth of a second.
+- **Compared with the reader before it** (`20aa465`), by a script that is not committed. Nothing differed:
+  - 902,736 pairs of a text and a decimal style: signs, groups, exponents, no-break spaces, percentages, digits of other scripts, and random strings;
+  - 9,000 random tables, each in one of three styles: blanks, codes with leading zeros, booleans, dates and mixed columns;
+  - the files timed above, and four small ones with European, US and ambiguous formats: the same values, types, warnings and converted columns.
+- **Pinned by** `tests/test_sai_phase6.NumberConversionOnceTests`, 3 tests. One fails on `20aa465` (3,000 parses instead of 5). The other two pass there too: they pin what the reader accepted before the change.
+- **Not in this slice:** the Data page works out what an .xlsx export would change at every import and every change of the data, although its *Export* view is not shown. Under the profiler that is about a quarter of what is left of the 20,000-row import. Reading an .xlsx file uses the same conversion; it was not timed.
