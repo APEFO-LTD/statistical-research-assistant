@@ -1,0 +1,18 @@
+---
+title: Requirements of your university
+summary: What published documents of LU, RSU, RTU and Daugavpils University say about statistics and form, with links and dates.
+keywords: thesis requirements, guidelines, formatting, LU, RSU, RTU, DU, University of Latvia, Stradins, Riga Technical University, Daugavpils, margins, pages
+---
+Universities, faculties and study programmes set their own rules for a thesis. This article lists what some of their public documents say about statistics, numbers and form, so that you know what to look for.
+
+> [!IMPORTANT]
+> This is a reading aid, not an official source. The universities have not reviewed or approved this program or this text. Rules change, and your programme may have others. Open the current document, and let your supervisor decide in case of doubt.
+
+## How to use it
+
+1. Find the document that applies to your faculty and programme.
+2. Check its date against the version on the university's website.
+3. Look for rules on the sample, the required statistics, decimals, tables and AI tools.
+4. If you find nothing for your programme, ask the programme director which guide applies.
+
+{{requirements}}

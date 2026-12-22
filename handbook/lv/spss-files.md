@@ -1,0 +1,36 @@
+---
+title: SPSS faili: .sav, .zsav, .por, .sps un .spv
+summary: Kurus SPSS failus te var atvērt, kas tajos saglabājas un ko darīt ar pārējiem.
+keywords: SPSS, sav, zsav, por, sps, spv, SPSS imports, sintakse, izvade, viewer, konvertēt, PSPP
+---
+| Fails | Kas tas ir | Šeit |
+|---|---|---|
+| `.sav`, `.zsav` | Dati ar etiķetēm, kodiem un līmeņiem | Atver |
+| `.sav` | Tas pats, lai atdotu SPSS | Var eksportēt |
+| `.por` | Vecs pārnesamais datu formāts | Neatver: vispirms saglabājiet kā `.sav` |
+| `.sps` | Sintakse: komandas tekstā | Neizpilda; lasiet kā recepti |
+| `.spv` | Izvade: tabulas un diagrammas | Neatver; eksportējiet no SPSS |
+
+## Kas saglabājas no .sav faila
+
+- Visas vērtības; mainīgo un vērtību etiķetes.
+- Kodi, kas norādīti kā *user-missing*. Tie tāpat kā SPSS nozīmē trūkstošu vērtību un paliek pierakstīti pie mainīgā. Importa iestatījums ļauj tos paturēt kā vērtības.
+- Mērījumu līmenis. Programma to ierosina, un jūs apstiprināt.
+
+Nesaglabājas filtri, *split file* iestatījumi, svari un izvade. Ja jūsu dati ir svērti, ņemiet vērā, ka šīs programmas metodes svarus neizmanto.
+
+## .por fails
+
+Atveriet to programmā SPSS un izvēlieties *Save as*, veids `.sav`. Bez SPSS to pašu dara bezmaksas programma PSPP: `pspp-convert old.por new.sav`. Šajā vecajā formātā mainīgo nosaukumos ir ne vairāk kā astoņas zīmes.
+
+## Sintakses fails
+
+Šī programma nekad neizpilda komandas no faila. Sintakses fails tomēr ir vērtīgs: tas pasaka, kuri mainīgie pārkodēti un kuri testi palaisti. Izejiet to rindu pa rindai ar tabulu rakstā [SPSS izvēlnes un to atbilstība šeit](spss-menus.md).
+
+## Izvades fails
+
+Saglabājiet `.spv` un no SPSS eksportējiet to PDF vai Word formātā. Tad skaitļus varēsiet salīdzināt arī vēlāk bez licences.
+
+## Dati atpakaļ uz SPSS
+
+*Dati → Eksports → .sav* ieraksta nosaukumus, etiķetes, vērtību etiķetes, līmeņus un trūkstošo vērtību kodus. Pirms saglabāšanas ir saraksts ar visu, ko formāts nevar uzglabāt, piemēram, nosaukumiem, kas jāsaīsina.

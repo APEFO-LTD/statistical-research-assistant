@@ -1,0 +1,359 @@
+"""The numbers of the Research Handbook, computed by the engine.
+
+The Handbook's articles never hold a typed statistic: they name a value
+(``{{welch.t}}``) and ``research_handbook`` fills it in from
+``handbook/values.json``. This tool computes that file from the synthetic
+study (``examples/handbook_study.csv``) and one sample dataset with the
+program's own analysis modules, so a tutorial shows what the program shows:
+
+    python tools/handbook_values.py            # writes handbook/values.json
+    python tools/handbook_values.py --check    # compares, writes nothing
+
+``tests/test_research_handbook.py`` computes the values again and fails when
+one of them differs, so no engine change can leave an outdated number in the
+Handbook or in its PDF manuals.
+
+Each value is ``[number, kind]``; the kind says how it is written
+(``research_handbook.format_value``).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+import warnings
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+TARGET = ROOT / "handbook" / "values.json"
+STUDY = ROOT / "examples" / "handbook_study.csv"
+REPEATED = ROOT / "examples" / "sample_repeated.csv"
+STRESS_RAW = [f"stress_{i}" for i in range(1, 7)]
+# The program's own name for a reversed item (scale_register.REVERSE_SUFFIX).
+STRESS = [name + "_reverse" if name == "stress_4" else name for name in STRESS_RAW]
+ENGAGEMENT = [f"engagement_{i}" for i in range(1, 6)]
+
+
+def study():
+    """The study with the two scale scores of tutorial 2: stress_4 reversed
+    (6 − answer), each score the mean of the answered items, with at least 5
+    of 6 (stress) and 4 of 5 (engagement) items answered."""
+    import pandas as pd
+
+    df = pd.read_csv(STUDY)
+    df["stress_4_reverse"] = 6 - df["stress_4"]
+    for name, items, least in (("stress", STRESS, 5), ("engagement", ENGAGEMENT, 4)):
+        df[name] = df[items].mean(axis=1).where(df[items].notna().sum(axis=1) >= least)
+    return df
+
+
+def compute() -> dict[str, list]:
+    warnings.filterwarnings("ignore")
+    import numpy as np
+    import pandas as pd
+
+    from ancova_analysis import analyze_ancova
+    from chi_square import analyze_chi_square
+    from correlation import analyze_correlation
+    from factor_exploration import analyze_factor_exploration
+    from group_comparison import compare_independent_groups
+    from item_diagnostics import diagnose_items
+    from logistic_analysis import binary_logistic_regression
+    from multiple_comparisons import adjust
+    from omnibus_analysis import analyze_omnibus
+    from paired_analysis import analyze_paired
+    from posthoc_analysis import analyze_posthoc
+    from process_models import ProcessSpec, fit_process
+    from regression_analysis import analyze_regression
+    from repeated_analysis import analyze_repeated
+
+    out: dict[str, list] = {}
+
+    def put(key: str, value, kind: str) -> None:
+        if key in out:
+            raise ValueError(f"{key} is computed twice")
+        number = float(value)
+        if not math.isfinite(number):
+            raise ValueError(f"{key} is not a finite number")
+        out[key] = [int(number) if kind == "n" else round(number, 6), kind]
+
+    df = study()
+    raw = pd.read_csv(STUDY)
+    put("study.rows", len(raw), "n")
+    put("study.columns", raw.shape[1], "n")
+    for name, label in (("Business", "business"), ("Engineering", "engineering"),
+                        ("Social sciences", "social")):
+        put(f"study.{label}", (raw["faculty"] == name).sum(), "n")
+    put("study.online", (raw["course_format"] == "online").sum(), "n")
+    put("study.onsite", (raw["course_format"] == "on site").sum(), "n")
+    put("study.works", raw["works"].sum(), "n")
+    put("study.works_pct", 100 * raw["works"].mean(), "f1")
+
+    def describe(key: str, column: str, ends: str = "f2") -> None:
+        # ``ends``: how the smallest and the largest value were recorded
+        # (an age in whole years, hours with one decimal).
+        values = df[column].dropna()
+        put(f"{key}.n", len(values), "n")
+        put(f"{key}.missing", df[column].isna().sum(), "n")
+        put(f"{key}.mean", values.mean(), "f2")
+        put(f"{key}.sd", values.std(ddof=1), "f2")
+        put(f"{key}.median", values.median(), "f2")
+        put(f"{key}.q1", values.quantile(0.25), "f2")
+        put(f"{key}.q3", values.quantile(0.75), "f2")
+        put(f"{key}.min", values.min(), ends)
+        put(f"{key}.max", values.max(), ends)
+
+    describe("age", "age", "n")
+    describe("sleep", "sleep_hours", "f1")
+    describe("hours", "study_hours", "f1")
+    describe("exam1", "exam_1", "n")
+    describe("exam2", "exam_2", "n")
+    describe("stress", "stress")
+    describe("engagement", "engagement")
+
+    # ---------------------------------------------------------- the two scales
+    # α with Feldt's interval, ω with its bootstrap interval and the corrected
+    # item–total correlations: the program's "Scale quality" analysis.
+    scales = {"stress": diagnose_items(df, STRESS, items_confirmed=True, resamples=300),
+              "raw": diagnose_items(df, STRESS_RAW, items_confirmed=True, resamples=0),
+              "eng": diagnose_items(df, ENGAGEMENT, items_confirmed=True, resamples=0)}
+    for key, name in (("alpha", "stress"), ("alpha_raw", "raw"), ("alpha_eng", "eng")):
+        alpha = scales[name].alpha
+        put(f"{key}.value", alpha.value, "r2")
+        put(f"{key}.low", alpha.ci_low, "r2")
+        put(f"{key}.high", alpha.ci_high, "r2")
+        put(f"{key}.n", scales[name].n_complete, "n")
+    omega = scales["stress"].omega
+    put("omega.value", omega.value, "r2")
+    put("omega.low", omega.ci_low, "r2")
+    put("omega.high", omega.ci_high, "r2")
+    put("omega_eng.value", scales["eng"].omega.value, "r2")
+    recoded = [row.item_total_r.value for row in scales["stress"].rows]
+    put("item.low", min(recoded), "r2")
+    put("item.high", max(recoded), "r2")
+    put("item.raw4", scales["raw"].row("stress_4").item_total_r.value, "r2")
+    put("item.rec4", scales["stress"].row("stress_4_reverse").item_total_r.value, "r2")
+    if scales["raw"].flagged_reverse != ("stress_4",):
+        raise ValueError("The tutorial says that only stress_4 is flagged as reverse-keyed.")
+
+    items11 = STRESS + ENGAGEMENT
+    factor = analyze_factor_exploration(df, items11, "efa", 2, "oblimin", True)
+    loadings = np.abs(np.asarray(factor.loadings))
+    own = np.concatenate([loadings[:6, int(loadings[:6].mean(axis=0).argmax())],
+                          loadings[6:, int(loadings[6:].mean(axis=0).argmax())]])
+    cross = np.concatenate([loadings[:6, int(loadings[:6].mean(axis=0).argmin())],
+                            loadings[6:, int(loadings[6:].mean(axis=0).argmin())]])
+    put("efa.n", factor.n_complete, "n")
+    put("efa.kmo", factor.kmo, "r2")
+    put("efa.chi2", factor.bartlett_chi2, "f2")
+    put("efa.df", factor.bartlett_df, "n")
+    put("efa.p", factor.bartlett_p, "p")
+    put("efa.parallel", factor.parallel_count, "n")
+    put("efa.own_low", own.min(), "r2")
+    put("efa.own_high", own.max(), "r2")
+    put("efa.cross_high", cross.max(), "r2")
+    put("efa.phi", abs(np.asarray(factor.factor_correlations)[0, 1]), "r2")
+
+    # ------------------------------------------------------------ association
+    def correlate(key: str, x: str, y: str, method: str = "pearson"):
+        result = analyze_correlation(df, x, y, method, "scale", "scale", True)
+        put(f"{key}.r", result.coefficient, "r2")
+        put(f"{key}.p", result.p_value, "p")
+        put(f"{key}.n", result.n_complete, "n")
+        if result.ci_low is not None:
+            put(f"{key}.low", result.ci_low, "r2")
+            put(f"{key}.high", result.ci_high, "r2")
+        return result.p_value
+
+    family = [correlate("corr_sleep", "sleep_hours", "stress"),
+              correlate("corr_hours", "study_hours", "stress"),
+              correlate("corr_eng", "engagement", "stress"),
+              correlate("corr_exam", "exam_2", "stress")]
+    for name, value in zip(("sleep", "hours", "eng", "exam"), adjust(family, "holm").adjusted):
+        put(f"holm.{name}", value, "p")
+    correlate("rho", "stress", "engagement", "spearman")
+
+    table = analyze_chi_square(df, "course_format", "passed_first_try", True)
+    put("chi.chi2", table.chi2, "f2")
+    put("chi.df", table.df, "n")
+    put("chi.n", table.n_complete, "n")
+    put("chi.p", table.p_value, "p")
+    put("chi.v", table.cramers_v, "r2")
+    share = 100 * raw.groupby("course_format")["passed_first_try"].mean()
+    put("chi.onsite_pct", share["on site"], "f1")
+    put("chi.online_pct", share["online"], "f1")
+    put("chi.expected_min", table.expected.min(), "f1")
+
+    # ----------------------------------------------------------- comparisons
+    def two_groups(key: str, group: str, outcome: str) -> None:
+        result = compare_independent_groups(df, group, outcome, "welch", "scale", True, True)
+        for side in "ab":
+            put(f"{key}.n_{side}", getattr(result, f"n_{side}"), "n")
+            put(f"{key}.mean_{side}", getattr(result, f"mean_{side}"), "f2")
+            put(f"{key}.sd_{side}", getattr(result, f"sd_{side}"), "f2")
+        put(f"{key}.t", result.statistic, "f2")
+        put(f"{key}.df", result.degrees_of_freedom, "f2")
+        put(f"{key}.p", result.p_value, "p")
+        put(f"{key}.g", result.effect_size, "f2")
+        put(f"{key}.diff", result.mean_difference, "f2")
+        put(f"{key}.low", result.ci_low, "f2")
+        put(f"{key}.high", result.ci_high, "f2")
+
+    two_groups("welch", "course_format", "exam_2")          # a: on site, b: online
+    two_groups("null", "works", "engagement")               # a: 0 (no job), b: 1 (has a job)
+    ranks = compare_independent_groups(df, "course_format", "exam_2", "mannwhitney", "scale",
+                                       True, True)
+    put("mwu.u", ranks.statistic, "f2")
+    put("mwu.p", ranks.p_value, "p")
+    put("mwu.r", ranks.effect_size, "r2")
+    put("mwu.median_a", ranks.median_a, "f2")
+    put("mwu.median_b", ranks.median_b, "f2")
+
+    names = ("business", "engineering", "social")
+    omnibus = analyze_omnibus(df, "faculty", "study_hours", "welch", "scale", True, True)
+    for name, values in zip(names, omnibus.samples):
+        put(f"anova.mean_{name}", np.mean(values), "f2")
+        put(f"anova.sd_{name}", np.std(values, ddof=1), "f2")
+    put("anova.f", omnibus.statistic, "f2")
+    put("anova.df1", omnibus.df1, "n")
+    put("anova.df2", omnibus.df2, "f2")
+    put("anova.p", omnibus.p_value, "p")
+    put("anova.eta2", omnibus.effect_size, "r2")
+    pairs = ("be", "bs", "es")                              # Business–Engineering, …
+    for name, pair in zip(pairs, analyze_posthoc(omnibus).pairs):
+        put(f"gh.{name}_diff", pair.estimate, "f2")
+        put(f"gh.{name}_low", pair.ci_low, "f2")
+        put(f"gh.{name}_high", pair.ci_high, "f2")
+        put(f"gh.{name}_p", pair.p_adjusted, "p")
+    kruskal = analyze_omnibus(df, "faculty", "study_hours", "kruskal", "scale", True, True)
+    put("kw.h", kruskal.statistic, "f2")
+    put("kw.df", kruskal.df1, "n")
+    put("kw.n", kruskal.n_complete, "n")
+    put("kw.p", kruskal.p_value, "p")
+    put("kw.eps2", kruskal.effect_size, "r2")
+    for name, pair in zip(pairs, analyze_posthoc(kruskal).pairs):
+        put(f"dunn.{name}_p", pair.p_adjusted, "p")
+
+    paired = analyze_paired(df, "exam_1", "exam_2", "paired_t", "scale", True, True)
+    put("paired.n", paired.n_complete, "n")
+    put("paired.before", paired.before_mean, "f2")
+    put("paired.after", paired.after_mean, "f2")
+    put("paired.change", paired.mean_change, "f2")
+    put("paired.low", paired.ci_low, "f2")
+    put("paired.high", paired.ci_high, "f2")
+    put("paired.t", paired.statistic, "f2")
+    put("paired.df", paired.df, "n")
+    put("paired.p", paired.p_value, "p")
+    put("paired.dz", paired.effect_size, "f2")
+    signed = analyze_paired(df, "exam_1", "exam_2", "wilcoxon", "scale", True, True)
+    put("wilcoxon.w", signed.statistic, "f2")
+    put("wilcoxon.p", signed.p_value, "p")
+    put("wilcoxon.r", signed.effect_size, "r2")
+
+    repeated = pd.read_csv(REPEATED)
+    occasions = ["stress_before", "stress_mid", "stress_after"]
+    anova = analyze_repeated(repeated, occasions, "rm_anova", "scale", True, True)
+    put("rm.n", anova.n_complete, "n")
+    put("rm.f", anova.statistic, "f2")
+    put("rm.df1", anova.df1 * anova.epsilon_gg, "f2")
+    put("rm.df2", anova.df2 * anova.epsilon_gg, "f2")
+    put("rm.p", anova.p_primary, "p")
+    put("rm.epsilon", anova.epsilon_gg, "r2")
+    put("rm.eta2", anova.effect_size, "r2")
+    friedman = analyze_repeated(repeated, occasions, "friedman", "ordinal", True, True)
+    put("friedman.chi2", friedman.statistic, "f2")
+    put("friedman.df", friedman.df1, "n")
+    put("friedman.n", friedman.n_complete, "n")
+    put("friedman.p", friedman.p_primary, "p")
+    put("friedman.w", friedman.effect_size, "r2")
+
+    # ---------------------------------------------------------------- models
+    model = analyze_regression(df, "exam_2", ["study_hours", "sleep_hours", "stress"], True)
+    put("reg.n", model.n_complete, "n")
+    put("reg.r2", model.r_squared, "r2")
+    put("reg.adj", model.adjusted_r_squared, "r2")
+    put("reg.f", model.f_value, "f2")
+    put("reg.df1", model.model_df, "n")
+    put("reg.df2", model.residual_df, "n")
+    put("reg.p", model.f_p, "p")
+    for key, row in zip(("const", "hours", "sleep", "stress"), model.coefficients):
+        put(f"reg.{key}_b", row.b, "f2")
+        put(f"reg.{key}_low", row.ci_low, "f2")
+        put(f"reg.{key}_high", row.ci_high, "f2")
+        put(f"reg.{key}_p", row.p, "p")
+    put("reg.vif", max(row.vif for row in model.coefficients if row.vif), "f2")
+
+    logit = binary_logistic_regression(df, "passed_first_try", ["study_hours", "sleep_hours"], True)
+    put("logit.n", logit.n_complete, "n")
+    put("logit.events", logit.events, "n")
+    put("logit.chi2", logit.llr, "f2")
+    put("logit.df", 2, "n")
+    put("logit.p", logit.llr_p, "p")
+    put("logit.mcfadden", logit.mcfadden_r2, "r2")
+    put("logit.auc", logit.roc_auc, "r2")
+    for key, row in zip(("const", "hours", "sleep"), logit.coefficients):
+        if key == "const":
+            continue
+        put(f"logit.{key}_or", row.odds_ratio, "f2")
+        put(f"logit.{key}_low", row.or_low, "f2")
+        put(f"logit.{key}_high", row.or_high, "f2")
+        put(f"logit.{key}_p", row.p, "p")
+
+    adjusted = analyze_ancova(df, "exam_2", "course_format", ["exam_1"], "ancova", True)
+    put("ancova.f", adjusted.f_group, "f2")
+    put("ancova.df1", adjusted.df_group, "n")
+    put("ancova.df2", adjusted.df_error, "n")
+    put("ancova.p", adjusted.p_group, "p")
+    put("ancova.eta2", adjusted.eta_squared_partial, "r2")
+    put("ancova.slopes_p", adjusted.p_interaction, "p")
+    groups = {g.label: g for g in adjusted.groups}
+    put("ancova.mean_a", groups["on site"].adjusted_mean, "f2")
+    put("ancova.mean_b", groups["online"].adjusted_mean, "f2")
+
+    mediation = fit_process(df, ProcessSpec("4", "sleep_hours", "engagement", ("stress",)))
+    put("med.n", mediation.n, "n")
+    for key, name in (("a", "a:m0"), ("b", "b:m0"), ("direct", "direct"), ("total", "total")):
+        estimate = mediation.estimate(name)
+        put(f"med.{key}", estimate.value, "f2")
+        put(f"med.{key}_p", estimate.p, "p")
+    indirect = mediation.estimate("indirect:m0")
+    put("med.indirect", indirect.value, "f2")
+    put("med.low", indirect.ci_low, "f2")
+    put("med.high", indirect.ci_high, "f2")
+    moderation = fit_process(df, ProcessSpec("1", "sleep_hours", "stress", (), "works"))
+    crossed = moderation.estimate("interaction")
+    put("mod.n", moderation.n, "n")
+    put("mod.b", crossed.value, "f2")
+    put("mod.low", crossed.ci_low, "f2")
+    put("mod.high", crossed.ci_high, "f2")
+    put("mod.p", crossed.p, "p")
+    return dict(sorted(out.items()))
+
+
+def text() -> str:
+    return json.dumps({"format": 1, "source": ["examples/handbook_study.csv",
+                                               "examples/sample_repeated.csv"],
+                       "values": compute()}, ensure_ascii=False, indent=1) + "\n"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="compare with the file, write nothing")
+    options = parser.parse_args(argv)
+    made = text()
+    if options.check:
+        same = TARGET.is_file() and TARGET.read_text(encoding="utf-8") == made
+        print("same" if same else "different", TARGET)
+        return 0 if same else 1
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    TARGET.write_text(made, encoding="utf-8", newline="\n")
+    print("written", TARGET)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

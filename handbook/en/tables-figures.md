@@ -1,0 +1,39 @@
+---
+title: Tables and figures
+summary: When to use a table, a figure or a sentence, and how to number, title and explain them.
+keywords: table, figure, chart, APA table, caption, note, axis, graph, correlation table, Table 1
+---
+## Table, figure or sentence?
+
+- One to three numbers: a sentence.
+- Many exact values: a table.
+- A pattern, a difference or a trend: a figure.
+
+Do not show the same numbers twice. In the text, say what the reader should see in the table.
+
+## Tables
+
+- A number, a title that can be understood without the text, and a note that explains abbreviations.
+- Horizontal lines only: above and below the head and at the end.
+- The same number of decimals within a column.
+- The sample size, for each column if it differs.
+
+In a correlation table each coefficient appears once. Leave the other half empty and put a dash on the diagonal.
+
+## Figures
+
+- Name both axes and their units.
+- Start the axis of a bar chart at zero.
+- Show the spread or the interval, not only the means.
+- Choose colours that remain distinct in black and white.
+
+In the program, *Edit chart* changes titles, colours and fonts without touching the numbers. *Save APA figure PNG* adds the figure number and the title.
+
+## Where the number and the title go
+
+| Style | Table | Figure |
+|---|---|---|
+| APA 7 | Above | Above |
+| Many Latvian guidelines | Above | Below |
+
+Follow your programme. Refer to every table and figure in the text, before it appears.

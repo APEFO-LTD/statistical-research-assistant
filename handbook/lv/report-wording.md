@@ -1,0 +1,33 @@
+---
+title: Formulējums atskaitei katrai metodei
+summary: Paraugs katrai metodei: kurus skaitļus norādīt un kādā secībā. Ierakstiet savas vērtības.
+keywords: veidne, kā ziņot, teikums, piemērs, rezultātu teikums, rezultātu rakstīšana, APA, report wording
+---
+Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu rakstos katrs paraugs ir aizpildīts.
+
+| Metode | Kādi skaitļi jānorāda |
+|---|---|
+| Aprakstošā statistika | *M* = …, *SD* = …, *n* = … (vai *Mdn* = …, kvartiles … un …) |
+| [Korelācija](correlation.md) | *r* = …, 95% TI […; …], *p* = …, *N* = … |
+| [Velča *t* tests](two-groups.md) | *t*(*df*) = …, *p* = …, vidējo starpība …, 95% TI […; …], Hedžesa *g* = … |
+| [Manna–Vitnija tests](two-groups.md) | *U* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
+| [Velča ANOVA](several-groups.md) | *F*(*df*1; *df*2) = …, *p* = …, η² = …; pāri: Games–Howell *p* = … |
+| [Kraskela–Volisa tests](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, ε² = …; pāri: Danna–Holma *p* = … |
+| [Pāru *t* tests](paired-measurements.md) | *t*(*df*) = …, *p* = …, vidējā izmaiņa …, 95% TI […; …], *d*z = … |
+| [Vilkoksona tests](paired-measurements.md) | *W* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
+| [Atkārtotu mērījumu ANOVA](repeated-measures.md) | *F*(*df*1; *df*2) = …, *p* = … (Grīnhausa–Geisera korekcija, ε = …), daļējais η² = … |
+| [Frīdmana tests](repeated-measures.md) | χ²(*df*, *N* = …) = …, *p* = …, Kendala *W* = … |
+| [Hī kvadrāta tests](chi-square.md) | procenti; χ²(*df*, *N* = …) = …, *p* = …, Kramēra *V* = … |
+| [Lineārā regresija](linear-regression.md) | *R*² = …, *F*(*df*1; *df*2) = …, *p* = …; katram prediktoram *B* = …, 95% TI […; …], *p* = … |
+| [Loģistiskā regresija](logistic-regression.md) | OR = …, 95% TI […; …], *p* = …; modeļa χ²(*df*) = …, *p* = … |
+| [ANCOVA](ancova.md) | koriģētie vidējie; *F*(*df*1; *df*2) = …, *p* = …, daļējais η² = … |
+| [Mediācija](mediation.md) | netiešais efekts …, 95% butstrapa TI […; …], izlašu skaits; *a*, *b* un *c*′ |
+| [Moderācija](moderation.md) | mijiedarbība *b* = …, 95% TI […; …], *p* = …; vienkāršie slīpumi |
+| [Ticamība](reliability.md) | α = …, 95% TI […; …]; ω = …; apgalvojumu skaits, *N* |
+
+## Četri ieradumi
+
+- Pasakiet virzienu: *augstāks*, *zemāks*, *biežāk*.
+- Lietojiet mērvienības, ko lasītājs zina: punkti, stundas, procenti.
+- Nosauciet testu. Ar *atšķirība bija nozīmīga* nepietiek.
+- Par rezultātiem, kas nebija nozīmīgi, ziņojiet tikpat sīki.

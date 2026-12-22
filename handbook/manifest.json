@@ -1,0 +1,607 @@
+{
+ "format": 1,
+ "version": "1.0",
+ "date": "2026-12-22",
+ "parts": [
+  {
+   "id": "start",
+   "title": {
+    "en": "Start here",
+    "lv": "Sāciet šeit",
+    "ru": "Начните здесь"
+   },
+   "summary": {
+    "en": "How the Handbook works, and the steps of a study.",
+    "lv": "Kā lietot rokasgrāmatu un kādi ir pētījuma soļi.",
+    "ru": "Как пользоваться справочником и из каких шагов состоит исследование."
+   },
+   "articles": [
+    "about-handbook",
+    "study-path"
+   ]
+  },
+  {
+   "id": "design",
+   "title": {
+    "en": "Research design and hypotheses",
+    "lv": "Pētījuma plānojums un hipotēzes",
+    "ru": "План исследования и гипотезы"
+   },
+   "summary": {
+    "en": "Questions, hypotheses, designs, sample size and ethics.",
+    "lv": "Jautājumi, hipotēzes, pētījuma veidi, izlases lielums un ētika.",
+    "ru": "Вопросы, гипотезы, виды исследований, объём выборки и этика."
+   },
+   "articles": [
+    "research-question",
+    "hypotheses",
+    "study-designs",
+    "confirmatory-exploratory",
+    "sample-size",
+    "ethics-data"
+   ]
+  },
+  {
+   "id": "data",
+   "title": {
+    "en": "Data and variables",
+    "lv": "Dati un mainīgie",
+    "ru": "Данные и переменные"
+   },
+   "summary": {
+    "en": "A clean file, measurement levels and missing answers.",
+    "lv": "Sakārtots fails, mērījumu līmeņi un trūkstošas atbildes.",
+    "ru": "Порядок в файле, уровни измерения и пропуски."
+   },
+   "articles": [
+    "prepare-file",
+    "measurement-levels",
+    "missing-data"
+   ]
+  },
+  {
+   "id": "methods",
+   "title": {
+    "en": "Choosing and running a method",
+    "lv": "Metodes izvēle un lietošana",
+    "ru": "Выбор и применение метода"
+   },
+   "summary": {
+    "en": "Which method answers which question, with a worked example of each.",
+    "lv": "Kura metode atbild uz kuru jautājumu, ar piemēru katrai.",
+    "ru": "Какой метод отвечает на какой вопрос, с примером для каждого."
+   },
+   "articles": [
+    "choose-method",
+    "describe-sample",
+    "correlation",
+    "two-groups",
+    "several-groups",
+    "paired-measurements",
+    "repeated-measures",
+    "chi-square",
+    "linear-regression",
+    "logistic-regression",
+    "ancova",
+    "mediation",
+    "moderation"
+   ]
+  },
+  {
+   "id": "assumptions",
+   "title": {
+    "en": "Assumptions and diagnostics",
+    "lv": "Pieņēmumi un diagnostika",
+    "ru": "Допущения и диагностика"
+   },
+   "summary": {
+    "en": "What to look at before you trust a result.",
+    "lv": "Kas jāaplūko, pirms uzticaties rezultātam.",
+    "ru": "На что посмотреть, прежде чем доверять результату."
+   },
+   "articles": [
+    "assumptions",
+    "normality",
+    "variances",
+    "outliers",
+    "regression-diagnostics"
+   ]
+  },
+  {
+   "id": "effects",
+   "title": {
+    "en": "Effect sizes, intervals and interpretation",
+    "lv": "Efekta lielumi, intervāli un interpretācija",
+    "ru": "Размеры эффекта, интервалы и интерпретация"
+   },
+   "summary": {
+    "en": "What the numbers say, and what they do not.",
+    "lv": "Ko skaitļi pasaka un ko ne.",
+    "ru": "Что числа говорят и чего не говорят."
+   },
+   "articles": [
+    "p-values",
+    "effect-sizes",
+    "confidence-intervals",
+    "multiple-tests",
+    "no-effect",
+    "causal-wording"
+   ]
+  },
+  {
+   "id": "measurement",
+   "title": {
+    "en": "Questionnaires and psychometrics",
+    "lv": "Anketas un psihometrija",
+    "ru": "Анкеты и психометрика"
+   },
+   "summary": {
+    "en": "Choosing an instrument, scoring it and checking its quality.",
+    "lv": "Instrumenta izvēle, aprēķins un kvalitātes pārbaude.",
+    "ru": "Выбор методики, подсчёт баллов и проверка качества."
+   },
+   "articles": [
+    "choose-questionnaire",
+    "scale-scoring",
+    "reliability",
+    "item-analysis",
+    "factor-analysis"
+   ]
+  },
+  {
+   "id": "reporting",
+   "title": {
+    "en": "Academic reporting",
+    "lv": "Akadēmiskā ziņošana",
+    "ru": "Академический отчёт"
+   },
+   "summary": {
+    "en": "From the result to the text, tables and appendix of a thesis.",
+    "lv": "No rezultāta līdz darba tekstam, tabulām un pielikumam.",
+    "ru": "От результата к тексту, таблицам и приложению работы."
+   },
+   "articles": [
+    "report-structure",
+    "numbers-apa",
+    "tables-figures",
+    "report-wording",
+    "reproducibility",
+    "university-requirements"
+   ]
+  },
+  {
+   "id": "spss",
+   "title": {
+    "en": "Moving from SPSS",
+    "lv": "Pāreja no SPSS",
+    "ru": "Переход с SPSS"
+   },
+   "summary": {
+    "en": "Files, menus and the reasons why numbers can differ.",
+    "lv": "Faili, izvēlnes un iemesli, kāpēc skaitļi var atšķirties.",
+    "ru": "Файлы, меню и причины, по которым числа могут отличаться."
+   },
+   "articles": [
+    "spss-files",
+    "spss-menus",
+    "spss-differences",
+    "spss-checklist"
+   ]
+  },
+  {
+   "id": "tutorials",
+   "title": {
+    "en": "Tutorials with synthetic data",
+    "lv": "Pamācības ar sintētiskiem datiem",
+    "ru": "Уроки на синтетических данных"
+   },
+   "summary": {
+    "en": "Five exercises with one invented study.",
+    "lv": "Pieci uzdevumi ar vienu izdomātu pētījumu.",
+    "ru": "Пять заданий на одном вымышленном исследовании."
+   },
+   "articles": [
+    "tutorial-first-look",
+    "tutorial-scales",
+    "tutorial-compare-groups",
+    "tutorial-regression",
+    "tutorial-report"
+   ]
+  },
+  {
+   "id": "reference",
+   "title": {
+    "en": "Glossary and sources",
+    "lv": "Vārdnīca un avoti",
+    "ru": "Словарь и источники"
+   },
+   "summary": {
+    "en": "Every symbol the program explains, and the literature behind the Handbook.",
+    "lv": "Visi programmā skaidrotie simboli un rokasgrāmatas literatūra.",
+    "ru": "Все обозначения, которые объясняет программа, и литература справочника."
+   },
+   "articles": [
+    "glossary",
+    "references"
+   ]
+  }
+ ],
+ "articles": {
+  "about-handbook": {},
+  "study-path": {
+   "sources": [
+    "sandve2013",
+    "appelbaum2018"
+   ]
+  },
+  "research-question": {
+   "sources": [
+    "appelbaum2018"
+   ]
+  },
+  "hypotheses": {
+   "sources": [
+    "pvalue",
+    "nosek2018"
+   ]
+  },
+  "study-designs": {
+   "sources": [
+    "rohrer2018"
+   ]
+  },
+  "confirmatory-exploratory": {
+   "sources": [
+    "kerr1998",
+    "nosek2018",
+    "simmons2011"
+   ]
+  },
+  "sample-size": {
+   "sources": [
+    "lakens2022",
+    "faul2007",
+    "cohen1988"
+   ]
+  },
+  "ethics-data": {
+   "sources": [
+    "gdpr"
+   ]
+  },
+  "prepare-file": {},
+  "measurement-levels": {
+   "sources": [
+    "stevens1946",
+    "liddell2018"
+   ]
+  },
+  "missing-data": {
+   "sources": [
+    "rubin1976",
+    "schafer2002"
+   ]
+  },
+  "choose-method": {
+   "sources": [
+    "wilkinson1999"
+   ]
+  },
+  "describe-sample": {
+   "sources": [
+    "wilkinson1999",
+    "apa"
+   ]
+  },
+  "correlation": {
+   "sources": [
+    "spearman",
+    "cohen1988"
+   ]
+  },
+  "two-groups": {
+   "sources": [
+    "delacre2017",
+    "divine2018",
+    "effect",
+    "kerby2014"
+   ]
+  },
+  "several-groups": {
+   "sources": [
+    "delacre2019",
+    "games1976",
+    "dunn1964",
+    "holm"
+   ]
+  },
+  "paired-measurements": {
+   "sources": [
+    "effect",
+    "kerby2014"
+   ]
+  },
+  "repeated-measures": {
+   "sources": [
+    "gg",
+    "holm"
+   ],
+   "sample": "sample_repeated.csv"
+  },
+  "chi-square": {
+   "sources": [
+    "wilkinson1999"
+   ]
+  },
+  "linear-regression": {
+   "sources": [
+    "long2000",
+    "rohrer2018"
+   ]
+  },
+  "logistic-regression": {
+   "sources": [
+    "peduzzi1996"
+   ]
+  },
+  "ancova": {
+   "sources": [
+    "wilkinson1999",
+    "rohrer2018"
+   ]
+  },
+  "mediation": {
+   "sources": [
+    "hayes2022",
+    "maxwell2007"
+   ]
+  },
+  "moderation": {
+   "sources": [
+    "hayes2022"
+   ]
+  },
+  "assumptions": {
+   "sources": [
+    "wilkinson1999",
+    "delacre2017"
+   ]
+  },
+  "normality": {
+   "sources": [
+    "shapiro"
+   ]
+  },
+  "variances": {
+   "sources": [
+    "brown1974",
+    "delacre2017",
+    "delacre2019",
+    "gg"
+   ]
+  },
+  "outliers": {
+   "sources": [
+    "wilkinson1999",
+    "simmons2011"
+   ]
+  },
+  "regression-diagnostics": {
+   "sources": [
+    "long2000"
+   ]
+  },
+  "p-values": {
+   "sources": [
+    "pvalue"
+   ]
+  },
+  "effect-sizes": {
+   "sources": [
+    "effect",
+    "cohen1988",
+    "funder2019",
+    "kerby2014"
+   ]
+  },
+  "confidence-intervals": {
+   "sources": [
+    "uncertainty",
+    "feldt1987",
+    "hayes2022"
+   ]
+  },
+  "multiple-tests": {
+   "sources": [
+    "holm",
+    "benjamini1995"
+   ]
+  },
+  "no-effect": {
+   "sources": [
+    "altman1995",
+    "lakens2018"
+   ]
+  },
+  "causal-wording": {
+   "sources": [
+    "rohrer2018"
+   ]
+  },
+  "choose-questionnaire": {
+   "sources": [
+    "itc2018"
+   ]
+  },
+  "scale-scoring": {
+   "sources": [
+    "schafer2002"
+   ]
+  },
+  "reliability": {
+   "sources": [
+    "cronbach",
+    "omega",
+    "feldt1987"
+   ]
+  },
+  "item-analysis": {
+   "sources": [
+    "omega"
+   ]
+  },
+  "factor-analysis": {
+   "sources": [
+    "factor",
+    "horn1965"
+   ]
+  },
+  "report-structure": {
+   "sources": [
+    "appelbaum2018",
+    "apa"
+   ]
+  },
+  "numbers-apa": {
+   "sources": [
+    "apa"
+   ]
+  },
+  "tables-figures": {
+   "sources": [
+    "apa"
+   ]
+  },
+  "report-wording": {
+   "sources": [
+    "apa",
+    "appelbaum2018"
+   ]
+  },
+  "reproducibility": {
+   "sources": [
+    "sandve2013"
+   ]
+  },
+  "university-requirements": {},
+  "spss-files": {
+   "sources": [
+    "spssdocs",
+    "pspp",
+    "pyreadstat"
+   ]
+  },
+  "spss-menus": {
+   "sources": [
+    "spssdocs"
+   ]
+  },
+  "spss-differences": {
+   "sources": [
+    "spssdocs",
+    "hyndman1996"
+   ]
+  },
+  "spss-checklist": {
+   "sources": [
+    "spssdocs"
+   ]
+  },
+  "tutorial-first-look": {
+   "sample": "handbook_study.csv"
+  },
+  "tutorial-scales": {
+   "sample": "handbook_study.csv"
+  },
+  "tutorial-compare-groups": {
+   "sample": "handbook_study.csv"
+  },
+  "tutorial-regression": {
+   "sample": "handbook_study.csv"
+  },
+  "tutorial-report": {
+   "sample": "handbook_study.csv"
+  }
+ },
+ "generated": {
+  "glossary": {
+   "title": {
+    "en": "Glossary",
+    "lv": "Vārdnīca",
+    "ru": "Словарь"
+   },
+   "summary": {
+    "en": "Short explanations of every symbol the program shows under a result.",
+    "lv": "Īsi skaidrojumi visiem simboliem, ko programma rāda pie rezultāta.",
+    "ru": "Краткие объяснения всех обозначений, которые программа показывает под результатом."
+   },
+   "keywords": {
+    "en": "symbols, terms, definitions, abbreviations",
+    "lv": "simboli, termini, definīcijas, saīsinājumi",
+    "ru": "обозначения, термины, определения, сокращения"
+   }
+  },
+  "references": {
+   "title": {
+    "en": "Sources",
+    "lv": "Avoti",
+    "ru": "Источники"
+   },
+   "summary": {
+    "en": "The literature and documents that the articles refer to.",
+    "lv": "Literatūra un dokumenti, uz kuriem atsaucas raksti.",
+    "ru": "Литература и документы, на которые ссылаются статьи."
+   },
+   "keywords": {
+    "en": "literature, bibliography, references, DOI",
+    "lv": "literatūra, bibliogrāfija, atsauces, DOI",
+    "ru": "литература, библиография, ссылки, DOI"
+   }
+  }
+ },
+ "methods": {
+  "descriptive": "describe-sample",
+  "descriptives_many": "describe-sample",
+  "explore": "normality",
+  "alpha": "reliability",
+  "omega": "reliability",
+  "item_diagnostics": "item-analysis",
+  "factor": "factor-analysis",
+  "correlation": "correlation",
+  "matrix": "correlation",
+  "correlation_table": "correlation",
+  "batch_correlation": "multiple-tests",
+  "chi": "chi-square",
+  "groups": "two-groups",
+  "omnibus": "several-groups",
+  "posthoc": "several-groups",
+  "batch_groups": "multiple-tests",
+  "paired": "paired-measurements",
+  "repeated": "repeated-measures",
+  "regression": "linear-regression",
+  "linear_model": "linear-regression",
+  "logistic": "logistic-regression",
+  "ancova": "ancova",
+  "mediation": "mediation",
+  "moderation": "moderation",
+  "conditional_process": "moderation"
+ },
+ "places": {
+  "home": "study-path",
+  "project": "hypotheses",
+  "data": "measurement-levels",
+  "data/empty": "prepare-file",
+  "data/variables": "measurement-levels",
+  "data/scales": "scale-scoring",
+  "data/preview": "prepare-file",
+  "data/prepare": "missing-data",
+  "data/export": "spss-files",
+  "questionnaires": "choose-questionnaire",
+  "import": "choose-questionnaire",
+  "analyze": "choose-method",
+  "results": "confidence-intervals",
+  "reports": "report-structure",
+  "charts": "tables-figures",
+  "review": "reproducibility"
+ }
+}

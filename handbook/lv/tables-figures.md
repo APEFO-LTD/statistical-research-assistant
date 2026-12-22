@@ -1,0 +1,39 @@
+---
+title: Tabulas un attēli
+summary: Kad vajag tabulu, attēlu vai teikumu un kā tos numurēt, nosaukt un paskaidrot.
+keywords: tabula, attēls, diagramma, APA tabula, virsraksts, piezīme, ass, grafiks, korelāciju tabula, 1. tabula, figure
+---
+## Tabula, attēls vai teikums?
+
+- Viens līdz trīs skaitļi: teikums.
+- Daudz precīzu vērtību: tabula.
+- Likumsakarība, atšķirība vai tendence: attēls.
+
+Nerādiet vienus un tos pašus skaitļus divreiz. Tekstā pasakiet, kas lasītājam tabulā jāierauga.
+
+## Tabulas
+
+- Numurs, virsraksts, kas saprotams bez teksta, un piezīme ar saīsinājumu skaidrojumu.
+- Tikai horizontālas līnijas: virs un zem galvenes un beigās.
+- Vienā kolonnā vienāds ciparu skaits aiz komata.
+- Izlases apjoms, katrai kolonnai savs, ja tas atšķiras.
+
+Korelāciju tabulā katrs koeficients ir vienu reizi. Otru pusi atstājiet tukšu un uz diagonāles lieciet domuzīmi.
+
+## Attēli
+
+- Nosauciet abas asis un to mērvienības.
+- Stabiņu diagrammas asi sāciet no nulles.
+- Rādiet izkliedi vai intervālu, ne tikai vidējos.
+- Izvēlieties krāsas, kas atšķiras arī melnbaltā drukā.
+
+Programmā *Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot skaitļus. *Saglabāt APA attēlu PNG* pievieno attēla numuru un nosaukumu.
+
+## Kur liek numuru un nosaukumu
+
+| Stils | Tabula | Attēls |
+|---|---|---|
+| APA 7 | Virs | Virs |
+| Daudzi Latvijas norādījumi | Virs | Zem |
+
+Ievērojiet savas studiju programmas prasības. Uz katru tabulu un attēlu tekstā atsaucieties, pirms tas parādās.

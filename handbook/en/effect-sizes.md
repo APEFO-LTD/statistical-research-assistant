@@ -1,0 +1,34 @@
+---
+title: Effect sizes in this program
+summary: Which effect size belongs to which method, what it means, and how to judge its size.
+keywords: Cohen d, Hedges g, eta squared, partial eta squared, epsilon squared, rank-biserial, Cramer V, r squared, odds ratio, small medium large, practical significance
+---
+A *p*-value says whether an effect was noticed. An effect size says how big it is. Report both.
+
+| Method | Effect size | Meaning |
+|---|---|---|
+| Welch’s *t* test | Hedges’ *g* | Difference of the means in pooled standard deviations |
+| Mann–Whitney *U* | Rank-biserial *r* | Share of pairs in which the first group is higher, minus the share in which it is lower |
+| ANOVA, Welch’s ANOVA | η² | Share of the variance between the groups |
+| Kruskal–Wallis | ε² | The same idea for ranks |
+| Paired *t* test | *d*z | Mean change in standard deviations of the changes |
+| Wilcoxon | Matched-pairs rank-biserial *r* | Rises against falls, by rank |
+| Repeated-measures ANOVA, ANCOVA | Partial η² | Share after other sources are removed |
+| Friedman | Kendall’s *W* | Agreement of the people about the order, 0 to 1 |
+| Correlation | *r*, ρ, τ | The coefficient is the effect size |
+| Chi-square | Cramér’s *V* | Strength of association, 0 to 1 |
+| Regression | *B*, *R*² | Change per unit; explained variance |
+| Logistic regression | Odds ratio | Factor by which the odds change |
+
+η² and partial η² are different quantities. Name the one you report.
+
+## Is it large?
+
+Cohen’s words for *d* are .20 small, .50 medium, .80 large; for *r* .10, .30 and .50. He offered them for cases where nothing better is known. Better guides are:
+
+- effects found in earlier studies of the same question;
+- the units: {{welch.diff}} exam points may decide between two grades;
+- the cost: a small effect of a free measure on thousands of people can matter more than a large effect of an expensive one.
+
+> [!NOTE]
+> The program shows the size and leaves the word to you. *Small* in one field is *large* in another.
