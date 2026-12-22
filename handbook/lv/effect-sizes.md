@@ -10,7 +10,7 @@ keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon 
 | Velča *t* tests | Hedžesa *g* | Vidējo starpība apvienotajās standartnovirzēs |
 | Manna–Vitnija *U* | Rangu biseriālais *r* | Pāru daļa, kur pirmā grupa ir augstāka, mīnus daļa, kur tā ir zemāka |
 | ANOVA, Velča ANOVA | η² | Dispersijas daļa starp grupām |
-| Kraskela–Volisa tests | ε² | Tas pats rangiem |
+| Kraskela–Volisa tests | η²H, programmā redzama kā *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): rangu dispersijas daļa starp grupām |
 | Pāru *t* tests | *d*z | Vidējā izmaiņa izmaiņu standartnovirzēs |
 | Vilkoksona tests | Pāru rangu biseriālais *r* | Pieaugumi pret kritumiem pēc rangiem |
 | Atkārtotu mērījumu ANOVA, ANCOVA | Daļējais η² | Daļa, kad pārējie avoti atņemti |
@@ -21,6 +21,8 @@ keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon 
 | Loģistiskā regresija | Izredžu attiecība | Cik reižu mainās izredzes |
 
 η² un daļējais η² ir dažādi lielumi. Nosauciet to, kuru norādāt.
+
+Tāda pati uzmanība vajadzīga pēc Kraskela–Volisa testa. Mācību grāmatās ar ε² apzīmē arī citu formulu, *H* / (*N* − 1), kas dod nedaudz lielāku vērtību. Kopā ar skaitli norādiet formulu.
 
 ## Vai tas ir liels?
 

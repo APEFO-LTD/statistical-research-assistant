@@ -24,6 +24,8 @@ Power is the chance that a test finds an effect of a given size, if that effect 
 
 Half the effect needs about four times as many people. Small effects are the usual ones, so small samples often miss them.
 
+For a correlation, with the same α and power, you need about 30 people to detect a coefficient of .50, about 85 for .30 and about 780 for .10. A sample of 50 detects only correlations of about .39 or more with that power.
+
 ## Rules of your programme
 
 Some programmes state a minimum, for example 30 people in each compared group or 50 for a correlation; see [Requirements of your university](university-requirements.md). Treat such a number as the lowest acceptable, not as proof that the sample is large enough.

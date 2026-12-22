@@ -18,7 +18,7 @@ Kovariātam visās grupās jādarbojas vienādi: līnijām jābūt paralēlām (
 
 ## Piemērs
 
-Eksāmena vērtējums pēc kursa formas, ņemot vērā pirmo eksāmenu:
+Eksāmena vērtējums pēc kursa formas, ņemot vērā pirmo eksāmenu. Pieņemsim, ka šis eksāmens notika pirmajā nedēļā, kad mācības vēl nevarēja atšķirties. Ja tas būtu noticis kursa vidū, tas pats varētu būt kursa formas sekas, un, to ņemot vērā, daļa atšķirības paliktu apslēpta:
 
 > Ņemot vērā pirmo eksāmenu, klātienes studentu vērtējums (koriģētais *M* = {{ancova.mean_a|local}}) bija augstāks nekā tiešsaistes studentu (koriģētais *M* = {{ancova.mean_b|local}}), *F*({{ancova.df1}}; {{ancova.df2}}) = {{ancova.f|local}}, *p* {{ancova.p|local}}, daļējais η² = {{ancova.eta2|local}}. Slīpumi statistiski nozīmīgi neatšķīrās (*p* {{ancova.slopes_p|local}}).
 

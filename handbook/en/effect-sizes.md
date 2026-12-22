@@ -10,7 +10,7 @@ A *p*-value says whether an effect was noticed. An effect size says how big it i
 | Welch’s *t* test | Hedges’ *g* | Difference of the means in pooled standard deviations |
 | Mann–Whitney *U* | Rank-biserial *r* | Share of pairs in which the first group is higher, minus the share in which it is lower |
 | ANOVA, Welch’s ANOVA | η² | Share of the variance between the groups |
-| Kruskal–Wallis | ε² | The same idea for ranks |
+| Kruskal–Wallis | η²H, shown by the program as *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): share of the variance of the ranks between the groups |
 | Paired *t* test | *d*z | Mean change in standard deviations of the changes |
 | Wilcoxon | Matched-pairs rank-biserial *r* | Rises against falls, by rank |
 | Repeated-measures ANOVA, ANCOVA | Partial η² | Share after other sources are removed |
@@ -21,6 +21,8 @@ A *p*-value says whether an effect was noticed. An effect size says how big it i
 | Logistic regression | Odds ratio | Factor by which the odds change |
 
 η² and partial η² are different quantities. Name the one you report.
+
+Take the same care after Kruskal–Wallis. Textbooks also use ε² for another formula, *H* / (*N* − 1), which gives a slightly larger value. Give the formula together with the number.
 
 ## Is it large?
 

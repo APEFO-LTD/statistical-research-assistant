@@ -419,7 +419,8 @@ class TutorialTests(_Case):
             "data.view.scales", "scales.add", "scales.reverse", "scales.method.mean",
             "scales.score_all", "scales.check_all", "nav.results"),
         "tutorial-compare-groups": ("nav.analyze", "analyze.mode.guided", "goal.compare",
-                                    "results.view.tables", "results.posthoc"),
+                                    "results.view.tables", "results.posthoc", "nav.data",
+                                    "data.view.export"),
         "tutorial-regression": ("analyze.mode.guided", "goal.predict"),
         "tutorial-report": (
             "nav.home", "project.create", "nav.project", "goal.compare",
@@ -607,6 +608,46 @@ class TutorialTests(_Case):
         other = next(text for name, text in pairs.items() if "Engineering" not in name)
         self.assertIn(self.value("gh.bs_p").removeprefix("= "), other)
         self.assertEqual(sum("< .001" in text for text in pairs.values()), 2)
+
+    def test_tutorial_3_without_the_unusual_value(self):
+        """The last part: the exported workbook, one row deleted in it with a
+        spreadsheet program, opened again with the confirmed levels."""
+        import openpyxl
+
+        ws = self.workspace()
+        self.open_study(ws)
+        ws.app.navigate("data")
+        ws.segment("data-view", "data-view-export")
+        self.assertEqual(ws.find("export-format-data").value, "xlsx", "the workbook is offered first")
+        ws.click("export-save-data")
+        workbook = ws.saved[-1]
+        book = openpyxl.load_workbook(workbook)
+        sheet = book["Data"]
+        column = [cell.value for cell in sheet[1]].index("study_hours") + 1
+        rows = [r for r in range(2, sheet.max_row + 1)
+                if f"{sheet.cell(r, column).value:.1f}" == self.value("hours.max")]
+        self.assertEqual(len(rows), 1, "the text speaks of one row")
+        sheet.delete_rows(rows[0])
+        changed = workbook.with_name("without_one_row.xlsx")
+        book.save(changed)
+        ws.run(ws.app.load_path(str(changed), remember=False))
+        session = ws.app.session
+        self.assertEqual(str(len(session.df)), self.value("without.n"))
+        self.assertEqual({session.variables[name].confirmed for name in ("study_hours", "faculty")},
+                         {"scale", "nominal"}, "the levels come with the file")
+        ws.app.navigate("analyze")
+        ws.click("goal-compare")
+        ws.check("role-outcome-study_hours")
+        ws.choose("role-group", "faculty")
+        for box in ws.find_all("design-confirm-"):
+            ws.check(box.data)
+        entry = self.run_quietly(ws, "guided-run")
+        self.assertPrinted(entry, f"= {self.value('without.f')}")
+        ws.segment("result-view", "result-view-tables")
+        entry = self.run_quietly(ws, "result-posthoc")
+        differ = {row[0] for row in entry.run.tables[0].rows if row[-1] == "Yes"}
+        self.assertEqual(len(differ), 2, entry.run.tables[0].rows)
+        self.assertTrue(all("Engineering" in pair for pair in differ), differ)
 
     def test_tutorial_4(self):
         ws = self.workspace()

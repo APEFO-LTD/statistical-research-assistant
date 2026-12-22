@@ -104,6 +104,40 @@ class BookTests(unittest.TestCase):
             text = "\n".join(b.text for b in book.article(rh.GLOSSARY).blocks)
             for term in TERMS.values():
                 self.assertIn(f"{term.symbol} — {term.explanation(language)}", text)
+            # The words the articles use although no result shows them as a symbol.
+            words = rh.manifest()["generated"][rh.GLOSSARY]["words"]
+            self.assertEqual(len(book.article(rh.GLOSSARY).blocks), len(TERMS) + len(words))
+            for row in words:
+                self.assertIn(f"{row['word'][language]} — {row['text'][language]}", text)
+
+    def test_the_sample_sizes_in_the_text_are_calculated(self):
+        """Power .80 at a two-sided α of .05: two groups by the noncentral t
+        distribution, a correlation by Fisher's z."""
+        import math
+
+        from scipy import stats
+
+        def per_group(d: float) -> int:
+            n = 2
+            while True:
+                df, shift = 2 * n - 2, d * math.sqrt(n / 2)
+                limit = stats.t.ppf(0.975, df)
+                if stats.nct.sf(limit, df, shift) + stats.nct.cdf(-limit, df, shift) >= 0.80:
+                    return n
+                n += 1
+
+        z = stats.norm.ppf(0.975) + stats.norm.ppf(0.80)
+        people = {r: math.ceil((z / math.atanh(r)) ** 2 + 3) for r in (0.50, 0.30, 0.10)}
+        self.assertEqual(people, {0.50: 30, 0.30: 85, 0.10: 783})
+        self.assertAlmostEqual(math.tanh(z / math.sqrt(50 - 3)), 0.39, delta=0.005)
+        for language, book in self.books.items():
+            blocks = book.article("sample-size").blocks
+            table = next(b for b in blocks if b.kind == "table").text
+            for d in ("0.80", "0.50", "0.20"):
+                self.assertRegex(table, rf"{re.escape(d)}\D+{per_group(float(d))}\b")
+            text = next(b.text for b in blocks if ".39" in b.text)
+            for number in ("30", ".50", "85", ".30", "780", ".10", "50"):
+                self.assertIn(number, text, language)
 
     def test_every_method_of_the_program_has_an_article(self):
         from workspace_methods import METHODS
@@ -286,12 +320,32 @@ class RequirementTests(unittest.TestCase):
                     self.assertTrue(all(rule["text"][lang] and rule["where"][lang]
                                         for lang in rh.LANGS))
 
+    def test_a_value_says_how_strictly_its_document_asks_for_it(self):
+        """``terms``: a value the document only recommends, softens by an
+        exception or shows in an example is never kept as a plain rule."""
+        for profile in self.data["profiles"]:
+            for key, term in profile.get("terms", {}).items():
+                with self.subTest(profile=profile["id"], setting=key):
+                    self.assertIn(key, profile["settings"])
+                    self.assertIn(term["strength"], ("required", "usual", "recommended"))
+                    self.assertIn(term.get("basis", "rule"), ("rule", "example"))
+                    self.assertLessEqual(set(term), {"strength", "basis", "note"})
+                    if "note" in term:
+                        self.assertTrue(all(term["note"][lang] for lang in rh.LANGS))
+        qualified = {(p["id"], key) for p in self.data["profiles"] for key in p.get("terms", {})}
+        for profile in self.data["profiles"]:
+            for key in ("minimum_sample", "minimum_statistics"):
+                if key in profile["settings"]:
+                    self.assertIn((profile["id"], key), qualified, "the guides soften these")
+
     def test_the_inventory_document_shows_this_data(self):
         import requirements_table
 
         self.assertEqual(requirements_table.main(["--check"]), 0,
                          "run python tools/requirements_table.py")
         document = requirements_table.DOCUMENT.read_text(encoding="utf-8")
+        self.assertIn(f"{len(self.data['profiles'])} documents of 4 universities, "
+                      f"{sum(len(p['rules']) for p in self.data['profiles'])} rules", document)
         for key in {key for profile in self.data["profiles"] for key in profile["settings"]}:
             self.assertIn(f"`{key}`", document, "a setting the design does not name")
 

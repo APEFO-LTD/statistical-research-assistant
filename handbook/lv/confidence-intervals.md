@@ -10,7 +10,7 @@ Novērtējums no izlases nekad nav precīzs. 95% ticamības intervāls rāda pat
 Klātienes un tiešsaistes studentu vērtējums atšķīrās par {{welch.diff}} punktiem, 95% TI [{{welch.low}}, {{welch.high}}].
 
 - **Vidus** ir labākais atsevišķais novērtējums.
-- **Platums** ir precizitāte. Šaurs intervāls rodas, ja cilvēku ir daudz vai atšķirību maz.
+- **Platums** ir precizitāte. Šaurs intervāls rodas, ja cilvēku ir daudz vai vērtību izkliede ir maza.
 - **Nulle** ārpus intervāla nozīmē, ka tam pašam testam *p* < .05.
 - **Gali** ir vērti katrs savu teikumu: vai {{welch.low}} punktu starpība būtu svarīga? Vai {{welch.high}}?
 

@@ -12,7 +12,7 @@ Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu raks
 | [Velča *t* tests](two-groups.md) | *t*(*df*) = …, *p* = …, vidējo starpība …, 95% TI […; …], Hedžesa *g* = … |
 | [Manna–Vitnija tests](two-groups.md) | *U* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
 | [Velča ANOVA](several-groups.md) | *F*(*df*1; *df*2) = …, *p* = …, η² = …; pāri: Games–Howell *p* = … |
-| [Kraskela–Volisa tests](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, ε² = …; pāri: Danna–Holma *p* = … |
+| [Kraskela–Volisa tests](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, η²H = … un tās [formula](effect-sizes.md); pāri: Danna–Holma *p* = … |
 | [Pāru *t* tests](paired-measurements.md) | *t*(*df*) = …, *p* = …, vidējā izmaiņa …, 95% TI […; …], *d*z = … |
 | [Vilkoksona tests](paired-measurements.md) | *W* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
 | [Atkārtotu mērījumu ANOVA](repeated-measures.md) | *F*(*df*1; *df*2) = …, *p* = … (Grīnhausa–Geisera korekcija, ε = …), daļējais η² = … |

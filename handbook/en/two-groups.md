@@ -28,6 +28,7 @@ Did students of the on-site course reach a different second exam mark from stude
 - **Mean difference:** {{welch.diff}} points, in the units of the exam. This is what a reader understands best.
 - **Interval:** the data fit a true difference from {{welch.low}} to {{welch.high}} points. The lower end is hardly noticeable, the upper end matters. Say both.
 - **Hedges’ *g*:** the difference in standard deviations, here {{welch.g}}.
+- **Degrees of freedom:** the number in brackets after *t*. In Welch’s test it is not a whole number, and that is correct.
 - **Direction:** the program names the group it subtracts. A positive value means that the first group is higher.
 
 For Mann–Whitney report *U*, *p*, the medians and the rank-biserial *r*: *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}} for the same data.

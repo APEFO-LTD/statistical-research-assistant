@@ -7,7 +7,7 @@ Katram testam ar α = .05 ir 5% viltus trauksmes risks, ja efekta nav. Desmit š
 
 ## Testu saime
 
-Testi, kas atbild uz *vienu jautājumu*, veido saimi: piemēram, stresa korelācijas ar četriem citiem mainīgajiem. Koriģējiet saimes ietvaros. Atsevišķiem, iepriekš plānotiem jautājumiem kopīga korekcija nav vajadzīga.
+Testi, kas atbild uz *vienu jautājumu*, veido saimi: piemēram, stresa korelācijas ar četriem citiem mainīgajiem. Koriģējiet saimes ietvaros. Atsevišķiem, iepriekš plānotiem jautājumiem daudzi metodologi kopīgu korekciju neprasa, taču dažādās nozarēs rīkojas atšķirīgi. Jautājiet darba vadītājam un darbā pasakiet, ko koriģējāt un ko ne.
 
 ## Kura korekcija
 

@@ -24,6 +24,8 @@ Jauda ir varbūtība, ka tests atradīs noteikta lieluma efektu, ja tas tiešām
 
 Uz pusi mazākam efektam vajag aptuveni četras reizes vairāk cilvēku. Mazi efekti ir ierasti, tāpēc mazas izlases tos bieži nepamana.
 
+Korelācijai ar to pašu α un jaudu vajag aptuveni 30 cilvēku, lai atklātu koeficientu .50, aptuveni 85 koeficientam .30 un aptuveni 780 koeficientam .10. Izlase ar 50 cilvēkiem ar šādu jaudu atklāj tikai korelācijas no aptuveni .39.
+
 ## Jūsu programmas prasības
 
 Dažas studiju programmas nosaka minimumu, piemēram, 30 cilvēku katrā salīdzināmajā grupā vai 50 korelācijai; skat. [Jūsu universitātes prasības](university-requirements.md). Uztveriet šādu skaitli kā zemāko robežu, nevis kā pierādījumu, ka izlase ir pietiekama.

@@ -10,8 +10,10 @@ Item analysis looks at each question of a scale separately. It is most useful wh
 | Corrected item–total correlation | How well the item goes with the rest of the scale | It is below about .30 |
 | A negative correlation | The item runs against the others | Always: check whether it should be reversed |
 | α if deleted | α of the scale without this item | It is clearly higher than the α of the scale |
-| Floor and ceiling | Share of people with the lowest or the highest answer | It is above about 15% |
+| Floor and ceiling | Share of people with the lowest or the highest answer | Most answers pile up at one end |
 | Mean and *SD* | Where the answers lie, and how much they differ | Nearly everyone gave the same answer |
+
+The program marks 15% or more at one end. That convention was made for total scores. For a single item with five options such a share is ordinary, so take the mark as a prompt to look at the distribution.
 
 ## Example
 

@@ -10,7 +10,7 @@ Three facts lead to the method: your question, the measurement level of the outc
 | Do two groups differ? | Quantitative | Different people | Welch’s *t* test |
 | Do two groups differ? | Ordinal | Different people | Mann–Whitney *U* |
 | Do 3–8 groups differ? | Quantitative | Different people | Welch’s ANOVA |
-| Do 3–8 groups differ? | Ordinal, or a very small group | Different people | Kruskal–Wallis |
+| Do 3–8 groups differ? | Ordinal; or a group has fewer than five values | Different people | Kruskal–Wallis |
 | Did people change? | Quantitative | Same people, twice | Paired *t* test |
 | Did people change? | Ordinal | Same people, twice | Wilcoxon signed-rank |
 | Did people change? | Quantitative | Same people, 3–8 times | Repeated-measures ANOVA |

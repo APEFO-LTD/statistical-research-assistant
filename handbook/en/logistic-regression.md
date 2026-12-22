@@ -3,7 +3,7 @@ title: Logistic regression
 summary: Predicting a yes-or-no outcome: odds ratios, model fit and the number of events you need.
 keywords: logistic, binary outcome, odds ratio, OR, logit, AUC, ROC, McFadden, events per variable, classification
 ---
-Use logistic regression when the outcome has two values, coded 0 (no) and 1 (yes), and the predictors are quantitative.
+Use logistic regression when the outcome has two values, coded 0 (no) and 1 (yes), and the predictors are quantitative. This version does not accept a predictor with only two values, such as gender or course format; for such a model use R, jamovi or JASP.
 
 ## Odds and odds ratios
 
@@ -24,6 +24,6 @@ If 80 of 100 people pass, the odds are 80 to 20, or 4. An *odds ratio* (OR) says
 
 ## How many cases
 
-Count the rarer of the two outcomes. An old rule asks for ten such cases per predictor; it is a lower limit, not a guarantee. The program refuses a model with too few of them.
+Count the rarer of the two outcomes. An old rule asks for ten such cases per predictor; it guarantees little. Below ten per predictor the program warns. It refuses a model only when there are fewer than 10 such cases, fewer than 5 per predictor, or fewer than 50 complete rows (60 with four predictors, 72 with five).
 
 If a predictor separates yes from no completely, the model cannot be estimated. The program stops and says so. More data or fewer predictors are the way out.

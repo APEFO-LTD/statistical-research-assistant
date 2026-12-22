@@ -29,4 +29,11 @@ Engineering differs from both other faculties. Business and social sciences do n
 
 ## 3. The unusual value
 
-In Tutorial 1 you found a student with {{hours.max}} study hours, an engineering student. Would the conclusion change without this person? Remove the row in a *copy* of the file, open it and repeat the analysis. The same two pairs differ. Now you can write that the conclusion does not depend on one person.
+In Tutorial 1 you found a student with {{hours.max}} study hours, an engineering student. Would the conclusion change without this person? The program has no filter for single rows, so make a second file:
+
+1. On *Data* open *Export* and save the sample as an Excel workbook.
+2. Open the workbook in a spreadsheet program. On the sheet *Data* delete the row with {{hours.max}} in `study_hours`, and save the file under a new name.
+3. Open the new file here. It has {{without.n}} rows, and the levels you confirmed come with it.
+4. Repeat *Compare groups* with `study_hours` and `faculty`, and the post-hoc comparisons.
+
+Welch’s *F* is now {{without.f}}, and the same two pairs differ. Now you can write that the conclusion does not depend on one person.

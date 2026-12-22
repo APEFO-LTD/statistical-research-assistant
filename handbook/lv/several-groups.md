@@ -9,7 +9,7 @@ Kopējais tests jautā vienu: vai grupas vispār atšķiras? Pāru salīdzināju
 
 - **Velča ANOVA** salīdzina 3–8 vidējos, nepieņemot vienādas dispersijas. To programma iesaka kvantitatīvam rezultāta mainīgajam.
 - **Vienfaktora ANOVA** pieņem vienādas dispersijas. Lietojiet to, ja jūsu nozarē to sagaida un izkliedes ir līdzīgas.
-- **Kraskela–Volisa tests** salīdzina rangus: ordināliem mainīgajiem vai ļoti mazām grupām.
+- **Kraskela–Volisa tests** salīdzina rangus un ir paredzēts ordināliem mainīgajiem. Programma to iesaka arī tad, ja kādā grupā ir mazāk par piecām vērtībām. Tik maz datu neviens tests daudz neparādīs, un maza izlase pati par sevi nav iemesls izvēlēties rangus.
 
 Kāpēc ne vairākus *t* testus? Katram ir savs kļūdainas atradnes risks, un tie summējas.
 

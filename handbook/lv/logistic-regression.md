@@ -3,7 +3,7 @@ title: Loģistiskā regresija
 summary: “Jā” vai “nē” iznākuma prognozēšana: izredžu attiecības, modeļa atbilstība un vajadzīgais gadījumu skaits.
 keywords: loģistiskā, binārs iznākums, izredžu attiecība, OR, logit, AUC, ROC, McFadden, notikumu skaits, klasifikācija, odds ratio
 ---
-Lietojiet loģistisko regresiju, ja iznākumam ir divas vērtības, kodētas 0 (nē) un 1 (jā), un prediktori ir kvantitatīvi.
+Lietojiet loģistisko regresiju, ja iznākumam ir divas vērtības, kodētas 0 (nē) un 1 (jā), un prediktori ir kvantitatīvi. Prediktoru, kuram ir tikai divas vērtības, piemēram, dzimumu vai kursa formu, šī versija nepieņem; tādam modelim izmantojiet R, jamovi vai JASP.
 
 ## Izredzes un izredžu attiecība
 
@@ -24,6 +24,6 @@ Ja no 100 cilvēkiem eksāmenu nokārto 80, izredzes ir 80 pret 20 jeb 4. *Izred
 
 ## Cik gadījumu
 
-Saskaitiet retāko no abiem iznākumiem. Sens likums prasa desmit šādu gadījumu uz katru prediktoru; tā ir zemākā robeža, nevis garantija. Ja to ir par maz, programma modeli nerēķina.
+Saskaitiet retāko no abiem iznākumiem. Sens likums prasa desmit šādu gadījumu uz katru prediktoru; tas maz ko garantē. Ja to ir mazāk par desmit uz prediktoru, programma brīdina. Modeli tā nerēķina tikai tad, ja šādu gadījumu ir mazāk par 10 vai mazāk par 5 uz prediktoru, vai ja pilnu rindu ir mazāk par 50 (ar četriem prediktoriem 60, ar pieciem 72).
 
 Ja kāds prediktors pilnīgi atdala “jā” no “nē”, modeli nevar novērtēt. Programma apstājas un to pasaka. Palīdz vairāk datu vai mazāk prediktoru.

@@ -229,6 +229,11 @@ def compute() -> dict[str, list]:
         put(f"gh.{name}_low", pair.ci_low, "f2")
         put(f"gh.{name}_high", pair.ci_high, "f2")
         put(f"gh.{name}_p", pair.p_adjusted, "p")
+    # Tutorial 3: the same analysis without the student with the most study hours.
+    rest = df[df["study_hours"] != df["study_hours"].max()]
+    without = analyze_omnibus(rest, "faculty", "study_hours", "welch", "scale", True, True)
+    put("without.n", len(rest), "n")
+    put("without.f", without.statistic, "f2")
     kruskal = analyze_omnibus(df, "faculty", "study_hours", "kruskal", "scale", True, True)
     put("kw.h", kruskal.statistic, "f2")
     put("kw.df", kruskal.df1, "n")

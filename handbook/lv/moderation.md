@@ -17,8 +17,8 @@ Moderācija jautā, vai sakarība starp X un Y ir *atkarīga no* W: vai studenti
 ## Kā to lasīt
 
 - Moderācijas tests ir mijiedarbības loceklis. Kad modelī ir mijiedarbība, X un W koeficienti vieni paši apraksta gadījumu, kad otrs ir 0.
-- *Vienkāršie slīpumi* rāda sakarību pie izvēlētām W vērtībām: vidējais ± 1 SD un 16., 50. un 84. procentile.
-- *Džonsona–Neimana* vērtības rāda, kurā W vietā sakarība kļūst nozīmīga.
+- *Vienkāršie slīpumi* rāda sakarību pie izvēlētām W vērtībām. Ja W ir divas vērtības, kā piemērā, tie ir slīpumi abās grupās. Kvantitatīvam W tos aprēķina pie vidējā ± 1 SD un pie 16., 50. un 84. procentiles.
+- *Džonsona–Neimana* vērtības ir tikai kvantitatīvam W. Tās rāda, kurā W vietā sakarība kļūst nozīmīga.
 - Centrēšana pēc vidējā atvieglo koeficientu lasīšanu. Mijiedarbības testu tā nemaina.
 - Mijiedarbībām vajag lielas izlases. Rezultāts, kas nav nozīmīgs, ir vājš pierādījums tam, ka sakarība visiem ir vienāda.
 

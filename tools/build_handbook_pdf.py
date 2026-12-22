@@ -84,8 +84,8 @@ h1, h2, h3, h4 { font-family: "Handbook Sans"; font-weight: 600; color: #163A5F;
   line-height: 1.25; break-after: avoid; text-wrap: balance; white-space: pre-wrap; }
 h1 { font-size: 23pt; margin: 0 0 3mm; }
 h2 { font-size: 16pt; margin: 0 0 1.5mm; }
-h3 { font-size: 11.6pt; margin: 5mm 0 1.6mm; }
-h4 { font-size: 10.4pt; margin: 4mm 0 1.2mm; color: #1A2430; }
+h3 { font-size: 11.6pt; margin: 4.7mm 0 1.6mm; padding-top: 0.3mm; }
+h4 { font-size: 10.4pt; margin: 3.7mm 0 1.2mm; padding-top: 0.3mm; color: #1A2430; }
 a { color: #1F4E8C; text-decoration: none; }
 code { font: 400 9pt "Handbook Code"; background: #EEF1F5; padding: 0 1mm; border-radius: 0.6mm; }
 .cover { height: 297mm; padding: 62mm 26mm 24mm; display: flex; flex-direction: column;
@@ -109,8 +109,8 @@ code { font: 400 9pt "Handbook Code"; background: #EEF1F5; padding: 0 1mm; borde
 .part-head { break-before: page; border-bottom: 0.5mm solid #163A5F; padding-bottom: 3mm;
   margin-bottom: 7mm; }
 .part-head p { font: 400 11pt/1.45 "Handbook Sans"; color: #415570; margin: 0; }
-/* The hair of padding matters: without it Chromium 159 writes the heading of an article
-   that begins a page twice into the outline ("CorrelationCorrelation"). */
+/* The hair of padding matters, here and on h3 and h4: without it Chromium 159 writes a
+   heading that begins a page twice into the outline ("CorrelationCorrelation"). */
 .article { margin-bottom: 11mm; padding-top: 0.3mm; }
 .article > .summary { font: 400 10.6pt/1.45 "Handbook Sans"; color: #415570; break-after: avoid;
   margin-bottom: 3.4mm; }

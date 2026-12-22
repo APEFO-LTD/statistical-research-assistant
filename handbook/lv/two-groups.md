@@ -28,6 +28,7 @@ Vai klātienes kursa studentu otrā eksāmena vērtējums atšķiras no tiešsai
 - **Vidējo starpība:** {{welch.diff}} punkti, eksāmena mērvienībās. To lasītājs saprot vislabāk.
 - **Intervāls:** dati atbilst patiesai starpībai no {{welch.low}} līdz {{welch.high}} punktiem. Apakšējais gals ir tikko manāms, augšējais ir būtisks. Pasakiet abus.
 - **Hedžesa *g*:** starpība standartnoviržu vienībās, šeit {{welch.g}}.
+- **Brīvības pakāpes:** skaitlis iekavās aiz *t*. Velča testā tas nav vesels skaitlis, un tas ir pareizi.
 - **Virziens:** programma nosauc grupu, ko atņem. Pozitīva vērtība nozīmē, ka pirmajai grupai rādītājs ir augstāks.
 
 Manna–Vitnija testam norādiet *U*, *p*, mediānas un rangu biseriālo *r*: tiem pašiem datiem *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}}.

@@ -712,7 +712,7 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 
 **What was asked:** an integrated, searchable, offline handbook in three languages, a PDF manual from the same versioned source, no duplicate manuals.
 
-**What was there.** `statistical_guide.py` explains about 40 terms under a result, and Help lists shortcuts, privacy and the interfaces. Nothing said which method answers a question, how a scale is scored, how a result is written, or how SPSS menus map to the program. The terms are reused as the glossary, not copied.
+**What was there.** `statistical_guide.py` explains about 40 terms under a result, and Help lists shortcuts, privacy and the interfaces. Nothing said which method answers a question, how a scale is scored, how a result is written, or how SPSS menus map to the program. The terms are reused as the glossary, not copied; five words the articles use (degrees of freedom, residual, rank, bootstrap, construct) are added to them in the manifest.
 
 **Decisions**
 
@@ -740,8 +740,9 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 
 ## D31. Academic requirements are an inventory now, profiles later
 
-- **Evidence only.** 12 public documents of LU, RSU, RTU and DU, read on 2026-12-22 from the universities' own sites; 45 rules, each with its clause or page, the date of the document and whom it is for. Three documents could not be read and are listed as such.
-- **Level matters.** General regulations hardly speak of statistics (RSU's clause 24 is the exception); the detailed rules are in programme guides, and only psychology at RSU and DU has them. So a profile is of a *programme*, layered on its faculty and university.
+- **Evidence only.** 14 public documents of LU, RSU, RTU and DU, read on 2026-12-22 from the universities' own sites; 54 rules, each with its clause or page, the date of the document and whom it is for. Three documents could not be read and are listed as such.
+- **Level matters.** General regulations hardly speak of statistics (RSU's clause 24 is the exception); among the documents read, the detailed rules are in the guides of the psychology programmes of RSU and DU. So a profile is of a *programme*, layered on its faculty and university. A specific document adds to a general one and never silently replaces its value.
+- **The strength of a rule is kept with it** (`terms`): *usually*, *preferably*, an exception, or a value seen only in an example. A checklist may therefore never say *not met*.
 - **A profile will never touch the statistics**: no method, option, confirmation or result. It changes the look of a report and reminds. It is off until chosen, and each value shows its source.
 - **No endorsement is claimed or suggested**, and no acceptance is promised.
 - Design, gaps and order of work: `docs/ACADEMIC_REQUIREMENTS.md`. Nothing of it changes a report yet.

@@ -531,15 +531,77 @@
     "ru": "Словарь"
    },
    "summary": {
-    "en": "Short explanations of every symbol the program shows under a result.",
-    "lv": "Īsi skaidrojumi visiem simboliem, ko programma rāda pie rezultāta.",
-    "ru": "Краткие объяснения всех обозначений, которые программа показывает под результатом."
+    "en": "Short explanations of every symbol the program shows under a result, and of five words the articles use.",
+    "lv": "Īsi skaidrojumi visiem simboliem, ko programma rāda pie rezultāta, un pieciem rakstos lietotiem vārdiem.",
+    "ru": "Краткие объяснения всех обозначений, которые программа показывает под результатом, и пяти слов из статей."
    },
    "keywords": {
-    "en": "symbols, terms, definitions, abbreviations",
-    "lv": "simboli, termini, definīcijas, saīsinājumi",
-    "ru": "обозначения, термины, определения, сокращения"
-   }
+    "en": "symbols, terms, definitions, abbreviations, degrees of freedom, df, residual, rank, bootstrap, seed, construct",
+    "lv": "simboli, termini, definīcijas, saīsinājumi, brīvības pakāpes, df, atlikums, rangs, bootstrap, sēkla, konstrukts",
+    "ru": "обозначения, термины, определения, сокращения, степени свободы, df, остаток, ранг, бутстрэп, конструкт"
+   },
+   "words": [
+    {
+     "word": {
+      "en": "Degrees of freedom (df)",
+      "lv": "Brīvības pakāpes (df)",
+      "ru": "Степени свободы (df)"
+     },
+     "text": {
+      "en": "The number in brackets after t, F or χ². It says how much data the test rested on and lets a reader check the p-value; copy it as shown. In Welch’s tests and after the Greenhouse–Geisser correction it is not a whole number, for example t(153.72). That is correct.",
+      "lv": "Skaitlis iekavās aiz t, F vai χ². Tas rāda, uz cik daudz datu tests balstās, un ļauj lasītājam pārbaudīt p vērtību; pārrakstiet to, kā parādīts. Velča testos un pēc Grīnhausa–Geisera korekcijas tas nav vesels skaitlis, piemēram, t(153.72). Tas ir pareizi.",
+      "ru": "Число в скобках после t, F или χ². Оно показывает, на каком объёме данных основан критерий, и позволяет читателю проверить p-значение; переписывайте его как есть. В критериях Уэлча и после поправки Гринхауса–Гейссера оно не целое, например t(153.72). Это правильно."
+     }
+    },
+    {
+     "word": {
+      "en": "Residual",
+      "lv": "Atlikums",
+      "ru": "Остаток"
+     },
+     "text": {
+      "en": "What is left of a person’s value after the model’s prediction is subtracted: observed minus predicted.",
+      "lv": "Tas, kas paliek no cilvēka vērtības, kad atņemta modeļa prognoze: novērotais mīnus prognozētais.",
+      "ru": "То, что остаётся от значения человека после вычитания прогноза модели: наблюдаемое минус предсказанное."
+     }
+    },
+    {
+     "word": {
+      "en": "Rank",
+      "lv": "Rangs",
+      "ru": "Ранг"
+     },
+     "text": {
+      "en": "The place of a value when all values are put in order, 1 for the smallest. Rank-based tests use these places instead of the values, so extreme values count less.",
+      "lv": "Vērtības vieta, kad visas vērtības sakārtotas pēc kārtas; mazākajai tā ir 1. Rangu testi lieto šīs vietas, nevis pašas vērtības, tāpēc galējām vērtībām ir mazāka ietekme.",
+      "ru": "Место значения, когда все значения расставлены по порядку; у наименьшего оно равно 1. Ранговые критерии берут эти места вместо самих значений, поэтому крайние значения влияют слабее."
+     }
+    },
+    {
+     "word": {
+      "en": "Bootstrap",
+      "lv": "Bootstrap",
+      "ru": "Бутстрэп (bootstrap)"
+     },
+     "text": {
+      "en": "A way to get an interval without a formula. The program draws thousands of new samples of the same size from your own rows, with replacement, repeats the calculation in each and takes the middle 95% of the results. The seed is the starting number of the random draw: the same seed gives the same interval.",
+      "lv": "Veids, kā iegūt intervālu bez formulas. Programma no jūsu pašu rindām ar atkārtošanos izvelk tūkstošiem jaunu tikpat lielu izlašu, katrā atkārto aprēķinu un ņem vidējos 95% rezultātu. Sēkla (seed) ir nejaušās izvēles sākuma skaitlis: ar to pašu sēklu intervāls ir tāds pats.",
+      "ru": "Способ получить интервал без формулы. Программа извлекает из ваших же строк, с возвращением, тысячи новых выборок того же объёма, повторяет в каждой расчёт и берёт средние 95% результатов. Начальное число (seed) задаёт случайный выбор: с тем же числом интервал будет тем же."
+     }
+    },
+    {
+     "word": {
+      "en": "Construct",
+      "lv": "Konstrukts",
+      "ru": "Конструкт"
+     },
+     "text": {
+      "en": "What a scale is meant to measure, such as stress or engagement. It cannot be observed directly.",
+      "lv": "Tas, ko skala ir paredzēta mērīt, piemēram, stress vai iesaiste. Tieši novērot to nevar.",
+      "ru": "То, что призвана измерять шкала, например стресс или вовлечённость. Непосредственно наблюдать его нельзя."
+     }
+    }
+   ]
   },
   "references": {
    "title": {

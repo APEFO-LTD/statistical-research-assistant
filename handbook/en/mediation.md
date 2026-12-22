@@ -23,7 +23,7 @@ The program computes the same model as PROCESS Model 4, with one to four mediato
 ## How to read it
 
 - The interval of *a* × *b* decides, not the *p*-values of the single paths. If it excludes 0, the data support an indirect association.
-- Do not call the mediation *full* or *partial*. A direct effect that is not significant is not a direct effect of zero.
+- Do not call the mediation *full* or *partial*. That the direct effect is not significant does not show that it is zero.
 
 ## Name the mediator first
 

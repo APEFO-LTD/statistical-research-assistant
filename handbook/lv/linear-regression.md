@@ -20,7 +20,7 @@ Vai mācību stundas, miegs un stress prognozē otrā eksāmena vērtējumu?
 
 - ***B*** ir rezultāta izmaiņa, ja prediktors pieaug par vienu vienību un pārējie prediktori nemainās. Tam ir mērvienība: punkti stundā.
 - ***R*²** ir dispersijas daļa, ko modelis izskaidro šajā izlasē. *Koriģētais R²* ņem vērā prediktoru skaitu.
-- **Koeficients modelī var atšķirties no vienkāršas korelācijas.** Šeit stress korelē ar vērtējumu, *r* = {{corr_exam.r}}, bet tā koeficients ir tuvu 0 (*B* = {{reg.stress_b}}, *p* {{reg.stress_p}}): stresam un miegam liela daļa informācijas ir kopīga.
+- **Koeficients modelī var atšķirties no vienkāršas korelācijas.** Šeit stress korelē ar vērtējumu, *r* = {{corr_exam.r}}, bet tā koeficients modelī ir nenoteikts: *B* = {{reg.stress_b}}, 95% TI [{{reg.stress_low}}, {{reg.stress_high}}], *p* {{reg.stress_p}}. Stresam un miegam liela daļa informācijas ir kopīga, un šie dati tos nevar nošķirt.
 
 ## Vispirms pārbaudiet
 

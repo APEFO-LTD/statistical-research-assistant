@@ -10,8 +10,10 @@ Apgalvojumu analīze aplūko katru skalas jautājumu atsevišķi. Visnoderīgāk
 | Koriģētā korelācija ar kopsummu | Cik labi apgalvojums saskan ar pārējo skalu | Tā ir zem aptuveni .30 |
 | Negatīva korelācija | Apgalvojums darbojas pretēji pārējiem | Vienmēr: pārbaudiet, vai tas nav jāapgriež |
 | α bez apgalvojuma | Skalas α bez šī apgalvojuma | Tā ir skaidri augstāka nekā skalas α |
-| Grīda un griesti | Cilvēku daļa ar zemāko vai augstāko atbildi | Tā ir virs aptuveni 15% |
+| Grīda un griesti | Cilvēku daļa ar zemāko vai augstāko atbildi | Vairums atbilžu ir vienā galā |
 | Vidējais un *SD* | Kur ir atbildes un cik tās atšķiras | Gandrīz visi atbildēja vienādi |
+
+Programma atzīmē, ja vienā galā ir 15% atbilžu vai vairāk. Šī vienošanās radās skalu kopvērtējumiem. Vienam apgalvojumam ar pieciem atbilžu variantiem šāda daļa ir parasta, tāpēc uztveriet atzīmi kā aicinājumu aplūkot sadalījumu.
 
 ## Piemērs
 

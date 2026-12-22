@@ -12,7 +12,7 @@ Exploratory factor analysis (EFA) asks which groups of items vary together, and 
 
 ## Step by step
 
-1. **Suitability.** KMO should be above .60; Bartlett’s test should be significant, which it nearly always is in a large sample. You need at least 60 complete cases and at least 8 per item; 200 or more is better.
+1. **Suitability.** KMO should be above .60; Bartlett’s test should be significant, which it nearly always is in a large sample. The program refuses fewer than 60 complete cases or fewer than 8 per item. These are floors, not a recommendation: with fewer than about 200 cases the loadings are often unstable, so treat the result as a first look.
 2. **How many factors?** Compare the scree plot with the parallel analysis, which shows what random data would give. Theory has a say as well. You enter the number; the program does not choose it. The old rule *eigenvalue above 1* often finds too many.
 3. **Rotation.** *Oblimin* allows factors to be related, as most constructs in the social sciences are. *Varimax* keeps them unrelated.
 4. **Loadings.** A loading says how strongly an item belongs to a factor. Above .40 is commonly read as clear. An item that loads on two factors needs a second look.

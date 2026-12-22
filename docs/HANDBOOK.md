@@ -18,7 +18,7 @@ One text in three languages, used twice: in the program (*Help → Research Hand
 | `tools/make_handbook_sample.py`, `tools/handbook_values.py`, `tools/build_handbook_pdf.py` | Make the study, the statistics and the PDF manuals |
 | `tools/handbook_fonts/` | The manual's fonts (SIL Open Font License) |
 
-The glossary is not written anywhere: it is made from `statistical_guide.TERMS`, the terms the program explains under each result. The list of sources is made from the articles that use them.
+The glossary is made from `statistical_guide.TERMS`, the terms the program explains under each result, and from a few words of the articles that no result shows as a symbol (`generated.glossary.words` in the manifest). The list of sources is made from the articles that use them.
 
 The package contains `handbook/` and the study. It does not contain `tools/`.
 

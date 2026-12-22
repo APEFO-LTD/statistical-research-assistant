@@ -141,6 +141,82 @@
    ]
   },
   {
+   "id": "lu-ai-2024",
+   "university": "lu",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: guidelines on AI",
+    "lv": "Visa universitāte: mākslīgā intelekta vadlīnijas",
+    "ru": "Весь университет: руководство по ИИ"
+   },
+   "applies": {
+    "en": "everyone who teaches or studies there.",
+    "lv": "visiem, kas tajā māca vai studē.",
+    "ru": "все, кто там преподаёт или учится."
+   },
+   "document": {
+    "title": "Vadlīnijas mākslīgā intelekta izmantošanai Latvijas Universitātē",
+    "url": "https://www.lu.lv/fileadmin/user_upload/LU.LV/www.lu.lv/Studijas/Vadlinijas-MI-izmantosanai-LU-11.04.2024.v.1.0.pdf",
+    "approved_on": "2024-04-11",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "version 1.0, 11.04.2024",
+     "lv": "1.0. versija, 11.04.2024.",
+     "ru": "версия 1.0, 11.04.2024"
+    }
+   },
+   "rules": [
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 4",
+      "lv": "PDF 4. lpp.",
+      "ru": "PDF, с. 4"
+     },
+     "text": {
+      "en": "A lecturer may allow AI tools in a course or, with reasons, forbid them.",
+      "lv": "Mācībspēks savā kursā var atļaut vai argumentēti aizliegt MI rīkus.",
+      "ru": "Преподаватель может разрешить инструменты ИИ в своём курсе или обоснованно запретить их."
+     }
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "PDF p. 10",
+      "lv": "PDF 10. lpp.",
+      "ru": "PDF, с. 10"
+     },
+     "text": {
+      "en": "Personal, sensitive or confidential data must not be given to AI systems of third parties.",
+      "lv": "Personas datus un sensitīvu vai konfidenciālu informāciju nedrīkst sniegt trešo pušu MI sistēmām.",
+      "ru": "Личные, чувствительные и конфиденциальные данные нельзя передавать сторонним системам ИИ."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 21",
+      "lv": "PDF 21. lpp.",
+      "ru": "PDF, с. 21"
+     },
+     "text": {
+      "en": "If AI made content for your work, it is recommended to refer to the tool, whether you quote or paraphrase it.",
+      "lv": "Ja MI ir radījis saturu jūsu darbam, uz rīku ieteicams atsaukties gan citējot, gan atstāstot.",
+      "ru": "Если ИИ создал содержание для вашей работы, на инструмент рекомендуется ссылаться и при цитате, и при пересказе."
+     }
+    }
+   ],
+   "settings": {
+    "ai_disclosure": true
+   },
+   "terms": {
+    "ai_disclosure": {
+     "strength": "recommended"
+    }
+   }
+  },
+  {
    "id": "lu-eszf-economics-2025",
    "university": "lu",
    "scope": "faculty",
@@ -188,7 +264,8 @@
     },
     "citation": "APA",
     "table_title": "above",
-    "figure_title": "below"
+    "figure_title": "below",
+    "ai_disclosure": true
    },
    "rules": [
     {
@@ -246,14 +323,14 @@
     {
      "kind": "ai",
      "where": {
-      "en": "PDF p. 13",
-      "lv": "PDF 13. lpp.",
-      "ru": "PDF, с. 13"
+      "en": "PDF pp. 12–13",
+      "lv": "PDF 12.–13. lpp.",
+      "ru": "PDF, с. 12–13"
      },
      "text": {
-      "en": "For AI tools the guide refers to the university’s guidelines of 2024.",
-      "lv": "Par mākslīgā intelekta rīkiem norādījumi atsaucas uz universitātes 2024. gada vadlīnijām.",
-      "ru": "Об инструментах ИИ указания отсылают к руководству университета 2024 года."
+      "en": "Any use of artificial intelligence must be referenced. For the details the guide points to the university’s guidelines on AI of 2024.",
+      "lv": "Uz mākslīgā intelekta izmantošanu obligāti jāatsaucas. Sīkāk norādījumi atsaucas uz universitātes 2024. gada MI vadlīnijām.",
+      "ru": "На использование искусственного интеллекта обязательно нужно ссылаться. За подробностями указания отсылают к руководству университета по ИИ 2024 года."
      }
     }
    ]
@@ -303,6 +380,19 @@
     {
      "kind": "statistics",
      "where": {
+      "en": "PDF p. 9",
+      "lv": "PDF 9. lpp.",
+      "ru": "PDF, с. 9"
+     },
+     "text": {
+      "en": "Results about group differences, associations and the influence of variables must rest on the results of suitable statistical tests.",
+      "lv": "Rezultātiem par grupu atšķirībām, saistībām un mainīgo ietekmi jābūt pamatotiem ar atbilstošu statistisko testu rezultātiem.",
+      "ru": "Результаты о различиях групп, связях и влиянии переменных должны опираться на результаты подходящих статистических критериев."
+     }
+    },
+    {
+     "kind": "statistics",
+     "where": {
       "en": "PDF p. 14",
       "lv": "PDF 14. lpp.",
       "ru": "PDF, с. 14"
@@ -327,6 +417,19 @@
      }
     },
     {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 13–14",
+      "lv": "PDF 13.–14. lpp.",
+      "ru": "PDF, с. 13–14"
+     },
+     "text": {
+      "en": "Mark statistically reliable differences in tables. With a chart it is recommended to give n and the test used; percentages are better without decimals.",
+      "lv": "Tabulās norādiet statistiski drošas atšķirības. Pie grafika ieteicams norādīt n un izmantoto statistisko testu; procentus ieteicams rakstīt bez decimāldaļām.",
+      "ru": "В таблицах отмечайте статистически надёжные различия. К графику рекомендуется указать n и использованный критерий; проценты лучше писать без десятичных знаков."
+     }
+    },
+    {
      "kind": "form",
      "where": {
       "en": "PDF p. 5",
@@ -337,6 +440,19 @@
       "en": "30–40 pages for a bachelor’s and 45–55 for a master’s thesis, without appendices.",
       "lv": "Bakalaura darbs 30–40 lpp., maģistra darbs 45–55 lpp. bez pielikumiem.",
       "ru": "Бакалаврская работа — 30–40 страниц, магистерская — 45–55, без приложений."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 4",
+      "lv": "PDF 4. lpp.",
+      "ru": "PDF, с. 4"
+     },
+     "text": {
+      "en": "The guide describes the work as free of plagiarism and copying, “including without the use of artificial intelligence”. Ask your supervisor what this allows before you use any AI tool.",
+      "lv": "Norādījumos teikts, ka darbs ir bez plaģiāta un kopēšanas pazīmēm, “tai skaitā bez mākslīgā intelekta izmantošanas”. Pirms izmantojat kādu MI rīku, jautājiet darba vadītājam, ko tas pieļauj.",
+      "ru": "В указаниях сказано, что работа не содержит признаков плагиата и копирования, «в том числе без использования искусственного интеллекта». Прежде чем пользоваться инструментом ИИ, спросите руководителя, что это допускает."
      }
     }
    ]
@@ -409,9 +525,9 @@
       "ru": "п. 25"
      },
      "text": {
-      "en": "If you used generative AI for text, images or other content, list the tools and describe how you used them, preferably in the introduction.",
-      "lv": "Ja izmantots ģeneratīvais mākslīgais intelekts teksta, attēla vai cita satura radīšanai, darbā uzskaita rīkus un apraksta to lietojumu, ieteicams – ievadā.",
-      "ru": "Если для текста, изображений или другого содержания использовался генеративный ИИ, перечислите инструменты и опишите их применение, желательно во введении."
+      "en": "If you used generative AI for text, images or other content, list the tools and describe how you used them, preferably in the introduction. Using them does not free you from responsibility for plagiarism.",
+      "lv": "Ja izmantots ģeneratīvais mākslīgais intelekts teksta, attēla vai cita satura radīšanai, darbā uzskaita rīkus un apraksta to lietojumu, ieteicams – ievadā. To izmantošana neatbrīvo no atbildības par plaģiātu.",
+      "ru": "Если для текста, изображений или другого содержания использовался генеративный ИИ, перечислите инструменты и опишите их применение, желательно во введении. Их использование не освобождает от ответственности за плагиат."
      }
     },
     {
@@ -440,7 +556,17 @@
       "ru": "Таблицу или рисунок больше трети страницы обычно помещают в приложение. Объём работы устанавливает факультет."
      }
     }
-   ]
+   ],
+   "terms": {
+    "minimum_statistics": {
+     "strength": "required",
+     "note": {
+      "en": "Depends on the field of study; in the social sciences the methods may differ or not be required.",
+      "lv": "Atkarīgs no studiju jomas; sociālajās zinātnēs metodes var atšķirties vai nebūt obligātas.",
+      "ru": "Зависит от области; в социальных науках методы могут отличаться или не требоваться."
+     }
+    }
+   }
   },
   {
    "id": "rsu-psychology-bachelor-2022",
@@ -452,9 +578,9 @@
     "ru": "Психология, бакалавриат"
    },
    "applies": {
-    "en": "course papers and bachelor’s theses in psychology.",
-    "lv": "kursa un bakalaura darbiem psiholoģijā.",
-    "ru": "курсовые и бакалаврские работы по психологии."
+    "en": "course papers and bachelor’s theses in psychology. This edition of 2022 rests on RSU’s regulation of that year; a newer regulation applies since autumn 2025. Ask whether a newer guide applies.",
+    "lv": "kursa darbiem un bakalaura darbiem psiholoģijā. Šis 2022. gada izdevums balstās uz tā gada RSU nolikumu; kopš 2025. gada rudens ir spēkā jaunāks nolikums. Jautājiet, vai nav jaunāku norādījumu.",
+    "ru": "курсовые и бакалаврские работы по психологии. Это издание 2022 года основано на положении РСУ того же года; с осени 2025 года действует новое положение. Спросите, нет ли более новых указаний."
    },
    "document": {
     "title": "Metodiskie norādījumi kursa un bakalaura darbu izstrādei RSU bakalaura psiholoģijas studiju programmā",
@@ -499,7 +625,7 @@
     },
     "software_and_version": true,
     "reliability_of_scales": true,
-    "correlation_table": "lower_triangle"
+    "correlation_table": "each_once"
    },
    "rules": [
     {
@@ -580,7 +706,34 @@
       "ru": "Академическая бакалаврская работа — 40–50 страниц, профессиональная — 30–40, без приложений."
      }
     }
-   ]
+   ],
+   "terms": {
+    "minimum_sample": {
+     "strength": "usual",
+     "note": {
+      "en": "Clinical and experimental studies may have fewer people.",
+      "lv": "Klīniskos un eksperimentālos pētījumos cilvēku var būt mazāk.",
+      "ru": "В клинических и экспериментальных исследованиях людей может быть меньше."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "usual",
+     "note": {
+      "en": "Required for an instrument you adapted or developed.",
+      "lv": "Obligāti, ja instrumentu adaptējāt vai izstrādājāt pats.",
+      "ru": "Обязательно, если вы адаптировали или разработали инструмент."
+     }
+    },
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    }
+   }
   },
   {
    "id": "rsu-psychology-master-2020",
@@ -675,7 +828,18 @@
       "ru": "50–70 страниц; без приложений не более 70."
      }
     }
-   ]
+   ],
+   "terms": {
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    }
+   }
   },
   {
    "id": "rtu-ievf-2026",
@@ -715,7 +879,8 @@
     },
     "decimals": 2,
     "table_title": "above",
-    "figure_title": "below"
+    "figure_title": "below",
+    "ai_disclosure": true
    },
    "rules": [
     {
@@ -760,14 +925,14 @@
     {
      "kind": "ai",
      "where": {
-      "en": "PDF p. 18",
-      "lv": "PDF 18. lpp.",
-      "ru": "PDF, с. 18"
+      "en": "PDF pp. 18 and 25–26",
+      "lv": "PDF 18. un 25.–26. lpp.",
+      "ru": "PDF, с. 18 и 25–26"
      },
      "text": {
-      "en": "AI tools may help to structure ideas, search the literature and draw charts; the student remains the author.",
-      "lv": "MI rīki var palīdzēt strukturēt idejas, meklēt literatūru un vizualizēt datus; darba autors paliek studējošais.",
-      "ru": "Инструменты ИИ могут помогать структурировать идеи, искать литературу и строить графики; автором остаётся студент."
+      "en": "AI tools may support your work, for example with structure, literature search and charts; handing the task itself over to AI goes against academic integrity. If you used one, describe how, and name the tool in the text and in the reference list.",
+      "lv": "MI rīki var palīdzēt, piemēram, strukturēt pētījumu, meklēt literatūru un vizualizēt datus; uzdevuma deleģēšana MI neatbilst akadēmiskajam godīgumam. Ja rīku izmantojāt, aprakstiet, kā, un norādiet to gan tekstā, gan literatūras sarakstā.",
+      "ru": "Инструменты ИИ могут помогать, например, со структурой, поиском литературы и визуализацией данных; передать само задание ИИ — нарушение академической честности. Если вы им пользовались, опишите, как именно, и укажите его и в тексте, и в списке литературы."
      }
     }
    ]
@@ -858,12 +1023,22 @@
       "ru": "PDF, с. 28–29"
      },
      "text": {
-      "en": "Content made by an AI tool needs a reference to the tool, and the tool’s answer goes into an appendix as a screenshot. Such tools may not write the aim, the tasks or the conclusions.",
-      "lv": "Uz MI rīka radītu saturu vajag atsauci, un rīka atbildi ekrānuzņēmumā ievieto pielikumā. Mērķi, uzdevumus un secinājumus ar šādiem rīkiem formulēt nedrīkst.",
-      "ru": "На материал, созданный инструментом ИИ, нужна ссылка, а его ответ помещают в приложение снимком экрана. Формулировать с его помощью цель, задачи и выводы нельзя."
+      "en": "AI tools may generate content only under four conditions, among them: it does not touch the skills and the original contribution the thesis must show, and the programme allows it. They may not write the aim, the tasks or the conclusions, and generated content has no place in the solution part. Refer to the tool and put its answer into an appendix as a screenshot; you answer for its accuracy.",
+      "lv": "MI rīki drīkst ģenerēt saturu tikai ar četriem nosacījumiem, tostarp: tas neskar prasmes un oriģinālo ieguldījumu, kas darbā jāparāda, un programma to atļauj. Ar tiem nedrīkst formulēt mērķi, uzdevumus un secinājumus, un risinājuma daļā ģenerētam saturam nav vietas. Uz rīku jāatsaucas, un tā atbilde jāpievieno pielikumā kā ekrānuzņēmums; par satura pareizību atbildat jūs.",
+      "ru": "Инструменты ИИ могут создавать содержание лишь при четырёх условиях, среди них: это не касается навыков и собственного вклада, которые должна показать работа, и программа это разрешает. Ими нельзя формулировать цель, задачи и выводы, а в части с решением созданному ими содержанию нет места. На инструмент нужно сослаться, а его ответ приложить скриншотом; за достоверность отвечаете вы."
      }
     }
-   ]
+   ],
+   "terms": {
+    "pages": {
+     "strength": "required",
+     "note": {
+      "en": "The lower number is required; the upper one is a recommendation.",
+      "lv": "Mazākais skaitlis ir prasība, lielākais — ieteikums.",
+      "ru": "Меньшее число — требование, большее — рекомендация."
+     }
+    }
+   }
   },
   {
    "id": "du-studies-2024",
@@ -907,6 +1082,77 @@
      }
     }
    ]
+  },
+  {
+   "id": "du-ai-2025",
+   "university": "du",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: guidelines on AI",
+    "lv": "Visa universitāte: mākslīgā intelekta vadlīnijas",
+    "ru": "Весь университет: руководство по ИИ"
+   },
+   "applies": {
+    "en": "everyone who teaches or studies there.",
+    "lv": "visiem, kas tajā māca vai studē.",
+    "ru": "все, кто там преподаёт или учится."
+   },
+   "document": {
+    "title": "Par mākslīgā intelekta izmantošanu Daugavpils Universitātē",
+    "url": "https://du.lv/wp-content/uploads/2025/10/Par-maksliga-intelekta-izmantosanu-Daugavpils-Universitate.pdf",
+    "approved_on": "2025-06-25",
+    "amended_on": "2025-08-18",
+    "language": "lv",
+    "approved": {
+     "en": "study council, 25.06.2025, amended 18.08.2025",
+     "lv": "Studiju padome, 25.06.2025., grozījumi 18.08.2025.",
+     "ru": "учебный совет, 25.06.2025, поправки 18.08.2025"
+    }
+   },
+   "rules": [
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 1",
+      "lv": "PDF 1. lpp.",
+      "ru": "PDF, с. 1"
+     },
+     "text": {
+      "en": "A lecturer may allow AI tools in a course or, with reasons, forbid them. Using them without permission counts as using an unauthorised aid.",
+      "lv": "Docētājs savā kursā var atļaut vai pamatoti aizliegt MI rīkus. Neatļauta vai nesaskaņota izmantošana ir neatļauta palīglīdzekļa izmantošana.",
+      "ru": "Преподаватель может разрешить инструменты ИИ в своём курсе или обоснованно запретить их. Использование без разрешения считается использованием недозволенного вспомогательного средства."
+     }
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "PDF p. 1",
+      "lv": "PDF 1. lpp.",
+      "ru": "PDF, с. 1"
+     },
+     "text": {
+      "en": "Personal, sensitive or confidential data must not be given to AI systems.",
+      "lv": "Personas datus un sensitīvu vai konfidenciālu informāciju nedrīkst sniegt MI sistēmām.",
+      "ru": "Личные, чувствительные и конфиденциальные данные нельзя передавать системам ИИ."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 3",
+      "lv": "PDF 3. lpp.",
+      "ru": "PDF, с. 3"
+     },
+     "text": {
+      "en": "AI-generated content without a reference is academic dishonesty, like plagiarism. Refer to the tool, whether you quote or paraphrase it.",
+      "lv": "MI ģenerēts saturs bez atsauces ir akadēmisks negodīgums, līdzīgi kā plaģiātisms. Uz rīku atsaucas gan citējot, gan atstāstot.",
+      "ru": "Созданное ИИ содержание без ссылки — академическая нечестность, как и плагиат. На инструмент ссылаются и при цитате, и при пересказе."
+     }
+    }
+   ],
+   "settings": {
+    "ai_disclosure": true
+   }
   },
   {
    "id": "du-psychology-2023",
@@ -1010,14 +1256,14 @@
     {
      "kind": "tables",
      "where": {
-      "en": "PDF p. 15",
-      "lv": "PDF 15. lpp.",
-      "ru": "PDF, с. 15"
+      "en": "PDF pp. 15–16",
+      "lv": "PDF 15.–16. lpp.",
+      "ru": "PDF, с. 15–16"
      },
      "text": {
-      "en": "Tables with horizontal lines only, at most one page long, following the APA forms.",
-      "lv": "Tabulas tikai ar horizontālām līnijām, ne garākas par vienu lappusi, pēc APA paraugiem.",
-      "ru": "Таблицы только с горизонтальными линиями, не длиннее страницы, по образцам APA."
+      "en": "Tables with horizontal lines only, at most one page long and single-spaced (the guide says: unlike APA); otherwise the APA forms are preferred. Figures must be black and white.",
+      "lv": "Tabulas tikai ar horizontālām līnijām, ne garākas par lappusi un ar vienu atstarpi (norādījumos: atšķirībā no APA); citādi vēlamas APA formas. Attēliem jābūt melnbaltiem.",
+      "ru": "Таблицы только с горизонтальными линиями, не длиннее страницы и с одинарным интервалом (в указаниях: в отличие от APA); в остальном желательны формы APA. Рисунки должны быть чёрно-белыми."
      }
     },
     {
@@ -1033,7 +1279,29 @@
       "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников."
      }
     }
-   ]
+   ],
+   "terms": {
+    "minimum_sample": {
+     "strength": "recommended",
+     "note": {
+      "en": "Experimental and clinical groups may be smaller.",
+      "lv": "Eksperimentālās un klīniskās grupas var būt mazākas.",
+      "ru": "Экспериментальные и клинические группы могут быть меньше."
+     }
+    },
+    "citation": {
+     "strength": "recommended"
+    },
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    }
+   }
   },
   {
    "id": "du-nursing-2025",
@@ -1082,9 +1350,9 @@
       "ru": "PDF, с. 49"
      },
      "text": {
-      "en": "The reviewer checks that the results were analysed with methods that fit the aim: descriptive statistics, frequencies, a correlation analysis if needed, and comparisons in experimental studies.",
-      "lv": "Recenzents vērtē, vai rezultāti apstrādāti atbilstoši mērķim: aprakstošā statistika, biežumi, ja nepieciešams – korelāciju analīze, eksperimentālos pētījumos – salīdzinošā statistika.",
-      "ru": "Рецензент проверяет, соответствуют ли методы цели: описательная статистика, частоты, при необходимости корреляционный анализ, в экспериментальных исследованиях — сравнения."
+      "en": "The reviewer’s form asks whether the results are processed statistically in line with the aim, the tasks and the methods: descriptive statistics “if the data are normally distributed”, frequencies, a correlation analysis if needed, and in experimental studies comparative statistics with measures of reliability (“ticamības koeficienti”).",
+      "lv": "Recenzenta veidlapa jautā, vai rezultāti ir statistiski apstrādāti atbilstoši mērķim, uzdevumiem un metodēm: aprakstošā statistika, “ja datiem ir normāls sadalījums”, biežumi, vajadzības gadījumā korelāciju analīze un eksperimentālos pētījumos salīdzinošā statistika ar ticamības koeficientiem.",
+      "ru": "Форма рецензента спрашивает, обработаны ли результаты статистически в соответствии с целью, задачами и методами: описательная статистика, «если данные распределены нормально», частоты, при необходимости корреляционный анализ, а в экспериментальных исследованиях — сравнительная статистика с коэффициентами достоверности."
      }
     },
     {
@@ -1113,7 +1381,12 @@
       "ru": "Для бакалаврской работы рекомендуется 40–50 страниц без приложений."
      }
     }
-   ]
+   ],
+   "terms": {
+    "pages": {
+     "strength": "recommended"
+    }
+   }
   },
   {
    "id": "du-it-2026",
@@ -1198,9 +1471,9 @@
       "ru": "PDF, с. 9"
      },
      "text": {
-      "en": "For AI tools the guide refers to a separate document of the university.",
-      "lv": "Par mākslīgā intelekta rīkiem norādījumi atsaucas uz atsevišķu universitātes dokumentu.",
-      "ru": "Об инструментах ИИ указания отсылают к отдельному документу университета."
+      "en": "For AI tools the guide refers to the university’s own document (see above).",
+      "lv": "Par MI rīkiem norādījumi atsaucas uz universitātes dokumentu (skat. iepriekš).",
+      "ru": "Об инструментах ИИ указания отсылают к документу университета (см. выше)."
      }
     }
    ]

@@ -12,7 +12,7 @@ Izpētošā faktoru analīze (EFA) jautā, kuras apgalvojumu grupas mainās kop�
 
 ## Soli pa solim
 
-1. **Piemērotība.** KMO jābūt virs .60; Bartlett testam jābūt nozīmīgam, un lielā izlasē tas tāds gandrīz vienmēr ir. Vajag vismaz 60 pilnu gadījumu un vismaz 8 uz katru apgalvojumu; labāk 200 vai vairāk.
+1. **Piemērotība.** KMO jābūt virs .60; Bartlett testam jābūt nozīmīgam, un lielā izlasē tas tāds gandrīz vienmēr ir. Programma neveic analīzi, ja pilnu gadījumu ir mazāk par 60 vai mazāk par 8 uz apgalvojumu. Tās ir zemākās robežas, nevis ieteikums: ja gadījumu ir mazāk par aptuveni 200, slodzes bieži ir nestabilas, un rezultāts ir tikai pirmais priekšstats.
 2. **Cik faktoru?** Salīdziniet scree grafiku ar paralēlo analīzi, kas rāda, ko dotu nejauši dati. Vārds ir arī teorijai. Skaitu ievadāt jūs; programma to neizvēlas. Senais likums *īpašvērtība virs 1* bieži dod par daudz.
 3. **Rotācija.** *Oblimin* ļauj faktoriem būt saistītiem, kādi vairums sociālo zinātņu konstrukciju ir. *Varimax* tos tur nesaistītus.
 4. **Slodzes.** Slodze pasaka, cik stipri apgalvojums pieder pie faktora. Virs .40 to parasti uzskata par skaidru. Apgalvojums ar slodzi divos faktoros jāaplūko vēlreiz.

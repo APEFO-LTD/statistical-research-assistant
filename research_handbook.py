@@ -507,17 +507,20 @@ def _generated(language: str, data: dict, article_id: str) -> tuple[str, str, tu
 
 
 def _glossary(language: str, data: dict, part: str) -> Article:
-    """The program's own terms (statistical_guide), in alphabetical order of
-    their symbols' plain letters."""
+    """The program's own terms (statistical_guide) and the few words of the
+    articles that the program never shows as a symbol (``words`` in the
+    manifest), in alphabetical order of their plain letters."""
     from statistical_guide import TERMS
 
     title, summary, keywords = _generated(language, data, GLOSSARY)
-    terms = sorted(TERMS.values(), key=lambda t: _ANCHOR.sub("", t.symbol).casefold())
-    blocks = tuple(Block("paragraph", spans=(Span(term.symbol, bold=True),
-                                             Span(" — " + term.explanation(language))))
-                   for term in terms)
+    entries = [(term.symbol, term.explanation(language)) for term in TERMS.values()]
+    entries += [(row["word"][language], row["text"][language])
+                for row in data["generated"][GLOSSARY].get("words", ())]
+    entries.sort(key=lambda entry: _ANCHOR.sub("", entry[0]).casefold())
+    blocks = tuple(Block("paragraph", spans=(Span(name, bold=True), Span(" — " + text)))
+                   for name, text in entries)
     return Article(GLOSSARY, part, language, title, summary, keywords, blocks,
-                   tuple(dict.fromkeys(term.source for term in terms)))
+                   tuple(dict.fromkeys(term.source for term in TERMS.values())))
 
 
 def _references(language: str, data: dict, part: str, sources: dict[str, Source],

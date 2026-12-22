@@ -21,7 +21,7 @@ A few harmless columns can identify a person together: *woman, 58, the only one 
 ## What this program does
 
 - Files, projects and results stay on your computer. Nothing is uploaded.
-- An optional AI assistant sends something only after it shows you the exact text and you confirm it.
+- An optional AI assistant sends something only after it shows you the exact text and you confirm it. Check first that the text holds no personal data: the University of Latvia and Daugavpils University, for example, forbid giving such data to outside AI systems (see [Requirements of your university](university-requirements.md)).
 - An export warns you about columns that look like names, addresses or personal codes.
 
 > [!IMPORTANT]

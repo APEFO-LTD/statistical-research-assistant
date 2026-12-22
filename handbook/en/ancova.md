@@ -18,7 +18,7 @@ The covariate must work in the same way in every group: the lines must be parall
 
 ## Example
 
-Exam marks by course format, adjusted for the first exam:
+Exam marks by course format, adjusted for the first exam. Assume that this exam was written in the first week, before the teaching could differ. Written in mid-course, it could itself be a consequence of the format, and adjusting for it would hide part of the difference:
 
 > Adjusted for the first exam, on-site students (adjusted *M* = {{ancova.mean_a|local}}) scored higher than online students (adjusted *M* = {{ancova.mean_b|local}}), *F*({{ancova.df1}}, {{ancova.df2}}) = {{ancova.f|local}}, *p* {{ancova.p|local}}, partial η² = {{ancova.eta2|local}}. The slopes did not differ significantly (*p* {{ancova.slopes_p|local}}).
 

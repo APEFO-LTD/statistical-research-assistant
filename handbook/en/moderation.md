@@ -17,8 +17,8 @@ Moderation asks whether the relation between X and Y *depends on* W: is sleep ti
 ## How to read it
 
 - The interaction term is the test of moderation. With the interaction in the model, the coefficients of X and W alone describe the case where the other one is 0.
-- *Simple slopes* show the relation at chosen values of W: mean ± 1 SD, and the 16th, 50th and 84th percentiles.
-- *Johnson–Neyman* values show where along W the relation becomes significant.
+- *Simple slopes* show the relation at chosen values of W. When W has two values, as in the example, they are the slopes in the two groups. For a quantitative W they are taken at the mean ± 1 SD and at the 16th, 50th and 84th percentiles.
+- *Johnson–Neyman* values appear only for a quantitative W. They show where along W the relation becomes significant.
 - Mean-centring makes the coefficients easier to read. It does not change the test of the interaction.
 - Interactions need large samples. A result that is not significant is weak evidence that the relation is the same for everyone.
 

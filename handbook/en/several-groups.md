@@ -9,7 +9,7 @@ An overall test asks one question: do the groups differ at all? The pairwise com
 
 - **Welch’s ANOVA** compares 3–8 means without assuming equal variances. It is the program’s recommendation for a quantitative outcome.
 - **One-way ANOVA** assumes equal variances. Use it when your field expects it and the spreads are similar.
-- **Kruskal–Wallis** compares ranks, for ordinal outcomes or very small groups.
+- **Kruskal–Wallis** compares ranks, for ordinal outcomes. The program also turns to it when a group has fewer than five values. With so few, no test can show much, and a small sample alone is not a reason to prefer ranks.
 
 Why not several *t* tests? Each has its own risk of a false finding, and the risks add up.
 

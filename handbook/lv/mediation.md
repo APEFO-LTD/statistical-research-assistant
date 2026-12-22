@@ -23,7 +23,7 @@ Programma aprēķina to pašu modeli, ko PROCESS 4. modelis, ar vienu līdz čet
 ## Kā to lasīt
 
 - Izšķir *a* × *b* intervāls, nevis atsevišķo ceļu *p* vērtības. Ja tajā nav 0, dati atbalsta netiešu saistību.
-- Nesauciet mediāciju par *pilnīgu* vai *daļēju*. Tiešais efekts, kas nav nozīmīgs, nav nulle.
+- Nesauciet mediāciju par *pilnīgu* vai *daļēju*. Tas, ka tiešais efekts nav nozīmīgs, nenozīmē, ka tas ir nulle.
 
 ## Mediatoru nosauciet vispirms
 

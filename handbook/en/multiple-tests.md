@@ -7,7 +7,7 @@ Each test at α = .05 has a 5% risk of a false alarm if there is no effect. Ten 
 
 ## A family of tests
 
-Tests that answer *one question* form a family: stress correlated with four other variables, for instance. Correct within the family. Separate questions planned in advance need no common correction.
+Tests that answer *one question* form a family: stress correlated with four other variables, for instance. Correct within the family. For separate questions planned in advance many methodologists ask for no common correction, but practice differs between fields. Ask your supervisor, and say in the report what you corrected and what you did not.
 
 ## Which correction
 

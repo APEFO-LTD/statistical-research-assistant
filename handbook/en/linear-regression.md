@@ -20,7 +20,7 @@ Do study hours, sleep and stress predict the second exam mark?
 
 - ***B*** is the change in the outcome for one unit more of the predictor, with the other predictors unchanged. It has units: points per hour.
 - ***R*²** is the share of variance the model explains in this sample. *Adjusted R²* takes the number of predictors into account.
-- **An adjusted coefficient can differ from a plain correlation.** Here stress correlates with the mark, *r* = {{corr_exam.r}}, but its coefficient is close to 0 (*B* = {{reg.stress_b}}, *p* {{reg.stress_p}}): stress and sleep share much of the same information.
+- **An adjusted coefficient can differ from a plain correlation.** Here stress correlates with the mark, *r* = {{corr_exam.r}}, but its adjusted coefficient is uncertain: *B* = {{reg.stress_b}}, 95% CI [{{reg.stress_low}}, {{reg.stress_high}}], *p* {{reg.stress_p}}. Stress and sleep share much of the same information, and these data cannot separate them.
 
 ## Check first
 

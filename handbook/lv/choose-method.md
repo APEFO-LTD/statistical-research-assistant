@@ -10,7 +10,7 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Vai divas grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča *t* tests |
 | Vai divas grupas atšķiras? | Ordināls | Dažādi cilvēki | Manna–Vitnija *U* |
 | Vai 3–8 grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča ANOVA |
-| Vai 3–8 grupas atšķiras? | Ordināls vai ļoti maza grupa | Dažādi cilvēki | Kraskela–Volisa tests |
+| Vai 3–8 grupas atšķiras? | Ordināls; vai kādā grupā ir mazāk par piecām vērtībām | Dažādi cilvēki | Kraskela–Volisa tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, divreiz | Pāru *t* tests |
 | Vai cilvēki mainījās? | Ordināls | Tie paši cilvēki, divreiz | Vilkoksona zīmju rangu tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, 3–8 reizes | Atkārtotu mērījumu ANOVA |

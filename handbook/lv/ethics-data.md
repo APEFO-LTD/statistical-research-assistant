@@ -21,7 +21,7 @@ Dažas šķietami nekaitīgas kolonnas kopā var atklāt cilvēku: *sieviete, 58
 ## Ko dara šī programma
 
 - Faili, projekti un rezultāti paliek jūsu datorā. Nekas netiek augšupielādēts.
-- Mākslīgā intelekta asistents, ja to izmantojat, kaut ko nosūta tikai pēc tam, kad ir parādījis precīzu tekstu un jūs to esat apstiprinājis.
+- Mākslīgā intelekta asistents, ja to izmantojat, kaut ko nosūta tikai pēc tam, kad ir parādījis precīzu tekstu un jūs to esat apstiprinājis. Pirms tam pārbaudiet, vai tekstā nav personas datu: piemēram, Latvijas Universitāte un Daugavpils Universitāte aizliedz tos sniegt ārējām MI sistēmām (skat. [Jūsu universitātes prasības](university-requirements.md)).
 - Eksportējot programma brīdina par kolonnām, kas izskatās pēc vārdiem, adresēm vai personas kodiem.
 
 > [!IMPORTANT]

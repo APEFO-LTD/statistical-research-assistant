@@ -12,7 +12,7 @@ Write the finding first, in words, and then the numbers that support it. The art
 | [Welch’s *t* test](two-groups.md) | *t*(*df*) = …, *p* = …, mean difference …, 95% CI […, …], Hedges’ *g* = … |
 | [Mann–Whitney](two-groups.md) | *U* = …, *p* = …, medians … and …, rank-biserial *r* = … |
 | [Welch’s ANOVA](several-groups.md) | *F*(*df*1, *df*2) = …, *p* = …, η² = …; pairs: Games–Howell *p* = … |
-| [Kruskal–Wallis](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, ε² = …; pairs: Dunn–Holm *p* = … |
+| [Kruskal–Wallis](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, η²H = … and its [formula](effect-sizes.md); pairs: Dunn–Holm *p* = … |
 | [Paired *t* test](paired-measurements.md) | *t*(*df*) = …, *p* = …, mean change …, 95% CI […, …], *d*z = … |
 | [Wilcoxon](paired-measurements.md) | *W* = …, *p* = …, medians … and …, rank-biserial *r* = … |
 | [Repeated-measures ANOVA](repeated-measures.md) | *F*(*df*1, *df*2) = …, *p* = … (Greenhouse–Geisser, ε = …), partial η² = … |
