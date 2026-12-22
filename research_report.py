@@ -33,11 +33,12 @@ Rules (spec §11):
   checks), and the editable table *Hypotheses and evidence*
   (:func:`evidence_table`). Every line names its hypothesis, so no paragraph
   is written twice; nothing says whether a hypothesis is supported.
-* A report can have a decimal comma (``ReportInputs.numbers``, docs D34).
-  Then the engine's saved texts and tables are written in that notation
-  before anything is planned (:func:`in_notation`), the figures come drawn
-  with it, and the appendix says so. The researcher's own words, names,
-  version numbers and dates are never rewritten.
+* A report is in one language (docs D35) and has its own notation of numbers
+  (``ReportInputs.numbers``, docs D34). The engine's saved texts and tables
+  are written that way before anything is planned (:func:`as_written`), the
+  figures come drawn so, and the appendix says what was changed. The saved
+  result stays as it is, and the researcher's own words, names, version
+  numbers and dates are never rewritten.
 """
 
 from __future__ import annotations
@@ -48,6 +49,7 @@ import re
 from typing import Iterable
 
 from number_style import PROGRAM, NumberStyle
+from result_language import LANGUAGES, Wording
 
 SECTIONS = (
     "title", "question", "hypotheses", "data", "instruments", "reliability", "preparation",
@@ -62,6 +64,7 @@ RELIABILITY_BENCHMARK = 0.70
 _COEFFICIENT = re.compile(r"(cronbach|mcdonald|\bα\b|\bω\b|alpha|omega)", re.I)
 _SMALL_GROUP = re.compile(r"small group|fewer than (five|5)|permutation p", re.I)
 _UNEQUAL = re.compile(r"unequal group", re.I)
+_GROUP_SIZES = re.compile(f"{_SMALL_GROUP.pattern}|{_UNEQUAL.pattern}", re.I)
 
 TEXT = {
     "en": {
@@ -92,6 +95,11 @@ TEXT = {
                            "the common .70 benchmark; relationships with this scale are "
                            "attenuated and should be interpreted with caution.",
         "transformation": "{dataset}: {kind} → {outputs}",
+        # A step of data preparation: the function that made it (English).
+        "kind.mark_missing": "mark_missing", "kind.recode_column": "recode_column",
+        "kind.reverse_item": "reverse_item", "kind.score_scale": "score_scale",
+        "kind.scale_groups": "scale_groups", "kind.preparation": "preparation",
+        "plain_line": "Dataset: {name} ({rows} rows) · calculated {when}",
         "assumption_reviewed": "reviewed by the researcher",
         "assumption_open": "not yet reviewed",
         "no_assumptions": "No assumption to review was recorded for this result.",
@@ -119,6 +127,9 @@ TEXT = {
                          "one it saved.",
         "figure_point": "Decimals in this figure, if it has any, are written with a point: it "
                         "could not be drawn again.",
+        "words_translated": "The texts of the results, their tables and the words in the "
+                            "figures are in English, as the program calculated them.",
+        "words_left": "Sentences without a translation, kept in English: {count}.",
         "figure_title": "Figure of the result “{title}”",
         "task": "Research task: {title}",
         # Stage 37.0b: the hypothesis rows and the hypotheses-and-evidence table.
@@ -232,6 +243,12 @@ TEXT = {
                            "zem ierastā .70 sliekšņa; sakarības ar šo skalu ir vājinātas, tās "
                            "jāinterpretē piesardzīgi.",
         "transformation": "{dataset}: {kind} → {outputs}",
+        "kind.mark_missing": "atzīmētas trūkstošās vērtības",
+        "kind.recode_column": "pārkodēta kolonna",
+        "kind.reverse_item": "apgriezts apgalvojums", "kind.score_scale": "aprēķināta skala",
+        "kind.scale_groups": "grupas pēc skalas vērtībām",
+        "kind.preparation": "datu sagatavošana",
+        "plain_line": "Datu kopa: {name} (rindas: {rows}) · aprēķināts {when}",
         "assumption_reviewed": "pētnieks pārbaudījis",
         "assumption_open": "vēl nav pārbaudīts",
         "no_assumptions": "Šim rezultātam nav reģistrētu pārbaudāmu pieņēmumu.",
@@ -257,8 +274,12 @@ TEXT = {
         "numbers_comma": "Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No "
                          "programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma "
                          "saglabājusi.",
-        "figure_point": "Ja šajā attēlā ir decimālskaitļi, tie rakstīti ar punktu: attēlu "
-                        "nevarēja uzzīmēt no jauna.",
+        "figure_point": "Šo attēlu nevarēja uzzīmēt no jauna: uzraksti tajā palikuši angliski, "
+                        "un decimālskaitļi rakstīti ar punktu.",
+        "words_translated": "Rezultātu tekstus, tabulas un uzrakstus attēlos no angļu valodas "
+                            "pārtulkojusi programma pēc gataviem teikumiem; skaitļi un mainīgo "
+                            "nosaukumi nav mainīti. Projektā saglabāts programmas angļu teksts.",
+        "words_left": "Teikumi bez tulkojuma, kas palikuši angliski: {count}.",
         "figure_title": "Rezultāta “{title}” attēls",
         "task": "Pētījuma uzdevums: {title}",
         # Stage 37.0b. LV drafts — needs native review.
@@ -371,6 +392,11 @@ TEXT = {
                            "общепринятого порога .70; связи с этой шкалой ослаблены и требуют "
                            "осторожной интерпретации.",
         "transformation": "{dataset}: {kind} → {outputs}",
+        "kind.mark_missing": "отмечены пропуски", "kind.recode_column": "перекодирован столбец",
+        "kind.reverse_item": "перевёрнут пункт", "kind.score_scale": "рассчитана шкала",
+        "kind.scale_groups": "группы по значениям шкалы",
+        "kind.preparation": "подготовка данных",
+        "plain_line": "Набор данных: {name} (строк: {rows}) · рассчитано {when}",
         "assumption_reviewed": "проверено исследователем",
         "assumption_open": "ещё не проверено",
         "no_assumptions": "Для этого результата не записано допущений для проверки.",
@@ -396,8 +422,13 @@ TEXT = {
         "numbers_comma": "Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. "
                          "От программы отличается только запись: каждое значение — то, которое "
                          "она сохранила.",
-        "figure_point": "Если на этом рисунке есть десятичные числа, они записаны с точкой: "
-                        "перерисовать его не удалось.",
+        "figure_point": "Перерисовать этот рисунок не удалось: надписи на нём остались "
+                        "английскими, а десятичные числа записаны с точкой.",
+        "words_translated": "Тексты результатов, таблицы и надписи на рисунках перевела с "
+                            "английского программа по готовым предложениям; числа и имена "
+                            "переменных не изменены. В проекте сохранён английский текст "
+                            "программы.",
+        "words_left": "Предложений без перевода, оставшихся на английском: {count}.",
         "figure_title": "Рисунок результата «{title}»",
         "task": "Исследовательская задача: {title}",
         # Stage 37.0b. RU drafts — needs native review.
@@ -528,6 +559,9 @@ class ResultInfo:
     note: str = ""
     options: dict = field(default_factory=dict)
     run_id: str = ""
+    # The warnings as the engine wrote them, once ``warnings`` are in the
+    # report's language: what a warning is about is read here.
+    said: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -549,6 +583,12 @@ class AnalysisLine:
     reviewed: int = 0                 # assumption checks of that result marked reviewed
     assumptions: int = 0              # assumption checks of that result
     note: str = "none"                # written | skipped | none
+    names: dict = field(default_factory=dict)    # {language: name} the program gives it
+
+    def name(self, language: str) -> str:
+        """A name the program gave, in whatever language it was working then,
+        is written in the report's; any other name stays."""
+        return self.names.get(language, self.task)
 
 
 @dataclass(frozen=True)
@@ -578,6 +618,7 @@ class EvidenceResult:
     n: str = ""                       # the engine's n (complete cases, or per pair)
     # the engine's verified rows: (parameter, estimate, ci, p[, (adjustment, adjusted p)])
     estimates: tuple = ()
+    said: tuple[str, ...] = ()        # the warnings as the engine wrote them (ResultInfo.said)
 
 
 @dataclass(frozen=True)
@@ -620,6 +661,15 @@ class ReportInputs:
     removed: list = field(default_factory=list)
     # How numbers are written, with the names it must not touch (D34).
     numbers: NumberStyle = PROGRAM
+    # The words of the engine in the report's language and notation (D35).
+    # Given by a page that writes the same report again and again; else made
+    # from ``language`` and ``numbers``.
+    wording: Wording | None = None
+
+    def words(self) -> Wording:
+        if self.wording is None:
+            self.wording = Wording(self.language, self.numbers)
+        return self.wording
 
 
 # -------------------------------------------------------------------- plan
@@ -733,7 +783,7 @@ def _result_blocks(results: list[ResultInfo], counts: dict[int, int], writer: _W
                                        sha=(result.dataset_sha or "—")[:12], when=when)))
         if result.stale:
             items.append(Item("warning", text(language, "stale",
-                                              reasons="; ".join(result.stale))))
+                                              reasons=_reasons(language, result.stale))))
         if counts.get(result.id, 1) > 1:
             items.append(Item("note", text(language, "duplicate", count=counts[result.id])))
         items += writer.paragraphs(result.report)
@@ -755,40 +805,61 @@ def _figure(result: ResultInfo, language: str) -> Item:
                 note=note, studio=result.figure_from_studio, section=result.method)
 
 
-# ------------------------------------------------------ notation of numbers (D34)
-def in_notation(inputs: ReportInputs) -> ReportInputs:
-    """The engine's saved texts, tables, estimates and warnings written with
-    the report's decimal mark; the same inputs when that is the program's.
+# ------------------------------------- the language and notation of a report (D34, D35)
+_FOREIGN = re.compile(r"[ĀāČčĒēĢģĪīĶķĻļŅņŠšŪūŽžА-Яа-яЁё]")
+
+
+def as_written(inputs: ReportInputs) -> ReportInputs:
+    """The engine's saved texts, tables, estimates and warnings in the
+    language and the notation of the report; the same inputs when that is how
+    the program writes.
 
     Called once, before planning, so every section (and every comparison of
-    two texts) sees one notation. A chart's title and note come written
+    two texts) sees one wording. A chart's title and note come written
     already: only the chart knows which words are the researcher's
     (``ChartState.report_figure``)."""
-    numbers = inputs.numbers
-    if not numbers.changes:
+    words = inputs.words()
+    if not words.changes and not any(_FOREIGN.search(r.report + r.interpretation)
+                                     for r in inputs.results):
         return inputs
 
     def rows(result):
-        return tuple(replace(row, parameter=numbers(row.parameter), estimate=numbers(row.estimate),
-                             ci=numbers(row.ci), p=numbers(row.p)) for row in result.rows)
+        return tuple(replace(row, parameter=words(row.parameter),
+                             estimate=words.cell(row.estimate), ci=words.numbers(row.ci),
+                             p=words.numbers(row.p)) for row in result.rows)
 
     def estimate(row):
         parameter, value, ci, p, *rest = row
         adjusted = rest[0] if rest else None
-        return (*numbers.all((parameter, value, ci, p)),
-                None if adjusted is None else (adjusted[0], numbers(adjusted[1])))
+        return (words(parameter), words.cell(value), *words.numbers.all((ci, p)),
+                None if adjusted is None else (adjusted[0], words.numbers(adjusted[1])))
 
-    results = [replace(r, report=numbers(r.report), interpretation=numbers(r.interpretation),
-                       warnings=numbers.all(r.warnings), rows=rows(r),
-                       tables=tuple(_WrittenTable(numbers(t.title or ""), numbers.all(t.columns),
-                                                  tuple(numbers.all(row) for row in t.rows))
+    results = [replace(r, title=words(r.title), report=words(r.report),
+                       interpretation=words(r.interpretation), warnings=words.all(r.warnings),
+                       said=r.said or r.warnings, rows=rows(r),
+                       tables=tuple(_WrittenTable(*words.table(t.title or "", t.columns, t.rows))
                                     for t in r.tables))
                for r in inputs.results]
     evidence = {key: replace(e, results=tuple(
-        replace(r, estimates=tuple(estimate(row) for row in r.estimates),
-                warnings=numbers.all(r.warnings)) for r in e.results))
+        replace(r, title=words(r.title), estimates=tuple(estimate(row) for row in r.estimates),
+                warnings=words.all(r.warnings), said=r.said or r.warnings) for r in e.results))
         for key, e in inputs.evidence.items()}
     return replace(inputs, results=results, evidence=evidence)
+
+
+def _warned(result, pattern: re.Pattern) -> list[str]:
+    """The warnings of ``result`` about ``pattern``, as the report writes them."""
+    return [warning for warning, said in zip(result.warnings, result.said or result.warnings)
+            if pattern.search(said or "")]
+
+
+def _reasons(language: str, reasons) -> str:
+    """Why a result needs review. The program keeps the reasons in English."""
+    if language != "en":
+        from workspace_text import stale_reason
+
+        reasons = [stale_reason(language, reason) for reason in reasons]
+    return "; ".join(reasons) or "—"
 
 
 @dataclass(frozen=True)
@@ -1050,13 +1121,15 @@ def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: st
     lines = []
     for analysis in evidence.analyses:
         if analysis.state == "none":
-            lines.append(text(language, "tested_by_none", number=number, task=analysis.task))
+            lines.append(text(language, "tested_by_none", number=number,
+                              task=analysis.name(language)))
             continue
         state = (text(language, "state.current") if analysis.state == "current" else
-                 text(language, "state.stale", reasons="; ".join(analysis.reasons) or "—"))
+                 text(language, "state.stale", reasons=_reasons(language, analysis.reasons)))
         state += ", " + text(language, "state.in_report" if analysis.in_report
                              else "state.not_in_report")
-        lines.append(text(language, "tested_by", number=number, task=analysis.task, state=state,
+        lines.append(text(language, "tested_by", number=number, state=state,
+                          task=analysis.name(language),
                           calculation=calculation(
                               language, analysis.method, analysis.options,
                               label_en=analysis.method_label, tests=analysis.tests,
@@ -1137,10 +1210,9 @@ def _limitations(language: str, result: EvidenceResult,
 
     parts = []
     if result.state == "stale":
-        parts.append(text(language, "cell.stale_reasons", reasons="; ".join(result.reasons)
-                          or "—"))
-    parts += [w.strip() for w in result.warnings
-              if _SMALL_GROUP.search(w or "") or _UNEQUAL.search(w or "")]
+        parts.append(text(language, "cell.stale_reasons",
+                          reasons=_reasons(language, result.reasons)))
+    parts += [w.strip() for w in _warned(result, _GROUP_SIZES)]
     if result.complete is not None and result.rows and result.complete < result.rows:
         parts.append(text(language, "cell.missing", complete=result.complete, rows=result.rows))
     parts += [numbers(_one_line(check_message(check, language))) for check in result.checks]
@@ -1191,7 +1263,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     """The fifteen-section plan of the report (sections without content are
     left out; the researcher chose ``inputs.sections``)."""
     language = inputs.language if inputs.language in TEXT else "en"
-    inputs, numbers = in_notation(inputs), inputs.numbers
+    inputs, numbers = as_written(inputs), inputs.numbers
     results, counts = _merge(list(inputs.results))
     writer = _Writer()
     wanted = set(inputs.sections)
@@ -1270,7 +1342,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
 
     # 7. Data preparation
     add("preparation", [Item("list", "\n".join(
-        text(language, "transformation", dataset=t.get("dataset", "—"), kind=t.get("kind", "—"),
+        text(language, "transformation", dataset=t.get("dataset", "—"),
+             kind=_step(language, t.get("kind", "—")),
              outputs=", ".join(map(str, t.get("outputs") or ())) or "—")
         for t in inputs.transformations))] if inputs.transformations else [])
 
@@ -1297,7 +1370,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
 
     # 11. Effects and confidence intervals
     effect_rows = tuple((r.title, row.parameter, row.estimate, row.ci,
-                         "—" if row.p == "Not calculated" else row.p)
+                         # In a column headed p a sign is needed only for "< .001".
+                         "—" if row.p == "Not calculated" else row.p.removeprefix("= "))
                         for r in results if r.method not in DESCRIPTIVE_METHODS
                         for row in r.rows if row.ci and row.ci != "Not calculated")
     add("effects", [Item("table", title=text(language, "effects"),
@@ -1326,10 +1400,10 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if low:
         limits.append(_sentence(numbers, language, "limit.reliability", titles="; ".join(
             f"{r.title} ({p} = {v})" for r, (p, v) in low)))
-    small = [r.title for r in results if any(_SMALL_GROUP.search(w) for w in r.warnings)]
+    small = [r.title for r in results if _warned(r, _SMALL_GROUP)]
     if small:
         limits.append(text(language, "limit.small_groups", titles="; ".join(small)))
-    unequal = [r.title for r in results if any(_UNEQUAL.search(w) for w in r.warnings)]
+    unequal = [r.title for r in results if _warned(r, _UNEQUAL)]
     if unequal:
         limits.append(text(language, "limit.unequal", titles="; ".join(unequal)))
     for result in results:
@@ -1364,26 +1438,40 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
             f"{k} {v}" for k, v in sorted(inputs.libraries.items())))))
     if numbers.changes:
         appendix.append(Item("note", text(language, "numbers_comma")))
+    if language != "en":
+        appendix.append(Item("note", text(language, "words_translated")))
+        left = len(inputs.words().unknown)
+        if left:
+            appendix.append(Item("note", text(language, "words_left", count=left)))
     add("appendix", appendix if results else [])
 
     return ReportPlan(title=inputs.title, project=inputs.project, language=language,
                       sections=tuple(sections), versions=versions, results=len(results))
 
 
+def _step(language: str, kind: str) -> str:
+    key = f"kind.{kind}"
+    return text(language, key) if key in TEXT["en"] else str(kind)
+
+
 def names_in(entries) -> tuple:
-    """What the researcher named in these results: variables and group labels.
-    A name such as ``dose 1.5 mg`` stays as it is in every notation."""
+    """What the researcher named in these results: variables, group labels and
+    the questionnaire a scoring key comes from. A name such as ``dose 1.5 mg``
+    stays as it is in every notation."""
     found = []
     for entry in entries:
         provenance = entry.provenance or {}
-        found += [entry.roles, provenance.get("variables"), provenance.get("groups")]
+        key = getattr(getattr(entry.run, "result", None), "reverse_source", None) or ""
+        found += [entry.roles, provenance.get("variables"), provenance.get("groups"),
+                  re.findall("“(.+)”", key)]
     return tuple(item for item in found if item)
 
 
 def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str = "",
-                numbers: NumberStyle = PROGRAM) -> ResultInfo:
+                numbers: "NumberStyle | Wording" = PROGRAM) -> ResultInfo:
     """A workspace ``ResultEntry`` as report input (only saved output). A
-    chart from Chart Studio is drawn for the report here, in ``numbers``."""
+    chart from Chart Studio is drawn for the report here, in the language and
+    notation of ``numbers``."""
     from report_docx import _studio_figure
 
     run = entry.run
@@ -1521,6 +1609,16 @@ def _rows(entry) -> tuple:
                  for row in rows if row.parameter not in skip)
 
 
+def _names(task, latest) -> dict[str, str]:
+    """What the program calls this task in each language, if its name is the
+    one the program gave it at its latest result."""
+    from research_workflow import task_title
+
+    names = {language: task_title(language, latest.method or "", latest.roles, latest.options)
+             for language in LANGUAGES}
+    return names if task.title in names.values() else {}
+
+
 def hypothesis_evidence(session, project, entries=None) -> dict[str, HypothesisEvidence]:
     """{hypothesis id: HypothesisEvidence} for the project's current plan and
     the results ``entries`` of the report (default: the session's report).
@@ -1555,7 +1653,7 @@ def hypothesis_evidence(session, project, entries=None) -> dict[str, HypothesisE
                              getattr(latest.run, "result", None)),
                 tests, adjustment, "stale" if latest.stale_reasons else "current",
                 tuple(latest.stale_reasons or ()), latest.in_report, latest.title, reviewed,
-                total, _note_state(latest, task)))
+                total, _note_state(latest, task), _names(task, latest)))
         latest_ids = {(session.task_results(task_id) or [None])[-1].id
                       for task_id in tasks if session.task_results(task_id)}
         results = []

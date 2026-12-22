@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+from functools import lru_cache
+from hashlib import sha256
 import os
 from pathlib import Path
 import re
@@ -195,21 +197,28 @@ class NotationTests(unittest.TestCase):
                          [POINT, COMMA, COMMA])
 
 
+@lru_cache(maxsize=1)
+def every_run():
+    """(name, run) of every method; also what ``test_result_language`` reads."""
+    runs = []
+    for language in ("en", "lv", "ru"):
+        session = prepare(ResearchSession())
+        session.language = language
+        for key, roles, options in JOBS:
+            # Only these write their texts in the interface's language.
+            if language != "en" and key not in ("moderation", "batch_groups"):
+                continue
+            run = calculate(session, key, roles, options)[0]
+            runs.append((f"{key} {options} {language}", run))
+            if key == "omnibus" and language == "en":
+                runs.append((f"posthoc {options}", analysis_runs.run_posthoc(run)))
+    return tuple(runs)
+
+
 class EveryMethodTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.runs = []
-        for language in ("en", "lv", "ru"):
-            session = prepare(ResearchSession())
-            session.language = language
-            for key, roles, options in JOBS:
-                # Only these write their texts in the interface's language.
-                if language != "en" and key not in ("moderation", "batch_groups"):
-                    continue
-                run = calculate(session, key, roles, options)[0]
-                cls.runs.append((f"{key} {options} {language}", run))
-                if key == "omnibus" and language == "en":
-                    cls.runs.append((f"posthoc {options}", analysis_runs.run_posthoc(run)))
+        cls.runs = every_run()
 
     def test_every_method_is_here(self):
         self.assertEqual({key for key, _, _ in JOBS}, set(METHODS))
@@ -331,7 +340,7 @@ class ReportTests(ReportCase):
             self.assertIsNone(A_POINT.search(MILESTONE.sub("", new)), new[:300])
         self.assertEqual(own, 5, "title, notice, question, note, software")
         text = "\n".join(written)
-        for part in ("t(153,72) = 2,50, p = 0,013", "95% CI [0,87; 7,39]", "zem .70"):
+        for part in ("t(153,72) = 2,50, p = 0,013", "95% TI [0,87; 7,39]", "zem .70"):
             self.assertEqual(part in text, part != "zem .70", part)
         self.assertEqual(len(drawn), len(saved))
         self.assertEqual([entry.run.png for entry in ws.app.session.report_entries()],
@@ -397,8 +406,8 @@ class ReportTests(ReportCase):
     def test_an_english_report_is_what_it_was(self):
         ws = self.workspace("en")
         inputs = ws.app.pages["reports"].report_inputs()
-        self.assertIs(inputs.numbers, PROGRAM)
-        self.assertIs(rr.in_notation(inputs), inputs)
+        self.assertFalse(inputs.numbers.changes)
+        self.assertIs(rr.as_written(inputs), inputs)
         figures = [info.figure for info in inputs.results]
         asyncio.run(ws.app.pages["reports"].write_figures(inputs))
         self.assertEqual([info.figure for info in inputs.results], figures)
@@ -477,13 +486,13 @@ class FigureTests(ReportCase):
             self.addCleanup(again.close)
             again.app.projects.open(project)
             again.app.navigate("reports")
-            again.choose("reports-numbers", COMMA)
+            again.choose("reports-language", "lv")      # D35: its words are in the figures too
             entries = again.app.session.report_entries()
             self.assertEqual({entry.run.draw for entry in entries}, {None})
             inputs = again.app.pages["reports"].report_inputs()
             asyncio.run(again.app.pages["reports"].write_figures(inputs))
-            self.assertEqual([info.figure for info in inputs.results],
-                             [info.figure for info in first.results])
+            self.assertEqual([sha256(info.figure).hexdigest() for info in inputs.results],
+                             [sha256(info.figure).hexdigest() for info in first.results])
             self.assertFalse(any(info.figure_kept for info in inputs.results))
             self.assertEqual([entry.stale_reasons for entry in entries], [()] * len(entries))
 

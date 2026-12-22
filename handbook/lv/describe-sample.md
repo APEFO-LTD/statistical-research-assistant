@@ -1,7 +1,7 @@
 ---
 title: Izlases apraksts
 summary: Kādi skaitļi apraksta mainīgo, kāda diagramma tam der un kā uzrakstīt rezultātu pirmo rindkopu.
-keywords: aprakstošā statistika, vidējais, mediāna, standartnovirze, kvartiles, biežums, procenti, histogramma, kastu diagramma, 1. tabula, descriptive statistics
+keywords: aprakstošā statistika, vidējais, mediāna, standartnovirze, kvartiles, biežums, procenti, histogramma, kastes diagramma, kastu diagramma, 1. tabula, descriptive statistics
 ---
 Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galvenie mainīgie.
 
@@ -11,8 +11,8 @@ Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galveni
 |---|---|---|
 | Nominālais | Katras kategorijas skaitu un procentus | Stabiņu diagramma |
 | Ordinālais | Mediānu un kvartiles vai katras atbildes skaitu | Stabiņu diagramma |
-| Kvantitatīvais | Vidējo, standartnovirzi, minimumu, maksimumu | Histogramma vai kastu diagramma |
-| Kvantitatīvais, ļoti asimetrisks | Arī mediānu un kvartiles | Kastu diagramma |
+| Kvantitatīvais | Vidējo, standartnovirzi, minimumu, maksimumu | Histogramma vai kastes diagramma |
+| Kvantitatīvais, ļoti asimetrisks | Arī mediānu un kvartiles | Kastes diagramma |
 
 *Vidējais* līdzsvaro visas vērtības un seko galējām. *Mediāna* ir vidū esošā vērtība un tām neseko. Ja tie stipri atšķiras, sadalījums ir asimetrisks; norādiet abus.
 
@@ -22,7 +22,7 @@ Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galveni
 
 - *Descriptive statistics* apraksta vienu mainīgo ar diagrammu.
 - *Descriptive statistics of many variables* izveido vienu tabulu līdz 60 mainīgajiem: noslēguma darba 1. tabulu.
-- *Explore distributions* pievieno kastu diagrammu, Q–Q grafiku un normalitātes un dispersiju vienādības testus.
+- *Explore distributions* pievieno kastes diagrammu, Q–Q grafiku un normalitātes un dispersiju vienādības testus.
 
 ## Piemērs
 

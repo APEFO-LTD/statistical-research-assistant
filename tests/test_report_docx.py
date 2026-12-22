@@ -137,13 +137,15 @@ class ReportDocumentTests(unittest.TestCase):
         self.assertIn("calculated before these changes: the dataset changed", joined)
 
     def test_latvian_and_russian_labels_with_diacritics(self):
-        for language, table, figure in (("lv", "Tabula", "Attēls"), ("ru", "Таблица", "Рисунок")):
+        # D35: in Latvian the number stands first (RSU's and DU's guides).
+        for language, table, figure in (("lv", "1. tabula", "1. attēls"),
+                                        ("ru", "Таблица 1", "Рисунок 1")):
             with self.subTest(language=language):
                 document, raw = reopen(rd.build_report_docx(blocks(), title="Pētījums / Исследование",
                                                             language=language, generated=WHEN))
                 lines = texts(document)
-                self.assertIn(f"{table} 1", lines)
-                self.assertIn(f"{figure} 1", lines)
+                self.assertIn(table, lines)
+                self.assertIn(figure, lines)
                 self.assertIn(rd.LABELS[language]["provenance"], lines)
                 with zipfile.ZipFile(io.BytesIO(raw)) as archive:
                     header = "".join(archive.read(n).decode("utf-8") for n in archive.namelist()

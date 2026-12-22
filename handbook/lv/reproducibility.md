@@ -1,7 +1,7 @@
 ---
 title: Kā padarīt analīzi atkārtojamu
 summary: Ko saglabāt un ko nodot, lai cits cilvēks iegūtu tos pašus skaitļus.
-keywords: reproducējamība, atkārtojamība, izcelsme, SHA-256, sēkla, pakete, versija, atvērtā zinātne, replikācija, vadītājs, R kods, reproducibility
+keywords: reproducējamība, atkārtojamība, izcelsme, SHA-256, sākumvērtība, sēkla, seed, pakete, versija, atvērtā zinātne, replikācija, vadītājs, R kods, reproducibility
 ---
 Analīze ir atkārtojama, ja kāds cits ar jūsu datiem un aprakstu iegūst jūsu skaitļus. Pirmais, kam tas būs vajadzīgs, parasti esat jūs pēc trim mēnešiem.
 
@@ -9,7 +9,7 @@ Analīze ir atkārtojama, ja kāds cits ar jūsu datiem un aprakstu iegūst jūs
 
 - Datu kopu ar tās pirkstu nospiedumu (SHA-256), kas mainās, ja mainās kaut viena šūna.
 - Metodi, mainīgos, to apstiprinātos līmeņus un visus iestatījumus.
-- Katras nejaušās procedūras *sēklu*, lai butstrapa metode atkal dotu to pašu intervālu.
+- Katras nejaušās procedūras *sākumvērtību* (*seed*), lai butstrapa metode atkal dotu to pašu intervālu.
 - Jūsu apstiprinājumus un to laiku.
 - Programmas un tās bibliotēku versijas.
 

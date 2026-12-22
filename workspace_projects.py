@@ -20,31 +20,14 @@ import workspace_components as wc
 import workspace_handbook
 from project_session import _local_time
 from project_store import ProjectError
-from workspace_state import LEVELS
-from workspace_text import count_text
+from workspace_text import count_text, stale_reason
 
 VISIBLE_PROJECTS = 8
-_LEVEL_CHANGE = re.compile(
-    r"^measurement level of (?P<name>.+) changed \((?P<old>\S+) → (?P<new>[^)]+)\)$")
 
 
 def stale_text(ui: wc.Ui, reason: str) -> str:
     """A stored stale reason (English, like the engine reports) in the interface language."""
-    if reason.startswith("data changed"):
-        return ui.t("project.stale.data")
-    if reason == "dataset removed":
-        return ui.t("project.stale.dataset_removed")
-    if reason.startswith("recalculated"):
-        return ui.t("project.stale.differs")
-    if reason.startswith("removed from"):
-        return ui.t("project.stale.removed")
-    match = _LEVEL_CHANGE.match(reason)
-    if match:
-        def level(value: str) -> str:
-            return ui.t(f"level.{value}") if value in LEVELS else ui.t("level.unknown")
-        return ui.t("project.stale.level", name=match["name"], old=level(match["old"]),
-                    new=level(match["new"]))
-    return reason
+    return stale_reason(ui.language, reason)
 
 
 def _when(stamp: str) -> str:

@@ -275,6 +275,41 @@ The choice stands beside the report's language on *Reports*. The last two texts 
 | `reports.numbers.point` | Decimal point: .013 | Decimālpunkts: .013 | Десятичная точка: .013 |
 | `reports.numbers.comma` | Decimal comma: 0,013 | Decimālkomats: 0,013 | Десятичная запятая: 0,013 |
 | `reports.numbers_hint` | Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated. | Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta. | Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано. |
-| `reports.drawing` | Drawing the figures with a decimal comma… | Zīmē attēlus ar decimālkomatu… | Рисунки перерисовываются с десятичной запятой… |
+| `reports.drawing` | Drawing the figures for the report… | Zīmē attēlus atskaitei… | Рисунки перерисовываются для отчёта… |
 | `research_report.TEXT` `numbers_comma` | Numbers in this report have a decimal comma and a zero before it. Only the way of writing differs from the program: every value is the one it saved. | Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma saglabājusi. | Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. От программы отличается только запись: каждое значение — то, которое она сохранила. |
-| `research_report.TEXT` `figure_point` | Decimals in this figure, if it has any, are written with a point: it could not be drawn again. | Ja šajā attēlā ir decimālskaitļi, tie rakstīti ar punktu: attēlu nevarēja uzzīmēt no jauna. | Если на этом рисунке есть десятичные числа, они записаны с точкой: перерисовать его не удалось. |
+| `research_report.TEXT` `figure_point` | Decimals in this figure, if it has any, are written with a point: it could not be drawn again. | Šo attēlu nevarēja uzzīmēt no jauna: uzraksti tajā palikuši angliski, un decimālskaitļi rakstīti ar punktu. | Перерисовать этот рисунок не удалось: надписи на нём остались английскими, а десятичные числа записаны с точкой. |
+
+## The results in the report (D35)
+
+A report in Latvian or Russian writes the engine's sentences, table heads and labels in its own language. They stand in `result_phrases.py`, about 1,000 texts, each beside its English original; `{n}` and the like are the places of numbers and names. **None has been read by a native speaker or by a methodologist.** This is the largest set of drafts in the program, and the one a thesis would quote.
+
+For the reviewer, an Excel workbook with the three languages side by side and a column for corrections:
+
+```
+python tools/locale_audit.py --texts texts.xlsx result_phrases
+```
+
+What to look at first: the sentences that say what a test does *not* show; the names of the tests (Velča, Kraskela–Volisa, Danna, Holma; Bartlett, McFadden and Games–Howell keep the Latin spelling); the words chosen for *item* (apgalvojums, пункт), *outcome* (rezultāta mainīgais, зависимая переменная), *complete cases* (pilnie gadījumi, полные случаи), *leverage* (svira, рычаг) and *boxplot* (kastes diagramma, ящичковая диаграмма).
+
+The report's own new texts:
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `report_docx.LABELS` `table`, `figure`, `page` | Table {number}; Figure {number}; Page {number} | {number}. tabula; {number}. attēls; {number}. lpp. | Таблица {number}; Рисунок {number}; Страница {number} |
+| `research_report.TEXT` `words_translated` | (only in a Latvian or Russian report) | Rezultātu tekstus, tabulas un uzrakstus attēlos no angļu valodas pārtulkojusi programma pēc gataviem teikumiem; skaitļi un mainīgo nosaukumi nav mainīti. Projektā saglabāts programmas angļu teksts. | Тексты результатов, таблицы и надписи на рисунках перевела с английского программа по готовым предложениям; числа и имена переменных не изменены. В проекте сохранён английский текст программы. |
+| `research_report.TEXT` `words_left` | (only in a Latvian or Russian report) | Teikumi bez tulkojuma, kas palikuši angliski: {count}. | Предложений без перевода, оставшихся на английском: {count}. |
+| `research_report.TEXT` `kind.*` | mark_missing; recode_column; reverse_item; score_scale; scale_groups; preparation | atzīmētas trūkstošās vērtības; pārkodēta kolonna; apgriezts apgalvojums; aprēķināta skala; grupas pēc skalas vērtībām; datu sagatavošana | отмечены пропуски; перекодирован столбец; перевёрнут пункт; рассчитана шкала; группы по значениям шкалы; подготовка данных |
+| `research_report.TEXT` `plain_line` | Dataset: {name} ({rows} rows) · calculated {when} | Datu kopa: {name} (rindas: {rows}) · aprēķināts {when} | Набор данных: {name} (строк: {rows}) · рассчитано {when} |
+
+The names of methods that a report writes beside a hypothesis or a task, and the program shows in the plan (`workspace_text.LABELS`; the other methods had theirs):
+
+| English | Latviešu (draft) | Русский (draft) |
+|---|---|---|
+| Explore distributions (boxplot, Q–Q) | Sadalījuma izpēte (kastes diagramma, Q–Q) | Изучение распределений (ящичковая диаграмма, Q–Q) |
+| Cronbach’s α | Kronbaha α | α Кронбаха |
+| McDonald’s ω + item analysis | Makdonalda ω un apgalvojumu analīze | ω Макдональда и анализ пунктов |
+| Scale quality: α, ω and item diagnostics | Skalas kvalitāte: α, ω un apgalvojumu diagnostika | Качество шкалы: α, ω и диагностика пунктов |
+| Descriptive statistics of many variables | Daudzu mainīgo aprakstošā statistika | Описательная статистика многих переменных |
+| Chi-square test of independence | Hī kvadrāta neatkarības tests | Критерий независимости хи-квадрат |
+| ANCOVA / general linear model | ANCOVA / vispārīgais lineārais modelis | ANCOVA / общая линейная модель |
+| Groups compared on several outcomes | Grupu salīdzinājums pēc vairākiem rezultāta mainīgajiem | Сравнение групп по нескольким зависимым переменным |

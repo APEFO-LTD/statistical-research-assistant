@@ -36,4 +36,6 @@ Programmā *Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot 
 | APA 7 | Virs | Virs |
 | Daudzi Latvijas norādījumi | Virs | Zem |
 
+Latviešu valodā numuru raksta pirms vārda (*1. tabula*, *1. attēls*), angļu un krievu valodā – aiz tā. Word atskaite ievēro savu valodu.
+
 Ievērojiet savas studiju programmas prasības. Uz katru tabulu un attēlu tekstā atsaucieties, pirms tas parādās.

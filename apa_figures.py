@@ -31,7 +31,12 @@ EMBEDDED_CAPTION_SECTIONS = frozenset({
     "reliability", "omega", "factor", "correlation", "matrix",
     "groups", "paired", "chi", "omnibus", "regression", "logistic",
     "ancova", "repeated",
+    # The research report asks by the key of the method: the same charts.
+    "alpha", "posthoc", "explore",
 })
+# Charts with a title but no number of their own above the plot, and where to
+# look for its end (fractions of the height). Their note at the bottom stays.
+TITLE_BANDS = {"batch_correlation": (0.08, 0.17), "batch_groups": (0.06, 0.14)}
 
 SECTION_NOTES = {
     "descriptive": "Note. Frequencies and distributions are descriptive; "
@@ -88,14 +93,23 @@ def embedded_header_rows(image: Image.Image) -> int:
     8.5 % and 14 % of the height; a chart with no blank row there (its plot
     reaches into the band) is cut at the fixed 10 %. Plot pixels below the
     header are never removed (SAI Phase 1, audit N9)."""
-    height = image.height
-    fixed = int(height * HEADER_FRACTION)
+    return _blank_row(image, 0.085, 0.14) or int(image.height * HEADER_FRACTION)
+
+
+def _blank_row(image: Image.Image, start: float, stop: float) -> int:
+    """The first row without ink between two fractions of the height, or 0."""
     gray = image.convert("L")
-    for row in range(int(height * 0.085), int(height * 0.14)):
-        line = gray.crop((0, row, image.width, row + 1))
-        if line.getextrema()[0] >= 245:
+    for row in range(int(image.height * start), int(image.height * stop)):
+        if gray.crop((0, row, image.width, row + 1)).getextrema()[0] >= 245:
             return max(row, 1)
-    return fixed
+    return 0
+
+
+def title_rows(image: Image.Image, section: str) -> int:
+    """How many rows at the top hold the chart's own title without a number
+    (``TITLE_BANDS``); 0 when there is none, or no clean place to cut."""
+    band = TITLE_BANDS.get(section)
+    return _blank_row(image, *band) if band else 0
 
 
 @lru_cache(maxsize=8)

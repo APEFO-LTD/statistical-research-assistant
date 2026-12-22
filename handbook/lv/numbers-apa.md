@@ -24,7 +24,7 @@ RSU un Daugavpils Universitātes psiholoģijas norādījumi komatu prasa tieši;
 
 **Atskaite skaitļus raksta tā, kā pieņemts tās valodā.** Lapā *Atskaites* izvēle *Skaitļi atskaitē* latviešu un krievu atskaitei ir decimālkomats, angļu atskaitei – decimālpunkts. Tas attiecas uz tekstu, tabulām un attēliem, un jūs varat izvēlēties arī otru. Mainās tikai pieraksts, nevis vērtības.
 
-Ekrānā un tekstā, ko kopējat vai saglabājat no lapas *Rezultāti*, programma visās valodās atstāj punktu, jo šie skaitļi nāk tieši no aprēķina. Ja tos izmantojat latviešu vai krievu tekstā, nomainiet pierakstu.
+Ekrānā un tekstā, ko kopējat vai saglabājat no lapas *Rezultāti*, programma visās valodās atstāj savu angļu tekstu un decimālpunktu. Latviešu vai krievu darbam ņemiet tekstu, tabulas un attēlus no atskaites: tur tie ir tās valodā.
 
 ## Slīprakstā vai taisni
 

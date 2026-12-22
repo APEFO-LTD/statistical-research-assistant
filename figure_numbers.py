@@ -1,26 +1,33 @@
-"""The notation of the numbers inside a figure.
+"""The words and the numbers inside a figure, as a report writes them.
 
 Every figure of the program is saved through :func:`savefig`. That is
 matplotlib's own ``savefig``, and the picture is the one it always was,
 unless the figure is drawn inside :func:`written`: then its texts and tick
-labels are first put into the notation of the report (``number_style``).
-Points, lines, axes and limits are never touched, so the figure shows the
-same thing with ``0,5`` where it had ``0.5``.
+labels are first put into the language and the notation of the report
+(``result_language``, ``number_style``). Points, lines, axes and limits are
+never touched, so the figure shows the same thing with ``0,5`` where it had
+``0.5`` and *Biežums* where it had *Frequency*.
 """
 
 from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+import re
+import textwrap
+from typing import TYPE_CHECKING
 
 from number_style import PROGRAM, NumberStyle
 
-_STYLE: ContextVar[NumberStyle] = ContextVar("figure_numbers", default=PROGRAM)
+if TYPE_CHECKING:
+    from result_language import Wording
+
+_STYLE: ContextVar["NumberStyle | Wording"] = ContextVar("figure_numbers", default=PROGRAM)
 
 
 @contextmanager
-def written(style: NumberStyle):
-    """Figures saved in this block have their numbers in ``style``."""
+def written(style: "NumberStyle | Wording"):
+    """Figures saved in this block have their texts and numbers in ``style``."""
     token = _STYLE.set(style)
     try:
         yield
@@ -35,7 +42,7 @@ def savefig(figure, target, **options) -> None:
     figure.savefig(target, **options)
 
 
-def rewrite(figure, style: NumberStyle) -> None:
+def rewrite(figure, style: "NumberStyle | Wording") -> None:
     """Every text of ``figure`` in ``style``, the tick labels included."""
     from matplotlib.text import Text
 
@@ -48,10 +55,36 @@ def rewrite(figure, style: NumberStyle) -> None:
                 if not getattr(formatter, "written_in", None):
                     put(_formatter(formatter, style))
     for text in figure.findobj(Text):
-        text.set_text(style(text.get_text()))
+        text.set_text(_text(text.get_text(), style))
+    for note in figure.texts:
+        _keep_inside(figure, note)
 
 
-def _formatter(inner, style: NumberStyle):
+def _text(text: str, style: "NumberStyle | Wording") -> str:
+    """One text of a chart. Lines of their own (``on site`` over ``(n = 80)``)
+    stay lines; what the chart has wrapped over several lines is put together
+    again before it is translated."""
+    if "\n" in text and getattr(style, "language", "en") != "en":
+        lines = text.split("\n")
+        if any(style.sentence(line) is None for line in lines):
+            whole = style.sentence(re.sub(r"(?<!-)\n", " ", text).replace("\n", ""))
+            if whole is not None:
+                return textwrap.fill(whole, max(map(len, lines)))
+    return style(text)
+
+
+def _keep_inside(figure, note) -> None:
+    """A line under the plot that has become longer than the picture is wide
+    goes on a second line."""
+    box, width = note.get_window_extent(), figure.bbox.width
+    if box.x0 >= 0 and box.x1 > width:
+        text = note.get_text().replace("\n", " ")
+        longest = max(map(len, note.get_text().split("\n")))
+        room = (width - 2 * box.x0) / box.width         # the same margin on both sides
+        note.set_text(textwrap.fill(text, max(20, int(longest * room))))
+
+
+def _formatter(inner, style: "NumberStyle | Wording"):
     """``inner`` with its labels in ``style``. Tick labels are made anew at
     each drawing, so they are rewritten where they are made."""
     from matplotlib.ticker import Formatter
@@ -67,10 +100,10 @@ def _formatter(inner, style: NumberStyle):
             inner.set_locs(locs)
 
         def __call__(self, x, pos=None):
-            return style(inner(x, pos))
+            return _text(inner(x, pos), style)
 
         def format_ticks(self, values):
-            return [style(label) for label in inner.format_ticks(values)]
+            return [_text(label, style) for label in inner.format_ticks(values)]
 
         def get_offset(self):
             return style(inner.get_offset())

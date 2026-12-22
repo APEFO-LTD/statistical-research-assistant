@@ -14,7 +14,7 @@ Mediācijas modelis jautā, vai X ir saistīts ar Y *caur* trešo mainīgo M: va
 | *a* × *b* | Netiešais efekts | {{med.indirect}} |
 | *c*′ | Tiešais efekts, X → Y, ņemot vērā M | {{med.direct}} |
 
-Programma aprēķina to pašu modeli, ko PROCESS 4. modelis, ar vienu līdz četriem paralēliem mediatoriem. Netiešā efekta intervālu tā iegūst ar butstrapa metodi: 5000 izlases ar nemainīgu sēklu, tāpēc katru reizi iegūstat to pašu intervālu.
+Programma aprēķina to pašu modeli, ko PROCESS 4. modelis, ar vienu līdz četriem paralēliem mediatoriem. Netiešā efekta intervālu tā iegūst ar butstrapa metodi: 5000 izlases ar nemainīgu sākumvērtību, tāpēc katru reizi iegūstat to pašu intervālu.
 
 ## Piemērs
 

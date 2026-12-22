@@ -30,6 +30,7 @@ from datetime import datetime
 from pathlib import Path
 
 from docx import Document
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
 from docx.oxml import OxmlElement
@@ -39,6 +40,7 @@ from docx.shared import Inches, Pt
 import app_identity
 from interpretation_docx import _figure_body, _style, _table_borders
 from number_style import PROGRAM
+from table_layout import Layout, layout
 
 MAX_BLOCKS = 200
 MAX_TABLE_CELLS = 20_000
@@ -46,7 +48,7 @@ MAX_TABLE_CELLS = 20_000
 LABELS = {
     "en": {
         "default_title": "Research report", "contents": "Results in this report",
-        "table": "Table", "figure": "Figure", "note": "Note.",
+        "table": "Table {number}", "figure": "Figure {number}", "note": "Note.",
         "warnings": "Warnings from the analysis:", "needs_review": "needs review",
         "stale_note": "This result was calculated before these changes: {reasons}. "
                       "Recalculate it before using it.",
@@ -61,11 +63,11 @@ LABELS = {
                      "the text can be edited freely. Verify assumptions and the requirements of "
                      "your journal or institution before submission.",
         "figure_title": "Chart of the result",
-        "page": "Page",
+        "page": "Page {number}",
     },
     "lv": {
         "default_title": "Pētījuma atskaite", "contents": "Rezultāti šajā atskaitē",
-        "table": "Tabula", "figure": "Attēls", "note": "Piezīme.",
+        "table": "{number}. tabula", "figure": "{number}. attēls", "note": "Piezīme.",
         "warnings": "Analīzes brīdinājumi:", "needs_review": "jāpārskata",
         "stale_note": "Šis rezultāts aprēķināts pirms šīm izmaiņām: {reasons}. "
                       "Pirms izmantošanas pārrēķiniet to.",
@@ -81,11 +83,11 @@ LABELS = {
                      "tekstu var brīvi rediģēt. Pirms iesniegšanas pārbaudiet pieņēmumus un "
                      "žurnāla vai iestādes prasības.",
         "figure_title": "Rezultāta diagramma",
-        "page": "Lappuse",
+        "page": "{number}. lpp.",
     },
     "ru": {
         "default_title": "Исследовательский отчёт", "contents": "Результаты в этом отчёте",
-        "table": "Таблица", "figure": "Рисунок", "note": "Примечание.",
+        "table": "Таблица {number}", "figure": "Рисунок {number}", "note": "Примечание.",
         "warnings": "Предупреждения анализа:", "needs_review": "требует проверки",
         "stale_note": "Этот результат рассчитан до следующих изменений: {reasons}. "
                       "Пересчитайте его перед использованием.",
@@ -101,7 +103,7 @@ LABELS = {
                      "можно свободно редактировать. Перед подачей проверьте допущения и "
                      "требования журнала или учреждения.",
         "figure_title": "График результата",
-        "page": "Страница",
+        "page": "Страница {number}",
     },
 }
 
@@ -131,7 +133,8 @@ class ReportBlock:
 
 
 def _studio_figure(entry, numbers=PROGRAM):
-    """(png, title, note) of the chart view chosen for the report, or None."""
+    """(png, title, note) of the chart view chosen for the report, or None;
+    ``numbers`` is the wording of the report (``result_language.Wording``)."""
     state = getattr(entry, "charts", None)
     if state is None or getattr(state, "report", None) is None:
         return None
@@ -181,12 +184,49 @@ def _header_footer(document, running_head: str, labels: dict) -> None:
     header.alignment = WD_ALIGN_PARAGRAPH.LEFT
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    footer.add_run(labels["page"] + " ")
+    before, after = labels["page"].split("{number}")
+    if before:
+        footer.add_run(before)
     _page_field(footer)
+    if after:
+        footer.add_run(after)
+
+
+class _Pages:
+    """The pages of a document: portrait, turned on their side for a table
+    that needs it and back for what comes after it."""
+
+    def __init__(self, document):
+        self.document, self.turned = document, False
+
+    def _width(self, turned: bool) -> float:
+        section = self.document.sections[-1]
+        sides = sorted((section.page_width, section.page_height))
+        return (sides[turned] - section.left_margin - section.right_margin) / Inches(1)
+
+    def turn(self, turned: bool) -> bool:
+        """Whether a new page was begun for it."""
+        if turned == self.turned:
+            return False
+        section = self.document.add_section(WD_SECTION.NEW_PAGE)
+        width, height = sorted((section.page_width, section.page_height), reverse=turned)
+        section.page_width, section.page_height = width, height
+        section.orientation = WD_ORIENT.LANDSCAPE if turned else WD_ORIENT.PORTRAIT
+        self.turned = turned
+        return True
+
+    def table(self, label: str, table) -> None:
+        """The caption and the table under it, on a page they fit on."""
+        fit = layout(table.columns, table.rows, portrait=self._width(False),
+                     landscape=self._width(True))
+        self.turn(fit.landscape)
+        _caption(self.document, label, str(table.title))
+        _word_table(self.document, table, fit)
 
 
 def _caption(document, label: str, title: str) -> None:
     number = document.add_paragraph()
+    number.paragraph_format.space_before = Pt(10)        # not on the last line of a table
     number.paragraph_format.keep_with_next = True
     number.add_run(label).bold = True
     heading = document.add_paragraph()
@@ -194,7 +234,7 @@ def _caption(document, label: str, title: str) -> None:
     heading.add_run(title).italic = True
 
 
-def _word_table(document, table) -> None:
+def _word_table(document, table, fit: Layout) -> None:
     columns = [str(c) for c in table.columns]
     rows = [[str(v) for v in row] for row in table.rows]
     if not columns or len(columns) * (len(rows) + 1) > MAX_TABLE_CELLS:
@@ -219,6 +259,30 @@ def _word_table(document, table) -> None:
             for paragraph in cell.paragraphs:
                 paragraph.paragraph_format.line_spacing = 1
     _table_borders(word)
+    _fit(word, fit)
+
+
+def _fit(word, fit: Layout) -> None:
+    """The widths and the type size of the layout; no row is torn between two
+    pages."""
+    word.autofit = False
+    for column, width in zip(word.columns, fit.widths):
+        column.width = Inches(width)
+    for row in word.rows:
+        whole = OxmlElement("w:cantSplit")
+        whole.set(qn("w:val"), "true")
+        row._tr.get_or_add_trPr().append(whole)
+        for cell, width in zip(row.cells, fit.widths):
+            cell.width = Inches(width)
+            if fit.size != 12:                           # the type of the document
+                for paragraph in cell.paragraphs:
+                    for run in paragraph.runs:
+                        run.font.size = Pt(fit.size)
+                    # The mark at its end too: it sets the height of an empty cell.
+                    mark, size = OxmlElement("w:rPr"), OxmlElement("w:sz")
+                    size.set(qn("w:val"), str(2 * fit.size))
+                    mark.append(size)
+                    paragraph._p.get_or_add_pPr().append(mark)
 
 
 def _paragraphs(document, text: str) -> None:
@@ -271,8 +335,10 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
         document.add_paragraph(f"{number}. {block.title}{marker}")
 
     table_number = figure_number = 0
+    pages = _Pages(document)
     for number, block in enumerate(blocks, start=1):
-        document.add_page_break()
+        if not pages.turn(False):
+            document.add_page_break()
         marker = f" — {labels['needs_review']}" if block.stale else ""
         document.add_heading(f"{number}. {block.title}{marker}", level=1)
         line = document.add_paragraph()
@@ -285,11 +351,13 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
         _paragraphs(document, block.report)
         for table in block.tables:
             table_number += 1
-            _caption(document, f"{labels['table']} {table_number}", str(table.title or block.title))
-            _word_table(document, table)
+            pages.table(labels["table"].format(number=table_number),
+                        _TableView(str(table.title or block.title), table.columns, table.rows))
+        if block.figure or block.warnings or block.note.strip():
+            pages.turn(False)
         if block.figure:
             figure_number += 1
-            _caption(document, f"{labels['figure']} {figure_number}",
+            _caption(document, labels["figure"].format(number=figure_number),
                      block.figure_title or f"{labels['figure_title']}: {block.title}")
             # A Chart Studio figure has no caption band to remove.
             document.add_picture(_figure_body(block.figure, "" if block.figure_from_studio
@@ -310,7 +378,8 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
             paragraph.add_run(labels["researcher_note"]).italic = True
             paragraph.add_run(" " + block.note.strip())
 
-    document.add_page_break()
+    if not pages.turn(False):
+        document.add_page_break()
     document.add_heading(labels["provenance"], level=1)
     document.add_paragraph(labels["provenance_note"])
     provenance = document.add_table(rows=1, cols=len(labels["columns"]))
@@ -361,9 +430,13 @@ def build_research_docx(plan, *, version: str = "",
         project=plan.project or title))
     note.runs[0].italic = True
     table_number = figure_number = 0
+    pages = _Pages(document)
     for number, section in enumerate(plan.sections, start=1):
+        pages.turn(False)
         document.add_heading(f"{number}. {section.title}", level=1)
         for item in section.items:
+            if item.kind != "table":
+                pages.turn(False)
             if item.kind == "heading":
                 document.add_heading(item.text, level=2)
             elif item.kind == "subheading":
@@ -382,11 +455,11 @@ def build_research_docx(plan, *, version: str = "",
                     paragraph.add_run(item.text).italic = True
             elif item.kind == "table":
                 table_number += 1
-                _caption(document, f"{labels['table']} {table_number}", item.title)
-                _word_table(document, _TableView(item.title, item.columns, item.rows))
+                pages.table(labels["table"].format(number=table_number),
+                            _TableView(item.title, item.columns, item.rows))
             elif item.kind == "figure" and item.image:
                 figure_number += 1
-                _caption(document, f"{labels['figure']} {figure_number}", item.title)
+                _caption(document, labels["figure"].format(number=figure_number), item.title)
                 document.add_picture(_figure_body(item.image, "" if item.studio else item.section),
                                      width=Inches(6.0))
                 if item.note.strip():

@@ -11,6 +11,8 @@ see docs/UX_STAGE33_SPEC.md §9.
 
 from __future__ import annotations
 
+import re
+
 import app_identity as _identity
 
 LANGS = ("en", "lv", "ru")
@@ -1415,7 +1417,7 @@ T: dict[str, tuple[str, str, str]] = {
                             "Экспортировать отчёт Word…"),
     "reports.export_docx_note": (
         "The Word report holds every result above in this order: the engine's text, editable Word tables numbered Table 1…n, figures numbered Figure 1…n, page numbers and an appendix with where each result comes from. Each export is a new file, so your edits in an earlier file are never replaced.",
-        "Word atskaitē ir visi iepriekš minētie rezultāti šādā secībā: dzinēja teksts, rediģējamas Word tabulas (Tabula 1…n), attēli (Attēls 1…n), lappušu numuri un pielikums ar katra rezultāta izcelsmi. Katrs eksports ir jauns fails, tāpēc jūsu labojumi iepriekšējā failā netiek aizstāti.",
+        "Word atskaitē ir visi iepriekš minētie rezultāti šādā secībā: dzinēja teksts, rediģējamas Word tabulas (1. tabula, 2. tabula …), attēli (1. attēls, 2. attēls …), lappušu numuri un pielikums ar katra rezultāta izcelsmi. Katrs eksports ir jauns fails, tāpēc jūsu labojumi iepriekšējā failā netiek aizstāti.",
         "Отчёт Word содержит все результаты выше в этом порядке: текст движка, редактируемые таблицы Word (Таблица 1…n), рисунки (Рисунок 1…n), номера страниц и приложение о происхождении каждого результата. Каждый экспорт — новый файл, поэтому ваши правки в прежнем файле никогда не заменяются.",
     ),
     "reports.stale_block": (
@@ -2749,9 +2751,8 @@ _SAI_TEXTS = {
         "Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated.",
         "Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta.",
         "Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано."),
-    "reports.drawing": ("Drawing the figures with a decimal comma…",
-                        "Zīmē attēlus ar decimālkomatu…",
-                        "Рисунки перерисовываются с десятичной запятой…"),
+    "reports.drawing": ("Drawing the figures for the report…", "Zīmē attēlus atskaitei…",
+                        "Рисунки перерисовываются для отчёта…"),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)
@@ -2811,7 +2812,7 @@ T.update({
     ),
     "why.friedman": (
         "The measurements are ordinal, so the Friedman test compares ranks within each person.",
-        "Mērījumi ir ordināli, tāpēc Frīdmena tests salīdzina rangus katra cilvēka ietvaros.",
+        "Mērījumi ir ordināli, tāpēc Frīdmana tests salīdzina rangus katra cilvēka ietvaros.",
         "Измерения порядковые, поэтому критерий Фридмана сравнивает ранги внутри каждого человека.",
     ),
     "why.rm_anova": (
@@ -2896,7 +2897,7 @@ T.update({
     ),
     "alt.friedman": (
         "The Friedman test compares ranks within people instead of means.",
-        "Frīdmena tests salīdzina rangus cilvēku ietvaros, nevis vidējos.",
+        "Frīdmana tests salīdzina rangus cilvēku ietvaros, nevis vidējos.",
         "Критерий Фридмана сравнивает ранги внутри людей вместо средних.",
     ),
     "alt.spearman": (
@@ -3513,7 +3514,7 @@ T.update({
     "sample.factor": ("Factor analysis", "Faktoru analīze", "Факторный анализ"),
     "page.failed": ("This page could not be shown", "Šo lapu neizdevās parādīt",
                     "Не удалось показать эту страницу"),
-    "results.table_number": ("Table {number}", "Tabula {number}", "Таблица {number}"),
+    "results.table_number": ("Table {number}", "{number}. tabula", "Таблица {number}"),
     "q.template.psychology": ("Psychology / Likert", "Psiholoģija / Likerta skala",
                               "Психология / шкала Лайкерта"),
     "q.template.demographics": ("Demographics", "Demogrāfija", "Демография"),
@@ -5622,7 +5623,7 @@ LABELS: dict[str, tuple[str, str]] = {
     "Holm (familywise error)": ("Holms (kopējā kļūda)", "Холм (групповая ошибка)"),
     "Benjamini–Hochberg (false discovery rate)": ("Benjamini–Hohbergs (kļūdaino atklājumu daļa)",
                                                   "Бенджамини–Хохберг (доля ложных открытий)"),
-    "Bonferroni (familywise error)": ("Bonferoni (kopējā kļūda)", "Бонферрони (групповая ошибка)"),
+    "Bonferroni (familywise error)": ("Bonferroni (kopējā kļūda)", "Бонферрони (групповая ошибка)"),
     "None (raw p only)": ("Nav (tikai neapstrādātās p)", "Нет (только исходные p)"),
     "Kendall’s τ-b": ("Kendala τ-b", "τ-b Кендалла"),
     "Spearman p-value": ("Spīrmena p vērtība", "p-значение Спирмена"),
@@ -5642,11 +5643,31 @@ LABELS: dict[str, tuple[str, str]] = {
     "One-way ANOVA": ("Vienfaktora ANOVA", "Однофакторный ANOVA"),
     "Wilcoxon signed-rank": ("Vilkoksona zīmju rangu tests", "Критерий знаковых рангов Уилкоксона"),
     "Paired-samples t-test": ("Pāru izlašu t tests", "t-критерий для парных выборок"),
-    "Friedman test": ("Frīdmena tests", "Критерий Фридмана"),
+    "Friedman test": ("Frīdmana tests", "Критерий Фридмана"),
     "Repeated-measures ANOVA": ("Atkārtoto mērījumu ANOVA", "ANOVA повторных измерений"),
     "I reviewed the outcome distributions, outliers and group sizes": (
         "Es pārskatīju rezultātu sadalījumus, izlēcējus un grupu lielumus",
         "Я проверил(а) распределения, выбросы и размеры групп"),
+    # D35: the other names of methods that a report writes beside a hypothesis or
+    # a task. LV/RU drafts — needs native review.
+    "Explore distributions (boxplot, Q–Q)": (
+        "Sadalījuma izpēte (kastes diagramma, Q–Q)",
+        "Изучение распределений (ящичковая диаграмма, Q–Q)"),
+    "Cronbach’s α": ("Kronbaha α", "α Кронбаха"),
+    "McDonald’s ω + item analysis": (
+        "Makdonalda ω un apgalvojumu analīze", "ω Макдональда и анализ пунктов"),
+    "Scale quality: α, ω and item diagnostics": (
+        "Skalas kvalitāte: α, ω un apgalvojumu diagnostika",
+        "Качество шкалы: α, ω и диагностика пунктов"),
+    "Descriptive statistics of many variables": (
+        "Daudzu mainīgo aprakstošā statistika", "Описательная статистика многих переменных"),
+    "Chi-square test of independence": (
+        "Hī kvadrāta neatkarības tests", "Критерий независимости хи-квадрат"),
+    "ANCOVA / general linear model": (
+        "ANCOVA / vispārīgais lineārais modelis", "ANCOVA / общая линейная модель"),
+    "Groups compared on several outcomes": (
+        "Grupu salīdzinājums pēc vairākiem rezultāta mainīgajiem",
+        "Сравнение групп по нескольким зависимым переменным"),
     # Stage 37 (Issue #66). LV/RU drafts — needs native review.
     "Linear model with categorical covariates": (
         "Lineārais modelis ar kategoriāliem kovariātiem",
@@ -5735,6 +5756,28 @@ def label(language: str, english: str) -> str:
 
         return tr(language, english)
     return row[0] if language == "lv" else row[1]
+
+
+_LEVEL_CHANGE = re.compile(
+    r"^measurement level of (?P<name>.+) changed \((?P<old>\S+) → (?P<new>[^)]+)\)$")
+
+
+def stale_reason(language: str, reason: str) -> str:
+    """Why a result is outdated: a project keeps the reason in English, like
+    the reports of the engine; here it is in ``language``."""
+    for start, key in (("data changed", "data"), ("dataset removed", "dataset_removed"),
+                       ("recalculated", "differs"), ("removed from", "removed")):
+        if reason.startswith(start):
+            return t(language, f"project.stale.{key}")
+    match = _LEVEL_CHANGE.match(reason)
+    if match is None:
+        return reason
+
+    def level(value: str) -> str:
+        return t(language, f"level.{value}" if f"level.{value}" in T else "level.unknown")
+    return t(language, "project.stale.level", name=match["name"], old=level(match["old"]),
+             new=level(match["new"]))
+
 
 # Plural forms: en (one, other); lv (one, other, zero); ru (one, few, many).
 PLURALS: dict[str, dict[str, tuple[str, ...]]] = {

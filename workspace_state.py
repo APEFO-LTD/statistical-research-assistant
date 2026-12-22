@@ -16,12 +16,15 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 import itertools
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 
 import pandas as pd
 
 from number_style import PROGRAM, STYLES, NumberStyle
 from variable_rules import looks_like_identifier
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 LEVELS = ("unknown", "id", "nominal", "ordinal", "scale")
 ANALYSIS_LEVELS = ("nominal", "ordinal", "scale")
@@ -606,21 +609,26 @@ class ResearchSession:
     def report_entries(self) -> list[ResultEntry]:
         return [e for e in (self.result(i) for i in self.report_order) if e is not None]
 
-    def combined_report(self, study_title: str = "", numbers: NumberStyle = PROGRAM) -> str:
-        """Plain-text report made ONLY of the engine's own report texts, their
-        numbers written in ``numbers`` (D34)."""
+    def combined_report(self, study_title: str = "",
+                        numbers: "NumberStyle | Wording" = PROGRAM) -> str:
+        """Plain-text report made ONLY of the engine's own report texts, in the
+        language and notation of ``numbers`` (D34, D35)."""
+        from research_report import _reasons, text
+
+        language = getattr(numbers, "language", "en")
         parts = []
         if study_title.strip():
             parts += [study_title.strip(), "=" * len(study_title.strip()), ""]
         for number, entry in enumerate(self.report_entries(), start=1):
-            heading = f"{number}. {entry.run.title}"
+            title = numbers(entry.run.title) if language != "en" else entry.run.title
+            heading = f"{number}. {title}"
             parts += [
                 heading, "-" * len(heading),
-                f"Dataset: {entry.dataset} ({entry.rows} rows) · "
-                f"calculated {entry.created:%Y-%m-%d %H:%M}",
+                text(language, "plain_line", name=entry.dataset, rows=entry.rows,
+                     when=f"{entry.created:%Y-%m-%d %H:%M}"),
             ]
             if entry.stale_reasons:
-                parts.append("Needs review: calculated before these changes: "
-                             + "; ".join(entry.stale_reasons) + ".")
+                parts.append(text(language, "stale",
+                                  reasons=_reasons(language, entry.stale_reasons)))
             parts += ["", numbers(entry.run.report.strip()), ""]
         return "\n".join(parts).rstrip() + "\n"

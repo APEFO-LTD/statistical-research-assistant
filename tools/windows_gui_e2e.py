@@ -3907,6 +3907,8 @@ CONFIRMATIONS_PROJECT = "Fictional confirmations study"
 REPORT_PROJECT = "Fictional report composition"
 SECOND_REPORT_PROJECT = "Fictional second study"
 DESCRIPTIVE_UCLA = "Descriptive: UCLA"                     # the describe result's title
+# D35: the same two results as a Latvian report names them, in that order.
+TITLES_LV = ["Aprakstošā statistika: UCLA", "Spīrmena ρ: UCLA ar citiem mainīgajiem (skaits: 8)"]
 REPORT_TITLE = "Fictional loneliness study"
 REPORT_NOTE = "Fictional reading: loneliness goes with more cautious action."
 LEFT_OUT = "limitations"                                  # the section left out (research_report)
@@ -4413,13 +4415,14 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the Word report: the chosen order, nothing left out shown"):
         order = report_order(path, "lv")
         journey.facts["word_report_order"] = order
-        expect(order.get("data_and_sample") == [DESCRIPTIVE_UCLA, batch]
-               and order.get("appendix") == [DESCRIPTIVE_UCLA, batch],
+        expect(order.get("data_and_sample") == TITLES_LV and order.get("appendix") == TITLES_LV,
                f"results in the Word report: {order}")
         from docx import Document
 
         document = Document(str(path))
         text = "\n".join(p.text for p in document.paragraphs)
+        expect(DESCRIPTIVE_UCLA not in text and batch not in text and "1. tabula" in text,
+               "the Latvian report names a result in English, or a table not as Latvian does")
         headings = [p.text for p in document.paragraphs if p.style.name.startswith("Heading")]
         journey.facts["word_report_headings"] = headings
         left_out = rr.text("lv", LEFT_OUT)

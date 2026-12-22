@@ -323,9 +323,9 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertEqual(label(again, "reports-export-docx"), T("reports.export_docx"))
                 again.click("reports-export-docx")
                 path = again.saved[-1]
+                # D35: a Latvian report names the results in Latvian; the order is the same.
                 self.assertEqual(e2e.report_order(path, "lv"), {
-                    "data_and_sample": [e2e.DESCRIPTIVE_UCLA, batch],
-                    "appendix": [e2e.DESCRIPTIVE_UCLA, batch]})
+                    "data_and_sample": e2e.TITLES_LV, "appendix": e2e.TITLES_LV})
                 from docx import Document
 
                 document = Document(str(path))
@@ -339,6 +339,9 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertTrue(any(rr.text("lv", "descriptives") in h for h in headings))
                 self.assertFalse(any(rr.text("lv", e2e.LEFT_OUT) in h for h in headings))
                 self.assertNotIn(rr.text("lv", e2e.LEFT_OUT), text)
+                self.assertIn("1. tabula", text)
+                for english in (e2e.DESCRIPTIVE_UCLA, batch):
+                    self.assertNotIn(english, text)
 
                 # A second project created in the hub shows none of it.
                 create_project_in_ui(again, e2e.SECOND_REPORT_PROJECT)

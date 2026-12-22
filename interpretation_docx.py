@@ -22,6 +22,7 @@ from PIL import Image
 from apa_figures import (
     default_section_figure_note,
     section_embeds_figure_header,
+    title_rows,
 )
 from interpretation_wizard import (
     AnalysisEvidence, interpretation_summary, source_references,
@@ -147,6 +148,9 @@ def _figure_body(image: bytes, section: str) -> BytesIO:
         if y_bottom - y_top < 50:
             raise ValueError("Chart is too short to remove embedded captions.")
         graphic = graphic.crop((0, y_top, graphic.width, y_bottom))
+    elif title_rows(graphic, section):
+        # The caption of the document takes the place of the chart's own title.
+        graphic = graphic.crop((0, title_rows(graphic, section), graphic.width, graphic.height))
     output = BytesIO()
     graphic.save(output, format="PNG")
     output.seek(0)

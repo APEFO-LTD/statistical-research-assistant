@@ -26,7 +26,7 @@ You wrote it before any result existed, and the program records that.
 ## 4. Export
 
 1. Open *Reports*. Look at the order of the sections and leave out what you do not need.
-2. Choose the language of the report. *Numbers in the report* follows it: a decimal comma in Latvian and Russian, a point in English. Press *Export Word report*.
+2. Choose the language of the report. Its headings, the texts and tables of the results and the words in the figures are written in it, and so are the numbers: with a decimal comma in Latvian and Russian, with a point in English. Press *Export Word report*.
 3. Open the file in Word. The text and the tables can be edited.
 
 ## 5. Read it like an examiner

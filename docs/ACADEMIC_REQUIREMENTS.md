@@ -65,7 +65,7 @@ The data are in `handbook/academic_requirements.json`. The table below, the Hand
 - **Programme.** Among the documents read, the detailed statistical rules are at this level, in the psychology programmes of RSU and DU: minimum samples, what to report for each test, decimals, the correlation table.
 - **AI tools.** LU and DU let the lecturer allow or forbid them, and both forbid giving personal data to them. RSU, LU ESZF, RTU IEVF and RTU DITEF require their use to be stated in the thesis. The LU biology guide describes a thesis as made *without* them.
 - **Common ground** of the psychology guides: name the program and its version; report the reliability of an adapted instrument first; two decimals, a decimal comma and a zero before it in Latvian; APA tables with horizontal lines.
-- **Numbers in Latvian differ from the program's.** On the screen the program writes `p = .013` in every language, as APA does in English. The RSU and DU psychology guides ask for `p = 0,013`, and a Latvian or Russian report is written that way (D34).
+- **Numbers in Latvian differ from the program's.** On the screen the program writes `p = .013` in every language, as APA does in English. The RSU and DU psychology guides ask for `p = 0,013`, and a Latvian or Russian report is written that way (D34). Its results are in that language too (D35).
 
 ## 3. The program against these requirements
 
@@ -83,6 +83,7 @@ What the program does today, checked in the code on 2026-12-22.
 | Line spacing 1.5 | LU, RSU, RTU, DU | Double, as APA 7 asks | Setting |
 | Margins 20–30 mm by faculty | LU ESZF, RTU, DU | 25.4 mm on every side | Setting |
 | Figure title below the figure | LU ESZF, RTU | Above, as APA 7 asks | Setting |
+| Thesis in Latvian | LU (whole university) | The report is in its language: headings, the results' texts and tables, the words in the figures, *1. tabula* and *1. attēls* (D35) | The screen and the files of a single result are in English; the Latvian sentences need a native review |
 | Decimal comma with a zero before it | RSU and DU psychology | The report (Word and text) follows its language: a comma in Latvian and Russian, in the text, the tables and the figures; *Numbers in the report* changes it (D34) | The screen, copied text and the English Word report of a single result keep the point |
 | Correlation table with each coefficient once | RSU psychology | A list of pairs, or a square matrix | A triangular Word table |
 | Minimum sample | RSU psychology (usually 30 in each compared group, 50 in a correlational study); DU psychology (preferably 50 in a sample) | Sample sizes are shown, not compared with a guide | A note, never a block |

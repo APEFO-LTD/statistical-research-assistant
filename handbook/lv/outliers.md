@@ -1,13 +1,13 @@
 ---
 title: Izlēcēji un ietekmīgi gadījumi
 summary: Kā atrast galējas vērtības, izlemt, ko ar tām darīt, un ziņot par lēmumu.
-keywords: izlēcējs, galējā vērtība, kastu diagramma, Kuka attālums, ietekme, izslēgšana, z vērtība, outlier, Cook
+keywords: izlēcējs, galējā vērtība, kastes diagramma, kastu diagramma, Kuka attālums, ietekme, izslēgšana, z vērtība, outlier, Cook
 ---
 Izlēcējs ir vērtība tālu no pārējām. Tā var būt kļūda, cita veida gadījums vai vienkārši parasta sadalījuma garākā aste.
 
 ## Atrast
 
-- **Kastu diagramma** atzīmē punktus, kas no kastes ir tālāk par 1,5 kastes garumiem. 200 cilvēku izlasē viens vai divi tādi punkti ir parasti.
+- **Kastes diagramma** atzīmē punktus, kas no kastes ir tālāk par 1,5 kastes garumiem. 200 cilvēku izlasē viens vai divi tādi punkti ir parasti.
 - **Izkliedes diagramma** parāda punktu, kas ir neparasts tikai kā kombinācija.
 - **Kuka attālums** regresijā rāda, cik daudz mainītos rezultāts bez šī gadījuma. Programma saskaita gadījumus virs ierastās robežas 4/*N*.
 

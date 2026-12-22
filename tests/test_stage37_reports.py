@@ -341,6 +341,11 @@ class WorkspaceReportTests(Case):
             text = self.text(document)
             self.assertIn(fragment, text)
             self.assertIn(DEVIATION_REASON, text)
+            # D35: the name the program gave the analysis in English.
+            self.assertNotIn("UCLA with 8 variables", text)
+            self.assertRegex(text, {"lv": r"H1 pārbauda “UCLA [^”]*8[^”]*”: Spīrmena ρ",
+                                    "ru": r"H1 проверяется анализом «UCLA [^»]*8[^»]*»: ρ Спирмена"
+                                    }[language])
             self.assertNotRegex(self.hypotheses(document, language), VERDICTS[language])
 
     def test_a_stale_result_and_a_result_left_out_are_reported_as_such(self):

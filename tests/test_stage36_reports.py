@@ -183,7 +183,11 @@ class ReportsPageTests(unittest.TestCase):
         text = "\n".join(p.text for p in document.paragraphs)
         self.assertIn("UCLA relates to coping", text)
         self.assertIn("post hoc", text)
-        self.assertIn(entry.run.title, text)
+        # D35: the result is named in the language of the report; the project
+        # keeps the engine's own title.
+        self.assertEqual(entry.run.title, "Spearman ρ: UCLA with 8 variables")
+        self.assertIn("Spīrmena ρ: UCLA ar citiem mainīgajiem (skaits: 8)", text)
+        self.assertNotIn(entry.run.title, text)
 
 
 if __name__ == "__main__":

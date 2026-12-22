@@ -36,4 +36,6 @@ In the program, *Edit chart* changes titles, colours and fonts without touching 
 | APA 7 | Above | Above |
 | Many Latvian guidelines | Above | Below |
 
+In English and Russian the number stands after the word (*Table 1*, *Figure 1*), in Latvian before it (*1. tabula*, *1. attēls*). The Word report follows its language.
+
 Follow your programme. Refer to every table and figure in the text, before it appears.

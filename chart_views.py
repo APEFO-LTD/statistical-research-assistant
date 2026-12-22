@@ -253,8 +253,9 @@ class ChartState:
 
         The Word report sets its own numbered caption and note; the image
         then carries only the plot. A sequential layout contributes its first
-        figure. ``numbers`` is the notation of the report: the numbers the
-        chart writes follow it, the researcher's own words in it do not."""
+        figure. ``numbers`` is the wording of the report (its language and
+        notation): what the chart writes follows it, the researcher's own
+        title, note, labels and names do not."""
         if self.report is None:
             return None
         spec = replace(self.views[self.report], caption_in_image=False, figure_number=None)
@@ -265,8 +266,14 @@ class ChartState:
                                  spec.x_order, [unit for _, unit in spec.units])
         with written(numbers):
             png = cs.render(spec, data, "png", index=0)
-        return (png, numbers(cs.figure_title(spec, index)),
-                numbers(cs.figure_note(spec, data, index)))
+        title, note = cs.figure_title(spec, index), cs.figure_note(spec, data, index)
+        if not spec.title.strip():
+            title = numbers(title)
+        if not spec.note.strip():
+            if getattr(numbers, "language", "en") != "en":
+                note = note.removeprefix("Note.").strip()    # the report writes its own label
+            note = numbers(note)
+        return png, title, note
 
     # ------------------------------------------------------------- JSON
     def to_dict(self) -> dict[str, Any]:

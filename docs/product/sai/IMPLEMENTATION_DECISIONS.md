@@ -775,4 +775,29 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 
 **Pinned by** `tests/test_number_style.py`: every text, table cell and estimate of every method says the same numbers in both notations, read by a reader that shares nothing with the rule; no point is left in a text or a figure; the Word report compared cell by cell in both notations.
 
-**Not in this slice:** the number of decimals by quantity, spacing, margins and the place of a figure's title; the comma on the screen, in copied text and in Chart Studio's own files; the engine's sentences, which stay English in every language.
+**Not in this slice:** the number of decimals by quantity, spacing, margins and the place of a figure's title; the comma on the screen, in copied text and in Chart Studio's own files; the engine's sentences (D35).
+
+## D35. A report in Latvian or Russian is in that language to the last sentence (owner)
+
+**The need.** The headings of a Latvian report were Latvian; the results in it, their tables and the words in the figures were English, and a caption read *Tabula 1*, which is not how Latvian numbers a table. A thesis at the University of Latvia is normally written in Latvian (`docs/ACADEMIC_REQUIREMENTS.md`), so a student translated every result by hand, with the risk of saying something the test does not say. The owner chose this as the milestone after D34, with the captions *1. tabula* and *1. attēls*.
+
+**Decisions**
+
+- **The engine keeps writing English, and the project keeps that text.** A saved result is recognised by it, word for word, when its project opens (D34), so nothing in the engine and nothing in a project changes. The report is translated when it is written.
+- **By finished sentences, never word by word.** `result_phrases` holds each sentence, table head and label the engine can write, with fields for numbers and names, in English, Latvian and Russian. `result_language` recognises a sentence as a whole and writes the same sentence of the other language with the same fields. No model, no dictionary, no internet: the same result gives the same text every time.
+- **What is not recognised stays English as a whole**, is never translated in part, and is counted in the appendix (*Sentences without a translation, kept in English: 2*). A sentence that could be read in two ways, because a group is called *Food and drink*, is left alone unless the report knows that name.
+- **Numbers and names go over digit by digit and letter by letter.** The names of variables and groups are never declined or translated, and neither is an answer that looks like a word of the engine (*No*, *Mean*, *Not applicable*). The researcher's own texts are not read at all.
+- **No sentence says more than the English one.** The cautions stay: "tas nepierāda, ka grupas ir vienādas", "tā ir saistība, nevis cēlonisks efekts".
+- **A result calculated in a Latvian or Russian interface** (path models and batches write their text in the interface's language) is recognised in all three languages, so an English report of it is in English.
+- **What the report concludes from the engine's text** (small groups, unequal groups) is still read from the English original, so a translation cannot hide a limitation.
+- **Beside a hypothesis**, the method that ran has its name in the report's language, and so has an analysis the program named itself (*UCLA with 8 variables* → *UCLA ar 8 mainīgajiem*), whatever language the interface had at the time.
+- **One sign less:** the text of a family says `p (Holm) = < .001`. In Latvian and Russian it is `p (Holma korekcija) < 0,001`; the English sentence stays as the engine writes it, because projects are recognised by it. In the report's own table of effects the column *p* says `.041`, not `= .041`, in every language.
+- **Captions follow the language:** *1. tabula*, *1. attēls*, *1. lpp.* in Latvian, *Table 1*, *Figure 1* in English, *Таблица 1*, *Рисунок 1* in Russian. A figure no longer brings a second, English title of its own into the report.
+- **Tables fit the page** (`table_layout`): each column is as wide as its longest word needs, a wide table is set in smaller type, and one that still does not fit, such as the item diagnostics with 16 columns, gets a page on its side. This holds in every language.
+- **The appendix says that the program translated the results** and that the project holds the English text.
+
+**Pinned by** `tests/test_result_language.py`: every method in Latvian and Russian without an English word left, with the same numbers and names; every figure and every kind of chart, where no translated text may touch another one or leave the picture; the source of the engine read text by text, so that a new sentence without a translation fails; every entry of the table recognised, with the same fields and numbers in three languages; the Word report, its captions and its columns.
+
+**Unchanged:** the screen (*Results*), copied text, and the Word and text files of a single result, which stay English in every interface language; the machine-readable files; every statistic.
+
+**Not in this slice:** the screen in the interface's language; names of methods and options in the appendix table, which are the program's own keys; a native review of about 1,000 Latvian and Russian sentences (`DRAFT_TEXTS.md`).

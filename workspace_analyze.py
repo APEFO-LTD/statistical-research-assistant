@@ -15,7 +15,8 @@ import uuid
 
 import flet as ft
 
-from number_style import POINT, PROGRAM, STYLES, NumberStyle, usual
+from number_style import STYLES, NumberStyle, usual
+from result_language import Wording
 import research_handbook as rh
 import workspace_components as wc
 import workspace_handbook
@@ -2355,6 +2356,7 @@ class ReportsPage:
         # title is typed (a "hosted" control, Issue #80): see _preview_text.
         self._preview: ft.Text | None = None
         self._preview_look = None
+        self._wording: Wording | None = None
         self.hosted_now: list[ft.Control] = []
         from workspace_export import ExportPanel
 
@@ -2384,13 +2386,22 @@ class ReportsPage:
         from research_report import names_in
 
         key = self.app.session.report.numbers or usual(self.report_language())
-        if key == POINT:
-            return PROGRAM
         return NumberStyle(key).naming(*names_in(self.app.session.report_entries()))
+
+    def wording(self) -> Wording:
+        """The language and notation the report gives the engine's texts (D35).
+        One is kept while they and the names stay the same: it remembers what
+        it has translated, and the preview is written again at every letter
+        of the title."""
+        language, numbers = self.report_language(), self.number_style()
+        kept = self._wording
+        if kept is None or (kept.language, kept.numbers) != (language, numbers):
+            kept = self._wording = Wording(language, numbers)
+        return kept
 
     def report_text(self) -> str:
         """The report as plain text: what the preview shows and the TXT holds."""
-        return self.app.session.combined_report(self.study_title, self.number_style())
+        return self.app.session.combined_report(self.study_title, self.wording())
 
     def reset(self) -> None:
         """Another project: its report starts from its own settings; an
@@ -2526,16 +2537,18 @@ class ReportsPage:
         # specification (method, variables and options as it was run).
         from research_workflow import task_title
 
-        language, numbers = self.report_language(), self.number_style()
-        infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note, numbers=numbers,
+        language, wording = self.report_language(), self.wording().afresh()
+        charts = Wording(language, wording.numbers)      # Chart Studio draws with it
+        infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note, numbers=charts,
                                 task_title=task_title(language, entry.method or "",
                                                       entry.roles, entry.options)
                                 if entry.task_id and entry.method else "")
                  for entry in s.report_entries()]
-        inputs = rr.ReportInputs(title=self.study_title, language=self.report_language(),
+        wording.unknown.update(charts.unknown)           # what a chart left in English counts too
+        inputs = rr.ReportInputs(title=self.study_title, language=language,
                                  question=app.research_question(), results=infos,
-                                 sections=frozenset(self.sections), numbers=numbers,
-                                 libraries=library_versions())
+                                 sections=frozenset(self.sections), numbers=wording.numbers,
+                                 wording=wording, libraries=library_versions())
         if app.projects.active:
             project = app.projects.project
             inputs.project = app.projects.info().title
@@ -2559,20 +2572,22 @@ class ReportsPage:
         return inputs
 
     async def write_figures(self, inputs) -> None:
-        """Before a report with a decimal comma is written: the results' own
-        figures are drawn again with it, from the results they belong to
-        (charts from Chart Studio come drawn already). A figure that cannot
-        be drawn again is kept, and the report says so under it."""
+        """Before a report in Latvian or Russian, or with a decimal comma, is
+        written: the results' own figures are drawn again with its words and
+        numbers, from the results they belong to (charts from Chart Studio
+        come drawn already). A figure that cannot be drawn again is kept, and
+        the report says so under it."""
         import figure_numbers
 
-        app, numbers = self.app, inputs.numbers
+        # Its own object: a word of a figure is not a sentence of the report.
+        app, words = self.app, Wording(inputs.language, inputs.words().numbers)
         waiting = [info for info in inputs.results
                    if info.figure and not info.figure_from_studio]
-        if not numbers.changes or not waiting or "figures" not in inputs.sections:
+        if not words.changes or not waiting or "figures" not in inputs.sections:
             return
 
         def drawn(draw):
-            with figure_numbers.written(numbers):
+            with figure_numbers.written(words):
                 return draw()
 
         app.status(app.t("reports.drawing"))

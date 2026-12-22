@@ -394,6 +394,10 @@ reviewers; nothing was changed for them.
 
 ## 6. English-only text produced by engine and report modules
 
+> **Since D35** (`docs/product/sai/IMPLEMENTATION_DECISIONS.md`) a report in Latvian or Russian writes
+> these texts in its own language (`result_phrases.py`). On the screen, and in the files of a single
+> result, they are still in English. The list below is as it was found.
+
 These texts are built by the analysis engine or the report builder and
 reach LV/RU screens and documents in English. They are not in a text table,
 so the checker does not count them; the modules marked † are being changed by

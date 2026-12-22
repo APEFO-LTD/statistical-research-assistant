@@ -18,7 +18,7 @@ Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīga
 | Kvartiles | Lineāra interpolācija (7. tips) | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |
 | Makdonalda ω | Maksimālā ticamība uz korelācijām | Cits novērtētājs; otrais cipars aiz komata var atšķirties |
 | EFA | Faktoru skaitu izvēlaties jūs | Iestatiet to pašu metodi, skaitu un rotāciju; zīmes var būt pretējas |
-| Butstrapa intervāli | Nemainīga sēkla | Cita nejauša izloze; atšķiras pēdējie cipari |
+| Butstrapa intervāli | Nemainīga sākumvērtība (*seed*) | Cita nejauša izloze; atšķiras pēdējie cipari |
 
 ## Ja atšķirība ir liela
 
