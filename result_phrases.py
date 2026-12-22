@@ -2281,6 +2281,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Отдельные линии опущены для наглядности (N > {n})"),
     "Individual lines omitted above N = {n:n}": (
         "Atsevišķās līnijas izlaistas, ja N > {n}", "Отдельные линии опущены при N > {n}"),
+    "Measurement occasion": ("Mērījumu reize", "Момент измерения"),
+    "Items included": ("Iekļautie apgalvojumi", "Включённые пункты"),
     "Occasion mean": ("Mērījumu reizes vidējais", "Среднее момента измерения"),
     "Observed score": ("Novērotā vērtība", "Наблюдаемое значение"),
     "Individual trajectories and occasion means": (
@@ -2984,6 +2986,16 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Spearman’s ρ measures monotonic association, not causation.": (
         "Spīrmena ρ mēra monotonu saistību, nevis cēloņsakarību.",
         "ρ Спирмена измеряет монотонную связь, а не причинность."),
+    # A figure drawn for a page (D39): what its cells no longer say themselves.
+    "Each coefficient rests on {n:n} complete pairs.": (
+        "Pilno pāru skaits katram koeficientam: {n}.",
+        "Число полных пар для каждого коэффициента: {n}."),
+    "Each coefficient rests on {low:n} to {high:n} complete pairs.": (
+        "Pilno pāru skaits katram koeficientam: no {low} līdz {high}.",
+        "Число полных пар для каждого коэффициента: от {low} до {high}."),
+    "In each cell the observed count stands above the count expected under independence.": (
+        "Katrā šūnā augšā ir novērotais biežums, bet zem tā – neatkarības gadījumā sagaidāmais.",
+        "В каждой ячейке сверху наблюдаемая частота, а под ней — ожидаемая при независимости."),
     "N is the number of complete paired observations in each cell.": (
         "N ir pilno pāru skaits katrā šūnā.", "N — число полных пар в каждой ячейке."),
     "N/A indicates insufficient data or a constant variable.": (
@@ -3010,12 +3022,12 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Correlations are Pearson, not polychoric.": (
         "Izmantotas Pīrsona, nevis polihoriskās korelācijas.",
         "Использованы корреляции Пирсона, а не полихорические."),
-    "For oblimin, loadings are PATTERN coefficients; the right panel shows correlations between "
+    "For oblimin, loadings are PATTERN coefficients; the last plot shows correlations between "
     "extracted factors.": (
-        "Oblimin rotācijā rādītas SLODŽU matricas vērtības; labajā panelī ir iegūto faktoru "
+        "Oblimin rotācijā rādītas SLODŽU matricas vērtības; pēdējā grafikā ir iegūto faktoru "
         "savstarpējās korelācijas.",
-        "При вращении облимин показаны значения матрицы НАГРУЗОК; на правой панели — корреляции "
-        "между извлечёнными факторами."),
+        "При вращении облимин показаны значения матрицы НАГРУЗОК; на последнем графике — "
+        "корреляции между извлечёнными факторами."),
     "Boxes show median and interquartile range; whiskers use the 1.5 × IQR convention.": (
         "Kastes rāda mediānu un starpkvartiļu amplitūdu; ūsas – pēc 1.5 × IQR likuma.",
         "Ящики показывают медиану и межквартильный размах; усы — по правилу 1.5 × IQR."),
@@ -3076,15 +3088,15 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Сдвиг есть только на рисунке; все показатели рассчитаны по исходным измерениям."),
     "The plot does not imply causation.": (
         "Attēls nenorāda uz cēloņsakarību.", "Рисунок не указывает на причинность."),
-    "Diagonal in the left panel indicates perfect predictions; the middle panel helps inspect "
+    "Diagonal in the first plot indicates perfect predictions; the second plot helps inspect "
     "variance and nonlinearity.": (
-        "Kreisajā panelī diagonāle atbilst precīzai prognozei; vidējais panelis palīdz pārbaudīt "
+        "Pirmajā grafikā diagonāle atbilst precīzai prognozei; otrais grafiks palīdz pārbaudīt "
         "dispersiju un nelinearitāti.",
-        "На левой панели диагональ соответствует точному прогнозу; средняя панель помогает "
+        "На первом графике диагональ соответствует точному прогнозу; второй график помогает "
         "проверить дисперсию и нелинейность."),
-    "The right panel shows residual departures from normality.": (
-        "Labais panelis rāda atlikumu novirzes no normālā sadalījuma.",
-        "Правая панель показывает отклонения остатков от нормального распределения."),
+    "The third plot shows residual departures from normality.": (
+        "Trešais grafiks rāda atlikumu novirzes no normālā sadalījuma.",
+        "Третий график показывает отклонения остатков от нормального распределения."),
     "Diagnostics do not establish causality or independence.": (
         "Diagnostika nepierāda ne cēloņsakarību, ne neatkarību.",
         "Диагностика не доказывает ни причинность, ни независимость."),

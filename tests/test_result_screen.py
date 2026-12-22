@@ -40,6 +40,7 @@ from PIL import Image  # noqa: E402
 
 import apa_figures  # noqa: E402
 import figure_numbers  # noqa: E402
+import figure_page  # noqa: E402
 import image_clipboard  # noqa: E402
 from interpretation_docx import build_apa_docx  # noqa: E402
 import report_tables as rt  # noqa: E402
@@ -755,8 +756,11 @@ class FileTests(ScreenCase):
             image = Image.open(path)
             title = ws.app.session.result_title(entry)
             self.assertEqual(image.info["Title"], f"{number}: {title}")
-            note = ws.app.session.words(entry)(apa_figures.default_section_figure_note("groups"))
-            self.assertEqual(image.info["Description"], note)
+            # The chart's own note (D39): it says what the boxes and whiskers are.
+            with figure_page.for_page(figure_page.Page()):
+                own = figure_page.note_of(entry.run.draw())
+            self.assertIn("whiskers use the 1.5 × IQR convention", own)
+            self.assertEqual(image.info["Description"], ws.app.session.words(entry)(own))
             gray = np.asarray(image.convert("L"))
             self.assertTrue((gray[:, -max(4, image.width // 100):] > 240).all(),
                             "no text runs off the picture")

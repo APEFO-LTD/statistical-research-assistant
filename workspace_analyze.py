@@ -2393,18 +2393,25 @@ class ResultsPage:
         self.feedback[entry_id] = (self.app.t("results.copied"), "success")
         self.app.render()
 
-    async def grey_figure(self, entry) -> bytes | None:
-        """The result's figure in black and white, when the report has such
-        figures (D38); else None. Its words are those of the page."""
-        if not self.app.session.report.grey or not entry.run.png:
-            return None
-        drawn = await self.app.projects.redrawn(entry, self.app.session.words(entry), grey=True)
-        return drawn or grey_png(self._figure(entry)[0])
+    async def file_figure(self, entry) -> bytes | None:
+        """The result's figure for a file: drawn for the page of the report
+        (D39), in black and white if the report has such figures (D38), with
+        the words of this page. One that cannot be drawn again is the figure
+        of this page, at least without its colours; None when it is that."""
+        from interpretation_docx import figure_room
 
-    def export_payload(self, entry, kind: str, grey: bytes | None = None):
+        if not entry.run.png:
+            return None
+        report = self.app.session.report
+        drawn = await self.app.projects.redrawn(entry, self.app.session.words(entry),
+                                                grey=report.grey, page=figure_room(report.layout))
+        return drawn or (grey_png(self._figure(entry)[0]) if report.grey else None)
+
+    def export_payload(self, entry, kind: str, drawn: bytes | None = None):
         """(suggested name, writer(path)) — writers use the classic export
-        code. ``grey`` is the figure in black and white, if it is wanted."""
+        code. ``drawn`` is the figure drawn for the file (``file_figure``)."""
         from apa_figures import default_section_figure_note, make_apa7_export_png, plot_only
+        from figure_page import note_of, size_of
         from interpretation_docx import save_apa_docx
         from output_workspace import AnalysisOutput, save_selected_output
 
@@ -2416,10 +2423,11 @@ class ResultsPage:
             output = AnalysisOutput(title=title, report=self.complete_report(entry), png=run.png)
             return f"{section}_report.txt", lambda path: save_selected_output(path, output, "text")
         chart = entry.method or section
-        note = words(default_section_figure_note(chart))
         figure, kept = self._figure(entry) if run.png else (None, False)
-        figure = grey or figure
-        if kept:
+        figure = drawn or figure
+        # The chart's own note says what its boxes, bars and points are.
+        note = figure and note_of(figure) or words(default_section_figure_note(chart))
+        if kept and not size_of(figure):
             note += " " + self._kept_words()
         if kind == "image":
             def write_png(path):
@@ -2447,11 +2455,11 @@ class ResultsPage:
             self.feedback[entry.id] = (app.t("results.not_reproducible"), "warning")
             app.render()
             return
-        grey = None
+        drawn = None
         if kind != "text":
             await self.draw_figure(entry)
-            grey = await self.grey_figure(entry)
-        name, writer = self.export_payload(entry, kind, grey)
+            drawn = await self.file_figure(entry)
+        name, writer = self.export_payload(entry, kind, drawn)
         extension = name.rsplit(".", 1)[-1]
         outcome = await app.save_file(app.t("results.save_" + (
             "txt" if kind == "text" else "png" if kind == "image" else "docx")), name,
@@ -2799,27 +2807,56 @@ class ReportsPage:
         return inputs
 
     async def write_figures(self, inputs) -> None:
-        """Before a report in Latvian or Russian, with a decimal comma or in
-        black and white is written: the results' own figures are drawn again
-        with its words and numbers, from the results they belong to (charts
-        from Chart Studio come drawn already). A figure that cannot be drawn
-        again is kept, without its colours in black and white, and the report
-        says so under it when its words are not the report's."""
+        """Before a report is written, its figures are drawn once more for its
+        pages (D39), from the results they belong to: as wide as the text,
+        with letters of 10 points, with the report's words and numbers (D34,
+        D35) and in black and white if it has them so (D38). Their notes stand
+        under them as text. A figure that cannot be drawn again is kept,
+        without its colours in black and white; the report says so under it
+        when its words are not the report's, and :meth:`small_letters` tells
+        the researcher."""
+        from figure_page import note_of
+        from interpretation_docx import figure_room
+        from report_docx import _studio_figure
+
         # Its own object: a word of a figure is not a sentence of the report.
         app, words = self.app, Wording(inputs.language, inputs.words().numbers)
-        grey = app.session.report.grey
-        waiting = [info for info in inputs.results
-                   if info.figure and not info.figure_from_studio]
-        if not (words.changes or grey) or not waiting or "figures" not in inputs.sections:
+        report = app.session.report
+        grey, room = report.grey, figure_room(report.layout)
+        waiting = [info for info in inputs.results if info.figure]
+        if not waiting or "figures" not in inputs.sections:
             return
 
         app.status(app.t("reports.drawing"))
         for info in waiting:
             entry = app.session.result(info.id)
-            figure = None if entry is None else await app.projects.redrawn(entry, words, grey=grey)
+            if info.figure_from_studio:
+                studio = entry and await asyncio.to_thread(_studio_figure, entry, words, grey, room)
+                info.figure = studio[0] if studio else info.figure
+                continue
+            figure = None if entry is None else await app.projects.redrawn(
+                entry, words, grey=grey, page=room)
             info.figure_kept = figure is None and words.changes
+            info.figure_note = note_of(figure) if figure else ""
             info.figure = figure or (grey_png(info.figure) if grey else info.figure)
         app.status("")
+
+    def small_letters(self, inputs) -> str:
+        """After a report is written: which of its figures have letters smaller
+        than the guide of the chosen programme asks for, or than APA's 8
+        points without one. "" when none has."""
+        from figure_page import LETTERS
+        from interpretation_docx import letters_in
+
+        if "figures" not in inputs.sections:
+            return ""
+        report = self.app.session.report
+        least = LETTERS if report.programme else 8.0
+        small = [self.app.session.result_title(self.app.session.result(info.id))
+                 for info in inputs.results
+                 if info.figure and letters_in(info.figure, report.layout) < least]
+        return self.app.t("reports.small_letters", size=f"{least:g}",
+                          titles="; ".join(small)) if small else ""
 
     def _structure(self) -> ft.Control:
         """The fifteen sections: what each will contain, each can be left out."""
@@ -2937,7 +2974,8 @@ class ReportsPage:
                                       "docx", write)
         if outcome.saved:
             self._exported("docx")
-        self.feedback = (outcome.message, outcome.tone)
+        small = self.small_letters(inputs) if outcome.saved else ""
+        self.feedback = (" ".join(filter(None, (outcome.message, small))), outcome.tone)
         app.render()
 
     def _exported(self, kind: str) -> None:

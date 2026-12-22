@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import alone, savefig
+from figure_numbers import alone, ink_on, savefig
 
 
 @alone
@@ -28,12 +28,9 @@ def make_chi_square_chart(result) -> bytes:
             for j in range(cols):
                 observed = result.observed[i, j]
                 expected = result.expected[i, j]
-                color = (
-                    "white" if observed > result.observed.max() * 0.55
-                    else "black"
-                )
                 ax.text(j, i, f"O = {observed}\nE = {expected:.1f}",
-                        ha="center", va="center", fontsize=9, color=color)
+                        ha="center", va="center", fontsize=9,
+                        color=ink_on(heatmap.to_rgba(observed)))
         fig.colorbar(heatmap, ax=ax, shrink=0.78, label="Observed frequency")
         fig.text(0.07, 0.98, "Figure 6", weight="bold", fontsize=11, va="top")
         fig.text(

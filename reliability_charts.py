@@ -57,6 +57,7 @@ def make_reliability_chart(analysis) -> bytes:
         ax.set_yticks(positions, labels=labels)
         ax.invert_yaxis()
         ax.set_xlabel("Cronbach’s α")
+        ax.set_ylabel("Items included")
         ax.xaxis.set_major_formatter(
             FuncFormatter(lambda val, pos: apa_coefficient(val))
         )

@@ -54,6 +54,7 @@ LABELS = {
     "en": {
         "default_title": "Research report", "contents": "Results in this report",
         "table": "Table {number}", "figure": "Figure {number}", "note": "Note.",
+        "continued": "Figure {number} (continued)",
         "warnings": "Warnings from the analysis:", "needs_review": "needs review",
         "stale_note": "This result was calculated before these changes: {reasons}. "
                       "Recalculate it before using it.",
@@ -73,6 +74,7 @@ LABELS = {
     "lv": {
         "default_title": "Pētījuma atskaite", "contents": "Rezultāti šajā atskaitē",
         "table": "{number}. tabula", "figure": "{number}. attēls", "note": "Piezīme.",
+        "continued": "{number}. attēla turpinājums",
         "warnings": "Analīzes brīdinājumi:", "needs_review": "jāpārskata",
         "stale_note": "Šis rezultāts aprēķināts pirms šīm izmaiņām: {reasons}. "
                       "Pirms izmantošanas pārrēķiniet to.",
@@ -93,6 +95,7 @@ LABELS = {
     "ru": {
         "default_title": "Исследовательский отчёт", "contents": "Результаты в этом отчёте",
         "table": "Таблица {number}", "figure": "Рисунок {number}", "note": "Примечание.",
+        "continued": "Рисунок {number} (продолжение)",
         "warnings": "Предупреждения анализа:", "needs_review": "требует проверки",
         "stale_note": "Этот результат рассчитан до следующих изменений: {reasons}. "
                       "Пересчитайте его перед использованием.",
@@ -137,15 +140,16 @@ class ReportBlock:
     figure_from_studio: bool = False
 
 
-def _studio_figure(entry, numbers=PROGRAM, grey: bool = False):
+def _studio_figure(entry, numbers=PROGRAM, grey: bool = False, page=None):
     """(png, title, note) of the chart view chosen for the report, or None;
     ``numbers`` is the wording of the report (``result_language.Wording``),
-    ``grey`` asks for black and white."""
+    ``grey`` asks for black and white, ``page`` is the room it has
+    (``figure_page.Page``)."""
     state = getattr(entry, "charts", None)
     if state is None or getattr(state, "report", None) is None:
         return None
     try:
-        return state.report_figure(numbers, grey)
+        return state.report_figure(numbers, grey, page)
     except ValueError:
         return None          # an undrawable view: the result's own figure is used
 
@@ -497,7 +501,8 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
                              _figure_body(item.image, "" if item.studio else item.section),
                              page_layout, label=labels["figure"].format(number=figure_number),
                              title=item.title, note=item.note, note_label=labels["note"],
-                             apart=True)
+                             apart=True, continued=labels["continued"].format(
+                                 number=figure_number))
             if table_end is not None and item.kind in ("paragraph", "list", "note", "warning"):
                 _apart(table_end, document)
             table_end = None

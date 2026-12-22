@@ -38,6 +38,11 @@ class ReportLayout:
     figure_title: str = ABOVE
 
     @property
+    def text_width(self) -> float:
+        """The width of the text on a page of A4, in inches."""
+        return (210 - self.left - self.right) / 25.4
+
+    @property
     def name(self) -> str:
         """The name of a ready layout, or "own"."""
         return next((name for name, layout in PRESETS.items() if layout == self), OWN)

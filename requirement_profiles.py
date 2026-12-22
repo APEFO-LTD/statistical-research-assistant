@@ -26,6 +26,7 @@ import datetime
 from functools import lru_cache
 import re
 
+from figure_page import LETTERS, WIDTH
 from number_style import COMMA, usual
 from report_layout import SIDES, ReportLayout
 
@@ -160,11 +161,12 @@ def _smallest(entries, sizes, methods=None):
     return min(found, key=lambda pair: pair[0]) if found else None
 
 
-def own_numbers(rule: Rule, programme: Programme, entries, *, title, ai: int | None = None
-                ) -> tuple[Own, ...]:
+def own_numbers(rule: Rule, programme: Programme, entries, *, title, ai: int | None = None,
+                width: float = WIDTH) -> tuple[Own, ...]:
     """What stands beside a rule. ``entries`` are the results of the report,
     ``title`` names one of them, ``ai`` is the number of AI requests the
-    project recorded (None without a project)."""
+    project recorded (None without a project), ``width`` is that of the text
+    on a page, in inches."""
     from workspace_methods import METHODS
 
     entries = list(entries)
@@ -200,8 +202,16 @@ def own_numbers(rule: Rule, programme: Programme, entries, *, title, ai: int | N
     if rule.own == "ai" and ai is not None:
         return (Own("ai", {"count": ai}, look=True) if ai else Own("no_ai", {}),)
     if rule.own == "letters":
-        drawn = [e for e in entries if e.run.png and getattr(e.charts, "report", None) is None]
-        return (Own("letters", {}, look=True),) if drawn else ()
+        # A figure of the program is drawn for the page (D39); one from Chart
+        # Studio may have a size the researcher has set.
+        drawn = any(e.run.png and getattr(e.charts, "report", None) is None for e in entries)
+        own = [(size, e) for e in entries
+               if (size := getattr(e.charts, "report_letters", lambda width: None)(width))]
+        small = [(size, e) for size, e in own if size < LETTERS]
+        return (*([Own("letters", {"size": f"{LETTERS:g}"})] if drawn or own and not small
+                  else []),
+                *(Own("small_letters", {"size": f"{size:.1f}".removesuffix(".0"),
+                                        "title": title(e)}, look=True) for size, e in small))
     if rule.own == "decimals":
         return (Own("decimals", {}),)
     return ()

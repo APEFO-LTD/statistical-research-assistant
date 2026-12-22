@@ -8,7 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import alone, savefig
+from figure_numbers import alone, ink_on, savefig
 from reliability_reporting import apa_coefficient
 
 
@@ -35,7 +35,7 @@ def make_correlation_matrix_chart(result) -> bytes:
                     f"{apa_coefficient(value)}\nN = {n}"
                     if np.isfinite(value) else f"N/A\nN = {n}"
                 )
-                color = "white" if np.isfinite(value) and abs(value) > 0.65 else "black"
+                color = ink_on(plot.to_rgba(value)) if np.isfinite(value) else "black"
                 ax.text(col, row, label, ha="center", va="center",
                         color=color, fontsize=9)
 

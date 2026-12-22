@@ -46,6 +46,7 @@ def make_omega_chart(result, ci=None) -> bytes:
                     va="center", ha=ha, fontsize=8.2,
                 )
         first.set_yticks(y, labels=labels)
+        first.set_ylabel("Item")
         first.invert_yaxis()
         fig.text(.055, .98, "Figure 13", weight="bold", va="top", fontsize=11)
         fig.text(

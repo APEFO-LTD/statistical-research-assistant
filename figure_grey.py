@@ -44,16 +44,20 @@ def wanted() -> bool:
 
 
 def grey_png(png: bytes) -> bytes:
-    """The same picture without colour, pixel by pixel. Also for a figure that
-    cannot be drawn again."""
+    """The same picture without colour, pixel by pixel, with its size and what
+    it says of itself. Also for a figure that cannot be drawn again."""
     from PIL import Image
+    from PIL.PngImagePlugin import PngInfo
 
     with Image.open(BytesIO(png)) as image:
         plain = Image.new("RGB", image.size, "white")
         picture = image.convert("RGBA")
         plain.paste(picture, mask=picture.getchannel("A"))
-        target = BytesIO()
-        plain.convert("L").save(target, format="PNG")
+        target, about = BytesIO(), PngInfo()
+        for key, words in getattr(image, "text", {}).items():
+            about.add_text(key, words)
+        size = {"dpi": image.info["dpi"]} if "dpi" in image.info else {}
+        plain.convert("L").save(target, format="PNG", pnginfo=about, **size)
     return target.getvalue()
 
 
@@ -87,8 +91,10 @@ def _name_lines(axes, legend, pairs) -> None:
     """The legend names the points of each group, and its line had the same
     colour; now the line is shown beside them."""
     title = legend.get_title().get_text()
-    axes.legend(pairs, [text.get_text() for text in legend.get_texts()], prop=legend.prop,
-                handlelength=3, title=title or None, loc=getattr(legend, "_loc", 0))
+    again = axes.legend(pairs, [text.get_text() for text in legend.get_texts()],
+                        prop=legend.prop, handlelength=3, title=title or None,
+                        loc=getattr(legend, "_loc", 0))
+    again.made_of = pairs           # for figure_page, which makes it once more
 
 
 def _colour(artist) -> tuple | None:

@@ -51,6 +51,7 @@ def correlation_forest(family) -> bytes:
         ax.set_xlim(-1, 1)
         symbol = SYMBOLS[family.method]
         ax.set_xlabel(f"{symbol} with {family.ci_level:.0%} interval")
+        ax.set_ylabel("Variable")
         ax.grid(axis="x", color="#DDDDDD", linewidth=0.6)
         fig.text(0.08, 0.97, "Figure", weight="bold", fontsize=11, va="top")
         fig.text(0.08, 0.93, f"{CORRELATION_METHODS[family.method]} Between {family.focal} and "
@@ -93,6 +94,8 @@ def group_boxplots(df: pd.DataFrame, family) -> bytes:
             ax.set_xticklabels([f"{label}\n(n={n})" for label, n in zip(row.labels, row.ns)],
                                fontsize=8)
             ax.set_title(row.outcome, fontsize=9)
+            if index + columns >= len(rows):            # the lowest panel of its column
+                ax.set_xlabel(family.group, fontsize=9)
             ax.tick_params(axis="y", labelsize=8)
         fig.text(0.02, 0.985, "Figure", weight="bold", fontsize=11, va="top")
         fig.text(0.02, 0.955, f"Outcomes by {family.group}", style="italic", fontsize=11,

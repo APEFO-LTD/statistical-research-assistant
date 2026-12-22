@@ -135,6 +135,7 @@ def _intervals(ax, estimates, title: str) -> None:
     ax.set_yticklabels([textwrap.fill(label, 34) for label in labels], fontsize=7.5)
     ax.set_title(title, fontsize=10)
     ax.set_xlabel("Estimate with 95% percentile bootstrap interval")
+    ax.set_ylabel("Effect")
 
 
 def _path_diagram(ax, result) -> None:

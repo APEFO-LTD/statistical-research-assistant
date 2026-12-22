@@ -31,6 +31,7 @@ def make_paired_chart(result) -> bytes:
         ax.scatter(rng.normal(1, 0.025, n), a, s=28, alpha=0.7, zorder=3)
         ax.set_xlim(-0.32, 1.32)
         ax.set_xticks([0, 1], ["Before", "After"])
+        ax.set_xlabel("Measurement occasion")
         ax.set_ylabel("Score")
         ax.set_title(
             f"{result.before_name}  →  {result.after_name}",

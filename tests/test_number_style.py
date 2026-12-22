@@ -39,6 +39,7 @@ import flet as ft  # noqa: E402
 
 import analysis_runs  # noqa: E402
 import figure_numbers  # noqa: E402
+import figure_page  # noqa: E402
 from handbook_values import ENGAGEMENT, STRESS, study  # noqa: E402
 from number_style import COMMA, POINT, PROGRAM, NumberStyle, usual  # noqa: E402
 import research_report as rr  # noqa: E402
@@ -408,11 +409,21 @@ class ReportTests(ReportCase):
         inputs = ws.app.pages["reports"].report_inputs()
         self.assertFalse(inputs.numbers.changes)
         self.assertIs(rr.as_written(inputs), inputs)
-        figures = [info.figure for info in inputs.results]
+        entries = ws.app.session.report_entries()
+        saved = [entry.run.png for entry in entries]
+        self.assertTrue([info.figure for info in inputs.results] == saved)
         asyncio.run(ws.app.pages["reports"].write_figures(inputs))
-        self.assertEqual([info.figure for info in inputs.results], figures)
-        self.assertEqual(figures, [e.run.png for e in ws.app.session.report_entries()])
-        self.assertIsNone(rr.plan_report(inputs).section("figures").items[0].note or None)
+        # D39: they are drawn for the page, with the words and the numbers they
+        # always had (``rewrite`` is not called), and the saved ones stay.
+        with mock.patch.object(figure_numbers, "rewrite", side_effect=AssertionError):
+            asyncio.run(ws.app.pages["reports"].write_figures(inputs))
+        for info, entry in zip(inputs.results, entries):
+            self.assertEqual(figure_page.size_of(info.figure)[0], figure_page.WIDTH)
+            self.assertFalse(info.figure_kept)
+        self.assertTrue([entry.run.png for entry in entries] == saved)
+        notes = [item.note for item in rr.plan_report(inputs).section("figures").items]
+        self.assertEqual(notes, [figure_page.note_of(info.figure) for info in inputs.results])
+        self.assertTrue(any(note.startswith("Note. ") for note in notes), "in English")
 
     def test_the_bundle_has_the_same_word_report_and_exact_results(self):
         ws = self.workspace(jobs=REPORT_JOBS[-1:])

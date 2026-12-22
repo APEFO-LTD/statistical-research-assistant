@@ -37,7 +37,10 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 
 from docx import Document  # noqa: E402
 import flet as ft  # noqa: E402
+import pandas as pd  # noqa: E402
 
+import chart_studio as cs  # noqa: E402
+import chart_views as cv  # noqa: E402
 import project_store  # noqa: E402
 from report_layout import ABOVE, APA7, BELOW, OWN, SIDES, THESIS, ReportLayout  # noqa: E402
 import requirement_profiles as rp  # noqa: E402
@@ -51,8 +54,7 @@ from workspace_text import t  # noqa: E402
 BACHELOR, MASTER, DU = ("rsu-psychology-bachelor-2022", "rsu-psychology-master-2020",
                         "du-psychology-2023")
 SETTINGS = {"page", "figure_title", "grey", "numbers"}
-OWN_NUMBERS = {"sample", "reliability", "distributions", "statistics", "ai", "decimals", "letters",
-               ""}
+OWN_NUMBERS = {"sample", "reliability", "distributions", "statistics", "ai", "decimals", ""}
 # What the page may never say of a thesis or of a university (design, principle 5).
 CLAIMS = re.compile(r"\b(approved|compliant|accepted|official|not met|violat\w+|fail\w*|"
                     r"apstiprināt\w*|neatbilst\w*|oficiāl\w*|одобрен\w*|нарушен\w*|"
@@ -73,7 +75,8 @@ def entry(method, n=1, **changes):
 def beside(programme_id, own, entries, ai=None):
     """What stands beside the rule about ``own``: {key: (values, look)}."""
     programme = rp.find(programme_id)
-    rule = next(rule for rule in programme.rules(rp.CHECK) if rule.own == own)
+    rule = next(rule for rule in (*programme.rules(rp.CHECK), *programme.rules(rp.ALWAYS))
+                if rule.own == own)
     return {o.key: (o.values, o.look) for o in rp.own_numbers(
         rule, programme, entries, title=lambda e: e.run.title, ai=ai)}
 
@@ -98,7 +101,7 @@ class DataTests(unittest.TestCase):
                 guide = programme.documents[-1]
                 self.assertTrue(all("program" in rule for rule in guide["rules"]))
                 for program, known in ((rp.SETS, SETTINGS), (rp.CHECK, OWN_NUMBERS),
-                                       (rp.ALWAYS, {""})):
+                                       (rp.ALWAYS, {"letters", ""})):
                     rules = programme.rules(program)
                     self.assertTrue(rules)
                     self.assertLessEqual({rule.own for rule in rules}, known)
@@ -109,6 +112,7 @@ class DataTests(unittest.TestCase):
                             self.assertEqual(re.findall(r"\d+", rule.where[language]),
                                              re.findall(r"\d+", rule.where["en"]))
                 self.assertEqual({rule.own for rule in programme.rules(rp.SETS)}, SETTINGS)
+                self.assertIn("letters", {rule.own for rule in programme.rules(rp.ALWAYS)})
 
     def test_the_documents_of_a_programme_agree_on_every_value(self):
         for programme in rp.offered():
@@ -215,10 +219,34 @@ class OwnNumbersTests(unittest.TestCase):
             {"describe": 2, "differences": 2, "models": 2}, False)})
 
     def test_the_letters_of_the_programs_own_figures(self):
-        """About 5 to 7 points at the width of a page; the guides want 10."""
-        self.assertEqual(beside(DU, "letters", [entry("groups")]), {"letters": ({}, True)})
-        chosen = entry("groups", charts=SimpleNamespace(report=0))      # drawn with Edit chart
-        self.assertEqual(beside(DU, "letters", [chosen, entry("correlation_table")]), {})
+        """They were 5 to 7 points at the width of a page and the guides want
+        10: the program draws them for the page now (D39)."""
+        ten = {"letters": ({"size": "10"}, False)}
+        self.assertEqual(beside(DU, "letters", [entry("groups")]), ten)
+        self.assertEqual(beside(DU, "letters", [entry("correlation_table")]), {}, "no figure")
+
+    def test_the_letters_of_a_figure_from_chart_studio(self):
+        """One the researcher has given a size keeps it: its letters may be small."""
+        def view(**size):
+            source = cs.snapshot(pd.DataFrame({"a": [1.0, 2.0, 4.0], "b": [2.0, 3.0, 9.0]}),
+                                 ("a", "b"), None)
+            return cv.ChartState(source=source, report=0, views=[cs.ChartSpec(
+                kind="scatter", variables=("a", "b"), **size)])
+
+        for size, letters in (({}, None), ({"font_size": 12}, None), ({"font_size": 9}, "9"),
+                              ({"width_in": 12.0}, "4.5"), ({"width_in": 6.0, "font_size": 11}, None),
+                              ({"width_in": 5.0}, "9")):
+            with self.subTest(**size):
+                chosen = entry("groups", charts=view(**size))
+                found = beside(DU, "letters", [chosen])
+                if letters is None:
+                    self.assertEqual(found, {"letters": ({"size": "10"}, False)})
+                else:
+                    self.assertEqual(found, {"small_letters": (
+                        {"size": letters, "title": chosen.run.title}, True)})
+        both = beside(DU, "letters", [entry("omega"), entry("groups", charts=view(font_size=8))])
+        self.assertEqual({key: look for key, (_, look) in both.items()},
+                         {"letters": False, "small_letters": True})
 
     def test_requests_to_an_ai_provider(self):
         self.assertEqual(beside(DU, "ai", [], ai=None), {}, "without a project nothing is known")

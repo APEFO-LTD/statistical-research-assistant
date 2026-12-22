@@ -7,7 +7,8 @@ labels are first put into the language and the notation of the report
 (``result_language``, ``number_style``). Points, lines, axes and limits are
 never touched, so the figure shows the same thing with ``0,5`` where it had
 ``0.5`` and *Biežums* where it had *Frequency*. A report in black and white
-has its figures drawn inside ``figure_grey.black_and_white`` as well.
+has its figures drawn inside ``figure_grey.black_and_white`` as well, and every
+figure of a file inside ``figure_page.for_page``.
 """
 
 from __future__ import annotations
@@ -22,6 +23,7 @@ import threading
 from typing import TYPE_CHECKING
 
 import figure_grey
+import figure_page
 from number_style import PROGRAM, NumberStyle
 
 if TYPE_CHECKING:
@@ -58,13 +60,19 @@ def written(style: "NumberStyle | Wording"):
 
 
 def savefig(figure, target, **options) -> None:
-    style = _STYLE.get()
+    style, picture = _STYLE.get(), options.get("format") == "png"
+    page, grey = figure_page.wanted() if picture else None, picture and figure_grey.wanted()
+    sheet = figure_page.Sheet(figure, page) if page is not None else None
     if style.changes:
         rewrite(figure, style)
-    if not (figure_grey.wanted() and options.get("format") == "png"):
+    if grey:
+        figure_grey.tell_apart(figure)
+    if sheet is not None:
+        drawn, about = sheet.finish(style), options.get("metadata") or {}
+        options |= {**drawn, "metadata": {**about, **drawn["metadata"]}}
+    if not grey:
         figure.savefig(target, **options)
         return
-    figure_grey.tell_apart(figure)
     drawn = BytesIO()
     figure.savefig(drawn, **options)
     target.write(figure_grey.grey_png(drawn.getvalue()))
@@ -86,6 +94,12 @@ def rewrite(figure, style: "NumberStyle | Wording") -> None:
         text.set_text(_text(text.get_text(), style))
     for note in figure.texts:
         _keep_inside(figure, note)
+
+
+def ink_on(colour) -> str:
+    """Black or white, whichever is read on a cell of this colour."""
+    red, green, blue = colour[:3]
+    return "white" if 0.2126 * red + 0.7152 * green + 0.0722 * blue < 0.45 else "black"
 
 
 def _text(text: str, style: "NumberStyle | Wording") -> str:

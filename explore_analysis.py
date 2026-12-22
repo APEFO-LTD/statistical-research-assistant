@@ -181,6 +181,7 @@ def make_explore_chart(result: ExploreResult) -> bytes:
             box_ax.scatter(x, values, alpha=0.55, s=18)
         box_ax.set_title("Boxplot and individual observations")
         box_ax.set_ylabel(result.variable)
+        box_ax.set_xlabel(result.group or "")
         box_ax.tick_params(axis="x", labelrotation=20)
 
         residuals = np.concatenate([

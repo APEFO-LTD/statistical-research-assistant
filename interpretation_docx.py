@@ -24,6 +24,7 @@ from apa_figures import default_section_figure_note, without_caption
 from interpretation_wizard import (
     AnalysisEvidence, interpretation_summary, source_references,
 )
+from figure_page import WIDTH, Page, parts, size_of, smallest_letters
 from output_workspace import PNG_SIGNATURE
 from report_layout import APA7, BELOW, SIDES, ReportLayout
 
@@ -158,45 +159,74 @@ def _note(document, text: str, label: str = "Note.", *, single: bool = False):
 
 
 CAPTION_ROOM = 1.3         # inches a figure leaves on its page for its number and title
+NOTE_LINE = 0.2            # inches; a line of the note under it, 12 points and single spaced
+
+
+def figure_room(layout: ReportLayout = APA7) -> Page:
+    """The room for a figure on a page with these margins (docs D39)."""
+    return Page(width=min(WIDTH, layout.text_width),
+                height=(297 - layout.top - layout.bottom) / 25.4 - CAPTION_ROOM, line=NOTE_LINE)
+
+
+def letters_in(picture: bytes, layout: ReportLayout = APA7) -> float:
+    """The size in points that the smallest letters of a figure have on such a
+    page, or 0 for a figure that was drawn for a screen."""
+    size, letters = size_of(picture), smallest_letters(picture)
+    return round(letters * min(1.0, layout.text_width / size[0]), 1) if size and letters else 0.0
 
 
 def place_figure(document, picture: BytesIO, layout: ReportLayout, *, label: str, title: str,
-                 note: str = "", note_label: str = "Note.", width: float = 6.0,
+                 note: str = "", note_label: str = "Note.", width: float = WIDTH,
                  height: float | None = None, apart: bool = False,
-                 centred: bool = False) -> None:
+                 centred: bool = False, continued: str = "") -> None:
     """A figure with its number, title and note where the layout has them.
 
     Above the figure they are APA's: the number in bold, the title in italics
     under it. Below it they are one centred line in bold, ``1. attēls. Title``,
     as the guides of LU, RTU and DU show it. The title never comes on another
     page than its figure, and a figure is no wider and no taller than the page
-    has room for: one of a scale of 40 items ran out of it (D37)."""
+    has room for: one of a scale of 40 items ran out of it (D37).
+
+    A figure drawn for the page stands in its own size, so that its letters are
+    as large as they were drawn (D39). One with more rows of panels than a page
+    has room for goes on over the page, under the name ``continued``."""
     section = document.sections[-1]
     wide = (section.page_width - section.left_margin - section.right_margin) / Inches(1)
     high = (section.page_height - section.top_margin - section.bottom_margin) / Inches(1)
-    with Image.open(picture) as image:
-        shape = image.height / image.width
-    picture.seek(0)
     high = min(height or high, high - CAPTION_ROOM)
     below = layout.figure_title == BELOW
-    if not below:
-        _title(document, label, title, apart=apart)
-    figure = document.add_paragraph()
-    figure.paragraph_format.line_spacing = 1            # of a line of text, not of a picture
-    figure.add_run().add_picture(picture, width=Inches(min(width, wide, high / shape)))
-    if centred or below:
-        figure.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    if below:
-        if apart:
-            figure.paragraph_format.space_before = Pt(10)
-        figure.paragraph_format.keep_with_next = True
-        line = document.add_paragraph()
-        line.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        line.paragraph_format.space_before = Pt(6)
-        line.paragraph_format.keep_with_next = bool(note.strip())
-        line.add_run(f"{label}. {title}").bold = True
+    pieces, drawn = [picture.getvalue()], size_of(picture.getvalue())
+    if drawn:
+        width = drawn[0]
+        if drawn[1] > high and continued:
+            pieces = parts(pieces[0], high)
+    for number, piece in enumerate(pieces):
+        with Image.open(BytesIO(piece)) as image:
+            shape = image.height / image.width
+        if number and not below:
+            line = document.add_paragraph()
+            line.paragraph_format.keep_with_next = True
+            line.add_run(continued).bold = True
+        elif not below:
+            _title(document, label, title, apart=apart)
+        figure = document.add_paragraph()
+        figure.paragraph_format.line_spacing = 1        # of a line of text, not of a picture
+        figure.add_run().add_picture(BytesIO(piece),
+                                     width=Inches(min(width, wide, high / shape)))
+        figure.paragraph_format.keep_with_next = below or (
+            piece is pieces[-1] and bool(note.strip()))
+        if centred or below:
+            figure.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        if below:
+            if apart:
+                figure.paragraph_format.space_before = Pt(10)
+            line = document.add_paragraph()
+            line.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            line.paragraph_format.space_before = Pt(6)
+            line.paragraph_format.keep_with_next = piece is pieces[-1] and bool(note.strip())
+            line.add_run(continued if number else f"{label}. {title}").bold = True
     if note.strip():
-        _note(document, note, note_label)
+        _note(document, note, note_label, single=True)
 
 
 def _figure_body(image: bytes, section: str) -> BytesIO:
@@ -204,6 +234,8 @@ def _figure_body(image: bytes, section: str) -> BytesIO:
         raise ValueError("Report chart must be a valid PNG.")
     if len(image) > 25_000_000:
         raise ValueError("Chart exceeds the 25 MB report limit.")
+    if size_of(image):
+        return BytesIO(image)               # drawn for a page: it has no caption of its own
     with Image.open(BytesIO(image)) as opened:
         if opened.width * opened.height > 24_000_000:
             raise ValueError("Chart is too large.")

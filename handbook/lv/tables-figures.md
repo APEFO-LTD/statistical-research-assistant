@@ -26,10 +26,14 @@ Korelāciju tabulā katrs koeficients ir vienu reizi. Otru pusi atstājiet tukš
 - Stabiņu diagrammas asi sāciet no nulles.
 - Rādiet izkliedi vai intervālu, ne tikai vidējos.
 - Izvēlieties krāsas, kas atšķiras arī melnbaltā drukā.
+- Visiem burtiem un skaitļiem lietojiet vienu lielumu. Norādījumos bieži prasa vismaz 10 punktus lapā.
+- Kastes, stabiņus, līnijas un saīsinājumus paskaidrojiet piezīmē zem attēla.
 
 Dažās studiju programmās attēliem jābūt melnbaltiem. Lapā *Atskaites* izvēlne *Attēli failos* tos tādus uzzīmē: to, ko atšķīra tikai krāsa, tad atšķir punktu forma, līnijas veids vai svītrojums.
 
-Programmā *Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot skaitļus. *Saglabāt APA attēlu PNG* pievieno attēla numuru un nosaukumu.
+**Failu attēlus programma zīmē lappusei.** Word atskaitē un ar *Saglabāt APA attēlu PNG* attēls ir tik plats kā teksts, bet ne platāks par 15 cm, un burti un skaitļi tajā ir 10 punktu lieli. Grafiki ir pa divi rindā vai cits zem cita, leģenda ir zem grafika, bet piezīme zem attēla ir teksts. Ekrānā attēls paliek plats. Vērtības ir tās pašas.
+
+*Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot skaitļus. Diagramma, kurai pats nosakāt platumu vai augstumu, to saglabā, tāpēc lapā tās burti var kļūt mazi. Pēc eksporta lapa *Atskaites* šādus attēlus nosauc.
 
 ## Kur liek numuru un nosaukumu
 

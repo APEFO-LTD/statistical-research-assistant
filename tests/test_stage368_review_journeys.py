@@ -360,6 +360,7 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 for english in (e2e.DESCRIPTIVE_UCLA, batch):
                     self.assertNotIn(english, text)
                 self.assertEqual(e2e.pictures_in_colour(document), [True, True])
+                self.assertEqual(e2e.letters_of_pictures(document), [10.0, 10.0])
 
                 # D38: a programme fills in the settings of the next report.
                 programme = rp.find(e2e.PROGRAMME)
@@ -383,6 +384,7 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertEqual([line[:11] for line in pages["below"]],
                                  ["1. attēls. ", "2. attēls. "])
                 self.assertEqual(e2e.pictures_in_colour(document), [False, False])
+                self.assertEqual(e2e.letters_of_pictures(document), [10.0, 10.0])
 
                 # A second project created in the hub shows none of it.
                 create_project_in_ui(again, e2e.SECOND_REPORT_PROJECT)

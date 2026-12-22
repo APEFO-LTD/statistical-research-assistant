@@ -78,6 +78,7 @@ on:
       - "result_phrases.py"
       - "table_layout.py"
       - "figure_grey.py"
+      - "figure_page.py"
       - "report_layout.py"
       - "report_tables.py"
       - "requirement_profiles.py"

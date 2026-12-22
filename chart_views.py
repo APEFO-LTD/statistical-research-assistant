@@ -21,6 +21,7 @@ import pandas as pd
 
 from figure_grey import black_and_white
 from figure_numbers import written
+from figure_page import WIDTH, Page, for_page
 from lazy_module import OnFirstUse
 from number_style import PROGRAM, NumberStyle
 from variable_rules import looks_like_identifier
@@ -285,8 +286,18 @@ class ChartState:
                                        title=self._title(words, spec, None),
                                        description=self.describe(None, spec, words))
 
-    def report_figure(self, numbers: "NumberStyle | Wording" = PROGRAM, grey: bool = False
-                      ) -> tuple[bytes, str, str] | None:
+    def report_letters(self, width: float = WIDTH) -> float | None:
+        """The size in points of the smallest letters of the report's view, on
+        a page that has ``width`` inches for it; None without such a view."""
+        if self.report is None:
+            return None
+        spec = self.views[self.report]
+        if spec.width_in is None and spec.height_in is None:
+            return spec.font_size               # drawn for the page
+        return (spec.font_size - 1) * min(1.0, width / (spec.width_in or WIDTH))
+
+    def report_figure(self, numbers: "NumberStyle | Wording" = PROGRAM, grey: bool = False,
+                      page: Page | None = None) -> tuple[bytes, str, str] | None:
         """(PNG without the in-image caption, title, note) of the report view,
         in black and white if ``grey`` (with the palette made for print).
 
@@ -294,7 +305,10 @@ class ChartState:
         then carries only the plot. A sequential layout contributes its first
         figure. ``numbers`` is the wording of the report (its language and
         notation): what the chart writes follows it, the researcher's own
-        title, note, labels and names do not."""
+        title, note, labels and names do not. ``page`` is the room it has: a
+        view whose width and height are automatic is drawn for it, with
+        letters of the size of the view; one the researcher has given a size
+        keeps it (D39)."""
         if self.report is None:
             return None
         spec = replace(self.views[self.report], caption_in_image=False, figure_number=None)
@@ -303,7 +317,10 @@ class ChartState:
         data = self.data(spec)
         index = 0 if cs.figure_count(spec, data) > 1 else None
         numbers = self._naming(numbers, spec)
-        with written(numbers), black_and_white(grey):
+        if page is not None:
+            page = replace(page, letters=spec.font_size,
+                           keep=spec.width_in is not None or spec.height_in is not None)
+        with written(numbers), black_and_white(grey), for_page(page):
             png = cs.render(spec, data, "png", index=0)
         title, note = self._title(numbers, spec, index), cs.figure_note(spec, data, index)
         if not spec.note.strip():

@@ -15,9 +15,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
+from PIL.PngImagePlugin import PngInfo
 
 import app_identity
 from figure_numbers import alone
+from figure_page import size_of
 from output_workspace import PNG_SIGNATURE
 
 if TYPE_CHECKING:
@@ -168,7 +170,10 @@ def without_caption(image: Image.Image, section: str) -> Image.Image:
 
 
 def plot_only(png: bytes, section: str) -> bytes:
-    """:func:`without_caption` for the bytes of a chart."""
+    """:func:`without_caption` for the bytes of a chart. One that was drawn
+    for a page has no caption of its own."""
+    if size_of(png):
+        return png
     with Image.open(BytesIO(png)) as opened:
         image = opened.convert("RGB")
     plot = without_caption(image, section)
@@ -213,7 +218,7 @@ PAGE_WIDTH = 8.5                       # inches
 _LINE_ROOM = PAGE_WIDTH * .88 * 72     # points from the left margin (7 %) to 5 % of the right edge
 
 
-def _lines(text: str, longest: int, size: float, **font) -> list[str]:
+def _lines(text: str, longest: int, size: float, room: float = _LINE_ROOM, **font) -> list[str]:
     """``text`` in lines of at most ``longest`` letters that fit the page.
     Russian letters are wider than Latin ones: a note of 105 letters in a
     line ran out of the saved figure (docs D36)."""
@@ -225,9 +230,49 @@ def _lines(text: str, longest: int, size: float, **font) -> list[str]:
         lines = textwrap.wrap(text, width=longest)
         width = max(TextPath((0, 0), line, size=size, prop=letters).get_extents().x1
                     for line in lines)
-        if width <= _LINE_ROOM or longest <= 30:
+        if width <= room or longest <= 30:
             return lines
-        longest = min(longest - 1, int(longest * _LINE_ROOM / width))
+        longest = min(longest - 1, int(longest * room / width))
+
+
+MARGIN = 0.1                           # inches around a figure that was drawn for a page
+
+
+def _captioned(png: bytes, size: tuple[float, float], label: str, title: str, note: str,
+               dpi: int) -> bytes:
+    """A figure drawn for a page with its number, title and note, in its own
+    size: put into a document as it is, it has the letters it was drawn with
+    (docs D39). The caption is 12 points high and the note 10."""
+    width, tall = size
+    titles = _lines(title, 90, 12, width * 72, style="italic")
+    notes = _lines(note, 110, 10, width * 72)
+    top = MARGIN + .24 + .22 * len(titles) + .1
+    bottom = .12 + .17 * len(notes) + MARGIN
+    height = top + tall + bottom
+    fig = plt.figure(figsize=(width + 2 * MARGIN, height), facecolor="white")
+    try:
+        left = MARGIN / (width + 2 * MARGIN)
+        common = {"ha": "left", "va": "top", "fontfamily": "DejaVu Sans", "color": "black",
+                  "linespacing": 1.15}
+        fig.text(left, 1 - MARGIN / height, label, fontsize=12, weight="bold", **common)
+        fig.text(left, 1 - (MARGIN + .24) / height, "\n".join(titles), fontsize=12,
+                 style="italic", **common)
+        fig.text(left, (bottom - .12) / height, "\n".join(notes), fontsize=10, **common)
+        words, output, about = BytesIO(), BytesIO(), PngInfo()
+        fig.savefig(words, format="png", dpi=dpi, facecolor="white", metadata={
+            "Title": f"{label}: {title}", "Description": note,
+            "Software": f"{app_identity.DISPLAY_NAME} (APA 7-style export)"})
+    finally:
+        plt.close(fig)
+    with Image.open(words) as sheet, Image.open(BytesIO(png)) as photo:
+        for key, text in sheet.text.items():
+            about.add_text(key, text)
+        sheet, plot = sheet.convert("RGB"), photo.convert("RGB")
+        across = (round(width * dpi), round(tall * dpi))
+        sheet.paste(plot if plot.size == across else plot.resize(across, Image.LANCZOS),
+                    (round(MARGIN * dpi), round(top * dpi)))
+        sheet.save(output, format="PNG", dpi=(dpi, dpi), pnginfo=about)
+    return output.getvalue()
 
 
 @alone
@@ -256,7 +301,8 @@ def make_apa7_export_png(
         raise ValueError("Figure resolution must be between 150 and 600 dpi.")
     if not isinstance(title, str) or not title.strip() or len(title) > 220:
         raise ValueError("Figure title must be 1–220 characters.")
-    if not isinstance(note, str) or len(note) > 500:
+    size = size_of(original_png)            # of a figure that was drawn for a page
+    if not isinstance(note, str) or len(note) > (1500 if size else 500):
         raise ValueError("Figure note must be no more than 500 characters.")
     with Image.open(BytesIO(original_png)) as photo:
         if photo.width * photo.height > 24_000_000:
@@ -278,6 +324,8 @@ def make_apa7_export_png(
     say = words or str
     effective_note = note.strip() or say(DEFAULT_NOTE)
     label = say(f"Figure {figure_number}")
+    if size:
+        return _captioned(original_png, size, label, " ".join(title.split()), effective_note, dpi)
     note_lines = _lines(effective_note, 105, 9)
     note_margin = max(0.85, 0.20 + 0.16 * len(note_lines))
     plot_height = min(

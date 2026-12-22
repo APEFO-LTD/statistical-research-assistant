@@ -95,10 +95,11 @@ class Requirements:
         ui, report = self.app.ui, self.app.session.report
         sets = [(rule, programme.follows(rule.own, report, language))
                 for rule in programme.rules(rp.SETS)]
-        checks = [(rule, self._own(rule, programme, entries))
-                  for rule in programme.rules(rp.CHECK)]
+        checks, always = ([(rule, self._own(rule, programme, entries))
+                           for rule in programme.rules(program)]
+                          for program in (rp.CHECK, rp.ALWAYS))
         looks = sum(not follows for _, follows in sets) + \
-            sum(any(own.look for own in owns) for _, owns in checks)
+            sum(any(own.look for own in owns) for _, owns in (*checks, *always))
 
         def build() -> list[ft.Control]:
             return [ft.Container(ft.Column([
@@ -107,7 +108,8 @@ class Requirements:
                 *[self._rule(rule, [(self._text(own), own.look) for own in owns])
                   for rule, owns in checks],
                 self._title("reports.req.always"),
-                *[self._rule(rule) for rule in programme.rules(rp.ALWAYS)],
+                *[self._rule(rule, [(self._text(own), own.look) for own in owns])
+                  for rule, owns in always],
                 self._title("reports.req.sources"),
                 *[self._source(document) for document in reversed(programme.documents)
                   if any(rule.get("program") for rule in document["rules"])],
@@ -180,7 +182,8 @@ class Requirements:
     def _own(self, rule, programme, entries) -> tuple[rp.Own, ...]:
         projects = self.app.projects
         ai = projects.project.ai_requests() if rule.own == "ai" and projects.active else None
-        return rp.own_numbers(rule, programme, entries, title=self.app.session.result_title, ai=ai)
+        return rp.own_numbers(rule, programme, entries, title=self.app.session.result_title,
+                              ai=ai, width=self.app.session.report.layout.text_width)
 
     def _text(self, own: rp.Own) -> str:
         from workspace_text import label

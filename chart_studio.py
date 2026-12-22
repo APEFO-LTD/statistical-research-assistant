@@ -54,7 +54,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from figure_numbers import alone, savefig
+from figure_numbers import alone, ink_on, savefig
 from variable_rules import looks_like_identifier
 
 
@@ -2633,11 +2633,6 @@ def _draw_line(ctx: _Context, title: str, note: str, index: int) -> Figure:
 
 # -- heatmaps and small multiples ------------------------------------------------
 
-def _text_color(rgba: Sequence[float]) -> str:
-    red, green, blue = rgba[:3]
-    return "white" if 0.2126 * red + 0.7152 * green + 0.0722 * blue < 0.45 else "black"
-
-
 def _draw_heatmap(ctx: _Context, title: str, note: str, index: int) -> Figure:
     spec = ctx.spec
     table = ctx.data.correlation
@@ -2679,7 +2674,7 @@ def _draw_heatmap(ctx: _Context, title: str, note: str, index: int) -> Figure:
             text = ctx.coefficient(float(value)) if np.isfinite(value) else "N/A"
             if not uniform:
                 text += f"\nN = {int(counts[i, j])}"
-            color = _text_color(colormap(scale(value))) if np.isfinite(value) else "black"
+            color = ink_on(colormap(scale(value))) if np.isfinite(value) else "black"
             ax.text(j, i, text, ha="center", va="center", fontsize=font, color=color)
     bar = figure.colorbar(mesh, ax=ax, shrink=0.8)
     bar.set_label(METHOD_LABELS[table.method])

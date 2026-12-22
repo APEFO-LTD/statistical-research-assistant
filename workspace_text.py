@@ -2914,12 +2914,17 @@ _SAI_TEXTS = {
         "В этом проекте не записано запросов к ИИ-сервису. Другие инструменты ИИ тоже нужно "
         "указать."),
     "reports.own.letters": (
-        "In this report the program’s own figures have smaller letters. With “Edit chart” a result "
-        "gets a figure whose letters and width you set.",
-        "Šajā atskaitē programmas attēlos burti ir mazāki. Ar “Rediģēt diagrammu” rezultātam var "
-        "izveidot attēlu, kura burtu lielumu un platumu nosakāt jūs.",
-        "В этом отчёте на рисунках программы буквы мельче. Через «Редактировать график» результат "
-        "получает рисунок, размер букв и ширину которого задаёте вы."),
+        "The program draws its figures for the page: letters and numbers of {size} points.",
+        "Programma attēlus zīmē lappusei: burti un skaitļi ir {size} punktu lieli.",
+        "Программа рисует рисунки под страницу: буквы и цифры {size} пунктов."),
+    "reports.own.small_letters": (
+        "Letters of {size} points: {title}. You set the size of this figure in “Edit chart”.",
+        "Burti {size} punkti: {title}. Šī attēla lielumu noteicāt jūs sadaļā “Rediģēt diagrammu”.",
+        "Буквы {size} пт: {title}. Размер этого рисунка вы задали в «Редактировать график»."),
+    "reports.small_letters": (
+        "Look at these figures, their letters are smaller than {size} points: {titles}.",
+        "Apskatiet šos attēlus, burti tajos ir mazāki par {size} punktiem: {titles}.",
+        "Посмотрите эти рисунки, буквы в них мельче {size} пунктов: {titles}."),
     "reports.own.decimals": (
         "Most numbers here have two decimals; those of a regression, a factor analysis and some "
         "effect sizes have three.",

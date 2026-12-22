@@ -36,9 +36,9 @@ def make_regression_chart(result) -> bytes:
             style="italic", fontsize=11, va="top",
         )
         note = (
-            "Note. Diagonal in the left panel indicates perfect predictions; "
-            "the middle panel helps inspect variance and nonlinearity. "
-            "The right panel shows residual departures from normality. "
+            "Note. Diagonal in the first plot indicates perfect predictions; "
+            "the second plot helps inspect variance and nonlinearity. "
+            "The third plot shows residual departures from normality. "
             "Diagnostics do not establish causality or independence."
         )
         fig.text(0.055, 0.032, textwrap.fill(note, 146),

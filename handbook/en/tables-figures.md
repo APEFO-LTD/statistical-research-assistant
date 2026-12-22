@@ -26,10 +26,14 @@ In a correlation table each coefficient appears once. Leave the other half empty
 - Start the axis of a bar chart at zero.
 - Show the spread or the interval, not only the means.
 - Choose colours that remain distinct in black and white.
+- Use one size of letters and numbers. Guides often ask for at least 10 points on the page.
+- Explain boxes, bars, lines and abbreviations in a note under the figure.
 
 Some programmes accept only black-and-white figures. On *Reports*, *Figures in the files* draws them that way: what only colour told apart then differs by marker, dash or hatching.
 
-In the program, *Edit chart* changes titles, colours and fonts without touching the numbers. *Save APA figure PNG* adds the figure number and the title.
+**The program draws the figures of its files for the page.** In a Word report and in *Save APA figure PNG* a figure is as wide as the text, up to 6 inches, and its letters and numbers are 10 points. Plots stand two in a row or one under another, the legend is under its plot, and the note under the figure is text. On the screen a figure keeps its wide form. The values are the same.
+
+*Edit chart* changes titles, colours and fonts without touching the numbers. A chart to which you give a width or a height keeps it, so its letters may become small on a page. After an export *Reports* names such figures.
 
 ## Where the number and the title go
 

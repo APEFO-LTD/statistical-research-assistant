@@ -927,6 +927,7 @@ def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> b
         left.set_xlim(-1.15, 1.15)
         left.set_xlabel("Corrected item–total correlation (item vs. sum of the other items)")
         left.set_yticks(y, labels=names)
+        left.set_ylabel("Item")
         left.invert_yaxis()
         left.grid(axis="x", color=GRID, linewidth=0.6)
         left.set_axisbelow(True)

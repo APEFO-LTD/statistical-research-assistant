@@ -882,3 +882,29 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_requirement_profiles.py`, `tests/test_report_tables.py` and `tests/test_figure_grey.py`. The conditions of the design hold: the same project exported with and without a profile has the same words, numbers and tables, and no result, option or confirmation of the project changes.
 
 **Not in this slice:** the two decimals of the guides (the engine's texts are already rounded, and rounding them again could be wrong by one: this needs the exact values), *M* and *SD* in the correlation table, first-line indents and justified text, the place of the page number, titles of tables that name their variables, the size of the letters inside the automatic figures (about 5 to 7 points at the width of a page, where the guides want 10; the list says so and points to *Edit chart*), and other programmes. The Latvian and Russian wording is a draft; a methodologist of each programme has not read the lists.
+
+## D39. Figures drawn for the page, with letters of 10 points (owner)
+
+**The need.** Every figure was drawn for the screen, 7.4 to 16.3 inches wide, and then set into the 6 inches of a page. There its letters were 3 to 9 points high, and those of a regression's three plots 4 to 5. The psychology guides of RSU and DU ask for letters and numbers of one size, not less than 10 points (8 to 14 in RSU's master's guide, which recommends 10), for the legend at the right of a plot or under it, for names on both axes, and for a note that lets a reader understand the figure without the text. The chart's own note was cut off in the report. D38 could only say that the letters were small; the owner chose to make them large.
+
+**Decisions**
+
+- **The figure of a file is laid out again, not enlarged** (`figure_page.py`). It is as wide as the text of the page, up to 6 inches, and every letter and number in it is 10 points high. Plots stand two in a row, or one under another where two have no room (three in a row for many small ones). A legend stands under its plot instead of over the data. Names that would touch go on several lines or are turned; numbers at an axis become fewer.
+- **It happens in the one place where every figure is saved** (`figure_numbers.savefig`), after the words are translated and the colours are taken away. So it holds for every method, for Chart Studio and for a chart added later, and nothing had to be drawn twice in the code.
+- **No value changes.** Points, bars, lines, cells and scales are the ones of the figure on the screen, which a test compares for every method. Two things may differ, and only beside a list of names: an axis is a little longer when the values written beside its bars need room, and the first and the last row have half a row of air.
+- **The note stands under the figure as text**, in the language of the report, single-spaced like the note of a table. A remark that lay over the data (*Individual lines omitted above N = 60*) is a sentence of the note now. When the cells of a correlation map have no room for *N*, the note says on how many pairs the coefficients rest; when those of a contingency table have no room for *O =* and *E =*, it says which number is which.
+- **The picture knows its size.** It says how wide it is, how small its smallest letters are and what its note is, so a document sets it in its own size and nothing makes it smaller. The PNG file of one result is as large as the figure with its caption: put into a document as it is, it has 10-point letters too.
+- **A figure with more rows of plots than a page has room for goes on over the page** (*Figure 5 (continued)*), cut between two rows, instead of being made smaller. One that fills a page leaves room for the lines of its note when it can.
+- **A chart from Chart Studio belongs to the researcher.** When its width and height are automatic, it is drawn for the page with the size of letters chosen there. When the researcher has given it a size, it keeps it, and its letters may be small. The rule about letters in the list of a programme (D38) is now one the program keeps by itself, and says so beside such a chart.
+- **After an export *Reports* names the figures whose letters are small**: below 10 points when a programme is chosen, below 8 (the least of APA) without one. They are charts with a size of their own, very wide maps, and figures of an earlier version that could not be drawn again.
+- **On the screen and in the project a figure keeps its wide form.** Only files changed.
+
+**In the charts themselves, on the screen too**
+
+- Both axes have a name wherever there are two: the groups of an ANCOVA and of a comparison of many outcomes, the occasions of repeated measurements, the items of a scale.
+- Two notes spoke of the *left*, *middle* and *right panel*. They speak of the first, second, third and last plot now, which is true in both forms.
+- A number on a coloured cell is black or white after the lightness of the cell. In a 2 × 2 table it could be white on light blue.
+
+**Pinned by** `tests/test_figure_page.py`: every method in three languages, in colour and in black and white, and eleven hard cases (whole questions for names, 40 items, a table of 10 by 10, four mediators) on a page of 6 inches and one of 4.3: the same values, one size of letters, no text on another and none over the edge. The Windows journey *report-composition* reads the size of the letters in both of its Word files.
+
+**Not in this slice:** a map of about 12 variables or more with a decimal comma (18 with a point) has smaller numbers in its cells, and the page says so; a page on its side for such a map; the classic interface, whose PNG files are as they were; the two decimals of the guides (D38).

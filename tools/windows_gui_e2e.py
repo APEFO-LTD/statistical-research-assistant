@@ -4313,6 +4313,11 @@ def programme_choices() -> list[str]:
     return [T("reports.programme.none"), *(p.name("en") for p in rp.offered())]
 
 
+def word_pictures(document) -> list[bytes]:
+    return [part.blob for part in document.part.package.iter_parts()
+            if str(part.partname).startswith("/word/media/")]
+
+
 def pictures_in_colour(document) -> list[bool]:
     """Of each picture of a Word file, whether it has a colour (D38)."""
     from io import BytesIO
@@ -4320,12 +4325,24 @@ def pictures_in_colour(document) -> list[bool]:
     from PIL import Image
 
     found = []
-    for part in document.part.package.iter_parts():
-        if str(part.partname).startswith("/word/media/"):
-            with Image.open(BytesIO(part.blob)) as picture:
-                red, green, blue = picture.convert("RGB").split()
-                found.append(not red.tobytes() == green.tobytes() == blue.tobytes())
+    for blob in word_pictures(document):
+        with Image.open(BytesIO(blob)) as picture:
+            red, green, blue = picture.convert("RGB").split()
+            found.append(not red.tobytes() == green.tobytes() == blue.tobytes())
     return found
+
+
+def letters_of_pictures(document) -> list[float]:
+    """Of each picture of a Word file, the size of its smallest letters in
+    points (D39): what the file says and the width the document gives it."""
+    from figure_page import size_of, smallest_letters
+
+    pictures, shapes = word_pictures(document), document.inline_shapes
+    widths = {shape._inline.graphic.graphicData.pic.blipFill.blip.embed: shape.width.inches
+              for shape in shapes}
+    blobs = {document.part.related_parts[embed].blob: width for embed, width in widths.items()}
+    return [round((smallest_letters(blob) or 0) * blobs[blob] / (size_of(blob) or (1, 1))[0], 1)
+            for blob in pictures]
 
 
 def report_checks(batch: str) -> dict[str, str]:
@@ -4491,6 +4508,9 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
                                       enumerate(TITLES_LV, start=1)],
                f"the layout of the Word report: {pages}")
         expect(all(pictures_in_colour(document)), "a figure of the first report has no colour")
+        letters = letters_of_pictures(document)
+        journey.facts["letters"] = letters
+        expect(letters == [10.0] * len(TITLES_LV), f"the letters of the figures: {letters}")
     with journey.step("the requirements of a programme fill in the settings"):
         import requirement_profiles as rp
 
@@ -4521,6 +4541,8 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
                        for n, line in enumerate(pages["below"], start=1)),
                f"the pages of the programme's Word report: {pages}")
         expect(colours and not any(colours), f"figures in colour: {colours}")
+        letters = letters_of_pictures(document)
+        expect(letters == [10.0] * len(TITLES_LV), f"the letters of the figures: {letters}")
     # A second project, created in the hub (Home), with a result of its own.
     create_project(gui, journey, SECOND_REPORT_PROJECT)
     open_data(gui, journey, csv_path)

@@ -34,6 +34,7 @@ def make_repeated_chart(result) -> bytes:
             linewidth=2.5, label="Occasion mean",
         )
         ax.set_xticks(x, labels=result.columns, rotation=20)
+        ax.set_xlabel("Measurement occasion")
         ax.set_ylabel("Observed score")
         ax.set_title("Individual trajectories and occasion means")
         ax.legend(fontsize=8)

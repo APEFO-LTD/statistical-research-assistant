@@ -31,6 +31,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] The results on the screen in the interface's language, with what is copied and saved from there; the methods' names too (D36)
 - [x] The place of a figure's title, line spacing and margins of the Word files, as a choice of the researcher (D37)
 - [x] Academic Requirements Profiles, the first three: psychology at RSU (bachelor's and master's) and at Daugavpils University (D38), with black-and-white figures, a triangular correlation table and every table of the report as a table
+- [x] Figures of the files drawn for the page: letters and numbers of 10 points, the legend under the plot, the note as text (D39)
 - [ ] Profiles of more programmes, each from its own guide read page by page; the two decimals a guide asks for, from the exact values
 - [ ] Multiple response sets and frequencies for them (survey and market research)
 

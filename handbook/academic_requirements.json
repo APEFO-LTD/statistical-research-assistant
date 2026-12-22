@@ -831,7 +831,7 @@
       "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10 punktiem (vēlams 11).",
       "ru": "В графике все буквы и цифры одного размера, не меньше 10 пунктов (лучше 11)."
      },
-     "program": "check",
+     "program": "always",
      "own": "letters"
     },
     {
@@ -1167,7 +1167,7 @@
       "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, no 8 līdz 14 punktiem (ieteicami 10), burtveidols bez serifa.",
       "ru": "В графике все буквы и цифры одного размера, от 8 до 14 пунктов (рекомендуется 10), шрифт без засечек."
      },
-     "program": "check",
+     "program": "always",
      "own": "letters"
     },
     {
@@ -1781,7 +1781,7 @@
       "lv": "Attēlā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10; abām asīm ir nosaukums.",
       "ru": "На рисунке все буквы и цифры одного размера, не меньше 10; обе оси подписаны."
      },
-     "program": "check",
+     "program": "always",
      "own": "letters"
     },
     {
