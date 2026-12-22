@@ -677,6 +677,12 @@ D20 left a question open: in the *gui-journeys* job after D20, the one start wit
 - **Both starts are timed** by the driver, from the start to the classic Home's *Open the research workspace*. The journey report has them as `classic_start_seconds`; `startup.log` in the job's artifacts has the launcher's own phase times, as D20 read them.
 - **Nothing else changed:** the journey's checks, the program and its start. The program is started once more in the job.
 - **Run here:** the 15 test modules that import the driver, 254 tests, all passed. The journey itself runs only on Windows, in the CI of PR #82; its numbers are recorded when that CI is read.
+- **The result** (the CI of `3f5b8da`, read once; the launcher's own times). The second start is as slow as the first, so the supposed reason was wrong: the classic start is slower since D20 for another reason, which is open.
+
+  | Job | First classic start | Second classic start | The workspace's starts |
+  |---|---|---|---|
+  | gui-journeys | 3.363 s | 3.352 s | 1.225–1.688 s |
+  | installer, the installed program | 3.770 s | 3.657 s | 1.327–1.499 s |
 
 ## D28. Phase 6: a large file's numbers are read faster
 
