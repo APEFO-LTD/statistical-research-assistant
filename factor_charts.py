@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from decimals import cell
 from figure_numbers import alone, ink_on, savefig
 
 
@@ -62,7 +63,7 @@ def make_factor_chart(result) -> bytes:
             for j in range(result.n_components):
                 value = float(result.loadings[i, j])
                 heat.text(
-                    j, i, f"{value:+.2f}",
+                    j, i, cell(value, 2, "+"),
                     ha="center", va="center", fontsize=8,
                     color=ink_on(im.to_rgba(value)),
                 )
@@ -86,7 +87,7 @@ def make_factor_chart(result) -> bytes:
                 for j in range(result.n_components):
                     v = factor_corr[i, j]
                     corr_ax.text(
-                        j, i, f"{v:+.2f}",
+                        j, i, cell(v, 2, "+"),
                         ha="center", va="center", fontsize=9,
                         color=ink_on(phi.to_rgba(v)),
                     )

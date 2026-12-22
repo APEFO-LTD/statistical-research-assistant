@@ -7,11 +7,13 @@ estimate/CI was not calculated, show that explicitly instead of inventing one.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from numbers import Integral, Real
 import math
 from typing import TYPE_CHECKING, Any
 
+import decimals
+from decimals import number, size
 from statistical_guide import SCREEN_TERMS, SOURCES, TERMS
 
 if TYPE_CHECKING:
@@ -187,6 +189,9 @@ class EvidenceRow:
     estimate: str
     ci: str = "Not calculated"
     p: str = "Not calculated"
+    # The estimate itself: whatever has to be decided about it is not decided
+    # by a text with two decimals (docs D40).
+    value: float | None = field(default=None, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -206,7 +211,7 @@ class AnalysisEvidence:
     n_total: int | None = None
 
 
-def _number(value: Any) -> str | None:
+def _number(value: Any, write=size) -> str | None:
     if isinstance(value, bool) or not isinstance(value, Real):
         return None
     if not math.isfinite(float(value)):
@@ -214,9 +219,9 @@ def _number(value: Any) -> str | None:
     if isinstance(value, Integral):
         return str(int(value))
     clean = float(value)
-    if round(clean, 3) == 0:
+    if round(clean, 3) == 0 and decimals.wanted() is None:
         clean = 0.
-    text = f"{clean:.3f}"
+    text = write(clean)
     if text.startswith("0."):
         return text[1:]
     if text.startswith("-0."):
@@ -225,27 +230,28 @@ def _number(value: Any) -> str | None:
 
 
 def _p(value: Any) -> str:
-    number = _number(value)
-    if number is None or float(value) < 0 or float(value) > 1:
+    text = _number(value, "{:.3f}".format)          # three decimals in every report
+    if text is None or float(value) < 0 or float(value) > 1:
         return "Not calculated"
     if float(value) < .001:
         return "< .001"
-    return "= " + (number if number != ".000" else ".001")
+    return "= " + (text if text != ".000" else ".001")
 
 
-def _ci(low: Any, high: Any) -> str:
-    left, right = _number(low), _number(high)
+def _ci(low: Any, high: Any, write=size) -> str:
+    left, right = _number(low, write), _number(high, write)
     if left is None or right is None or float(low) > float(high):
         return "Not calculated"
     return f"[{left}, {right}]"
 
 
-def _row(label: str, value: Any, *, low=None, high=None, p=None) -> EvidenceRow | None:
-    number = _number(value)
-    if number is None:
+def _row(label: str, value: Any, *, low=None, high=None, p=None,
+         write=size) -> EvidenceRow | None:
+    text = _number(value, write)
+    if text is None:
         return None
-    return EvidenceRow(label, number, _ci(low, high),
-                       _p(p) if p is not None else "Not calculated")
+    return EvidenceRow(label, text, _ci(low, high, write),
+                       _p(p) if p is not None else "Not calculated", float(value))
 
 
 def _method_name(section: str, title: str, result: object | None) -> str:
@@ -299,10 +305,10 @@ def build_analysis_evidence(
                      p=result.p_value)
             ]))
         elif section == "reliability":
+            low, high = getattr(result, "interval", None) or (
+                getattr(result, "ci_low", None), getattr(result, "ci_high", None))
             rows.extend(filter(None, [
-                _row("Cronbach’s α", getattr(result, "alpha", None),
-                     low=getattr(result, "ci_low", None),
-                     high=getattr(result, "ci_high", None)),
+                _row("Cronbach’s α", getattr(result, "alpha", None), low=low, high=high),
                 _row("McDonald’s ω", getattr(result, "omega", None)),
             ]))
         elif section == "chi":
@@ -342,7 +348,7 @@ def build_analysis_evidence(
             for term in getattr(result, "coefficients", ()):
                 rows.extend(filter(None, [
                     _row(f"B: {term.name}", term.b,
-                         low=term.ci_low, high=term.ci_high, p=term.p)
+                         low=term.ci_low, high=term.ci_high, p=term.p, write=number)
                 ]))
         elif section == "logistic":
             rows.extend(filter(None, [
@@ -354,7 +360,7 @@ def build_analysis_evidence(
             for term in getattr(result, "coefficients", ()):
                 rows.extend(filter(None, [
                     _row(f"OR: {term.name}", term.odds_ratio,
-                         low=term.or_low, high=term.or_high, p=term.p)
+                         low=term.or_low, high=term.or_high, p=term.p, write=number)
                 ]))
         elif section == "ancova":
             rows.extend(filter(None, [
@@ -423,15 +429,32 @@ def build_analysis_evidence(
 
 
 
+# The sections whose tables have coefficients or sizes of effects with three
+# decimals, and the quantities that are sizes.
+_COEFFICIENTS = frozenset({"batch_groups", "linear_model", "mediation", "moderation",
+                           "conditional_process"})
+_SIZES = frozenset({"r2", "adj_r2", "delta_r2", "f2", "eta2_h", "epsilon2_r"})
+
+
 def _structured_evidence(section, title, report, png, result, profile) -> AnalysisEvidence:
     """Evidence rows straight from a Stage 36 structured result: every value
     is a computed quantity; an absent value says why (never 'Not captured')."""
     rows = []
+    # In a report (docs D40) a coefficient has here what it has in its table,
+    # where 0.003 is not written 0.00.
+    fewer = decimals.wanted() is not None and section in _COEFFICIENTS
     for quantity in (*result.quantities, *result.diagnostics):
-        ci = (f"[{quantity.ci_low:.2f}, {quantity.ci_high:.2f}]" if quantity.has_ci
-              else "Not calculated")
+        ci, value = "Not calculated", quantity.text()
+        write = size if section == "batch_groups" or quantity.key.split(":")[0] in _SIZES \
+            else number
+        if quantity.has_ci:
+            low, high = quantity.interval
+            ci = f"[{write(low)}, {write(high)}]" if fewer else f"[{low:.2f}, {high:.2f}]"
+        if fewer and quantity.ok and not quantity.integer:
+            value = write(float(quantity.value))
         p_text = _p(quantity.p) if quantity.p is not None else "Not calculated"
-        rows.append(EvidenceRow(quantity.label, quantity.text(), ci, p_text))
+        rows.append(EvidenceRow(quantity.label, value, ci, p_text,
+                                float(quantity.value) if quantity.ok else None))
     warnings = tuple(result.warnings)
     if section != "descriptive" and not any(row.ci != "Not calculated" for row in rows):
         warnings += ("No confidence interval is available in this analysis summary. "

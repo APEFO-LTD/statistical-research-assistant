@@ -908,3 +908,28 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_figure_page.py`: every method in three languages, in colour and in black and white, and eleven hard cases (whole questions for names, 40 items, a table of 10 by 10, four mediators) on a page of 6 inches and one of 4.3: the same values, one size of letters, no text on another and none over the edge. The Windows journey *report-composition* reads the size of the letters in both of its Word files.
 
 **Not in this slice:** a map of about 12 variables or more with a decimal comma (18 with a point) has smaller numbers in its cells, and the page says so; a page on its side for such a map; the classic interface, whose PNG files are as they were; the two decimals of the guides (D38).
+
+## D40. Two decimals in every result of the report, three for *p* (owner)
+
+**The need.** The psychology guides of RSU and DU ask for two decimals, and RSU's allow three for *p*; APA 7 does the same. The engine writes most numbers with two, but those of a regression, a factor analysis, a correlation matrix, a linear or a path model and some effect sizes with three. D38 could only say so, because the texts of the engine are already rounded. The owner chose two in every result of the report.
+
+**Decisions**
+
+- **Each number is rounded once, from its exact value.** Rounding the finished text could be wrong by one: 0.3449 is written 0.345, and that would become 0.35. So every analysis can write its texts and tables again from the same result (`AnalysisRun.write`). Nothing is calculated for it.
+- **How many decimals a number has is decided in one place** (`decimals.py`). The modules that write the texts ask it. Outside a report it answers what they always wrote, so the screen, the saved results and the comparison of a saved result with its recalculation are as before.
+- **What is not zero is not written 0.00.** A coefficient, a bound of its interval or an effect that two decimals would make 0.00 keeps its first digit: *b* = 0.003, 95% CI [0.001, 0.06]. Otherwise nobody could see on which side of zero a bound lies. RSU's guides want the same decimals for numbers of one kind; this exception is rare, and they allow three where it is worth it. Numbers that stand among others of their kind, such as loadings or the coefficients of a matrix, have two decimals throughout.
+- ***p* keeps three** (*p* = .013, *p* < .001), and a percentage one.
+- **What the report decides, it decides by the value and not by its text.** It warns about a reliability below .70. An α of .697 is .70 with two decimals, and the warning would have gone; it is decided with three, as before, and names .697. The item diagnostics, whose estimates always had two decimals here, have the same rule now.
+- **Only the files of the report change:** the Word and the text file, the figures in them, and the Word file and the picture of one result. *Results*, the project, the text file of one result, the results workbook and the exact results of the bundle stay as calculated. The appendix of the report says how its numbers were rounded.
+- **It is the rule for every report, and a choice.** *Reports* → *Decimal places* has *Two, and three for p* and *As calculated, up to three*. The guide of a programme fills it in; until now the rule stood among those to check by hand.
+- **A result read from a project is calculated once more for this**, while *Reports* is open and again before a file is written. As for its figure (D34), it is taken only if its report is the saved one, word for word. One that cannot be calculated again keeps the numbers it was saved with, and the page and the appendix name it. It is not called outdated: only how it looks is at stake.
+
+**Found and repaired on the way**
+
+- **The interval of Cronbach's α was rounded twice.** The engine gives its bounds with three decimals, and the text rounded those once more. In 400 simulated scales 39 of 800 bounds had a wrong second decimal, such as .83 where the bound is .83506. The text is written from the exact bounds now, on the screen too; the engine's own values are unchanged. A result saved with the old text is recognised as the same one.
+- **A Spearman correlation saved before Stage 37 was called different from its recalculation.** The check that should have accepted it had the two reports the wrong way round, so it never worked in the program, only in its test.
+- **After a restart a report could say less about missing values.** For a result without one common *N*, such as a comparison of several outcomes, the number of complete rows was not kept in the project, and the sentence *uses 156 of 160 rows* was gone. It is kept now, for results calculated from this version on.
+
+**Pinned by** `tests/test_decimals.py`: every method in its texts, tables, evidence and figures; the same number in the same place, never further from the engine's than rounding allows; *p* unchanged; values that a second rounding would get wrong; the warning about a low reliability; a project opened again; and a result that cannot be calculated again. The Windows journey *project-a* saves one result with three decimals and its report with two.
+
+**Not in this slice:** the classic regression writes a coefficient below 0.0005 as 0.000 on the screen (in the report it has its first digit); three decimals for errors of measurement alone, which RSU's guides allow *sometimes*; *M* and *SD* in the correlation table; the files for other programs, which keep every digit.

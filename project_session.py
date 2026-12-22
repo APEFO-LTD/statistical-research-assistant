@@ -82,18 +82,15 @@ def _without_added_notes(report: str) -> str:
                      if not line.startswith(ADDED_NOTES))
 
 
-def same_report(first, second) -> bool:
-    """The recalculated report is the saved one: byte for byte, or after
-    leaving out the note lines of ``ADDED_NOTES`` (only when the saved report
-    has none of them, i.e. it was saved before they existed)."""
-    if (sha256_bytes(first.report.encode("utf-8"))
-            == sha256_bytes(second.report.encode("utf-8"))):
-        return True
-    saved = first.report
-    if any(line.startswith(ADDED_NOTES) for line in saved.split("\n")):
-        return False
-    return (sha256_bytes(saved.encode("utf-8"))
-            == sha256_bytes(_without_added_notes(second.report).encode("utf-8")))
+def same_report(saved, now) -> bool:
+    """The recalculated report (``now``) is the ``saved`` one: byte for byte,
+    or after leaving out the note lines of ``ADDED_NOTES`` (only when the saved
+    report has none of them, i.e. it was saved before they existed), or as the
+    version before wrote the same result (``AnalysisRun.earlier``)."""
+    known = [now.report, getattr(now, "earlier", "")]
+    if not any(line.startswith(ADDED_NOTES) for line in saved.report.split("\n")):
+        known.append(_without_added_notes(now.report))
+    return bool(saved.report) and saved.report in known
 
 
 @dataclass(frozen=True)
@@ -337,8 +334,8 @@ class ProjectBinding:
                     record_id=run.id, restored=True, task_id=run.task_id,
                     provenance={"dataset_sha256": run.dataset_sha256, "levels": dict(run.levels),
                                 "variables": list(run.levels), "rows": run.provenance.get("rows"),
-                                **({"groups": run.provenance["groups"]}
-                                   if run.provenance.get("groups") else {})},
+                                **{key: run.provenance[key] for key in ("groups", "complete")
+                                   if run.provenance.get(key) not in (None, {})}},
                     # Stage 37.0a: the hypothesis it was calculated for, if any.
                     hypothesis=run.hypothesis)
                 entry.stale_reasons = project.run_status(run).reasons
@@ -483,7 +480,7 @@ class ProjectBinding:
         run = await asyncio.to_thread(recalculate, plan)
         if run is None or generation != self.generation or entry not in self.session.results:
             return False
-        if not same_report(run, entry.run):
+        if not same_report(entry.run, run):
             self._mark_different(entry)
             return False
         entry.run = run
@@ -492,13 +489,19 @@ class ProjectBinding:
 
     async def drawable(self, entry) -> bool:
         """Whether the entry's own figure can be drawn again (D34: with a
-        decimal comma, for the report).
+        decimal comma, for the report)."""
+        return entry.run.draw is not None or (
+            await self.writable(entry) and entry.run.draw is not None)
+
+    async def writable(self, entry) -> bool:
+        """Whether the entry's texts can be written again, with the decimals
+        of a report (D40), and its figure drawn again.
 
         A result calculated in this session can. One read from the project is
         calculated once more on its exact table and taken only if its report
         is the saved one, word for word; otherwise the entry stays as it is,
-        and nothing is reported on it: only its figure is at stake here."""
-        if entry.run.draw is not None:
+        and nothing is reported on it: only how it looks is at stake here."""
+        if getattr(entry.run, "write", None) is not None:
             return True
         plan = self.recalculation(entry)
         if plan is None:
@@ -508,24 +511,27 @@ class ProjectBinding:
             run = await asyncio.to_thread(recalculate, plan, language)
             if generation != self.generation or entry not in self.session.results:
                 return False
-            if run is not None and run.draw is not None and same_report(run, entry.run):
+            if run is not None and same_report(entry.run, run):
                 entry.run = run
                 self._saved_runs[entry.id] = id(run)
                 return True
         return False
 
-    async def redrawn(self, entry, words, *, grey: bool = False, page=None) -> bytes | None:
+    async def redrawn(self, entry, words, *, grey: bool = False, page=None,
+                      decimals: int | None = None) -> bytes | None:
         """The entry's own figure with other words and numbers (``words``: a
         ``NumberStyle`` or a ``Wording``), for a report (D34, D35) and for the
-        screen (D36), in black and white (``grey``, D38), or for the page of a
-        file (``page``: a ``figure_page.Page``, D39); None when it cannot be
-        drawn again."""
+        screen (D36), in black and white (``grey``, D38), for the page of a
+        file (``page``: a ``figure_page.Page``, D39) and with at most so many
+        ``decimals`` (D40); None when it cannot be drawn again."""
         import figure_numbers
+        from decimals import at_most
         from figure_grey import black_and_white
         from figure_page import for_page
 
         def draw(make):
-            with figure_numbers.written(words), black_and_white(grey), for_page(page):
+            with (figure_numbers.written(words), black_and_white(grey), for_page(page),
+                  at_most(decimals)):
                 return make()
 
         if not await self.drawable(entry):
@@ -758,7 +764,8 @@ class ProjectBinding:
                 confirms=entry.confirms or {}, confirmations=entry.confirmations,
                 levels=levels, dataset_sha256=version or None, task_id=entry.task_id,
                 hypothesis=(entry.provenance or {}).get("hypothesis"),
-                groups=(entry.provenance or {}).get("groups"))
+                groups=(entry.provenance or {}).get("groups"),
+                complete=(entry.provenance or {}).get("complete"))
             # The researcher's entries stay with the result (also a replaced one).
             if entry.note:
                 self.project.set_note(record.id, entry.note)

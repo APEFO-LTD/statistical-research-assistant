@@ -1530,7 +1530,8 @@ class Gate10DraftsNeverChangeResultsTests(GateCase):
         project = self.create_project(ws, "Integrity study")
         entry = self.analyse(ws)
         before = engine_snapshot(entry, project)
-        estimates = [row.estimate for row in entry.run.evidence().rows]
+        # A Word file has the engine's numbers with two decimals (D40).
+        estimates = [row.estimate for row in entry.run.with_decimals(2).evidence().rows]
         self.providers.reply = self.HOSTILE
         self.send(ws)
         self.assertIn("Draft — not verified", texts(ws, "ai-draft"))

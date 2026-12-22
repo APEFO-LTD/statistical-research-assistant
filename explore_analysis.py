@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from decimals import cell
 from figure_numbers import alone, savefig
 from variable_rules import looks_like_identifier
 
@@ -153,13 +154,13 @@ def format_explore_report(result: ExploreResult) -> str:
         )
     if result.shapiro_w is not None:
         lines.append(
-            f"Shapiro–Wilk W = {result.shapiro_w:.3f}, "
+            f"Shapiro–Wilk W = {cell(result.shapiro_w)}, "
             f"p = {result.shapiro_p:.3f}"
         )
     if result.levene_w is not None:
         lines.append(
             f"Median-centered Levene (Brown–Forsythe) = "
-            f"{result.levene_w:.3f}, p = {result.levene_p:.3f}"
+            f"{cell(result.levene_w)}, p = {result.levene_p:.3f}"
         )
     lines.append("")
     lines.extend(result.warnings)

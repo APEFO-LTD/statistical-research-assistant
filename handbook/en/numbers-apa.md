@@ -15,6 +15,8 @@ keywords: APA style, decimals, decimal comma, leading zero, italics, rounding, s
 
 Round only at the end, never in between.
 
+**The report does it for you.** On *Reports*, *Decimal places* is set to *Two, and three for p*. Each number is rounded once, from its exact value. One too small for two decimals keeps its first digit, such as 0.003, because 0.00 would read as nothing at all. *As calculated, up to three* keeps the numbers that *Results* shows.
+
 ## The zero and the comma
 
 - **English (APA style):** a decimal point, and no zero before it when the value cannot exceed 1: *p* = .013, *r* = −.60.
@@ -24,7 +26,7 @@ The psychology guidelines of RSU and of Daugavpils University ask for the comma 
 
 **The report writes numbers as its language does.** On *Reports*, *Numbers in the report* is a decimal comma for a Latvian or Russian report and a decimal point for an English one. It holds for the text, the tables and the figures, and you can choose the other one. Only the notation changes, never a value.
 
-**The screen follows the language of the program.** In a Latvian or Russian interface *Results* shows the text, the tables and the figures as a report in that language will have them, with the decimal comma. What you copy or save from *Results* is what the page shows. Files for other programs, such as the Excel workbook of results, keep their English names.
+**The screen follows the language of the program.** In a Latvian or Russian interface *Results* shows the text, the tables and the figures as a report in that language will have them, with the decimal comma. What you copy or save as text is what the page shows; the Word file and the picture of one result have the decimals of the report. Files for other programs, such as the Excel workbook of results, keep their English names.
 
 ## Italic or upright
 

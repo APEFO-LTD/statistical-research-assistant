@@ -54,6 +54,7 @@ on:
       - "research_workflow.py"
       - "research_report.py"
       - "number_style.py"
+      - "decimals.py"
       - "figure_numbers.py"
       - "result_language.py"
       - "result_phrases.py"

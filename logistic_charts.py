@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from decimals import cell
 from figure_numbers import alone, savefig
 
 
@@ -33,7 +34,7 @@ def make_logistic_chart(result) -> bytes:
         left.plot(fpr, tpr, linewidth=2, color="#2563eb")
         left.plot([0, 1], [0, 1], linestyle="--", color="#7a8798")
         left.set(xlabel="False-positive rate", ylabel="True-positive rate",
-                 title=f"Training-data ROC | AUC = {result.roc_auc:.3f}")
+                 title=f"Training-data ROC | AUC = {cell(result.roc_auc)}")
         left.set_xlim(0, 1)
         left.set_ylim(0, 1)
         left.grid(alpha=.16)

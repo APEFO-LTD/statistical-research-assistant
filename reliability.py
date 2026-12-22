@@ -18,6 +18,9 @@ class ReliabilityResult:
     items: list[str]
     alpha_if_deleted: dict[str, float]
     warnings: list[str]
+    # The bounds before they were rounded to three decimals: what a text or a
+    # table is written from, so that no number is rounded twice (docs D40).
+    interval: tuple[float, float] | None = None
 
 
 def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResult:
@@ -60,7 +63,8 @@ def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResu
 
     values = complete.to_numpy(dtype=float)
     alpha = cronbach_alpha(values)
-    ci = np.round(feldt_interval(alpha, len(complete), len(items)), 3)
+    interval = feldt_interval(alpha, len(complete), len(items))
+    ci = np.round(interval, 3)
     if not np.isfinite(alpha) or not np.all(np.isfinite(ci)):
         raise ValueError("Could not calculate a finite alpha and confidence interval.")
 
@@ -100,4 +104,5 @@ def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResu
         items=items,
         alpha_if_deleted=alpha_if_deleted,
         warnings=warnings,
+        interval=(float(interval[0]), float(interval[1])),
     )

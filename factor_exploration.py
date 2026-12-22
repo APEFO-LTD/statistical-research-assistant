@@ -7,7 +7,7 @@ against independent standard-normal simulated data (95th percentile).
 It is a heuristic, not a formal model selection or EFA dimensionality test.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import math
 import warnings
 
@@ -16,6 +16,7 @@ import pandas as pd
 from scipy import stats
 from statsmodels.multivariate.factor import Factor
 
+from decimals import cell
 from variable_rules import looks_like_identifier
 
 
@@ -80,6 +81,26 @@ def _parallel_eigenvalues(n: int, k: int, simulations: int, seed: int):
         simulated = np.corrcoef(noise, rowvar=False)
         eigen[rep] = np.linalg.eigvalsh(simulated)[::-1]
     return np.percentile(eigen, 95, axis=0)
+
+
+OBLIMIN = "Oblimin factor correlations: largest absolute off-diagonal association = "
+
+
+def association_note(factor_correlations: np.ndarray) -> str:
+    """The warning of an oblique rotation, with its one number."""
+    largest_offdiag = float(np.max(np.abs(
+        factor_correlations - np.eye(len(factor_correlations))
+    )))
+    return (f"{OBLIMIN}{cell(largest_offdiag)}. Inspect the pattern "
+            "and structure matrices separately.")
+
+
+def as_written(result: FactorExplorationResult) -> FactorExplorationResult:
+    """The result whose warning has the decimals of the text it goes into
+    (docs D40)."""
+    return replace(result, warnings=[
+        association_note(result.factor_correlations) if note.startswith(OBLIMIN) else note
+        for note in result.warnings])
 
 
 def analyze_factor_exploration(
@@ -243,14 +264,7 @@ def analyze_factor_exploration(
             "heuristic; verify the number substantively."
         )
     if method == "efa" and n_components > 1 and rotation == "oblimin":
-        largest_offdiag = float(np.max(np.abs(
-            factor_correlations - np.eye(n_components)
-        )))
-        notes.append(
-            f"Oblimin factor correlations: largest absolute off-diagonal "
-            f"association = {largest_offdiag:.3f}. Inspect the pattern "
-            "and structure matrices separately."
-        )
+        notes.append(association_note(factor_correlations))
         if np.any((np.abs(loadings) >= .30).sum(axis=1) > 1):
             notes.append(
                 "Some items have absolute pattern loadings >= .30 on "

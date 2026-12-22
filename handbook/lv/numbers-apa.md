@@ -15,6 +15,8 @@ keywords: APA stils, decimālzīmes, komats, nulle pirms komata, slīpraksts, no
 
 Noapaļojiet tikai beigās, nekad pa vidu.
 
+**Atskaite to izdara jūsu vietā.** Lapā *Atskaites* izvēlnē *Zīmes aiz komata* ir *Divas, p vērtībai trīs*. Katru skaitli noapaļo vienu reizi, no precīzās vērtības. Ja divām zīmēm tas ir par mazu, paliek pirmais cipars, piemēram, 0,003, jo 0,00 izskatītos pēc nulles. Izvēle *Kā aprēķināts, līdz trim* atstāj skaitļus, kādus rāda lapa *Rezultāti*.
+
 ## Nulle un komats
 
 - **Angļu valodā (APA stils):** decimālpunkts un nulles nav, ja vērtība nevar pārsniegt 1: *p* = .013, *r* = −.60.
@@ -24,7 +26,7 @@ RSU un Daugavpils Universitātes psiholoģijas norādījumi komatu prasa tieši;
 
 **Atskaite skaitļus raksta tā, kā pieņemts tās valodā.** Lapā *Atskaites* izvēle *Skaitļi atskaitē* latviešu un krievu atskaitei ir decimālkomats, angļu atskaitei – decimālpunkts. Tas attiecas uz tekstu, tabulām un attēliem, un jūs varat izvēlēties arī otru. Mainās tikai pieraksts, nevis vērtības.
 
-**Ekrāns seko programmas valodai.** Ja tā ir latviešu vai krievu valoda, lapa *Rezultāti* rāda tekstu, tabulas un attēlus tā, kā tie būs atskaitē šajā valodā, ar decimālkomatu. Kopējat un saglabājat to, kas redzams lapā. Failos citām programmām, piemēram, rezultātu Excel failā, paliek angļu nosaukumi.
+**Ekrāns seko programmas valodai.** Ja tā ir latviešu vai krievu valoda, lapa *Rezultāti* rāda tekstu, tabulas un attēlus tā, kā tie būs atskaitē šajā valodā, ar decimālkomatu. Kopējat un kā tekstu saglabājat to, kas redzams lapā; viena rezultāta Word failā un attēlā ir tik zīmju aiz komata, cik atskaitē. Failos citām programmām, piemēram, rezultātu Excel failā, paliek angļu nosaukumi.
 
 ## Slīprakstā vai taisni
 

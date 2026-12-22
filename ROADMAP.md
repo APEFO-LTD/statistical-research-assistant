@@ -32,7 +32,8 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] The place of a figure's title, line spacing and margins of the Word files, as a choice of the researcher (D37)
 - [x] Academic Requirements Profiles, the first three: psychology at RSU (bachelor's and master's) and at Daugavpils University (D38), with black-and-white figures, a triangular correlation table and every table of the report as a table
 - [x] Figures of the files drawn for the page: letters and numbers of 10 points, the legend under the plot, the note as text (D39)
-- [ ] Profiles of more programmes, each from its own guide read page by page; the two decimals a guide asks for, from the exact values
+- [x] Two decimals in every result of a report, three for *p*, each number rounded once from its exact value (D40)
+- [ ] Profiles of more programmes, each from its own guide read page by page
 - [ ] Multiple response sets and frequencies for them (survey and market research)
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.

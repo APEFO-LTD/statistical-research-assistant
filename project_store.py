@@ -2108,7 +2108,7 @@ class Project:
                    options: dict, confirms: dict, confirmations: Iterable[str] = (),
                    levels: dict | None = None, dataset_sha256: str | None = None,
                    task_id: str | None = None, hypothesis: dict | None = None,
-                   groups: dict | None = None) -> RunRecord:
+                   groups: dict | None = None, complete: int | None = None) -> RunRecord:
         """Save one completed analysis (an ``analysis_runs.AnalysisRun``).
 
         ``dataset_sha256`` names the dataset version the run was calculated on
@@ -2117,7 +2117,9 @@ class Project:
         time, about the hypothesis the run tests; it is kept in the
         provenance and never updated afterwards. ``groups`` (D36) are the
         labels of the groups it was calculated with, by variable: another
-        language has to know a name from a word of the program."""
+        language has to know a name from a word of the program. ``complete``
+        (D40) is the number of rows with a value in every variable: without it
+        a report said less about missing values after a restart."""
         snapshot = _snapshot(hypothesis)
         if dataset_sha256 and dataset_id:
             known = {v["sha256"] for v in self.dataset_versions(dataset_id)}
@@ -2141,6 +2143,8 @@ class Project:
             provenance["hypothesis"] = snapshot
         if groups:
             provenance["groups"] = {name: list(labels) for name, labels in groups.items()}
+        if complete is not None:
+            provenance["complete"] = int(complete)
         with self._write() as db:
             db.execute(
                 "INSERT INTO runs (id, method, section, title, dataset_id, dataset_sha256, roles,"

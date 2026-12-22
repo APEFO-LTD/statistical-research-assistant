@@ -744,7 +744,7 @@
       "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
       "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
      },
-     "program": "check",
+     "program": "sets",
      "own": "decimals"
     },
     {
@@ -1080,7 +1080,7 @@
       "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
       "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
      },
-     "program": "check",
+     "program": "sets",
      "own": "decimals"
     },
     {
@@ -1708,7 +1708,7 @@
       "lv": "Tabulās divas zīmes aiz komata, izņemot veselus skaitļus.",
       "ru": "В таблицах два знака после запятой, кроме целых чисел."
      },
-     "program": "check",
+     "program": "sets",
      "own": "decimals"
     },
     {

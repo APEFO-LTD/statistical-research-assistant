@@ -134,6 +134,13 @@ TEXT = {
         "numbers_comma": "Numbers in this report have a decimal comma and a zero before it. "
                          "Only the way of writing differs from the program: every value is the "
                          "one it saved.",
+        "numbers_decimals": "Numbers of the results have two decimals, and p has three. Each "
+                            "was rounded once, from its exact value; one too small for two "
+                            "decimals keeps its first digit. The program keeps every number as "
+                            "calculated.",
+        "numbers_decimals_comma": "Numbers have a decimal comma and a zero before it.",
+        "numbers_saved": "Not calculated again, so with the numbers as they were saved, up to "
+                         "three decimals: {titles}.",
         "figure_point": "Decimals in this figure, if it has any, are written with a point: it "
                         "could not be drawn again.",
         "words_translated": "The texts of the results, their tables and the words in the "
@@ -287,6 +294,13 @@ TEXT = {
         "numbers_comma": "Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No "
                          "programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma "
                          "saglabājusi.",
+        "numbers_decimals": "Rezultātu skaitļiem ir divas zīmes aiz komata, p vērtībai trīs. "
+                            "Katrs skaitlis noapaļots vienu reizi, no precīzās vērtības; ja "
+                            "divām zīmēm tas ir par mazu, paliek pirmais cipars. Programmā katrs "
+                            "skaitlis ir tāds, kā aprēķināts.",
+        "numbers_decimals_comma": "Skaitļi rakstīti ar decimālkomatu un nulli pirms tā.",
+        "numbers_saved": "No jauna nav aprēķināti, tāpēc skaitļi ir tādi, kā saglabāti, līdz trim "
+                         "zīmēm aiz komata: {titles}.",
         "figure_point": "Šo attēlu nevarēja uzzīmēt no jauna: uzraksti tajā palikuši angliski, "
                         "un decimālskaitļi rakstīti ar punktu.",
         "words_translated": "Rezultātu tekstus, tabulas un uzrakstus attēlos no angļu valodas "
@@ -439,6 +453,13 @@ TEXT = {
         "numbers_comma": "Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. "
                          "От программы отличается только запись: каждое значение — то, которое "
                          "она сохранила.",
+        "numbers_decimals": "У чисел в результатах два знака после запятой, у p — три. Каждое "
+                            "округлено один раз, из точного значения; если для двух знаков "
+                            "число слишком мало, остаётся его первая цифра. В программе каждое "
+                            "число такое, как рассчитано.",
+        "numbers_decimals_comma": "Числа записаны с десятичной запятой и нулём перед ней.",
+        "numbers_saved": "Не рассчитаны заново, поэтому числа такие, как сохранены, до трёх "
+                         "знаков после запятой: {titles}.",
         "figure_point": "Перерисовать этот рисунок не удалось: надписи на нём остались "
                         "английскими, а десятичные числа записаны с точкой.",
         "words_translated": "Тексты результатов, таблицы и надписи на рисунках перевела с "
@@ -563,7 +584,7 @@ class ResultInfo:
     warnings: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     reviewed: frozenset = frozenset()
-    rows: tuple = ()                    # EvidenceRow(parameter, estimate, ci, p)
+    rows: tuple = ()                    # EvidenceRow(parameter, estimate, ci, p, value)
     dataset: str = ""
     dataset_rows: int = 0
     dataset_sha: str = ""
@@ -580,6 +601,7 @@ class ResultInfo:
     said: tuple[str, ...] = ()
     triangle: rt.Triangle | None = None      # of a correlation matrix (D38)
     parts: tuple = ()                   # ``report`` and ``tables`` as the report writes them
+    as_saved: bool = False              # its numbers keep the decimals they were saved with (D40)
 
 
 @dataclass(frozen=True)
@@ -679,6 +701,8 @@ class ReportInputs:
     removed: list = field(default_factory=list)
     # How numbers are written, with the names it must not touch (D34).
     numbers: NumberStyle = PROGRAM
+    # The decimals the results were written with, but for p; None: as calculated (D40).
+    decimals: int | None = None
     # The words of the engine in the report's language and notation (D35).
     # Given by a page that writes the same report again and again; else made
     # from ``language`` and ``numbers``.
@@ -731,15 +755,23 @@ def _float(value: str) -> float | None:
         return None
 
 
-def low_reliability(result: ResultInfo) -> tuple[str, str] | None:
-    """(parameter, value) of a reliability coefficient below .70, if any."""
+def low_reliability(result: ResultInfo,
+                    numbers: NumberStyle = PROGRAM) -> tuple[str, str] | None:
+    """(parameter, value) of a reliability coefficient below .70, if any:
+    judged with three decimals, because .697 is .70 with two (D40), and then
+    written with three."""
     if result.method not in MEASUREMENT_METHODS:
         return None
     for row in result.rows:
         if _COEFFICIENT.search(row.parameter or ""):
-            value = _float(row.estimate)
+            shown = _float(row.estimate)
+            value = shown if row.value is None else round(row.value, 3)
             if value is not None and value < RELIABILITY_BENCHMARK:
-                return row.parameter, row.estimate
+                if shown is not None and shown < RELIABILITY_BENCHMARK:
+                    return row.parameter, row.estimate
+                exact = f"{value:.3f}"
+                return row.parameter, numbers(
+                    exact[1:] if row.estimate.startswith(".") else exact)
     return None
 
 
@@ -1388,7 +1420,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
 
     # 6. Reliability and measurement quality
     reliability_items = _result_blocks(measurement, counts, writer, words, figures=False)
-    low = [(r, found) for r in measurement if (found := low_reliability(r))]
+    low = [(r, found) for r in measurement if (found := low_reliability(r, numbers))]
     for result, (parameter, value) in low:
         reliability_items.append(Item("warning", _sentence(
             numbers, language, "low_reliability", parameter=parameter, value=value,
@@ -1491,7 +1523,13 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if inputs.libraries:
         appendix.append(Item("note", text(language, "libraries", items=", ".join(
             f"{k} {v}" for k, v in sorted(inputs.libraries.items())))))
-    if numbers.changes:
+    if inputs.decimals is not None:
+        saved = "; ".join(r.title for r in results if r.as_saved)
+        appendix.append(Item("note", " ".join(filter(None, (
+            numbers.changes and text(language, "numbers_decimals_comma"),
+            text(language, "numbers_decimals"),
+            saved and text(language, "numbers_saved", titles=saved))))))
+    elif numbers.changes:
         appendix.append(Item("note", text(language, "numbers_comma")))
     if language != "en":
         appendix.append(Item("note", text(language, "words_translated")))
@@ -1548,7 +1586,7 @@ def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str 
         dataset_sha=str(provenance.get("dataset_sha256") or ""), complete=complete,
         created=entry.created, task_id=entry.task_id, task_title=task_title,
         stale=tuple(entry.stale_reasons or ()), note=note, options=dict(entry.options or {}),
-        run_id=entry.record_id or "",
+        run_id=entry.record_id or "", as_saved=getattr(run, "write", None) is None,
         triangle=rt.triangle(entry.method or "", run.tables or (),
                              getattr(run.result, "quantities", ())))
 

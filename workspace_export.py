@@ -455,6 +455,7 @@ class ExportPanel:
         import research_report as rr
 
         reports._keep_margins()
+        await reports.written_again()
         inputs = reports.report_inputs()
         await reports.write_figures(inputs)
         plan = rr.plan_report(inputs)

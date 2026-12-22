@@ -18,6 +18,7 @@ import uuid
 
 import flet as ft
 
+from decimals import CALCULATED
 from figure_grey import grey_png
 from number_style import STYLES, NumberStyle, usual
 import report_layout as rl
@@ -2404,7 +2405,8 @@ class ResultsPage:
             return None
         report = self.app.session.report
         drawn = await self.app.projects.redrawn(entry, self.app.session.words(entry),
-                                                grey=report.grey, page=figure_room(report.layout))
+                                                grey=report.grey, page=figure_room(report.layout),
+                                                decimals=report.most_decimals)
         return drawn or (grey_png(self._figure(entry)[0]) if report.grey else None)
 
     def export_payload(self, entry, kind: str, drawn: bytes | None = None):
@@ -2436,7 +2438,8 @@ class ResultsPage:
                 output = AnalysisOutput(title=title, report=self.complete_report(entry), png=png)
                 return save_selected_output(path, output, "image")
             return f"{section}_figure.png", write_png
-        evidence = replace(run.evidence(), figure_png=figure)
+        # D40: with the decimals of the report; the text file has every one.
+        evidence = replace(self.app.session.as_reported(entry).run.evidence(), figure_png=figure)
         reviewed, notes = set(entry.reviewed), entry.note
         return f"{section}_apa7_draft.docx", lambda path: save_apa_docx(
             path, evidence, reviewed=reviewed, researcher_notes=notes,
@@ -2456,6 +2459,8 @@ class ResultsPage:
             app.render()
             return
         drawn = None
+        if kind == "docx":
+            await app.projects.writable(entry)
         if kind != "text":
             await self.draw_figure(entry)
             drawn = await self.file_figure(entry)
@@ -2485,6 +2490,9 @@ class ReportsPage:
         self._preview_look = None
         self._wording: Wording | None = None
         self.hosted_now: list[ft.Control] = []
+        # D40: the runs that were tried and cannot be written again, by id.
+        self._as_saved: dict[int, object] = {}
+        self._writing = False
         from workspace_export import ExportPanel
         from workspace_requirements import Requirements
 
@@ -2536,9 +2544,52 @@ class ReportsPage:
         override for this project's outdated results is not carried over."""
         self.include_stale = False
         self.feedback = None
+        self._as_saved.clear()
         self.leave_own_layout()
         self._preview = None
         self.export.feedback = None
+
+    # ------------------------------------------------- its decimals (D40)
+    def _waiting(self) -> list:
+        """Results whose texts cannot be written again yet: read from the
+        project, and not calculated since."""
+        return [e for e in self.app.session.report_entries()
+                if getattr(e.run, "write", None) is None and id(e.run) not in self._as_saved]
+
+    async def written_again(self) -> None:
+        """Before the report is written: a result read from the project is
+        calculated once more, so that its numbers come from the exact values.
+        One that cannot be keeps those it was saved with; the page names it."""
+        if self.app.session.report.most_decimals is None:
+            return
+        for entry in self._waiting():
+            if not await self.app.projects.writable(entry):
+                self._as_saved[id(entry.run)] = entry.run
+
+    def _write_soon(self) -> None:
+        """The same while the page is shown."""
+        if self._writing or self.app.session.report.most_decimals is None or not self._waiting():
+            return
+        self._writing = True
+        try:
+            self.app.page.run_task(self._write_and_show)
+        except Exception:       # no event loop (tests)
+            self._writing = False
+
+    async def _write_and_show(self) -> None:
+        """The preview follows in place, for the title may be being typed; the
+        page is made again only when it has results to name."""
+        named = len(self._as_saved)
+        try:
+            await self.written_again()
+        finally:
+            self._writing = False
+        if self.app.route != "reports":
+            return
+        if len(self._as_saved) > named:
+            self.app.render()
+        else:
+            self._show_preview()
 
     def _blocked(self) -> bool:
         stale = [e for e in self.app.session.report_entries() if e.stale_reasons]
@@ -2547,6 +2598,7 @@ class ReportsPage:
     def build(self) -> ft.Control:
         app, ui, s = self.app, self.app.ui, self.app.session
         self.hosted_now = []
+        self._write_soon()
         disabled = not s.report_order or self._blocked()
         why = (ui.t("disabled.report_empty") if not s.report_order else
                ui.t("disabled.report_stale") if self._blocked() else None)
@@ -2656,16 +2708,21 @@ class ReportsPage:
         self.app.session.update_report(numbers=chosen)
         self.app.render()
 
+    def _set_decimals(self, value: str):
+        self.app.session.update_report(decimals=value if value == CALCULATED else None)
+        self.app.render()
+
     def _set_figures(self, value: str):
         self.app.session.update_report(grey=value == "grey")
         self.app.render()
 
     # ------------------------------------------------- the Word pages (D37)
     def _layout(self) -> ft.Control:
-        """How the report looks: numbers, figures in colour or black and white
-        (D38), and the pages of its Word file (margins, spacing and the place
-        of a figure's title): a ready layout from a list, or the researcher's
-        own values, whose fields are shown only then."""
+        """How the report looks: numbers and their decimals (D34, D40), figures
+        in colour or black and white (D38), and the pages of its Word file
+        (margins, spacing and the place of a figure's title): a ready layout
+        from a list, or the researcher's own values, whose fields are shown
+        only then."""
         ui, layout, grey = self.app.ui, self.app.session.report.layout, self.app.session.report.grey
         guide = self.requirements.layout()
         name = rl.OWN if self.own_layout else self.requirements.layout_name()
@@ -2678,11 +2735,6 @@ class ReportsPage:
             wc.dropdown(ui, ui.t("reports.layout"), choices, name,
                         on_select=lambda e: self._set_layout(e.control.value), width=500,
                         data="reports-layout"),
-            wc.dropdown(ui, ui.t("reports.numbers"),
-                        [(key, ui.t(f"reports.numbers.{key}")) for key in STYLES],
-                        self.number_style().key,
-                        on_select=lambda e: self._set_numbers(e.control.value),
-                        width=260, data="reports-numbers"),
             wc.dropdown(ui, ui.t("reports.figures"),
                         [(key, ui.t(f"reports.figures.{key}")) for key in ("colour", "grey")],
                         "grey" if grey else "colour",
@@ -2710,10 +2762,34 @@ class ReportsPage:
                 "bottom": rl.written(layout.bottom, ui.language),
                 "place": ui.t(f"reports.layout.{layout.figure_title}").lower(),
             } if name == "guide" else {})), data="reports-layout-hint"),
-            wc.caption(ui, ui.t("reports.numbers_hint"), data="reports-numbers-hint"),
             *([wc.caption(ui, ui.t("reports.figures.hint"), data="reports-figures-hint")]
               if grey else [])], spacing=2, tight=True))
-        return ft.Column(rows, spacing=tk.SPACE_3)
+        return ft.Column([*rows, *self._numbers()], spacing=tk.SPACE_3)
+
+    def _numbers(self) -> list[ft.Control]:
+        """How the report writes numbers: point or comma, and how many
+        decimals; under them what that means, and the results that keep the
+        numbers they were saved with."""
+        ui, s = self.app.ui, self.app.session
+        two = s.report.most_decimals is not None
+        kept = [s.result_title(e) for e in s.report_entries()
+                if two and id(e.run) in self._as_saved]
+        return [ft.Row([
+            wc.dropdown(ui, ui.t("reports.numbers"),
+                        [(key, ui.t(f"reports.numbers.{key}")) for key in STYLES],
+                        self.number_style().key,
+                        on_select=lambda e: self._set_numbers(e.control.value),
+                        width=260, data="reports-numbers"),
+            wc.dropdown(ui, ui.t("reports.decimals"),
+                        [(key, ui.t(f"reports.decimals.{key}")) for key in ("two", CALCULATED)],
+                        s.report.decimals or "two",
+                        on_select=lambda e: self._set_decimals(e.control.value),
+                        width=260, data="reports-decimals"),
+        ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3),
+            wc.caption(ui, ui.t("reports.decimals.hint" if two else "reports.numbers_hint"),
+                       data="reports-numbers-hint"),
+            *([wc.notice(ui, ui.t("reports.decimals.kept", titles="; ".join(kept)), "warning",
+                         data="reports-decimals-kept")] if kept else [])]
 
     def _margin_field(self, side: str, layout) -> ft.Control:
         ui, typed = self.app.ui, self._margins.get(side)
@@ -2771,6 +2847,7 @@ class ReportsPage:
         # specification (method, variables and options as it was run).
         from research_workflow import task_title
 
+        entries = [s.as_reported(entry) for entry in s.report_entries()]        # D40
         language, wording = self.report_language(), self.wording().afresh()
         charts = Wording(language, wording.numbers)      # Chart Studio draws with it
         infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note, numbers=charts,
@@ -2778,12 +2855,13 @@ class ReportsPage:
                                 task_title=task_title(language, entry.method or "",
                                                       entry.roles, entry.options)
                                 if entry.task_id and entry.method else "")
-                 for entry in s.report_entries()]
+                 for entry in entries]
         wording.unknown.update(charts.unknown)           # what a chart left in English counts too
         inputs = rr.ReportInputs(title=self.study_title, language=language,
                                  question=app.research_question(), results=infos,
                                  sections=frozenset(self.sections), numbers=wording.numbers,
-                                 wording=wording, libraries=library_versions())
+                                 wording=wording, libraries=library_versions(),
+                                 decimals=s.report.most_decimals)
         if app.projects.active:
             project = app.projects.project
             inputs.project = app.projects.info().title
@@ -2795,7 +2873,7 @@ class ReportsPage:
                                  for h in (plan or {}).get("plan", {}).get("hypotheses", [])]
             # Stage 37.0b: per hypothesis, the analyses and results that test
             # it, the recorded decisions and the open checks (saved data only).
-            inputs.evidence = rr.hypothesis_evidence(s, project, s.report_entries())
+            inputs.evidence = rr.hypothesis_evidence(s, project, entries)
             inputs.removed = rr.removed_hypotheses(
                 project, [h.get("id") for h in inputs.hypotheses])
             inputs.questionnaires = [q["title"] for q in project.questionnaires()]
@@ -2810,7 +2888,7 @@ class ReportsPage:
         """Before a report is written, its figures are drawn once more for its
         pages (D39), from the results they belong to: as wide as the text,
         with letters of 10 points, with the report's words and numbers (D34,
-        D35) and in black and white if it has them so (D38). Their notes stand
+        D35, D40) and in black and white if it has them so (D38). Their notes stand
         under them as text. A figure that cannot be drawn again is kept,
         without its colours in black and white; the report says so under it
         when its words are not the report's, and :meth:`small_letters` tells
@@ -2835,7 +2913,7 @@ class ReportsPage:
                 info.figure = studio[0] if studio else info.figure
                 continue
             figure = None if entry is None else await app.projects.redrawn(
-                entry, words, grey=grey, page=room)
+                entry, words, grey=grey, page=room, decimals=report.most_decimals)
             info.figure_kept = figure is None and words.changes
             info.figure_note = note_of(figure) if figure else ""
             info.figure = figure or (grey_png(info.figure) if grey else info.figure)
@@ -2924,6 +3002,9 @@ class ReportsPage:
         hosted control, never frozen; a page-wide ``page.update()`` does not
         reach it inside the frozen page, ``update_hosted`` does."""
         self.app.session.update_report(title=e.control.value or "", save=False)
+        self._show_preview()
+
+    def _show_preview(self) -> None:
         if self._preview is not None and any(c is self._preview for c in self.hosted_now):
             wc.set_text(self._preview, self.report_text())
             self.app.update_hosted(self._preview)
@@ -2959,6 +3040,7 @@ class ReportsPage:
 
         self._save_title()          # the report is written with the settings saved
         self._keep_margins()
+        await self.written_again()
         inputs = self.report_inputs()
         await self.write_figures(inputs)
         plan = rr.plan_report(inputs)
@@ -2997,6 +3079,7 @@ class ReportsPage:
         if self._blocked():
             return
         self._save_title()
+        await self.written_again()
         text = self.report_text()
 
         def write(path):

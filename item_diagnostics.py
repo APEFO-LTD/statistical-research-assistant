@@ -59,6 +59,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
+from decimals import cell, size
 from figure_numbers import alone, savefig
 from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
 from variable_rules import looks_like_identifier
@@ -459,11 +460,11 @@ FLAG_TEXT = {
 }
 
 
-def _coef(quantity: Quantity, digits: int = 2) -> str:
+def _coef(quantity: Quantity, digits: int = 2, write=cell) -> str:
     """Coefficients bounded by 1 without the leading zero (APA)."""
     if not quantity.ok:
         return quantity.text()
-    text = f"{float(quantity.value):.{digits}f}"
+    text = write(float(quantity.value), digits)
     return text.replace("0.", ".", 1) if abs(float(quantity.value)) < 1 else text
 
 
@@ -471,7 +472,7 @@ def _change(quantity: Quantity) -> str:
     if not quantity.ok:
         return quantity.text()
     value = float(quantity.value)
-    return ("+" if value > 0 else "") + _coef(quantity, 3)
+    return ("+" if value > 0 else "") + _coef(quantity, 3, size)
 
 
 # ------------------------------------------------------------------ engine
@@ -675,7 +676,8 @@ def diagnose_items(df: pd.DataFrame, items: Sequence[str], *,
     low, low_source, high, high_source = _bounds(numeric, scale_min, scale_max)
     warnings: list[str] = []
 
-    alpha_ci = dict(ci_low=reliability.ci_low, ci_high=reliability.ci_high, ci_level=0.95,
+    alpha_ci = dict(ci_low=reliability.ci_low, ci_high=reliability.ci_high,
+                    ci_exact=reliability.interval, ci_level=0.95,
                     ci_method="Feldt (F distribution), computed by this program from the "
                               "published formula; bounds rounded to 3 decimals") if ci else {}
     alpha = Quantity("alpha", "Cronbach’s α", float(reliability.alpha),

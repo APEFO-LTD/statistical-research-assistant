@@ -4,7 +4,7 @@
 Latvian universities say, rule by rule, each with its page. A guide marked
 ``offered`` there can be chosen on *Reports*. It then fills in the settings the
 report has (margins, spacing, the place of a figure's title, black and white,
-the decimal comma) and the page lists the other rules, beside the researcher's
+the decimal comma, two decimals) and the page lists the other rules, beside the researcher's
 own numbers where the program knows them.
 
 What a profile is not (design in ``docs/ACADEMIC_REQUIREMENTS.md``):
@@ -26,6 +26,7 @@ import datetime
 from functools import lru_cache
 import re
 
+from decimals import CALCULATED, TWO
 from figure_page import LETTERS, WIDTH
 from number_style import COMMA, usual
 from report_layout import SIDES, ReportLayout
@@ -88,6 +89,7 @@ class Programme:
             **(self.value("margins_mm") or {}), "spacing": self.value("line_spacing"),
             "figure_title": self.value("figure_title")})
         return {"programme": (self.id, self.read_on), "layout": layout, "numbers": None,
+                "decimals": CALCULATED if (self.value("decimals") or TWO) > TWO else None,
                 "grey": self.value("figure_colours") == BLACK_AND_WHITE}
 
     def follows(self, setting: str, report, language: str) -> bool:
@@ -99,8 +101,8 @@ class Programme:
             return all(getattr(mine, name) == getattr(theirs, name) for name in (*SIDES, "spacing"))
         if setting == "figure_title":
             return mine.figure_title == theirs.figure_title
-        if setting == "grey":
-            return report.grey == guide["grey"]
+        if setting in ("grey", "decimals"):
+            return getattr(report, setting) == guide[setting]
         return language == "en" or (report.numbers or usual(language)) == COMMA
 
     def old(self, today: datetime.date | None = None) -> bool:
@@ -212,8 +214,6 @@ def own_numbers(rule: Rule, programme: Programme, entries, *, title, ai: int | N
                   else []),
                 *(Own("small_letters", {"size": f"{size:.1f}".removesuffix(".0"),
                                         "title": title(e)}, look=True) for size, e in small))
-    if rule.own == "decimals":
-        return (Own("decimals", {}),)
     return ()
 
 

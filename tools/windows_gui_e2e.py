@@ -1663,14 +1663,19 @@ def journey_project_a(gui: Gui, work: Path, journey: Journey) -> None:
         field = gui.find(T("reports.study_title"), control_type="Edit")
         expect(gui.value(field) == "Fictional ANCOVA study",
                f"typed title kept: {gui.value(field)!r}")
+    # The report has two decimals, written from the same result (D40): η² and R²
+    # have three in the text of the result, which was saved above.
+    two = expected.with_decimals(2).report.strip()
+    effects = next(line for line in two.splitlines() if line.startswith("Partial η²"))
+    expect(effects not in expected.report, f"the report rounds this line: {effects}")
     save_via_dialog(gui, journey, T("reports.export_txt"), work / "combined_report.txt",
-                    kind="txt", contains=("Fictional ANCOVA study", expected.report.strip()))
+                    kind="txt", contains=("Fictional ANCOVA study", two))
     # The research report (#42, Stage 36.6): one editable document in numbered
     # sections, each result in the section it belongs to, real tables.
     from research_report import TEXT as REPORT_TEXT
 
     save_via_dialog(gui, journey, T("reports.export_docx"), work / "combined_report.docx",
-                    kind="docx", contains=("Fictional ANCOVA study", expected.title,
+                    kind="docx", contains=("Fictional ANCOVA study", expected.title, effects,
                                            REPORT_TEXT["en"]["tests"], "Table 1",
                                            REPORT_TEXT["en"]["appendix"], "sample_ancova.csv"))
     with journey.step("back up the project"):

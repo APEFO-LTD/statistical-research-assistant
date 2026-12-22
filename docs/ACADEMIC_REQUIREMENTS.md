@@ -89,7 +89,7 @@ What the program does today, checked in the code on 2026-12-22.
 | Minimum sample | RSU psychology (usually 30 in each compared group, 50 in a correlational study); DU psychology (preferably 50 in a sample) | The profile shows the report's smallest group and sample beside the guide's sentence (D38); it never blocks | None |
 | Tables as tables, not repeated in the text; one table on one page | RSU and DU psychology | Every table of the Word report is a table, once; heads centred and not bold; one that fits on a page is not divided (D38) | A longer one goes on, with its head repeated |
 | Letters inside a figure of one size, not smaller than 10 points (8 in the RSU master's guide); both axes named; the legend beside the plot or under it; a note that explains the figure | RSU and DU psychology | Every figure of a file is drawn for the width of the page with letters and numbers of 10 points, the legend under the plot and the note as text (D39) | 11 points, which RSU's bachelor's guide prefers; the numbers in a map of about 12 variables or more are smaller, and the page says so |
-| Two decimals, three for *p* | RSU and DU psychology | Most numbers; regressions, factor analyses and some effect sizes have three | Rounding from the exact values |
+| Two decimals, three for *p* | RSU and DU psychology | Every result of a report, in the text, the tables and the figures, each number rounded once from its exact value (D40). A coefficient or an effect that would be 0.00 keeps its first digit | *Sometimes three for errors of measurement* (RSU) is not a choice of its own: *As calculated* gives them where the engine has them |
 | AI use stated in the thesis | RSU; LU ESZF; RTU IEVF; RTU DITEF; DU | AI drafts are marked and recorded in the project; the profile says how many requests were recorded (D38) | A ready sentence for the report |
 | No personal data to AI systems | LU, DU | Nothing is sent without a preview and a confirmation; the preview does not look for personal data | The Handbook says so (*Consent, privacy and data protection*); a reminder in the preview |
 | Black-and-white figures | RSU psychology (both guides), DU psychology | *Figures in the files*: every figure of the Word files and the saved picture of a result (D38) | None |
@@ -138,7 +138,7 @@ Each value keeps the name of the layer it came from. Where two layers state diff
 | Kind | Settings | Effect |
 |---|---|---|
 | Appearance | `font`, `font_size_pt`, `line_spacing`, `margins_mm`, `table_title`, `figure_title`, `figure_colours` | The Word report's styles and figures |
-| Numbers | `decimal_mark` and `leading_zero` (available without a profile, D34); `decimals`, `p_decimals` are shown, not applied | How saved numbers are written in the Word report, its tables and its figures. The texts of the engine are already rounded, and rounding them again could be wrong by one, so the decimals wait for the exact values |
+| Numbers | `decimal_mark` and `leading_zero` (D34), `decimals` (D40), all available without a profile; `p_decimals` is 3 in every report | How numbers are written in the report, its tables and its figures. The texts are written again from the exact values: rounding a rounded number could be wrong by one |
 | Tables | `correlation_table` (`each_once`) | One triangle of the matrix with dashes on the diagonal, in every report: APA has the same form |
 | Notes | `minimum_sample`, `minimum_statistics`, `reliability_of_scales`, `software_and_version`, `ai_disclosure` | A checklist beside the report. It shows the researcher's own number or text beside the document's sentence, its strength and its exceptions, and leaves the judgement to the researcher and the supervisor. It never says *not met*, because the documents say *usually* and *preferably*, and it never blocks an export |
 | Shown only | `pages`, `minimum_sources`, `citation` | Listed for the researcher; the program cannot measure them |
@@ -153,7 +153,7 @@ The project keeps the profile's `id`, the date it was read, the layers used, and
 
 ### Acceptance
 
-- The same project exported with and without a profile has the same numbers; only their notation and the layout differ (a test compares the values).
+- The same project exported with and without a profile has the same numbers; only their notation, their decimals and the layout can differ (a test compares the values).
 - No profile changes a method, an option, a confirmation or a stored result (a test compares the project files).
 - Every active value names its document and clause.
 - A profile whose link no longer answers, or that was read more than 12 months ago, says so and still works offline.
@@ -164,7 +164,8 @@ The project keeps the profile's `id`, the date it was read, the layers used, and
 2. The profile choice, its layers and its panel (done, D38: psychology at RSU and DU, the owner's choice).
 3. The checklist (done, D38).
 4. The triangular correlation table (done, D38).
-5. Next: more programmes, each from its own guide read page by page; the decimals of a guide, from the exact values; *M* and *SD* in the correlation table.
+5. The decimals of a guide, from the exact values (done, D40).
+6. Next: more programmes, each from its own guide read page by page; *M* and *SD* in the correlation table.
 
 ## 5. Keeping it true
 

@@ -1,6 +1,7 @@
 """Concise and APA-style output for Gaussian ANCOVA / interaction GLM."""
 
 from correlation_reporting import apa_p_value
+from decimals import size
 
 
 def ancova_main(result) -> str:
@@ -12,8 +13,8 @@ def ancova_main(result) -> str:
         f"{method} | Complete N = {result.n_complete}/{result.n_total}\n"
         f"Group F({result.df_group}, {result.df_error}) = "
         f"{result.f_group:.2f}, {apa_p_value(result.p_group)}\n"
-        f"Partial η² = {result.eta_squared_partial:.3f} | "
-        f"R² = {result.r_squared:.3f}\n"
+        f"Partial η² = {size(result.eta_squared_partial)} | "
+        f"R² = {size(result.r_squared)}\n"
         f"Joint slope-interaction F({result.df_interaction}, "
         f"{result.n_complete - (len(result.groups) * (len(result.covariates) + 1))}) "
         f"= {result.f_interaction:.2f}, {apa_p_value(result.p_interaction)}"

@@ -67,6 +67,9 @@ class Quantity:
     p: float | None = None
     p_method: str = ""
     integer: bool = False            # counts are shown without decimals
+    # The bounds before they were rounded, where ``ci_low`` and ``ci_high`` are
+    # rounded ones: a number is written from these (docs D40).
+    ci_exact: tuple[float, float] | None = None
 
     def __post_init__(self):
         if self.status not in STATUSES:
@@ -81,6 +84,10 @@ class Quantity:
     @property
     def has_ci(self) -> bool:
         return _finite(self.ci_low) and _finite(self.ci_high)
+
+    @property
+    def interval(self) -> tuple:
+        return self.ci_exact or (self.ci_low, self.ci_high)
 
     @classmethod
     def missing(cls, key: str, label: str, status: str, note: str) -> "Quantity":
@@ -100,7 +107,8 @@ class Quantity:
         if not self.has_ci:
             return ""
         level = f"{self.ci_level:.0%} " if self.ci_level else ""
-        return f"{level}CI [{self.ci_low:.{digits}f}, {self.ci_high:.{digits}f}]"
+        low, high = self.interval
+        return f"{level}CI [{low:.{digits}f}, {high:.{digits}f}]"
 
     def to_dict(self) -> dict:
         # Identity checks: a value of 0 must survive (0 == False in Python).
@@ -110,7 +118,8 @@ class Quantity:
     @classmethod
     def from_dict(cls, data: dict) -> "Quantity":
         names = cls.__dataclass_fields__
-        return cls(**{k: v for k, v in data.items() if k in names})
+        return cls(**{k: tuple(v) if k == "ci_exact" else v
+                      for k, v in data.items() if k in names})
 
 
 @dataclass(frozen=True)

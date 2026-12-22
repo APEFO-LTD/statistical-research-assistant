@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 
+import decimals
 from process_text import columns as _columns
 from process_text import t as _t
 
@@ -35,6 +36,10 @@ def num(value, digits: int = 3) -> str:
     value = float(value)
     if not math.isfinite(value):
         return "—"
+    if decimals.wanted() is not None:           # for a report (docs D40)
+        text = decimals.number(value, digits)
+        if float(text) != 0 or abs(value) < 1e-12:
+            return text
     if value != 0 and abs(value) < 10 ** -digits:
         return f"{value:.2e}"
     text = f"{value:.{digits}f}"
@@ -45,7 +50,7 @@ def fixed(value, digits: int = 3) -> str:
     """A proportion (R², ΔR², f²) with fixed decimals; −0.000 is shown as 0.000."""
     if value is None or not math.isfinite(float(value)):
         return "—"
-    text = f"{float(value):.{digits}f}"
+    text = decimals.size(float(value), digits)
     return text[1:] if text.startswith("-") and float(text) == 0 else text
 
 
@@ -211,7 +216,7 @@ def sensitivity_table(result, sensitivity, language: str = "en") -> ProcessTable
     for row in sensitivity.rows:
         label = _focal_label(result, row, language)
         rows.append((label, f"{row.assumed:.2f}", str(row.n), str(row.replications),
-                     f"{row.power:.3f}", f"{row.mc_se:.3f}"))
+                     decimals.cell(row.power), decimals.size(row.mc_se)))
     return ProcessTable(_t(language, "table.sensitivity"),
                         _columns(language, "table.sensitivity.columns"), tuple(rows))
 
@@ -422,7 +427,9 @@ def inconsistent_mediation(result, language: str = "en") -> list[str]:
 
 def notes(result, language: str = "en") -> list[str]:
     language = _language(language)
-    return [_t(language, key, **params) for key, params in result.notes]
+    return [_t(language, key, **{name: fixed(value) if isinstance(value, float) else value
+                                 for name, value in params.items()})
+            for key, params in result.notes]
 
 
 def render_table(table: ProcessTable) -> list[str]:

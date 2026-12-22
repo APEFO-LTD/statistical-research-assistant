@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Callable
 
 import pandas as pd
 
+from decimals import CALCULATED, TWO
 from number_style import PROGRAM, STYLES, NumberStyle, usual
 from report_layout import APA7, ReportLayout
 from variable_rules import looks_like_identifier
@@ -174,6 +175,8 @@ class ResultEntry:
     # ``labels`` are the groups found in the data, see ResearchSession.names.
     wording: tuple | None = field(default=None, repr=False, compare=False)
     drawn: tuple | None = field(default=None, repr=False, compare=False)
+    # D40: (run, decimals, the run written with them), see as_reported.
+    rewritten: tuple | None = field(default=None, repr=False, compare=False)
     labels: tuple = field(default=(), repr=False, compare=False)
 
     @property
@@ -211,6 +214,9 @@ class ReportSettings:
     numbers: str | None = None
     # D37: margins, spacing and the place of a figure's title in Word files.
     layout: ReportLayout = APA7
+    # D40: "calculated" keeps the decimals the engine gives, up to three; None:
+    # two, and three for p.
+    decimals: str | None = None
     # D38: the figures of the files are black and white.
     grey: bool = False
     # D38: the programme whose guide the settings were taken from, and the day
@@ -219,6 +225,8 @@ class ReportSettings:
 
     def to_dict(self) -> dict:
         chosen = {"numbers": self.numbers} if self.numbers else {}
+        if self.decimals:
+            chosen["decimals"] = self.decimals
         if self.layout != APA7:
             chosen["layout"] = self.layout.to_dict()
         if self.grey:
@@ -227,6 +235,12 @@ class ReportSettings:
             chosen["programme"] = dict(zip(("id", "read_on"), self.programme))
         return {"title": self.title, "sections_off": sorted(self.sections_off),
                 "language": self.language, **chosen}
+
+    @property
+    def most_decimals(self) -> int | None:
+        """The decimals a number of the report has at most, but for p; None:
+        as many as the engine gives it."""
+        return None if self.decimals == CALCULATED else TWO
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "ReportSettings":
@@ -238,6 +252,7 @@ class ReportSettings:
                    sections_off=frozenset(str(s) for s in data.get("sections_off") or ()),
                    language=language if language in ("en", "lv", "ru") else None,
                    numbers=numbers if numbers in STYLES else None,
+                   decimals=CALCULATED if data.get("decimals") == CALCULATED else None,
                    layout=ReportLayout.from_dict(data.get("layout")),
                    grey=data.get("grey") is True,
                    programme=(str(programme["id"]), str(programme.get("read_on") or ""))
@@ -694,6 +709,17 @@ class ResearchSession:
     def report_entries(self) -> list[ResultEntry]:
         return [e for e in (self.result(i) for i in self.report_order) if e is not None]
 
+    def as_reported(self, entry: ResultEntry) -> ResultEntry:
+        """The result as the files of the report write it (D40): the same
+        result, its texts and tables written again with the report's decimals.
+        The entry itself where nothing changes, and for a result read from the
+        project that has not been calculated again (ProjectBinding.writable)."""
+        run, most, kept = entry.run, self.report.most_decimals, entry.rewritten
+        if kept is None or kept[0] is not run or kept[1] != most:
+            again = getattr(run, "with_decimals", None)
+            kept = entry.rewritten = (run, most, again(most) if again else run)
+        return entry if kept[2] is run else replace(entry, run=kept[2])
+
     def combined_report(self, study_title: str = "",
                         numbers: "NumberStyle | Wording" = PROGRAM) -> str:
         """Plain-text report made ONLY of the engine's own report texts, in the
@@ -704,7 +730,7 @@ class ResearchSession:
         parts = []
         if study_title.strip():
             parts += [study_title.strip(), "=" * len(study_title.strip()), ""]
-        for number, entry in enumerate(self.report_entries(), start=1):
+        for number, entry in enumerate(map(self.as_reported, self.report_entries()), start=1):
             title = numbers(entry.run.title) if language != "en" else entry.run.title
             heading = f"{number}. {title}"
             parts += [

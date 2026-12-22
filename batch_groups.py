@@ -35,6 +35,7 @@ import pandas as pd
 from scipy import stats
 
 from batch_correlation import _text_only, p_label, unadjusted_warning
+from decimals import cell, size
 from multiple_comparisons import adjust as adjust_family
 from posthoc_analysis import dunn_pairs
 from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance
@@ -119,8 +120,8 @@ class GroupFamily:
                 rows.append((row.outcome, ns, "Calculation failed", "", "", "", "", ""))
                 continue
             rows.append((row.outcome, ns, f"{row.statistic:.2f}", str(row.df),
-                         _p(row.p_primary), _p(row.p_adjusted), f"{row.eta2_h:.3f}",
-                         f"{row.epsilon2_r:.3f}"))
+                         _p(row.p_primary), _p(row.p_adjusted), size(row.eta2_h),
+                         size(row.epsilon2_r)))
         return Table(f"Kruskal–Wallis: {len(self.rows)} outcomes by {self.group}",
                      ("Outcome", "n per group", "H", "df", "p", adjusted_label, "η²_H", "ε²_R"),
                      tuple(rows))
@@ -202,7 +203,7 @@ class GroupFamily:
 def _number(value: float) -> str:
     """A median as written in a table: at most three decimals (a median of
     two-decimal data can have three), no trailing zeros."""
-    text = f"{value:.3f}".rstrip("0").rstrip(".")
+    text = cell(value).rstrip("0").rstrip(".")
     return "0" if text in ("-0", "") else text
 
 
@@ -466,7 +467,7 @@ class TwoGroupFamily:
                 rows.append((row.outcome, ns, "Calculation failed", "", "", "", ""))
                 continue
             rows.append((row.outcome, ns, f"{row.statistic:.2f}", _p(row.p_raw),
-                         _p(row.p_adjusted), row.effect_name, f"{row.effect_size:.3f}"))
+                         _p(row.p_adjusted), row.effect_name, size(row.effect_size)))
         title = ("Mann–Whitney U" if self.method == "mannwhitney" else "Welch t")
         return Table(f"{title}: {len(self.rows)} outcomes by {self.group}",
                      ("Outcome", "n per group", statistic, "p (raw)", adjusted, "Effect", "Size"),
@@ -596,10 +597,10 @@ def interpret_groups(family, language: str = "en") -> list[str]:
             sentences.append(words["failed"].format(outcome=row.outcome, note=row.note))
             continue
         if isinstance(row, GroupRow):
-            test = f"H({row.df}) = {row.statistic:.2f}, η²_H = {row.eta2_h:.3f}"
+            test = f"H({row.df}) = {row.statistic:.2f}, η²_H = {size(row.eta2_h)}"
         else:
             symbol = "U" if family.method == "mannwhitney" else "t"
-            test = f"{symbol} = {row.statistic:.2f}, {row.effect_name} = {row.effect_size:.3f}"
+            test = f"{symbol} = {row.statistic:.2f}, {row.effect_name} = {size(row.effect_size)}"
         significant = row.p_adjusted is not None and row.p_adjusted < family.alpha
         sentences.append(words["difference" if significant else "no_evidence"].format(
             outcome=row.outcome, test=test, padj=_p(row.p_adjusted),

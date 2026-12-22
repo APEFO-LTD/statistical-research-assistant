@@ -13,7 +13,7 @@ reporting modules. Tables mirror the classic on-screen tables.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from typing import Any, Callable
 
@@ -24,10 +24,11 @@ from correlation_charts import make_correlation_chart
 from correlation_matrix import analyze_correlation_matrix
 from correlation_matrix_charts import make_correlation_matrix_chart
 from correlation_reporting import apa_p_value, format_correlation_report
+from decimals import at_most, cell, number, size, wanted
 from descriptive_charts import make_descriptive_chart
 from explore_analysis import explore_quantitative, format_explore_report, make_explore_chart
 from factor_charts import make_factor_chart
-from factor_exploration import analyze_factor_exploration
+from factor_exploration import analyze_factor_exploration, as_written
 from factor_reporting import factor_main, format_factor_report
 from group_comparison import compare_independent_groups
 from group_comparison_charts import make_group_comparison_chart
@@ -96,18 +97,40 @@ class AnalysisRun:
     # Draws ``png`` again from the same result (None for a run read from a
     # project): a report with a decimal comma needs it in the figure too.
     draw: Callable[[], bytes] | None = field(default=None, repr=False, compare=False)
+    # Writes the run again from the same result (None for a run read from a
+    # project): a report has fewer decimals than the engine gives (docs D40).
+    write: Callable[[], AnalysisRun] | None = field(default=None, repr=False, compare=False)
+    decimals: int | None = field(default=None, repr=False, compare=False)
+    # The report of the same result as an earlier version wrote it, where this
+    # one writes a number more exactly: a saved run may have that.
+    earlier: str = field(default="", repr=False, compare=False)
 
     def evidence(self) -> AnalysisEvidence:
         """Interpretation evidence pulled from the verified result object."""
-        return build_analysis_evidence(
-            self.section, self.title, self.report, self.png, self.result,
-        )
+        with at_most(self.decimals):
+            return build_analysis_evidence(
+                self.section, self.title, self.report, self.png, self.result,
+            )
+
+    def with_decimals(self, most: int | None) -> AnalysisRun:
+        """The run written with at most ``most`` decimals, but for p, each
+        number rounded once from its exact value. Nothing is calculated; a run
+        that cannot be written again stays as it is."""
+        if self.write is None or most == self.decimals:
+            return self
+        with at_most(most):
+            return _written(self.write)
 
 
 def _drawn(make: Callable[..., bytes], *args) -> tuple[bytes, Callable[[], bytes]]:
     """The figure of a result, and the way to draw it again."""
     draw = partial(make, *args)
     return draw(), draw
+
+
+def _written(write: Callable[[], AnalysisRun]) -> AnalysisRun:
+    """The run that ``write`` makes of a result, and the way to write it again."""
+    return replace(write(), write=write, decimals=wanted())
 
 
 def _join_warnings(warnings) -> str:
@@ -130,57 +153,65 @@ def run_descriptive(df: pd.DataFrame, variable: str, scale: str) -> AnalysisRun:
     values = df[variable]
     missing = int(values.isna().sum())
     png, draw = _drawn(make_descriptive_chart, values, scale)
-    if scale == "scale":
-        numeric = pd.to_numeric(values, errors="coerce").dropna()
-        std = f"{numeric.std():.2f}" if len(numeric) > 1 else "N/A"
-        text = (
-            f"{variable} | N = {len(numeric)} | Missing = {missing}\n"
-            f"Mean = {numeric.mean():.2f} | Median = {numeric.median():.2f}\n"
-            f"SD = {std} | Min = {numeric.min():.2f} | "
-            f"Max = {numeric.max():.2f}"
-        )
-        guide = (
-            "Interpretation: these numbers describe the loaded sample only. "
-            "The histogram shows the observed distribution; it does not "
-            "prove normality or population-level conclusions."
-        )
-    else:
-        counts = (
-            values.astype("string").fillna("(missing)").value_counts().head(15)
-        )
-        lines = [f"{variable} | {scale} | Missing = {missing}"]
-        lines += [f"{label}: {count}" for label, count in counts.items()]
-        if values.nunique(dropna=False) > 15:
-            lines.append("Showing only 15 most common categories.")
-        text = "\n".join(lines)
-        guide = (
-            "Interpretation: the bars show response frequencies, not "
-            "evidence of differences between groups. For ordinal data, "
-            "response order matters; for nominal data, categories have no "
-            "natural numeric distance."
-        )
     # Stage 36 (spec §8): the numbers also come as a structured result, so
     # the evidence table shows N, missing, M, SD, median, IQR, min and max
     # instead of "Not captured".
     structured = (describe_quantitative(values, variable) if scale == "scale"
                   else describe_categorical(values, variable, scale))
-    return AnalysisRun(
-        "descriptive", f"Descriptive: {variable}", text + "\n\n" + guide, png,
-        result=structured, summary=text, guide=guide,
-        inputs={"variable": variable, "scale": scale},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        if scale == "scale":
+            numeric = pd.to_numeric(values, errors="coerce").dropna()
+            std = f"{numeric.std():.2f}" if len(numeric) > 1 else "N/A"
+            text = (
+                f"{variable} | N = {len(numeric)} | Missing = {missing}\n"
+                f"Mean = {numeric.mean():.2f} | Median = {numeric.median():.2f}\n"
+                f"SD = {std} | Min = {numeric.min():.2f} | "
+                f"Max = {numeric.max():.2f}"
+            )
+            guide = (
+                "Interpretation: these numbers describe the loaded sample only. "
+                "The histogram shows the observed distribution; it does not "
+                "prove normality or population-level conclusions."
+            )
+        else:
+            counts = (
+                values.astype("string").fillna("(missing)").value_counts().head(15)
+            )
+            lines = [f"{variable} | {scale} | Missing = {missing}"]
+            lines += [f"{label}: {count}" for label, count in counts.items()]
+            if values.nunique(dropna=False) > 15:
+                lines.append("Showing only 15 most common categories.")
+            text = "\n".join(lines)
+            guide = (
+                "Interpretation: the bars show response frequencies, not "
+                "evidence of differences between groups. For ordinal data, "
+                "response order matters; for nominal data, categories have no "
+                "natural numeric distance."
+            )
+        return AnalysisRun(
+            "descriptive", f"Descriptive: {variable}", text + "\n\n" + guide, png,
+            result=structured, summary=text, guide=guide,
+            inputs={"variable": variable, "scale": scale},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_explore(df: pd.DataFrame, variable: str, group: str | None = None) -> AnalysisRun:
     investigation = explore_quantitative(df, variable, group)
     png, draw = _drawn(make_explore_chart, investigation)
-    report = format_explore_report(investigation)
-    return AnalysisRun(
-        "descriptive", f"Explore: {variable}", report, png, investigation,
-        summary=report, inputs={"variable": variable, "group": group},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_explore_report(investigation)
+        return AnalysisRun(
+            "descriptive", f"Explore: {variable}", report, png, investigation,
+            summary=report, inputs={"variable": variable, "group": group},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 # ------------------------------------------------------------- reliability
@@ -191,15 +222,21 @@ def run_alpha(df: pd.DataFrame, items: list[str], construct_confirmed: bool) -> 
     if not construct_confirmed:
         raise ValueError(CONSTRUCT_MESSAGE)
     analysis = analyze_cronbach(df, list(items))
-    text = apa_reliability_report(analysis)
-    warnings = _join_warnings(analysis.warnings)
     png, draw = _drawn(make_reliability_chart, analysis)
-    return AnalysisRun(
-        "reliability", "Cronbach alpha", text + "\n\n" + warnings, png, analysis,
-        summary=text, guide=ALPHA_GUIDE, warnings=tuple(analysis.warnings),
-        inputs={"items": list(items)},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        text = apa_reliability_report(analysis)
+        warnings = _join_warnings(analysis.warnings)
+        return AnalysisRun(
+            "reliability", "Cronbach alpha", text + "\n\n" + warnings, png, analysis,
+            summary=text, guide=ALPHA_GUIDE, warnings=tuple(analysis.warnings),
+            inputs={"items": list(items)},
+            draw=draw,
+            earlier=apa_reliability_report(replace(analysis, interval=None))
+            + "\n\n" + warnings,
+        )
+
+    return _written(write)
 
 
 def run_omega(df: pd.DataFrame, items: list[str], construct_confirmed: bool,
@@ -217,29 +254,33 @@ def run_omega(df: pd.DataFrame, items: list[str], construct_confirmed: bool,
             ci = bootstrap_omega(df, list(items), int(ci_repetitions))
         except ValueError as bootstrap_error:
             extra_warning = "Bootstrap CI not available: " + str(bootstrap_error)
-    report = format_omega_report(result, ci)
-    if extra_warning:
-        report += "\n\n" + extra_warning
     png, draw = _drawn(make_omega_chart, result, ci)
-    warnings = (*result.warnings, *([extra_warning] if extra_warning else []))
-    table = ResultTable(
-        "Item diagnostics",
-        ("Item", "M", "SD", "Missing", "Unique", "Rest Pearson r",
-         "Rest Spearman ρ", "Loading", "Uniqueness"),
-        tuple(
-            (item.name, f"{item.mean:.2f}", f"{item.sd:.2f}", str(item.missing),
-             str(item.unique_answers), f"{item.corrected_item_rest_r:.2f}",
-             f"{item.rank_item_rest_r:.2f}", f"{item.standardized_loading:.2f}",
-             f"{item.uniqueness:.2f}")
-            for item in result.diagnostics
-        ),
-    )
-    return AnalysisRun(
-        "reliability", "McDonald omega and item diagnostics", report, png, result,
-        summary=omega_summary(result, ci), warnings=tuple(warnings), tables=(table,),
-        inputs={"items": list(items), "ci_repetitions": int(ci_repetitions)},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_omega_report(result, ci)
+        if extra_warning:
+            report += "\n\n" + extra_warning
+        warnings = (*result.warnings, *([extra_warning] if extra_warning else []))
+        table = ResultTable(
+            "Item diagnostics",
+            ("Item", "M", "SD", "Missing", "Unique", "Rest Pearson r",
+             "Rest Spearman ρ", "Loading", "Uniqueness"),
+            tuple(
+                (item.name, f"{item.mean:.2f}", f"{item.sd:.2f}", str(item.missing),
+                 str(item.unique_answers), f"{item.corrected_item_rest_r:.2f}",
+                 f"{item.rank_item_rest_r:.2f}", f"{item.standardized_loading:.2f}",
+                 f"{item.uniqueness:.2f}")
+                for item in result.diagnostics
+            ),
+        )
+        return AnalysisRun(
+            "reliability", "McDonald omega and item diagnostics", report, png, result,
+            summary=omega_summary(result, ci), warnings=tuple(warnings), tables=(table,),
+            inputs={"items": list(items), "ci_repetitions": int(ci_repetitions)},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def _item_report(result) -> str:
@@ -287,89 +328,107 @@ def run_item_diagnostics(df: pd.DataFrame, items: list[str], construct_confirmed
                                 reverse_source=reverse_source, resamples=int(resamples),
                                 items_confirmed=bool(items_confirmed))
         png, draw = _drawn(make_item_diagnostics_chart, result)
-    table = result.table()
-    summary = (f"Cronbach’s α = {result.alpha.text()}; McDonald’s ω = {result.omega.text()}; "
-               f"k = {len(result.items)}, n = {result.n_complete}.")
-    return AnalysisRun(
-        "reliability", "Scale quality: α, ω and item diagnostics", _item_report(result), png,
-        result, summary=summary, warnings=tuple(result.warnings),
-        tables=(ResultTable(table.title, tuple(table.columns),
-                            tuple(tuple(row) for row in table.rows)),),
-        inputs={"items": list(items), "resamples": int(resamples),
-                "reverse_keyed": list(reverse_keyed), "items_confirmed": bool(items_confirmed)},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        table = result.table()
+        summary = (f"Cronbach’s α = {result.alpha.text()}; McDonald’s ω = {result.omega.text()}; "
+                   f"k = {len(result.items)}, n = {result.n_complete}.")
+        return AnalysisRun(
+            "reliability", "Scale quality: α, ω and item diagnostics", _item_report(result), png,
+            result, summary=summary, warnings=tuple(result.warnings),
+            earlier=_item_report(replace(result, alpha=replace(result.alpha, ci_exact=None))),
+            tables=(ResultTable(table.title, tuple(table.columns),
+                                tuple(tuple(row) for row in table.rows)),),
+            inputs={"items": list(items), "resamples": int(resamples),
+                    "reverse_keyed": list(reverse_keyed), "items_confirmed": bool(items_confirmed)},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_factor(df: pd.DataFrame, items: list[str], method: str, count: int,
                rotation: str, confirmed: bool) -> AnalysisRun:
-    result = analyze_factor_exploration(
+    found = analyze_factor_exploration(
         df, list(items), method, int(count), rotation, bool(confirmed),
     )
-    png, draw = _drawn(make_factor_chart, result)
-    report = format_factor_report(result)
-    columns = (
-        "Variable",
-        *[f"{'PC' if result.method == 'pca' else 'F'}{j + 1}"
-          for j in range(result.n_components)],
-        "Uniqueness" if result.uniqueness is not None else "Item KMO",
-    )
-    extras = result.uniqueness if result.uniqueness is not None else result.item_kmo
-    table = ResultTable(
-        "Component / factor loading matrix", columns,
-        tuple(
-            (name, *[f"{x:+.3f}" for x in result.loadings[j, :]], f"{extras[j]:.3f}")
-            for j, name in enumerate(result.items)
-        ),
-    )
-    return AnalysisRun(
-        "factor", "Exploratory PCA / EFA", report, png, result,
-        summary=factor_main(result), warnings=tuple(result.warnings), tables=(table,),
-        inputs={"items": list(items), "method": method, "count": int(count),
-                "rotation": rotation},
-        draw=draw,
-    )
+    png, draw = _drawn(make_factor_chart, found)
+
+    def write() -> AnalysisRun:
+        result = as_written(found)
+        report = format_factor_report(result)
+        columns = (
+            "Variable",
+            *[f"{'PC' if result.method == 'pca' else 'F'}{j + 1}"
+              for j in range(result.n_components)],
+            "Uniqueness" if result.uniqueness is not None else "Item KMO",
+        )
+        extras = result.uniqueness if result.uniqueness is not None else result.item_kmo
+        table = ResultTable(
+            "Component / factor loading matrix", columns,
+            tuple(
+                (name, *[cell(x, sign="+") for x in result.loadings[j, :]], cell(extras[j]))
+                for j, name in enumerate(result.items)
+            ),
+        )
+        return AnalysisRun(
+            "factor", "Exploratory PCA / EFA", report, png, result,
+            summary=factor_main(result), warnings=tuple(result.warnings), tables=(table,),
+            inputs={"items": list(items), "method": method, "count": int(count),
+                    "rotation": rotation},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 # ----------------------------------------------------------- relationships
 def run_correlation(df: pd.DataFrame, x: str, y: str, method: str, scale_x: str,
                     scale_y: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_correlation(df, x, y, method, scale_x, scale_y, bool(confirmed))
-    text = format_correlation_report(analysis)
-    warnings = _join_warnings(analysis.warnings)
     png, draw = _drawn(make_correlation_chart, analysis)
-    return AnalysisRun(
-        "correlation", "Bivariate correlation", text + "\n\n" + warnings, png, analysis,
-        summary=text, warnings=tuple(analysis.warnings),
-        inputs={"x": x, "y": y, "method": method, "scale_x": scale_x, "scale_y": scale_y},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        text = format_correlation_report(analysis)
+        warnings = _join_warnings(analysis.warnings)
+        return AnalysisRun(
+            "correlation", "Bivariate correlation", text + "\n\n" + warnings, png, analysis,
+            summary=text, warnings=tuple(analysis.warnings),
+            inputs={"x": x, "y": y, "method": method, "scale_x": scale_x, "scale_y": scale_y},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_matrix(df: pd.DataFrame, items: list[str], method: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_correlation_matrix(df, list(items), method, bool(confirmed))
-    label = "Pearson’s r" if analysis.method == "pearson" else "Spearman’s ρ"
-    text = (
-        f"Exploratory {label} matrix with {len(analysis.names)} variables.\n"
-        "Each cell shows a coefficient and its pairwise-complete N.\n"
-        "No significance tests or p-values are calculated for this matrix."
-    )
-    warnings = _join_warnings(analysis.warnings)
     png, draw = _drawn(make_correlation_matrix_chart, analysis)
-    rows = ["\t".join(["Variable", *analysis.names])]
-    cells = []
-    for name, row in zip(analysis.names, analysis.coefficients):
-        values = [f"{value:.3f}" if pd.notna(value) else "N/A" for value in row]
-        rows.append("\t".join([name, *values]))
-        cells.append((name, *values))
-    table = ResultTable("Correlation matrix", ("Variable", *analysis.names), tuple(cells))
-    return AnalysisRun(
-        "matrix", "Exploratory correlation matrix",
-        text + "\n\n" + "\n".join(rows) + "\n\n" + warnings, png, analysis,
-        summary=text, warnings=tuple(analysis.warnings), tables=(table,),
-        inputs={"items": list(items), "method": method},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        label = "Pearson’s r" if analysis.method == "pearson" else "Spearman’s ρ"
+        text = (
+            f"Exploratory {label} matrix with {len(analysis.names)} variables.\n"
+            "Each cell shows a coefficient and its pairwise-complete N.\n"
+            "No significance tests or p-values are calculated for this matrix."
+        )
+        warnings = _join_warnings(analysis.warnings)
+        rows = ["\t".join(["Variable", *analysis.names])]
+        cells = []
+        for name, row in zip(analysis.names, analysis.coefficients):
+            values = [cell(value) if pd.notna(value) else "N/A" for value in row]
+            rows.append("\t".join([name, *values]))
+            cells.append((name, *values))
+        table = ResultTable("Correlation matrix", ("Variable", *analysis.names), tuple(cells))
+        return AnalysisRun(
+            "matrix", "Exploratory correlation matrix",
+            text + "\n\n" + "\n".join(rows) + "\n\n" + warnings, png, analysis,
+            summary=text, warnings=tuple(analysis.warnings), tables=(table,),
+            inputs={"items": list(items), "method": method},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def _table_report(result, lines=()) -> str:
@@ -384,12 +443,16 @@ def run_descriptives_many(df: pd.DataFrame, variables: list[str]) -> AnalysisRun
     from variable_tables import describe_many
 
     result = describe_many(df, list(variables))
-    table = result.tables[0]
-    return AnalysisRun(
-        "descriptive", result.title, _table_report(result), None, result,
-        summary=result.title, warnings=tuple(result.warnings),
-        tables=(ResultTable(table.title, table.columns, table.rows),),
-        inputs={"variables": list(variables)})
+
+    def write() -> AnalysisRun:
+        table = result.tables[0]
+        return AnalysisRun(
+            "descriptive", result.title, _table_report(result), None, result,
+            summary=result.title, warnings=tuple(result.warnings),
+            tables=(ResultTable(table.title, table.columns, table.rows),),
+            inputs={"variables": list(variables)})
+
+    return _written(write)
 
 
 def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjust: str,
@@ -400,28 +463,36 @@ def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjus
 
     result = correlation_table(df, list(items), method=method, adjust=adjust,
                                pearson_confirmed=pearson_confirmed)
-    table = result.tables[0]
-    return AnalysisRun(
-        "batch_correlation", result.title, _table_report(result), None, result,
-        summary=result.title, guide="\n".join(result.warnings),
-        warnings=tuple(result.warnings),
-        tables=(ResultTable(table.title, table.columns, table.rows),),
-        inputs={"items": list(items), "method": method, "adjust": adjust,
-                "seed": result.inputs["seed"], "resamples": result.inputs["resamples"]})
+
+    def write() -> AnalysisRun:
+        table = result.tables[0]
+        return AnalysisRun(
+            "batch_correlation", result.title, _table_report(result), None, result,
+            summary=result.title, guide="\n".join(result.warnings),
+            warnings=tuple(result.warnings),
+            tables=(ResultTable(table.title, table.columns, table.rows),),
+            inputs={"items": list(items), "method": method, "adjust": adjust,
+                    "seed": result.inputs["seed"], "resamples": result.inputs["resamples"]})
+
+    return _written(write)
 
 
 def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_chi_square(df, a, b, bool(confirmed))
     png, draw = _drawn(make_chi_square_chart, analysis)
-    report = format_chi_square_report(analysis)
-    return AnalysisRun(
-        "chi", "Chi-square independence",
-        report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
-        summary=summarize_chi_square(analysis),
-        interpretation=interpret_chi_square(analysis),
-        warnings=tuple(analysis.warnings), inputs={"a": a, "b": b},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_chi_square_report(analysis)
+        return AnalysisRun(
+            "chi", "Chi-square independence",
+            report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
+            summary=summarize_chi_square(analysis),
+            interpretation=interpret_chi_square(analysis),
+            warnings=tuple(analysis.warnings), inputs={"a": a, "b": b},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 # ------------------------------------------------------- group differences
@@ -430,15 +501,19 @@ def run_groups(df: pd.DataFrame, group: str, outcome: str, method: str, scale: s
     comparison = compare_independent_groups(
         df, group, outcome, method, scale, bool(independent), bool(assumptions),
     )
-    text = format_group_comparison(comparison)
     png, draw = _drawn(make_group_comparison_chart, comparison)
-    return AnalysisRun(
-        "groups", "Independent-group comparison",
-        text + "\n\n" + _join_warnings(comparison.warnings), png, comparison,
-        summary=text, warnings=tuple(comparison.warnings),
-        inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        text = format_group_comparison(comparison)
+        return AnalysisRun(
+            "groups", "Independent-group comparison",
+            text + "\n\n" + _join_warnings(comparison.warnings), png, comparison,
+            summary=text, warnings=tuple(comparison.warnings),
+            inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: str,
@@ -446,18 +521,22 @@ def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: st
     analysis = analyze_paired(
         df, before, after, method, scale, bool(same_people), bool(assumptions),
     )
-    report = format_paired_report(analysis)
     png, draw = _drawn(make_paired_chart, analysis)
-    return AnalysisRun(
-        "paired", "Paired comparison",
-        report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
-        summary=paired_main_result(analysis),
-        descriptives=paired_descriptives(analysis),
-        interpretation=paired_interpretation(analysis),
-        warnings=tuple(analysis.warnings),
-        inputs={"before": before, "after": after, "method": method, "scale": scale},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_paired_report(analysis)
+        return AnalysisRun(
+            "paired", "Paired comparison",
+            report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
+            summary=paired_main_result(analysis),
+            descriptives=paired_descriptives(analysis),
+            interpretation=paired_interpretation(analysis),
+            warnings=tuple(analysis.warnings),
+            inputs={"before": before, "after": after, "method": method, "scale": scale},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: str,
@@ -466,16 +545,20 @@ def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: 
         df, group, outcome, method, scale, bool(independent), bool(assumptions),
     )
     png, draw = _drawn(make_omnibus_chart, analysis)
-    report = format_omnibus_report(analysis)
-    return AnalysisRun(
-        "omnibus", "ANOVA / Kruskal–Wallis",
-        report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
-        summary=format_omnibus_summary(analysis),
-        interpretation=interpret_omnibus(analysis),
-        warnings=tuple(analysis.warnings),
-        inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_omnibus_report(analysis)
+        return AnalysisRun(
+            "omnibus", "ANOVA / Kruskal–Wallis",
+            report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
+            summary=format_omnibus_summary(analysis),
+            interpretation=interpret_omnibus(analysis),
+            warnings=tuple(analysis.warnings),
+            inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
@@ -483,42 +566,47 @@ def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
     if omnibus.section != "omnibus" or omnibus.result is None:
         raise ValueError("Run the omnibus test first.")
     comparisons = analyze_posthoc(omnibus.result)
-    text_report = format_posthoc_report(comparisons)
-    if comparisons.omnibus_method == "kruskal":
-        columns = ("Pair", "Rank diff.", "z", "p adj.", "Sig.")
-        rows = tuple(
-            (f"{p.first} - {p.second}", f"{p.estimate:+.2f}", f"{p.statistic:.2f}",
-             _p_cell(p.p_adjusted), "Yes" if p.p_adjusted < 0.05 else "No")
-            for p in comparisons.pairs
+
+    def write() -> AnalysisRun:
+        first = omnibus.with_decimals(wanted())
+        text_report = format_posthoc_report(comparisons)
+        if comparisons.omnibus_method == "kruskal":
+            columns = ("Pair", "Rank diff.", "z", "p adj.", "Sig.")
+            rows = tuple(
+                (f"{p.first} - {p.second}", f"{p.estimate:+.2f}", f"{p.statistic:.2f}",
+                 _p_cell(p.p_adjusted), "Yes" if p.p_adjusted < 0.05 else "No")
+                for p in comparisons.pairs
+            )
+        else:
+            columns = ("Pair", "Mean diff.", "95% CI", "p adj.", "Sig.")
+            rows = tuple(
+                (f"{p.first} - {p.second}", f"{p.estimate:+.2f}",
+                 f"[{p.ci_low:.2f}, {p.ci_high:.2f}]", _p_cell(p.p_adjusted),
+                 "Yes" if p.p_adjusted < 0.05 else "No")
+                for p in comparisons.pairs
+            )
+        report = (
+            format_omnibus_report(omnibus.result)
+            + "\n\n" + text_report
+            + "\n\nAssumptions and limitations:\n"
+            + "\n".join(comparisons.warnings)
         )
-    else:
-        columns = ("Pair", "Mean diff.", "95% CI", "p adj.", "Sig.")
-        rows = tuple(
-            (f"{p.first} - {p.second}", f"{p.estimate:+.2f}",
-             f"[{p.ci_low:.2f}, {p.ci_high:.2f}]", _p_cell(p.p_adjusted),
-             "Yes" if p.p_adjusted < 0.05 else "No")
-            for p in comparisons.pairs
+        summary = (
+            f"{comparisons.method}: "
+            f"{sum(p.p_adjusted < 0.05 for p in comparisons.pairs)} of "
+            f"{len(comparisons.pairs)} pairs have adjusted p < .05."
         )
-    report = (
-        format_omnibus_report(omnibus.result)
-        + "\n\n" + text_report
-        + "\n\nAssumptions and limitations:\n"
-        + "\n".join(comparisons.warnings)
-    )
-    summary = (
-        f"{comparisons.method}: "
-        f"{sum(p.p_adjusted < 0.05 for p in comparisons.pairs)} of "
-        f"{len(comparisons.pairs)} pairs have adjusted p < .05."
-    )
-    return AnalysisRun(
-        "omnibus", "ANOVA / Kruskal–Wallis with post-hoc", report, omnibus.png,
-        omnibus.result, summary=omnibus.summary + "\n" + summary,
-        interpretation=omnibus.interpretation,
-        warnings=(*omnibus.warnings, *comparisons.warnings),
-        tables=(ResultTable("Post-hoc pairwise comparisons", columns, rows),),
-        inputs={**omnibus.inputs, "posthoc": comparisons.method},
-        draw=omnibus.draw,
-    )
+        return AnalysisRun(
+            "omnibus", "ANOVA / Kruskal–Wallis with post-hoc", report, first.png,
+            first.result, summary=first.summary + "\n" + summary,
+            interpretation=first.interpretation,
+            warnings=(*first.warnings, *comparisons.warnings),
+            tables=(ResultTable("Post-hoc pairwise comparisons", columns, rows),),
+            inputs={**first.inputs, "posthoc": comparisons.method},
+            draw=first.draw,
+        )
+
+    return _written(write)
 
 
 def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
@@ -527,25 +615,29 @@ def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
         df, list(items), method, scale, bool(same_people), bool(assumptions),
     )
     png, draw = _drawn(make_repeated_chart, result)
-    report = format_repeated_report(result)
-    table = ResultTable(
-        "Holm-adjusted pairwise comparisons",
-        ("Pair", "Change", "Statistic", "p (Holm)", "Sig."),
-        tuple(
-            (f"{pair.before} → {pair.after}", f"{pair.estimate:+.2f}",
-             f"{pair.statistic:.2f}" if pair.statistic is not None else "N/A",
-             "< .001" if pair.p_holm < .001 else f"{pair.p_holm:.3f}",
-             "Yes" if pair.p_holm < .05 else "No")
-            for pair in result.pairs
-        ),
-    )
-    return AnalysisRun(
-        "repeated", "Repeated measurements", report, png, result,
-        summary=repeated_main(result), interpretation=repeated_brief(result),
-        warnings=tuple(result.warnings), tables=(table,),
-        inputs={"items": list(items), "method": method, "scale": scale},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_repeated_report(result)
+        table = ResultTable(
+            "Holm-adjusted pairwise comparisons",
+            ("Pair", "Change", "Statistic", "p (Holm)", "Sig."),
+            tuple(
+                (f"{pair.before} → {pair.after}", f"{pair.estimate:+.2f}",
+                 f"{pair.statistic:.2f}" if pair.statistic is not None else "N/A",
+                 "< .001" if pair.p_holm < .001 else f"{pair.p_holm:.3f}",
+                 "Yes" if pair.p_holm < .05 else "No")
+                for pair in result.pairs
+            ),
+        )
+        return AnalysisRun(
+            "repeated", "Repeated measurements", report, png, result,
+            summary=repeated_main(result), interpretation=repeated_brief(result),
+            warnings=tuple(result.warnings), tables=(table,),
+            inputs={"items": list(items), "method": method, "scale": scale},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 # ------------------------------------------------------------------ models
@@ -554,20 +646,24 @@ def run_regression(df: pd.DataFrame, outcome: str, predictors: list[str],
     chosen = [name for name in predictors if name != outcome]
     result = analyze_regression(df, outcome, chosen, bool(confirmed), bool(hc3))
     png, draw = _drawn(make_regression_chart, result)
-    report = format_regression_report(result)
-    summary = (
-        f"N = {result.n_complete} | R² = {result.r_squared:.3f} | "
-        f"Adjusted R² = {result.adjusted_r_squared:.3f}\n"
-        f"F({result.model_df}, {result.residual_df}) = "
-        f"{result.f_value:.2f}, {apa_p_value(result.f_p)}"
-    )
-    return AnalysisRun(
-        "regression", "Linear regression", report, png, result,
-        summary=summary, interpretation=regression_brief(result),
-        warnings=tuple(result.warnings),
-        inputs={"outcome": outcome, "predictors": chosen, "hc3": bool(hc3)},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_regression_report(result)
+        summary = (
+            f"N = {result.n_complete} | R² = {size(result.r_squared)} | "
+            f"Adjusted R² = {size(result.adjusted_r_squared)}\n"
+            f"F({result.model_df}, {result.residual_df}) = "
+            f"{result.f_value:.2f}, {apa_p_value(result.f_p)}"
+        )
+        return AnalysisRun(
+            "regression", "Linear regression", report, png, result,
+            summary=summary, interpretation=regression_brief(result),
+            warnings=tuple(result.warnings),
+            inputs={"outcome": outcome, "predictors": chosen, "hc3": bool(hc3)},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_logistic(df: pd.DataFrame, outcome: str, predictors: list[str],
@@ -575,56 +671,64 @@ def run_logistic(df: pd.DataFrame, outcome: str, predictors: list[str],
     chosen = [name for name in predictors if name != outcome]
     result = binary_logistic_regression(df, outcome, chosen, bool(confirmed))
     png, draw = _drawn(make_logistic_chart, result)
-    report = format_logistic_report(result)
-    table = ResultTable(
-        "Odds ratios and 95% confidence intervals",
-        ("Variable", "B", "OR", "OR 95% CI", "p"),
-        tuple(
-            (c.name, f"{c.b:+.3f}", f"{c.odds_ratio:.3f}",
-             f"[{c.or_low:.3f}, {c.or_high:.3f}]", apa_p_value(c.p))
-            for c in result.coefficients
-        ),
-    )
-    return AnalysisRun(
-        "logistic", "Binary logistic regression", report, png, result,
-        summary=logistic_main(result), interpretation=logistic_brief(result),
-        warnings=tuple(result.warnings), tables=(table,),
-        inputs={"outcome": outcome, "predictors": chosen},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_logistic_report(result)
+        table = ResultTable(
+            "Odds ratios and 95% confidence intervals",
+            ("Variable", "B", "OR", "OR 95% CI", "p"),
+            tuple(
+                (c.name, number(c.b, sign="+"), number(c.odds_ratio),
+                 f"[{number(c.or_low)}, {number(c.or_high)}]", apa_p_value(c.p))
+                for c in result.coefficients
+            ),
+        )
+        return AnalysisRun(
+            "logistic", "Binary logistic regression", report, png, result,
+            summary=logistic_main(result), interpretation=logistic_brief(result),
+            warnings=tuple(result.warnings), tables=(table,),
+            inputs={"outcome": outcome, "predictors": chosen},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 def run_ancova(df: pd.DataFrame, outcome: str, group: str, covariates: list[str],
                mode: str, confirmed: bool) -> AnalysisRun:
     result = analyze_ancova(df, outcome, group, list(covariates), mode, bool(confirmed))
     png, draw = _drawn(make_ancova_chart, result)
-    report = format_ancova_report(result)
-    means = ResultTable(
-        "Adjusted group means at covariate reference",
-        ("Group", "N", "Raw mean", "Adjusted mean", "95% CI"),
-        tuple(
-            (g.label, str(g.n), f"{g.raw_mean:.2f}", f"{g.adjusted_mean:.2f}",
-             f"[{g.ci_low:.2f}, {g.ci_high:.2f}]")
-            for g in result.groups
-        ),
-    )
-    pairs = ResultTable(
-        "Holm-adjusted group comparisons",
-        ("Pair", "Adjusted diff.", "t", "Holm p", "Sig."),
-        tuple(
-            (f"{p.first} → {p.second}", f"{p.difference:+.2f}", f"{p.t:.2f}",
-             apa_p_value(p.p_holm), "Yes" if p.p_holm < .05 else "No")
-            for p in result.pairs
-        ),
-    )
-    return AnalysisRun(
-        "ancova", "ANCOVA / General Linear Model", report, png, result,
-        summary=ancova_main(result), interpretation=ancova_brief(result),
-        warnings=tuple(result.warnings), tables=(means, pairs),
-        inputs={"outcome": outcome, "group": group, "covariates": list(covariates),
-                "mode": mode},
-        draw=draw,
-    )
+
+    def write() -> AnalysisRun:
+        report = format_ancova_report(result)
+        means = ResultTable(
+            "Adjusted group means at covariate reference",
+            ("Group", "N", "Raw mean", "Adjusted mean", "95% CI"),
+            tuple(
+                (g.label, str(g.n), f"{g.raw_mean:.2f}", f"{g.adjusted_mean:.2f}",
+                 f"[{g.ci_low:.2f}, {g.ci_high:.2f}]")
+                for g in result.groups
+            ),
+        )
+        pairs = ResultTable(
+            "Holm-adjusted group comparisons",
+            ("Pair", "Adjusted diff.", "t", "Holm p", "Sig."),
+            tuple(
+                (f"{p.first} → {p.second}", f"{p.difference:+.2f}", f"{p.t:.2f}",
+                 apa_p_value(p.p_holm), "Yes" if p.p_holm < .05 else "No")
+                for p in result.pairs
+            ),
+        )
+        return AnalysisRun(
+            "ancova", "ANCOVA / General Linear Model", report, png, result,
+            summary=ancova_main(result), interpretation=ancova_brief(result),
+            warnings=tuple(result.warnings), tables=(means, pairs),
+            inputs={"outcome": outcome, "group": group, "covariates": list(covariates),
+                    "mode": mode},
+            draw=draw,
+        )
+
+    return _written(write)
 
 
 # ------------------------------------------------------------ Stage 36 batches
@@ -648,27 +752,31 @@ def run_batch_correlation(df: pd.DataFrame, focal: str, others: list[str], metho
     family = correlate_many(df, focal, list(others), method=method, adjust=adjust,
                             spearman_p=spearman_p,
                             pearson_assumptions_confirmed=pearson_confirmed)
-    table = family.table()
-    first = next((row for row in family.rows if row.status == "ok"), None)
-    method_lines = [f"Coefficient: {family.method_label}; complete pairs per pair (N per row)."]
-    if first is not None:
-        method_lines += [f"p-values: {first.p_method}.", f"Intervals: {first.ci_method}."]
-    method_lines.append(f"Adjustment: {family.adjustment_text}; {family.family_size} tests.")
-    if family.magnitude_rule != "none" and family.method != "kendall":
-        from batch_correlation import MAGNITUDE_RULES
-
-        method_lines.append(f"Magnitude labels: {MAGNITUDE_RULES[family.magnitude_rule][0]}.")
-    interpretation = family.interpretation(language)
-    report = _family_report(table, interpretation, method_lines, family.warnings)
     png, draw = _drawn(correlation_forest, family)
-    return AnalysisRun(
-        "batch_correlation", table.title, report, png, result=family,
-        summary="\n".join(interpretation), interpretation="\n".join(interpretation),
-        guide="\n".join(method_lines), warnings=tuple(family.warnings),
-        tables=(ResultTable(table.title, table.columns, table.rows),),
-        inputs={"focal": focal, "others": list(others), "method": method, "adjust": adjust,
-                "spearman_p": spearman_p, "seed": family.seed, "resamples": family.resamples},
-        draw=draw)
+
+    def write() -> AnalysisRun:
+        table = family.table()
+        first = next((row for row in family.rows if row.status == "ok"), None)
+        method_lines = [f"Coefficient: {family.method_label}; complete pairs per pair (N per row)."]
+        if first is not None:
+            method_lines += [f"p-values: {first.p_method}.", f"Intervals: {first.ci_method}."]
+        method_lines.append(f"Adjustment: {family.adjustment_text}; {family.family_size} tests.")
+        if family.magnitude_rule != "none" and family.method != "kendall":
+            from batch_correlation import MAGNITUDE_RULES
+
+            method_lines.append(f"Magnitude labels: {MAGNITUDE_RULES[family.magnitude_rule][0]}.")
+        interpretation = family.interpretation(language)
+        report = _family_report(table, interpretation, method_lines, family.warnings)
+        return AnalysisRun(
+            "batch_correlation", table.title, report, png, result=family,
+            summary="\n".join(interpretation), interpretation="\n".join(interpretation),
+            guide="\n".join(method_lines), warnings=tuple(family.warnings),
+            tables=(ResultTable(table.title, table.columns, table.rows),),
+            inputs={"focal": focal, "others": list(others), "method": method, "adjust": adjust,
+                    "spearman_p": spearman_p, "seed": family.seed, "resamples": family.resamples},
+            draw=draw)
+
+    return _written(write)
 
 
 def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale: str,
@@ -702,21 +810,25 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
                         f"{family.family_size} tests.")
     from batch_groups import interpret_groups
 
-    table = family.table()
-    # Kruskal–Wallis: groups (n, median, mean rank) and Dunn's pairs follow
-    # the omnibus table (review finding K5).
-    extra = family.tables()[1:] if hasattr(family, "tables") else ()
-    interpretation = interpret_groups(family, language)
-    report = _family_report(table, interpretation, method_lines, family.warnings, extra)
     # Its own copy of the columns drawn, so that the table can change or go.
     png, draw = _drawn(group_boxplots, df[list(dict.fromkeys([group, *outcomes]))].copy(), family)
-    return AnalysisRun(
-        "batch_groups", table.title, report, png, result=family,
-        summary="\n".join(interpretation), interpretation="\n".join(interpretation),
-        guide="\n".join(method_lines), warnings=tuple(family.warnings),
-        tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in (table, *extra)),
-        inputs={"group": group, "outcomes": list(outcomes), "adjust": adjust,
-                "two_group_method": two_group_method if count == 2 else None}, draw=draw)
+
+    def write() -> AnalysisRun:
+        table = family.table()
+        # Kruskal–Wallis: groups (n, median, mean rank) and Dunn's pairs follow
+        # the omnibus table (review finding K5).
+        extra = family.tables()[1:] if hasattr(family, "tables") else ()
+        interpretation = interpret_groups(family, language)
+        report = _family_report(table, interpretation, method_lines, family.warnings, extra)
+        return AnalysisRun(
+            "batch_groups", table.title, report, png, result=family,
+            summary="\n".join(interpretation), interpretation="\n".join(interpretation),
+            guide="\n".join(method_lines), warnings=tuple(family.warnings),
+            tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in (table, *extra)),
+            inputs={"group": group, "outcomes": list(outcomes), "adjust": adjust,
+                    "two_group_method": two_group_method if count == 2 else None}, draw=draw)
+
+    return _written(write)
 
 
 # ------------------------------------------------- Stage 37 (Issue #66): models
@@ -750,25 +862,29 @@ def run_process(df: pd.DataFrame, *, model: str, x: str, y: str, mediators=(), w
     sensitivity_result = (sensitivity_simulation(result, replications=int(sensitivity))
                           if int(sensitivity) else None)
     png, draw = _drawn(make_process_chart, result)
-    report = format_process_report(result, sensitivity_result, language)
-    tables = tuple(ResultTable(t.title, t.columns, t.rows)
-                   for t in process_tables(result, language, sensitivity_result))
-    interpretation = process_interpretation(result, language)
-    inputs = {"model": spec.model, "x": x, "y": y, "mediators": list(spec.mediators),
-              "w": spec.w, "covariates": list(spec.covariates), "center": spec.center,
-              "hc3": spec.hc3, "missing": "listwise"}
-    if result.bootstrap is not None:
-        inputs.update(resamples=result.bootstrap.resamples, seed=result.bootstrap.seed,
-                      valid_resamples=result.bootstrap.valid,
-                      bootstrap_indices_sha256=result.bootstrap.indices_sha256)
-    if sensitivity_result is not None:
-        inputs.update(sensitivity_replications=sensitivity_result.replications,
-                      sensitivity_seed=sensitivity_result.seed)
-    return AnalysisRun(
-        PROCESS_SECTIONS[spec.model], PROCESS_TITLES[spec.model], report, png, result,
-        summary=process_summary(result, language), interpretation="\n".join(interpretation),
-        guide=methods_text(result, language), warnings=tuple(notes(result, language)),
-        tables=tables, inputs=inputs, draw=draw)
+
+    def write() -> AnalysisRun:
+        report = format_process_report(result, sensitivity_result, language)
+        tables = tuple(ResultTable(t.title, t.columns, t.rows)
+                       for t in process_tables(result, language, sensitivity_result))
+        interpretation = process_interpretation(result, language)
+        inputs = {"model": spec.model, "x": x, "y": y, "mediators": list(spec.mediators),
+                  "w": spec.w, "covariates": list(spec.covariates), "center": spec.center,
+                  "hc3": spec.hc3, "missing": "listwise"}
+        if result.bootstrap is not None:
+            inputs.update(resamples=result.bootstrap.resamples, seed=result.bootstrap.seed,
+                          valid_resamples=result.bootstrap.valid,
+                          bootstrap_indices_sha256=result.bootstrap.indices_sha256)
+        if sensitivity_result is not None:
+            inputs.update(sensitivity_replications=sensitivity_result.replications,
+                          sensitivity_seed=sensitivity_result.seed)
+        return AnalysisRun(
+            PROCESS_SECTIONS[spec.model], PROCESS_TITLES[spec.model], report, png, result,
+            summary=process_summary(result, language), interpretation="\n".join(interpretation),
+            guide=methods_text(result, language), warnings=tuple(notes(result, language)),
+            tables=tables, inputs=inputs, draw=draw)
+
+    return _written(write)
 
 
 LINEAR_MODEL_MESSAGE = ("Review linearity, independence, outliers, the measurement level of "
@@ -790,25 +906,29 @@ def run_linear_model(df: pd.DataFrame, outcome: str, predictors=(), factors=(), 
                                              tuple(factors or ()), reference=reference,
                                              products=products, center=bool(center),
                                              hc3=bool(hc3)))
-    summary = (f"N = {result.n} | R² = {result.r_squared:.3f} | "
-               f"Adjusted R² = {result.adj_r_squared:.3f}\n"
-               f"F({result.df_model}, {result.df_resid}) = {result.f_value:.2f}, "
-               f"{apa_p_value(result.f_p)}")
-    references = "; ".join(f"{factor}: reference {category}"
-                           for factor, category in result.references.items())
-    interpretation = (
-        f"The model is associated with {100 * result.r_squared:.1f}% of the variation of "
-        f"{outcome} in this sample. Each coefficient is the difference in {outcome} for one "
-        "unit of its predictor (or for a category against its reference category) with the "
-        "other terms held constant; it is an association, not a causal effect."
-        + (f" Dummy coding: {references}." if references else ""))
     png, draw = _drawn(make_linear_model_chart, result)
-    return AnalysisRun(
-        "linear_model", "Linear model with categorical covariates", format_linear_report(result),
-        png, result, summary=summary, interpretation=interpretation,
-        warnings=tuple(result.warnings),
-        tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in linear_tables(result)),
-        inputs={"outcome": outcome, "predictors": list(predictors or ()),
-                "factors": list(factors or ()), "product": list(product or ()),
-                "reference": reference, "references": dict(result.references),
-                "center": bool(center), "hc3": bool(hc3), "missing": "listwise"}, draw=draw)
+
+    def write() -> AnalysisRun:
+        summary = (f"N = {result.n} | R² = {size(result.r_squared)} | "
+                   f"Adjusted R² = {size(result.adj_r_squared)}\n"
+                   f"F({result.df_model}, {result.df_resid}) = {result.f_value:.2f}, "
+                   f"{apa_p_value(result.f_p)}")
+        references = "; ".join(f"{factor}: reference {category}"
+                               for factor, category in result.references.items())
+        interpretation = (
+            f"The model is associated with {100 * result.r_squared:.1f}% of the variation of "
+            f"{outcome} in this sample. Each coefficient is the difference in {outcome} for one "
+            "unit of its predictor (or for a category against its reference category) with the "
+            "other terms held constant; it is an association, not a causal effect."
+            + (f" Dummy coding: {references}." if references else ""))
+        return AnalysisRun(
+            "linear_model", "Linear model with categorical covariates", format_linear_report(result),
+            png, result, summary=summary, interpretation=interpretation,
+            warnings=tuple(result.warnings),
+            tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in linear_tables(result)),
+            inputs={"outcome": outcome, "predictors": list(predictors or ()),
+                    "factors": list(factors or ()), "product": list(product or ()),
+                    "reference": reference, "references": dict(result.references),
+                    "center": bool(center), "hc3": bool(hc3), "missing": "listwise"}, draw=draw)
+
+    return _written(write)

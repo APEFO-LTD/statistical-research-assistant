@@ -2753,6 +2753,25 @@ _SAI_TEXTS = {
         "Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated.",
         "Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta.",
         "Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано."),
+    # D40: the decimals of the report. LV/RU drafts.
+    "reports.decimals": ("Decimal places", "Zīmes aiz komata", "Знаки после запятой"),
+    "reports.decimals.two": ("Two, and three for p", "Divas, p vērtībai trīs", "Два, у p три"),
+    "reports.decimals.calculated": ("As calculated, up to three", "Kā aprēķināts, līdz trim",
+                                    "Как рассчитано, до трёх"),
+    "reports.decimals.hint": (
+        "Numbers change in this report only. Each is rounded once, from its exact value; one too "
+        "small for two decimals keeps its first digit, such as 0.003.",
+        "Skaitļi mainās tikai šajā atskaitē. Katru noapaļo vienu reizi, no precīzās vērtības; ja "
+        "divām zīmēm tas ir par mazu, paliek pirmais cipars, piemēram, 0,003.",
+        "Числа меняются только в этом отчёте. Каждое округляется один раз, из точного значения; "
+        "если для двух знаков оно слишком мало, остаётся первая цифра, например 0,003."),
+    "reports.decimals.kept": (
+        "These results could not be calculated again, so their numbers stay as saved, with up to "
+        "three decimals: {titles}.",
+        "Šos rezultātus neizdevās aprēķināt no jauna, tāpēc to skaitļi paliek, kā saglabāti, līdz "
+        "trim zīmēm aiz komata: {titles}.",
+        "Эти результаты не удалось рассчитать заново, поэтому их числа остаются как сохранены, до "
+        "трёх знаков после запятой: {titles}."),
     # D37: the pages of the Word file. LV/RU drafts.
     "reports.layout": ("Layout of the Word file", "Word faila noformējums",
                        "Оформление файла Word"),
@@ -2925,13 +2944,6 @@ _SAI_TEXTS = {
         "Look at these figures, their letters are smaller than {size} points: {titles}.",
         "Apskatiet šos attēlus, burti tajos ir mazāki par {size} punktiem: {titles}.",
         "Посмотрите эти рисунки, буквы в них мельче {size} пунктов: {titles}."),
-    "reports.own.decimals": (
-        "Most numbers here have two decimals; those of a regression, a factor analysis and some "
-        "effect sizes have three.",
-        "Lielākajai daļai skaitļu šeit ir divas zīmes aiz komata; regresijai, faktoru analīzei "
-        "un dažiem efekta lielumiem – trīs.",
-        "У большинства чисел здесь два знака после запятой; у регрессии, факторного анализа и "
-        "некоторых размеров эффекта — три."),
     "reports.drawing": ("Drawing the figures for the report…", "Zīmē attēlus atskaitei…",
                         "Рисунки перерисовываются для отчёта…"),
 }

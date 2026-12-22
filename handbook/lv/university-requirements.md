@@ -17,9 +17,9 @@ Universitātes, fakultātes un studiju programmas noslēguma darbam nosaka savas
 
 ## Manas programmas prasības
 
-Lapā *Atskaites* izvēlnē *Manas programmas prasības* ir psiholoģijas norādījumi RSU (bakalaura un maģistra) un Daugavpils Universitātē. Izvēlieties savējos, un programma aizpilda to, ko norādījumi saka par atskaites izskatu: malas, rindstarpu, attēla nosaukuma vietu, melnbaltus attēlus un decimālkomatu. Zem izvēles ir pārējās prasības ar lappusēm un blakus tām – jūsu pašu skaitļi, piemēram, mazākās grupas lielums.
+Lapā *Atskaites* izvēlnē *Manas programmas prasības* ir psiholoģijas norādījumi RSU (bakalaura un maģistra) un Daugavpils Universitātē. Izvēlieties savējos, un programma aizpilda to, ko norādījumi saka par atskaites izskatu: malas, rindstarpu, attēla nosaukuma vietu, melnbaltus attēlus, decimālkomatu un divas zīmes aiz tā. Zem izvēles ir pārējās prasības ar lappusēm un blakus tām – jūsu pašu skaitļi, piemēram, mazākās grupas lielums.
 
-Analīzes un skaitļi nemainās, un katru iestatījumu varat mainīt. Programma jūsu darbu nevērtē. Norādījumos ir vārdi *parasti* un *vēlams*, tāpēc mazāks skaitlis ir iemesls aprunāties ar vadītāju, nevis kļūda.
+Analīzes un rezultāti nemainās, un katru iestatījumu varat mainīt. Programma jūsu darbu nevērtē. Norādījumos ir vārdi *parasti* un *vēlams*, tāpēc mazāks skaitlis ir iemesls aprunāties ar vadītāju, nevis kļūda.
 
 ## Malas, rindstarpa un nosaukumi citām programmām
 

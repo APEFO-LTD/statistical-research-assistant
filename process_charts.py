@@ -25,6 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from decimals import number  # noqa: E402
 from figure_numbers import alone, savefig  # noqa: E402
 
 COLORS = ("#2755A1", "#C2410C", "#15803D", "#7C3AED", "#B91C1C", "#0E7490")
@@ -174,7 +175,7 @@ def _path_diagram(ax, result) -> None:
             # The arrows meet the middle of the box's left and right sides
             # (positions relative to the box itself, so they hold whatever
             # the name's width), which keeps them clear of the other boxes.
-            label = box(5.0, y, name, f"{a_name} = {a:.3f}   {b_name} = {b:.3f}")
+            label = box(5.0, y, name, f"{a_name} = {number(a)}   {b_name} = {number(b)}")
             edge = label.get_bbox_patch()
             ax.annotate("", xy=(0.0, 0.5), xycoords=label, xytext=(2.0, 2.9),
                         textcoords="data", arrowprops=dict(arrowstyle="->", color="#333333",
@@ -191,15 +192,17 @@ def _path_diagram(ax, result) -> None:
                     arrowprops=dict(arrowstyle="->", color="#333333"))
         # Where the arrows of two parallel mediators lie furthest apart: 70 %
         # of the way from X to M and 30 % of the way from M to Y.
-        on_path(2.0 + 0.7 * 2.0, 2.9 + 0.7 * (a_end[1] - 2.9), f"{a_name} = {a:.3f}")
-        on_path(6.0 + 0.3 * 2.0, b_start[1] + 0.3 * (2.9 - b_start[1]), f"{b_name} = {b:.3f}")
+        on_path(2.0 + 0.7 * 2.0, 2.9 + 0.7 * (a_end[1] - 2.9),
+                f"{a_name} = {number(a)}")
+        on_path(6.0 + 0.3 * 2.0, b_start[1] + 0.3 * (2.9 - b_start[1]),
+                f"{b_name} = {number(b)}")
     ax.annotate("", xy=(7.4, 2.2), xytext=(2.6, 2.2),
                 arrowprops=dict(arrowstyle="->", color="#333333"))
     direct = result.estimate("direct").value
-    ax.text(5.0, 1.5, f"c′ = {direct:.3f}", ha="center", fontsize=8, color=COLORS[1])
+    ax.text(5.0, 1.5, f"c′ = {number(direct)}", ha="center", fontsize=8, color=COLORS[1])
     if spec.model == "4":
         total = result.estimate("total").value
-        ax.text(5.0, 0.6, f"(c = {total:.3f})", ha="center", fontsize=8, color="#555555")
+        ax.text(5.0, 0.6, f"(c = {number(total)})", ha="center", fontsize=8, color="#555555")
     if spec.w:
         target = (3.0, 5.0) if spec.model == "7" else (7.0, 5.0)
         ax.text(target[0], target[1] - 1.6, f"W: {spec.w}", ha="center", fontsize=8,
@@ -237,7 +240,7 @@ def make_process_chart(result) -> bytes:
         if jn is not None:
             for point in jn.points:
                 top_right.axvline(point, color=COLORS[1], linestyle=":",
-                                  label=f"Johnson–Neyman W = {point:.3f}")
+                                  label=f"Johnson–Neyman W = {number(point)}")
         top_right.plot(w, np.full_like(w, float(np.min(effect - t_crit * se))), "|",
                        color="#777777", markersize=6, alpha=0.5)
         top_right.set(xlabel=f"W: {spec.w}", ylabel=f"Conditional effect of {spec.x}")

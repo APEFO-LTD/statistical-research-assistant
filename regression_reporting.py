@@ -1,6 +1,7 @@
 """Copyable APA-style regression summaries, with conditional interpretation."""
 
 from correlation_reporting import apa_p_value
+from decimals import number, size
 
 
 def format_regression_report(result) -> str:
@@ -10,8 +11,8 @@ def format_regression_report(result) -> str:
         f"{label} linear regression: {result.outcome} ~ " + " + ".join(result.predictors),
         f"Complete cases: N = {result.n_complete}/{result.n_total}",
         (
-            f"R² = {result.r_squared:.3f}, adjusted R² = "
-            f"{result.adjusted_r_squared:.3f}"
+            f"R² = {size(result.r_squared)}, adjusted R² = "
+            f"{size(result.adjusted_r_squared)}"
         ),
         (
             f"Model F({result.model_df}, {result.residual_df}) = "
@@ -27,11 +28,9 @@ def format_regression_report(result) -> str:
     ]
     for c in result.coefficients:
         lines.append(
-            f"{c.name} | {c.b:.3f} | {c.se:.3f} | {c.t:.2f} | "
-            f"{apa_p_value(c.p)} | [{c.ci_low:.3f}, {c.ci_high:.3f}] | "
-            f"{c.vif:.2f}" if c.vif is not None else
-            f"{c.name} | {c.b:.3f} | {c.se:.3f} | {c.t:.2f} | "
-            f"{apa_p_value(c.p)} | [{c.ci_low:.3f}, {c.ci_high:.3f}] | —"
+            f"{c.name} | {number(c.b)} | {number(c.se)} | {c.t:.2f} | "
+            f"{apa_p_value(c.p)} | [{number(c.ci_low)}, {number(c.ci_high)}] | "
+            + (f"{c.vif:.2f}" if c.vif is not None else "—")
         )
     lines.extend([
         "",

@@ -1,6 +1,7 @@
 """APA 7-style logistic model summary with OR confidence intervals."""
 
 from correlation_reporting import apa_p_value
+from decimals import cell, number, size
 
 
 def logistic_main(result) -> str:
@@ -9,8 +10,8 @@ def logistic_main(result) -> str:
         f"Events (1) = {result.events} | Non-events (0) = {result.non_events}\n"
         f"Likelihood-ratio χ²({len(result.predictors)}) = {result.llr:.2f}, "
         f"{apa_p_value(result.llr_p)}\n"
-        f"McFadden pseudo-R² = {result.mcfadden_r2:.3f} | "
-        f"Training-data ROC AUC = {result.roc_auc:.3f}"
+        f"McFadden pseudo-R² = {size(result.mcfadden_r2)} | "
+        f"Training-data ROC AUC = {cell(result.roc_auc)}"
     )
 
 
@@ -48,10 +49,10 @@ def format_logistic_report(result) -> str:
     ]
     for coef in result.coefficients:
         lines.append(
-            f"{coef.name} | {coef.b:.3f} | {coef.se:.3f} | "
+            f"{coef.name} | {number(coef.b)} | {number(coef.se)} | "
             f"{coef.z:.2f} | {apa_p_value(coef.p)} | "
-            f"{coef.odds_ratio:.3f} | "
-            f"[{coef.or_low:.3f}, {coef.or_high:.3f}]"
+            f"{number(coef.odds_ratio)} | "
+            f"[{number(coef.or_low)}, {number(coef.or_high)}]"
         )
     lines += [
         "",

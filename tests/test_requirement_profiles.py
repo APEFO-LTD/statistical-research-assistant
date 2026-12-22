@@ -53,8 +53,8 @@ from workspace_text import t  # noqa: E402
 
 BACHELOR, MASTER, DU = ("rsu-psychology-bachelor-2022", "rsu-psychology-master-2020",
                         "du-psychology-2023")
-SETTINGS = {"page", "figure_title", "grey", "numbers"}
-OWN_NUMBERS = {"sample", "reliability", "distributions", "statistics", "ai", "decimals", ""}
+SETTINGS = {"page", "figure_title", "grey", "numbers", "decimals"}
+OWN_NUMBERS = {"sample", "reliability", "distributions", "statistics", "ai", ""}
 # What the page may never say of a thesis or of a university (design, principle 5).
 CLAIMS = re.compile(r"\b(approved|compliant|accepted|official|not met|violat\w+|fail\w*|"
                     r"apstiprināt\w*|neatbilst\w*|oficiāl\w*|одобрен\w*|нарушен\w*|"
@@ -137,6 +137,7 @@ class DataTests(unittest.TestCase):
             settings = programme.settings()
             self.assertEqual(settings["layout"], ReportLayout(*expected[programme.id]))
             self.assertEqual((settings["grey"], settings["numbers"]), (True, None))
+            self.assertIsNone(settings["decimals"], "two, as every report has them (D40)")
             said = {rule.own: rule.text["en"] for rule in programme.rules(rp.SETS)}
             layout = settings["layout"]
             self.assertIn(f"line spacing {layout.spacing:g}; left margin {layout.left:g} mm",
@@ -146,6 +147,16 @@ class DataTests(unittest.TestCase):
                           said["figure_title"])
             self.assertIn("black and white", said["grey"])
             self.assertIn("decimal comma", said["numbers"])
+            self.assertTrue(said["decimals"].startswith("Two decimals"))
+
+    def test_a_guide_that_wants_three_decimals_or_says_nothing(self):
+        programme = rp.find(DU)
+        for said, expected in (({"decimals": 3}, "calculated"), ({"decimals": 2}, None), ({}, None)):
+            documents = [{**document, "settings": {
+                **{key: value for key, value in document["settings"].items() if key != "decimals"},
+                **said}} for document in programme.documents]
+            guide = rp.Programme(programme.id, programme.read_on, tuple(documents))
+            self.assertEqual(guide.settings()["decimals"], expected)
 
     def test_a_guide_grows_old(self):
         programme = rp.find(DU)
@@ -165,7 +176,8 @@ class FollowsTests(unittest.TestCase):
                 ("page", replace(report, layout=replace(report.layout, spacing=2))),
                 ("figure_title", replace(report, layout=replace(report.layout,
                                                                 figure_title=ABOVE))),
-                ("grey", replace(report, grey=False)), ("numbers", replace(report, numbers="point"))):
+                ("grey", replace(report, grey=False)), ("numbers", replace(report, numbers="point")),
+                ("decimals", replace(report, decimals="calculated"))):
             self.assertEqual({s for s in SETTINGS if not programme.follows(s, changed, "lv")},
                              {setting})
         # The comma is asked for in Latvian; a report in English has a point.
@@ -324,13 +336,16 @@ class PageTests(Page):
         self.assertEqual(ws.find_all("reports-req-again"), [])
         ws.choose("reports-figures", "colour")
         ws.choose("reports-layout", "thesis")
+        ws.choose("reports-decimals", "calculated")
         self.assertEqual((ws.app.session.report.grey, ws.app.session.report.layout),
                          (False, THESIS))
-        self.assertEqual(self.section(ws).count(t("lv", "reports.req.differs")), 2,
-                         "the title of a figure and the colours; the margins are the same")
+        self.assertEqual(self.section(ws).count(t("lv", "reports.req.differs")), 3,
+                         "the title of a figure, the colours and the decimals; the margins are "
+                         "the same")
         ws.click("reports-req-again")
         self.assertEqual(ws.app.session.report.layout, rp.find(BACHELOR).settings()["layout"])
         self.assertTrue(ws.app.session.report.grey)
+        self.assertIsNone(ws.app.session.report.decimals)
         self.assertNotIn(t("lv", "reports.req.differs"), self.section(ws))
         # Without a programme the settings stay as they are.
         before = ws.app.session.report

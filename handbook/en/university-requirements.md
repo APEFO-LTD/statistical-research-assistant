@@ -17,9 +17,9 @@ Universities, faculties and study programmes set their own rules for a thesis. T
 
 ## Requirements of my programme
 
-On *Reports*, *Requirements of my programme* offers the guides of psychology at RSU (bachelor’s and master’s) and at Daugavpils University. Choose yours, and the program fills in what the guide says about the look of a report: margins, line spacing, the place of a figure’s title, black-and-white figures and the decimal comma. Under the choice it lists the other rules with their pages and puts your own numbers beside them, such as the size of your smallest group.
+On *Reports*, *Requirements of my programme* offers the guides of psychology at RSU (bachelor’s and master’s) and at Daugavpils University. Choose yours, and the program fills in what the guide says about the look of a report: margins, line spacing, the place of a figure’s title, black-and-white figures, the decimal comma and two decimals. Under the choice it lists the other rules with their pages and puts your own numbers beside them, such as the size of your smallest group.
 
-It changes no analysis and no number, and you can change every setting. It does not judge your thesis. The guides say *usually* and *preferably*, so a number below theirs is something to discuss with your supervisor, not an error.
+It changes no analysis and no result, and you can change every setting. It does not judge your thesis. The guides say *usually* and *preferably*, so a number below theirs is something to discuss with your supervisor, not an error.
 
 ## Margins, spacing and titles for any other programme
 

@@ -326,10 +326,9 @@ class ReportTests(ReportCase):
         path = self.word(ws)
         plain, saved = document_texts(path), pictures(path)
 
-        note = rr.text("lv", "numbers_comma")
-        self.assertIn(note, written, "the appendix names the notation")
-        self.assertNotIn(note, plain)
-        written.remove(note)
+        note, two = (rr.text("lv", key) for key in ("numbers_decimals_comma", "numbers_decimals"))
+        self.assertIn(f"{note} {two}", written, "the appendix names the notation")
+        self.assertIn(two, plain, "and, with a point, the decimals only (D40)")
         self.assertEqual(len(written), len(plain))
         own = 0
         for new, old in zip(written, plain):
