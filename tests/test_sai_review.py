@@ -311,7 +311,9 @@ class ReviewPageTests(unittest.TestCase):
         ws = self.supervisor()
         ws.key("K", ctrl=True)
         ws.type("palette-field", "supervisor")
-        self.assertEqual([c.data for c in ws.find_all("palette-item-")], ["palette-item-page-review"])
+        # The page first; the Handbook's article on the same matter follows it (D29).
+        self.assertEqual([c.data for c in ws.find_all("palette-item-")],
+                         ["palette-item-page-review", "palette-item-handbook-reproducibility"])
         ws.click("palette-item-page-review")
         self.assertEqual(ws.app.route, "review")
         for language, index in (("lv", 1), ("ru", 2)):

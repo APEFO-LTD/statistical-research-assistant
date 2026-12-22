@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); the Phase 6 milestone, in seven slices (D20–D24, D26, D28); D25: *SAI* is a temporary internal codename, and the product's name is written in one place |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); the Phase 6 milestone, in seven slices (D20–D24, D26, D28); D25: *SAI* is a temporary internal codename, and the product's name is written in one place; **the Research Handbook milestone (D29–D33), done** |
 
 ## Done
 
@@ -131,6 +131,16 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - Nothing visible changed: the 1,995 texts are identical in English, Latvian and Russian. Identifiers, the installer's `AppId`, folders, project formats, update endpoints, the `.sav` export mark, the brand files and the design tokens are kept.
   - No irreversible public step under the SAI name (release, tag, store listing, update-channel entry, domain, trademark filing) until the owner approves a public name. Previews stay unsigned CI artifacts.
   - The competitive analysis has a brief, evidence-based *SAI Statistics* addendum; the product's differentiation is the complete research lifecycle.
+- **The Research Handbook** (D29), at the owner's request of 2026-12-22. Nothing about statistics changed in the engine.
+  - 55 articles in English, Latvian and Russian: design and hypotheses, choosing a method, assumptions, effect sizes and intervals, psychometrics, academic reporting, moving from SPSS, and five tutorials on a synthetic study. LV and RU are drafts without a native review, and say so.
+  - One source (`handbook/`): the page in the program with its offline search, the article beside the work, and the three PDF manuals (64–69 pages) are made from it. Every statistic in the text is computed by the program's engine and filled in.
+  - The link beside a page's title opens the article about what is on screen. In a window with room it opens next to the work, which stays where it was.
+  - The tutorials are walked by tests with the program's own controls, and the numbers they promise are compared with the results.
+  - One independent, read-only review: nothing blocking, 8 major and 17 minor findings, each checked before a change (`docs/HANDBOOK_REVIEW.md`).
+- **SPSS interoperability** (D30): `.sav` and `.zsav` work as before. A file weighted in SPSS was opened without a word; now the program says that it is weighted and that its own results are not. `.por`, `.sps` and `.spv` are refused with the reason and the way out; syntax is never run. What works, what is lost and what was not tested: `docs/SPSS_INTEROPERABILITY.md`.
+- **Academic requirements** (D31): 14 public documents of LU, RSU, RTU and DU, 54 rules with clause or page, and the design of optional profiles (`docs/ACADEMIC_REQUIREMENTS.md`). No profile is built, and no university has reviewed anything.
+- **The owner's decisions** on architecture (D32: Python stays, no rewrite in Rust) and direction (D33) are in `ROADMAP.md`, with the plan of a separate EN/LV product website.
+- **Fixed on the way:** a Welch ANOVA was named *Welch independent-samples t test* on the Results page, in the exported workbook, in the Word draft of the interpretation and in an AI request (`10ce6df`). Its numbers were right.
 
 ## Remaining (in order)
 
@@ -148,7 +158,8 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the classic interface, as the start interface, is slower on Windows since D20: 3.35–4.49 s in the nine starts read, instead of 2.479 s in the one start measured before. The second start in a job takes as long as the first, so the reason is not the first reading of its modules; it is open (D27); a background warm-up of the analysis modules after the start, if the first-use waits matter; filters for the preview's columns (D22); the bulk confirmation's keyboard shortcut, and its bar on Windows with Narrator (D23); other long pages (Settings, Analyze); the .xlsx export plan, which the Data page works out while its *Export* view is not shown (D28); the rest of the CSV reader, and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **The Handbook, the rest:** a native review of the Latvian and Russian articles; a statistician's review; pictures; Narrator. **SPSS:** files saved by IBM SPSS Statistics itself. **Requirements:** the owner's choice of the first programmes for a profile. **Label:** the program calls the effect size after a single Kruskal–Wallis test *Rank ε²*, although its formula is that of η²H; the Handbook names the formula. Renaming it is the owner's decision, because saved reports carry the label (`docs/STAGE36_STATISTICAL_VALIDATION.md`, point 6).
+7. **Phase 6, the rest:** the classic interface, as the start interface, is slower on Windows since D20: 3.35–4.49 s in the nine starts read, instead of 2.479 s in the one start measured before. The second start in a job takes as long as the first, so the reason is not the first reading of its modules; it is open (D27); a background warm-up of the analysis modules after the start, if the first-use waits matter; filters for the preview's columns (D22); the bulk confirmation's keyboard shortcut, and its bar on Windows with Narrator (D23); other long pages (Settings, Analyze); the .xlsx export plan, which the Data page works out while its *Export* view is not shown (D28); the rest of the CSV reader, and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -191,7 +202,8 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `742169f`, `7f8f88c` status records | documentation only | `7f8f88c` read once, with gui-journeys, installer and pruned-runtime still running: the other 10 jobs passed |
 | `388681e` Phase 6: a large file's numbers are read faster (D28) | the full suite, on `b06154e`: 2,063 tests, all passed (14 skipped); before it, the 40 modules that read data: 672 tests, all passed (3 skipped), and the 3 new tests, 1 of which fails on `20aa465`; web state checks: 11 of 11 passed (run alone); the reader compared with the one before it (D28) | in the CI of `b06154e` |
 | `b06154e` the owner's product direction, in `ROADMAP.md` | documentation only | read once, after the check suite completed: all 13 jobs passed, gui-journeys and installer included. installer: the unsigned preview `1.0.0-preview.132` was built, installed, and passed all 26 journeys (see *Previews*). |
-| `e40671e` status record | documentation only | not read yet |
+| `e40671e`, `2d82ec9` status records | documentation only | `e40671e` read once, after the check suite completed: all 13 jobs passed, gui-journeys and installer included |
+| `b2e324b`…`a4d6356` the Research Handbook, SPSS weights, academic requirements (D29–D33); `10ce6df` the name of a Welch ANOVA | the full suite, on `a4d6356`, each of the 158 modules in its own process: 2,139 tests, 1 failure (14 skipped). The failure was the palette's exact list in `test_sai_review`: typing *supervisor* now also offers the Handbook's article. The new list is pinned in the next commit, and that module passed again (16 tests). Before it, the modules of the Handbook, SPSS files, exports, AI requests and brand: all passed. Web state checks: 12 of 12 passed (run alone) | pushed together; not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -266,7 +278,9 @@ D25, at the owner's request: *SAI* is a temporary internal codename until the ow
 
 On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. Their fixes (`c32142b`, `89c920f`) passed in the CI of `31fc4d7`, all 13 jobs, and its unsigned preview `1.0.0-preview.123` is recorded under *Previews*. All 13 jobs passed on `20aa465`, on `3f5b8da` and on `b06154e`, whose unsigned preview `1.0.0-preview.132` (D20–D28) is the latest. The accessibility observation from the `93a6d3c` run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
 
-Next: the owner chooses the next milestone. Nothing after D28 is started.
+**The Research Handbook milestone (D29–D33) is done** and stops here. The product website is a separate project with its own repository; nothing of it is in this one.
+
+Next: the owner chooses the next milestone. Nothing after D33 is started.
 
 Not started, for a later milestone, with no change to any statistical result:
 - the .xlsx export plan worked out only when the Data page's *Export* view is shown (D28);
