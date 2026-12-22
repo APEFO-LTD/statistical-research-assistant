@@ -86,6 +86,7 @@ class ReviewRun:
     report: str
     hypothesis_id: str = ""             # the hypothesis it was calculated for
     stale: bool = False                 # its data changed after it was calculated
+    names: tuple = ()                   # what the student called its variables and groups
 
 
 @dataclass(frozen=True)
@@ -141,6 +142,8 @@ def read_package(path: Path) -> Package:
                 stale = {run.id: project.run_status(run).stale for run in runs}
         except Exception as error:      # a newer format, or a database that cannot be read
             raise ReviewError(f"{path.name} could not be read: {error}") from error
+    from research_report import names_in
+
     plan = saved.get("plan") or {}
     hypotheses = tuple(
         ReviewHypothesis(str(h.get("id") or ""), number, str(h.get("text") or ""))
@@ -151,7 +154,8 @@ def read_package(path: Path) -> Package:
         question=questions[0]["text"] if questions else "",
         hypotheses=hypotheses,
         runs=tuple(ReviewRun(run.id, number, run.title, run.created_at, run.report,
-                             str((run.hypothesis or {}).get("id") or ""), stale[run.id])
+                             str((run.hypothesis or {}).get("id") or ""), stale[run.id],
+                             names_in([run]))
                    for number, run in enumerate(runs, start=1)))
 
 

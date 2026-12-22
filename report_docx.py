@@ -38,9 +38,10 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
 import app_identity
-from interpretation_docx import _figure_body, _style, _table_borders
+from interpretation_docx import _figure_body, _style, _table_borders, set_language
 from number_style import PROGRAM
 from table_layout import Layout, layout
+from workspace_text import source_name
 
 MAX_BLOCKS = 200
 MAX_TABLE_CELLS = 20_000
@@ -313,6 +314,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
     when = generated or datetime.now()
     document = Document()
     _style(document)
+    set_language(document, language)
     document.core_properties.title = title
     document.core_properties.subject = "Research report (editable draft)"
     document.core_properties.keywords = "statistics; research report; editable"
@@ -343,7 +345,8 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
         document.add_heading(f"{number}. {block.title}{marker}", level=1)
         line = document.add_paragraph()
         line.add_run(labels["dataset"].format(
-            name=block.dataset or "-", rows=block.rows, sha=(block.dataset_sha256 or "-")[:12],
+            name=source_name(language, block.dataset) or "-", rows=block.rows,
+            sha=(block.dataset_sha256 or "-")[:12],
             when=block.created.strftime("%Y-%m-%d %H:%M") if block.created else "-")).italic = True
         if block.stale:
             warning = document.add_paragraph()
@@ -388,7 +391,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
         cell.text = label
     for number, block in enumerate(blocks, start=1):
         cells = provenance.add_row().cells
-        values = (str(number), block.title, block.method, block.dataset,
+        values = (str(number), block.title, block.method, source_name(language, block.dataset),
                   (block.dataset_sha256 or "-")[:12], str(block.rows),
                   block.created.strftime("%Y-%m-%d %H:%M") if block.created else "-",
                   (block.run_id or "-")[:12])
@@ -414,6 +417,7 @@ def build_research_docx(plan, *, version: str = "",
     title = (plan.title or "").strip()[:250] or labels["default_title"]
     document = Document()
     _style(document)
+    set_language(document, plan.language)
     document.core_properties.title = title
     document.core_properties.subject = "Research report (editable draft)"
     document.core_properties.keywords = "statistics; research report; editable"

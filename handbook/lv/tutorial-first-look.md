@@ -20,14 +20,14 @@ Iepazīsieties ar *Rokasgrāmatas pētījumu*: {{study.rows}} izdomāti studenti
 
 ## 3. Aprakstiet vairākus mainīgos uzreiz
 
-1. Lapā *Analīze* izvēlieties *Visas metodes* un atveriet *Descriptive statistics of many variables*.
+1. Lapā *Analīze* izvēlieties *Visas metodes* un atveriet *Daudzu mainīgo aprakstošā statistika*.
 2. Atlasiet `age`, `sleep_hours`, `study_hours`, `exam_1` un `exam_2` un palaidiet analīzi.
 
 Mainīgajam `sleep_hours` jābūt vidējam {{sleep.mean}} un standartnovirzei {{sleep.sd}} ar {{sleep.n}} vērtībām: {{sleep.missing}} studenti atbildi atstāja tukšu.
 
 ## 4. Atrodiet neparasto vērtību
 
-1. Atveriet *Explore distributions* ar `study_hours`.
+1. Atveriet *Sadalījuma izpēte* ar `study_hours`.
 2. Viens punkts ir virs pārējiem: {{hours.max}} stundas nedēļā. Vidējais ir {{hours.mean}}.
 
 Vai tā ir kļūda? Nekas par to neliecina: vērtība ir iespējama. Paturiet to un atcerieties vēlākam.

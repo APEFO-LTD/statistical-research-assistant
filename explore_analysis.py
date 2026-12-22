@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 from variable_rules import looks_like_identifier
 
 
@@ -166,6 +166,7 @@ def format_explore_report(result: ExploreResult) -> str:
     return "\n".join(lines)
 
 
+@alone
 def make_explore_chart(result: ExploreResult) -> bytes:
     """Two-panel chart: group boxplots + normal Q–Q of pooled residuals."""
     fig, (box_ax, qq_ax) = plt.subplots(1, 2, figsize=(11.4, 5.2))

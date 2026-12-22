@@ -86,8 +86,10 @@ class CommandPalette:
                     f"data-{name}", ui.t("palette.data_view", view=ui.t(label)), view, "",
                     lambda n=name: self._data_view(n)))
         for entry in list(reversed(app.session.results))[:self.MAX_RESULTS]:
-            found.append(Command(f"result-{entry.id}", f"{entry.id}. {entry.title}", result, "",
-                                 lambda i=entry.id: self._result(i)))
+            # By its name on every page; its English one finds it too.
+            title = app.session.result_title(entry)
+            found.append(Command(f"result-{entry.id}", f"{entry.id}. {title}", result, "",
+                                 lambda i=entry.id: self._result(i), words=entry.title))
         for level, shortcut in zip(us.PRESENTATIONS, PRESENTATION_KEYS):
             found.append(Command(
                 f"presentation-{level}",

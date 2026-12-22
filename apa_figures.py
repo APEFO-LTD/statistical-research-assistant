@@ -8,14 +8,20 @@ must still check journal-specific image resolution, captions and ordering.
 from functools import lru_cache
 from io import BytesIO
 import textwrap
+from typing import TYPE_CHECKING
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 from PIL import Image
 
 import app_identity
+from figure_numbers import alone
 from output_workspace import PNG_SIGNATURE
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 
 DEFAULT_NOTE = (
@@ -72,8 +78,12 @@ SECTION_NOTES = {
 }
 
 
+# The key of a method whose chart is another section's (docs D36).
+_NOTE_OF = {"alpha": "reliability", "posthoc": "omnibus", "explore": "descriptive"}
+
+
 def default_section_figure_note(section: str) -> str:
-    return SECTION_NOTES.get(section, DEFAULT_NOTE)
+    return SECTION_NOTES.get(_NOTE_OF.get(section, section), DEFAULT_NOTE)
 
 
 def section_embeds_figure_header(section: str) -> bool:
@@ -97,12 +107,74 @@ def embedded_header_rows(image: Image.Image) -> int:
 
 
 def _blank_row(image: Image.Image, start: float, stop: float) -> int:
-    """The first row without ink between two fractions of the height, or 0."""
-    gray = image.convert("L")
-    for row in range(int(image.height * start), int(image.height * stop)):
-        if gray.crop((0, row, image.width, row + 1)).getextrema()[0] >= 245:
-            return max(row, 1)
-    return 0
+    """The first row without ink between two fractions of the height, or 0:
+    where a wide gap begins, because the underscore of a name such as
+    ``exam_2`` stands a few rows below its letters (docs D36), else any."""
+    blank, wide = _blank(image), _wide(image)
+    rows = [row for row in range(int(image.height * start), int(image.height * stop))
+            if blank[row]]
+    return max(next((row for row in rows if all(blank[row:row + wide])),
+                    next(iter(rows), 0)), 1 if rows else 0)
+
+
+def _blank(image: Image.Image) -> list[bool]:
+    """Which rows hold no ink."""
+    return (np.asarray(image.convert("L")).min(axis=1) >= 245).tolist()
+
+
+def _wide(image: Image.Image) -> int:
+    """More rows than stand between the lines of a caption: a gap around it."""
+    return max(9, round(image.height * .012))
+
+
+# The bottom band of an embedded-caption chart, when its note is not found.
+NOTE_FRACTION = 0.89
+
+
+def embedded_note_row(image: Image.Image) -> int:
+    """The row above the chart's own "Note.", where a caption is cut off.
+
+    The lines of the note stand 2 to 6 rows apart, and the labels of the plot
+    at least 13 rows above it: the cut is in the middle of the first wide gap
+    above the last line. A note has more lines in another language or for a
+    longer name, and a cut at a fixed height went through one of them (docs
+    D36)."""
+    blank, height = _blank(image), image.height
+    wide, row, note = _wide(image), height - 1, False
+    while row > height * .7:
+        start = row
+        while row >= 0 and blank[row] == blank[start]:
+            row -= 1
+        if not blank[start]:
+            note = True
+        elif note and start - row >= wide:
+            return (start + row) // 2 + 1
+    return int(height * NOTE_FRACTION)
+
+
+def without_caption(image: Image.Image, section: str) -> Image.Image:
+    """The plot without the number, title and note the chart prints itself, for
+    a document or a file that gives it its own. ``section`` is the method's
+    key (a section says too little: an item analysis is "reliability" too)."""
+    if section_embeds_figure_header(section):
+        top, bottom = embedded_header_rows(image), embedded_note_row(image)
+        if bottom - top < 50:
+            raise ValueError("Chart is too short to remove embedded captions.")
+        return image.crop((0, top, image.width, bottom))
+    top = title_rows(image, section)
+    return image.crop((0, top, image.width, image.height)) if top else image
+
+
+def plot_only(png: bytes, section: str) -> bytes:
+    """:func:`without_caption` for the bytes of a chart."""
+    with Image.open(BytesIO(png)) as opened:
+        image = opened.convert("RGB")
+    plot = without_caption(image, section)
+    if plot is image:
+        return png
+    output = BytesIO()
+    plot.save(output, format="PNG")
+    return output.getvalue()
 
 
 def title_rows(image: Image.Image, section: str) -> int:
@@ -135,12 +207,37 @@ def screen_figure_png(png: bytes, section: str) -> bytes:
         return png
 
 
+PAGE_WIDTH = 8.5                       # inches
+_LINE_ROOM = PAGE_WIDTH * .88 * 72     # points from the left margin (7 %) to 5 % of the right edge
+
+
+def _lines(text: str, longest: int, size: float, **font) -> list[str]:
+    """``text`` in lines of at most ``longest`` letters that fit the page.
+    Russian letters are wider than Latin ones: a note of 105 letters in a
+    line ran out of the saved figure (docs D36)."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+
+    letters = FontProperties(family="DejaVu Sans", **font)
+    while True:
+        lines = textwrap.wrap(text, width=longest)
+        width = max(TextPath((0, 0), line, size=size, prop=letters).get_extents().x1
+                    for line in lines)
+        if width <= _LINE_ROOM or longest <= 30:
+            return lines
+        longest = min(longest - 1, int(longest * _LINE_ROOM / width))
+
+
+@alone
 def make_apa7_export_png(
     original_png: bytes, title: str, *,
     figure_number: int = 1, note: str = DEFAULT_NOTE,
-    dpi: int = 300, strip_embedded_caption: bool = False,
+    dpi: int = 300, strip_embedded_caption: bool = False, words: "Wording | None" = None,
 ) -> bytes:
     """Add manuscript-style number, italic title and explanatory note.
+
+    ``title`` and ``note`` come in the language they are printed in; ``words``
+    gives the number the same one ("1. attēls", docs D36).
 
     This is an export layout, not a guarantee that the source chart's pixel
     density or every research-specific caption meets a publisher requirement.
@@ -170,20 +267,22 @@ def make_apa7_export_png(
         # Crop *only* those reserved margins; the axes retain the whole
         # statistical image. User-specified title/note replace them below.
         top = embedded_header_rows(source_image)
-        bottom = int(source_image.height * 0.925)
+        bottom = embedded_note_row(source_image)
         if bottom - top < 50:
             raise ValueError("Original PNG too short to replace its caption.")
         source_image = source_image.crop(
             (0, top, source_image.width, bottom)
         )
-    effective_note = note.strip() or DEFAULT_NOTE
-    note_lines = textwrap.wrap(effective_note, width=105)
+    say = words or str
+    effective_note = note.strip() or say(DEFAULT_NOTE)
+    label = say(f"Figure {figure_number}")
+    note_lines = _lines(effective_note, 105, 9)
     note_margin = max(0.85, 0.20 + 0.16 * len(note_lines))
     plot_height = min(
         8.5, max(3.0, source_image.height / source_image.width * 7.25)
     )
     height = plot_height + 1.30 + note_margin
-    fig = plt.figure(figsize=(8.5, height), facecolor="white")
+    fig = plt.figure(figsize=(PAGE_WIDTH, height), facecolor="white")
     try:
         y_top = 1.0 - 1.16 / height
         y_bottom = note_margin / height
@@ -191,11 +290,11 @@ def make_apa7_export_png(
         ax.imshow(source_image)
         ax.set_axis_off()
         fig.text(
-            0.07, 1.0 - 0.25 / height, f"Figure {figure_number}",
+            0.07, 1.0 - 0.25 / height, label,
             ha="left", va="top", fontsize=12, weight="bold",
             fontfamily="DejaVu Sans", color="black",
         )
-        short_title = textwrap.fill(" ".join(title.split()), width=78)
+        short_title = "\n".join(_lines(" ".join(title.split()), 78, 11, style="italic"))
         fig.text(
             0.07, 1.0 - 0.62 / height, short_title,
             ha="left", va="top", fontsize=11, style="italic",
@@ -203,7 +302,7 @@ def make_apa7_export_png(
         )
         fig.text(
             0.07, (note_margin - 0.18) / height,
-            textwrap.fill(effective_note, width=105),
+            "\n".join(note_lines),
             ha="left", va="top", fontsize=9, fontfamily="DejaVu Sans",
             color="black",
         )
@@ -211,7 +310,7 @@ def make_apa7_export_png(
         fig.savefig(
             output, format="png", dpi=dpi, facecolor="white",
             metadata={
-                "Title": f"Figure {figure_number}: {' '.join(title.split())}",
+                "Title": f"{label}: {' '.join(title.split())}",
                 "Description": effective_note,
                 "Software": f"{app_identity.DISPLAY_NAME} (APA 7-style export)",
             },

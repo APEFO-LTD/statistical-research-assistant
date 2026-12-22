@@ -8,9 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_factor_chart(result) -> bytes:
     oblique = result.factor_correlations is not None
     columns = 3 if oblique else 2

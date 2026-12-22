@@ -32,6 +32,7 @@ import flet as ft
 import research_handbook as rh
 import workspace_components as wc
 import workspace_tokens as tk
+from workspace_text import source_name
 
 ICON = ft.Icons.MENU_BOOK_OUTLINED
 ARTICLE_WIDTH = tk.READING_MAX_WIDTH
@@ -592,7 +593,8 @@ class HandbookPage:
         if app.projects.active:
             note = ui.t("handbook.sample_project", title=app.projects.info().title)
         elif app.session.has_data and app.session.source_name != article.sample:
-            note = ui.t("handbook.sample_replaces", name=app.session.source_name)
+            note = ui.t("handbook.sample_replaces", name=source_name(ui.language,
+                                                                      app.session.source_name))
         else:
             note = ui.t("handbook.sample_note")
         return ft.Column([

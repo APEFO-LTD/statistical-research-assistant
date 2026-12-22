@@ -8,10 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_omega_chart(result, ci=None) -> bytes:
     labels = [q.name for q in result.diagnostics]
     corrected = np.array(

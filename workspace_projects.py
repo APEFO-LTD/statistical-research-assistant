@@ -20,7 +20,7 @@ import workspace_components as wc
 import workspace_handbook
 from project_session import _local_time
 from project_store import ProjectError
-from workspace_text import count_text, stale_reason
+from workspace_text import count_text, source_name, stale_reason
 
 VISIBLE_PROJECTS = 8
 
@@ -712,8 +712,10 @@ class ProjectPage:
             if entry.in_report:
                 chips.append(wc.chip(ui, ui.t("results.in_report"), "info", icon=ft.Icons.CHECK))
             rows.append(ft.Row([
-                ft.Column([wc.text(ui, entry.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
-                           wc.caption(ui, f"{entry.dataset} · {entry.created:%Y-%m-%d %H:%M}")],
+                ft.Column([wc.text(ui, s.result_title(entry), tk.TYPE_BODY,
+                                   weight=ft.FontWeight.W_600),
+                           wc.caption(ui, f"{source_name(ui.language, entry.dataset)} · "
+                                          f"{entry.created:%Y-%m-%d %H:%M}")],
                           spacing=2, expand=True),
                 *chips,
                 wc.icon_button(ui, ft.Icons.OPEN_IN_NEW, ui.t("reports.open_result"),

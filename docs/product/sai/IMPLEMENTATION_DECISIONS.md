@@ -801,3 +801,30 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Unchanged:** the screen (*Results*), copied text, and the Word and text files of a single result, which stay English in every interface language; the machine-readable files; every statistic.
 
 **Not in this slice:** the screen in the interface's language; names of methods and options in the appendix table, which are the program's own keys; a native review of about 1,000 Latvian and Russian sentences (`DRAFT_TEXTS.md`).
+
+## D36. The program shows a result in the language it is used in (owner)
+
+**The need.** After D35 a Latvian report was Latvian, and the page the student worked on was not: *Results* showed the same result in English, a copy of it was English, and so were its Word and text files. A student read one text and handed in another, and could not see before printing what the report would say. The owner chose this as the milestone after D35.
+
+**Decisions**
+
+- **One wording for the page and the report.** A result on screen is written by the same table of finished sentences (`result_phrases`, `result_language`) as in a report, with the interface's language and its notation of numbers. When the report is in that language, the notation chosen for it holds on the screen too, so the two never differ.
+- **Everywhere a result appears:** its title, method, summary, estimates, tables, checks, warnings, report text, interpretation and origin on *Results*; the lists of results, the recommendations, the catalogue of methods and a task's result on *Analyze*; *Reports*, the project page, the hypotheses, the command palette, Chart Studio and a supervisor's review. A method is found by its Latvian or Russian name and still by its English one.
+- **What leaves the page is what the page shows:** *Copy report*, the text file, the Word draft, the APA figure, the copied picture, and Chart Studio's PNG, SVG and PDF. Word is told the language of the text, so it no longer underlines every Latvian word.
+- **What other programs and the program itself read stays as the engine wrote it:** the project and its figure, the results workbook, a request to an AI provider, the checks marked as reviewed. With an English interface the pages say what they said and the files are the same, but for the figures repaired below and the column *p*, which says `.041` and not `= .041` in the table of estimates and in the Word draft, as in a report since D35.
+- **The figure is drawn again** with the page's words, in the background, from the numbers of the saved result; until it is ready the saved one stands in. If it cannot be drawn again, the saved one stays and its note says why it is in English.
+- **A name is known, or the sentence stays English.** A place for a name does not take words of the engine: "Mean change: 1.09" had become "Среднее: change: 1,09", and in the reports of D35 "ΔR² of x (y equation)" was translated by half. A result therefore keeps the labels of its groups in the project (`groups` in the run's provenance, an addition older versions ignore): in a project opened again nothing said that *on site* is a group and not two English words. For a result saved before, the labels are looked up in the data.
+- **The words of a method are the Handbook's**, in the notes, the checks and the figures as well: *izlēcējs*, *apgalvojums*, *rezultāta mainīgais*; *пункт*, *зависимая переменная*. The Latvian and Russian articles name the methods as the program now shows them.
+- **One figure is drawn at a time** (`figure_numbers.alone`). The page draws in one thread while a project that was just opened checks its results in another, and matplotlib's settings belong to the whole program: 8 of 84 figures drawn two at once were not the ones drawn alone, with another font or size. Now 0 of 84. No case from a user is known; the possibility existed before.
+
+**Found on the way, in every language**
+
+- The saved APA figure cut the chart's own note through a line in seven kinds of charts, and left a piece of the title's underscore (`exam_2`) above the plot in others. The cuts now lie in empty rows.
+- The saved figure of *Explore distributions* carried a second "Figure 8", that of the item diagnostics lost its own note and got one about something else, and a copied picture kept the chart's fixed number.
+- The note of a saved figure ran out of its right edge in Russian: lines are now as long as the page has room for.
+- "(prepared)" stood in English beside the name of prepared data in a Latvian or Russian report.
+- The CI of D35 failed on a test, not on the program: it counted the label *4,5* of an axis that ends at 4.3, which matplotlib keeps and does not draw. The test now reads what is drawn, with the font a researcher's computer has.
+
+**Pinned by** `tests/test_result_screen.py`: every method in every view, in Latvian and Russian, without an English word left (in Russian not one in Latin letters but names and symbols), with the numbers of the engine; a project opened again; what is kept, sent and exported; the figures; the files of one result. `tests/test_result_language.py` now also reads Chart Studio, the interpretation and the notes under the plots.
+
+**Not in this slice:** the reasons Chart Studio gives when a change cannot be drawn; the classic interface, whose results stay English; the names in the results workbook; a native review of the sentences, now about 1,250 (`DRAFT_TEXTS.md`).

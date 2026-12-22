@@ -11,7 +11,7 @@ Jo lielāka izlase, jo mazāk tas svarīgi. Ja katrā grupā ir aptuveni 30 vai 
 
 ## Kā lasīt Q–Q grafiku
 
-Programma to zīmē metodē *Explore distributions* un pie katras regresijas.
+Programma to zīmē metodē *Sadalījuma izpēte* un pie katras regresijas.
 
 - Punkti gar līniju: tuvu normālam.
 - Izliekums kā loks: asimetrisks sadalījums.

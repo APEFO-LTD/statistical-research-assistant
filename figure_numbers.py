@@ -13,8 +13,10 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from contextvars import ContextVar
+from functools import wraps
 import re
 import textwrap
+import threading
 from typing import TYPE_CHECKING
 
 from number_style import PROGRAM, NumberStyle
@@ -23,6 +25,23 @@ if TYPE_CHECKING:
     from result_language import Wording
 
 _STYLE: ContextVar["NumberStyle | Wording"] = ContextVar("figure_numbers", default=PROGRAM)
+
+
+_DRAWING = threading.RLock()
+
+
+def alone(draw):
+    """For a function that makes a figure: one at a time. The settings of
+    matplotlib and its list of open figures belong to the whole program, so a
+    figure drawn in one thread got the font or the canvas of another drawn at
+    the same moment (docs D36)."""
+
+    @wraps(draw)
+    def wait_and_draw(*args, **options):
+        with _DRAWING:
+            return draw(*args, **options)
+
+    return wait_and_draw
 
 
 @contextmanager

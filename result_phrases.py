@@ -9,7 +9,10 @@ gave (or several); a letter after a colon says what else a field holds:
 statement ``p = .013``, ``{l:l}`` numbers in a list, ``{x:k}`` only a name the
 report knows, ``{x:t}`` a text that is itself in this table, ``{x:s}`` several
 of them with semicolons, ``{x:terms}`` and ``{x:plus}`` the terms of a model
-with commas or plus signs, and any other word a list of :data:`WORDS`.
+with commas or plus signs, ``{x:names}``, ``{x:sizes}``, ``{x:parts}`` and
+``{x:pairs}`` lists of names ("a, b and c", "a (n = 5), b (n = 6)", "a 3 of 9",
+"a and b; a and c"), ``{x:own}`` the researcher's own words, and any other word
+a list of :data:`WORDS`.
 
 The translations keep to these rules:
 
@@ -2368,6 +2371,12 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Boxplots of {n:n} Variables by {group}": (
         "Kastes diagrammas, mainīgo skaits: {n}, grupas – {group}",
         "Ящичковые диаграммы, число переменных: {n}, группы — {group}"),
+    "Boxplots of {n:n} Variables, One Figure Each": (
+        "Kastes diagrammas, mainīgo skaits: {n}, katram savs attēls",
+        "Ящичковые диаграммы, число переменных: {n}, у каждой свой рисунок"),
+    "Boxplots of {n:n} Variables by {group}, One Figure Each": (
+        "Kastes diagrammas, mainīgo skaits: {n}, grupas – {group}, katram savs attēls",
+        "Ящичковые диаграммы, число переменных: {n}, группы — {group}, у каждой свой рисунок"),
     "Boxplot of {name} ({i:n} of {n:n})": (
         "Kastes diagramma: {name} ({i} no {n})", "Ящичковая диаграмма: {name} ({i} из {n})"),
     "Boxplot of {name} by {group} ({i:n} of {n:n})": (
@@ -2674,6 +2683,702 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Rezultāta mainīgajā ir bezgalīgas vērtības.",
         "В зависимой переменной есть бесконечные значения."),
     "No rank variation.": ("Rangi neatšķiras.", "Ранги не различаются."),
+    # ===================================================== the screen and one result (D36)
+    # What the Results page, and the text, Word draft and figure of a single
+    # result, say besides the texts of a report.
+    # -------------------------------------------- the method under a result's title
+    "Welch independent-samples t test": (
+        "Velča t tests neatkarīgām izlasēm", "t-критерий Уэлча для независимых выборок"),
+    "Mann–Whitney U test": ("Manna–Vitnija U tests", "U-критерий Манна–Уитни"),
+    "Paired-samples t test": ("Pāru izlašu t tests", "t-критерий для парных выборок"),
+    "Wilcoxon signed-rank test": (
+        "Vilkoksona zīmju rangu tests", "Критерий знаковых рангов Уилкоксона"),
+    "Pearson product–moment correlation": ("Pīrsona korelācija", "Корреляция Пирсона"),
+    "Spearman rank correlation": ("Spīrmena rangu korelācija", "Ранговая корреляция Спирмена"),
+    "One-way analysis of variance": (
+        "Vienfaktora dispersijas analīze (ANOVA)", "Однофакторный дисперсионный анализ (ANOVA)"),
+    "Welch analysis of variance": (
+        "Velča dispersijas analīze (ANOVA)", "Дисперсионный анализ Уэлча (ANOVA)"),
+    "Kruskal–Wallis test": ("Kraskela–Volisa tests", "Критерий Краскела–Уоллиса"),
+    "Friedman repeated-ranks test": ("Frīdmana tests", "Критерий Фридмана"),
+    "Repeated-measures analysis of variance": (
+        "Atkārtotu mērījumu dispersijas analīze (ANOVA)",
+        "Дисперсионный анализ повторных измерений (ANOVA)"),
+    "Principal component analysis": (
+        "Galveno komponentu analīze (PCA)", "Анализ главных компонент (PCA)"),
+    "Exploratory factor analysis": (
+        "Izpētošā faktoru analīze (EFA)", "Поисковый факторный анализ (EFA)"),
+    "Cronbach’s alpha": ("Kronbaha alfa", "Альфа Кронбаха"),
+    "McDonald’s omega": ("Makdonalda omega", "Омега Макдональда"),
+    # ------------------------------------------------------------- the main result
+    "Cronbach’s α = {alpha:v}; McDonald’s ω = {omega:v}; k = {k:n}, n = {n:n}.": (
+        "Kronbaha α = {alpha}; Makdonalda ω = {omega}; k = {k}, n = {n}.",
+        "α Кронбаха = {alpha}; ω Макдональда = {omega}; k = {k}, n = {n}."),
+    "Cronbach’s α = {alpha:v}; McDonald’s ω = {omega:status}; k = {k:n}, n = {n:n}.": (
+        "Kronbaha α = {alpha}; Makdonalda ω: {omega}; k = {k}, n = {n}.",
+        "α Кронбаха = {alpha}; ω Макдональда: {omega}; k = {k}, n = {n}."),
+    "Cronbach’s α = {alpha:status}; McDonald’s ω = {omega:status}; k = {k:n}, n = {n:n}.": (
+        "Kronbaha α: {alpha}; Makdonalda ω: {omega}; k = {k}, n = {n}.",
+        "α Кронбаха: {alpha}; ω Макдональда: {omega}; k = {k}, n = {n}."),
+    "McDonald’s ω = {omega:v} | Complete N = {n:n}/{total:n} | Items = {k:n}": (
+        "Makdonalda ω = {omega} | Pilnie gadījumi N = {n}/{total} | Apgalvojumi = {k}",
+        "ω Макдональда = {omega} | Полные случаи N = {n}/{total} | Пункты = {k}"),
+    "N = {n:n} | R² = {r:n} | Adjusted R² = {adjusted:n}": (
+        "N = {n} | R² = {r} | Koriģētais R² = {adjusted}",
+        "N = {n} | R² = {r} | Скорр. R² = {adjusted}"),
+    "Pearson χ²({df:n}) = {chi:n}": ("Pīrsona χ²({df}) = {chi}", "χ² Пирсона({df}) = {chi}"),
+    "{p:p}  |  Cramér’s V = {v:v}  |  N = {n:n}": (
+        "{p}  |  Kramēra V = {v}  |  N = {n}", "{p}  |  V Крамера = {v}  |  N = {n}"),
+    "Paired t-test | t({df:n}) = {t:n}": (
+        "Pāru t tests | t({df}) = {t}", "Парный t-критерий | t({df}) = {t}"),
+    "{p:p}  |  Cohen’s dz = {d:n}  |  N = {n:n}": (
+        "{p}  |  Koena dz = {d}  |  N = {n}", "{p}  |  dz Коэна = {d}  |  N = {n}"),
+    "Wilcoxon signed-rank | W = {w:n}": (
+        "Vilkoksona zīmju rangu tests | W = {w}", "Критерий знаковых рангов Уилкоксона | W = {w}"),
+    "{p:p}  |  Matched-pairs rank-biserial r = {r:v}  |  N = {n:n}": (
+        "{p}  |  Saistīto pāru rangu biseriālais r = {r}  |  N = {n}",
+        "{p}  |  Рангово-бисериальный r для пар = {r}  |  N = {n}"),
+    "Bootstrap CI not requested.": ("Butstrapa TI nav pieprasīts.", "Бутстреп-ДИ не запрошен."),
+    "95% bootstrap CI [{low:n}, {high:n}], {ok:n}/{all:n} successful refits.": (
+        "95% butstrapa TI [{low}, {high}], derīgi atkārtotie novērtējumi: {ok}/{all}.",
+        "95% бутстреп-ДИ [{low}, {high}], пригодных повторных оценок: {ok}/{all}."),
+    "Standardized one-factor internal-consistency estimate, NOT evidence of validity or confirmed "
+    "unidimensionality.": (
+        "Standartizēts iekšējās saskaņotības novērtējums viena faktora modelī; tas NEPIERĀDA ne "
+        "validitāti, ne viendimensionalitāti.",
+        "Стандартизованная оценка внутренней согласованности в однофакторной модели; она НЕ "
+        "доказывает ни валидность, ни одномерность."),
+    "{method:posthoc}: {n:n} of {all:n} pairs have adjusted p < .05.": (
+        "{method}: koriģētā p < .05 ir {n} no {all} grupu pāriem.",
+        "{method}: скорректированное p < .05 у {n} из {all} пар групп."),
+    "95% CI for mean change [{low:n}, {high:n}]": (
+        "Vidējās izmaiņas 95% TI [{low}, {high}]", "95% ДИ среднего изменения [{low}, {high}]"),
+    # ------------------------------------------- the interpretation for a professor
+    "Method: {method:t}.": ("Metode: {method}.", "Метод: {method}."),
+    "Verified calculation output:": (
+        "Pārbaudītie aprēķina rezultāti:", "Проверенные результаты расчёта:"),
+    "{name:t}: {value:v}.": ("{name}: {value}.", "{name}: {value}."),
+    "{name:t}: {value:v}, {p:p}.": ("{name}: {value}, {p}.", "{name}: {value}, {p}."),
+    "{name:t}: {value:v}, 95% CI [{low:n}, {high:n}].": (
+        "{name}: {value}, 95% TI [{low}, {high}].", "{name}: {value}, 95% ДИ [{low}, {high}]."),
+    "{name:t}: {value:v}, 95% CI [{low:n}, {high:n}], {p:p}.": (
+        "{name}: {value}, 95% TI [{low}, {high}], {p}.",
+        "{name}: {value}, 95% ДИ [{low}, {high}], {p}."),
+    "{name:t}: {value:status}.": ("{name}: {value}.", "{name}: {value}."),
+    "Assumptions: All listed checks have been reviewed by the researcher; this is not an "
+    "automated confirmation that they hold.": (
+        "Pieņēmumi: pētnieks ir pārskatījis visas uzskaitītās pārbaudes; tas nav automātisks "
+        "apstiprinājums, ka pieņēmumi izpildās.",
+        "Допущения: исследователь просмотрел все перечисленные проверки; это не автоматическое "
+        "подтверждение того, что допущения выполняются."),
+    "Assumptions: {n:n} check(s) remain unreviewed: {checks:s}.": (
+        "Pieņēmumi: vēl nav pārskatītas pārbaudes ({n}): {checks}.",
+        "Допущения: ещё не просмотрены проверки ({n}): {checks}."),
+    "Interpretive limitation: {limitation:t}": (
+        "Interpretācijas ierobežojums: {limitation}", "Ограничение интерпретации: {limitation}"),
+    "Caution: {warning:t}": ("Brīdinājums: {warning}", "Предостережение: {warning}"),
+    "Researcher interpretation (editable, unverified):": (
+        "Pētnieka interpretācija (rediģējama, nepārbaudīta):",
+        "Интерпретация исследователя (редактируемая, не проверена):"),
+    # ----------------------------------------------- the Word draft of one result
+    "Statistical Analysis Report": (
+        "Statistiskās analīzes ziņojums", "Отчёт о статистическом анализе"),
+    "Editable APA 7-style research draft · Verify statistical assumptions and journal-specific "
+    "requirements before submission.": (
+        "Rediģējams pētījuma melnraksts APA 7 stilā · Pirms iesniegšanas pārbaudiet statistiskos "
+        "pieņēmumus un izdevuma prasības.",
+        "Редактируемый черновик исследования в стиле APA 7 · Перед подачей проверьте "
+        "статистические допущения и требования издания."),
+    "Draft statistical analysis / APA 7-style": (
+        "Statistiskās analīzes melnraksts / APA 7 stils",
+        "Черновик статистического анализа / стиль APA 7"),
+    "research statistics; working draft": (
+        "pētījuma statistika; darba melnraksts", "статистика исследования; рабочий черновик"),
+    "Method and research design": ("Metode un pētījuma plāns", "Метод и дизайн исследования"),
+    "Selected analysis: {method:t}.": ("Izvēlētā analīze: {method}.", "Выбранный анализ: {method}."),
+    "Assumption and data-quality review": (
+        "Pieņēmumu un datu kvalitātes pārbaude", "Проверка допущений и качества данных"),
+    "Reviewed by researcher: {check:t}": (
+        "Pētnieks pārbaudījis: {check}", "Проверено исследователем: {check}"),
+    "Not reviewed: {check:t}": ("Vēl nav pārbaudīts: {check}", "Ещё не проверено: {check}"),
+    "A checked item records that it was reviewed; it does not establish that the assumption is "
+    "satisfied.": (
+        "Atzīme nozīmē, ka pārbaude ir veikta; tā nepierāda, ka pieņēmums izpildās.",
+        "Отметка означает, что проверка проведена; она не доказывает, что допущение выполняется."),
+    "Retain the underlying diagnostics.": (
+        "Saglabājiet arī pašas pārbaudes rezultātus.", "Сохраните и сами результаты проверки."),
+    "Warnings and limitations": ("Brīdinājumi un ierobežojumi", "Предостережения и ограничения"),
+    "Results": ("Rezultāti", "Результаты"),
+    "Table {n:n}": ("{n}. tabula", "Таблица {n}"),
+    "Verified Statistics From the Current Analysis": (
+        "Pārbaudītie šīs analīzes rādītāji", "Проверенные показатели этого анализа"),
+    "Parameter": ("Novērtējums", "Оценка"),
+    "Estimate": ("Vērtība", "Значение"),
+    "N and individual estimates are taken from the completed calculation object; 'Not calculated' "
+    "means the quantity was not provided.": (
+        "N un atsevišķie novērtējumi ņemti no pabeigtā aprēķina; “Nav aprēķināts” nozīmē, ka šis "
+        "lielums nav dots.",
+        "N и отдельные оценки взяты из завершённого расчёта; «Не рассчитано» означает, что эта "
+        "величина не дана."),
+    "Confidence intervals refer only to their labeled estimate, and a researcher's assumption "
+    "review is not a model-fit test.": (
+        "Ticamības intervāli attiecas tikai uz to novērtējumu, pie kura tie doti, un pētnieka "
+        "veiktā pieņēmumu pārbaude nav modeļa atbilstības tests.",
+        "Доверительные интервалы относятся только к той оценке, при которой они даны, а проверка "
+        "допущений исследователем — не критерий согласия модели."),
+    "Figure {n:n}": ("{n}. attēls", "Рисунок {n}"),
+    "Researcher interpretation": ("Pētnieka interpretācija", "Интерпретация исследователя"),
+    "[Write the substantive conclusion in the context of the hypothesis, design, effect size, "
+    "uncertainty, and limitations.]": (
+        "[Uzrakstiet saturisku secinājumu, ņemot vērā hipotēzi, pētījuma plānu, efekta lielumu, "
+        "nenoteiktību un ierobežojumus.]",
+        "[Напишите содержательный вывод с учётом гипотезы, дизайна, размера эффекта, "
+        "неопределённости и ограничений.]"),
+    "References": ("Izmantotā literatūra", "Список литературы"),
+    "Appendix: Original calculation output": (
+        "Pielikums: aprēķina teksts", "Приложение: текст расчёта"),
+    "The following is the original application output, retained without editing or additional "
+    "numerical interpretation.": (
+        "Tālāk ir programmas aprēķina teksts. No angļu valodas to pārtulkojusi programma pēc "
+        "gataviem teikumiem; skaitļi un mainīgo nosaukumi nav mainīti.",
+        "Ниже — текст расчёта программы. С английского его перевела программа по готовым "
+        "предложениям; числа и имена переменных не изменены."),
+    # --------------------------- the note under the figure of one result, by its method
+    "Generated from the current analysis.": (
+        "Attēls iegūts no šīs analīzes.", "Рисунок построен по этому анализу."),
+    "Interpret plotted estimates with their numerical report, sample size and assumptions.": (
+        "Attēlotos novērtējumus interpretējiet kopā ar skaitlisko ziņojumu, izlases apjomu un "
+        "pieņēmumiem.",
+        "Толкуйте показанные оценки вместе с числовым отчётом, размером выборки и допущениями."),
+    "Renumber the figure to match its order in the manuscript.": (
+        "Piešķiriet attēlam numuru pēc tā secības darbā.",
+        "Дайте рисунку номер по его месту в работе."),
+    "Frequencies and distributions are descriptive; confirm the measurement scale and treatment of "
+    "missing values.": (
+        "Biežumi un sadalījumi ir aprakstoši; apstipriniet mērījumu skalu un to, kā apstrādātas "
+        "trūkstošās vērtības.",
+        "Частоты и распределения описательные; подтвердите шкалу измерения и обработку "
+        "пропусков."),
+    "Error bars apply only to the full-scale Cronbach alpha.": (
+        "Kļūdu stabiņi attiecas tikai uz visas skalas Kronbaha alfu.",
+        "Планки погрешностей относятся только к альфе Кронбаха всей шкалы."),
+    "Item-deletion estimates have no displayed confidence intervals.": (
+        "Novērtējumiem bez attiecīgā apgalvojuma ticamības intervāli nav rādīti.",
+        "Для оценок без соответствующего пункта доверительные интервалы не показаны."),
+    "Reliability does not establish construct validity.": (
+        "Ticamība nepierāda konstrukta validitāti.", "Надёжность не доказывает конструктную "
+        "валидность."),
+    "One-factor omega uses a Pearson-based factor model; loadings and correlations depend on "
+    "assumptions and complete cases.": (
+        "Viena faktora omega izmanto faktoru modeli no Pīrsona korelācijām; slodzes un korelācijas "
+        "ir atkarīgas no pieņēmumiem un pilnajiem gadījumiem.",
+        "Однофакторная омега использует факторную модель по корреляциям Пирсона; нагрузки и "
+        "корреляции зависят от допущений и полных случаев."),
+    "EFA estimates common-factor structure, while PCA reduces total variance.": (
+        "EFA novērtē kopējo faktoru struktūru, bet PCA apkopo kopējo dispersiju komponentēs.",
+        "EFA оценивает структуру общих факторов, а PCA сводит общую дисперсию к компонентам."),
+    "Retention and rotation decisions remain exploratory.": (
+        "Lēmumi par faktoru skaitu un rotāciju ir tikai izpētei.",
+        "Решения о числе факторов и вращении остаются поисковыми."),
+    "The plotted relationship is not evidence of causality.": (
+        "Attēlotā sakarība nepierāda cēloņsakarību.",
+        "Показанная связь не доказывает причинность."),
+    "Tied Spearman scores may be jittered for display only; estimates use the original "
+    "observations.": (
+        "Spīrmena korelācijas attēlā vienādas vērtības var būt nobīdītas tikai pārskatāmībai; "
+        "novērtējumos izmantoti sākotnējie novērojumi.",
+        "На рисунке корреляции Спирмена совпадающие значения могут быть сдвинуты только для "
+        "наглядности; в оценках использованы исходные наблюдения."),
+    "Correlations are exploratory associations, not causation.": (
+        "Korelācijas ir izpētes saistības, nevis cēloņsakarības.",
+        "Корреляции — разведочные связи, а не причинность."),
+    "Different pairs may have different effective sample sizes.": (
+        "Dažādiem pāriem var būt atšķirīgs izlases apjoms.",
+        "У разных пар может быть разный размер выборки."),
+    "Compare distributions and assumptions before interpreting between-group differences as "
+    "effects.": (
+        "Pirms grupu atšķirības interpretējat kā efektus, salīdziniet sadalījumus un pārbaudiet "
+        "pieņēmumus.",
+        "Прежде чем толковать различия групп как эффекты, сравните распределения и проверьте "
+        "допущения."),
+    "Connected observations belong to the same participants.": (
+        "Savienotie novērojumi pieder vieniem un tiem pašiem dalībniekiem.",
+        "Соединённые наблюдения принадлежат одним и тем же участникам."),
+    "Within-person changes alone do not establish causation.": (
+        "Viena cilvēka vērtību izmaiņas pašas par sevi nepierāda cēloņsakarību.",
+        "Изменения значений одного человека сами по себе не доказывают причинность."),
+    "Sparse expected counts can invalidate asymptotic chi-square approximations; check the "
+    "numerical report.": (
+        "Ja sagaidāmie biežumi ir mazi, hī kvadrāta tuvinājums var nebūt derīgs; pārbaudiet "
+        "skaitlisko ziņojumu.",
+        "Если ожидаемые частоты малы, приближение хи-квадрат может быть непригодным; проверьте "
+        "числовой отчёт."),
+    "Group comparisons depend on design, distributional assumptions and multiple-test correction; "
+    "no causation implied.": (
+        "Grupu salīdzinājumi ir atkarīgi no pētījuma plāna, pieņēmumiem par sadalījumiem un "
+        "daudzkārtējo salīdzinājumu korekcijas; tie nenorāda uz cēloņsakarību.",
+        "Сравнения групп зависят от дизайна, допущений о распределениях и поправки на "
+        "множественные сравнения; они не указывают на причинность."),
+    "Fitted associations and residual diagnostics are in-sample; they do not establish causality "
+    "or external accuracy.": (
+        "Modeļa saistības un atlikumu diagnostika attiecas uz šo izlasi; tās nepierāda ne "
+        "cēloņsakarību, ne precizitāti ārpus tās.",
+        "Связи модели и диагностика остатков относятся к этой выборке; они не доказывают ни "
+        "причинность, ни точность вне её."),
+    "ROC and calibration are in-sample diagnostics, not external validation or a causal claim.": (
+        "ROC un kalibrācija ir diagnostika šajā izlasē, nevis ārēja validācija vai cēlonisks "
+        "secinājums.",
+        "ROC и калибровка — диагностика на этой выборке, а не внешняя валидация и не причинный "
+        "вывод."),
+    "Adjusted means depend on covariate reference values and the common-slope or interaction "
+    "model.": (
+        "Koriģētie vidējie ir atkarīgi no kovariātu atsauces vērtībām un no modeļa: ar kopīgiem "
+        "slīpumiem vai ar mijiedarbību.",
+        "Скорректированные средние зависят от опорных значений ковариат и от модели: с общими "
+        "наклонами или с взаимодействием."),
+    "Trajectories describe repeated measurements within participants; check sphericity, "
+    "missingness and design.": (
+        "Līnijas apraksta vienu un to pašu dalībnieku atkārtotus mērījumus; pārbaudiet sfēriskumu, "
+        "trūkstošās vērtības un pētījuma plānu.",
+        "Линии описывают повторные измерения одних и тех же участников; проверьте сферичность, "
+        "пропуски и дизайн."),
+    # ------------------------------------------- what a chart writes under its plot
+    "Adjusted means refer to the COMPLETE-CASE grand means of all covariates.": (
+        "Koriģētie vidējie aprēķināti pie visu kovariātu kopējiem vidējiem PILNAJOS gadījumos.",
+        "Скорректированные средние относятся к общим средним всех ковариат по ПОЛНЫМ случаям."),
+    "Displayed 95% group CIs are individual, not multiplicity-adjusted.": (
+        "Parādītie grupu 95% TI ir atsevišķi, bez daudzkārtējo salīdzinājumu korekcijas.",
+        "Показанные 95% ДИ групп — отдельные, без поправки на множественные сравнения."),
+    "In the interaction model, group contrasts vary with covariate values.": (
+        "Modelī ar mijiedarbību grupu atšķirības ir atkarīgas no kovariātu vērtībām.",
+        "В модели с взаимодействием различия групп зависят от значений ковариат."),
+    "Inspect overlap before interpreting adjusted values; association is not causality.": (
+        "Pirms interpretējat koriģētās vērtības, pārbaudiet, vai grupas pārklājas; saistība nav "
+        "cēloņsakarība.",
+        "Прежде чем толковать скорректированные значения, проверьте, перекрываются ли группы; "
+        "связь — не причинность."),
+    "O denotes observed counts; E denotes expected counts under independence.": (
+        "O – novērotais biežums; E – sagaidāmais biežums, ja mainīgie ir neatkarīgi.",
+        "O — наблюдаемая частота; E — ожидаемая частота при независимости."),
+    "Colors reflect frequencies, not effect size or causation.": (
+        "Krāsas rāda biežumus, nevis efekta lielumu vai cēloņsakarību.",
+        "Цвета показывают частоты, а не размер эффекта или причинность."),
+    "Small expected counts can invalidate the asymptotic test.": (
+        "Ja sagaidāmie biežumi ir mazi, asimptotiskais tests var nebūt derīgs.",
+        "Если ожидаемые частоты малы, асимптотический критерий может быть непригодным."),
+    "Each dot represents a complete pair.": (
+        "Katrs punkts ir viens pilns pāris.", "Каждая точка — одна полная пара."),
+    "The dashed linear trend is descriptive, not causal.": (
+        "Pārtrauktā taisne ir aprakstoša, nevis cēloniska.",
+        "Пунктирная прямая описательная, а не причинная."),
+    "Tied response pairs are slightly jittered for display only.": (
+        "Vienādi atbilžu pāri ir nedaudz nobīdīti tikai pārskatāmībai.",
+        "Совпадающие пары ответов немного сдвинуты только для наглядности."),
+    "The reported ρ is calculated from the original data.": (
+        "Norādītais ρ aprēķināts no sākotnējiem datiem.",
+        "Указанный ρ рассчитан по исходным данным."),
+    "Spearman’s ρ measures monotonic association, not causation.": (
+        "Spīrmena ρ mēra monotonu saistību, nevis cēloņsakarību.",
+        "ρ Спирмена измеряет монотонную связь, а не причинность."),
+    "N is the number of complete paired observations in each cell.": (
+        "N ir pilno pāru skaits katrā šūnā.", "N — число полных пар в каждой ячейке."),
+    "N/A indicates insufficient data or a constant variable.": (
+        "N/A nozīmē, ka datu nepietiek vai mainīgais ir konstants.",
+        "N/A означает, что данных недостаточно или переменная постоянна."),
+    "No significance tests are displayed.": (
+        "Nozīmības testi nav rādīti.", "Проверки значимости не показаны."),
+    "The colors show associations, not causation.": (
+        "Krāsas rāda saistības, nevis cēloņsakarības.",
+        "Цвета показывают связи, а не причинность."),
+    "Parallel analysis uses simulated independent-normal PCA eigenvalues (95th percentile, {n:n} "
+    "replications, fixed seed).": (
+        "Paralēlā analīze izmanto simulētu neatkarīgu normālu datu PCA īpašvērtības (95. "
+        "procentile, {n} atkārtojumi, fiksēta sākumvērtība).",
+        "Параллельный анализ использует собственные значения PCA для смоделированных независимых "
+        "нормальных данных (95-й процентиль, {n} повторений, фиксированное зерно)."),
+    "Shown loadings reflect the user-selected model; factors are not automatically retained.": (
+        "Parādītās slodzes atbilst lietotāja izvēlētajam modelim; faktoru skaits netiek izvēlēts "
+        "automātiski.",
+        "Показанные нагрузки относятся к выбранной пользователем модели; число факторов не "
+        "выбирается автоматически."),
+    "PCA is NOT common factor analysis.": (
+        "PCA NAV kopējo faktoru analīze.", "PCA — это НЕ анализ общих факторов."),
+    "Correlations are Pearson, not polychoric.": (
+        "Izmantotas Pīrsona, nevis polihoriskās korelācijas.",
+        "Использованы корреляции Пирсона, а не полихорические."),
+    "For oblimin, loadings are PATTERN coefficients; the right panel shows correlations between "
+    "extracted factors.": (
+        "Oblimin rotācijā rādītas SLODŽU matricas vērtības; labajā panelī ir iegūto faktoru "
+        "savstarpējās korelācijas.",
+        "При вращении облимин показаны значения матрицы НАГРУЗОК; на правой панели — корреляции "
+        "между извлечёнными факторами."),
+    "Boxes show median and interquartile range; whiskers use the 1.5 × IQR convention.": (
+        "Kastes rāda mediānu un starpkvartiļu amplitūdu; ūsas – pēc 1.5 × IQR likuma.",
+        "Ящики показывают медиану и межквартильный размах; усы — по правилу 1.5 × IQR."),
+    "Individual points are horizontally jittered only for visibility.": (
+        "Atsevišķie punkti ir horizontāli nobīdīti tikai pārskatāmībai.",
+        "Отдельные точки сдвинуты по горизонтали только для наглядности."),
+    "All calculations use original observations.": (
+        "Visos aprēķinos izmantoti sākotnējie novērojumi.",
+        "Во всех расчётах использованы исходные наблюдения."),
+    "A plot alone does not establish statistical significance or causation.": (
+        "Attēls viens pats nepierāda ne statistisko nozīmību, ne cēloņsakarību.",
+        "Сам по себе рисунок не доказывает ни статистическую значимость, ни причинность."),
+    "ROC AUC, score distributions and calibration use the SAME observations that fitted the "
+    "model.": (
+        "ROC AUC, prognožu sadalījumi un kalibrācija aprēķināti no TIEM PAŠIEM novērojumiem, no "
+        "kuriem iegūts modelis.",
+        "ROC AUC, распределения прогнозов и калибровка рассчитаны по ТЕМ ЖЕ наблюдениям, по "
+        "которым получена модель."),
+    "They may be optimistic; there is no cross-validation or external test set.": (
+        "Tie var būt pārāk optimistiski; šķērsvalidācijas vai ārējas testa izlases nav.",
+        "Они могут быть завышены; перекрёстной проверки или внешней тестовой выборки нет."),
+    "No classification threshold or causal claim is implied.": (
+        "Tie nenorāda ne klasifikācijas slieksni, ne cēloņsakarību.",
+        "Они не задают порог классификации и не указывают на причинность."),
+    "Complete-case N = {n:n}; standardized McDonald’s ω = {omega:v}.": (
+        "Pilno gadījumu N = {n}; standartizētā Makdonalda ω = {omega}.",
+        "N полных случаев = {n}; стандартизованная ω Макдональда = {omega}."),
+    "Item–rest correlations exclude the item itself.": (
+        "Korelācijā ar pārējiem apgalvojumiem pats apgalvojums nav ieskaitīts.",
+        "Корреляция пункта с остальными не включает сам пункт."),
+    "Pearson factor loadings are descriptive; reverse coding must be confirmed from the scale "
+    "manual.": (
+        "Faktoru slodzes no Pīrsona korelācijām ir aprakstošas; apgrieztais kodējums jāapstiprina "
+        "pēc skalas rokasgrāmatas.",
+        "Факторные нагрузки по корреляциям Пирсона описательные; обратное кодирование нужно "
+        "подтвердить по руководству к шкале."),
+    "The figure does not prove scale validity.": (
+        "Attēls nepierāda skalas validitāti.", "Рисунок не доказывает валидность шкалы."),
+    "Bootstrap percentile 95% CI [{low:n}, {high:n}] based on {ok:n}/{all:n} valid refits.": (
+        "Butstrapa procentiļu 95% TI [{low}, {high}], derīgi atkārtotie novērtējumi: {ok}/{all}.",
+        "Процентильный бутстреп-95% ДИ [{low}, {high}], пригодных повторных оценок: {ok}/{all}."),
+    "Boxes display medians and interquartile ranges.": (
+        "Kastes rāda mediānas un starpkvartiļu amplitūdas.",
+        "Ящики показывают медианы и межквартильные размахи."),
+    "Points are individual observations with display-only horizontal jitter.": (
+        "Punkti ir atsevišķi novērojumi; horizontālā nobīde ir tikai pārskatāmībai.",
+        "Точки — отдельные наблюдения; горизонтальный сдвиг сделан только для наглядности."),
+    "The figure does not identify significant pairs or imply causality.": (
+        "Attēls nenorāda ne pārus ar nozīmīgu atšķirību, ne cēloņsakarību.",
+        "Рисунок не указывает ни на пары со значимым различием, ни на причинность."),
+    "Each pair is the same participant.": (
+        "Katrs pāris ir viens un tas pats dalībnieks.", "Каждая пара — один и тот же участник."),
+    "Connecting lines show individual changes when N ≤ {n:n}.": (
+        "Savienojošās līnijas rāda atsevišķu dalībnieku izmaiņas, ja N ≤ {n}.",
+        "Соединяющие линии показывают изменения отдельных участников, если N ≤ {n}."),
+    "Jitter is visual only; all statistics use the original measurements.": (
+        "Nobīde ir tikai attēlā; visi rādītāji aprēķināti no sākotnējiem mērījumiem.",
+        "Сдвиг есть только на рисунке; все показатели рассчитаны по исходным измерениям."),
+    "The plot does not imply causation.": (
+        "Attēls nenorāda uz cēloņsakarību.", "Рисунок не указывает на причинность."),
+    "Diagonal in the left panel indicates perfect predictions; the middle panel helps inspect "
+    "variance and nonlinearity.": (
+        "Kreisajā panelī diagonāle atbilst precīzai prognozei; vidējais panelis palīdz pārbaudīt "
+        "dispersiju un nelinearitāti.",
+        "На левой панели диагональ соответствует точному прогнозу; средняя панель помогает "
+        "проверить дисперсию и нелинейность."),
+    "The right panel shows residual departures from normality.": (
+        "Labais panelis rāda atlikumu novirzes no normālā sadalījuma.",
+        "Правая панель показывает отклонения остатков от нормального распределения."),
+    "Diagnostics do not establish causality or independence.": (
+        "Diagnostika nepierāda ne cēloņsakarību, ne neatkarību.",
+        "Диагностика не доказывает ни причинность, ни независимость."),
+    "Lines connect scores from the same person.": (
+        "Līnijas savieno viena cilvēka vērtības.", "Линии соединяют значения одного человека."),
+    "Means are descriptive, not corrected within-person confidence intervals.": (
+        "Vidējie ir aprakstoši; tie nav koriģēti ticamības intervāli viena cilvēka vērtībām.",
+        "Средние описательные; это не скорректированные доверительные интервалы для значений "
+        "одного человека."),
+    "The first–last distribution is not a model assumption test.": (
+        "Pirmā un pēdējā mērījuma starpību sadalījums nav modeļa pieņēmumu tests.",
+        "Распределение разностей первого и последнего измерения — не проверка допущений модели."),
+    "Neither this plot nor a significant test demonstrates causality.": (
+        "Ne šis attēls, ne nozīmīgs testa rezultāts nepierāda cēloņsakarību.",
+        "Ни этот рисунок, ни значимый результат критерия не доказывают причинность."),
+    "Error bars indicate the 95% CI for the full scale only.": (
+        "Kļūdu stabiņi rāda 95% TI tikai visai skalai.",
+        "Планки погрешностей показывают 95% ДИ только для всей шкалы."),
+    "Dashed lines mark common .70 and .90 heuristics, not validity cutoffs.": (
+        "Pārtrauktās līnijas rāda ierastos orientierus .70 un .90, nevis validitātes robežas.",
+        "Пунктирные линии показывают обычные ориентиры .70 и .90, а не границы валидности."),
+    "Boxplots show medians, IQR, whiskers and outliers.": (
+        "Kastes diagrammas rāda mediānas, IQR, ūsas un izlēcējus.",
+        "Ящичковые диаграммы показывают медианы, IQR, усы и выбросы."),
+    "Q–Q compares the outcome (or group-mean-centered residuals) with a normal distribution.": (
+        "Q–Q grafiks salīdzina mainīgo (vai novirzes no grupu vidējiem) ar normālo sadalījumu.",
+        "График Q–Q сравнивает переменную (или отклонения от групповых средних) с нормальным "
+        "распределением."),
+    "These diagnostics do not validate a statistical model by themselves.": (
+        "Šī diagnostika pati par sevi neapstiprina statistisko modeli.",
+        "Сама по себе эта диагностика не подтверждает статистическую модель."),
+    # ------------------------------ a Chart Studio view in words, and its warnings
+    "Histogram of {name} (N = {n:n}); {k:n} bins of width {w:n}.": (
+        "Histogramma: {name} (N = {n}); intervālu skaits: {k}, platums: {w}.",
+        "Гистограмма: {name} (N = {n}); число интервалов: {k}, ширина: {w}."),
+    "Frequency polygon of {name} (N = {n:n}); {k:n} bins of width {w:n}.": (
+        "Biežumu poligons: {name} (N = {n}); intervālu skaits: {k}, platums: {w}.",
+        "Полигон частот: {name} (N = {n}); число интервалов: {k}, ширина: {w}."),
+    "Overlaid histograms of {name} for each level of {group}: {sizes:sizes}; {k:n} bins of width "
+    "{w:n}.": (
+        "Vienā attēlā {name} histogrammas katrai grupai ({group}): {sizes}; intervālu skaits: {k}, "
+        "platums: {w}.",
+        "На одном рисунке гистограммы {name} для каждой группы ({group}): {sizes}; число "
+        "интервалов: {k}, ширина: {w}."),
+    "Overlaid frequency polygons of {name} for each level of {group}: {sizes:sizes}; {k:n} bins of "
+    "width {w:n}.": (
+        "Vienā attēlā {name} biežumu poligoni katrai grupai ({group}): {sizes}; intervālu skaits: "
+        "{k}, platums: {w}.",
+        "На одном рисунке полигоны частот {name} для каждой группы ({group}): {sizes}; число "
+        "интервалов: {k}, ширина: {w}."),
+    "Overlaid histograms of {n:n} variables on one axis: {sizes:sizes}; {k:n} bins of width "
+    "{w:n}.": (
+        "Histogrammas uz vienas ass (mainīgo skaits: {n}): {sizes}; intervālu skaits: {k}, "
+        "platums: {w}.",
+        "Гистограммы на одной оси (число переменных: {n}): {sizes}; число интервалов: {k}, "
+        "ширина: {w}."),
+    "Overlaid frequency polygons of {n:n} variables on one axis: {sizes:sizes}; {k:n} bins of "
+    "width {w:n}.": (
+        "Biežumu poligoni uz vienas ass (mainīgo skaits: {n}): {sizes}; intervālu skaits: {k}, "
+        "platums: {w}.",
+        "Полигоны частот на одной оси (число переменных: {n}): {sizes}; число интервалов: {k}, "
+        "ширина: {w}."),
+    "A sequence of {n:n} figures, one {plot:plot} per variable: {names:names}.": (
+        "Attēlu virkne, skaits: {n}; katram mainīgajam viena {plot}: {names}.",
+        "Ряд рисунков, число: {n}; для каждой переменной одна {plot}: {names}."),
+    "A sequence of {n:n} figures, one {plot:plot} per variable: {names:names}, each split by "
+    "{group}.": (
+        "Attēlu virkne, skaits: {n}; katram mainīgajam viena {plot}, sadalīta grupās ({group}): "
+        "{names}.",
+        "Ряд рисунков, число: {n}; для каждой переменной одна {plot}, разделённая по группам "
+        "({group}): {names}."),
+    "Figure {i:n} of {n:n}: {plot:plot} of {name} (N = {k:n}).": (
+        "{i}. attēls no {n}: {plot}, {name} (N = {k}).",
+        "Рисунок {i} из {n}: {plot}, {name} (N = {k})."),
+    "Figure {i:n} of {n:n}: {plot:plot} of {name} for each level of {group}: {sizes:sizes}.": (
+        "{i}. attēls no {n}: {plot}, {name} katrai grupai ({group}): {sizes}.",
+        "Рисунок {i} из {n}: {plot}, {name} для каждой группы ({group}): {sizes}."),
+    "{plots:Plots} in {n:n} panels, one per variable: {sizes:sizes}.": (
+        "{plots} (paneļu skaits: {n}), katram mainīgajam savs panelis: {sizes}.",
+        "{plots} (число панелей: {n}), своя панель для каждой переменной: {sizes}."),
+    "{plots:Plots} in {n:n} panels, one per variable: {sizes:sizes}; each panel split by "
+    "{group}.": (
+        "{plots} (paneļu skaits: {n}), katram mainīgajam savs panelis: {sizes}; katrs panelis "
+        "sadalīts grupās ({group}).",
+        "{plots} (число панелей: {n}), своя панель для каждой переменной: {sizes}; каждая панель "
+        "разделена по группам ({group})."),
+    "{plots:Plots} of {name} for each level of {group}: {sizes:sizes}.": (
+        "{plots}: {name} katrai grupai ({group}): {sizes}.",
+        "{plots}: {name} для каждой группы ({group}): {sizes}."),
+    "{plots:Plots} of {n:n} variables on one axis, each split by {group} ({levels:names}): "
+    "{names:names}.": (
+        "{plots} uz vienas ass (mainīgo skaits: {n}), katrs mainīgais sadalīts grupās {group} "
+        "({levels}): {names}.",
+        "{plots} на одной оси (число переменных: {n}), каждая переменная разделена по группам "
+        "{group} ({levels}): {names}."),
+    "{plots:Plot} of {name} (N = {n:n}).": ("{plots}: {name} (N = {n}).", "{plots}: {name} (N = {n})."),
+    "{plots:Plots} of {n:n} variables on one axis: {sizes:sizes}.": (
+        "{plots} uz vienas ass (mainīgo skaits: {n}): {sizes}.",
+        "{plots} на одной оси (число переменных: {n}): {sizes}."),
+    "Scatterplot of {y} (vertical axis) against {x} (horizontal axis) for {n:n} complete pairs.": (
+        "Izkliedes diagramma: {y} (vertikālā ass) un {x} (horizontālā ass), pilno pāru skaits: {n}.",
+        "Диаграмма рассеяния: {y} (вертикальная ось) и {x} (горизонтальная ось), число полных пар: "
+        "{n}."),
+    "Scatterplot of {y} (vertical axis) against {x} (horizontal axis) for {n:n} complete pairs, "
+    "coloured and shaped by {group}.": (
+        "Izkliedes diagramma: {y} (vertikālā ass) un {x} (horizontālā ass), pilno pāru skaits: "
+        "{n}; krāsa un forma rāda grupu ({group}).",
+        "Диаграмма рассеяния: {y} (вертикальная ось) и {x} (горизонтальная ось), число полных пар: "
+        "{n}; цвет и форма показывают группу ({group})."),
+    "Correlation heatmap of {n:n} variables ({names:names}) showing {method:coefficient} for each "
+    "pair; pairwise-complete N = {k:n} for every pair.": (
+        "Korelāciju siltumkarte (mainīgo skaits: {n}): {names}; katram pārim {method}; pilno pāru "
+        "skaits N = {k} visiem pāriem.",
+        "Тепловая карта корреляций (число переменных: {n}): {names}; для каждой пары {method}; "
+        "число полных пар N = {k} для всех пар."),
+    "Correlation heatmap of {n:n} variables ({names:names}) showing {method:coefficient} for each "
+    "pair; pairwise-complete N from {a:n} to {b:n}, stated per cell.": (
+        "Korelāciju siltumkarte (mainīgo skaits: {n}): {names}; katram pārim {method}; pilno pāru "
+        "skaits N ir no {a} līdz {b}, tas dots katrā šūnā.",
+        "Тепловая карта корреляций (число переменных: {n}): {names}; для каждой пары {method}; "
+        "число полных пар N от {a} до {b}, оно указано в каждой ячейке."),
+    "Correlation heatmap of {n:n} variables ({names:names}) showing {method:coefficient} for each "
+    "pair; pairwise N not supplied.": (
+        "Korelāciju siltumkarte (mainīgo skaits: {n}): {names}; katram pārim {method}; pāru skaits "
+        "N nav dots.",
+        "Тепловая карта корреляций (число переменных: {n}): {names}; для каждой пары {method}; "
+        "число пар N не указано."),
+    "Coefficients range from {low:n} to {high:n}.": (
+        "Koeficienti ir no {low} līdz {high}.", "Коэффициенты от {low} до {high}."),
+    "Normal Q–Q plot of {name} (N = {n:n}).": (
+        "Normālais Q–Q grafiks: {name} (N = {n}).", "Нормальный график Q–Q: {name} (N = {n})."),
+    "Normal Q–Q plots in {n:n} panels, one per variable: {sizes:sizes}.": (
+        "Normālie Q–Q grafiki (paneļu skaits: {n}), katram mainīgajam savs panelis: {sizes}.",
+        "Нормальные графики Q–Q (число панелей: {n}), своя панель для каждой переменной: "
+        "{sizes}."),
+    "Normal Q–Q plots in {n:n} panels, one per level of {group}: {sizes:sizes}.": (
+        "Normālie Q–Q grafiki (paneļu skaits: {n}), katrai grupai ({group}) savs panelis: {sizes}.",
+        "Нормальные графики Q–Q (число панелей: {n}), своя панель для каждой группы ({group}): "
+        "{sizes}."),
+    "Line chart of the mean of {y} at each of {n:n} ordered values of {x}.": (
+        "Līniju diagramma: {y} vidējais katrai {x} vērtībai pēc kārtas, vērtību skaits: {n}.",
+        "Линейный график: среднее {y} при каждом значении {x} по порядку, число значений: {n}."),
+    "Line chart of the mean of {y} at each of {n:n} ordered values of {x} (order: "
+    "{order:names}).": (
+        "Līniju diagramma: {y} vidējais katrai {x} vērtībai pēc kārtas, vērtību skaits: {n} "
+        "(secība: {order}).",
+        "Линейный график: среднее {y} при каждом значении {x} по порядку, число значений: {n} "
+        "(порядок: {order})."),
+    "Line chart of the mean of {y} at each of {n:n} ordered values of {x}, one line per level of "
+    "{group} ({levels:names}).": (
+        "Līniju diagramma: {y} vidējais katrai {x} vērtībai pēc kārtas, vērtību skaits: {n}; "
+        "katrai grupai ({group}) sava līnija: {levels}.",
+        "Линейный график: среднее {y} при каждом значении {x} по порядку, число значений: {n}; у "
+        "каждой группы ({group}) своя линия: {levels}."),
+    "Line chart of the mean of {y} at each of {n:n} ordered values of {x}, one line per level of "
+    "{group} ({levels:names}) (order: {order:names}).": (
+        "Līniju diagramma: {y} vidējais katrai {x} vērtībai pēc kārtas, vērtību skaits: {n} "
+        "(secība: {order}); katrai grupai ({group}) sava līnija: {levels}.",
+        "Линейный график: среднее {y} при каждом значении {x} по порядку, число значений: {n} "
+        "(порядок: {order}); у каждой группы ({group}) своя линия: {levels}."),
+    "Line chart of the means of {k:n} variables ({names:names}) at each of {n:n} ordered values of "
+    "{x}.": (
+        "Līniju diagramma: mainīgo ({names}) vidējie katrai {x} vērtībai pēc kārtas; mainīgo "
+        "skaits: {k}, vērtību skaits: {n}.",
+        "Линейный график: средние переменных ({names}) при каждом значении {x} по порядку; число "
+        "переменных: {k}, число значений: {n}."),
+    "Line chart of the means of {k:n} variables ({names:names}) at each of {n:n} ordered values of "
+    "{x} (order: {order:names}).": (
+        "Līniju diagramma: mainīgo ({names}) vidējie katrai {x} vērtībai pēc kārtas; mainīgo "
+        "skaits: {k}, vērtību skaits: {n} (secība: {order}).",
+        "Линейный график: средние переменных ({names}) при каждом значении {x} по порядку; число "
+        "переменных: {k}, число значений: {n} (порядок: {order})."),
+    "Small multiples: one histogram of {name} per level of {group} ({sizes:sizes}), with shared "
+    "axes.": (
+        "Atsevišķi paneļi ar kopīgām asīm: {name} histogramma katrai grupai ({group}): {sizes}.",
+        "Отдельные панели с общими осями: гистограмма {name} для каждой группы ({group}): {sizes}."),
+    "Small multiples: boxplots of {names:names} in one panel per level of {group} "
+    "({levels:names}), with a shared value axis.": (
+        "Atsevišķi paneļi ar kopīgu vērtību asi: kastes diagrammas ({names}) katrai grupai "
+        "({group}): {levels}.",
+        "Отдельные панели с общей осью значений: ящичковые диаграммы ({names}) для каждой группы "
+        "({group}): {levels}."),
+    "Values are shown as z-scores (each variable centred and scaled), not on the raw scale.": (
+        "Vērtības rādītas kā z vērtības (katrs mainīgais centrēts un standartizēts), nevis "
+        "sākotnējā skalā.",
+        "Значения показаны как z-оценки (каждая переменная центрирована и нормирована), а не в "
+        "исходной шкале."),
+    "Standardized display: values shown as z-scores (each variable centred and scaled); not the "
+    "raw scale.": (
+        "Standartizēts attēlojums: vērtības rādītas kā z vērtības (katrs mainīgais centrēts un "
+        "standartizēts), nevis sākotnējā skalā.",
+        "Стандартизованный вид: значения показаны как z-оценки (каждая переменная центрирована и "
+        "нормирована), а не в исходной шкале."),
+    "Each variable is centred at its mean and divided by its standard deviation over all of its "
+    "non-missing values.": (
+        "No katra mainīgā vērtībām atņemts tā vidējais, un starpība dalīta ar tā standartnovirzi; "
+        "abi aprēķināti no visām esošajām vērtībām.",
+        "Из значений каждой переменной вычтено её среднее, и разность разделена на её стандартное "
+        "отклонение; оба рассчитаны по всем имеющимся значениям."),
+    "Standardization does not change correlation coefficients; the heatmap ignores it.": (
+        "Standartizācija korelācijas koeficientus nemaina; siltumkartē tā nav ņemta vērā.",
+        "Стандартизация не меняет коэффициенты корреляции; тепловая карта её не учитывает."),
+    "{a} (range {a_low:n}–{a_high:n}) and {b} (range {b_low:n}–{b_high:n}) differ markedly in range "
+    "(more than {k:n} times); the variables are not comparable on one axis; consider panels or an "
+    "explicit standardization.": (
+        "Mainīgajiem {a} (diapazons {a_low}–{a_high}) un {b} (diapazons {b_low}–{b_high}) ir ļoti "
+        "atšķirīgs diapazons (vairāk nekā {k} reizes); uz vienas ass tos nevar salīdzināt; "
+        "apsveriet paneļus vai standartizāciju.",
+        "У переменных {a} (диапазон {a_low}–{a_high}) и {b} (диапазон {b_low}–{b_high}) сильно "
+        "различается диапазон (более чем в {k} раза); на одной оси их нельзя сравнить; рассмотрите "
+        "панели или стандартизацию."),
+    "The variables have different declared units ({units:own}); they are not comparable on one "
+    "axis; consider panels.": (
+        "Mainīgajiem norādītas dažādas mērvienības ({units}); uz vienas ass tos nevar salīdzināt; "
+        "apsveriet paneļus.",
+        "У переменных указаны разные единицы измерения ({units}); на одной оси их нельзя сравнить; "
+        "рассмотрите панели."),
+    "{n:n} of {rows:n} rows lack {x} or {y} and are left out; the scatterplot shows {k:n} complete "
+    "pairs.": (
+        "Rindas, kurās nav {x} vai {y}, ir izlaistas: {n} no {rows}; izkliedes diagrammā pilno pāru "
+        "skaits ir {k}.",
+        "Строки, где нет {x} или {y}, пропущены: {n} из {rows}; на диаграмме рассеяния число полных "
+        "пар — {k}."),
+    "{n:n} of {rows:n} rows lack {x:names}, {y} or {group} and are left out; the scatterplot shows "
+    "{k:n} complete pairs.": (
+        "Rindas, kurās nav {x}, {y} vai {group}, ir izlaistas: {n} no {rows}; izkliedes diagrammā "
+        "pilno pāru skaits ir {k}.",
+        "Строки, где нет {x}, {y} или {group}, пропущены: {n} из {rows}; на диаграмме рассеяния "
+        "число полных пар — {k}."),
+    "The line for {y} uses {n:n} of {rows:n} rows; rows lacking {names:names} are left out.": (
+        "Līnijai {y} izmantotas rindas: {n} no {rows}; rindas, kurās trūkst kāda no šiem "
+        "mainīgajiem, ir izlaistas: {names}.",
+        "Для линии {y} взято строк: {n} из {rows}; строки, где нет хотя бы одной из этих "
+        "переменных, пропущены: {names}."),
+    "The line for {y} uses {n:n} of {rows:n} rows; rows lacking {names:names} or {group} are left "
+    "out.": (
+        "Līnijai {y} izmantotas rindas: {n} no {rows}; rindas, kurās trūkst kāda no šiem "
+        "mainīgajiem, ir izlaistas: {names}, {group}.",
+        "Для линии {y} взято строк: {n} из {rows}; строки, где нет хотя бы одной из этих "
+        "переменных, пропущены: {names}, {group}."),
+    "Missing values left out (available cases): {parts:parts}.": (
+        "Trūkstošās vērtības ir izlaistas (pieejamie gadījumi): {parts}.",
+        "Пропущенные значения не взяты (доступные случаи): {parts}."),
+    "{n:n} of {rows:n} rows have no {group} value and are left out of the grouped display.": (
+        "Rindas bez {group} vērtības attēlā pa grupām ir izlaistas: {n} no {rows}.",
+        "Строки без значения {group} на рисунке по группам пропущены: {n} из {rows}."),
+    "The single-axis layout does not split by {group}; choose the by-group layout to compare its "
+    "groups.": (
+        "Izkārtojumā uz vienas ass dalījuma pa grupām ({group}) nav; lai grupas salīdzinātu, "
+        "izvēlieties izkārtojumu pa grupām.",
+        "В расположении на одной оси нет деления по группам ({group}); чтобы сравнить группы, "
+        "выберите расположение по группам."),
+    "Small groups of {group}: {sizes:sizes}.": (
+        "Mazas grupas ({group}): {sizes}.", "Малые группы ({group}): {sizes}."),
+    "Summaries of fewer than {n:n} observations are unstable; consider showing the individual "
+    "points.": (
+        "Ja novērojumu ir mazāk par {n}, kopsavilkuma rādītāji ir nestabili; apsveriet iespēju "
+        "rādīt atsevišķos punktus.",
+        "Если наблюдений меньше {n}, сводные показатели неустойчивы; рассмотрите возможность "
+        "показать отдельные точки."),
+    "No complete observations for {group} = {levels:names}; those boxes, lines or panels stay "
+    "empty.": (
+        "Nav pilnu novērojumu, kad {group} = {levels}; šīs kastes, līnijas vai paneļi paliek tukši.",
+        "Нет полных наблюдений при {group} = {levels}; эти ящики, линии или панели остаются "
+        "пустыми."),
+    "No density curve for {name}: fewer than {n:n} observations (n = {k:n}).": (
+        "Blīvuma līknes nav ({name}): novērojumu ir mazāk par {n} (n = {k}).",
+        "Нет кривой плотности ({name}): наблюдений меньше {n} (n = {k})."),
+    "No density curve for {name}: all of its values are equal.": (
+        "Blīvuma līknes nav ({name}): visas vērtības ir vienādas.",
+        "Нет кривой плотности ({name}): все значения одинаковы."),
+    "No violin for {name}: fewer than {n:n} observations (n = {k:n}); its median and quartiles are "
+    "shown.": (
+        "Vijoles nav ({name}): novērojumu ir mazāk par {n} (n = {k}); rādīta mediāna un kvartiles.",
+        "Нет «скрипки» ({name}): наблюдений меньше {n} (n = {k}); показаны медиана и квартили."),
+    "No violin for {name}: all of its values are equal; its median and quartiles are shown.": (
+        "Vijoles nav ({name}): visas vērtības ir vienādas; rādīta mediāna un kvartiles.",
+        "Нет «скрипки» ({name}): все значения одинаковы; показаны медиана и квартили."),
+    "No Q–Q plot for {name}: fewer than {n:n} observations (n = {k:n}).": (
+        "Q–Q grafika nav ({name}): novērojumu ir mazāk par {n} (n = {k}).",
+        "Нет графика Q–Q ({name}): наблюдений меньше {n} (n = {k})."),
+    "No {line:trend}: fewer than {n:n} complete pairs (n = {k:n}).": (
+        "{line}: nav, jo pilno pāru ir mazāk par {n} (n = {k}).",
+        "{line}: нет, так как полных пар меньше {n} (n = {k})."),
+    "No {line:trend}: {x} has no variation.": (
+        "{line}: nav, jo {x} vērtības neatšķiras.", "{line}: нет, так как значения {x} не различаются."),
+    "Pairwise-complete N varies from {a:n} to {b:n}; each cell states its N.": (
+        "Pilno pāru skaits N ir no {a} līdz {b}; katrā šūnā dots savs N.",
+        "Число полных пар N от {a} до {b}; в каждой ячейке указано своё N."),
+    "No coefficient for {pairs:pairs}: not available in the supplied matrix; shown as N/A.": (
+        "Koeficienta nav ({pairs}): dotajā matricā tā nav; rādīts N/A.",
+        "Нет коэффициента ({pairs}): его нет в данной матрице; показано N/A."),
+    "No coefficient for {pairs:pairs}: fewer than {n:n} complete pairs or a variable without "
+    "variation; shown as N/A.": (
+        "Koeficienta nav ({pairs}): pilno pāru ir mazāk par {n} vai kāda mainīgā vērtības "
+        "neatšķiras; rādīts N/A.",
+        "Нет коэффициента ({pairs}): полных пар меньше {n} или значения одной из переменных не "
+        "различаются; показано N/A."),
 }
 
 # What a cell of a table can hold besides numbers and the researcher's names.
@@ -2743,7 +3448,8 @@ WORDS: dict[str, tuple[tuple[str, str, str], ...]] = {
     "status": (("Not applicable", "nav piemērojams", "неприменимо"),
                ("Not calculated", "nav aprēķināts", "не рассчитано"),
                ("Unavailable", "nav pieejams", "недоступно"),
-               ("Calculation failed", "neizdevās aprēķināt", "не удалось рассчитать")),
+               ("Calculation failed", "neizdevās aprēķināt", "не удалось рассчитать"),
+               ("Not captured", "nav iegūts", "не получено")),
     "bound": (("given", "norādīts", "указан"), ("observed", "novērots", "наблюдался")),
     "rotation": (("none", "nav", "нет"), ("varimax", "Varimax", "варимакс"),
                  ("oblimin", "Oblimin", "облимин")),
@@ -2786,9 +3492,27 @@ WORDS: dict[str, tuple[tuple[str, str, str], ...]] = {
                   ("last", "pēdējā kategorija", "последняя категория"),
                   ("most_frequent", "biežākā kategorija", "самая частая категория"),
                   ("named by the researcher", "norādījis pētnieks", "указана исследователем")),
+    "plot": (("boxplot", "kastes diagramma", "ящичковая диаграмма"),
+             ("violin plot", "vijoles diagramma", "скрипичная диаграмма")),
+    "Plot": (("Boxplot", "Kastes diagramma", "Ящичковая диаграмма"),
+             ("Violin plot", "Vijoles diagramma", "Скрипичная диаграмма")),
+    "Plots": (("Boxplots", "Kastes diagrammas", "Ящичковые диаграммы"),
+              ("Violin plots", "Vijoles diagrammas", "Скрипичные диаграммы")),
+    "trend": (("OLS trend line", "OLS tendences taisne", "Линия тренда OLS"),
+              ("LOWESS curve", "LOWESS līkne", "Кривая LOWESS")),
     "effect": (("Hedges’ g (pooled-SD)", "Hedžesa g (apvienotā SD)", "g Хеджеса (объединённое SD)"),
                ("Rank-biserial r", "rangu biseriālais r", "рангово-бисериальный r"),
                ("Effect", "Efekts", "Эффект")),
+}
+
+# What stands between the names of a list (the kinds ``names``, ``sizes``,
+# ``parts`` and ``pairs`` of ``result_language``): {n} and {m} are numbers.
+JOINTS: dict[str, tuple[str, str]] = {
+    "; and {n} more pairs": ("; un vēl pāri: {n}", "; и ещё пар: {n}"),
+    " and {n} more": (" un vēl {n}", " и ещё {n}"),
+    " and ": (" un ", " и "),
+    "(n = {n} each)": ("(katrā n = {n})", "(в каждой n = {n})"),
+    "{n} of {m}": ("{n} no {m}", "{n} из {m}"),
 }
 
 # ---------------------------------------------------------------------------
@@ -2886,8 +3610,19 @@ def _batches() -> tuple:
     return tuple(rows)
 
 
+@lru_cache(maxsize=None)
 def sentences() -> dict[str, tuple[str, str]]:
-    return SENTENCES
+    """:data:`SENTENCES`, and the checks of every method with why it is used and
+    what it cannot show, which have a table of their own."""
+    from interpretation_i18n import ASSUMPTION_TEXT, METHOD_TEXT
+    from interpretation_wizard import METHOD_PROFILES
+
+    found = {check: (texts["lv"], texts["ru"]) for check, texts in ASSUMPTION_TEXT.items()}
+    for section, profile in METHOD_PROFILES.items():
+        for name in ("rationale", "limitation"):
+            found[getattr(profile, name)] = tuple(
+                METHOD_TEXT[section][language][name] for language in _LANGUAGES[1:])
+    return {**found, **SENTENCES}
 
 
 def engine_sentences() -> tuple:

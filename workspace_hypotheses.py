@@ -25,6 +25,7 @@ import research_workflow as rw
 import workspace_components as wc
 import workspace_tokens as tk
 from project_store import DEVIATION_WHAT, ProjectError
+from workspace_text import label as engine_label
 
 STEP_TONES = {"done": "success", "current": "info", "todo": "neutral", "attention": "warning",
               "skipped": "neutral"}
@@ -56,10 +57,12 @@ def alpha_text(value) -> str:
         return str(value)
 
 
-def hypothesis_line(ui: wc.Ui, number: int, priority: str, direction: str, alpha) -> str:
-    """``H1 · Primary · Less (one-sided) · α = 0.05``."""
+def hypothesis_line(ui: wc.Ui, number: int, priority: str, direction: str, alpha,
+                    written=str) -> str:
+    """``H1 · Primary · Less (one-sided) · α = 0.05``; ``written`` puts α in
+    the notation of the page (``ResearchSession.number``)."""
     return " · ".join((f"H{number}", ui.t(f"plan.priority.{priority}"),
-                       ui.t(f"plan.direction.{direction}"), f"α = {alpha_text(alpha)}"))
+                       ui.t(f"plan.direction.{direction}"), f"α = {written(alpha_text(alpha))}"))
 
 
 def step_row(ui: wc.Ui, steps, *, data: str) -> ft.Control:
@@ -381,7 +384,8 @@ class HypothesisPanel:
                     data=f"hyp-{n}-open"),
         ]
         header = ft.Row([
-            ft.Column([wc.text(ui, hypothesis_line(ui, n, f.priority, f.direction, f.alpha),
+            ft.Column([wc.text(ui, hypothesis_line(ui, n, f.priority, f.direction, f.alpha,
+                                                self.app.session.number),
                                tk.TYPE_LABEL, weight=ft.FontWeight.W_600, data=f"hyp-{n}-line"),
                        wc.text(ui, f.text, tk.TYPE_BODY, selectable=True)],
                       spacing=2, expand=True),
@@ -427,8 +431,7 @@ class HypothesisPanel:
                         on_click=lambda e: app.navigate("data", section="variables"),
                         data=f"{data}-variables"),
                 arrow(),
-                wc.chip(ui, ui.t("trace.analysis", title=analysis.title or rw.method_title(
-                            analysis.method, analysis.options)), "neutral",
+                wc.chip(ui, ui.t("trace.analysis", title=self._analysis_name(analysis)), "neutral",
                         icon=ft.Icons.QUERY_STATS,
                         on_click=wc.handler(app.pages["analyze"].open_task_for,
                                             analysis.task_id),
@@ -460,6 +463,14 @@ class HypothesisPanel:
                                vertical_alignment=ft.CrossAxisAlignment.CENTER, data=data)))
         return lines
 
+    def _analysis_name(self, analysis) -> str:
+        """What the page calls the analysis of a task, in its language (D36)."""
+        task = self.app.session.task(analysis.task_id)
+        if task is not None and task.title:
+            return self.app.session.task_name(task)
+        return analysis.title or engine_label(self.app.ui.language, rw.method_title(
+            analysis.method, analysis.options))
+
     def _detail(self, view) -> list[ft.Control]:
         app, ui, f = self.app, self.app.ui, view.facts
         n = f.number
@@ -480,7 +491,8 @@ class HypothesisPanel:
                 steps = view.steps if index == 0 else rw.task_steps(
                     rw.task_facts(task, app.session, plan_ids=plan_ids))
                 out.append(ft.Row([
-                    wc.text(ui, ui.t("hyp.analysis", title=task.title), tk.TYPE_LABEL,
+                    wc.text(ui, ui.t("hyp.analysis", title=app.session.task_name(task)),
+                            tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),
                     wc.button(ui, ui.t("next.open_task", h=n),
                               wc.handler(app.pages["analyze"].open_task_for, task.id),
@@ -525,9 +537,10 @@ class HypothesisPanel:
         lines: list[ft.Control] = []
         if check.task_id and len(view.tasks) > 1:
             task = app.session.task(check.task_id)
-            lines.append(wc.caption(ui, ui.t("hyp.analysis", title=task.title if task else "—")))
-        lines += [wc.text(ui, rw.check_message(check, ui.language), tk.TYPE_BODY,
-                          selectable=True, data=f"{data}-text"),
+            lines.append(wc.caption(ui, ui.t("hyp.analysis", title=app.session.task_name(task)
+                                             if task else "—")))
+        lines += [wc.text(ui, rw.check_message(check, ui.language, self.app.session.number),
+                          tk.TYPE_BODY, selectable=True, data=f"{data}-text"),
                   wc.caption(ui, status, data=f"{data}-state")]
         buttons = []
         if check.needs_decision:
@@ -688,7 +701,7 @@ class HypothesisPanel:
             task = self.app.session.task(record.get("task_id"))
             linked = detail.get("to") == record.get("hypothesis_id")
             return ui.t("hyp.record.link" if linked else "hyp.record.unlink", when=when,
-                        task=task.title if task is not None else "—")
+                        task=self.app.session.task_name(task) if task is not None else "—")
         if kind == "deviation":
             what = detail.get("what") if detail.get("what") in DEVIATION_WHAT else "other"
             return ui.t("hyp.record.deviation", when=when, what=ui.t(f"hyp.what.{what}"),

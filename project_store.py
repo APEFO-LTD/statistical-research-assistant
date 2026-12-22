@@ -2101,14 +2101,17 @@ class Project:
     def record_run(self, run, *, method: str, dataset_id: str | None, roles: dict,
                    options: dict, confirms: dict, confirmations: Iterable[str] = (),
                    levels: dict | None = None, dataset_sha256: str | None = None,
-                   task_id: str | None = None, hypothesis: dict | None = None) -> RunRecord:
+                   task_id: str | None = None, hypothesis: dict | None = None,
+                   groups: dict | None = None) -> RunRecord:
         """Save one completed analysis (an ``analysis_runs.AnalysisRun``).
 
         ``dataset_sha256`` names the dataset version the run was calculated on
         when that is not the current one (a follow-up of an earlier result).
         ``hypothesis`` (Stage 37.0a) is what the plan said, at calculation
         time, about the hypothesis the run tests; it is kept in the
-        provenance and never updated afterwards."""
+        provenance and never updated afterwards. ``groups`` (D36) are the
+        labels of the groups it was calculated with, by variable: another
+        language has to know a name from a word of the program."""
         snapshot = _snapshot(hypothesis)
         if dataset_sha256 and dataset_id:
             known = {v["sha256"] for v in self.dataset_versions(dataset_id)}
@@ -2130,6 +2133,8 @@ class Project:
                       "inputs": run.inputs}
         if snapshot is not None:
             provenance["hypothesis"] = snapshot
+        if groups:
+            provenance["groups"] = {name: list(labels) for name, labels in groups.items()}
         with self._write() as db:
             db.execute(
                 "INSERT INTO runs (id, method, section, title, dataset_id, dataset_sha256, roles,"

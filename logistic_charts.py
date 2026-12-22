@@ -8,9 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_logistic_chart(result) -> bytes:
     y = result.actual
     prob = result.probabilities

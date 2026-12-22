@@ -3,13 +3,16 @@
 Both analysis modes execute through ``workspace_methods.run_method`` and
 therefore through ``analysis_runs`` — the classic engine compositions.
 Results show only values the engine computed (``AnalysisEvidence`` rows,
-engine tables, report text); no number is formatted or derived here.
+engine tables, report text); no number is formatted or derived here. The
+engine's texts are shown in the interface's language (docs D36): every page
+asks ``ResearchSession.words`` for them, so a result reads the same everywhere.
 """
 
 from __future__ import annotations
 
 import asyncio
 from collections.abc import Mapping, MutableMapping
+from dataclasses import replace
 from datetime import datetime
 import uuid
 
@@ -27,7 +30,7 @@ from workspace_methods import (
     run_method, settle_confirmations, shaped, total_score_problem, unchosen_options,
 )
 from workspace_state import LEVELS, ResearchTask
-from workspace_text import count_text, label as engine_label
+from workspace_text import count_text, label as engine_label, source_name
 import workspace_variables as wv
 
 # Room on the right of a result card for its "Repeat with changes" button
@@ -218,7 +221,8 @@ class AnalyzePage:
         self.form_options = {**default_options(METHODS[key]), **(entry.options or {})}
         self.form_confirms, self.form_scopes, self.form_reconfirm = {}, {}, set()
         self.filters, self.copy_of = {}, None
-        self.message = (self.app.t("analyze.rerun", title=entry.title), "info")
+        self.message = (self.app.t("analyze.rerun",
+                                   title=self.app.session.result_title(entry)), "info")
         self.app.navigate("analyze")
 
     def reset(self) -> None:
@@ -522,7 +526,8 @@ class AnalyzePage:
                              and s.level(n) in role.levels]
                     if len(reuse) > 1 and reuse != list(self.selection.get(role.key) or []):
                         buttons.append(wc.button(
-                            ui, ui.t("pick.same_as_task", title=task.title, count=len(reuse)),
+                            ui, ui.t("pick.same_as_task", title=s.task_name(task),
+                                     count=len(reuse)),
                             lambda e, r=role.key, n=tuple(reuse): self._select(r, list(n)),
                             kind="quiet", icon=ft.Icons.CONTENT_COPY,
                             data=f"role-{role.key}-from-{task.id}"))
@@ -735,7 +740,7 @@ class AnalyzePage:
     # ------------------------------------------------------ research tasks
     def _task_bar(self) -> list[ft.Control]:
         """The project's research tasks: one action returns to a task's choices."""
-        ui, tasks = self.app.ui, self.app.session.tasks
+        ui, tasks, name = self.app.ui, self.app.session.tasks, self.app.session.task_name
         if not tasks:
             return []
         numbers = {h["id"]: n for n, h in enumerate(self._plan_hypotheses(), start=1)}
@@ -743,8 +748,8 @@ class AnalyzePage:
         def title(task) -> str:
             # Stage 37.0a: a task that tests a hypothesis of the plan says which.
             if task.hypothesis_id in numbers:
-                return f"H{numbers[task.hypothesis_id]} · {task.title}"
-            return task.title
+                return f"H{numbers[task.hypothesis_id]} · {name(task)}"
+            return name(task)
 
         # Stage 37 (Issue #68): each task can be duplicated into a new one with
         # the same question, variables and method (nothing confirmed is copied).
@@ -802,8 +807,8 @@ class AnalyzePage:
         if task is None or task.goal not in GOALS:
             self.app.render()
             return
-        self._start_copy(task.title, task.id, task.goal, task.selection, task.method,
-                         task.options)
+        self._start_copy(self.app.session.task_name(task), task.id, task.goal, task.selection,
+                         task.method, task.options)
 
     def repeat_result(self, entry) -> None:
         """Results → *Repeat with changes*: the analysis of this result (its
@@ -813,8 +818,8 @@ class AnalyzePage:
         task = self.app.session.task(entry.task_id)
         if task is not None and task.goal in GOALS:
             selection = selection_from_run(task.goal, key, entry.roles) or task.selection
-            self._start_copy(entry.title, task.id, task.goal, selection, key,
-                             entry.options or {})
+            self._start_copy(self.app.session.result_title(entry), task.id, task.goal,
+                             selection, key, entry.options or {})
         elif key in METHODS:
             self.rerun(entry)
 
@@ -898,17 +903,18 @@ class AnalyzePage:
         if not entries:
             return []
         entry = entries[-1]
-        run = entry.run
+        run, words = entry.run, s.words(entry)      # D36: in the interface's language
         rows = []
         if run.tables:
             table = run.tables[0]
+            _, columns, cells = words.table(table.title, table.columns, table.rows)
             rows.append(ft.Container(ft.DataTable(
-                columns=[ft.DataColumn(wc.text(ui, c, tk.TYPE_LABEL)) for c in table.columns],
+                columns=[ft.DataColumn(wc.text(ui, c, tk.TYPE_LABEL)) for c in columns],
                 rows=[ft.DataRow(cells=[ft.DataCell(wc.text(ui, cell, tk.TYPE_BODY, selectable=True))
-                                        for cell in row]) for row in table.rows],
+                                        for cell in row]) for row in cells],
                 heading_row_color=ui.p.surface_alt, data="task-table"),
                 data="task-table-scroll"))
-        for line in (run.interpretation or "").splitlines():
+        for line in words(run.interpretation or "").splitlines():
             rows.append(wc.text(ui, "• " + line, tk.TYPE_BODY, selectable=True))
         if len(entries) > 1:
             rows.append(wc.caption(ui, ui.t("task.versions", count=len(entries))))
@@ -935,7 +941,7 @@ class AnalyzePage:
                       kind="quiet", icon=ft.Icons.OPEN_IN_NEW, data="task-open-result"),
         ]
         rows.append(ft.Row(actions, wrap=True, spacing=tk.SPACE_2))
-        return [wc.step_card(ui, 5, run.title, rows, state="active", data="task-result",
+        return [wc.step_card(ui, 5, words(run.title), rows, state="active", data="task-result",
                              scroll_key="task-result")]
 
     def _toggle_report(self, entry_id: int):
@@ -1033,7 +1039,7 @@ class AnalyzePage:
             return []
         holding = holding or {}
         key, options, roles = chosen
-        label = method_label(key, options)
+        label = engine_label(ui.language, method_label(key, options))
         reasons = [wc.text(ui, "• " + ui.t(k, **p), tk.TYPE_BODY)
                    for k, p in advice.reasons if k != "design.groups_found"]
         alternatives = []
@@ -1043,7 +1049,8 @@ class AnalyzePage:
             from workspace_methods import Alternative
             candidates.insert(0, Alternative(advice.method, advice.options, ""))
         for alternative in candidates:
-            alt_label = method_label(alternative.method, {**advice.options, **alternative.options})
+            alt_label = engine_label(ui.language, method_label(
+                alternative.method, {**advice.options, **alternative.options}))
             alternatives.append(ft.Row([
                 ft.Column([wc.text(ui, alt_label, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
                            *([wc.caption(ui, ui.t(alternative.note), color=ui.p.text_secondary)]
@@ -1116,7 +1123,8 @@ class AnalyzePage:
                 ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED if check.state == "open"
                         else ft.Icons.CHECK_CIRCLE_OUTLINE, size=18,
                         color=ui.p.warning if check.state == "open" else ui.p.success),
-                ft.Column([wc.text(ui, rw.check_message(check, ui.language), tk.TYPE_BODY,
+                ft.Column([wc.text(ui, rw.check_message(check, ui.language,
+                                                        self.app.session.number), tk.TYPE_BODY,
                                    selectable=True, data=f"task-check-{index}"),
                            wc.caption(ui, ui.t(state) if state else ui.t(
                                f"hyp.check.{check.state}",
@@ -1144,7 +1152,8 @@ class AnalyzePage:
         except Exception:          # an unreadable result: nothing to tick
             assumptions = ()
         controls.append(wc.section_label(ui, ui.t("task.review")))
-        controls += [wc.checkbox(ui, assumption, assumption in entry.reviewed,
+        words = session.words(entry)
+        controls += [wc.checkbox(ui, words(assumption), assumption in entry.reviewed,
                                  on_change=lambda e, a=assumption, i=entry.id: self._review(
                                      i, a, e.control.value), data=f"task-review-{index}")
                      for index, assumption in enumerate(assumptions)]
@@ -1241,6 +1250,8 @@ class AnalyzePage:
             run, confirmed, method=key, roles=dict(roles), options=effective,
             confirms=dict(confirms), task_id=task.id if task else None,
             hypothesis=self._snapshot(task))
+        # D36: its figure too has the words of the page it is first shown on.
+        await app.pages["results"].draw_figure(entry)
         app.status(app.t("run.done"), "success")
         if task is not None and key in ("batch_correlation", "batch_groups"):
             # Stage 36 (spec §4): after a batch run the researcher stays in the task.
@@ -1267,10 +1278,12 @@ class AnalyzePage:
             sections += [wc.heading(ui, ui.t("catalog.recent"), tk.TYPE_TITLE_S),
                          ft.ResponsiveRow([ft.Container(
                              content=ft.Column([
-                                 wc.text(ui, METHODS[key].title, tk.TYPE_LABEL,
-                                         weight=ft.FontWeight.W_600),
-                                 wc.caption(ui, ui.t("catalog.recent_last", title=entry.title,
-                                                     time=f"{entry.created:%H:%M}"),
+                                 wc.text(ui, engine_label(ui.language, METHODS[key].title),
+                                         tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+                                 wc.caption(ui, ui.t(
+                                     "catalog.recent_last",
+                                     title=self.app.session.result_title(entry),
+                                     time=f"{entry.created:%H:%M}"),
                                             color=ui.p.text_secondary, max_lines=2),
                              ], spacing=tk.SPACE_1),
                              bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
@@ -1283,20 +1296,24 @@ class AnalyzePage:
         for family in FAMILIES:
             cards = []
             for spec in METHODS.values():
-                haystack = f"{spec.title} {spec.summary} {spec.section}".lower()
+                title, summary = (engine_label(ui.language, text)
+                                  for text in (spec.title, spec.summary))
+                # Found by its English name too: textbooks and SPSS use it.
+                haystack = " ".join((title, summary, spec.title, spec.summary,
+                                     spec.section)).lower()
                 if spec.family != family or (query and query not in haystack):
                     continue
                 shown += 1
                 cards.append(ft.Container(
                     content=ft.Column([
-                        wc.text(ui, spec.title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
-                        wc.caption(ui, spec.summary, color=ui.p.text_secondary),
+                        wc.text(ui, title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+                        wc.caption(ui, summary, color=ui.p.text_secondary),
                     ], spacing=tk.SPACE_1),
                     bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
                     border_radius=ui.radius("card"), padding=tk.SPACE_4, ink=True,
                     on_click=lambda e, k=spec.key: self._open_method(k),
                     col={"xs": 12, "md": 6, "xl": 4}, data=f"method-{spec.key}",
-                    tooltip=spec.summary,
+                    tooltip=summary,
                 ))
             if cards:
                 sections += [wc.heading(ui, ui.t(f"fam.{family}"), tk.TYPE_TITLE_S),
@@ -1335,8 +1352,9 @@ class AnalyzePage:
         self.form_options = {**default_options(METHODS[key]), **(entry.options or {})}
         self.form_confirms, self.form_scopes, self.form_reconfirm = {}, {}, set()
         self.filters = {}
-        self.message = (self.app.t("analyze.recent_notice", method=METHODS[key].title,
-                                   time=f"{entry.created:%H:%M}"), "info")
+        self.message = (self.app.t(
+            "analyze.recent_notice", method=engine_label(self.app.ui.language, METHODS[key].title),
+            time=f"{entry.created:%H:%M}"), "info")
         self.app.render()
         self.app.scroll_to_top()          # the form starts at its top (audit N11)
 
@@ -1467,7 +1485,8 @@ class AnalyzePage:
                       data="form-run"),
             wc.button(ui, ui.t("form.back"), self._back, kind="quiet", icon=ft.Icons.ARROW_BACK),
         ], spacing=tk.SPACE_3))
-        return [wc.card(ui, content, title=spec.title, description=spec.summary,
+        return [wc.card(ui, content, title=engine_label(ui.language, spec.title),
+                        description=engine_label(ui.language, spec.summary),
                         data=f"form-{spec.key}")]
 
     def _options_in_use(self, ui, spec) -> str:
@@ -1605,6 +1624,7 @@ class ResultsPage:
         self._viewed: set[int] = set()   # results shown before: their view is kept
         self.feedback: dict[int, tuple[str, str]] = {}
         self.figure_number = "1"
+        self._drawing: Wording | None = None    # D36: the words a figure is drawn with now
         from workspace_assistant import AssistantPanel
         from workspace_export import ExportPanel
 
@@ -1642,7 +1662,8 @@ class ResultsPage:
         detail = self._detail(entry)
         if app.compact:
             picker = wc.dropdown(ui, ui.t("results.title"),
-                                 [(str(r.id), f"{r.id}. {r.title}") for r in reversed(s.results)],
+                                 [(str(r.id), f"{r.id}. {s.result_title(r)}")
+                                  for r in reversed(s.results)],
                                  str(entry.id), on_select=lambda e: self._select(int(e.control.value)),
                                  width=420, data="results-picker")
             body = ft.Column([header, picker, detail], spacing=tk.SPACE_4)
@@ -1677,12 +1698,13 @@ class ResultsPage:
         ui = self.app.ui
         items = []
         for entry in reversed(self.app.session.results):
-            selected = entry.id == current.id
+            selected, title = entry.id == current.id, self.app.session.result_title(entry)
             card = ft.Container(
                 content=ft.Row([ft.Column([
-                    wc.text(ui, entry.title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600,
+                    wc.text(ui, title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600,
                             max_lines=2),
-                    wc.caption(ui, f"{entry.dataset} · {entry.created:%H:%M}"),
+                    wc.caption(ui, f"{source_name(ui.language, entry.dataset)} · "
+                                   f"{entry.created:%H:%M}"),
                     *([wc.chip(ui, ui.t("results.in_report"), "success",
                                icon=ft.Icons.DESCRIPTION_OUTLINED)] if entry.in_report else []),
                     *([wc.chip(ui, ui.t("results.stale"), "warning", icon=ft.Icons.UPDATE,
@@ -1706,7 +1728,7 @@ class ResultsPage:
             # card nor the button is a button any more (screen readers, the
             # pointer; tools/workspace_state_checks.py).
             repeat = wc.icon_button(ui, ft.Icons.CONTENT_COPY_OUTLINED,
-                                    ui.t("results.repeat_named", title=entry.title),
+                                    ui.t("results.repeat_named", title=title),
                                     lambda e, i=entry.id: self._repeat(i),
                                     data=f"result-repeat-{entry.id}")
             items.append(ft.Stack([card, ft.Container(repeat, top=tk.SPACE_1, right=tk.SPACE_1)],
@@ -1721,17 +1743,24 @@ class ResultsPage:
         evidence = run.evidence()
         reviewed = entry.reviewed
         rows = list(evidence.rows)
-        estimates = [wc.stat(ui, row.parameter, row.estimate,
+        # D36: what the engine wrote is shown in the interface's language and
+        # with its numbers, as the report will have it. What is saved or
+        # compared (the checks marked as reviewed) stays as the engine wrote it.
+        words = self.app.session.words(entry)
+        estimates = [wc.stat(ui, words(row.parameter), words.cell(row.estimate),
                              " · ".join(x for x in (
-                                 f"{ui.t('est.ci')} {row.ci}" if row.ci != "Not calculated" else "",
-                                 f"p {row.p}" if row.p != "Not calculated" else "") if x),
+                                 f"{ui.t('est.ci')} {words.cell(row.ci)}"
+                                 if row.ci != "Not calculated" else "",
+                                 f"p {words.cell(row.p)}" if row.p != "Not calculated" else "")
+                                 if x),
                              col={"xs": 12, "sm": 6, "lg": 4})
                      for row in rows[:6]]
-        answer = run.interpretation or run.summary
+        answer = words(run.interpretation or run.summary)
         sections: list[ft.Control] = [
             ft.Row([
-                ft.Column([wc.heading(ui, run.title, tk.TYPE_TITLE_M, data="result-title"),
-                           wc.caption(ui, f"{evidence.method} · {entry.dataset}")],
+                ft.Column([wc.heading(ui, words(run.title), tk.TYPE_TITLE_M, data="result-title"),
+                           wc.caption(ui, f"{words(evidence.method)} · "
+                                          f"{source_name(ui.language, entry.dataset)}")],
                           spacing=2, expand=True),
                 *self._repeat_button(entry),
                 self._report_toggle(entry),
@@ -1758,16 +1787,15 @@ class ResultsPage:
                                                 data="result-answer")],
                                    title=ui.t("results.answer"), data="result-summary")
         if run.png:
-            from apa_figures import screen_figure_png
-
             # SAI Phase 1 (audit N9): the chart's own fixed "Figure N" header
             # is not shown; the caption carries the number set under
             # Exports, the one the PNG and Word exports print.
-            caption = self._figure_caption(run)
+            kept = [wc.caption(ui, self._kept_words(), data="result-figure-kept")] \
+                if self._figure(entry)[1] else []
             figure_card = wc.card(ui, [wc.figure(
-                ui, screen_figure_png(run.png, run.section), caption_text=caption,
-                on_enlarge=lambda e: self._enlarge(run), enlarge_label=ui.t("results.enlarge"),
-                max_height=360 if wide and answer else 460), self._edit_chart(entry)],
+                ui, self._screen_figure(entry), caption_text=self._figure_caption(entry),
+                on_enlarge=lambda e: self._enlarge(entry), enlarge_label=ui.t("results.enlarge"),
+                max_height=360 if wide and answer else 460), *kept, self._edit_chart(entry)],
                 title=ui.t("results.figure"), data="result-figure")
         # SAI Phase 3: the result is read in views (summary, tables, checks,
         # report text, provenance) instead of one long column; what the
@@ -1788,22 +1816,22 @@ class ResultsPage:
                                                                   run_spacing=tk.SPACE_3)],
                                             title=ui.t("results.estimates"),
                                             data="result-estimates"))
-        checks = [wc.checkbox(ui, assumption, assumption in reviewed,
+        checks = [wc.checkbox(ui, words(assumption), assumption in reviewed,
                               on_change=lambda e, a=assumption, i=entry.id: self._review(
                                   i, a, e.control.value), data=f"review-{index}")
                   for index, assumption in enumerate(evidence.assumptions)]
         unreviewed = len([a for a in evidence.assumptions if a not in reviewed])
-        cautions = [wc.text(ui, "• " + w, tk.TYPE_BODY, color=ui.p.text_secondary, selectable=True)
-                    for w in evidence.warnings]
+        cautions = [wc.text(ui, "• " + words(w), tk.TYPE_BODY, color=ui.p.text_secondary,
+                            selectable=True) for w in evidence.warnings]
         views["checks"].append(wc.card(ui, [
             *checks,
             *([wc.chip(ui, ui.t("results.unreviewed", count=unreviewed), "warning")]
               if unreviewed else []),
-            wc.text(ui, evidence.limitation, tk.TYPE_BODY, color=ui.p.text_secondary),
+            wc.text(ui, words(evidence.limitation), tk.TYPE_BODY, color=ui.p.text_secondary),
             *cautions,
         ], title=ui.t("results.checks"), data="result-checks"))
-        views["report"].append(wc.card(ui, [wc.text(ui, run.report, tk.TYPE_BODY, selectable=True,
-                                                    data="result-report")],
+        views["report"].append(wc.card(ui, [wc.text(ui, words(run.report), tk.TYPE_BODY,
+                                                    selectable=True, data="result-report")],
                                        title=ui.t("results.report"),
                                        data="result-report-section"))
         views["provenance"].append(wc.card(ui, self._provenance(entry, evidence),
@@ -1867,7 +1895,7 @@ class ResultsPage:
         unverified = [a for a in evidence.assumptions if a not in reviewed]
         depth = self.depth or self._default_depth()
         if depth == "professor":
-            explained = [wc.text(ui, interpretation_summary(evidence, reviewed, entry.note),
+            explained = [wc.text(ui, interpretation_summary(evidence, reviewed, entry.note, words),
                                  tk.TYPE_BODY, selectable=True, data="result-interpretation")]
             from statistical_guide import method_guide_text
 
@@ -1882,16 +1910,16 @@ class ResultsPage:
         else:
             explained = [
                 wc.section_label(ui, ui.t("depth.plain")),
-                wc.text(ui, run.interpretation or run.summary, tk.TYPE_BODY, selectable=True,
-                        data="result-interpretation"),
+                wc.text(ui, answer, tk.TYPE_BODY, selectable=True, data="result-interpretation"),
                 wc.section_label(ui, ui.t("depth.main_result")),
-                wc.text(ui, run.summary, tk.TYPE_BODY, selectable=True),
+                wc.text(ui, words(run.summary), tk.TYPE_BODY, selectable=True,
+                        data="result-main"),
                 wc.section_label(ui, ui.t("depth.not_shown")),
-                wc.text(ui, evidence.limitation, tk.TYPE_BODY, selectable=True),
+                wc.text(ui, words(evidence.limitation), tk.TYPE_BODY, selectable=True),
             ]
         # Unverified decisions are always labelled, at both depths.
         labels = ([wc.notice(ui, ui.t("depth.unverified", count=len(unverified))
-                             + "\n" + "\n".join("• " + a for a in unverified), "warning",
+                             + "\n" + "\n".join("• " + words(a) for a in unverified), "warning",
                              data="result-unverified")] if unverified else
                   [wc.notice(ui, ui.t("depth.all_reviewed"), "success", data="result-unverified")])
         sections.append(wc.expansion(
@@ -1920,14 +1948,18 @@ class ResultsPage:
         """The result's Tables view: its verified estimates and the method's
         own tables (SAI Phase 6, D24: built only while that view is shown)."""
         ui = self.app.ui
-        run = entry.run
+        run, words = entry.run, self.app.session.words(entry)
         tables: list[ft.Control] = []
         if rows:
-            dash = lambda value: "—" if value == "Not calculated" else value  # noqa: E731
-            columns = ("Parameter", "Estimate", "95% CI", "p")
-            values = tuple((r.parameter, r.estimate, dash(r.ci), dash(r.p)) for r in rows)
+            def dash(value):
+                return "—" if value == "Not calculated" else words.cell(value)
+
+            columns = tuple(map(words, ("Parameter", "Estimate", "95% CI", "p")))
+            values = tuple((words(r.parameter), words.cell(r.estimate), dash(r.ci),
+                            dash(r.p.removeprefix("= ")))
+                           for r in rows)
             note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
-            title = f"{run.title}: verified estimates"
+            title = ui.t("results.verified", title=words(run.title))
             if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
                 # SAI Phase 3 (D16): a long list of verified estimates (282
                 # rows for a 20-item scale) is folded under its number and
@@ -1947,8 +1979,10 @@ class ResultsPage:
             else:
                 tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note))
         for number, table in enumerate(run.tables, start=2 if rows else 1):
-            tables.append(wc.apa_table(ui, table.columns, table.rows, number=number,
-                                       title=table.title, note=ui.t("results.sig_note")))
+            title, columns, cells = words.table(table.title, table.columns, table.rows)
+            tables.append(wc.apa_table(
+                ui, columns, cells, number=number, title=title, note=ui.t("results.sig_note"),
+                hide=tuple(shown for name, shown in zip(table.columns, columns) if name == "Sig.")))
         if run.section == "omnibus" and not run.tables:
             tables.append(wc.button(ui, ui.t("results.posthoc"),
                                     wc.handler(self._posthoc, entry.id),
@@ -1978,13 +2012,14 @@ class ResultsPage:
             return None
         rows = []
         for entry in others[:self.OTHERS]:
-            row = [wc.button(ui, f"{entry.title} · {entry.created:%H:%M}",
+            title = self.app.session.result_title(entry)
+            row = [wc.button(ui, f"{title} · {entry.created:%H:%M}",
                              lambda e, i=entry.id: self._open_other(i), kind="quiet",
                              icon=ft.Icons.ARROW_UPWARD, tooltip=ui.t("results.other_open_tip"),
                              data=f"result-other-{entry.id}")]
             if entry.method:
                 row.append(wc.icon_button(ui, ft.Icons.CONTENT_COPY_OUTLINED,
-                                          ui.t("results.repeat_named", title=entry.title),
+                                          ui.t("results.repeat_named", title=title),
                                           lambda e, i=entry.id: self._repeat(i),
                                           data=f"result-other-repeat-{entry.id}"))
             rows.append(ft.Row(row, spacing=tk.SPACE_1, wrap=True,
@@ -2017,7 +2052,7 @@ class ResultsPage:
             detail = ui.t("results.tests_detail", version=snapshot.get("plan_version") or "—",
                           priority=ui.t(f"plan.priority.{snapshot.get('priority', 'primary')}"),
                           direction=ui.t(f"plan.direction.{snapshot.get('direction', 'two-sided')}"),
-                          alpha=alpha_text(snapshot.get("alpha", 0.05)))
+                          alpha=app.session.number(alpha_text(snapshot.get("alpha", 0.05))))
             detail += self._hypothesis_decisions(project, hypothesis["id"], number)
             panel = app.pages["project"].hypotheses
             return wc.notice(ui, detail, "info", title=ui.t(
@@ -2063,7 +2098,8 @@ class ResultsPage:
         from workspace_methods import METHODS
 
         ui, run, facts = self.app.ui, entry.run, entry.provenance or {}
-        dataset = f"{entry.dataset} · {count_text(ui.language, entry.rows, 'rows')}"
+        dataset = (f"{source_name(ui.language, entry.dataset)} · "
+                   f"{count_text(ui.language, entry.rows, 'rows')}")
         if facts.get("dataset_sha256"):
             dataset += " · " + ui.t("prov.version", sha=facts["dataset_sha256"][:12])
         rows = [wc.labeled(ui, ui.t("results.dataset"), dataset)]
@@ -2095,10 +2131,11 @@ class ResultsPage:
                 f"{engine_label(ui.language, o.label)} = "
                 f"{engine_label(ui.language, dict(o.choices).get((entry.options or {}).get(o.key, o.default), ''))}"
                 for o in spec.options)
-            rows.append(wc.labeled(ui, ui.t("prov.method"),
-                                   spec.title + (f" · {options}" if options else "")))
+            rows.append(wc.labeled(ui, ui.t("prov.method"), engine_label(ui.language, spec.title)
+                                   + (f" · {options}" if options else "")))
         rows += [
-            wc.labeled(ui, ui.t("results.confirmed"), "; ".join(entry.confirmations) or "—"),
+            wc.labeled(ui, ui.t("results.confirmed"), "; ".join(
+                engine_label(ui.language, given) for given in entry.confirmations) or "—"),
             wc.labeled(ui, ui.t("results.time"), f"{entry.created:%Y-%m-%d %H:%M:%S}"
                        + (" · " + ui.t("prov.restored") if entry.restored else "")),
             wc.labeled(ui, ui.t("results.engine"), f"analysis_runs · {run.section}"),
@@ -2180,8 +2217,67 @@ class ResultsPage:
         """The result's own figure as an image on the clipboard (not a path)."""
         from workspace_charts import copy_to_clipboard
 
-        self.feedback[entry.id] = await copy_to_clipboard(self.app, entry.run.png)
+        await self.draw_figure(entry)
+        self.feedback[entry.id] = await copy_to_clipboard(self.app, self._screen_figure(entry))
         self.app.render()
+
+    # ------------------------------------------- the words of the figure (D36)
+    def _figure(self, entry) -> tuple[bytes, bool]:
+        """The result's own figure with the words of the page, and whether it
+        has to keep those it was saved with. It is drawn in the background;
+        until then the saved one stands in."""
+        run, words = entry.run, self.app.session.words(entry)
+        if not words.changes:
+            return run.png, False
+        made_for, png = entry.drawn or (None, None)
+        if made_for is words:
+            return png or run.png, png is None
+        self._draw_soon(entry, words)
+        return run.png, False
+
+    def _screen_figure(self, entry) -> bytes:
+        """The figure as the page shows and copies it: without the number the
+        chart itself prints (SAI Phase 1, audit N9)."""
+        from apa_figures import screen_figure_png
+
+        return screen_figure_png(self._figure(entry)[0], entry.method or entry.run.section)
+
+    def _kept_words(self) -> str:
+        """Why a figure is in English beside texts that are not."""
+        from research_report import text
+
+        return text(self.app.session.language, "figure_point")
+
+    async def draw_figure(self, entry) -> None:
+        """Draw the result's own figure with the words and numbers of the
+        page, in a thread. Its points, lines and scales are the same; the
+        project keeps the figure the analysis made."""
+        session = self.app.session
+        words = session.words(entry)
+        if not words.changes or not entry.run.png or (entry.drawn and entry.drawn[0] is words):
+            return
+        png = await self.app.projects.redrawn(entry, words)
+        now = session.words(entry)          # the run may have been calculated again for this,
+        if now.key == words.key:            # or another language chosen meanwhile
+            entry.drawn = (now, png)
+
+    def _draw_soon(self, entry, words) -> None:
+        if self._drawing is words:
+            return
+        self._drawing = words
+        try:
+            self.app.page.run_task(self._draw_and_show, entry.id)
+        except Exception:       # no event loop (tests)
+            pass
+
+    async def _draw_and_show(self, entry_id: int) -> None:
+        entry = self.app.session.result(entry_id)
+        if entry is None:
+            return
+        await self.draw_figure(entry)
+        self._drawing = None
+        if self.app.route == "results":
+            self.app.render()
 
     def _figure_no(self) -> int | None:
         """The figure number typed under Exports, when it is a whole number
@@ -2192,11 +2288,11 @@ class ResultsPage:
         number = int(text)
         return number if 1 <= number <= 999 else None
 
-    def _figure_caption(self, run) -> str:
-        number = self._figure_no()
+    def _figure_caption(self, entry) -> str:
+        number, title = self._figure_no(), self.app.session.result_title(entry)
         if number is None:
-            return run.title
-        return self.app.ui.t("results.figure_caption", number=number, title=run.title)
+            return title
+        return self.app.ui.t("results.figure_caption", number=number, title=title)
 
     def _figure_typed(self, e) -> None:
         # Kept as typed; the page is not rebuilt per keystroke (Stage 34.5).
@@ -2206,14 +2302,11 @@ class ResultsPage:
         # Leaving the field shows the number in the caption (or the error).
         self.app.render()
 
-    def _enlarge(self, run):
-        from apa_figures import screen_figure_png
-
+    def _enlarge(self, entry):
         ui = self.app.ui
         dialog = ft.AlertDialog(
-            title=wc.heading(ui, self._figure_caption(run), tk.TYPE_TITLE_S),
-            content=ft.Container(ft.Image(src=screen_figure_png(run.png, run.section),
-                                          fit=ft.BoxFit.CONTAIN),
+            title=wc.heading(ui, self._figure_caption(entry), tk.TYPE_TITLE_S),
+            content=ft.Container(ft.Image(src=self._screen_figure(entry), fit=ft.BoxFit.CONTAIN),
                                  width=min(1100, self.app.content_width),
                                  bgcolor="#FFFFFF"),
             actions=[wc.button(ui, ui.t("common.close"),
@@ -2246,12 +2339,14 @@ class ResultsPage:
             self.app.pages["analyze"].rerun(entry)
 
     # ------------------------------------------------------------- exports
-    def complete_report(self, run) -> str:
-        """The classic 'complete_output': report + cited method notes."""
+    def complete_report(self, entry) -> str:
+        """The classic 'complete_output' as the page shows it: the report
+        text and the cited method notes."""
         from statistical_guide import method_guide_text
 
-        notes = method_guide_text(run.section, self.app.session.language)
-        return run.report + ("\n\n---\n" + notes if notes else "")
+        session, run = self.app.session, entry.run
+        notes = method_guide_text(run.section, session.language)
+        return session.words(entry)(run.report) + ("\n\n---\n" + notes if notes else "")
 
     def _exports(self, entry, evidence, reviewed) -> ft.Control:
         ui = self.app.ui
@@ -2274,7 +2369,7 @@ class ResultsPage:
             data="result-export-settings")
         return wc.card(ui, [ft.Row([
             wc.button(ui, ui.t("results.copy"), lambda e, i=entry.id: self._copied(i),
-                      action=ft.CopyToClipboard(self.complete_report(run)),
+                      action=ft.CopyToClipboard(self.complete_report(entry)),
                       icon=ft.Icons.CONTENT_COPY, data="export-copy"),
             wc.button(ui, ui.t("results.save_txt"), wc.handler(self._save, entry, "text"),
                       icon=ft.Icons.TEXT_SNIPPET_OUTLINED, data="export-txt"),
@@ -2294,36 +2389,35 @@ class ResultsPage:
 
     def export_payload(self, entry, kind: str):
         """(suggested name, writer(path)) — writers use the classic export code."""
-        from apa_figures import (default_section_figure_note, make_apa7_export_png,
-                                 section_embeds_figure_header)
+        from apa_figures import default_section_figure_note, make_apa7_export_png, plot_only
         from interpretation_docx import save_apa_docx
         from output_workspace import AnalysisOutput, save_selected_output
 
-        run = entry.run
-        section = run.section
+        # D36: a file of one result has the words and numbers of the page.
+        run, words = entry.run, self.app.session.words(entry)
+        section, title = run.section, words(run.title)
         number = self._figure_no() or 1
         if kind == "text":
-            output = AnalysisOutput(title=run.title, report=self.complete_report(run), png=run.png)
+            output = AnalysisOutput(title=title, report=self.complete_report(entry), png=run.png)
             return f"{section}_report.txt", lambda path: save_selected_output(path, output, "text")
+        chart = entry.method or section
+        note = words(default_section_figure_note(chart))
+        figure, kept = self._figure(entry) if run.png else (None, False)
+        if kept:
+            note += " " + self._kept_words()
         if kind == "image":
             def write_png(path):
-                note = default_section_figure_note(
-                    "omega" if section == "reliability" and "omega" in run.title.lower()
-                    else section)
-                png = make_apa7_export_png(
-                    run.png, run.title, figure_number=number,
-                    note=note, strip_embedded_caption=section_embeds_figure_header(section))
-                output = AnalysisOutput(title=run.title, report=self.complete_report(run), png=png)
+                png = make_apa7_export_png(plot_only(figure, chart), title, figure_number=number,
+                                           note=note, words=words)
+                output = AnalysisOutput(title=title, report=self.complete_report(entry), png=png)
                 return save_selected_output(path, output, "image")
             return f"{section}_figure.png", write_png
-        evidence = run.evidence()
+        evidence = replace(run.evidence(), figure_png=figure)
         reviewed, notes = set(entry.reviewed), entry.note
-        figure_note = default_section_figure_note(
-            "omega" if section == "reliability" and "omega" in run.title.lower() else section)
         return f"{section}_apa7_draft.docx", lambda path: save_apa_docx(
             path, evidence, reviewed=reviewed, researcher_notes=notes,
-            study_title=self.app.session.report.title, figure_title=run.title,
-            figure_note=figure_note, figure_number=number)
+            study_title=self.app.session.report.title, figure_title=title,
+            figure_note=note, figure_number=number, figure_section=chart, words=words)
 
     async def _save(self, entry, kind: str):
         app = self.app
@@ -2336,6 +2430,8 @@ class ResultsPage:
             self.feedback[entry.id] = (app.t("results.not_reproducible"), "warning")
             app.render()
             return
+        if kind != "text":
+            await self.draw_figure(entry)
         name, writer = self.export_payload(entry, kind)
         extension = name.rsplit(".", 1)[-1]
         outcome = await app.save_file(app.t("results.save_" + (
@@ -2383,10 +2479,9 @@ class ReportsPage:
         """How the report writes numbers (D34): as the researcher chose, else
         as usual in the report's language. Names of variables and groups are
         the researcher's and stay as they are."""
-        from research_report import names_in
-
-        key = self.app.session.report.numbers or usual(self.report_language())
-        return NumberStyle(key).naming(*names_in(self.app.session.report_entries()))
+        session = self.app.session
+        key = session.report.numbers or usual(self.report_language())
+        return NumberStyle(key).naming(*session.names(session.report_entries()))
 
     def wording(self) -> Wording:
         """The language and notation the report gives the engine's texts (D35).
@@ -2441,9 +2536,10 @@ class ReportsPage:
             items = []
             for number, entry in enumerate(entries, start=1):
                 items.append(wc.card(ui, [ft.Row([
-                    ft.Column([wc.text(ui, f"{number}. {entry.title}", tk.TYPE_LABEL,
+                    ft.Column([wc.text(ui, f"{number}. {s.result_title(entry)}", tk.TYPE_LABEL,
                                        weight=ft.FontWeight.W_600),
-                               wc.caption(ui, f"{entry.dataset} · {entry.created:%H:%M}"),
+                               wc.caption(ui, f"{source_name(ui.language, entry.dataset)} · "
+                                              f"{entry.created:%H:%M}"),
                                *([wc.chip(ui, ui.t("results.stale"), "warning",
                                           icon=ft.Icons.UPDATE,
                                           on_click=lambda e, i=entry.id: self._show(i),
@@ -2577,8 +2673,6 @@ class ReportsPage:
         numbers, from the results they belong to (charts from Chart Studio
         come drawn already). A figure that cannot be drawn again is kept, and
         the report says so under it."""
-        import figure_numbers
-
         # Its own object: a word of a figure is not a sentence of the report.
         app, words = self.app, Wording(inputs.language, inputs.words().numbers)
         waiting = [info for info in inputs.results
@@ -2586,21 +2680,11 @@ class ReportsPage:
         if not words.changes or not waiting or "figures" not in inputs.sections:
             return
 
-        def drawn(draw):
-            with figure_numbers.written(words):
-                return draw()
-
         app.status(app.t("reports.drawing"))
         for info in waiting:
             entry = app.session.result(info.id)
-            info.figure_kept = True
-            if entry is None or not await app.projects.drawable(entry):
-                continue
-            try:
-                info.figure = await asyncio.to_thread(drawn, entry.run.draw)
-                info.figure_kept = False
-            except Exception:       # the saved figure stands in, and says so
-                continue
+            figure = None if entry is None else await app.projects.redrawn(entry, words)
+            info.figure, info.figure_kept = figure or info.figure, figure is None
         app.status("")
 
     def _structure(self) -> ft.Control:

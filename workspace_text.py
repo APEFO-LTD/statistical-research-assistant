@@ -1222,6 +1222,8 @@ T: dict[str, tuple[str, str, str]] = {
     ),
     "results.estimates": ("Key estimates", "Galvenie novērtējumi", "Ключевые оценки"),
     "results.table": ("APA-style table", "APA stila tabula", "Таблица в стиле APA"),
+    "results.verified": ("{title}: verified estimates", "{title}: pārbaudītie novērtējumi",
+                         "{title}: проверенные оценки"),
     "results.figure": ("Figure", "Attēls", "Рисунок"),
     # SAI Phase 1 (audit N9): the caption under a result's figure carries the
     # number the PNG and Word exports print.
@@ -5668,6 +5670,131 @@ LABELS: dict[str, tuple[str, str]] = {
     "Groups compared on several outcomes": (
         "Grupu salīdzinājums pēc vairākiem rezultāta mainīgajiem",
         "Сравнение групп по нескольким зависимым переменным"),
+    # D36: the names of the other methods and what each of them gives, on Analyze
+    # and in the provenance of a result. LV/RU drafts — needs native review.
+    "Exploratory factor / component analysis": (
+        "Izpētošā faktoru / komponentu analīze", "Поисковый факторный / компонентный анализ"),
+    "Correlation (Pearson / Spearman)": (
+        "Korelācija (Pīrsona / Spīrmena)", "Корреляция (Пирсона / Спирмена)"),
+    "Correlation matrix with CIs and adjusted p": (
+        "Korelāciju matrica ar TI un koriģēto p", "Матрица корреляций с ДИ и скорректированным p"),
+    "Two independent groups (Welch t / Mann–Whitney U)": (
+        "Divas neatkarīgas grupas (Velča t / Manna–Vitnija U)",
+        "Две независимые группы (t Уэлча / U Манна–Уитни)"),
+    "Three or more groups (ANOVA / Welch ANOVA / Kruskal–Wallis)": (
+        "Trīs vai vairākas grupas (ANOVA / Velča ANOVA / Kraskela–Volisa tests)",
+        "Три или более группы (ANOVA / ANOVA Уэлча / критерий Краскела–Уоллиса)"),
+    "Two paired measurements (paired t / Wilcoxon)": (
+        "Divi saistīti mērījumi (pāru t tests / Vilkoksona tests)",
+        "Два связанных измерения (парный t-критерий / критерий Уилкоксона)"),
+    "Three or more repeated measurements (RM ANOVA / Friedman)": (
+        "Trīs vai vairāki atkārtoti mērījumi (atkārtoto mērījumu ANOVA / Frīdmana tests)",
+        "Три или более повторных измерения (ANOVA повторных измерений / критерий Фридмана)"),
+    "Correlations: one variable with several": (
+        "Korelācijas: viens mainīgais ar vairākiem", "Корреляции: одна переменная с несколькими"),
+    "Frequencies or mean, median and SD with a chart that suits the measurement level.": (
+        "Biežumi vai vidējais, mediāna un SD ar mērījumu līmenim piemērotu diagrammu.",
+        "Частоты или среднее, медиана и SD с диаграммой, которая подходит уровню измерения."),
+    "Boxplot, normal Q–Q plot and assumption diagnostics, optionally by group.": (
+        "Kastes diagramma, normālais Q–Q grafiks un pieņēmumu diagnostika; ja vajadzīgs, pa grupām.",
+        "Ящичковая диаграмма, нормальный график Q–Q и диагностика допущений; при желании по группам."),
+    "Internal consistency of items intended to measure one construct.": (
+        "Viena konstrukta mērīšanai paredzētu apgalvojumu iekšējā saskaņotība.",
+        "Внутренняя согласованность пунктов, предназначенных для измерения одного конструкта."),
+    "One-factor omega with item–rest correlations, loadings and optional bootstrap CI.": (
+        "Viena faktora omega ar katra apgalvojuma korelāciju ar pārējiem, slodzēm un, ja vajadzīgs, "
+        "butstrapa TI.",
+        "Однофакторная омега с корреляцией каждого пункта с остальными, нагрузками и, при желании, "
+        "бутстреп-ДИ."),
+    "Cronbach’s α with its interval, one-factor ω and every item: item–total correlation, α and ω if deleted, distribution, floor and ceiling, possible reverse keying.": (
+        "Kronbaha α ar intervālu, viena faktora ω un katrs apgalvojums: korelācija ar kopējo "
+        "vērtību, α un ω bez tā, sadalījums, grīdas un griestu efekts, iespējams apgriezts kodējums.",
+        "α Кронбаха с интервалом, однофакторная ω и каждый пункт: корреляция с общим баллом, α и ω "
+        "без него, распределение, эффекты пола и потолка, возможное обратное кодирование."),
+    "Factorability, retention (scree, parallel analysis) and loadings for EFA or PCA.": (
+        "Datu piemērotība, faktoru skaits (īpašvērtību grafiks, paralēlā analīze) un slodzes EFA vai "
+        "PCA.",
+        "Пригодность данных, число факторов (график осыпи, параллельный анализ) и "
+        "нагрузки для EFA или PCA."),
+    "Association between two ordinal or quantitative variables, with a scatterplot.": (
+        "Divu ordinālu vai kvantitatīvu mainīgo saistība ar izkliedes diagrammu.",
+        "Связь двух порядковых или количественных переменных с диаграммой рассеяния."),
+    "Exploratory pairwise coefficients with pairwise N, as a heatmap (no p values).": (
+        "Izpētes koeficients un N katram pārim siltumkartē (bez p vērtībām).",
+        "Разведочный коэффициент и N каждой пары на тепловой карте (без p-значений)."),
+    "One table: N, missing, mean, SD, median, quartiles, minimum and maximum of each ordinal or quantitative variable.": (
+        "Viena tabula: N, trūkstošās vērtības, vidējais, SD, mediāna, kvartiles, minimums un "
+        "maksimums katram ordinālam vai kvantitatīvam mainīgajam.",
+        "Одна таблица: N, пропуски, среднее, SD, медиана, квартили, минимум и максимум каждой "
+        "порядковой или количественной переменной."),
+    "Every pair of 2–16 variables with its N, coefficient, 95% CI and p-value; all p-values of the table adjusted together as one family.": (
+        "Katrs pāris no 2–16 mainīgajiem ar tā N, koeficientu, 95% TI un p vērtību; visas tabulas p "
+        "vērtības koriģētas kopā kā viena saime.",
+        "Каждая пара из 2–16 переменных с её N, коэффициентом, 95% ДИ и p-значением; все p-значения "
+        "таблицы скорректированы вместе как одно семейство."),
+    "Association between two categorical variables with observed and expected counts.": (
+        "Divu kategoriālu mainīgo saistība ar novērotajiem un sagaidāmajiem biežumiem.",
+        "Связь двух категориальных переменных с наблюдаемыми и ожидаемыми частотами."),
+    "Compare an ordinal or quantitative outcome between two independent groups.": (
+        "Ordināla vai kvantitatīva rezultāta mainīgā salīdzinājums divās neatkarīgās grupās.",
+        "Сравнение порядковой или количественной зависимой переменной в двух независимых группах."),
+    "Omnibus comparison of 3–8 independent groups, with Holm-adjusted post-hoc pairs.": (
+        "3–8 neatkarīgu grupu kopējais salīdzinājums ar post-hoc pāriem un Holma korekciju.",
+        "Общее сравнение 3–8 независимых групп с post-hoc парами и поправкой Холма."),
+    "Within-person change between two measurements of the same people.": (
+        "Izmaiņas starp diviem vienu un to pašu cilvēku mērījumiem.",
+        "Изменение между двумя измерениями одних и тех же людей."),
+    "Change across 3+ occasions of the same people, with Holm-adjusted pairs.": (
+        "Izmaiņas trijos vai vairākos vienu un to pašu cilvēku mērījumos, ar pāriem un Holma "
+        "korekciju.",
+        "Изменение в трёх и более измерениях одних и тех же людей, с парами и поправкой Холма."),
+    "Quantitative outcome explained by quantitative predictors, with diagnostics.": (
+        "Kvantitatīva rezultāta mainīgā modelis ar kvantitatīviem prediktoriem un diagnostiku.",
+        "Модель количественной зависимой переменной с количественными предикторами и диагностикой."),
+    "0/1 outcome explained by quantitative predictors: odds ratios, ROC and calibration.": (
+        "Rezultāta mainīgā 0/1 modelis ar kvantitatīviem prediktoriem: izredžu attiecības, ROC un "
+        "kalibrācija.",
+        "Модель зависимой переменной 0/1 с количественными предикторами: отношения шансов, ROC и "
+        "калибровка."),
+    "Group differences adjusted for quantitative covariates (or group × covariate GLM).": (
+        "Grupu atšķirības, koriģētas pēc kvantitatīviem kovariātiem (vai GLM ar grupas × kovariāta "
+        "mijiedarbību).",
+        "Различия групп с поправкой на количественные ковариаты (или GLM с взаимодействием группа × "
+        "ковариата)."),
+    "Pearson, Spearman or Kendall between one variable and several others in one run, with N per pair, intervals and a multiple-comparison adjustment.": (
+        "Viena mainīgā Pīrsona, Spīrmena vai Kendala korelācijas ar vairākiem citiem vienā aprēķinā, "
+        "ar katra pāra N, intervāliem un daudzkārtējo salīdzinājumu korekciju.",
+        "Корреляции Пирсона, Спирмена или Кендалла одной переменной с несколькими другими за один "
+        "расчёт, с N каждой пары, интервалами и поправкой на множественные сравнения."),
+    "Kruskal–Wallis for 3–8 groups or a two-group test, on several outcomes in one run, with a multiple-comparison adjustment.": (
+        "Kraskela–Volisa tests 3–8 grupām vai divu grupu tests vairākiem rezultāta mainīgajiem vienā "
+        "aprēķinā, ar daudzkārtējo salīdzinājumu korekciju.",
+        "Критерий Краскела–Уоллиса для 3–8 групп или критерий для двух групп по нескольким зависимым "
+        "переменным за один расчёт, с поправкой на множественные сравнения."),
+    "Quantitative outcome with quantitative predictors, category variables as dummy codes against a stated reference category, and an optional product term.": (
+        "Kvantitatīvs rezultāta mainīgais ar kvantitatīviem prediktoriem, kategoriāliem mainīgajiem "
+        "(kodēti kā fiktīvie pret norādīto atsauces kategoriju) un, ja vajadzīgs, reizinājumu.",
+        "Количественная зависимая переменная с количественными предикторами, категориальными "
+        "переменными (закодированы как фиктивные относительно указанной опорной категории) и, при "
+        "желании, произведением."),
+    "X → M → Y with one or several parallel mediators you name, covariates in every equation and a percentile bootstrap interval of each indirect effect.": (
+        "X → M → Y ar vienu vai vairākiem paralēliem mediatoriem, kurus norādāt jūs, ar kovariātiem "
+        "katrā vienādojumā un butstrapa procentiļu intervālu katram netiešajam efektam.",
+        "X → M → Y с одним или несколькими параллельными медиаторами, которые называете вы, с "
+        "ковариатами в каждом уравнении и процентильным бутстреп-интервалом каждого косвенного "
+        "эффекта."),
+    "X × W → Y: the interaction, simple slopes at W = mean ± 1 SD and the 16th/50th/84th percentiles, and Johnson–Neyman values of W.": (
+        "X × W → Y: mijiedarbība, vienkāršie slīpumi, kad W ir vidējais ± 1 SD un 16., 50. un 84. "
+        "procentile, un Džonsona–Neimana W vērtības.",
+        "X × W → Y: взаимодействие, простые наклоны при W = среднее ± 1 SD и при 16-м, 50-м и 84-м "
+        "процентилях, а также значения W Джонсона–Неймана."),
+    "Moderated mediation: you choose whether W moderates X → M (Model 7) or M → Y (Model 14); conditional indirect effects and the index of moderated mediation with bootstrap intervals.": (
+        "Moderēta mediācija: jūs izvēlaties, vai W moderē X → M (7. modelis) vai M → Y (14. "
+        "modelis); nosacītie netiešie efekti un moderētās mediācijas indekss ar butstrapa "
+        "intervāliem.",
+        "Модерируемая медиация: вы выбираете, модерирует ли W путь X → M (модель 7) или M → Y "
+        "(модель 14); условные косвенные эффекты и индекс модерируемой медиации с "
+        "бутстреп-интервалами."),
     # Stage 37 (Issue #66). LV/RU drafts — needs native review.
     "Linear model with categorical covariates": (
         "Lineārais modelis ar kategoriāliem kovariātiem",
@@ -5756,6 +5883,18 @@ def label(language: str, english: str) -> str:
 
         return tr(language, english)
     return row[0] if language == "lv" else row[1]
+
+
+PREPARED_SUFFIX = " (prepared)"     # the stored marker of a prepared dataset's name
+
+
+def source_name(language: str, name: str) -> str:
+    """A dataset's name as shown: the English marker " (prepared)", which
+    projects keep, in the language of the page or the report."""
+    name = name or ""
+    if name.endswith(PREPARED_SUFFIX):
+        return f"{name.removesuffix(PREPARED_SUFFIX)} {t(language, 'data.prepared_suffix')}"
+    return name
 
 
 _LEVEL_CHANGE = re.compile(

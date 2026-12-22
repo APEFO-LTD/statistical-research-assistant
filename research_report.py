@@ -50,6 +50,7 @@ from typing import Iterable
 
 from number_style import PROGRAM, NumberStyle
 from result_language import LANGUAGES, Wording
+from workspace_text import source_name
 
 SECTIONS = (
     "title", "question", "hypotheses", "data", "instruments", "reliability", "preparation",
@@ -778,7 +779,8 @@ def _result_blocks(results: list[ResultInfo], counts: dict[int, int], writer: _W
             items.append(Item("heading", heading))
         items.append(Item("subheading", result.title))
         when = result.created.strftime("%Y-%m-%d %H:%M") if result.created else "—"
-        items.append(Item("note", text(language, "version_line", name=result.dataset or "—",
+        items.append(Item("note", text(language, "version_line",
+                                       name=source_name(language, result.dataset) or "—",
                                        rows=result.dataset_rows, title=result.title,
                                        sha=(result.dataset_sha or "—")[:12], when=when)))
         if result.stale:
@@ -1245,7 +1247,8 @@ def evidence_table(inputs: ReportInputs, language: str) -> list[Item]:
             source = text(language, "cell.result", title=result.title,
                           state=text(language, f"cell.{result.state}")) + "; " + _link(
                               language, result, number)
-            version = " · ".join(x for x in (result.dataset, (result.dataset_sha or "")[:12]) if x)
+            version = " · ".join(x for x in (source_name(language, result.dataset),
+                                             (result.dataset_sha or "")[:12]) if x)
             rows.append((name, source, version or "—",
                          calculation(language, result.method, result.options,
                                      label_en=result.method_label, tests=result.tests,
@@ -1317,7 +1320,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if results:
         data_items.append(Item("table", title=text(language, "data"),
                                columns=text(language, "data_columns"),
-                               rows=tuple((r.title, r.dataset or "—", (r.dataset_sha or "—")[:12],
+                               rows=tuple((r.title, source_name(language, r.dataset) or "—",
+                                           (r.dataset_sha or "—")[:12],
                                            "—" if r.complete is None else str(r.complete),
                                            str(r.dataset_rows)) for r in results)))
         if len(versions) > 1:
@@ -1459,9 +1463,10 @@ def names_in(entries) -> tuple:
     the questionnaire a scoring key comes from. A name such as ``dose 1.5 mg``
     stays as it is in every notation."""
     found = []
-    for entry in entries:
+    for entry in entries:               # of the session, or saved runs of a project
         provenance = entry.provenance or {}
-        key = getattr(getattr(entry.run, "result", None), "reverse_source", None) or ""
+        result = getattr(getattr(entry, "run", None), "result", None)
+        key = getattr(result, "reverse_source", None) or ""
         found += [entry.roles, provenance.get("variables"), provenance.get("groups"),
                   re.findall("“(.+)”", key)]
     return tuple(item for item in found if item)
@@ -1609,7 +1614,7 @@ def _rows(entry) -> tuple:
                  for row in rows if row.parameter not in skip)
 
 
-def _names(task, latest) -> dict[str, str]:
+def task_names(task, latest) -> dict[str, str]:
     """What the program calls this task in each language, if its name is the
     one the program gave it at its latest result."""
     from research_workflow import task_title
@@ -1653,7 +1658,7 @@ def hypothesis_evidence(session, project, entries=None) -> dict[str, HypothesisE
                              getattr(latest.run, "result", None)),
                 tests, adjustment, "stale" if latest.stale_reasons else "current",
                 tuple(latest.stale_reasons or ()), latest.in_report, latest.title, reviewed,
-                total, _note_state(latest, task), _names(task, latest)))
+                total, _note_state(latest, task), task_names(task, latest)))
         latest_ids = {(session.task_results(task_id) or [None])[-1].id
                       for task_id in tasks if session.task_results(task_id)}
         results = []

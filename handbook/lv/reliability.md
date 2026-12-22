@@ -10,7 +10,7 @@ Iekšējā saskaņotība jautā, vai skalas apgalvojumi mainās kopā, kā tiem 
 - **Kronbaha α** pieņem, ka visi apgalvojumi konstrukciju atspoguļo vienlīdz labi. To gaida lielākā daļa lasītāju.
 - **Makdonalda ω** pieļauj, ka daži apgalvojumi ir labāki par citiem. To iegūst no viena faktora modeļa, un tagad to bieži iesaka blakus α vai tā vietā.
 
-Programmā abus dod *Scale quality: α, ω and item diagnostics*. ω vajag 3–12 apgalvojumus.
+Programmā abus dod *Skalas kvalitāte: α, ω un apgalvojumu diagnostika*. ω vajag 3–12 apgalvojumus.
 
 ## Piemērs
 

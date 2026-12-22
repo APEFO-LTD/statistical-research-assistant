@@ -557,10 +557,10 @@ def _number(value) -> str:
         return str(value)
 
 
-def check_message(check: Check, language: str = "en") -> str:
+def check_message(check: Check, language: str = "en", written=str) -> str:
     """The text of a check in one language, its values made readable:
     directions and designations by their labels, methods by their titles,
-    α as a number."""
+    α as a number; ``written`` puts it in the notation of the page."""
     from workspace_text import label, t
 
     params = check.params
@@ -579,7 +579,7 @@ def check_message(check: Check, language: str = "en") -> str:
         elif name == "adjust":
             values[name] = label(language, _adjust_title(str(value)))
         elif name in ("plan", "analysis"):
-            values[name] = _number(value)
+            values[name] = written(_number(value))
         elif name == "fields":
             values[name] = ", ".join(t(language, f"check.field.{field}") for field in value)
         else:

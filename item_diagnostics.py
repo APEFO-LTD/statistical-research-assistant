@@ -59,7 +59,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
 from variable_rules import looks_like_identifier
 
@@ -889,6 +889,7 @@ def describe_chart(result: ItemDiagnostics) -> str:
             f"without {', '.join(rising) or 'no item'}.")
 
 
+@alone
 def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> bytes:
     """Deterministic PNG: corrected item–total r (negatives hatched and coloured)
     and α if item deleted against the overall α (rising items drawn as

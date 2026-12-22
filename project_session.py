@@ -336,7 +336,9 @@ class ProjectBinding:
                     rows=run.provenance.get("rows") or 0, created=_local_time(run.created_at),
                     record_id=run.id, restored=True, task_id=run.task_id,
                     provenance={"dataset_sha256": run.dataset_sha256, "levels": dict(run.levels),
-                                "variables": list(run.levels), "rows": run.provenance.get("rows")},
+                                "variables": list(run.levels), "rows": run.provenance.get("rows"),
+                                **({"groups": run.provenance["groups"]}
+                                   if run.provenance.get("groups") else {})},
                     # Stage 37.0a: the hypothesis it was calculated for, if any.
                     hypothesis=run.hypothesis)
                 entry.stale_reasons = project.run_status(run).reasons
@@ -511,6 +513,23 @@ class ProjectBinding:
                 self._saved_runs[entry.id] = id(run)
                 return True
         return False
+
+    async def redrawn(self, entry, words) -> bytes | None:
+        """The entry's own figure with other words and numbers (``words``: a
+        ``NumberStyle`` or a ``Wording``), for a report (D34, D35) and for the
+        screen (D36); None when it cannot be drawn again."""
+        import figure_numbers
+
+        def draw(make):
+            with figure_numbers.written(words):
+                return make()
+
+        if not await self.drawable(entry):
+            return None
+        try:
+            return await asyncio.to_thread(draw, entry.run.draw)
+        except Exception:               # the saved figure stands in
+            return None
 
     async def verify_restored(self) -> int:
         """Recalculate restored results in the background; returns how many matched."""
@@ -734,7 +753,8 @@ class ProjectBinding:
                 roles=entry.roles or {}, options=entry.options or {},
                 confirms=entry.confirms or {}, confirmations=entry.confirmations,
                 levels=levels, dataset_sha256=version or None, task_id=entry.task_id,
-                hypothesis=(entry.provenance or {}).get("hypothesis"))
+                hypothesis=(entry.provenance or {}).get("hypothesis"),
+                groups=(entry.provenance or {}).get("groups"))
             # The researcher's entries stay with the result (also a replaced one).
             if entry.note:
                 self.project.set_note(record.id, entry.note)

@@ -28,7 +28,7 @@ from import_review import (
     ocr_language_used, scanned_pages, sessions_folder, source_sha256,
 )
 from import_session import ImportSession
-from workspace_text import count_text
+from workspace_text import count_text, source_name
 
 IMPORT_SUFFIXES = (".pdf", ".docx", ".doc")
 
@@ -774,7 +774,7 @@ class QuestionnairesPage:
             self._use_responses(survey, df, name)
 
         body = ui.t("responses.body_project" if app.projects.active else "responses.body_alone",
-                    name=name, current=s.source_name, count=len(df))
+                    name=name, current=source_name(ui.language, s.source_name), count=len(df))
         app.page.show_dialog(ft.AlertDialog(
             modal=True,
             title=wc.heading(ui, ui.t("responses.title", title=survey.title), tk.TYPE_TITLE_S),

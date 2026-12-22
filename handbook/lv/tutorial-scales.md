@@ -28,7 +28,7 @@ Stresam jābūt α = {{alpha.value}} un ω = {{omega.value}}, iesaistei α = {{a
 
 ## 4. Tīšām pieļaujiet kļūdu
 
-Sadaļā *Visas metodes* palaidiet *Scale quality* ar sešiem sākotnējiem apgalvojumiem, `stress_4_reverse` vietā ņemot `stress_4`. α nokrīt līdz {{alpha_raw.value}}, un `stress_4` koriģētā korelācija ar kopsummu ir {{item.raw4}}. Programma to atzīmē kā, iespējams, apgrieztu.
+Sadaļā *Visas metodes* palaidiet *Skalas kvalitāte* ar sešiem sākotnējiem apgalvojumiem, `stress_4_reverse` vietā ņemot `stress_4`. α nokrīt līdz {{alpha_raw.value}}, un `stress_4` koriģētā korelācija ar kopsummu ir {{item.raw4}}. Programma to atzīmē kā, iespējams, apgrieztu.
 
 > [!NOTE]
 > Tieši tā aizmirsta apgriešana izskatās īstos datos: viens izteikti negatīvs apgalvojums starp pozitīviem.

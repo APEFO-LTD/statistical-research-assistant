@@ -36,14 +36,23 @@ _NUMBER = r"[-−+]?(?:\d[\d,]*(?:\.\d+)?|\.\d+)(?:[eE][-−+]?\d+)?%?"
 # What a field can hold. A field without a kind holds a name (or a list of
 # names); a field whose kind is a list of words in ``result_phrases.WORDS``
 # holds one of them. ``t`` holds a text with a translation of its own, ``s``
-# several of them with semicolons, ``terms`` and ``plus`` the terms of a model,
-# and ``k`` a name that must be one the report knows.
+# several of them with semicolons, ``own`` the researcher's own words, ``terms``
+# and ``plus`` the terms of a model, and ``k`` a name that must be one the
+# report knows.
 KINDS = {
     "n": rf"(?:{_NUMBER}|[-−+]?(?:nan|inf|∞)|N/A|—)",
     "l": rf"{_NUMBER}(?:, {_NUMBER})*",
     "v": rf"(?:[<>≤≥] )?(?:{_NUMBER}|N/A|—)",
     "p": rf"p [<=>≤≥] {_NUMBER}",
-    "t": r"[^\n]+?", "s": r"[^\n]+?",
+    "t": r"[^\n]+?", "s": r"[^\n]+?", "own": r"[^\n]+?",
+}
+# Lists of names the report knows ({0}), as a chart describes them.
+_NAMED = r"{0}(?: and (?:{0}|\d+ more))?"
+LISTS = {
+    "names": _NAMED,
+    "sizes": rf"{{0}} \(n = \d+\)(?:, {{0}} \(n = \d+\))*|{_NAMED} \(n = \d+ each\)",
+    "parts": r"{0} \d+ of \d+(?:, {0} \d+ of \d+)*",
+    "pairs": r"{0} and {0}(?:; {0} and {0})*(?:; and \d+ more pairs)?",
 }
 _NEVER = r"(?!)"
 # A name the report does not know: it does not run into the next sentence.
@@ -82,7 +91,7 @@ class _Template:
         self.literal = max(literals, key=len, default="")
         self.weight = sum(map(len, literals))
         self.kinds = {part[0]: part[1] for part in self.parts if not isinstance(part, str)}
-        self.named = any(kind in ("", "k") for kind in self.kinds.values())
+        self.named = any(kind in ("", "k", *LISTS) for kind in self.kinds.values())
         # A name in quotes, such as the title of a questionnaire, may be any text.
         self.free = [field for field, kind in self.kinds.items()
                      if not kind and f"“{{{field}}}”" not in source]
@@ -104,8 +113,9 @@ class _Template:
                     text.append(f"(?P={field})")
                     continue
                 seen.add(field)
-                if kind == "k":
-                    inner = _NEVER if name.startswith(_NAME[:-1]) else name
+                if kind == "k" or kind in LISTS:
+                    inner = _NEVER if name.startswith(_NAME[:-1]) else \
+                        name if kind == "k" else LISTS[kind].replace("{0}", f"(?:{name})")
                 elif kind in _TERMS:
                     known = "" if name.startswith(_NAME[:-1]) else name + "|"
                     inner = rf"(?>{known}{_ANY})+?"
@@ -124,7 +134,8 @@ class _Template:
         sentence. Names the report knows come first. Without them the text
         must read in one way only: with a name like ``Food and drink`` in
         ``{x} and {y}`` the sentence is left alone, and so it is when a "name"
-        looks like more words of the engine."""
+        holds words of the engine: "Mean change: 1.09" is not the mean of a
+        variable called "change: 1.09"."""
         if self.named and known:
             match = self._pattern(known).fullmatch(text)
             if match:
@@ -137,9 +148,26 @@ class _Template:
             other = self._pattern(_NAME[:-1]).fullmatch(text)      # the longest names
             if other is None or other.groupdict() != found:
                 return None
-            if any(_ENGLISH.search(_without(known, found[field])) for field in self.free):
+            if any(_of_the_engine(_without(known, found[field])) for field in self.free):
                 return None
         return found
+
+
+@lru_cache(maxsize=None)
+def _vocabulary() -> frozenset[str]:
+    """The words of the engine: those of the table, names of methods aside."""
+    import result_phrases as phrases
+
+    texts = [*phrases.sentences(), *phrases.CELLS, *phrases.STATUS]
+    return frozenset(word.lower() for text in texts
+                     for word in _WORD.findall(_FIELD.sub(" ", text))) - \
+        frozenset(map(str.lower, phrases.SYMBOLS))
+
+
+def _of_the_engine(name: str) -> bool:
+    """Whether what stands where a name should be is more of the engine's text."""
+    return bool(_ENGLISH.search(name)) or \
+        not _vocabulary().isdisjoint(map(str.lower, _WORD.findall(name)))
 
 
 def _without(known: str, text: str) -> str:
@@ -204,6 +232,19 @@ def _language(language: str) -> _Language:
         {column: {word: texts[index] for word, texts in rows.items()}
          for column, rows in phrases.columns().items()},
         {word: (word, *translations)[index] for word, translations in phrases.STATUS.items()})
+
+
+@lru_cache(maxsize=None)
+def _joints(language: str) -> tuple[str, tuple[str, ...]]:
+    """What can stand between the names of a list, as an expression with the
+    groups j0, j1, …, and what each becomes."""
+    from result_phrases import JOINTS
+
+    index = LANGUAGES.index(language)
+    joints = (re.escape(text).replace(r"\{n\}", r"\d+").replace(r"\{m\}", r"\d+")
+              for text in JOINTS)
+    return ("|".join(f"(?P<j{place}>{joint})" for place, joint in enumerate(joints)),
+            tuple((text, *texts)[index] for text, texts in JOINTS.items()))
 
 
 class Wording:
@@ -354,6 +395,8 @@ class Wording:
         if text in self.names:
             return text
         found = self._one(text, language.cells)
+        if found is None and " = " in text and _of_the_engine(_without(self._known, text)):
+            return self._left(text)         # "Items = 6" is no answer of the data
         return text if found is None else found
 
     # ----------------------------------------------------------- sentences
@@ -419,14 +462,40 @@ class Wording:
         needs a translation has none."""
         if kind == "t":
             found = self._text(text)
-            # In an English report an English part is as it should be.
-            return text if found is None and self.language == "en" else found
+            # A name or a symbol is right in every language, and in an English
+            # report an English part is too.
+            right = found is None and (self.language == "en" or self._nothing_to_translate(text))
+            return text if right else found
         if kind == "s":
             parts = [self._text(part) for part in text.split("; ")]
             return None if None in parts else "; ".join(parts)
         if kind in _TERMS:
-            return _TERMS[kind].join(self._cell(part) for part in text.split(_TERMS[kind]))
+            parts = [self._term(part) for part in text.split(_TERMS[kind])]
+            return None if None in parts else _TERMS[kind].join(parts)
+        if kind in LISTS:
+            return self._joined(text)
         return words[kind][text] if kind and kind not in (*KINDS, "k") else text
+
+    def _term(self, text: str) -> str | None:
+        """One term of a model: a name, or what the engine calls the term. None
+        when there is more in it, such as "x (y equation)"."""
+        found = self._one(text, _language(self.language).cells)
+        if found is None and text not in self.names and \
+                _of_the_engine(_without(self._known, text)):
+            return None
+        return text if found is None else found
+
+    def _joined(self, text: str) -> str:
+        """A list of names with what stands between them translated."""
+        joint, texts = _joints(self.language)
+
+        def written(match):
+            if match.lastgroup == "name":
+                return match.group()
+            numbers = dict(zip("nm", re.findall(r"\d+", match.group())))
+            return texts[int(match.lastgroup[1:])].format(**numbers)
+
+        return re.sub(rf"(?P<name>(?<!\w)(?:{self._known})(?!\w))|{joint}", written, text)
 
 
 def _listed(text: str, words: Iterable[str]) -> list[str]:

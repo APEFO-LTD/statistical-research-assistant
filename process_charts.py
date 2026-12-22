@@ -25,7 +25,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
-from figure_numbers import savefig  # noqa: E402
+from figure_numbers import alone, savefig  # noqa: E402
 
 COLORS = ("#2755A1", "#C2410C", "#15803D", "#7C3AED", "#B91C1C", "#0E7490")
 NOTE = ("Note. Estimates are conditional associations in the data as analysed; “effect” is "
@@ -209,6 +209,7 @@ def _path_diagram(ax, result) -> None:
     ax.set_title(f"Model {spec.model} (PROCESS-equivalent structure)", fontsize=10)
 
 
+@alone
 def make_process_chart(result) -> bytes:
     spec = result.spec
     fig, axes = plt.subplots(2, 2, figsize=(12.5, 9.2))
@@ -264,6 +265,7 @@ def make_process_chart(result) -> bytes:
     return _png(fig)
 
 
+@alone
 def make_linear_model_chart(result) -> bytes:
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.6))
     ax1, ax2, ax3 = axes

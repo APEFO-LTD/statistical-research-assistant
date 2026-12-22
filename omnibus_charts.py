@@ -8,9 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_omnibus_chart(result) -> bytes:
     k = len(result.labels)
     fig, ax = plt.subplots(figsize=(max(9, k * 1.3 + 5), 5.8))

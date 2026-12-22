@@ -20,9 +20,9 @@ Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galveni
 
 ## Programmā
 
-- *Descriptive statistics* apraksta vienu mainīgo ar diagrammu.
-- *Descriptive statistics of many variables* izveido vienu tabulu līdz 60 mainīgajiem: noslēguma darba 1. tabulu.
-- *Explore distributions* pievieno kastes diagrammu, Q–Q grafiku un normalitātes un dispersiju vienādības testus.
+- *Aprakstošā statistika* apraksta vienu mainīgo ar diagrammu.
+- *Daudzu mainīgo aprakstošā statistika* izveido vienu tabulu līdz 60 mainīgajiem: noslēguma darba 1. tabulu.
+- *Sadalījuma izpēte* pievieno kastes diagrammu, Q–Q grafiku un normalitātes un dispersiju vienādības testus.
 
 ## Piemērs
 

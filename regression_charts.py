@@ -9,9 +9,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_regression_chart(result) -> bytes:
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.8))
     try:

@@ -8,9 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_group_comparison_chart(result) -> bytes:
     """Draw descriptive distributions; do not visually assert significance."""
     fig, ax = plt.subplots(figsize=(9.4, 5.7))

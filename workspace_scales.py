@@ -395,8 +395,8 @@ class ScalesCard:
         entry = self.latest_result(definition)
         if entry is not None:
             result = entry.run.result
-            return ui.t("scales.state.checked", alpha=result.alpha.text(),
-                        omega=result.omega.text(), n=result.n_complete), "success"
+            return ui.t("scales.state.checked", alpha=s.number(result.alpha.text()),
+                        omega=s.number(result.omega.text()), n=result.n_complete), "success"
         if definition.name and definition.name in s.df.columns:
             waits = sr.reliability_problems(definition, s.df, s)
             if waits:                       # N2: said on the row, not only in the editor

@@ -191,7 +191,8 @@ class GroupsCard:
             ft.DataCell(wc.text(ui, group.label, tk.TYPE_BODY, weight=ft.FontWeight.W_600)),
             ft.DataCell(wc.text(ui, group.interval, tk.TYPE_BODY)),
             ft.DataCell(wc.text(ui, str(group.n), tk.TYPE_BODY)),
-            ft.DataCell(wc.text(ui, "—" if group.percent is None else f"{group.percent:.1f}",
+            ft.DataCell(wc.text(ui, "—" if group.percent is None
+                                else s.number(f"{group.percent:.1f}"),
                                 tk.TYPE_BODY)),
         ]) for group in preview.groups]
         table = ft.DataTable(columns=[ft.DataColumn(wc.text(ui, ui.t(f"groups.col.{c}"),

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 import hashlib
-from typing import Any, Callable, Mapping
+from typing import TYPE_CHECKING, Any, Callable, Mapping
 
 import pandas as pd
 
@@ -23,6 +23,9 @@ from figure_numbers import written
 from lazy_module import OnFirstUse
 from number_style import PROGRAM, NumberStyle
 from variable_rules import looks_like_identifier
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 # Drawing a chart imports matplotlib and SciPy: on first use (SAI Phase 6).
 cs = OnFirstUse("chart_studio")
@@ -205,9 +208,10 @@ class ChartState:
             self._cache[key] = data
         return data
 
-    def warnings(self, spec: cs.ChartSpec | None = None) -> tuple[str, ...]:
+    def warnings(self, spec: cs.ChartSpec | None = None,
+                 words: "NumberStyle | Wording" = PROGRAM) -> tuple[str, ...]:
         spec = spec or self.view
-        return cs.chart_warnings(spec, self.data(spec))
+        return self._naming(words, spec).all(cs.chart_warnings(spec, self.data(spec)))
 
     def update(self, spec: cs.ChartSpec) -> cs.ChartSpec:
         """Replace the view on screen after checking it can be drawn."""
@@ -237,18 +241,51 @@ class ChartState:
         self.active = max(0, self.active)
 
     # ------------------------------------------------------------ files
-    def render(self, fmt: str = "png", *, index: int = 0,
-               spec: cs.ChartSpec | None = None) -> bytes:
-        spec = spec or self.view
-        return cs.render(spec, self.data(spec), fmt, index=index)
+    # ``words`` is the language and notation of a report (D35) or of the page
+    # (D36). What the chart writes follows it; the researcher's own title,
+    # note, axis labels and names do not.
+    def _naming(self, words: "NumberStyle | Wording",
+                spec: cs.ChartSpec) -> "NumberStyle | Wording":
+        data = self.data(spec)
+        return words.naming(spec.title, spec.note, spec.x_label, spec.y_label, spec.variables,
+                            spec.group or "", data.group_levels, data.x_categories, spec.x_order,
+                            [unit for _, unit in spec.units]) if words.changes else words
 
-    def render_document(self, spec: cs.ChartSpec | None = None) -> bytes:
+    def describe(self, index: int | None = None, spec: cs.ChartSpec | None = None,
+                 words: "NumberStyle | Wording" = PROGRAM) -> str:
+        """The chart in words, for screen readers: its title and what it shows."""
+        spec = spec or self.view
+        text = cs.describe(spec, self.data(spec), index)
+        if not words.changes:
+            return text
+        title = cs.figure_title(spec, index).rstrip(".") + "."
+        return " ".join((self._title(words, spec, index).rstrip(".") + ".",
+                         self._naming(words, spec)(text.removeprefix(title).strip())))
+
+    def _title(self, words: "NumberStyle | Wording", spec: cs.ChartSpec, index: int | None) -> str:
+        title = cs.figure_title(spec, index)
+        return title if spec.title.strip() else self._naming(words, spec)(title)
+
+    def render(self, fmt: str = "png", *, index: int = 0, spec: cs.ChartSpec | None = None,
+               words: "NumberStyle | Wording" = PROGRAM) -> bytes:
+        spec = spec or self.view
+        with written(self._naming(words, spec)):
+            return cs.render(spec, self.data(spec), fmt, index=index,
+                             title=self._title(words, spec, index),
+                             description=self.describe(index, spec, words))
+
+    def render_document(self, spec: cs.ChartSpec | None = None,
+                        words: "NumberStyle | Wording" = PROGRAM) -> bytes:
         """PNG/PDF-ready output for documents: every figure of the view in
         one PDF (sequential layouts have one page per variable)."""
         spec = spec or self.view
-        return cs.render_pdf_pages(spec, self.data(spec))
+        with written(self._naming(words, spec)):
+            return cs.render_pdf_pages(spec, self.data(spec),
+                                       title=self._title(words, spec, None),
+                                       description=self.describe(None, spec, words))
 
-    def report_figure(self, numbers: NumberStyle = PROGRAM) -> tuple[bytes, str, str] | None:
+    def report_figure(self, numbers: "NumberStyle | Wording" = PROGRAM
+                      ) -> tuple[bytes, str, str] | None:
         """(PNG without the in-image caption, title, note) of the report view.
 
         The Word report sets its own numbered caption and note; the image
@@ -261,14 +298,10 @@ class ChartState:
         spec = replace(self.views[self.report], caption_in_image=False, figure_number=None)
         data = self.data(spec)
         index = 0 if cs.figure_count(spec, data) > 1 else None
-        numbers = numbers.naming(spec.title, spec.note, spec.x_label, spec.y_label,
-                                 spec.variables, spec.group or "", data.group_levels,
-                                 spec.x_order, [unit for _, unit in spec.units])
+        numbers = self._naming(numbers, spec)
         with written(numbers):
             png = cs.render(spec, data, "png", index=0)
-        title, note = cs.figure_title(spec, index), cs.figure_note(spec, data, index)
-        if not spec.title.strip():
-            title = numbers(title)
+        title, note = self._title(numbers, spec, index), cs.figure_note(spec, data, index)
         if not spec.note.strip():
             if getattr(numbers, "language", "en") != "en":
                 note = note.removeprefix("Note.").strip()    # the report writes its own label

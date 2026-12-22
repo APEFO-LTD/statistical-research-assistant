@@ -124,7 +124,8 @@ class ChartStudioPage:
         self.entry_id = entry.id
         picker = wc.dropdown(
             ui, ui.t("chart.result"),
-            [(str(r.id), f"{r.id}. {r.title}") for r in reversed(s.results)], str(entry.id),
+            [(str(r.id), f"{r.id}. {s.result_title(r)}") for r in reversed(s.results)],
+            str(entry.id),
             on_select=lambda e: self._pick(int(e.control.value)), width=520, data="chart-result")
         top = ft.Row([picker, wc.button(ui, ui.t("chart.back"), lambda e: self._back(),
                                         icon=ft.Icons.ARROW_BACK, data="chart-back")],
@@ -284,8 +285,9 @@ class ChartStudioPage:
         data = state.data()
         count = cs.figure_count(spec, data)
         self.index = min(self.index, count - 1)
+        words = self.app.session.words(entry)       # D36: as the report will draw it
         png = self.preview_png(entry, state)
-        alt = cs.describe(spec, data, self.index if count > 1 else None)
+        alt = state.describe(self.index if count > 1 else None, words=words)
         controls: list[ft.Control] = [wc.figure(ui, png, caption_text="", max_height=520,
                                                 semantics=alt)]
         if count > 1:
@@ -299,7 +301,7 @@ class ChartStudioPage:
                                lambda e: self._page(1), disabled=self.index >= count - 1,
                                data="chart-next"),
             ], alignment=ft.MainAxisAlignment.CENTER))
-        warnings = state.warnings()
+        warnings = state.warnings(words=words)
         if warnings:
             controls.append(wc.notice(ui, "\n".join("• " + w for w in warnings), "warning",
                                       title=ui.t("chart.warnings"), data="chart-warnings"))
@@ -309,10 +311,11 @@ class ChartStudioPage:
 
     def preview_png(self, entry, state) -> bytes:
         spec = replace(state.view, dpi=min(state.view.dpi, PREVIEW_DPI))
-        key = (entry.id, spec.to_json(), self.index)
+        words = self.app.session.words(entry)
+        key = (entry.id, spec.to_json(), self.index, words.key)
         png = self._previews.get(key)
         if png is None:
-            png = state.render("png", index=self.index, spec=spec)
+            png = state.render("png", index=self.index, spec=spec, words=words)
             if len(self._previews) > 12:
                 self._previews.clear()
             self._previews[key] = png
@@ -659,7 +662,8 @@ class ChartStudioPage:
         self.apply()
         app = self.app
         try:
-            png = await asyncio.to_thread(state.render, "png", index=self.index)
+            png = await asyncio.to_thread(state.render, "png", index=self.index,
+                                          words=app.session.words(entry))
         except ValueError as error:
             self.feedback[entry.id] = (app.t("chart.copy_failed", reason=str(error)), "danger")
             app.render()
@@ -674,13 +678,13 @@ class ChartStudioPage:
         self.apply()
         app = self.app
         index = self.index
-        spec = state.view
+        spec, words = state.view, app.session.words(entry)
 
         def write(path):
             if fmt == "pdf":
-                data = state.render_document(spec)
+                data = state.render_document(spec, words)
             else:
-                data = state.render(fmt, index=index, spec=spec)
+                data = state.render(fmt, index=index, spec=spec, words=words)
             path.write_bytes(data)
             return path
 

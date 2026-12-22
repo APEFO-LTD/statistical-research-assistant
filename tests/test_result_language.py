@@ -63,12 +63,25 @@ ENGLISH = re.compile(r"\b(?:the|of|and|is|are|was|were|not|with|without|for|from
 KEPT = re.compile("|".join(sorted(map(re.escape, NAMES), key=len, reverse=True))
                   + r"|“[^”]*”|«[^»]*»|\bOR\b")
 MILESTONE = re.compile(r"Stage \d+\.\d+")
+# Latin words a Russian text may hold: names of people, methods and libraries.
+LATIN = frozenset("""
+    Bartlett Bonferroni Box Cook Factor Fan Fisher Games Hayes Howell Hyndman McFadden McKelvey
+    KDE LOWESS Oblimin Phi SciPy Varimax Wald Yates ml post hoc statsmodels
+    """.split())
 
 
 def english_in(text: str) -> str | None:
     """An English word left in a Latvian or Russian text."""
     found = ENGLISH.search(KEPT.sub(" ", text))
     return found and text[:300]
+
+
+def latin_in(text: str) -> str | None:
+    """A Latin word left in a Russian text. It finds a single word ("Items = 6")
+    that :func:`english_in` cannot tell from a Latvian one."""
+    words = re.findall(r"[A-Za-z][A-Za-z’']+", KEPT.sub(" ", text))
+    left = [w for w in words if w.strip("’'") not in LATIN and w not in phrases.SYMBOLS]
+    return f"{left}: {text[:300]}" if left else None
 
 
 def wording(language: str, *names, notation: str = POINT) -> Wording:
@@ -183,6 +196,28 @@ class SentenceTests(unittest.TestCase):
         words = wording("lv", "1.0", "dose 1.5 mg", notation=COMMA)
         self.assertEqual((words("1.0"), words("dose 1.5 mg")), ("1,0", "dose 1.5 mg"))
 
+    def test_a_name_or_a_symbol_inside_a_sentence_needs_no_translation(self):
+        words = wording("lv", "stress", "exam 1", notation=COMMA)
+        for name in ("r(stress, exam 1)", "stress (b1)", "exam 1"):
+            self.assertEqual(words(f"{name}: 0.67, 95% CI [0.57, 0.75], p < .001."),
+                             f"{name}: 0,67, 95% TI [0,57; 0,75], p < 0,001.")
+        self.assertEqual(words.unknown, {})
+        text = "The new thing: 0.67."
+        self.assertEqual(words(text), "The new thing: 0,67.")
+        self.assertEqual(list(words.unknown), [text])
+
+    def test_a_list_of_names_keeps_the_names_whole(self):
+        """"and" between two names is translated, inside a name it is not."""
+        words = wording("lv", "Food and drink", "Rent", "3 of 9")
+        self.assertEqual(
+            words("Boxplots in 3 panels, one per variable: Food and drink, Rent and 3 of 9 "
+                  "(n = 5 each)."),
+            "Kastes diagrammas (paneļu skaits: 3), katram mainīgajam savs panelis: Food and drink, "
+            "Rent un 3 of 9 (katrā n = 5).")
+        # A name the report does not know could be read in two ways: left alone.
+        text = "Small groups of Rent: other and more (n = 3)."
+        self.assertEqual(words(text), text)
+
     def test_several_flags_in_one_cell(self):
         flags = "possibly reverse-keyed, not recoded, floor effect"
         _, _, rows = wording("lv", "i4").table("Item diagnostics", ("Item", "Flags"),
@@ -220,7 +255,14 @@ class TableTests(unittest.TestCase):
     # What a field of each kind can hold, and how it is written afterwards.
     NESTED = "Fisher z transformation"
     SAMPLES = {"": "x_1", "k": "x_1", "n": "1.25", "v": "< .001", "p": "p = .013", "l": "1.25, 2.50",
-               "terms": "x_1, x_2 × x_1", "plus": "x_1 + x_2 × x_1"}
+               "terms": "x_1, x_2 × x_1", "plus": "x_1 + x_2 × x_1", "own": "x_1: the first one"}
+    # Lists of names, in English, Latvian and Russian.
+    LISTS = {"names": ("x_2, x_1 and x_2", "x_2, x_1 un x_2", "x_2, x_1 и x_2"),
+             "sizes": ("x_1 and x_2 (n = 5 each)", "x_1 un x_2 (katrā n = 5)",
+                       "x_1 и x_2 (в каждой n = 5)"),
+             "parts": ("x_1 3 of 9, x_2 4 of 9", "x_1 3 no 9, x_2 4 no 9", "x_1 3 из 9, x_2 4 из 9"),
+             "pairs": ("x_1 and x_2; and 2 more pairs", "x_1 un x_2; un vēl pāri: 2",
+                       "x_1 и x_2; и ещё пар: 2")}
 
     def fill(self, template, language, kinds=None, nested=None):
         """(the text with a value in every field, the kinds of the fields)."""
@@ -236,6 +278,8 @@ class TableTests(unittest.TestCase):
                 return nested[language]
             if kind in self.SAMPLES:
                 return self.SAMPLES[kind]
+            if kind in self.LISTS:
+                return self.LISTS[kind][place]
             return phrases.words()[kind][0][place]
         return self.FIELD.sub(value, template), kinds
 
@@ -248,8 +292,9 @@ class TableTests(unittest.TestCase):
                 self.assertEqual([key for key, count in keys.items() if count > 1], [])
 
     def test_the_fields_are_the_same_in_three_languages(self):
-        known = {"", *KINDS, "k", *result_language._TERMS, *phrases.words()}
-        for table in (phrases.SENTENCES, phrases.CELLS):
+        known = {"", *KINDS, "k", *result_language.LISTS, *result_language._TERMS, *phrases.words()}
+        self.assertEqual(set(self.LISTS), set(result_language.LISTS))
+        for table in (phrases.sentences(), phrases.CELLS):
             for english, translations in table.items():
                 fields = self.FIELD.findall(english)
                 self.assertLessEqual({kind for _, kind in fields}, known, english)
@@ -264,9 +309,10 @@ class TableTests(unittest.TestCase):
         for language in LANGUAGES:
             for names in (("x_1", "x_2"), ()):
                 words = wording(language, *names)
-                for english, translations in phrases.SENTENCES.items():
-                    if not names and ":k}" in english:
-                        continue                 # only with a name the report knows
+                for english, translations in phrases.sentences().items():
+                    if not names and {"k", *self.LISTS} & {
+                            kind for _, kind in self.FIELD.findall(english)}:
+                        continue                 # only with names the report knows
                     text, kinds = self.fill(english, "en")
                     wanted, _ = self.fill(translations[LANGUAGES.index(language)], language, kinds)
                     self.assertEqual(words(text), wanted.replace(" = < ", " < "), english)
@@ -290,13 +336,13 @@ class TableTests(unittest.TestCase):
         """``.05``, ``1,999``, ``95%``: the numbers of the wording itself."""
         read = lambda text: sorted(re.findall(  # noqa: E731
             r"\d+(?:[.,]\d+)*", MILESTONE.sub("", self.FIELD.sub("", text))))
-        for table in (phrases.SENTENCES, phrases.CELLS, phrases.STATUS):
+        for table in (phrases.sentences(), phrases.CELLS, phrases.STATUS):
             for english, translations in table.items():
                 for text in translations:
                     self.assertEqual(read(text), read(english), english)
 
     def test_no_translation_is_missing_or_in_another_alphabet(self):
-        rows = [(e, *t) for table in (phrases.SENTENCES, phrases.CELLS, phrases.STATUS,
+        rows = [(e, *t) for table in (phrases.sentences(), phrases.CELLS, phrases.STATUS,
                                       *phrases.COLUMNS.values()) for e, t in table.items()]
         rows += [row for words in phrases.WORDS.values() for row in words]
         for english, latvian, russian in rows:
@@ -325,6 +371,8 @@ class EveryMethodTests(unittest.TestCase):
                         _, heads, rows = words.table(text, table.columns, table.rows)
                         parts += [*heads, *(cell for row in rows for cell in row)]
                     left += filter(None, map(english_in, parts))
+                    if language == "ru":
+                        left += filter(None, map(latin_in, parts))
                 self.assertEqual((list(words.unknown), left), ([], []), (name, language))
 
     def test_the_numbers_are_those_of_the_english_text(self):
@@ -384,9 +432,8 @@ class EveryMethodTests(unittest.TestCase):
                 with figure_numbers.written(NumberStyle(COMMA)):
                     run.draw()
                 self.assertTrue(seen, name)
-                key = name.split()[0]
-                cut = section_embeds_figure_header(key) or section_embeds_figure_header(run.section)
-                kept = [text for text, place in seen if not cut or 0.11 < place < 0.885]
+                cut = section_embeds_figure_header(name.split()[0])
+                kept = [text for text, place in seen if not cut or place < 0.885]
                 for language in LANGUAGES:
                     words = wording(language, NAMES, notation=COMMA)
                     written = [figure_numbers._text(text, words) for text in kept]
@@ -399,7 +446,9 @@ class EveryMethodTests(unittest.TestCase):
 
     def test_the_words_of_a_figure_have_room(self):
         """No text or legend of a translated figure touches another one or
-        leaves the picture, unless it did so in English."""
+        leaves the picture, unless it did so in English. The note a chart prints
+        under its plot counts too: the Results page shows it (D36)."""
+        import matplotlib
         from matplotlib.legend import Legend
         from matplotlib.text import Text
 
@@ -407,15 +456,25 @@ class EveryMethodTests(unittest.TestCase):
 
         rewrite = figure_numbers.rewrite
 
+        def beyond(figure):
+            """Labels of ticks past the end of an axis: matplotlib keeps them
+            (``4.5`` on an axis that ends at 4.3) and does not draw them."""
+            for axes in figure.axes:
+                for axis in (axes.xaxis, axes.yaxis):
+                    drawn = {id(tick) for tick in axis._update_ticks()}
+                    for tick in (*axis.get_major_ticks(), *axis.get_minor_ticks()):
+                        if id(tick) not in drawn:
+                            yield from (tick.label1, tick.label2)
+
         def crowded(figure):
             """(pairs that touch, what is outside) by place in the figure."""
             figure.canvas.draw()
             width, height = figure.bbox.width, figure.bbox.height
-            texts, boxes, inside = figure.findobj(Text), {}, {}
+            texts, boxes, inside, unseen = figure.findobj(Text), {}, {}, set(beyond(figure))
             for place, text in enumerate(texts):
-                if text.get_text().strip() and text.get_visible():
+                if text.get_text().strip() and text.get_visible() and text not in unseen:
                     box = text.get_window_extent()
-                    if not cut or 0.11 < (box.y0 + box.y1) / 2 / height < 0.885:
+                    if not cut or (box.y0 + box.y1) / 2 / height < 0.885:
                         boxes[place] = box
             for number, legend in enumerate(figure.findobj(Legend)):
                 key, own = f"legend {number}", legend.findobj(Text)
@@ -437,12 +496,14 @@ class EveryMethodTests(unittest.TestCase):
             found.extend([tuple(map(say, pair)) for pair in touch - before[0]])
             found.extend([say(place) for place in outside - before[1]])
 
-        with mock.patch.object(figure_numbers, "rewrite", look):
+        # The font matplotlib brings, as on a researcher's computer and on CI.
+        with mock.patch.object(figure_numbers, "rewrite", look), \
+                matplotlib.rc_context({"font.family": "DejaVu Sans"}):
             for name, run in every_run():
                 if run.png is None or name.endswith(LANGUAGES):
                     continue
                 key = name.split()[0]
-                cut = section_embeds_figure_header(key) or section_embeds_figure_header(run.section)
+                cut = section_embeds_figure_header(key)
                 for language in LANGUAGES:
                     found = []
                     with figure_numbers.written(wording(language, NAMES, notation=COMMA)):
@@ -484,7 +545,8 @@ class EngineSourceTests(unittest.TestCase):
         ancova_reporting chi_square_reporting correlation_reporting factor_reporting
         group_comparison_reporting logistic_reporting omega_reporting omnibus_reporting
         paired_reporting posthoc_reporting regression_reporting reliability_reporting
-        repeated_reporting analysis_runs batch_correlation batch_groups item_diagnostics
+        repeated_reporting paired_presentation interpretation_wizard interpretation_docx
+        apa_figures analysis_runs batch_correlation batch_groups item_diagnostics
         explore_analysis variable_tables linear_model multiple_comparisons correlation
         correlation_matrix chi_square group_comparison omnibus_analysis paired_analysis
         posthoc_analysis repeated_analysis regression_analysis logistic_analysis ancova_analysis
@@ -497,8 +559,10 @@ class EngineSourceTests(unittest.TestCase):
     # Where a text stands (a function, "=" and a name it is given to, "()" and
     # the call it is given to) and why no report has it.
     ELSEWHERE = frozenset({
-        # the line under a result's title, and the guide beside it, on the Results page
-        "=summary", "summarize_chi_square", "omega_summary", "=ALPHA_GUIDE", "ALPHA_GUIDE",
+        # shown by the classic interface only
+        "=ALPHA_GUIDE", "ALPHA_GUIDE", "paired_descriptives",
+        # styles of a Word document and what a picture file says of itself
+        "_style", "=title_paragraph", "()fig.savefig",
         # what the program says before a method runs: advice, refusals, choices
         "recommend_method", "recommend_group_test", "recommend_omnibus_test",
         "recommend_paired_test", "=CONSTRUCT_MESSAGE", "=LINEAR_MODEL_MESSAGE",
@@ -516,9 +580,10 @@ class EngineSourceTests(unittest.TestCase):
         # settings of the drawing library
         "()matplotlib.use", "=style", "()any",
     })
-    DRAWING = frozenset({"Blues", "lower left", "offset points"})
-    # The caption these modules draw into their charts: a report cuts it off.
-    CAPTION = frozenset({"()fig.text", "=note"})
+    DRAWING = frozenset({"Blues", "lower left", "offset points", "DejaVu Sans"})
+    # The number and title these modules draw into their charts: a page and a
+    # report cut them off. The note under the plot stays on the page (D36).
+    CAPTION = frozenset({"()fig.text"})
     CUT = frozenset("""
         ancova_charts chi_square_charts correlation_charts correlation_matrix_charts factor_charts
         group_comparison_charts logistic_charts omega_charts omnibus_charts paired_charts
@@ -573,7 +638,7 @@ class EngineSourceTests(unittest.TestCase):
         field = re.compile(r"\{\w+(?::\w+)?\}")
         plain = lambda text: field.sub(self.GAP, text).replace(  # noqa: E731
             self.GAP + "%", self.GAP)
-        known = [plain(text) for text in (*phrases.SENTENCES, *phrases.CELLS, *phrases.STATUS)]
+        known = [plain(text) for text in (*phrases.sentences(), *phrases.CELLS, *phrases.STATUS)]
         known += [plain(text) for rows in (phrases.engine_sentences(), phrases.engine_cells())
                   for written, _ in rows for text in written]
         known += [word for rows in (*phrases.words().values(),) for row in rows for word in row]
@@ -601,6 +666,24 @@ class EngineSourceTests(unittest.TestCase):
                 if left_out.isdisjoint((*places, *map(" ".join, zip(places, places[1:])))):
                     read.append((f"{module}.py:{line} {places}", text))
         self.assertGreater(len(read), 1000)
+        missing = list(self.missing(read))
+        self.assertEqual(missing, [], "\n".join(missing))
+
+    # Chart Studio puts these together from parts; the views of OwnChartTests
+    # bring out each of them whole.
+    PARTS = frozenset({
+        f"{GAP}s of {GAP} variables on one axis, each split by {GAP} ({GAP}): {GAP}",
+        f"The line for {GAP} uses {GAP} of {GAP} rows; rows lacking {GAP}, {GAP}{GAP} are left out.",
+        f"; and {GAP} more pairs"})
+
+    def test_every_text_about_a_chart_of_chart_studio_has_a_translation(self):
+        read = [(f"chart_studio.py:{line} {places}", text)
+                for places, line, text in self.texts("chart_studio")
+                if places and (re.fullmatch(r"_\w+_(?:sentences?|warnings)|chart_warnings", places[0])
+                               or places[0] in ("=STANDARDIZE_WARNING", "=CASE_HANDLING",
+                                                "_default_title", "_sentences"))
+                and text not in self.PARTS]
+        self.assertGreater(len(read), 100)
         missing = list(self.missing(read))
         self.assertEqual(missing, [], "\n".join(missing))
 
@@ -661,6 +744,7 @@ class OwnChartTests(unittest.TestCase):
         from test_number_style import study
 
         cls.cs, frame, cls.states = chart_studio, study(), []
+        cls.frame = frame
         for view in cls.VIEWS:
             spec = chart_studio.ChartSpec(**view)
             source = chart_studio.snapshot(frame, spec.variables, spec.group)
@@ -700,6 +784,85 @@ class OwnChartTests(unittest.TestCase):
                 self.assertEqual(list(other.unknown), [], view)
                 drawn.clear()
 
+    # Views that warn of something: small, empty and constant groups, ranges, units.
+    WARNING = (
+        dict(kind="boxplot", variables=("exam_2",), group="pair"),
+        dict(kind="boxplot", variables=("exam_1", "big")),
+        dict(kind="boxplot", variables=("exam_1", "exam_2"),
+             units=(("exam_1", "points"), ("exam_2", "marks"))),
+        dict(kind="boxplot", variables=("exam_1", "hole"), standardize=True),
+        dict(kind="boxplot", variables=("exam_1",), group="two_faculties"),
+        dict(kind="multi_boxplot", variables=("exam_1", "exam_2"), group="faculty",
+             multibox_layout="single"),
+        dict(kind="violin", variables=("exam_1", "constant")),
+        dict(kind="violin", variables=("few", "exam_1")),
+        dict(kind="violin", variables=("exam_1",), group="faculty"),
+        dict(kind="histogram", variables=("constant",), density="kde"),
+        dict(kind="histogram", variables=("few",), density="normal"),
+        dict(kind="qq", variables=("few",)),
+        dict(kind="scatter", variables=("few", "exam_1"), trend="ols"),
+        dict(kind="scatter", variables=("constant", "exam_1"), trend="lowess"),
+        dict(kind="scatter", variables=("hole", "exam_2"), group="two_faculties"),
+        dict(kind="heatmap", variables=("exam_1", "constant", "hole", "few"), standardize=True),
+        dict(kind="line", variables=("year", "exam_1", "hole")),
+        dict(kind="line", variables=("year", "hole"), group="two_faculties"),
+        dict(kind="faceted", variables=("exam_1", "exam_2"), group="faculty", facet_kind="boxplot"))
+
+    def warned(self):
+        frame = self.frame.copy()
+        frame["pair"] = ["one"] * 3 + ["two"] * (len(frame) - 3)
+        frame["two_faculties"] = frame["faculty"].where(frame["faculty"] != "Business")
+        frame["constant"], frame["year"] = 5.0, frame["age"] % 4
+        frame["big"] = frame["exam_1"] * 100
+        frame["few"] = [1.0, 2.0] + [np.nan] * (len(frame) - 2)
+        frame["hole"] = frame["exam_1"].where(frame.index % 7 > 0)
+        for view in self.WARNING:
+            spec = self.cs.ChartSpec(**view)
+            yield type(self.states[0])(source=self.cs.snapshot(frame, spec.variables, spec.group),
+                                       views=[spec])
+
+    def test_a_chart_in_words_and_its_warnings_are_translated(self):
+        """Docs D36: what Chart Studio says of a chart, for screen readers too."""
+        own = re.compile(r"\b(?:two_faculties|constant|points|marks|pair|year|hole|few|big|one|two)\b")
+        said = 0
+        for state in (*self.states, *self.warned()):
+            for language in LANGUAGES:
+                words = wording(language, NAMES, notation=COMMA)
+                for index in (0, None):             # one figure; the PDF with all of them
+                    english = [state.describe(index), *state.warnings()]
+                    texts = [state.describe(index, words=words), *state.warnings(words=words)]
+                    said += len(texts)
+                    self.assertEqual(list(words.unknown), [], state.view)
+                    self.assertEqual(len(texts), len(english))
+                    for old, new in zip(english, texts):
+                        self.assertNotEqual(old, new)
+                        self.assertIsNone(english_in(own.sub(" ", new)), state.view)
+                        if language == "ru":
+                            self.assertIsNone(latin_in(own.sub(" ", new)), state.view)
+                        self.assertEqual(Counter(read_point(old)), Counter(read_comma(new)))
+        self.assertGreater(said, 200)
+
+    def test_an_english_page_draws_and_describes_as_before(self):
+        for state in self.states[::5]:
+            spec, data = state.view, state.data()
+            self.assertEqual(state.describe(0), self.cs.describe(spec, data, 0))
+            self.assertEqual(state.warnings(), self.cs.chart_warnings(spec, data))
+            for form in ("png", "svg"):
+                self.assertEqual(state.render(form), self.cs.render(spec, data, form))
+            self.assertEqual(state.render_document(), self.cs.render_pdf_pages(spec, data))
+
+    def test_a_saved_chart_says_what_it_is_in_the_language_of_the_page(self):
+        state = self.states[0]
+        words = wording("lv", NAMES, notation=COMMA)
+        svg = state.render("svg", words=words).decode("utf-8")
+        self.assertIn("<title>Sadalījums: exam_1</title>", svg)
+        self.assertIn("<desc>Sadalījums: exam_1. Histogramma: exam_1 (N = 160);", svg)
+        for form, start in (("png", b"\x89PNG"), ("pdf", b"%PDF")):
+            data = state.render(form, words=words)
+            self.assertTrue(data.startswith(start))
+            self.assertNotEqual(data, state.render(form))
+        self.assertNotEqual(state.render_document(words=words), state.render_document())
+
     def test_the_researchers_own_title_note_and_labels_stay(self):
         state = self.states[0]
         own = dict(title="Frequency of the exam 1.5", note="Note. Mean 2.5 of the group.",
@@ -709,6 +872,7 @@ class OwnChartTests(unittest.TestCase):
             words = wording(language, NAMES, notation=COMMA)
             _, title, note = chart.report_figure(words)
             self.assertEqual((title, note), (own["title"], own["note"]))
+            self.assertTrue(chart.describe(0, words=words).startswith(own["title"] + ". "))
             self.assertEqual(list(words.unknown), [])
 
 

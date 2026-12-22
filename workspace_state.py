@@ -20,8 +20,9 @@ from typing import TYPE_CHECKING, Callable
 
 import pandas as pd
 
-from number_style import PROGRAM, STYLES, NumberStyle
+from number_style import PROGRAM, STYLES, NumberStyle, usual
 from variable_rules import looks_like_identifier
+from workspace_text import source_name
 
 if TYPE_CHECKING:
     from result_language import Wording
@@ -166,9 +167,18 @@ class ResultEntry:
     # project keeps them with the saved run.
     note: str = ""
     reviewed: frozenset = frozenset()
+    # D36: how the program shows the result; never saved. ``wording`` is
+    # (run, language, notation, Wording), see ResearchSession.words; ``drawn``
+    # is (that Wording, the figure drawn with it or None when it cannot be);
+    # ``labels`` are the groups found in the data, see ResearchSession.names.
+    wording: tuple | None = field(default=None, repr=False, compare=False)
+    drawn: tuple | None = field(default=None, repr=False, compare=False)
+    labels: tuple = field(default=(), repr=False, compare=False)
 
     @property
     def title(self) -> str:
+        """The title as the engine wrote it, in English; a page shows
+        ``ResearchSession.result_title``."""
         return self.run.title
 
 
@@ -523,6 +533,61 @@ class ResearchSession:
                 "levels": levels, "groups": groups, "complete": complete,
                 "rows": len(self.df), "confirmed_in": how}
 
+    # -------------------------------------------- a result as it is shown (D36)
+    @property
+    def notation(self) -> str:
+        """How the program writes the numbers of a result: as the report does
+        when that is in the interface's language, else as usual in that
+        language."""
+        same = self.report.language in (None, self.language)
+        return (self.report.numbers if same else None) or usual(self.language)
+
+    def number(self, text: str) -> str:
+        """A number the program itself writes beside its results (α of a
+        hypothesis, a scale's coefficient), in the notation they have."""
+        return NumberStyle(self.notation)(text)
+
+    def names(self, entries) -> tuple:
+        """What the researcher named in these results. A result saved before
+        D36 did not keep the labels of its groups: they are looked up in the
+        data as it is now. A label found nowhere leaves its sentence in English."""
+        from research_report import names_in
+
+        for entry in entries:
+            facts = entry.provenance or {}
+            if not entry.labels and facts.get("groups") is None:
+                entry.labels = tuple(
+                    label for name, level in (facts.get("levels") or {}).items()
+                    if level in ("nominal", "ordinal") for label in self.group_labels(name)[:12])
+        return (*names_in(entries), *(entry.labels for entry in entries))
+
+    def words(self, entry: ResultEntry) -> "Wording":
+        """The words the program shows a result in: the interface's language,
+        whatever language the engine wrote it in. The entry and the project
+        keep the engine's own text. A result has one wording as long as its
+        run, the language and the notation stay the same: it remembers what
+        it has translated, so a page is shown again as fast as in English."""
+        from result_language import Wording
+
+        language, notation, kept = self.language, self.notation, entry.wording
+        if kept is None or kept[0] is not entry.run or kept[1:3] != (language, notation):
+            words = Wording(language, NumberStyle(notation).naming(*self.names([entry])))
+            kept = entry.wording = (entry.run, language, notation, words)
+        return kept[3]
+
+    def result_title(self, entry: ResultEntry) -> str:
+        """The name a result has on every page."""
+        return self.words(entry)(entry.run.title)
+
+    def task_name(self, task: ResearchTask) -> str:
+        """The name of an analysis on every page. The program names it when it
+        runs, in the language it has then; that name follows the interface."""
+        from research_report import task_names
+
+        latest = self.task_results(task.id)[-1:]
+        names = task_names(task, latest[0]) if latest else {}
+        return names.get(self.language, task.title)
+
     # ------------------------------------------- the researcher's entries
     def set_note(self, entry_id: int, note: str) -> None:
         """The researcher's interpretation note on a result (listeners save it)."""
@@ -624,7 +689,8 @@ class ResearchSession:
             heading = f"{number}. {title}"
             parts += [
                 heading, "-" * len(heading),
-                text(language, "plain_line", name=entry.dataset, rows=entry.rows,
+                text(language, "plain_line", name=source_name(language, entry.dataset),
+                     rows=entry.rows,
                      when=f"{entry.created:%Y-%m-%d %H:%M}"),
             ]
             if entry.stale_reasons:

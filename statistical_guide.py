@@ -93,6 +93,13 @@ class Term:
             return self.ru
         return self.en
 
+    def name(self, language: str) -> str:
+        """What the term is called in a note on a method (docs D36). The
+        glossary of the Handbook keeps ``symbol``, the name SPSS and English
+        textbooks use."""
+        return {"en": self.symbol, **dict(zip(("lv", "ru"), NAMES.get(self.key, ())))}.get(
+            language, self.symbol)
+
 
 TERMS = {
     term.key: term for term in [
@@ -115,7 +122,7 @@ TERMS = {
              "асимметрии и чисто порядковых данных.", "uncertainty"),
         Term("median", "Mdn", "The middle ordered value; less sensitive to "
              "extreme observations than the mean.",
-             "Sakārtotu datu vidējā vērtība; mazāk jutīga pret ekstrēmiem.",
+             "Sakārtotu datu vidējā vērtība; mazāk jutīga pret izlēcējiem.",
              "Серединное значение упорядоченных данных; устойчивее к выбросам.",
              "uncertainty"),
         Term("sd", "SD", "Sample standard deviation: variation around the "
@@ -173,18 +180,19 @@ TERMS = {
              "Uz faktoru slodzēm balstīts saskaņotības novērtējums; "
              "pārbaudiet modeļa pieņēmumus un datu tipu.",
              "Модельная оценка согласованности на основе факторных нагрузок; "
-             "проверьте предпосылки и тип данных.", "omega"),
+             "проверьте допущения и тип данных.", "omega"),
         Term("itemrest", "Item–rest r / ρ", "Association of an item with the "
              "total of the other items, excluding the item itself.",
-             "Punkta korelācija ar pārējo punktu kopējo rezultātu.",
+             "Apgalvojuma korelācija ar pārējo apgalvojumu summu, bez paša "
+             "apgalvojuma.",
              "Корреляция пункта с суммой остальных пунктов, без самого пункта.",
              "omega"),
         Term("alphadelete", "α if deleted", "Recomputed coefficient without "
              "one item; changes do not alone justify dropping an item.",
-             "Koeficients bez konkrētā punkta; izmaiņas vien nav pamats "
-             "punkta dzēšanai.",
-             "Коэффициент без пункта; изменение само по себе не основание "
-             "удалять вопрос.", "cronbach"),
+             "Koeficients bez viena apgalvojuma; izmaiņas vien nav pamats to "
+             "izņemt.",
+             "Коэффициент без одного пункта; изменение само по себе не основание "
+             "удалять пункт.", "cronbach"),
         Term("loading", "Factor loading", "Association between an observed "
              "variable and a factor in a specified exploratory model.",
              "Novērotā mainīgā saistība ar faktoru konkrētā modelī.",
@@ -219,7 +227,7 @@ TERMS = {
              "effect"),
         Term("d", "Cohen’s d / Hedges’ g", "Standardized mean difference; "
              "the denominator and small-sample correction depend on design.",
-             "Standartizēta vidējo starpība; definīcija atkarīga no dizaina.",
+             "Standartizēta vidējo starpība; definīcija atkarīga no pētījuma plāna.",
              "Стандартизованная разность средних; формула зависит от дизайна.",
              "effect"),
         Term("u", "Mann–Whitney U", "Rank-based comparison of two independent "
@@ -253,8 +261,8 @@ TERMS = {
              "holm"),
         Term("chi", "χ²", "Compares observed and expected categorical counts; "
              "inspect sparse expected cells.",
-             "Salīdzina novērotās un sagaidāmās kategoriju frekvences; "
-             "pārbaudiet retas šūnas.",
+             "Salīdzina novērotos un sagaidāmos kategoriju biežumus; "
+             "pārbaudiet šūnas ar mazu sagaidāmo biežumu.",
              "Сравнивает наблюдаемые и ожидаемые частоты; проверяйте "
              "малые ожидаемые значения.", "effect"),
         Term("cramer", "Cramér’s V", "Nonnegative association-size measure "
@@ -307,6 +315,34 @@ TERMS = {
     ]
 }
 
+# The terms that are words, in Latvian and Russian; the others are symbols.
+NAMES: dict[str, tuple[str, str]] = {
+    "missing": ("Trūkstošās vērtības", "Пропуски"),
+    "ci": ("95% TI", "95% ДИ"),
+    "effect": ("Efekta lielums", "Размер эффекта"),
+    "normality": ("Šapiro–Vilka W", "W Шапиро–Уилка"),
+    "levene": ("Levēna (Brauna–Forsaita) tests", "Критерий Левена (Брауна–Форсайта)"),
+    "alpha": ("Kronbaha α", "α Кронбаха"),
+    "omega": ("Makdonalda ω", "ω Макдональда"),
+    "itemrest": ("Apgalvojuma r / ρ ar pārējiem", "r / ρ пункта с остальными"),
+    "alphadelete": ("α bez apgalvojuma", "α без пункта"),
+    "loading": ("Faktora slodze", "Факторная нагрузка"),
+    "eigen": ("Īpašvērtība", "Собственное значение"),
+    "parallel": ("Paralēlā analīze", "Параллельный анализ"),
+    "r": ("Pīrsona r", "r Пирсона"),
+    "rho": ("Spīrmena ρ", "ρ Спирмена"),
+    "d": ("Koena d / Hedžesa g", "d Коэна / g Хеджеса"),
+    "u": ("Manna–Vitnija U", "U Манна–Уитни"),
+    "w": ("Kendala W", "W Кендалла"),
+    "eta": ("η² / daļējais η²", "η² / частичная η²"),
+    "holm": ("p ar Holma korekciju", "p с поправкой Холма"),
+    "cramer": ("Kramēra V", "V Крамера"),
+    "r2": ("R² / koriģētais R²", "R² / скорректированный R²"),
+    "or": ("Izredžu attiecība (OR)", "Отношение шансов (OR)"),
+    "gg": ("Grīnhausa–Geisera ε", "ε Гринхауса–Гейссера"),
+    "adjusted": ("Koriģētie vidējie", "Скорректированные средние"),
+}
+
 SCREEN_TERMS = {
     "home": ("n", "missing", "effect", "p", "ci"),
     "dataset": ("n", "missing", "mean", "sd"),
@@ -337,13 +373,13 @@ GUIDE_LABELS = {
     "lv": {
         "title": "Statistikas skaidrojumi · Avoti",
         "caution": "Skaidrojumi ir informatīvi. Pirms secinājumiem pārbaudiet "
-                   "kodēšanu, pētījuma dizainu un modeļa pieņēmumus.",
+                   "kodēšanu, pētījuma plānu un modeļa pieņēmumus.",
         "reference": "Zinātniskais avots",
     },
     "ru": {
         "title": "Объяснение показателей · Источники",
         "caution": "Пояснения учебные. Перед выводами проверьте кодирование, "
-                   "дизайн исследования, предпосылки модели и пропуски.",
+                   "дизайн исследования, допущения модели и пропуски.",
         "reference": "Научный источник",
     },
 }
@@ -359,7 +395,7 @@ def method_guide_items(screen: str, language: str = "en") -> list[dict[str, str]
         source = SOURCES[item.source]
         output.append({
             "key": key,
-            "symbol": item.symbol,
+            "symbol": item.name(language),
             "explanation": item.explanation(language),
             "reference": source.label,
             "url": source.url,

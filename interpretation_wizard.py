@@ -10,9 +10,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 from numbers import Integral, Real
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from statistical_guide import SCREEN_TERMS, SOURCES, TERMS
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 
 @dataclass(frozen=True)
@@ -456,9 +459,11 @@ def source_references(section: str) -> tuple[str, ...]:
 
 def interpretation_summary(
     evidence: AnalysisEvidence, reviewed: set[str] | tuple[str, ...],
-    researcher_notes: str = "",
+    researcher_notes: str = "", words: "Wording | None" = None,
 ) -> str:
-    """Conservative, editable narrative. Never equate p with truth/causality."""
+    """Conservative, editable narrative. Never equate p with truth/causality.
+    ``words`` gives it another language and notation (docs D36); the
+    researcher's own notes stay as they are."""
     checks = set(reviewed) & set(evidence.assumptions)
     unreviewed = [item for item in evidence.assumptions if item not in checks]
     lines = [
@@ -483,7 +488,9 @@ def interpretation_summary(
     )
     lines.append("Interpretive limitation: " + evidence.limitation)
     lines.extend("Caution: " + warning for warning in evidence.warnings)
+    notes = "Researcher interpretation (editable, unverified):"
+    if words is not None:
+        lines, notes = [words(line) for line in lines], words(notes)
     if researcher_notes.strip():
-        lines.append("Researcher interpretation (editable, unverified): "
-                     + researcher_notes.strip())
+        lines.append(f"{notes} {researcher_notes.strip()}")
     return "\n".join(lines)

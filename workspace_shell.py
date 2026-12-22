@@ -37,7 +37,7 @@ import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
 from workspace_state import LEVELS, ResearchSession
-from workspace_text import count_text
+from workspace_text import PREPARED_SUFFIX, count_text, source_name
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT / "examples"
@@ -1132,7 +1132,7 @@ class WorkspaceApp:
             # SAI Phase 1 (audit N8): "(prepared)" in the interface language,
             # and a long file name shortened so the bar stays on one row; the
             # whole name is in the tooltip.
-            name = shown_source(ui, s.source_name)
+            name = source_name(ui.language, s.source_name)
             counts = (f"{count_text(ui.language, rows, 'rows')} · "
                       f"{count_text(ui.language, cols, 'variables')}")
             # In a narrow bar (a small window, the Handbook beside the page:
@@ -1466,7 +1466,8 @@ class HomePage:
         if s.has_data:
             pending = s.pending_levels()
             continue_cards.append(wc.card(ui, [
-                wc.text(ui, s.source_name, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+                wc.text(ui, source_name(ui.language, s.source_name), tk.TYPE_BODY,
+                        weight=ft.FontWeight.W_600),
                 wc.caption(ui, f"{count_text(ui.language, len(s.df), 'rows')} · "
                                f"{count_text(ui.language, len(s.df.columns), 'variables')}"),
                 *([wc.chip(ui, ui.t("context.levels_pending", count=pending), "warning")]
@@ -1598,18 +1599,6 @@ class HomePage:
     def _hide(self, e=None):
         self.hide_onboarding = True
         self.app.render()
-
-
-PREPARED_SUFFIX = " (prepared)"     # the stored marker of a prepared dataset's name
-
-
-def shown_source(ui, name: str) -> str:
-    """A dataset name as shown: the stored English marker " (prepared)"
-    (kept in projects for compatibility) in the interface language."""
-    name = name or ""
-    if name.endswith(PREPARED_SUFFIX):
-        return f"{name[:-len(PREPARED_SUFFIX)]} {ui.t('data.prepared_suffix')}"
-    return name
 
 
 def shorten(text: str, limit: int) -> str:
@@ -1829,7 +1818,7 @@ class DataPage:
         view. In a project every version has its own dataset id, so the
         file's name tells the datasets apart."""
         s = self.app.session
-        name = (s.source_name or "").removesuffix(" (prepared)")
+        name = (s.source_name or "").removesuffix(PREPARED_SUFFIX)
         return (name, getattr(s, "dataset_survey_id", None))
 
     def build(self) -> ft.Control:
@@ -1860,7 +1849,7 @@ class DataPage:
                     on_select=self._on_source, width=300,
                     data="data-source"))
         stats = ft.ResponsiveRow([
-            wc.stat(ui, ui.t("data.source"), shown_source(ui, s.source_name),
+            wc.stat(ui, ui.t("data.source"), source_name(ui.language, s.source_name),
                     col={"xs": 12, "md": 6, "lg": 3}, max_lines=1, data="data-source-name"),
             wc.stat(ui, ui.t("data.rows"), str(len(df)), col={"xs": 6, "md": 3, "lg": 3}),
             wc.stat(ui, ui.t("data.variables"), str(len(df.columns)),

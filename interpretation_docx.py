@@ -10,6 +10,7 @@ from __future__ import annotations
 from io import BytesIO
 from pathlib import Path
 import textwrap
+from typing import TYPE_CHECKING
 
 from docx import Document
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
@@ -19,15 +20,24 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 from PIL import Image
 
-from apa_figures import (
-    default_section_figure_note,
-    section_embeds_figure_header,
-    title_rows,
-)
+from apa_figures import default_section_figure_note, without_caption
 from interpretation_wizard import (
     AnalysisEvidence, interpretation_summary, source_references,
 )
 from output_workspace import PNG_SIGNATURE
+
+if TYPE_CHECKING:
+    from result_language import Wording
+
+SPELLING = {"lv": "lv-LV", "ru": "ru-RU"}       # what Word calls the languages
+
+
+def set_language(document: Document, language: str) -> None:
+    """Tell Word the language of the document, so that it does not underline
+    every Latvian or Russian word as a spelling mistake (docs D36)."""
+    if language in SPELLING:
+        for mark in document.styles.element.iter(qn("w:lang")):
+            mark.set(qn("w:val"), SPELLING[language])
 
 
 def _style(document: Document):
@@ -119,13 +129,14 @@ def _title(document, label: str, heading: str):
     title.add_run(heading).italic = True
 
 
-def _note(document, text: str):
-    """Accept both plain note text and an existing 'Note.' prefix."""
+def _note(document, text: str, label: str = "Note."):
+    """Accept both plain note text and one that has its label already."""
     body = text.strip()
-    if body.lower().startswith("note."):
-        body = body[5:].strip()
+    for known in {"Note.", label}:
+        if body.lower().startswith(known.lower()):
+            body = body[len(known):].strip()
     paragraph = document.add_paragraph()
-    paragraph.add_run("Note.").italic = True
+    paragraph.add_run(label).italic = True
     if body:
         paragraph.add_run(" " + body)
 
@@ -139,18 +150,9 @@ def _figure_body(image: bytes, section: str) -> BytesIO:
         if opened.width * opened.height > 24_000_000:
             raise ValueError("Chart is too large.")
         graphic = opened.convert("RGB").copy()
-    if section_embeds_figure_header(section):
-        # Legacy charts already print hard-coded "Figure 1–14" at the top
-        # and notes at the bottom. Crop only reserved caption bands so the
-        # Word heading and note can be edited and renumbered independently.
-        y_top = int(graphic.height * .115)
-        y_bottom = int(graphic.height * .89)
-        if y_bottom - y_top < 50:
-            raise ValueError("Chart is too short to remove embedded captions.")
-        graphic = graphic.crop((0, y_top, graphic.width, y_bottom))
-    elif title_rows(graphic, section):
-        # The caption of the document takes the place of the chart's own title.
-        graphic = graphic.crop((0, title_rows(graphic, section), graphic.width, graphic.height))
+    # The Word heading and note take the place of the chart's own caption, so
+    # they can be edited and renumbered.
+    graphic = without_caption(graphic, section)
     output = BytesIO()
     graphic.save(output, format="PNG")
     output.seek(0)
@@ -167,11 +169,18 @@ def build_apa_docx(
     figure_note: str = "",
     include_original_report: bool = True,
     figure_number: int = 1,
+    figure_section: str = "",
+    words: "Wording | None" = None,
 ) -> Document:
     """Create a reviewable Word document, not a claimed journal-ready manuscript.
 
     ``figure_number`` is the number the researcher gave the figure (the
-    Results page's field, 1–999), printed above it (SAI Phase 1, audit N9)."""
+    Results page's field, 1–999), printed above it (SAI Phase 1, audit N9);
+    ``figure_section`` the key of the method that drew it (``without_caption``).
+    ``words`` gives the document another language and notation (docs D36): what
+    the program writes follows it; the study title and the researcher's own
+    interpretation stay as they are, and so do the figure's title and note,
+    which the page gives in that language already."""
     if not isinstance(evidence, AnalysisEvidence):
         raise ValueError("A calculated analysis snapshot is required.")
     if isinstance(figure_number, bool) or not isinstance(figure_number, int) \
@@ -181,83 +190,86 @@ def build_apa_docx(
         raise ValueError("Researcher interpretation is too long (limit: 10,000 characters).")
     if len(study_title) > 250 or len(figure_title) > 250 or len(figure_note) > 1000:
         raise ValueError("Report titles or figure note are too long.")
+    say = words or str
+    cell = words.cell if words else str
     document = Document()
     _style(document)
-    document.core_properties.title = study_title.strip() or evidence.title
-    document.core_properties.subject = "Draft statistical analysis / APA 7-style"
+    set_language(document, getattr(words, "language", "en"))
+    document.core_properties.title = study_title.strip() or say(evidence.title)
+    document.core_properties.subject = say("Draft statistical analysis / APA 7-style")
     document.core_properties.author = ""
-    document.core_properties.keywords = "research statistics; working draft"
+    document.core_properties.keywords = say("research statistics; working draft")
 
     title_paragraph = document.add_paragraph(style="Title")
     title_paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    title_paragraph.add_run(study_title.strip() or "Statistical Analysis Report")
-    document.add_paragraph(
+    title_paragraph.add_run(study_title.strip() or say("Statistical Analysis Report"))
+    document.add_paragraph(say(
         "Editable APA 7-style research draft · Verify statistical assumptions "
         "and journal-specific requirements before submission."
-    )
-    document.add_heading("Method and research design", level=1)
-    document.add_paragraph(f"Selected analysis: {evidence.method}.")
-    document.add_paragraph(evidence.rationale)
+    ))
+    document.add_heading(say("Method and research design"), level=1)
+    document.add_paragraph(say(f"Selected analysis: {evidence.method}."))
+    document.add_paragraph(say(evidence.rationale))
 
-    document.add_heading("Assumption and data-quality review", level=1)
+    document.add_heading(say("Assumption and data-quality review"), level=1)
     reviewed_set = set(reviewed) & set(evidence.assumptions)
     for assumption in evidence.assumptions:
         mark = "Reviewed by researcher" if assumption in reviewed_set else "Not reviewed"
-        document.add_paragraph(f"{mark}: {assumption}")
-    document.add_paragraph(
+        document.add_paragraph(say(f"{mark}: {assumption}"))
+    document.add_paragraph(say(
         "A checked item records that it was reviewed; it does not establish "
         "that the assumption is satisfied. Retain the underlying diagnostics."
-    )
+    ))
     if evidence.warnings:
-        document.add_heading("Warnings and limitations", level=2)
+        document.add_heading(say("Warnings and limitations"), level=2)
         for warning in evidence.warnings:
-            document.add_paragraph(warning)
-    document.add_paragraph(evidence.limitation)
+            document.add_paragraph(say(warning))
+    document.add_paragraph(say(evidence.limitation))
 
-    document.add_heading("Results", level=1)
+    document.add_heading(say("Results"), level=1)
     document.add_paragraph(
-        interpretation_summary(evidence, reviewed_set)
+        interpretation_summary(evidence, reviewed_set, words=words)
     )
-    _title(document, "Table 1", "Verified Statistics From the Current Analysis")
+    _title(document, say("Table 1"), say("Verified Statistics From the Current Analysis"))
     table = document.add_table(rows=1, cols=4)
     table.alignment = WD_TABLE_ALIGNMENT.CENTER
     table.autofit = True
-    for cell, label in zip(
-        table.rows[0].cells,
-        ("Statistic", "Estimate", "95% CI", "p"),
-    ):
-        cell.text = label
-        for para in cell.paragraphs:
+    # In Latvian and Russian the first head is the report's word for it; there
+    # "Statistic" is the value of a test.
+    first = "Statistic" if words is None or words.language == "en" else "Parameter"
+    for place, label in zip(table.rows[0].cells, (first, "Estimate", "95% CI", "p")):
+        place.text = say(label)
+        for para in place.paragraphs:
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
             para.paragraph_format.line_spacing = 1
-        for run in cell.paragraphs[0].runs:
+        for run in place.paragraphs[0].runs:
             run.bold = True
     for entry in evidence.rows:
         cells = table.add_row().cells
-        for cell, value in zip(
-            cells, (entry.parameter, entry.estimate, entry.ci, entry.p)
+        for place, value in zip(
+            cells, (say(entry.parameter), *map(cell, (entry.estimate, entry.ci,
+                                                          entry.p.removeprefix("= "))))
         ):
-            cell.text = value
-            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-            for para in cell.paragraphs:
+            place.text = value
+            place.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            for para in place.paragraphs:
                 para.paragraph_format.line_spacing = 1
-                if cell is not cells[0]:
+                if place is not cells[0]:
                     para.alignment = WD_ALIGN_PARAGRAPH.CENTER
                 for run in para.runs:
                     run.font.size = Pt(10)
     _table_borders(table)
-    _note(
-        document,
+    _note(document, say(
         "N and individual estimates are taken from the completed calculation "
         "object; 'Not calculated' means the quantity was not provided. "
         "Confidence intervals refer only to their labeled estimate, and "
-        "a researcher's assumption review is not a model-fit test.",
-    )
+        "a researcher's assumption review is not a model-fit test."), say("Note."))
 
     if evidence.figure_png is not None:
-        document.add_heading("Figure", level=1)
-        _title(document, f"Figure {figure_number}", figure_title.strip() or evidence.title)
-        body = _figure_body(evidence.figure_png, evidence.section)
+        document.add_heading(say("Figure"), level=1)
+        _title(document, say(f"Figure {figure_number}"),
+               figure_title.strip() or say(evidence.title))
+        body = _figure_body(evidence.figure_png, figure_section or evidence.section)
         with Image.open(body) as figure:
             ratio = figure.height / figure.width
             width = min(6.25, 6.8 / max(ratio, .1))
@@ -265,22 +277,20 @@ def build_apa_docx(
         chart = document.add_paragraph()
         chart.alignment = WD_ALIGN_PARAGRAPH.CENTER
         chart.add_run().add_picture(body, width=Inches(width))
-        _note(
-            document, figure_note.strip() or
-            default_section_figure_note(evidence.section),
-        )
+        _note(document, figure_note.strip() or
+              say(default_section_figure_note(evidence.section)), say("Note."))
 
-    document.add_heading("Researcher interpretation", level=1)
+    document.add_heading(say("Researcher interpretation"), level=1)
     if researcher_notes.strip():
         for line in researcher_notes.strip().splitlines():
             document.add_paragraph(line)
     else:
-        document.add_paragraph(
+        document.add_paragraph(say(
             "[Write the substantive conclusion in the context of the "
             "hypothesis, design, effect size, uncertainty, and limitations.]"
-        )
+        ))
 
-    document.add_heading("References", level=1)
+    document.add_heading(say("References"), level=1)
     for source in source_references(evidence.section):
         paragraph = document.add_paragraph(source)
         paragraph.paragraph_format.left_indent = Inches(.5)
@@ -288,12 +298,12 @@ def build_apa_docx(
         paragraph.paragraph_format.line_spacing = 2
 
     if include_original_report:
-        document.add_heading("Appendix: Original calculation output", level=1)
-        document.add_paragraph(
+        document.add_heading(say("Appendix: Original calculation output"), level=1)
+        document.add_paragraph(say(
             "The following is the original application output, retained "
             "without editing or additional numerical interpretation."
-        )
-        for line in evidence.source_report.splitlines():
+        ))
+        for line in say(evidence.source_report).splitlines():
             if line.strip():
                 document.add_paragraph(line)
 
@@ -309,6 +319,8 @@ def save_apa_docx(
     figure_note: str = "",
     include_original_report: bool = True,
     figure_number: int = 1,
+    figure_section: str = "",
+    words: "Wording | None" = None,
 ) -> Path:
     """Write only to a user-chosen local .docx destination."""
     destination = Path(path).expanduser()
@@ -320,7 +332,7 @@ def save_apa_docx(
         evidence, reviewed=reviewed, researcher_notes=researcher_notes,
         study_title=study_title, figure_title=figure_title,
         figure_note=figure_note, include_original_report=include_original_report,
-        figure_number=figure_number,
+        figure_number=figure_number, figure_section=figure_section, words=words,
     )
     document.save(destination)
     return destination

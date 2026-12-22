@@ -9,7 +9,7 @@ Korelācija pasaka, cik cieši divi mainīgie ir saistīti, no −1 līdz 1. Zī
 
 - **Pīrsona *r*:** abi mainīgie ir kvantitatīvi, un sakarība ir aptuveni taisna līnija.
 - **Spīrmena ρ:** vismaz viens mainīgais ir ordināls, vai arī sakarība vienmērīgi pieaug, bet ne pa taisni. Tas izmanto rangus, tāpēc galējās vērtības to ietekmē mazāk.
-- **Kendala τ-b:** līdzīgs Spīrmena koeficientam, mazām izlasēm ar daudzām vienādām vērtībām. To piedāvā metode *Correlations: one variable with several*.
+- **Kendala τ-b:** līdzīgs Spīrmena koeficientam, mazām izlasēm ar daudzām vienādām vērtībām. To piedāvā metode *Korelācijas: viens mainīgais ar vairākiem*.
 
 ## Vispirms aplūkojiet izkliedes diagrammu
 
@@ -27,7 +27,7 @@ Koens (1988) .10 nosauca par mazu, .30 par vidēju un .50 par lielu. Šie vārdi
 
 ## Vairākas korelācijas uzreiz
 
-*Correlations: one variable with several* un *Correlation matrix with CIs and adjusted p* aprēķina daudzas korelācijas kā vienu saimi un koriģē *p* vērtības pēc to skaita; skat. [Daudzi testi uzreiz](multiple-tests.md).
+*Korelācijas: viens mainīgais ar vairākiem* un *Korelāciju matrica ar TI un koriģēto p* aprēķina daudzas korelācijas kā vienu saimi un koriģē *p* vērtības pēc to skaita; skat. [Daudzi testi uzreiz](multiple-tests.md).
 
 ## Ko tā nepasaka
 

@@ -8,9 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 
 
+@alone
 def make_ancova_chart(result) -> bytes:
     fig, axes = plt.subplots(
         1, 2, figsize=(12.3, 5.5),

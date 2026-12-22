@@ -7,7 +7,7 @@ Vajadzīgi rādītāji `stress` un `engagement` no [2. pamācības](tutorial-sca
 
 ## 1. Viens mainīgais ar vairākiem
 
-1. Sadaļā *Visas metodes* atveriet *Correlations: one variable with several*.
+1. Sadaļā *Visas metodes* atveriet *Korelācijas: viens mainīgais ar vairākiem*.
 2. Kā pirmo mainīgo izvēlieties `stress`, kā pārējos – `sleep_hours`, `study_hours`, `engagement` un `exam_2`.
 3. Izvēlieties Pīrsona *r* un korekciju atstājiet Holma. Apstipriniet, ka aplūkojāt linearitāti un izlēcējus, un palaidiet analīzi.
 

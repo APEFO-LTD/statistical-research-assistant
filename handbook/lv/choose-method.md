@@ -25,7 +25,7 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 
 Lapā *Analīze* režīms *Pēc jautājuma* prasa jūsu jautājumu un mainīgos. Tad tas nosauc metodi, pamatojumu un alternatīvas. Noteikumi balstās uz plānojumu un jūsu apstiprinātajiem līmeņiem. Tie nekad neskatās uz *p* vērtību un neļauj normalitātes testam izvēlēties metodi jūsu vietā.
 
-*Visas metodes* atver jebkuru metodi tieši. Metožu nosaukumi tur ir angļu valodā.
+*Visas metodes* atver jebkuru metodi tieši. Tur metodi var atrast arī pēc angļu nosaukuma, piemēram, *Wilcoxon*.
 
 ## Ja atbildes tabulā nav
 

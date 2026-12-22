@@ -24,7 +24,7 @@ The psychology guidelines of RSU and of Daugavpils University ask for the comma 
 
 **The report writes numbers as its language does.** On *Reports*, *Numbers in the report* is a decimal comma for a Latvian or Russian report and a decimal point for an English one. It holds for the text, the tables and the figures, and you can choose the other one. Only the notation changes, never a value.
 
-On the screen, and in what you copy or save from *Results*, the program keeps its own English text and the decimal point in every language. For a Latvian or Russian thesis take the text, the tables and the figures from the report: there they are in its language.
+**The screen follows the language of the program.** In a Latvian or Russian interface *Results* shows the text, the tables and the figures as a report in that language will have them, with the decimal comma. What you copy or save from *Results* is what the page shows. Files for other programs, such as the Excel workbook of results, keep their English names.
 
 ## Italic or upright
 

@@ -13,7 +13,7 @@ Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīga
 | Manna–Vitnija *U* | Pirmās grupas *U* | SPSS rāda mazāko no divām vērtībām; *p* ir tāda pati |
 | Kraskela–Volisa pāri | Danna tests ar Holma korekciju | SPSS koriģē pēc Bonferroni, tāpēc tās koriģētā *p* ir tikpat liela vai lielāka |
 | Atkārtoti mērījumi | Grīnhausa–Geisera korekcija | Rinda *Greenhouse-Geisser* |
-| Spīrmena ρ | *p* ar permutācijām līdz 500 gadījumiem | SPSS lieto tuvinājumu; to piedāvā arī *Correlations: one variable with several* |
+| Spīrmena ρ | *p* ar permutācijām līdz 500 gadījumiem | SPSS lieto tuvinājumu; to piedāvā arī *Korelācijas: viens mainīgais ar vairākiem* |
 | 2 × 2 tabula | Pīrsona χ² bez korekcijas | *Pearson Chi-Square*, nevis *Continuity Correction* |
 | Kvartiles | Lineāra interpolācija (7. tips) | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |
 | Makdonalda ω | Maksimālā ticamība uz korelācijām | Cits novērtētājs; otrais cipars aiz komata var atšķirties |

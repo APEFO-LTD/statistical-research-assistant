@@ -54,7 +54,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 from variable_rules import looks_like_identifier
 
 
@@ -2746,6 +2746,7 @@ def _build(spec: ChartSpec, data: ChartData, index: int) -> Figure:
                                index)
 
 
+@alone
 def build_figure(spec: ChartSpec, data: ChartData, index: int = 0) -> Figure:
     """The matplotlib Figure of one chart (no pyplot state; nothing to close).
 
@@ -2784,16 +2785,20 @@ def _format_of(fmt: Any) -> str:
     return fmt.lower()
 
 
-def render(spec: ChartSpec, data: ChartData, fmt: str = "png", *, index: int = 0) -> bytes:
+@alone
+def render(spec: ChartSpec, data: ChartData, fmt: str = "png", *, index: int = 0,
+           title: str = "", description: str = "") -> bytes:
     """Draw one figure from ``data`` and return PNG, SVG or PDF bytes.
 
     Only stored values and statistics are used; nothing is read from or
     written to a dataset. ``index`` selects a figure of the sequential layout.
+    ``title`` and ``description`` are what the file says of itself, when that
+    is not in English (docs D36).
     """
     fmt = _format_of(fmt)
     _check_index(index, figure_count(spec, data))
-    title = _display_title(spec, index)
-    description = describe(spec, data, index)
+    title = title or _display_title(spec, index)
+    description = description or describe(spec, data, index)
     buffer = BytesIO()
     with _render_context(spec):
         figure = _build(spec, data, index)
@@ -2811,13 +2816,17 @@ def render_all(spec: ChartSpec, data: ChartData, fmt: str = "png") -> list[bytes
             for index in range(figure_count(spec, data))]
 
 
-def render_pdf_pages(spec: ChartSpec, data: ChartData) -> bytes:
+@alone
+def render_pdf_pages(spec: ChartSpec, data: ChartData, *, title: str = "",
+                     description: str = "") -> bytes:
     """One PDF with a page per figure (the whole sequence for sequential layouts)."""
     count = figure_count(spec, data)
     buffer = BytesIO()
     with _render_context(spec):
-        with PdfPages(buffer, metadata=_metadata("pdf", _display_title(spec, None),
-                                                 describe(spec, data))) as pages:
-            for index in range(count):
-                pages.savefig(_build(spec, data, index), facecolor="white")
+        with PdfPages(buffer, metadata=_metadata(
+                "pdf", title or _display_title(spec, None),
+                description or describe(spec, data))) as pages:
+            for index in range(count):      # as pages.savefig does
+                savefig(_build(spec, data, index), pages, format="pdf", backend="pdf",
+                        facecolor="white")
     return buffer.getvalue()

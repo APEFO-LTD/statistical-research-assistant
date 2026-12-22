@@ -11,7 +11,7 @@ Velča varianti šo pieņēmumu neprasa un gandrīz neko nezaudē, ja tas ir sp�
 
 ## Levēna tests
 
-To rāda *Explore distributions*, ja izvēlaties grupu mainīgo. Programma mēra attālumus no *mediānas* – šo variantu sauc par Brauna–Forsaita testu –, jo tas labāk tiek galā ar asimetriskiem datiem. SPSS šo variantu rāda kā *Based on Median* blakus tam, kas balstās uz vidējo.
+To rāda *Sadalījuma izpēte*, ja izvēlaties grupu mainīgo. Programma mēra attālumus no *mediānas* – šo variantu sauc par Brauna–Forsaita testu –, jo tas labāk tiek galā ar asimetriskiem datiem. SPSS šo variantu rāda kā *Based on Median* blakus tam, kas balstās uz vidējo.
 
 - Maza *p* vērtība: izkliedes atšķiras. Norādiet Velča testu un standartnovirzes.
 - Liela *p* vērtība: atšķirība nav atrasta. Mazās grupās tas pasaka maz.

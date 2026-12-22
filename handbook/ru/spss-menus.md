@@ -8,23 +8,23 @@ keywords: меню SPSS, Analyze, Transform, Data, Graphs, соответств�
 | Variable View: Measure | *Данные → Переменные*, уровень измерения |
 | Transform → Recode into Different Variables | *Данные → Подготовка*, перекодировка |
 | Transform → Compute, `MEAN.5(…)` | *Данные → Шкалы*, среднее с минимумом отвеченных пунктов |
-| Frequencies, Descriptives | *Descriptive statistics*, одна переменная или много |
-| Explore | *Explore distributions* |
-| Crosstabs с хи-квадрат | *Chi-square test of independence* |
-| Independent-Samples T Test | *Two independent groups*, *t* Уэлча |
-| Paired-Samples T Test | *Two paired measurements* |
-| One-Way ANOVA с post hoc | *Three or more groups* и его попарные сравнения |
+| Frequencies, Descriptives | *Описательная статистика*, одна переменная или много |
+| Explore | *Изучение распределений* |
+| Crosstabs с хи-квадрат | *Критерий независимости хи-квадрат* |
+| Independent-Samples T Test | *Две независимые группы*, *t* Уэлча |
+| Paired-Samples T Test | *Два связанных измерения* |
+| One-Way ANOVA с post hoc | *Три или более группы* и его попарные сравнения |
 | Univariate с ковариатой | *ANCOVA* |
-| Repeated Measures, один фактор | *Three or more repeated measurements* |
-| Nonparametric: 2 Independent Samples | *Two independent groups*, *U* Манна–Уитни |
-| Nonparametric: K Independent Samples | *Three or more groups*, критерий Краскела–Уоллиса |
-| Nonparametric: 2 Related Samples | *Two paired measurements*, критерий Уилкоксона |
-| Nonparametric: K Related Samples | *Three or more repeated measurements*, критерий Фридмана |
+| Repeated Measures, один фактор | *Три или более повторных измерения* |
+| Nonparametric: 2 Independent Samples | *Две независимые группы*, *U* Манна–Уитни |
+| Nonparametric: K Independent Samples | *Три или более группы*, критерий Краскела–Уоллиса |
+| Nonparametric: 2 Related Samples | *Два связанных измерения*, критерий Уилкоксона |
+| Nonparametric: K Related Samples | *Три или более повторных измерения*, критерий Фридмана |
 | Correlate → Bivariate | *Correlation* или таблица многих корреляций |
 | Regression → Linear | *Линейная регрессия*; с категориями — *Линейная модель с категориальными ковариатами* |
 | Regression → Binary Logistic | *Бинарная логистическая регрессия*, количественные предикторы |
-| Dimension Reduction → Factor | *Exploratory factor / component analysis* |
-| Scale → Reliability Analysis | *Scale quality: α, ω and item diagnostics* |
+| Dimension Reduction → Factor | *Поисковый факторный / компонентный анализ* |
+| Scale → Reliability Analysis | *Качество шкалы: α, ω и диагностика пунктов* |
 | Модели 1, 4, 7 и 14 PROCESS | *Модерация*, *Медиация*, *Условный процесс* |
 | Chart Builder | *Редактировать график* у результата |
 

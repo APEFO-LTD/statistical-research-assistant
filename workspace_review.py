@@ -21,6 +21,8 @@ from pathlib import Path
 
 import flet as ft
 
+from number_style import NumberStyle, usual
+from result_language import Wording
 import supervisor_review as sr
 import workspace_components as wc
 import workspace_handbook
@@ -50,6 +52,7 @@ class ReviewPage:
         self.drafts: dict[str, str] = {}      # what is typed for each target, until added
         self.feedback: tuple[str, str] | None = None
         self.opened: set[str] = set()         # folded report texts the supervisor opened
+        self._wordings: dict[tuple[str, str], Wording] = {}
         self.picker = ft.FilePicker(on_result=self._on_picked)
         app.page.services.append(self.picker)
         # A review is written next to the package: the desktop program's
@@ -79,12 +82,19 @@ class ReviewPage:
             self.feedback = (app.t("review.open_failed", error=error), "danger")
             app.navigate("review")
             return False
-        self.package, self.review, self.drafts = package, review, {}
+        self.package, self.review, self.drafts, self._wordings = package, review, {}, {}
         if not self.author and review.comments:
             self.author = review.comments[-1].author     # the name used last in this review
         self.feedback = None
         app.navigate("review")
         return True
+
+    def _words(self, run: sr.ReviewRun) -> Wording:
+        """The supervisor reads a result in their own language, whatever the
+        student's was (docs D36). The package holds the engine's text."""
+        language = self.app.ui.language
+        return self._wordings.setdefault((run.id, language), Wording(
+            language, NumberStyle(usual(language)).naming(*run.names)))
 
     # ------------------------------------------------------------- adding
     def _label(self, kind: str, target: str) -> str:
@@ -94,7 +104,8 @@ class ReviewPage:
             return f"H{number}"
         if kind == "run":
             run = next((r for r in package.runs if r.id == target), None)
-            return ui.t("review.result", number=run.number, title=run.title) if run else ""
+            return ui.t("review.result", number=run.number,
+                        title=self._words(run)(run.title)) if run else ""
         return ui.t("review.about_project")
 
     async def add(self, kind: str, target: str = "") -> bool:
@@ -188,7 +199,7 @@ class ReviewPage:
         return cards
 
     def _run(self, run: sr.ReviewRun) -> ft.Control:
-        ui = self.app.ui
+        ui, words = self.app.ui, self._words(run)
         number = next((h.number for h in self.package.hypotheses if h.id == run.hypothesis_id), 0)
         chips = [wc.chip(ui, ui.t("review.calculated", date=_when(run.created_at)), "neutral",
                          icon=ft.Icons.SCHEDULE)]
@@ -199,12 +210,12 @@ class ReviewPage:
         key = f"report-{run.id}"
         report = wc.expansion(
             ui, wc.text(ui, ui.t("review.report_text"), tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
-            [ft.Container(wc.text(ui, run.report, tk.TYPE_BODY, selectable=True),
+            [ft.Container(wc.text(ui, words(run.report), tk.TYPE_BODY, selectable=True),
                           padding=tk.SPACE_3)],
             key=key, opened=self.opened, data=f"review-report-r{run.number}")
         return self._target("run", run.id, f"review-r{run.number}", [
-            wc.text(ui, ui.t("review.result", number=run.number, title=run.title), tk.TYPE_BODY,
-                    weight=ft.FontWeight.W_600, selectable=True),
+            wc.text(ui, ui.t("review.result", number=run.number, title=words(run.title)),
+                    tk.TYPE_BODY, weight=ft.FontWeight.W_600, selectable=True),
             ft.Row(chips, wrap=True, spacing=tk.SPACE_2), report])
 
     def _section(self, kind: str, target: str, data: str, title: str,

@@ -23,7 +23,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from batch_correlation import METHODS as CORRELATION_METHODS, SYMBOLS  # noqa: E402
-from figure_numbers import savefig  # noqa: E402
+from figure_numbers import alone, savefig  # noqa: E402
 
 ACCENT = "#1F5FAD"
 
@@ -34,6 +34,7 @@ def _png(fig) -> bytes:
     return buffer.getvalue()
 
 
+@alone
 def correlation_forest(family) -> bytes:
     rows = [row for row in family.rows if row.status == "ok"]
     height = max(3.2, 0.55 * len(rows) + 2.2)
@@ -65,6 +66,7 @@ def correlation_forest(family) -> bytes:
         plt.close(fig)
 
 
+@alone
 def group_boxplots(df: pd.DataFrame, family) -> bytes:
     rows = [row for row in family.rows if row.status == "ok"]
     count = max(1, len(rows))

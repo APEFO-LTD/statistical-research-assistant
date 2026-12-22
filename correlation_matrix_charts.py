@@ -8,10 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from figure_numbers import savefig
+from figure_numbers import alone, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_correlation_matrix_chart(result) -> bytes:
     k = len(result.names)
     fig_size = max(7.5, 1.05 * k + 3.4)
