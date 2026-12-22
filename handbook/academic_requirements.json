@@ -308,9 +308,9 @@
       "ru": "PDF, с. 14"
      },
      "text": {
-      "en": "Give the sample size behind percentages and shares, and in or under every figure.",
-      "lv": "Procentiem un proporcijām jānorāda izlases apjoms, no kura tie rēķināti; tas jānorāda arī attēlā vai tā parakstā.",
-      "ru": "При процентах и долях указывают объём выборки, от которого они рассчитаны; его указывают и на рисунке или в подписи к нему."
+      "en": "Give the sample size behind percentages and shares, in the figure or in its title.",
+      "lv": "Pie procentiem un proporcijām norādiet izlases apjomu attēlā vai tā nosaukumā.",
+      "ru": "Для процентов и долей указывайте объём выборки на рисунке или в его названии."
      }
     },
     {
@@ -858,9 +858,9 @@
       "ru": "PDF, с. 28–29"
      },
      "text": {
-      "en": "Content made by an AI tool needs a reference to the tool. Such tools may not write the aim, the tasks or the conclusions.",
-      "lv": "MI rīka ģenerētam saturam vajadzīga atsauce uz rīku. Darba mērķi, uzdevumus un secinājumus ar tiem formulēt nedrīkst.",
-      "ru": "Содержание, созданное ИИ, требует ссылки на инструмент. Цель, задачи и выводы формулировать с его помощью нельзя."
+      "en": "Content made by an AI tool needs a reference to the tool, and the tool’s answer goes into an appendix as a screenshot. Such tools may not write the aim, the tasks or the conclusions.",
+      "lv": "Uz MI rīka radītu saturu vajag atsauci, un rīka atbildi ekrānuzņēmumā ievieto pielikumā. Mērķi, uzdevumus un secinājumus ar šādiem rīkiem formulēt nedrīkst.",
+      "ru": "На материал, созданный инструментом ИИ, нужна ссылка, а его ответ помещают в приложение снимком экрана. Формулировать с его помощью цель, задачи и выводы нельзя."
      }
     }
    ]

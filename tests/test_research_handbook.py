@@ -286,6 +286,15 @@ class RequirementTests(unittest.TestCase):
                     self.assertTrue(all(rule["text"][lang] and rule["where"][lang]
                                         for lang in rh.LANGS))
 
+    def test_the_inventory_document_shows_this_data(self):
+        import requirements_table
+
+        self.assertEqual(requirements_table.main(["--check"]), 0,
+                         "run python tools/requirements_table.py")
+        document = requirements_table.DOCUMENT.read_text(encoding="utf-8")
+        for key in {key for profile in self.data["profiles"] for key in profile["settings"]}:
+            self.assertIn(f"`{key}`", document, "a setting the design does not name")
+
     def test_the_article_says_what_it_is_not(self):
         text = "\n".join(b.text for b in rh.load("en").article("university-requirements").blocks)
         self.assertIn("not an official source", text)
