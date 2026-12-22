@@ -9,6 +9,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
+from figure_numbers import savefig
+
 
 def make_regression_chart(result) -> bytes:
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.8))
@@ -42,7 +44,7 @@ def make_regression_chart(result) -> bytes:
                  fontsize=8, va="bottom")
         fig.tight_layout(rect=(0.02, 0.115, 0.99, 0.85))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

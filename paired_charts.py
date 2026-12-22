@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_paired_chart(result) -> bytes:
     fig, ax = plt.subplots(figsize=(9.2, 5.6))
@@ -49,7 +51,7 @@ def make_paired_chart(result) -> bytes:
         fig.text(0.08, 0.035, textwrap.fill(note, 110), fontsize=8.3)
         fig.tight_layout(rect=(0.03, 0.105, 0.98, 0.86))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

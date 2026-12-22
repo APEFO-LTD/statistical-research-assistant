@@ -54,6 +54,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from figure_numbers import savefig
 from variable_rules import looks_like_identifier
 
 
@@ -2796,8 +2797,8 @@ def render(spec: ChartSpec, data: ChartData, fmt: str = "png", *, index: int = 0
     buffer = BytesIO()
     with _render_context(spec):
         figure = _build(spec, data, index)
-        figure.savefig(buffer, format=fmt, dpi=spec.dpi, facecolor="white",
-                       metadata=_metadata(fmt, title, description))
+        savefig(figure, buffer, format=fmt, dpi=spec.dpi, facecolor="white",
+                metadata=_metadata(fmt, title, description))
     output = buffer.getvalue()
     if fmt == "svg":
         output = _svg_with_description(output, description)

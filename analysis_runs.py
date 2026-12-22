@@ -14,7 +14,8 @@ reporting modules. Tables mirror the classic on-screen tables.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
+from functools import partial
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -92,12 +93,21 @@ class AnalysisRun:
     warnings: tuple[str, ...] = ()
     tables: tuple[ResultTable, ...] = ()
     inputs: dict = field(default_factory=dict)  # provenance: variables, options
+    # Draws ``png`` again from the same result (None for a run read from a
+    # project): a report with a decimal comma needs it in the figure too.
+    draw: Callable[[], bytes] | None = field(default=None, repr=False, compare=False)
 
     def evidence(self) -> AnalysisEvidence:
         """Interpretation evidence pulled from the verified result object."""
         return build_analysis_evidence(
             self.section, self.title, self.report, self.png, self.result,
         )
+
+
+def _drawn(make: Callable[..., bytes], *args) -> tuple[bytes, Callable[[], bytes]]:
+    """The figure of a result, and the way to draw it again."""
+    draw = partial(make, *args)
+    return draw(), draw
 
 
 def _join_warnings(warnings) -> str:
@@ -119,7 +129,7 @@ def run_descriptive(df: pd.DataFrame, variable: str, scale: str) -> AnalysisRun:
         raise ValueError("Confirm the measurement scale before analysis.")
     values = df[variable]
     missing = int(values.isna().sum())
-    png = make_descriptive_chart(values, scale)
+    png, draw = _drawn(make_descriptive_chart, values, scale)
     if scale == "scale":
         numeric = pd.to_numeric(values, errors="coerce").dropna()
         std = f"{numeric.std():.2f}" if len(numeric) > 1 else "N/A"
@@ -158,16 +168,18 @@ def run_descriptive(df: pd.DataFrame, variable: str, scale: str) -> AnalysisRun:
         "descriptive", f"Descriptive: {variable}", text + "\n\n" + guide, png,
         result=structured, summary=text, guide=guide,
         inputs={"variable": variable, "scale": scale},
+        draw=draw,
     )
 
 
 def run_explore(df: pd.DataFrame, variable: str, group: str | None = None) -> AnalysisRun:
     investigation = explore_quantitative(df, variable, group)
-    png = make_explore_chart(investigation)
+    png, draw = _drawn(make_explore_chart, investigation)
     report = format_explore_report(investigation)
     return AnalysisRun(
         "descriptive", f"Explore: {variable}", report, png, investigation,
         summary=report, inputs={"variable": variable, "group": group},
+        draw=draw,
     )
 
 
@@ -181,11 +193,12 @@ def run_alpha(df: pd.DataFrame, items: list[str], construct_confirmed: bool) -> 
     analysis = analyze_cronbach(df, list(items))
     text = apa_reliability_report(analysis)
     warnings = _join_warnings(analysis.warnings)
-    png = make_reliability_chart(analysis)
+    png, draw = _drawn(make_reliability_chart, analysis)
     return AnalysisRun(
         "reliability", "Cronbach alpha", text + "\n\n" + warnings, png, analysis,
         summary=text, guide=ALPHA_GUIDE, warnings=tuple(analysis.warnings),
         inputs={"items": list(items)},
+        draw=draw,
     )
 
 
@@ -207,7 +220,7 @@ def run_omega(df: pd.DataFrame, items: list[str], construct_confirmed: bool,
     report = format_omega_report(result, ci)
     if extra_warning:
         report += "\n\n" + extra_warning
-    png = make_omega_chart(result, ci)
+    png, draw = _drawn(make_omega_chart, result, ci)
     warnings = (*result.warnings, *([extra_warning] if extra_warning else []))
     table = ResultTable(
         "Item diagnostics",
@@ -225,6 +238,7 @@ def run_omega(df: pd.DataFrame, items: list[str], construct_confirmed: bool,
         "reliability", "McDonald omega and item diagnostics", report, png, result,
         summary=omega_summary(result, ci), warnings=tuple(warnings), tables=(table,),
         inputs={"items": list(items), "ci_repetitions": int(ci_repetitions)},
+        draw=draw,
     )
 
 
@@ -272,7 +286,7 @@ def run_item_diagnostics(df: pd.DataFrame, items: list[str], construct_confirmed
         result = diagnose_items(df, list(items), reverse_keyed=tuple(reverse_keyed),
                                 reverse_source=reverse_source, resamples=int(resamples),
                                 items_confirmed=bool(items_confirmed))
-        png = make_item_diagnostics_chart(result)
+        png, draw = _drawn(make_item_diagnostics_chart, result)
     table = result.table()
     summary = (f"Cronbach’s α = {result.alpha.text()}; McDonald’s ω = {result.omega.text()}; "
                f"k = {len(result.items)}, n = {result.n_complete}.")
@@ -283,6 +297,7 @@ def run_item_diagnostics(df: pd.DataFrame, items: list[str], construct_confirmed
                             tuple(tuple(row) for row in table.rows)),),
         inputs={"items": list(items), "resamples": int(resamples),
                 "reverse_keyed": list(reverse_keyed), "items_confirmed": bool(items_confirmed)},
+        draw=draw,
     )
 
 
@@ -291,7 +306,7 @@ def run_factor(df: pd.DataFrame, items: list[str], method: str, count: int,
     result = analyze_factor_exploration(
         df, list(items), method, int(count), rotation, bool(confirmed),
     )
-    png = make_factor_chart(result)
+    png, draw = _drawn(make_factor_chart, result)
     report = format_factor_report(result)
     columns = (
         "Variable",
@@ -312,6 +327,7 @@ def run_factor(df: pd.DataFrame, items: list[str], method: str, count: int,
         summary=factor_main(result), warnings=tuple(result.warnings), tables=(table,),
         inputs={"items": list(items), "method": method, "count": int(count),
                 "rotation": rotation},
+        draw=draw,
     )
 
 
@@ -321,11 +337,12 @@ def run_correlation(df: pd.DataFrame, x: str, y: str, method: str, scale_x: str,
     analysis = analyze_correlation(df, x, y, method, scale_x, scale_y, bool(confirmed))
     text = format_correlation_report(analysis)
     warnings = _join_warnings(analysis.warnings)
-    png = make_correlation_chart(analysis)
+    png, draw = _drawn(make_correlation_chart, analysis)
     return AnalysisRun(
         "correlation", "Bivariate correlation", text + "\n\n" + warnings, png, analysis,
         summary=text, warnings=tuple(analysis.warnings),
         inputs={"x": x, "y": y, "method": method, "scale_x": scale_x, "scale_y": scale_y},
+        draw=draw,
     )
 
 
@@ -338,7 +355,7 @@ def run_matrix(df: pd.DataFrame, items: list[str], method: str, confirmed: bool)
         "No significance tests or p-values are calculated for this matrix."
     )
     warnings = _join_warnings(analysis.warnings)
-    png = make_correlation_matrix_chart(analysis)
+    png, draw = _drawn(make_correlation_matrix_chart, analysis)
     rows = ["\t".join(["Variable", *analysis.names])]
     cells = []
     for name, row in zip(analysis.names, analysis.coefficients):
@@ -351,6 +368,7 @@ def run_matrix(df: pd.DataFrame, items: list[str], method: str, confirmed: bool)
         text + "\n\n" + "\n".join(rows) + "\n\n" + warnings, png, analysis,
         summary=text, warnings=tuple(analysis.warnings), tables=(table,),
         inputs={"items": list(items), "method": method},
+        draw=draw,
     )
 
 
@@ -394,7 +412,7 @@ def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjus
 
 def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_chi_square(df, a, b, bool(confirmed))
-    png = make_chi_square_chart(analysis)
+    png, draw = _drawn(make_chi_square_chart, analysis)
     report = format_chi_square_report(analysis)
     return AnalysisRun(
         "chi", "Chi-square independence",
@@ -402,6 +420,7 @@ def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> Analysi
         summary=summarize_chi_square(analysis),
         interpretation=interpret_chi_square(analysis),
         warnings=tuple(analysis.warnings), inputs={"a": a, "b": b},
+        draw=draw,
     )
 
 
@@ -412,12 +431,13 @@ def run_groups(df: pd.DataFrame, group: str, outcome: str, method: str, scale: s
         df, group, outcome, method, scale, bool(independent), bool(assumptions),
     )
     text = format_group_comparison(comparison)
-    png = make_group_comparison_chart(comparison)
+    png, draw = _drawn(make_group_comparison_chart, comparison)
     return AnalysisRun(
         "groups", "Independent-group comparison",
         text + "\n\n" + _join_warnings(comparison.warnings), png, comparison,
         summary=text, warnings=tuple(comparison.warnings),
         inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
+        draw=draw,
     )
 
 
@@ -427,7 +447,7 @@ def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: st
         df, before, after, method, scale, bool(same_people), bool(assumptions),
     )
     report = format_paired_report(analysis)
-    png = make_paired_chart(analysis)
+    png, draw = _drawn(make_paired_chart, analysis)
     return AnalysisRun(
         "paired", "Paired comparison",
         report + "\n\n" + _join_warnings(analysis.warnings), png, analysis,
@@ -436,6 +456,7 @@ def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: st
         interpretation=paired_interpretation(analysis),
         warnings=tuple(analysis.warnings),
         inputs={"before": before, "after": after, "method": method, "scale": scale},
+        draw=draw,
     )
 
 
@@ -444,7 +465,7 @@ def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: 
     analysis = analyze_omnibus(
         df, group, outcome, method, scale, bool(independent), bool(assumptions),
     )
-    png = make_omnibus_chart(analysis)
+    png, draw = _drawn(make_omnibus_chart, analysis)
     report = format_omnibus_report(analysis)
     return AnalysisRun(
         "omnibus", "ANOVA / Kruskal–Wallis",
@@ -453,6 +474,7 @@ def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: 
         interpretation=interpret_omnibus(analysis),
         warnings=tuple(analysis.warnings),
         inputs={"group": group, "outcome": outcome, "method": method, "scale": scale},
+        draw=draw,
     )
 
 
@@ -495,6 +517,7 @@ def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
         warnings=(*omnibus.warnings, *comparisons.warnings),
         tables=(ResultTable("Post-hoc pairwise comparisons", columns, rows),),
         inputs={**omnibus.inputs, "posthoc": comparisons.method},
+        draw=omnibus.draw,
     )
 
 
@@ -503,7 +526,7 @@ def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
     result = analyze_repeated(
         df, list(items), method, scale, bool(same_people), bool(assumptions),
     )
-    png = make_repeated_chart(result)
+    png, draw = _drawn(make_repeated_chart, result)
     report = format_repeated_report(result)
     table = ResultTable(
         "Holm-adjusted pairwise comparisons",
@@ -521,6 +544,7 @@ def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
         summary=repeated_main(result), interpretation=repeated_brief(result),
         warnings=tuple(result.warnings), tables=(table,),
         inputs={"items": list(items), "method": method, "scale": scale},
+        draw=draw,
     )
 
 
@@ -529,7 +553,7 @@ def run_regression(df: pd.DataFrame, outcome: str, predictors: list[str],
                    confirmed: bool, hc3: bool = False) -> AnalysisRun:
     chosen = [name for name in predictors if name != outcome]
     result = analyze_regression(df, outcome, chosen, bool(confirmed), bool(hc3))
-    png = make_regression_chart(result)
+    png, draw = _drawn(make_regression_chart, result)
     report = format_regression_report(result)
     summary = (
         f"N = {result.n_complete} | R² = {result.r_squared:.3f} | "
@@ -542,6 +566,7 @@ def run_regression(df: pd.DataFrame, outcome: str, predictors: list[str],
         summary=summary, interpretation=regression_brief(result),
         warnings=tuple(result.warnings),
         inputs={"outcome": outcome, "predictors": chosen, "hc3": bool(hc3)},
+        draw=draw,
     )
 
 
@@ -549,7 +574,7 @@ def run_logistic(df: pd.DataFrame, outcome: str, predictors: list[str],
                  confirmed: bool) -> AnalysisRun:
     chosen = [name for name in predictors if name != outcome]
     result = binary_logistic_regression(df, outcome, chosen, bool(confirmed))
-    png = make_logistic_chart(result)
+    png, draw = _drawn(make_logistic_chart, result)
     report = format_logistic_report(result)
     table = ResultTable(
         "Odds ratios and 95% confidence intervals",
@@ -565,13 +590,14 @@ def run_logistic(df: pd.DataFrame, outcome: str, predictors: list[str],
         summary=logistic_main(result), interpretation=logistic_brief(result),
         warnings=tuple(result.warnings), tables=(table,),
         inputs={"outcome": outcome, "predictors": chosen},
+        draw=draw,
     )
 
 
 def run_ancova(df: pd.DataFrame, outcome: str, group: str, covariates: list[str],
                mode: str, confirmed: bool) -> AnalysisRun:
     result = analyze_ancova(df, outcome, group, list(covariates), mode, bool(confirmed))
-    png = make_ancova_chart(result)
+    png, draw = _drawn(make_ancova_chart, result)
     report = format_ancova_report(result)
     means = ResultTable(
         "Adjusted group means at covariate reference",
@@ -597,6 +623,7 @@ def run_ancova(df: pd.DataFrame, outcome: str, group: str, covariates: list[str]
         warnings=tuple(result.warnings), tables=(means, pairs),
         inputs={"outcome": outcome, "group": group, "covariates": list(covariates),
                 "mode": mode},
+        draw=draw,
     )
 
 
@@ -633,13 +660,15 @@ def run_batch_correlation(df: pd.DataFrame, focal: str, others: list[str], metho
         method_lines.append(f"Magnitude labels: {MAGNITUDE_RULES[family.magnitude_rule][0]}.")
     interpretation = family.interpretation(language)
     report = _family_report(table, interpretation, method_lines, family.warnings)
+    png, draw = _drawn(correlation_forest, family)
     return AnalysisRun(
-        "batch_correlation", table.title, report, correlation_forest(family), result=family,
+        "batch_correlation", table.title, report, png, result=family,
         summary="\n".join(interpretation), interpretation="\n".join(interpretation),
         guide="\n".join(method_lines), warnings=tuple(family.warnings),
         tables=(ResultTable(table.title, table.columns, table.rows),),
         inputs={"focal": focal, "others": list(others), "method": method, "adjust": adjust,
-                "spearman_p": spearman_p, "seed": family.seed, "resamples": family.resamples})
+                "spearman_p": spearman_p, "seed": family.seed, "resamples": family.resamples},
+        draw=draw)
 
 
 def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale: str,
@@ -679,13 +708,15 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
     extra = family.tables()[1:] if hasattr(family, "tables") else ()
     interpretation = interpret_groups(family, language)
     report = _family_report(table, interpretation, method_lines, family.warnings, extra)
+    # Its own copy of the columns drawn, so that the table can change or go.
+    png, draw = _drawn(group_boxplots, df[list(dict.fromkeys([group, *outcomes]))].copy(), family)
     return AnalysisRun(
-        "batch_groups", table.title, report, group_boxplots(df, family), result=family,
+        "batch_groups", table.title, report, png, result=family,
         summary="\n".join(interpretation), interpretation="\n".join(interpretation),
         guide="\n".join(method_lines), warnings=tuple(family.warnings),
         tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in (table, *extra)),
         inputs={"group": group, "outcomes": list(outcomes), "adjust": adjust,
-                "two_group_method": two_group_method if count == 2 else None})
+                "two_group_method": two_group_method if count == 2 else None}, draw=draw)
 
 
 # ------------------------------------------------- Stage 37 (Issue #66): models
@@ -718,7 +749,7 @@ def run_process(df: pd.DataFrame, *, model: str, x: str, y: str, mediators=(), w
     result = fit_process(df, spec)
     sensitivity_result = (sensitivity_simulation(result, replications=int(sensitivity))
                           if int(sensitivity) else None)
-    png = make_process_chart(result)
+    png, draw = _drawn(make_process_chart, result)
     report = format_process_report(result, sensitivity_result, language)
     tables = tuple(ResultTable(t.title, t.columns, t.rows)
                    for t in process_tables(result, language, sensitivity_result))
@@ -737,7 +768,7 @@ def run_process(df: pd.DataFrame, *, model: str, x: str, y: str, mediators=(), w
         PROCESS_SECTIONS[spec.model], PROCESS_TITLES[spec.model], report, png, result,
         summary=process_summary(result, language), interpretation="\n".join(interpretation),
         guide=methods_text(result, language), warnings=tuple(notes(result, language)),
-        tables=tables, inputs=inputs)
+        tables=tables, inputs=inputs, draw=draw)
 
 
 LINEAR_MODEL_MESSAGE = ("Review linearity, independence, outliers, the measurement level of "
@@ -771,12 +802,13 @@ def run_linear_model(df: pd.DataFrame, outcome: str, predictors=(), factors=(), 
         "unit of its predictor (or for a category against its reference category) with the "
         "other terms held constant; it is an association, not a causal effect."
         + (f" Dummy coding: {references}." if references else ""))
+    png, draw = _drawn(make_linear_model_chart, result)
     return AnalysisRun(
         "linear_model", "Linear model with categorical covariates", format_linear_report(result),
-        make_linear_model_chart(result), result, summary=summary, interpretation=interpretation,
+        png, result, summary=summary, interpretation=interpretation,
         warnings=tuple(result.warnings),
         tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in linear_tables(result)),
         inputs={"outcome": outcome, "predictors": list(predictors or ()),
                 "factors": list(factors or ()), "product": list(product or ()),
                 "reference": reference, "references": dict(result.references),
-                "center": bool(center), "hc3": bool(hc3), "missing": "listwise"})
+                "center": bool(center), "hc3": bool(hc3), "missing": "listwise"}, draw=draw)

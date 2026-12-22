@@ -25,6 +25,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 from scipy import stats  # noqa: E402
 
+from figure_numbers import savefig  # noqa: E402
+
 COLORS = ("#2755A1", "#C2410C", "#15803D", "#7C3AED", "#B91C1C", "#0E7490")
 NOTE = ("Note. Estimates are conditional associations in the data as analysed; “effect” is "
         "the conventional name of these model quantities and does not establish causation.")
@@ -32,7 +34,7 @@ NOTE = ("Note. Estimates are conditional associations in the data as analysed; �
 
 def _png(fig) -> bytes:
     buffer = BytesIO()
-    fig.savefig(buffer, format="png", dpi=110)
+    savefig(fig, buffer, format="png", dpi=110)
     plt.close(fig)
     return buffer.getvalue()
 

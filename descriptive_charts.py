@@ -12,6 +12,7 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
+from figure_numbers import savefig
 from variable_rules import looks_like_identifier
 
 
@@ -59,7 +60,7 @@ def make_descriptive_chart(values: pd.Series, scale: str) -> bytes:
         fig.tight_layout()
 
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=110)
+        savefig(fig, buffer, format="png", dpi=110)
         return buffer.getvalue()
     finally:
         plt.close(fig)

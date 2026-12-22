@@ -264,3 +264,17 @@ The interface around the Handbook: its page, its search, the link beside each pa
 | `help.handbook.open` | Open the Handbook | Atvērt rokasgrāmatu | Открыть справочник |
 | `palette.group.handbook` | Handbook | Rokasgrāmata | Справочник |
 | `sample.handbook` | Handbook study | Rokasgrāmatas pētījums | Исследование справочника |
+
+## Numbers in the report (D34)
+
+The choice stands beside the report's language on *Reports*. The last two texts are sentences of the report itself: the note in its appendix, and the note under a figure that could not be drawn again.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `reports.numbers` | Numbers in the report | Skaitļi atskaitē | Числа в отчёте |
+| `reports.numbers.point` | Decimal point: .013 | Decimālpunkts: .013 | Десятичная точка: .013 |
+| `reports.numbers.comma` | Decimal comma: 0,013 | Decimālkomats: 0,013 | Десятичная запятая: 0,013 |
+| `reports.numbers_hint` | Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated. | Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta. | Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано. |
+| `reports.drawing` | Drawing the figures with a decimal comma… | Zīmē attēlus ar decimālkomatu… | Рисунки перерисовываются с десятичной запятой… |
+| `research_report.TEXT` `numbers_comma` | Numbers in this report have a decimal comma and a zero before it. Only the way of writing differs from the program: every value is the one it saved. | Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma saglabājusi. | Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. От программы отличается только запись: каждое значение — то, которое она сохранила. |
+| `research_report.TEXT` `figure_point` | Decimals in this figure, if it has any, are written with a point: it could not be drawn again. | Ja šajā attēlā ir decimālskaitļi, tie rakstīti ar punktu: attēlu nevarēja uzzīmēt no jauna. | Если на этом рисунке есть десятичные числа, они записаны с точкой: перерисовать его не удалось. |

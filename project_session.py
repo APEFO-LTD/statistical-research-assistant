@@ -29,6 +29,7 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+import re
 import sqlite3
 import weakref
 
@@ -109,15 +110,17 @@ class Recalculation:
     files: tuple[Path, ...]
 
 
-def recalculate(plan: Recalculation):
+def recalculate(plan: Recalculation, language: str = "en"):
     """The run again on the exact stored table, or None when that version is
-    gone or the calculation fails. Safe to call from a worker thread."""
+    gone or the calculation fails. Safe to call from a worker thread.
+    ``language``: of the few reports that are written in the interface's."""
     from workspace_methods import run_method
 
     frame = load_verified(plan.files, plan.dataset_sha256)
     if frame is None:
         return None
     temp = ResearchSession()
+    temp.language = language
     temp.set_dataset(frame, plan.dataset_name)
     for name, level in plan.levels.items():
         if level in LEVELS and level != "unknown" and name in temp.variables:
@@ -130,6 +133,13 @@ def recalculate(plan: Recalculation):
         return run_method(plan.method, temp, plan.roles, plan.options, plan.confirms)
     except Exception:
         return None
+
+
+def _languages(report: str, current: str) -> tuple[str, ...]:
+    """The languages a saved report may be written in, the likeliest first."""
+    seen = ("ru" if re.search(r"[а-яё]", report, re.I) else
+            "lv" if re.search(r"[āčēģīķļņšūž]", report, re.I) else "en")
+    return tuple(dict.fromkeys((seen, current, "en", "lv", "ru")))
 
 
 def _release_at_exit(reference: "weakref.ReferenceType[ProjectBinding]") -> None:
@@ -477,6 +487,30 @@ class ProjectBinding:
         entry.run = run
         self._saved_runs[entry.id] = id(run)
         return True
+
+    async def drawable(self, entry) -> bool:
+        """Whether the entry's own figure can be drawn again (D34: with a
+        decimal comma, for the report).
+
+        A result calculated in this session can. One read from the project is
+        calculated once more on its exact table and taken only if its report
+        is the saved one, word for word; otherwise the entry stays as it is,
+        and nothing is reported on it: only its figure is at stake here."""
+        if entry.run.draw is not None:
+            return True
+        plan = self.recalculation(entry)
+        if plan is None:
+            return False
+        generation = self.generation
+        for language in _languages(entry.run.report, self.session.language):
+            run = await asyncio.to_thread(recalculate, plan, language)
+            if generation != self.generation or entry not in self.session.results:
+                return False
+            if run is not None and run.draw is not None and same_report(run, entry.run):
+                entry.run = run
+                self._saved_runs[entry.id] = id(run)
+                return True
+        return False
 
     async def verify_restored(self) -> int:
         """Recalculate restored results in the background; returns how many matched."""

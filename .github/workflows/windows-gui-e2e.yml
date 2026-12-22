@@ -53,6 +53,8 @@ on:
       # workspace_export.py and workspace_library.py are covered by workspace_*.py.
       - "research_workflow.py"
       - "research_report.py"
+      - "number_style.py"
+      - "figure_numbers.py"
       - "interpretation_docx.py"
       - "report_docx.py"
       - "analysis_runs.py"

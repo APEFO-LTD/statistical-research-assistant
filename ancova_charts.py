@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_ancova_chart(result) -> bytes:
     fig, axes = plt.subplots(
@@ -83,7 +85,7 @@ def make_ancova_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(.02, .11, .99, .87))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

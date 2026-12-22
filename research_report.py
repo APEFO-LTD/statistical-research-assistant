@@ -33,14 +33,21 @@ Rules (spec §11):
   checks), and the editable table *Hypotheses and evidence*
   (:func:`evidence_table`). Every line names its hypothesis, so no paragraph
   is written twice; nothing says whether a hypothesis is supported.
+* A report can have a decimal comma (``ReportInputs.numbers``, docs D34).
+  Then the engine's saved texts and tables are written in that notation
+  before anything is planned (:func:`in_notation`), the figures come drawn
+  with it, and the appendix says so. The researcher's own words, names,
+  version numbers and dates are never rewritten.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 import re
 from typing import Iterable
+
+from number_style import PROGRAM, NumberStyle
 
 SECTIONS = (
     "title", "question", "hypotheses", "data", "instruments", "reliability", "preparation",
@@ -107,6 +114,11 @@ TEXT = {
         "limit.reliability": "Reliability below .70: {titles}.",
         "appendix_columns": ("#", "Result", "Method and options", "Dataset version", "Run"),
         "libraries": "Software: {items}.",
+        "numbers_comma": "Numbers in this report have a decimal comma and a zero before it. "
+                         "Only the way of writing differs from the program: every value is the "
+                         "one it saved.",
+        "figure_point": "Decimals in this figure, if it has any, are written with a point: it "
+                        "could not be drawn again.",
         "figure_title": "Figure of the result “{title}”",
         "task": "Research task: {title}",
         # Stage 37.0b: the hypothesis rows and the hypotheses-and-evidence table.
@@ -242,6 +254,11 @@ TEXT = {
         "limit.reliability": "Ticamība zem .70: {titles}.",
         "appendix_columns": ("#", "Rezultāts", "Metode un iestatījumi", "Datu versija", "Aprēķins"),
         "libraries": "Programmatūra: {items}.",
+        "numbers_comma": "Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No "
+                         "programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma "
+                         "saglabājusi.",
+        "figure_point": "Ja šajā attēlā ir decimālskaitļi, tie rakstīti ar punktu: attēlu "
+                        "nevarēja uzzīmēt no jauna.",
         "figure_title": "Rezultāta “{title}” attēls",
         "task": "Pētījuma uzdevums: {title}",
         # Stage 37.0b. LV drafts — needs native review.
@@ -376,6 +393,11 @@ TEXT = {
         "limit.reliability": "Надёжность ниже .70: {titles}.",
         "appendix_columns": ("№", "Результат", "Метод и параметры", "Версия данных", "Расчёт"),
         "libraries": "Программное обеспечение: {items}.",
+        "numbers_comma": "Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. "
+                         "От программы отличается только запись: каждое значение — то, которое "
+                         "она сохранила.",
+        "figure_point": "Если на этом рисунке есть десятичные числа, они записаны с точкой: "
+                        "перерисовать его не удалось.",
         "figure_title": "Рисунок результата «{title}»",
         "task": "Исследовательская задача: {title}",
         # Stage 37.0b. RU drafts — needs native review.
@@ -470,6 +492,11 @@ def text(language: str, key: str, **values) -> str:
     return value.format(**values) if values and isinstance(value, str) else value
 
 
+def _sentence(numbers: NumberStyle, language: str, key: str, **values) -> str:
+    """A sentence of the report whose own wording holds a number (.70)."""
+    return numbers(text(language, key)).format(**values)
+
+
 # ------------------------------------------------------------------ inputs
 @dataclass
 class ResultInfo:
@@ -484,6 +511,7 @@ class ResultInfo:
     figure_title: str = ""
     figure_note: str = ""
     figure_from_studio: bool = False
+    figure_kept: bool = False           # it could not be drawn in the report's notation
     interpretation: str = ""
     warnings: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
@@ -590,6 +618,8 @@ class ReportInputs:
     # Review A: hypotheses withdrawn from the plan after results, as
     # (withdrawal record, the records written for it before), oldest first.
     removed: list = field(default_factory=list)
+    # How numbers are written, with the names it must not touch (D34).
+    numbers: NumberStyle = PROGRAM
 
 
 # -------------------------------------------------------------------- plan
@@ -717,10 +747,55 @@ def _result_blocks(results: list[ResultInfo], counts: dict[int, int], writer: _W
 
 
 def _figure(result: ResultInfo, language: str) -> Item:
+    note = result.figure_note
+    if result.figure_kept:
+        note = (note.strip() + " " + text(language, "figure_point")).strip()
     return Item("figure", image=result.figure,
                 title=result.figure_title or text(language, "figure_title", title=result.title),
-                note=result.figure_note, studio=result.figure_from_studio,
-                section=result.method)
+                note=note, studio=result.figure_from_studio, section=result.method)
+
+
+# ------------------------------------------------------ notation of numbers (D34)
+def in_notation(inputs: ReportInputs) -> ReportInputs:
+    """The engine's saved texts, tables, estimates and warnings written with
+    the report's decimal mark; the same inputs when that is the program's.
+
+    Called once, before planning, so every section (and every comparison of
+    two texts) sees one notation. A chart's title and note come written
+    already: only the chart knows which words are the researcher's
+    (``ChartState.report_figure``)."""
+    numbers = inputs.numbers
+    if not numbers.changes:
+        return inputs
+
+    def rows(result):
+        return tuple(replace(row, parameter=numbers(row.parameter), estimate=numbers(row.estimate),
+                             ci=numbers(row.ci), p=numbers(row.p)) for row in result.rows)
+
+    def estimate(row):
+        parameter, value, ci, p, *rest = row
+        adjusted = rest[0] if rest else None
+        return (*numbers.all((parameter, value, ci, p)),
+                None if adjusted is None else (adjusted[0], numbers(adjusted[1])))
+
+    results = [replace(r, report=numbers(r.report), interpretation=numbers(r.interpretation),
+                       warnings=numbers.all(r.warnings), rows=rows(r),
+                       tables=tuple(_WrittenTable(numbers(t.title or ""), numbers.all(t.columns),
+                                                  tuple(numbers.all(row) for row in t.rows))
+                                    for t in r.tables))
+               for r in inputs.results]
+    evidence = {key: replace(e, results=tuple(
+        replace(r, estimates=tuple(estimate(row) for row in r.estimates),
+                warnings=numbers.all(r.warnings)) for r in e.results))
+        for key, e in inputs.evidence.items()}
+    return replace(inputs, results=results, evidence=evidence)
+
+
+@dataclass(frozen=True)
+class _WrittenTable:
+    title: str
+    columns: tuple
+    rows: tuple
 
 
 # ------------------------------------------ hypotheses and evidence (Stage 37.0b)
@@ -741,9 +816,9 @@ def _ui(language: str, key: str, **values) -> str:
     return t(language, key, **values)
 
 
-def _alpha(value) -> str:
+def _alpha(value, numbers: NumberStyle = PROGRAM) -> str:
     try:
-        return f"{float(value):g}"
+        return numbers(f"{float(value):g}")
     except (TypeError, ValueError):
         return str(value)
 
@@ -843,7 +918,8 @@ def _priority(language: str, value) -> str:
     return text(language, key) if key in TEXT["en"] else str(value)
 
 
-def record_lines(evidence: HypothesisEvidence, language: str) -> list[str]:
+def record_lines(evidence: HypothesisEvidence, language: str,
+                 numbers: NumberStyle = PROGRAM) -> list[str]:
     """Every decision recorded for the hypothesis, oldest first, with its
     reason; a withdrawn one stays, followed by its withdrawal. A designation
     changed after results without a record is listed too. Each line names
@@ -871,8 +947,8 @@ def record_lines(evidence: HypothesisEvidence, language: str) -> list[str]:
                         what=text(language, f"what.{what}"),
                         version=record.get("plan_version") or "—",
                         runs=int(record.get("results_in_project") or 0), when=when, reason=reason,
-                        **{"from": _change_value(language, what, detail.get("from")),
-                           "to": _change_value(language, what, detail.get("to"))})
+                        **{"from": _change_value(language, what, detail.get("from"), numbers),
+                           "to": _change_value(language, what, detail.get("to"), numbers)})
         elif kind == "deviation":
             what = detail.get("what") if f"what.{detail.get('what')}" in TEXT["en"] else "other"
             change = ""
@@ -902,12 +978,12 @@ def record_lines(evidence: HypothesisEvidence, language: str) -> list[str]:
     return lines
 
 
-def _change_value(language: str, what: str, value) -> str:
+def _change_value(language: str, what: str, value, numbers: NumberStyle = PROGRAM) -> str:
     """A direction, α or wording as a plan change names it."""
     if what == "direction" and value in ("two-sided", "greater", "less"):
         return _ui(language, f"plan.direction.{value}")
     if what == "alpha":
-        return _alpha(value)
+        return _alpha(value, numbers)
     if what in ("method", "variables"):
         # Review B: the planned method ({"method", "options"}) or variables.
         if what == "method" and isinstance(value, dict) and not value.get("method"):
@@ -954,7 +1030,8 @@ def _link(language: str, result: EvidenceResult, number: int) -> str:
                 version=result.calculated_for or "—")
 
 
-def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: str) -> list[Item]:
+def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: str,
+                    numbers: NumberStyle = PROGRAM) -> list[Item]:
     """The block a hypothesis gains in the Hypotheses section (Stage 37.0b):
     its direction, α and plan version; the analyses that test it (method,
     number of tests, correction, whether the latest result is current and in
@@ -968,7 +1045,7 @@ def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: st
     number = evidence.number
     items = [Item("note", text(language, "hyp_direction", number=number,
                                direction=_ui(language, f"plan.direction.{evidence.direction}"),
-                               alpha=_alpha(evidence.alpha),
+                               alpha=_alpha(evidence.alpha, numbers),
                                version=evidence.plan_version or "—"))]
     lines = []
     for analysis in evidence.analyses:
@@ -997,14 +1074,14 @@ def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: st
     if evidence.others:
         items.append(Item("note", text(language, "others", count=evidence.others,
                                        number=number)))
-    records = record_lines(evidence, language)
+    records = record_lines(evidence, language, numbers)
     if records:
         items.append(Item("note", text(language, "records_title", number=number)))
         items.append(Item("list", "\n".join(records)))
     else:
         items.append(Item("note", text(language, "records_none", number=number)))
     limits = [line if line.endswith((".", "!", "?")) else line + "."
-              for line in dict.fromkeys(_one_line(check_message(check, language))
+              for line in dict.fromkeys(numbers(_one_line(check_message(check, language)))
                                         for check in evidence.checks)]
     if limits:
         items.append(Item("warning" if any(c.state == "open" for c in evidence.checks)
@@ -1033,7 +1110,7 @@ def removed_hypotheses(project, current_ids) -> list[tuple[dict, tuple[dict, ...
     return found
 
 
-def removed_rows(removed, language: str) -> list[Item]:
+def removed_rows(removed, language: str, numbers: NumberStyle = PROGRAM) -> list[Item]:
     """Review A: each hypothesis withdrawn from the plan after results, with
     its last saved wording, the plan version, the reason, and every decision
     recorded for it before (so nothing recorded leaves the report)."""
@@ -1049,11 +1126,13 @@ def removed_rows(removed, language: str) -> list[Item]:
                           version=record.get("plan_version") or "—",
                           runs=int(record.get("results_in_project") or 0),
                           when=_when(record.get("at")), reason=_one_line(record.get("reason"))))
-        lines += record_lines(HypothesisEvidence(number, records=tuple(earlier)), language)
+        lines += record_lines(HypothesisEvidence(number, records=tuple(earlier)), language,
+                              numbers)
     return [Item("note", text(language, "removed_title")), Item("list", "\n".join(lines))]
 
 
-def _limitations(language: str, result: EvidenceResult) -> str:
+def _limitations(language: str, result: EvidenceResult,
+                 numbers: NumberStyle = PROGRAM) -> str:
     from research_workflow import check_message
 
     parts = []
@@ -1064,7 +1143,7 @@ def _limitations(language: str, result: EvidenceResult) -> str:
               if _SMALL_GROUP.search(w or "") or _UNEQUAL.search(w or "")]
     if result.complete is not None and result.rows and result.complete < result.rows:
         parts.append(text(language, "cell.missing", complete=result.complete, rows=result.rows))
-    parts += [_one_line(check_message(check, language)) for check in result.checks]
+    parts += [numbers(_one_line(check_message(check, language))) for check in result.checks]
     sentences = [part if part.endswith((".", "!", "?")) else part + "."
                  for part in dict.fromkeys(p.strip() for p in parts) if part]
     return " ".join(sentences) or "—"
@@ -1102,7 +1181,7 @@ def evidence_table(inputs: ReportInputs, language: str) -> list[Item]:
                          text(language, "cell.review", reviewed=result.reviewed,
                               total=result.assumptions,
                               note=text(language, f"note.{result.note}")),
-                         _limitations(language, result)))
+                         _limitations(language, result, inputs.numbers)))
     return [Item("table", title=text(language, "evidence"),
                  columns=text(language, "evidence_columns"), rows=tuple(rows)),
             Item("note", text(language, "evidence_note"))]
@@ -1112,6 +1191,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     """The fifteen-section plan of the report (sections without content are
     left out; the researcher chose ``inputs.sections``)."""
     language = inputs.language if inputs.language in TEXT else "en"
+    inputs, numbers = in_notation(inputs), inputs.numbers
     results, counts = _merge(list(inputs.results))
     writer = _Writer()
     wanted = set(inputs.sections)
@@ -1153,8 +1233,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
             hypotheses.append(Item("note", text(language, "planned", number=number)))
         evidence = inputs.evidence.get(str(hypothesis.get("id") or ""))
         if evidence is not None:
-            hypotheses += hypothesis_rows(evidence, hypothesis, language)
-    hypotheses += removed_rows(inputs.removed, language)
+            hypotheses += hypothesis_rows(evidence, hypothesis, language, numbers)
+    hypotheses += removed_rows(inputs.removed, language, numbers)
     table = evidence_table(inputs, language)
     if table:
         hypotheses += table
@@ -1183,9 +1263,9 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     reliability_items = _result_blocks(measurement, counts, writer, language, figures=False)
     low = [(r, found) for r in measurement if (found := low_reliability(r))]
     for result, (parameter, value) in low:
-        reliability_items.append(Item("warning", text(language, "low_reliability",
-                                                      parameter=parameter, value=value,
-                                                      title=result.title)))
+        reliability_items.append(Item("warning", _sentence(
+            numbers, language, "low_reliability", parameter=parameter, value=value,
+            title=result.title)))
     add("reliability", reliability_items)
 
     # 7. Data preparation
@@ -1244,8 +1324,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if post_hoc:
         limits.append(text(language, "limit.post_hoc", count=post_hoc))
     if low:
-        limits.append(text(language, "limit.reliability",
-                           titles="; ".join(f"{r.title} ({p} = {v})" for r, (p, v) in low)))
+        limits.append(_sentence(numbers, language, "limit.reliability", titles="; ".join(
+            f"{r.title} ({p} = {v})" for r, (p, v) in low)))
     small = [r.title for r in results if any(_SMALL_GROUP.search(w) for w in r.warnings)]
     if small:
         limits.append(text(language, "limit.small_groups", titles="; ".join(small)))
@@ -1282,20 +1362,34 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if inputs.libraries:
         appendix.append(Item("note", text(language, "libraries", items=", ".join(
             f"{k} {v}" for k, v in sorted(inputs.libraries.items())))))
+    if numbers.changes:
+        appendix.append(Item("note", text(language, "numbers_comma")))
     add("appendix", appendix if results else [])
 
     return ReportPlan(title=inputs.title, project=inputs.project, language=language,
                       sections=tuple(sections), versions=versions, results=len(results))
 
 
-def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str = "") -> ResultInfo:
-    """A workspace ``ResultEntry`` as report input (only saved output)."""
+def names_in(entries) -> tuple:
+    """What the researcher named in these results: variables and group labels.
+    A name such as ``dose 1.5 mg`` stays as it is in every notation."""
+    found = []
+    for entry in entries:
+        provenance = entry.provenance or {}
+        found += [entry.roles, provenance.get("variables"), provenance.get("groups")]
+    return tuple(item for item in found if item)
+
+
+def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str = "",
+                numbers: NumberStyle = PROGRAM) -> ResultInfo:
+    """A workspace ``ResultEntry`` as report input (only saved output). A
+    chart from Chart Studio is drawn for the report here, in ``numbers``."""
     from report_docx import _studio_figure
 
     run = entry.run
     evidence = run.evidence()
     provenance = entry.provenance or {}
-    studio = _studio_figure(entry)
+    studio = _studio_figure(entry, numbers)
     figure, figure_title, figure_note = studio if studio else (run.png, "", "")
     complete = evidence.n_complete
     if complete is None and provenance.get("complete") is not None:

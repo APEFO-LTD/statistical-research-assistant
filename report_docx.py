@@ -38,6 +38,7 @@ from docx.shared import Inches, Pt
 
 import app_identity
 from interpretation_docx import _figure_body, _style, _table_borders
+from number_style import PROGRAM
 
 MAX_BLOCKS = 200
 MAX_TABLE_CELLS = 20_000
@@ -129,13 +130,13 @@ class ReportBlock:
     figure_from_studio: bool = False
 
 
-def _studio_figure(entry):
+def _studio_figure(entry, numbers=PROGRAM):
     """(png, title, note) of the chart view chosen for the report, or None."""
     state = getattr(entry, "charts", None)
     if state is None or getattr(state, "report", None) is None:
         return None
     try:
-        return state.report_figure()
+        return state.report_figure(numbers)
     except ValueError:
         return None          # an undrawable view: the result's own figure is used
 

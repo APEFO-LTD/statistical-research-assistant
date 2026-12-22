@@ -745,7 +745,7 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 - **The strength of a rule is kept with it** (`terms`): *usually*, *preferably*, an exception, or a value seen only in an example. A checklist may therefore never say *not met*.
 - **A profile will never touch the statistics**: no method, option, confirmation or result. It changes the look of a report and reminds. It is off until chosen, and each value shows its source.
 - **No endorsement is claimed or suggested**, and no acceptance is promised.
-- Design, gaps and order of work: `docs/ACADEMIC_REQUIREMENTS.md`. Nothing of it changes a report yet.
+- Design, gaps and order of work: `docs/ACADEMIC_REQUIREMENTS.md`. No profile is built; of the settings, the number style exists without one (D34).
 
 ## D32. Architecture: Python stays; Rust only where a measurement asks for it (owner)
 
@@ -758,3 +758,21 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 - Core positioning: *From hypothesis to evidence.* Markets: Latvia, then the Baltic countries, then Europe. Audiences: students, supervisors, researchers, universities, marketing professionals and business analysts. `ROADMAP.md` opens with it.
 - The name question stays open (D25). `ROADMAP.md` no longer names a candidate: the candidates change, none has been cleared, and the repository is public.
 - The product website is a separate project with its own repository and pipeline. This repository holds only its plan.
+
+## D34. The report writes numbers as its language does
+
+**The need.** Latvian and Russian write `p = 0,013`; the program wrote `p = .013` in every language, as APA does in English. The psychology guides of RSU and DU ask for the comma and the zero before it. A student had to change every number of the Word report by hand and could not change those inside the figures.
+
+**Decisions**
+
+- **It is a setting of the report** (*Reports* → *Numbers in the report*), kept with the project, and until the researcher chooses, it is what the report's language usually has: a comma in Latvian and Russian, a point in English. This is the spelling of a language, not the rule of one university, so it needs no profile (D31). An existing project with a Latvian or Russian report gets the comma at its next export; the setting stands beside the language, and one choice brings the point back.
+- **Only the notation changes.** `number_style` rewrites finished texts and tables. Nothing is calculated, rounded or read back into a result, and the project keeps the engine's text: a saved result is recognised by that text, word for word, when its project opens.
+- **The rule comes from the guides' own examples.** `r = 0,47`, `t(50) = 2,05`, `F(2, 152) = 8,96` with whole degrees of freedom as they print it. Where a decimal comma would meet a separating one, the separator becomes a semicolon: `[0,87; 7,39]`, `F(2; 101,68)`. The English thousands comma goes (`1,999` → `1999`), because it would read as a decimal one.
+- **What only looks like a number stays:** version numbers, dates, addresses, DOIs, the names of variables and groups (`dose 1.5 mg`), and everything the researcher wrote: question, hypotheses, reasons, notes, chart titles.
+- **Text, tables and figures change together.** Each run keeps the way to draw its figure again (`AnalysisRun.draw`), and every figure is saved through one function (`figure_numbers.savefig`). Drawn again in the program's notation, the figure of every method is the same picture, byte for byte; with a comma only its texts differ. A result read from a project is calculated once more on its saved table, and that run is used only if its report is the saved one. A figure that cannot be drawn again is kept, and the report says so under it.
+- **The appendix names the notation**, so a supervisor who compares the report with the project knows why the numbers look different.
+- **Unchanged:** the screen, copied text, the English Word report and text of a single result (*Results*), the machine-readable files of the bundle, the English report.
+
+**Pinned by** `tests/test_number_style.py`: every text, table cell and estimate of every method says the same numbers in both notations, read by a reader that shares nothing with the rule; no point is left in a text or a figure; the Word report compared cell by cell in both notations.
+
+**Not in this slice:** the number of decimals by quantity, spacing, margins and the place of a figure's title; the comma on the screen, in copied text and in Chart Studio's own files; the engine's sentences, which stay English in every language.

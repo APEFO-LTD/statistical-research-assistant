@@ -19,7 +19,9 @@ from typing import Any, Callable, Mapping
 
 import pandas as pd
 
+from figure_numbers import written
 from lazy_module import OnFirstUse
+from number_style import PROGRAM, NumberStyle
 from variable_rules import looks_like_identifier
 
 # Drawing a chart imports matplotlib and SciPy: on first use (SAI Phase 6).
@@ -246,19 +248,25 @@ class ChartState:
         spec = spec or self.view
         return cs.render_pdf_pages(spec, self.data(spec))
 
-    def report_figure(self) -> tuple[bytes, str, str] | None:
+    def report_figure(self, numbers: NumberStyle = PROGRAM) -> tuple[bytes, str, str] | None:
         """(PNG without the in-image caption, title, note) of the report view.
 
         The Word report sets its own numbered caption and note; the image
         then carries only the plot. A sequential layout contributes its first
-        figure."""
+        figure. ``numbers`` is the notation of the report: the numbers the
+        chart writes follow it, the researcher's own words in it do not."""
         if self.report is None:
             return None
         spec = replace(self.views[self.report], caption_in_image=False, figure_number=None)
         data = self.data(spec)
-        png = cs.render(spec, data, "png", index=0)
-        return png, cs.figure_title(spec, 0 if cs.figure_count(spec, data) > 1 else None), \
-            cs.figure_note(spec, data, 0 if cs.figure_count(spec, data) > 1 else None)
+        index = 0 if cs.figure_count(spec, data) > 1 else None
+        numbers = numbers.naming(spec.title, spec.note, spec.x_label, spec.y_label,
+                                 spec.variables, spec.group or "", data.group_levels,
+                                 spec.x_order, [unit for _, unit in spec.units])
+        with written(numbers):
+            png = cs.render(spec, data, "png", index=0)
+        return (png, numbers(cs.figure_title(spec, index)),
+                numbers(cs.figure_note(spec, data, index)))
 
     # ------------------------------------------------------------- JSON
     def to_dict(self) -> dict[str, Any]:

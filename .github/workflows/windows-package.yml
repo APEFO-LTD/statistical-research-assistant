@@ -72,6 +72,8 @@ on:
       - "library_ask.py"
       - "research_workflow.py"
       - "research_report.py"
+      - "number_style.py"
+      - "figure_numbers.py"
       - ".github/workflows/windows-package.yml"
 
 permissions:

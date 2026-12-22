@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
 from reliability_reporting import apa_coefficient
 
 
@@ -70,7 +71,7 @@ def make_omega_chart(result, ci=None) -> bytes:
         )
         fig.tight_layout(rect=(.01, .105, .99, .865))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=125)
+        savefig(fig, buffer, format="png", dpi=125)
         return buffer.getvalue()
     finally:
         plt.close(fig)

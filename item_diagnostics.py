@@ -59,6 +59,7 @@ from typing import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
+from figure_numbers import savefig
 from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
 from variable_rules import looks_like_identifier
 
@@ -978,7 +979,7 @@ def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> b
                     color=INK)
         figure.tight_layout(rect=(0, 0.07, 1, 0.95))
         buffer = BytesIO()
-        figure.savefig(buffer, format="png", dpi=dpi, facecolor="white", metadata={
+        savefig(figure, buffer, format="png", dpi=dpi, facecolor="white", metadata={
             "Software": None, "Title": "Item diagnostics",
             "Description": describe_chart(result)})
     return buffer.getvalue()

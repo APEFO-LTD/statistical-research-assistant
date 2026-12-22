@@ -20,6 +20,7 @@ from typing import Callable
 
 import pandas as pd
 
+from number_style import PROGRAM, STYLES, NumberStyle
 from variable_rules import looks_like_identifier
 
 LEVELS = ("unknown", "id", "nominal", "ordinal", "scale")
@@ -192,18 +193,22 @@ class ReportSettings:
     title: str = ""
     sections_off: frozenset = frozenset()   # sections left out (new ones are in)
     language: str | None = None             # None: the interface language
+    # D34: "point" or "comma"; None: as usual in the report's language.
+    numbers: str | None = None
 
     def to_dict(self) -> dict:
+        chosen = {"numbers": self.numbers} if self.numbers else {}
         return {"title": self.title, "sections_off": sorted(self.sections_off),
-                "language": self.language}
+                "language": self.language, **chosen}
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "ReportSettings":
         data = data if isinstance(data, dict) else {}
-        language = data.get("language")
+        language, numbers = data.get("language"), data.get("numbers")
         return cls(title=str(data.get("title") or ""),
                    sections_off=frozenset(str(s) for s in data.get("sections_off") or ()),
-                   language=language if language in ("en", "lv", "ru") else None)
+                   language=language if language in ("en", "lv", "ru") else None,
+                   numbers=numbers if numbers in STYLES else None)
 
 
 @dataclass
@@ -601,8 +606,9 @@ class ResearchSession:
     def report_entries(self) -> list[ResultEntry]:
         return [e for e in (self.result(i) for i in self.report_order) if e is not None]
 
-    def combined_report(self, study_title: str = "") -> str:
-        """Plain-text report made ONLY of the engine's own report texts."""
+    def combined_report(self, study_title: str = "", numbers: NumberStyle = PROGRAM) -> str:
+        """Plain-text report made ONLY of the engine's own report texts, their
+        numbers written in ``numbers`` (D34)."""
         parts = []
         if study_title.strip():
             parts += [study_title.strip(), "=" * len(study_title.strip()), ""]
@@ -616,5 +622,5 @@ class ResearchSession:
             if entry.stale_reasons:
                 parts.append("Needs review: calculated before these changes: "
                              + "; ".join(entry.stale_reasons) + ".")
-            parts += ["", entry.run.report.strip(), ""]
+            parts += ["", numbers(entry.run.report.strip()), ""]
         return "\n".join(parts).rstrip() + "\n"

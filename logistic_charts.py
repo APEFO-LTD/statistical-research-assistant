@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_logistic_chart(result) -> bytes:
     y = result.actual
@@ -80,7 +82,7 @@ def make_logistic_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(.02, .11, .99, .86))
         output = BytesIO()
-        fig.savefig(output, format="png", dpi=115)
+        savefig(fig, output, format="png", dpi=115)
         return output.getvalue()
     finally:
         plt.close(fig)

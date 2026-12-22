@@ -65,7 +65,7 @@ The data are in `handbook/academic_requirements.json`. The table below, the Hand
 - **Programme.** Among the documents read, the detailed statistical rules are at this level, in the psychology programmes of RSU and DU: minimum samples, what to report for each test, decimals, the correlation table.
 - **AI tools.** LU and DU let the lecturer allow or forbid them, and both forbid giving personal data to them. RSU, LU ESZF, RTU IEVF and RTU DITEF require their use to be stated in the thesis. The LU biology guide describes a thesis as made *without* them.
 - **Common ground** of the psychology guides: name the program and its version; report the reliability of an adapted instrument first; two decimals, a decimal comma and a zero before it in Latvian; APA tables with horizontal lines.
-- **Numbers in Latvian differ from the program's.** The program writes `p = .013` in every language, as APA does in English. The RSU and DU psychology guides ask for `p = 0,013`.
+- **Numbers in Latvian differ from the program's.** On the screen the program writes `p = .013` in every language, as APA does in English. The RSU and DU psychology guides ask for `p = 0,013`, and a Latvian or Russian report is written that way (D34).
 
 ## 3. The program against these requirements
 
@@ -83,7 +83,7 @@ What the program does today, checked in the code on 2026-12-22.
 | Line spacing 1.5 | LU, RSU, RTU, DU | Double, as APA 7 asks | Setting |
 | Margins 20–30 mm by faculty | LU ESZF, RTU, DU | 25.4 mm on every side | Setting |
 | Figure title below the figure | LU ESZF, RTU | Above, as APA 7 asks | Setting |
-| Decimal comma with a zero before it | RSU and DU psychology | Point, no zero, in every language | Setting; must cover text, tables and chart labels together |
+| Decimal comma with a zero before it | RSU and DU psychology | The report (Word and text) follows its language: a comma in Latvian and Russian, in the text, the tables and the figures; *Numbers in the report* changes it (D34) | The screen, copied text and the English Word report of a single result keep the point |
 | Correlation table with each coefficient once | RSU psychology | A list of pairs, or a square matrix | A triangular Word table |
 | Minimum sample | RSU psychology (usually 30 in each compared group, 50 in a correlational study); DU psychology (preferably 50 in a sample) | Sample sizes are shown, not compared with a guide | A note, never a block |
 | AI use stated in the thesis | RSU; LU ESZF; RTU IEVF; RTU DITEF; DU | AI drafts are marked and recorded in the project | A ready sentence for the report |
@@ -133,7 +133,7 @@ Each value keeps the name of the layer it came from. Where two layers state diff
 | Kind | Settings | Effect |
 |---|---|---|
 | Appearance | `font`, `font_size_pt`, `line_spacing`, `margins_mm`, `table_title`, `figure_title` | The Word report's styles |
-| Numbers | `decimal_mark`, `leading_zero`, `decimals`, `p_decimals` | How saved numbers are written in the Word report, its tables and its figures. Rounding only; the project keeps full precision, and the provenance says which style was used |
+| Numbers | `decimal_mark` and `leading_zero` (available without a profile, D34), `decimals`, `p_decimals` | How saved numbers are written in the Word report, its tables and its figures. Rounding only; the project keeps full precision, and the appendix says which style was used |
 | Tables | `correlation_table` (`each_once`) | One triangle of the matrix with dashes on the diagonal |
 | Notes | `minimum_sample`, `minimum_statistics`, `reliability_of_scales`, `software_and_version`, `ai_disclosure` | A checklist beside the report. It shows the researcher's own number or text beside the document's sentence, its strength and its exceptions, and leaves the judgement to the researcher and the supervisor. It never says *not met*, because the documents say *usually* and *preferably*, and it never blocks an export |
 | Shown only | `pages`, `minimum_sources`, `citation` | Listed for the researcher; the program cannot measure them |
@@ -155,7 +155,7 @@ The project keeps the profile's `id`, the date it was read, the layers used, and
 
 ### Order of work
 
-1. Number style and figure-title position in the Word report, as settings of their own (useful without any profile).
+1. Settings of their own, useful without any profile: the number style (done, D34); the place of a figure's title, spacing and margins.
 2. The profile choice, its layers and its panel.
 3. The checklist.
 4. The triangular correlation table.

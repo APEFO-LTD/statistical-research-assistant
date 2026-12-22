@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_group_comparison_chart(result) -> bytes:
     """Draw descriptive distributions; do not visually assert significance."""
@@ -58,7 +60,7 @@ def make_group_comparison_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(0.03, 0.125, 0.98, 0.86))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

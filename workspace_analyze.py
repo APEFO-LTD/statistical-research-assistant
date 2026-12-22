@@ -15,6 +15,7 @@ import uuid
 
 import flet as ft
 
+from number_style import POINT, PROGRAM, STYLES, NumberStyle, usual
 import research_handbook as rh
 import workspace_components as wc
 import workspace_handbook
@@ -2376,6 +2377,21 @@ class ReportsPage:
     def language(self) -> str | None:
         return self.app.session.report.language
 
+    def number_style(self) -> NumberStyle:
+        """How the report writes numbers (D34): as the researcher chose, else
+        as usual in the report's language. Names of variables and groups are
+        the researcher's and stay as they are."""
+        from research_report import names_in
+
+        key = self.app.session.report.numbers or usual(self.report_language())
+        if key == POINT:
+            return PROGRAM
+        return NumberStyle(key).naming(*names_in(self.app.session.report_entries()))
+
+    def report_text(self) -> str:
+        """The report as plain text: what the preview shows and the TXT holds."""
+        return self.app.session.combined_report(self.study_title, self.number_style())
+
     def reset(self) -> None:
         """Another project: its report starts from its own settings; an
         override for this project's outdated results is not carried over."""
@@ -2395,7 +2411,7 @@ class ReportsPage:
         why = (ui.t("disabled.report_empty") if not s.report_order else
                ui.t("disabled.report_stale") if self._blocked() else None)
         header = wc.page_header(ui, ui.t("reports.title"), ui.t("reports.subtitle"),
-                                badge=workspace_handbook.link(app), actions=[
+                                badge=workspace_handbook.link(app), stacked=app.compact, actions=[
             wc.button(ui, ui.t("reports.export_docx"), self._export_docx, kind="primary",
                       icon=ft.Icons.DESCRIPTION_OUTLINED, disabled=disabled, tooltip=why,
                       data="reports-export-docx"),
@@ -2442,14 +2458,14 @@ class ReportsPage:
                     wc.checkbox(ui, ui.t("reports.include_stale"), self.include_stale,
                                 on_change=lambda e: self._include(bool(e.control.value)),
                                 data="reports-include-stale")], data="reports-stale")]
-            self._preview_text(s.combined_report(self.study_title))
+            self._preview_text(self.report_text())
             self.hosted_now.append(self._preview)
             preview = wc.expansion(
                 ui, wc.heading(ui, ui.t("reports.preview"), tk.TYPE_TITLE_S),
                 [ft.Container(self._preview, padding=tk.SPACE_4)],
                 key="reports-preview", opened=self.opened,
                 subtitle=wc.caption(ui, ui.t("reports.preview_hint")), data="reports-preview")
-            title = wc.text_field(ui, ui.t("reports.study_title"), self.study_title, width=520,
+            title = wc.text_field(ui, ui.t("reports.study_title"), self.study_title, width=480,
                                   on_change=self._set_title, data="reports-study-title")
             title.on_blur = title.on_submit = self._save_title
             body = [
@@ -2460,7 +2476,13 @@ class ReportsPage:
                                 self.report_language(),
                                 on_select=lambda e: self._set_language(e.control.value),
                                 width=200, data="reports-language"),
+                    wc.dropdown(ui, ui.t("reports.numbers"),
+                                [(key, ui.t(f"reports.numbers.{key}")) for key in STYLES],
+                                self.number_style().key,
+                                on_select=lambda e: self._set_numbers(e.control.value),
+                                width=280, data="reports-numbers"),
                 ], wrap=True, spacing=tk.SPACE_3),
+                wc.caption(ui, ui.t("reports.numbers_hint"), data="reports-numbers-hint"),
                 *gate,
                 *items,
                 self._structure(),
@@ -2486,6 +2508,13 @@ class ReportsPage:
         self.app.session.update_report(language=value if value in ("en", "lv", "ru") else None)
         self.app.render()
 
+    def _set_numbers(self, value: str):
+        """The usual notation of the report's language is not kept as a
+        choice, so the report follows its language when that changes."""
+        chosen = value if value in STYLES and value != usual(self.report_language()) else None
+        self.app.session.update_report(numbers=chosen)
+        self.app.render()
+
     def report_inputs(self):
         """What the fifteen-section report is written from: saved engine
         output and the researcher's own entries, nothing computed here."""
@@ -2497,15 +2526,15 @@ class ReportsPage:
         # specification (method, variables and options as it was run).
         from research_workflow import task_title
 
-        language = self.report_language()
-        infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note,
+        language, numbers = self.report_language(), self.number_style()
+        infos = [rr.result_info(entry, reviewed=entry.reviewed, note=entry.note, numbers=numbers,
                                 task_title=task_title(language, entry.method or "",
                                                       entry.roles, entry.options)
                                 if entry.task_id and entry.method else "")
                  for entry in s.report_entries()]
         inputs = rr.ReportInputs(title=self.study_title, language=self.report_language(),
                                  question=app.research_question(), results=infos,
-                                 sections=frozenset(self.sections),
+                                 sections=frozenset(self.sections), numbers=numbers,
                                  libraries=library_versions())
         if app.projects.active:
             project = app.projects.project
@@ -2528,6 +2557,36 @@ class ReportsPage:
                     inputs.transformations.append({"dataset": name, "kind": step["kind"],
                                                    "outputs": step["output_columns"]})
         return inputs
+
+    async def write_figures(self, inputs) -> None:
+        """Before a report with a decimal comma is written: the results' own
+        figures are drawn again with it, from the results they belong to
+        (charts from Chart Studio come drawn already). A figure that cannot
+        be drawn again is kept, and the report says so under it."""
+        import figure_numbers
+
+        app, numbers = self.app, inputs.numbers
+        waiting = [info for info in inputs.results
+                   if info.figure and not info.figure_from_studio]
+        if not numbers.changes or not waiting or "figures" not in inputs.sections:
+            return
+
+        def drawn(draw):
+            with figure_numbers.written(numbers):
+                return draw()
+
+        app.status(app.t("reports.drawing"))
+        for info in waiting:
+            entry = app.session.result(info.id)
+            info.figure_kept = True
+            if entry is None or not await app.projects.drawable(entry):
+                continue
+            try:
+                info.figure = await asyncio.to_thread(drawn, entry.run.draw)
+                info.figure_kept = False
+            except Exception:       # the saved figure stands in, and says so
+                continue
+        app.status("")
 
     def _structure(self) -> ft.Control:
         """The fifteen sections: what each will contain, each can be left out."""
@@ -2596,7 +2655,7 @@ class ReportsPage:
         reach it inside the frozen page, ``update_hosted`` does."""
         self.app.session.update_report(title=e.control.value or "", save=False)
         if self._preview is not None and any(c is self._preview for c in self.hosted_now):
-            wc.set_text(self._preview, self.app.session.combined_report(self.study_title))
+            wc.set_text(self._preview, self.report_text())
             self.app.update_hosted(self._preview)
 
     def _save_title(self, e=None):
@@ -2630,6 +2689,7 @@ class ReportsPage:
 
         self._save_title()          # the report is written with the settings saved
         inputs = self.report_inputs()
+        await self.write_figures(inputs)
         plan = rr.plan_report(inputs)
         version = app_identity.build_info().version
 
@@ -2664,7 +2724,7 @@ class ReportsPage:
         if self._blocked():
             return
         self._save_title()
-        text = app.session.combined_report(self.study_title)
+        text = self.report_text()
 
         def write(path):
             path.write_text(text, encoding="utf-8")

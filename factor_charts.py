@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_factor_chart(result) -> bytes:
     oblique = result.factor_correlations is not None
@@ -108,7 +110,7 @@ def make_factor_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(.02, .12, .995, .88))
         out = BytesIO()
-        fig.savefig(out, format="png", dpi=120)
+        savefig(fig, out, format="png", dpi=120)
         return out.getvalue()
     finally:
         plt.close(fig)

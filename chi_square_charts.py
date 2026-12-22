@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_chi_square_chart(result) -> bytes:
     rows, cols = result.observed.shape
@@ -48,7 +50,7 @@ def make_chi_square_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(0.03, 0.1, 0.98, 0.85))
         buf = BytesIO()
-        fig.savefig(buf, format="png", dpi=115)
+        savefig(fig, buf, format="png", dpi=115)
         return buf.getvalue()
     finally:
         plt.close(fig)

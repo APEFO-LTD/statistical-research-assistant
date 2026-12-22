@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
+
 
 def make_repeated_chart(result) -> bytes:
     values = result.values
@@ -62,7 +64,7 @@ def make_repeated_chart(result) -> bytes:
                  fontsize=8.2, va="bottom")
         fig.tight_layout(rect=(0.02, 0.11, 0.98, 0.86))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

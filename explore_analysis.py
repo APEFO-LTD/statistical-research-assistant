@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from figure_numbers import savefig
 from variable_rules import looks_like_identifier
 
 
@@ -204,7 +205,7 @@ def make_explore_chart(result: ExploreResult) -> bytes:
         )
         fig.tight_layout(rect=(0.02, 0.11, 0.98, 0.86))
         buff = BytesIO()
-        fig.savefig(buff, format="png", dpi=115)
+        savefig(fig, buff, format="png", dpi=115)
         return buff.getvalue()
     finally:
         plt.close(fig)

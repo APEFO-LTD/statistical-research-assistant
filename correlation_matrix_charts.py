@@ -8,6 +8,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import savefig
 from reliability_reporting import apa_coefficient
 
 
@@ -58,7 +59,7 @@ def make_correlation_matrix_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(0.03, 0.085, 0.98, 0.86))
         image = BytesIO()
-        fig.savefig(image, format="png", dpi=110)
+        savefig(fig, image, format="png", dpi=110)
         return image.getvalue()
     finally:
         plt.close(fig)

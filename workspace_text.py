@@ -2739,6 +2739,19 @@ _SAI_TEXTS = {
     "help.handbook.open": ("Open the Handbook", "Atvērt rokasgrāmatu", "Открыть справочник"),
     "palette.group.handbook": ("Handbook", "Rokasgrāmata", "Справочник"),
     "sample.handbook": ("Handbook study", "Rokasgrāmatas pētījums", "Исследование справочника"),
+    # D34: how the report writes numbers.
+    "reports.numbers": ("Numbers in the report", "Skaitļi atskaitē", "Числа в отчёте"),
+    "reports.numbers.point": ("Decimal point: .013", "Decimālpunkts: .013",
+                              "Десятичная точка: .013"),
+    "reports.numbers.comma": ("Decimal comma: 0,013", "Decimālkomats: 0,013",
+                              "Десятичная запятая: 0,013"),
+    "reports.numbers_hint": (
+        "Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated.",
+        "Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta.",
+        "Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано."),
+    "reports.drawing": ("Drawing the figures with a decimal comma…",
+                        "Zīmē attēlus ar decimālkomatu…",
+                        "Рисунки перерисовываются с десятичной запятой…"),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)

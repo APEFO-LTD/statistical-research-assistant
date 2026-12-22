@@ -26,7 +26,7 @@ Jūs to uzrakstījāt, pirms bija kāds rezultāts, un programma to pieraksta.
 ## 4. Eksportējiet
 
 1. Atveriet *Atskaites*. Aplūkojiet sadaļu secību un izlaidiet, kas nav vajadzīgs.
-2. Izvēlieties atskaites valodu un nospiediet *Eksportēt Word atskaiti*.
+2. Izvēlieties atskaites valodu. *Skaitļi atskaitē* tai seko: latviešu un krievu valodā ir decimālkomats, angļu – punkts. Nospiediet *Eksportēt Word atskaiti*.
 3. Atveriet failu programmā Word. Tekstu un tabulas var rediģēt.
 
 ## 5. Izlasiet to recenzenta acīm

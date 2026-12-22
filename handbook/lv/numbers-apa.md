@@ -18,9 +18,13 @@ Noapaļojiet tikai beigās, nekad pa vidu.
 ## Nulle un komats
 
 - **Angļu valodā (APA stils):** decimālpunkts un nulles nav, ja vērtība nevar pārsniegt 1: *p* = .013, *r* = −.60.
-- **Latviešu un krievu valodā:** komats, un nulli raksta: *p* = 0,013, *r* = −0,60.
+- **Latviešu un krievu valodā:** komats, un nulli raksta: *p* = 0,013, *r* = −0,60. Starp intervāla abiem galiem tad liek semikolu, jo vēl viens komats mulsinātu.
 
-Programma skaitļus visās valodās rāda angļu pierakstā, jo tie nāk tieši no aprēķina. Ja rakstāt latviski vai krieviski, tekstā un tabulās tos pārveidojiet. RSU un Daugavpils Universitātes psiholoģijas norādījumi to prasa tieši; skat. [Jūsu universitātes prasības](university-requirements.md).
+RSU un Daugavpils Universitātes psiholoģijas norādījumi komatu prasa tieši; skat. [Jūsu universitātes prasības](university-requirements.md).
+
+**Atskaite skaitļus raksta tā, kā pieņemts tās valodā.** Lapā *Atskaites* izvēle *Skaitļi atskaitē* latviešu un krievu atskaitei ir decimālkomats, angļu atskaitei – decimālpunkts. Tas attiecas uz tekstu, tabulām un attēliem, un jūs varat izvēlēties arī otru. Mainās tikai pieraksts, nevis vērtības.
+
+Ekrānā un tekstā, ko kopējat vai saglabājat no lapas *Rezultāti*, programma visās valodās atstāj punktu, jo šie skaitļi nāk tieši no aprēķina. Ja tos izmantojat latviešu vai krievu tekstā, nomainiet pierakstu.
 
 ## Slīprakstā vai taisni
 

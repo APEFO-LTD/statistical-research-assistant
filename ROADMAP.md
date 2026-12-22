@@ -26,7 +26,8 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [ ] The owner's manual acceptance on Windows (issue #80 stays open for it)
 - [ ] Native review of the Latvian and Russian texts, the Handbook included; Narrator
 - [ ] Real `.sav` files from IBM SPSS: labels, dates, weights
-- [ ] Number style of the Word report (decimal comma, zero before it) and the place of a figure's title, as settings
+- [x] Numbers in the report as its language writes them (`p = 0,013` in Latvian and Russian), in the text, the tables and the figures (D34)
+- [ ] The place of a figure's title, line spacing and margins of the Word report, as settings
 - [ ] Academic Requirements Profiles, for the programmes the owner chooses first
 - [ ] Multiple response sets and frequencies for them (survey and market research)
 

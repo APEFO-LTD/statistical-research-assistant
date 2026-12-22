@@ -18,9 +18,13 @@ Round only at the end, never in between.
 ## The zero and the comma
 
 - **English (APA style):** a decimal point, and no zero before it when the value cannot exceed 1: *p* = .013, *r* = −.60.
-- **Latvian and Russian:** a decimal comma, and the zero is written: *p* = 0,013, *r* = −0,60.
+- **Latvian and Russian:** a decimal comma, and the zero is written: *p* = 0,013, *r* = −0,60. The two ends of an interval are then separated by a semicolon, because a second comma would confuse.
 
-The program shows numbers in the English style in every language, because they come straight from the calculation. If you write in Latvian or Russian, change them in your text and tables. The psychology guidelines of RSU and of Daugavpils University ask for this explicitly; see [Requirements of your university](university-requirements.md).
+The psychology guidelines of RSU and of Daugavpils University ask for the comma explicitly; see [Requirements of your university](university-requirements.md).
+
+**The report writes numbers as its language does.** On *Reports*, *Numbers in the report* is a decimal comma for a Latvian or Russian report and a decimal point for an English one. It holds for the text, the tables and the figures, and you can choose the other one. Only the notation changes, never a value.
+
+On the screen, and in what you copy or save from *Results*, the program keeps the point in every language, because these numbers come straight from the calculation. Change them when you use them in a Latvian or Russian text.
 
 ## Italic or upright
 

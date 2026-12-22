@@ -23,13 +23,14 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from batch_correlation import METHODS as CORRELATION_METHODS, SYMBOLS  # noqa: E402
+from figure_numbers import savefig  # noqa: E402
 
 ACCENT = "#1F5FAD"
 
 
 def _png(fig) -> bytes:
     buffer = BytesIO()
-    fig.savefig(buffer, format="png", dpi=115, metadata={"Software": None})
+    savefig(fig, buffer, format="png", dpi=115, metadata={"Software": None})
     return buffer.getvalue()
 
 
