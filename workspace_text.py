@@ -1306,7 +1306,7 @@ T: dict[str, tuple[str, str, str]] = {
     ),
     # Result provenance and interpretation depth (Stage 34.5, issue #32).
     "prov.version": ("version {sha}…", "versija {sha}…", "версия {sha}…"),
-    "prov.complete": ("Complete cases", "Pilnīgie gadījumi", "Полные наблюдения"),
+    "prov.complete": ("Complete cases", "Pilnie gadījumi", "Полные случаи"),
     "prov.complete_value": (
         "{complete} of {total} rows used ({missing} excluded for missing values)",
         "izmantotas {complete} no {total} rindām ({missing} izslēgtas trūkstošu vērtību dēļ)",
