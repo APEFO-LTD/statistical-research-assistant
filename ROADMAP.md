@@ -6,6 +6,12 @@ A **local-first, reproducible statistical workbench** for psychology and marketi
 
 **Next development sequence**: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
+### Product direction (owner, 2026-12-22)
+
+- **Name.** *SAI* stays an internal codename until the owner approves the final public brand. The leading alternative is **Evidaryn — Scientific Research & Statistical Analysis**, by APEFO LTD. It is a candidate, not a decision: it has not been checked as a trademark, company name or domain, and the application does not show it.
+- **What sets the product apart.** The complete research lifecycle, with particular emphasis on research integrity, hypothesis traceability, reproducibility, questionnaire workflows and supervisor review.
+- This records a direction. It adds no work to the current milestone.
+
 ## Stage 33 — student-first research workspace (Issue #19)
 
 - [x] Generated inventory of every classic screen, command, export and action (`tools/ux_inventory.py`)
