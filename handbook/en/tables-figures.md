@@ -38,4 +38,6 @@ In the program, *Edit chart* changes titles, colours and fonts without touching 
 
 In English and Russian the number stands after the word (*Table 1*, *Figure 1*), in Latvian before it (*1. tabula*, *1. attēls*). The Word report follows its language.
 
+**The program puts the title of a figure where your programme wants it.** On *Reports*, *Layout of the Word file* offers APA 7 with the title above the figure and a thesis with the title below it. *My own values* lets you choose the place, the margins and the line spacing.
+
 Follow your programme. Refer to every table and figure in the text, before it appears.

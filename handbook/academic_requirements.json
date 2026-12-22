@@ -374,7 +374,9 @@
       45,
       55
      ]
-    }
+    },
+    "table_title": "above",
+    "figure_title": "below"
    },
    "rules": [
     {
@@ -424,9 +426,9 @@
       "ru": "PDF, с. 13–14"
      },
      "text": {
-      "en": "Mark statistically reliable differences in tables. With a chart it is recommended to give n and the test used; percentages are better without decimals.",
-      "lv": "Tabulās norādiet statistiski drošas atšķirības. Pie grafika ieteicams norādīt n un izmantoto statistisko testu; procentus ieteicams rakstīt bez decimāldaļām.",
-      "ru": "В таблицах отмечайте статистически надёжные различия. К графику рекомендуется указать n и использованный критерий; проценты лучше писать без десятичных знаков."
+      "en": "Table title above, figure title below. Mark statistically reliable differences in tables. With a chart it is recommended to give n and the test used; percentages are better without decimals.",
+      "lv": "Tabulas virsraksts – virs tabulas, attēla paraksts – zem attēla. Tabulās norādiet statistiski drošas atšķirības. Pie grafika ieteicams norādīt n un izmantoto statistisko testu; procentus ieteicams rakstīt bez decimāldaļām.",
+      "ru": "Заголовок таблицы — над ней, подпись рисунка — под ним. В таблицах отмечайте статистически надёжные различия. К графику рекомендуется указать n и использованный критерий; проценты лучше писать без десятичных знаков."
      }
     },
     {
@@ -625,7 +627,9 @@
     },
     "software_and_version": true,
     "reliability_of_scales": true,
-    "correlation_table": "each_once"
+    "correlation_table": "each_once",
+    "table_title": "above",
+    "figure_title": "above"
    },
    "rules": [
     {
@@ -683,14 +687,14 @@
     {
      "kind": "tables",
      "where": {
-      "en": "PDF pp. 54–55",
-      "lv": "PDF 54.–55. lpp.",
-      "ru": "PDF, с. 54–55"
+      "en": "PDF pp. 50 and 53–55",
+      "lv": "PDF 50. un 53.–55. lpp.",
+      "ru": "PDF, с. 50 и 53–55"
      },
      "text": {
-      "en": "Tables in APA style with horizontal lines only. In a correlation table each coefficient appears once, with a dash on the diagonal.",
-      "lv": "Tabulas APA stilā, tikai ar horizontālām līnijām. Korelācijas tabulā katrs koeficients ir vienu reizi, uz diagonāles – domuzīme.",
-      "ru": "Таблицы в стиле APA, только с горизонтальными линиями. В таблице корреляций каждый коэффициент приводится один раз, на диагонали — тире."
+      "en": "Tables in APA style with horizontal lines only. The number and the title stand above a table and above a figure. In a correlation table each coefficient appears once, with a dash on the diagonal.",
+      "lv": "Tabulas APA stilā, tikai ar horizontālām līnijām. Numurs un nosaukums – virs tabulas un virs attēla. Korelācijas tabulā katrs koeficients ir vienu reizi, uz diagonāles – domuzīme.",
+      "ru": "Таблицы в стиле APA, только с горизонтальными линиями. Номер и название — над таблицей и над рисунком. В таблице корреляций каждый коэффициент приводится один раз, на диагонали — тире."
      }
     },
     {
@@ -762,6 +766,15 @@
     }
    },
    "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 20,
+     "top": 20,
+     "bottom": 20
+    },
     "pages": {
      "master": [
       50,
@@ -773,7 +786,8 @@
     "leading_zero": true,
     "decimals": 2,
     "p_decimals": 3,
-    "software_and_version": true
+    "software_and_version": true,
+    "table_title": "above"
    },
    "rules": [
     {
@@ -818,14 +832,14 @@
     {
      "kind": "form",
      "where": {
-      "en": "PDF p. 35",
-      "lv": "PDF 35. lpp.",
-      "ru": "PDF, с. 35"
+      "en": "PDF pp. 35–36",
+      "lv": "PDF 35.–36. lpp.",
+      "ru": "PDF, с. 35–36"
      },
      "text": {
-      "en": "50–70 pages; not more than 70 without appendices.",
-      "lv": "50–70 lpp.; bez pielikumiem ne vairāk kā 70.",
-      "ru": "50–70 страниц; без приложений не более 70."
+      "en": "50–70 pages; not more than 70 without appendices. Spacing 1.5; left margin 30 mm, the others 20 mm.",
+      "lv": "50–70 lpp.; bez pielikumiem ne vairāk kā 70. Rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
+      "ru": "50–70 страниц; без приложений не более 70. Интервал 1,5; левое поле 30 мм, остальные 20 мм."
      }
     }
    ],
@@ -899,14 +913,14 @@
     {
      "kind": "tables",
      "where": {
-      "en": "PDF pp. 10–11",
-      "lv": "PDF 10.–11. lpp.",
-      "ru": "PDF, с. 10–11"
+      "en": "PDF pp. 10–12",
+      "lv": "PDF 10.–12. lpp.",
+      "ru": "PDF, с. 10–12"
      },
      "text": {
-      "en": "Table number and title above the table. A table larger than two thirds of a page goes to the appendix.",
-      "lv": "Tabulas numurs un nosaukums – virs tabulas. Tabulu, kas lielāka par 2/3 lapas, liek pielikumā.",
-      "ru": "Номер и название таблицы — над таблицей. Таблицу больше двух третей страницы помещают в приложение."
+      "en": "Table number and title above the table; figure number and title below the figure, in one line. A table larger than two thirds of a page goes to the appendix.",
+      "lv": "Tabulas numurs un nosaukums – virs tabulas; attēla numurs un nosaukums – zem attēla, vienā rindā. Tabulu, kas lielāka par 2/3 lapas, liek pielikumā.",
+      "ru": "Номер и название таблицы — над таблицей; номер и название рисунка — под рисунком, в одну строку. Таблицу больше двух третей страницы помещают в приложение."
      }
     },
     {
@@ -992,14 +1006,14 @@
     {
      "kind": "form",
      "where": {
-      "en": "PDF p. 5",
-      "lv": "PDF 5. lpp.",
-      "ru": "PDF, с. 5"
+      "en": "PDF pp. 5, 12 and 14",
+      "lv": "PDF 5., 12. un 14. lpp.",
+      "ru": "PDF, с. 5, 12 и 14"
      },
      "text": {
-      "en": "At least 50 pages for a bachelor’s and 70 for a master’s thesis; better not more than 80 and 100.",
-      "lv": "Bakalaura darbs vismaz 50 lpp., maģistra darbs vismaz 70 lpp.; ieteicams nepārsniegt 80 un 100.",
-      "ru": "Бакалаврская работа — не менее 50 страниц, магистерская — не менее 70; желательно не более 80 и 100."
+      "en": "At least 50 pages for a bachelor’s and 70 for a master’s thesis; better not more than 80 and 100. Spacing 1.5; left and right margins 31.8 mm, top and bottom 25.4 mm. Table title above; figure number and title below the figure, in bold and centred.",
+      "lv": "Bakalaura darbs vismaz 50 lpp., maģistra darbs vismaz 70 lpp.; ieteicams nepārsniegt 80 un 100. Rindstarpa 1,5; kreisā un labā mala 31,8 mm, augšējā un apakšējā 25,4 mm. Tabulas virsraksts – virs tabulas; attēla numurs un paraksts – zem attēla, treknrakstā un centrēti.",
+      "ru": "Бакалаврская работа — не менее 50 страниц, магистерская — не менее 70; желательно не более 80 и 100. Интервал 1,5; левое и правое поля 31,8 мм, верхнее и нижнее 25,4 мм. Заголовок таблицы — над ней; номер и подпись рисунка — под ним, жирным и по центру."
      }
     },
     {
@@ -1211,7 +1225,8 @@
     "minimum_sample": {
      "per_sample": 50
     },
-    "software_and_version": true
+    "software_and_version": true,
+    "figure_title": "below"
    },
    "rules": [
     {
@@ -1261,22 +1276,22 @@
       "ru": "PDF, с. 15–16"
      },
      "text": {
-      "en": "Tables with horizontal lines only, at most one page long and single-spaced (the guide says: unlike APA); otherwise the APA forms are preferred. Figures must be black and white.",
-      "lv": "Tabulas tikai ar horizontālām līnijām, ne garākas par lappusi un ar vienu atstarpi (norādījumos: atšķirībā no APA); citādi vēlamas APA formas. Attēliem jābūt melnbaltiem.",
-      "ru": "Таблицы только с горизонтальными линиями, не длиннее страницы и с одинарным интервалом (в указаниях: в отличие от APA); в остальном желательны формы APA. Рисунки должны быть чёрно-белыми."
+      "en": "Tables with horizontal lines only, at most one page long and single-spaced (the guide says: unlike APA); otherwise the APA forms are preferred. The title of a figure stands below it. Figures must be black and white.",
+      "lv": "Tabulas tikai ar horizontālām līnijām, ne garākas par lappusi un ar vienu atstarpi (norādījumos: atšķirībā no APA); citādi vēlamas APA formas. Attēla nosaukums – zem attēla. Attēliem jābūt melnbaltiem.",
+      "ru": "Таблицы только с горизонтальными линиями, не длиннее страницы и с одинарным интервалом (в указаниях: в отличие от APA); в остальном желательны формы APA. Название рисунка — под ним. Рисунки должны быть чёрно-белыми."
      }
     },
     {
      "kind": "form",
      "where": {
-      "en": "PDF p. 11",
-      "lv": "PDF 11. lpp.",
-      "ru": "PDF, с. 11"
+      "en": "PDF pp. 11–12",
+      "lv": "PDF 11.–12. lpp.",
+      "ru": "PDF, с. 11–12"
      },
      "text": {
-      "en": "About 50–60 pages and at least 50 sources for a bachelor’s, 60–70 pages and at least 60 sources for a master’s thesis.",
-      "lv": "Bakalaura darbs aptuveni 50–60 lpp. un vismaz 50 avoti, maģistra darbs 60–70 lpp. un vismaz 60 avoti.",
-      "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников."
+      "en": "About 50–60 pages and at least 50 sources for a bachelor’s, 60–70 pages and at least 60 sources for a master’s thesis. Spacing 1.5; left margin 30 mm, right 15 mm, top and bottom 20 mm.",
+      "lv": "Bakalaura darbs aptuveni 50–60 lpp. un vismaz 50 avoti, maģistra darbs 60–70 lpp. un vismaz 60 avoti. Rindstarpa 1,5; kreisā mala 30 mm, labā 15 mm, augšējā un apakšējā 20 mm.",
+      "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников. Интервал 1,5; левое поле 30 мм, правое 15 мм, верхнее и нижнее 20 мм."
      }
     }
    ],
@@ -1434,20 +1449,22 @@
       40
      ]
     },
-    "citation": "APA"
+    "citation": "APA",
+    "table_title": "above",
+    "figure_title": "below"
    },
    "rules": [
     {
      "kind": "form",
      "where": {
-      "en": "PDF p. 10",
-      "lv": "PDF 10. lpp.",
-      "ru": "PDF, с. 10"
+      "en": "PDF pp. 10–11",
+      "lv": "PDF 10.–11. lpp.",
+      "ru": "PDF, с. 10–11"
      },
      "text": {
-      "en": "40–60 pages for a bachelor’s thesis and 30–40 for a qualification paper; left margin 30 mm, the others 20 mm.",
-      "lv": "Bakalaura darbs 40–60 lpp., kvalifikācijas darbs 30–40 lpp.; kreisā mala 30 mm, pārējās 20 mm.",
-      "ru": "Бакалаврская работа — 40–60 страниц, квалификационная — 30–40; левое поле 30 мм, остальные 20 мм."
+      "en": "40–60 pages for a bachelor’s thesis and 30–40 for a qualification paper; left margin 30 mm, the others 20 mm. Table title above; figure number and title below the figure, in bold and centred.",
+      "lv": "Bakalaura darbs 40–60 lpp., kvalifikācijas darbs 30–40 lpp.; kreisā mala 30 mm, pārējās 20 mm. Tabulas nosaukums – virs tabulas; attēla numurs un nosaukums – zem attēla, treknrakstā un centrēti.",
+      "ru": "Бакалаврская работа — 40–60 страниц, квалификационная — 30–40; левое поле 30 мм, остальные 20 мм. Название таблицы — над ней; номер и название рисунка — под ним, жирным и по центру."
      }
     },
     {

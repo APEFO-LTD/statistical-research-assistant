@@ -38,8 +38,11 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
 import app_identity
-from interpretation_docx import _figure_body, _style, _table_borders, set_language
+from interpretation_docx import (
+    _figure_body, _style, _table_borders, _title, place_figure, set_language,
+)
 from number_style import PROGRAM
+from report_layout import APA7, ReportLayout
 from table_layout import Layout, layout
 from workspace_text import source_name
 
@@ -221,18 +224,8 @@ class _Pages:
         fit = layout(table.columns, table.rows, portrait=self._width(False),
                      landscape=self._width(True))
         self.turn(fit.landscape)
-        _caption(self.document, label, str(table.title))
+        _title(self.document, label, str(table.title), apart=True)
         _word_table(self.document, table, fit)
-
-
-def _caption(document, label: str, title: str) -> None:
-    number = document.add_paragraph()
-    number.paragraph_format.space_before = Pt(10)        # not on the last line of a table
-    number.paragraph_format.keep_with_next = True
-    number.add_run(label).bold = True
-    heading = document.add_paragraph()
-    heading.paragraph_format.keep_with_next = True
-    heading.add_run(title).italic = True
 
 
 def _word_table(document, table, fit: Layout) -> None:
@@ -299,7 +292,8 @@ def _paragraphs(document, text: str) -> None:
 
 def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: str = "en",
                       project: str = "", version: str = "", allow_stale: bool = False,
-                      generated: datetime | None = None) -> Document:
+                      generated: datetime | None = None,
+                      page_layout: ReportLayout = APA7) -> Document:
     """The combined report as a python-docx Document; raises ValueError."""
     labels = LABELS.get(language, LABELS["en"])
     if not blocks:
@@ -313,7 +307,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
     title = (title or "").strip()[:250] or labels["default_title"]
     when = generated or datetime.now()
     document = Document()
-    _style(document)
+    _style(document, page_layout)
     set_language(document, language)
     document.core_properties.title = title
     document.core_properties.subject = "Research report (editable draft)"
@@ -360,18 +354,12 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
             pages.turn(False)
         if block.figure:
             figure_number += 1
-            _caption(document, labels["figure"].format(number=figure_number),
-                     block.figure_title or f"{labels['figure_title']}: {block.title}")
             # A Chart Studio figure has no caption band to remove.
-            document.add_picture(_figure_body(block.figure, "" if block.figure_from_studio
-                                              else block.section), width=Inches(6.0))
-            if block.figure_note.strip():
-                paragraph = document.add_paragraph()
-                note_text = block.figure_note.strip()
-                if note_text.startswith("Note."):
-                    note_text = note_text[len("Note."):].strip()
-                paragraph.add_run(labels["note"]).italic = True
-                paragraph.add_run(" " + note_text)
+            place_figure(document, _figure_body(block.figure, "" if block.figure_from_studio
+                                                else block.section), page_layout,
+                         label=labels["figure"].format(number=figure_number),
+                         title=block.figure_title or f"{labels['figure_title']}: {block.title}",
+                         note=block.figure_note, note_label=labels["note"], apart=True)
         if block.warnings:
             paragraph = document.add_paragraph()
             paragraph.add_run(labels["note"]).italic = True
@@ -405,18 +393,20 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
     return document
 
 
-def build_research_docx(plan, *, version: str = "",
-                        generated: datetime | None = None) -> Document:
+def build_research_docx(plan, *, version: str = "", generated: datetime | None = None,
+                        page_layout: ReportLayout = APA7) -> Document:
     """The fifteen-section research report (``research_report.ReportPlan``)
     as an editable Word document: numbered section headings, APA tables and
-    figures numbered in document order, notes and warnings as text."""
+    figures numbered in document order, notes and warnings as text. Margins,
+    spacing and the place of a figure's title are the researcher's choice
+    (``page_layout``, docs D37)."""
     labels = LABELS.get(plan.language, LABELS["en"])
     if not plan.sections:
         raise ValueError("The report has no content.")
     when = generated or datetime.now()
     title = (plan.title or "").strip()[:250] or labels["default_title"]
     document = Document()
-    _style(document)
+    _style(document, page_layout)
     set_language(document, plan.language)
     document.core_properties.title = title
     document.core_properties.subject = "Research report (editable draft)"
@@ -463,16 +453,11 @@ def build_research_docx(plan, *, version: str = "",
                             _TableView(item.title, item.columns, item.rows))
             elif item.kind == "figure" and item.image:
                 figure_number += 1
-                _caption(document, labels["figure"].format(number=figure_number), item.title)
-                document.add_picture(_figure_body(item.image, "" if item.studio else item.section),
-                                     width=Inches(6.0))
-                if item.note.strip():
-                    text = item.note.strip()
-                    if text.startswith("Note."):
-                        text = text[len("Note."):].strip()
-                    paragraph = document.add_paragraph()
-                    paragraph.add_run(labels["note"]).italic = True
-                    paragraph.add_run(" " + text)
+                place_figure(document,
+                             _figure_body(item.image, "" if item.studio else item.section),
+                             page_layout, label=labels["figure"].format(number=figure_number),
+                             title=item.title, note=item.note, note_label=labels["note"],
+                             apart=True)
     return document
 
 

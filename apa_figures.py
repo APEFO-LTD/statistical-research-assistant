@@ -42,7 +42,9 @@ EMBEDDED_CAPTION_SECTIONS = frozenset({
 })
 # Charts with a title but no number of their own above the plot, and where to
 # look for its end (fractions of the height). Their note at the bottom stays.
-TITLE_BANDS = {"batch_correlation": (0.08, 0.17), "batch_groups": (0.06, 0.14)}
+TITLE_BANDS = {"batch_correlation": (0.08, 0.17), "batch_groups": (0.06, 0.14),
+               # Its title begins at 2 % of any height, and the legend after a wide gap.
+               "item_diagnostics": (0.022, 0.2)}
 
 SECTION_NOTES = {
     "descriptive": "Note. Frequencies and distributions are descriptive; "

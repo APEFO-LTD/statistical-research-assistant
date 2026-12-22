@@ -15,4 +15,8 @@ Universities, faculties and study programmes set their own rules for a thesis. T
 3. Look for rules on the sample, the required statistics, decimals, tables and AI tools.
 4. If you find nothing for your programme, ask the programme director which guide applies.
 
+## Margins, spacing and titles in the program
+
+On *Reports*, *Layout of the Word file* sets how the Word files look. *Thesis* has the values that the documents below name most often: left margin 30 mm, the others 20 mm, line spacing 1.5, the number and title of a figure below it. They do not suit every faculty, so compare them with yours and take *My own values* where they differ. The choice is kept with the project and never changes a number.
+
 {{requirements}}

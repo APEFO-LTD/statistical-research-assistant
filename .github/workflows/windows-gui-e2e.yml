@@ -58,6 +58,7 @@ on:
       - "result_language.py"
       - "result_phrases.py"
       - "table_layout.py"
+      - "report_layout.py"
       - "interpretation_docx.py"
       - "report_docx.py"
       - "analysis_runs.py"

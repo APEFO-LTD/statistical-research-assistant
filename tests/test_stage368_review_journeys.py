@@ -31,6 +31,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import flet as ft  # noqa: E402
 
+from report_layout import THESIS  # noqa: E402
 import stage36_fixtures as fx  # noqa: E402
 from test_stage368_acceptance import (  # noqa: E402
     T, accept_levels_in_ui, create_project_in_ui, folder_of, guided, label, on_screen,
@@ -290,6 +291,17 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                     "SELECT detail FROM events WHERE kind = 'report_settings' ORDER BY id")]
                 self.assertEqual(settings[-1], {"title": e2e.REPORT_TITLE,
                                                 "sections_off": [e2e.LEFT_OUT], "language": "lv"})
+                # D37: the layout of a thesis.
+                layout = ws.find("reports-layout", ft.Dropdown)
+                self.assertEqual((layout.label, layout.value), (T("reports.layout"), "apa7"))
+                self.assertEqual([o.text for o in layout.options],
+                                 [T(f"reports.layout.{name}.choice") for name in e2e.REPORT_LAYOUTS])
+                ws.choose("reports-layout", "thesis")
+                self.assertTrue(ws.has_text(T("reports.layout.thesis.hint")))
+                (saved,) = e2e.project_query(
+                    disk, e2e.REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                              "'report_settings' ORDER BY id DESC LIMIT 1")
+                self.assertEqual(json.loads(saved[0])["layout"], THESIS.to_dict())
                 project_id = ws.app.projects.info().id
             finally:
                 ws.close()
@@ -306,6 +318,7 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                                  f"1. {e2e.DESCRIPTIVE_UCLA}")
                 self.assertEqual(card_title(again, restored[batch]), f"2. {batch}")
                 self.assertEqual(again.find("reports-study-title").value, e2e.REPORT_TITLE)
+                self.assertTrue(again.has_text(T("reports.layout.thesis.hint")))
                 limitations = again.find(f"reports-section-{e2e.LEFT_OUT}")
                 self.assertFalse(limitations.value)
                 self.assertRegex(limitations.label, e2e.section_pattern("lv"))
@@ -340,6 +353,9 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertFalse(any(rr.text("lv", e2e.LEFT_OUT) in h for h in headings))
                 self.assertNotIn(rr.text("lv", e2e.LEFT_OUT), text)
                 self.assertIn("1. tabula", text)
+                self.assertEqual(e2e.word_layout(document), {
+                    "margins": [30, 20, 20, 20], "spacing": 1.5, "below": [
+                        f"{n}. attēls. {title}" for n, title in enumerate(e2e.TITLES_LV, start=1)]})
                 for english in (e2e.DESCRIPTIVE_UCLA, batch):
                     self.assertNotIn(english, text)
 

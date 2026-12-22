@@ -17,7 +17,7 @@ from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Mm, Pt, RGBColor
+from docx.shared import Emu, Inches, Mm, Pt, RGBColor
 from PIL import Image
 
 from apa_figures import default_section_figure_note, without_caption
@@ -25,6 +25,7 @@ from interpretation_wizard import (
     AnalysisEvidence, interpretation_summary, source_references,
 )
 from output_workspace import PNG_SIGNATURE
+from report_layout import APA7, BELOW, SIDES, ReportLayout
 
 if TYPE_CHECKING:
     from result_language import Wording
@@ -40,22 +41,25 @@ def set_language(document: Document, language: str) -> None:
             mark.set(qn("w:val"), SPELLING[language])
 
 
-def _style(document: Document):
+def _style(document: Document, layout: ReportLayout = APA7):
     section = document.sections[0]
     # Stage 37.0b (review D9): A4, the paper size of the researchers this
-    # program is made for; the margins stay 1 inch (2.54 cm).
+    # program is made for; the margins are APA's 1 inch unless the researcher
+    # has chosen others (D37).
     section.page_width = Mm(210)
     section.page_height = Mm(297)
-    section.top_margin = Inches(1.0)
-    section.bottom_margin = Inches(1.0)
-    section.left_margin = Inches(1.0)
-    section.right_margin = Inches(1.0)
+    for side in SIDES:
+        setattr(section, f"{side}_margin", Emu(round(getattr(layout, side) * Mm(1))))
+    # The running head and the page number stand in the middle of their margin,
+    # as with APA's inch; Word's half inch would push them into the text.
+    section.header_distance = min(Mm(12.7), Emu(section.top_margin // 2))
+    section.footer_distance = min(Mm(12.7), Emu(section.bottom_margin // 2))
 
     normal = document.styles["Normal"]
     normal.font.name = "Times New Roman"
     normal.font.size = Pt(12)
     normal.font.color.rgb = RGBColor(0, 0, 0)
-    normal.paragraph_format.line_spacing = 2
+    normal.paragraph_format.line_spacing = layout.spacing
     normal.paragraph_format.space_after = Pt(0)
 
     for style_name in ("Title", "Heading 1", "Heading 2"):
@@ -64,7 +68,7 @@ def _style(document: Document):
         style.font.size = Pt(12)
         style.font.bold = True
         style.font.color.rgb = RGBColor(0, 0, 0)
-        style.paragraph_format.line_spacing = 2
+        style.paragraph_format.line_spacing = layout.spacing
         style.paragraph_format.space_before = Pt(10)
         style.paragraph_format.space_after = Pt(2)
         style.paragraph_format.keep_with_next = True
@@ -75,7 +79,7 @@ def _style(document: Document):
     third.font.bold = True
     third.font.italic = True
     third.font.color.rgb = RGBColor(0, 0, 0)
-    third.paragraph_format.line_spacing = 2
+    third.paragraph_format.line_spacing = layout.spacing
     third.paragraph_format.space_before = Pt(6)
     third.paragraph_format.space_after = Pt(2)
     third.paragraph_format.keep_with_next = True
@@ -120,8 +124,12 @@ def _table_borders(table):
         properties.append(cell_borders)
 
 
-def _title(document, label: str, heading: str):
+def _title(document, label: str, heading: str, *, apart: bool = False):
+    """The number of a table or a figure and its title above it, as in APA 7;
+    ``apart`` from the last line of a table before it."""
     number = document.add_paragraph()
+    if apart:
+        number.paragraph_format.space_before = Pt(10)
     number.paragraph_format.keep_with_next = True
     number.add_run(label).bold = True
     title = document.add_paragraph()
@@ -139,6 +147,48 @@ def _note(document, text: str, label: str = "Note."):
     paragraph.add_run(label).italic = True
     if body:
         paragraph.add_run(" " + body)
+
+
+CAPTION_ROOM = 1.3         # inches a figure leaves on its page for its number and title
+
+
+def place_figure(document, picture: BytesIO, layout: ReportLayout, *, label: str, title: str,
+                 note: str = "", note_label: str = "Note.", width: float = 6.0,
+                 height: float | None = None, apart: bool = False,
+                 centred: bool = False) -> None:
+    """A figure with its number, title and note where the layout has them.
+
+    Above the figure they are APA's: the number in bold, the title in italics
+    under it. Below it they are one centred line in bold, ``1. attēls. Title``,
+    as the guides of LU, RTU and DU show it. The title never comes on another
+    page than its figure, and a figure is no wider and no taller than the page
+    has room for: one of a scale of 40 items ran out of it (D37)."""
+    section = document.sections[-1]
+    wide = (section.page_width - section.left_margin - section.right_margin) / Inches(1)
+    high = (section.page_height - section.top_margin - section.bottom_margin) / Inches(1)
+    with Image.open(picture) as image:
+        shape = image.height / image.width
+    picture.seek(0)
+    high = min(height or high, high - CAPTION_ROOM)
+    below = layout.figure_title == BELOW
+    if not below:
+        _title(document, label, title, apart=apart)
+    figure = document.add_paragraph()
+    figure.paragraph_format.line_spacing = 1            # of a line of text, not of a picture
+    figure.add_run().add_picture(picture, width=Inches(min(width, wide, high / shape)))
+    if centred or below:
+        figure.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if below:
+        if apart:
+            figure.paragraph_format.space_before = Pt(10)
+        figure.paragraph_format.keep_with_next = True
+        line = document.add_paragraph()
+        line.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        line.paragraph_format.space_before = Pt(6)
+        line.paragraph_format.keep_with_next = bool(note.strip())
+        line.add_run(f"{label}. {title}").bold = True
+    if note.strip():
+        _note(document, note, note_label)
 
 
 def _figure_body(image: bytes, section: str) -> BytesIO:
@@ -171,6 +221,7 @@ def build_apa_docx(
     figure_number: int = 1,
     figure_section: str = "",
     words: "Wording | None" = None,
+    page_layout: ReportLayout = APA7,
 ) -> Document:
     """Create a reviewable Word document, not a claimed journal-ready manuscript.
 
@@ -180,7 +231,8 @@ def build_apa_docx(
     ``words`` gives the document another language and notation (docs D36): what
     the program writes follows it; the study title and the researcher's own
     interpretation stay as they are, and so do the figure's title and note,
-    which the page gives in that language already."""
+    which the page gives in that language already. ``page_layout`` are the
+    margins, the spacing and the place of the figure's title (docs D37)."""
     if not isinstance(evidence, AnalysisEvidence):
         raise ValueError("A calculated analysis snapshot is required.")
     if isinstance(figure_number, bool) or not isinstance(figure_number, int) \
@@ -193,7 +245,7 @@ def build_apa_docx(
     say = words or str
     cell = words.cell if words else str
     document = Document()
-    _style(document)
+    _style(document, page_layout)
     set_language(document, getattr(words, "language", "en"))
     document.core_properties.title = study_title.strip() or say(evidence.title)
     document.core_properties.subject = say("Draft statistical analysis / APA 7-style")
@@ -267,18 +319,12 @@ def build_apa_docx(
 
     if evidence.figure_png is not None:
         document.add_heading(say("Figure"), level=1)
-        _title(document, say(f"Figure {figure_number}"),
-               figure_title.strip() or say(evidence.title))
-        body = _figure_body(evidence.figure_png, figure_section or evidence.section)
-        with Image.open(body) as figure:
-            ratio = figure.height / figure.width
-            width = min(6.25, 6.8 / max(ratio, .1))
-        body.seek(0)
-        chart = document.add_paragraph()
-        chart.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        chart.add_run().add_picture(body, width=Inches(width))
-        _note(document, figure_note.strip() or
-              say(default_section_figure_note(evidence.section)), say("Note."))
+        place_figure(document, _figure_body(evidence.figure_png, figure_section or evidence.section),
+                     page_layout, label=say(f"Figure {figure_number}"),
+                     title=figure_title.strip() or say(evidence.title),
+                     note=figure_note.strip() or
+                     say(default_section_figure_note(evidence.section)), note_label=say("Note."),
+                     width=6.25, height=6.8, centred=True)
 
     document.add_heading(say("Researcher interpretation"), level=1)
     if researcher_notes.strip():
@@ -295,7 +341,6 @@ def build_apa_docx(
         paragraph = document.add_paragraph(source)
         paragraph.paragraph_format.left_indent = Inches(.5)
         paragraph.paragraph_format.first_line_indent = Inches(-.5)
-        paragraph.paragraph_format.line_spacing = 2
 
     if include_original_report:
         document.add_heading(say("Appendix: Original calculation output"), level=1)
@@ -321,6 +366,7 @@ def save_apa_docx(
     figure_number: int = 1,
     figure_section: str = "",
     words: "Wording | None" = None,
+    page_layout: ReportLayout = APA7,
 ) -> Path:
     """Write only to a user-chosen local .docx destination."""
     destination = Path(path).expanduser()
@@ -333,6 +379,7 @@ def save_apa_docx(
         study_title=study_title, figure_title=figure_title,
         figure_note=figure_note, include_original_report=include_original_report,
         figure_number=figure_number, figure_section=figure_section, words=words,
+        page_layout=page_layout,
     )
     document.save(destination)
     return destination

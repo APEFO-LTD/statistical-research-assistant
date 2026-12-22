@@ -454,13 +454,15 @@ class ExportPanel:
         import report_docx
         import research_report as rr
 
+        reports._keep_margins()
         inputs = reports.report_inputs()
         await reports.write_figures(inputs)
         plan = rr.plan_report(inputs)
-        version = app_identity.build_info().version
+        version, page_layout = app_identity.build_info().version, app.session.report.layout
 
         def write(path):
-            document = report_docx.build_research_docx(plan, version=version)
+            document = report_docx.build_research_docx(plan, version=version,
+                                                       page_layout=page_layout)
             return report_docx.save_report_docx(path, document)
         return write, report_docx.default_file_name(inputs.title or inputs.project)
 

@@ -29,7 +29,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] Numbers in the report as its language writes them (`p = 0,013` in Latvian and Russian), in the text, the tables and the figures (D34)
 - [x] The results in the language of the report: texts, tables, words in the figures and captions (*1. tabula*, *1. attēls*) in Latvian and Russian (D35)
 - [x] The results on the screen in the interface's language, with what is copied and saved from there; the methods' names too (D36)
-- [ ] The place of a figure's title, line spacing and margins of the Word report, as settings
+- [x] The place of a figure's title, line spacing and margins of the Word files, as a choice of the researcher (D37)
 - [ ] Academic Requirements Profiles, for the programmes the owner chooses first
 - [ ] Multiple response sets and frequencies for them (survey and market research)
 

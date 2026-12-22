@@ -828,3 +828,28 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_result_screen.py`: every method in every view, in Latvian and Russian, without an English word left (in Russian not one in Latin letters but names and symbols), with the numbers of the engine; a project opened again; what is kept, sent and exported; the figures; the files of one result. `tests/test_result_language.py` now also reads Chart Studio, the interpretation and the notes under the plots.
 
 **Not in this slice:** the reasons Chart Studio gives when a change cannot be drawn; the classic interface, whose results stay English; the names in the results workbook; a native review of the sentences, now about 1,250 (`DRAFT_TEXTS.md`).
+
+## D37. The researcher chooses the layout of the Word files (owner)
+
+**The need.** The Word report had one layout, APA 7's: 25.4 mm on every side, double spacing, the title above a figure. All ten Latvian guides that name a line spacing ask for 1.5. The left margin is 20, 30 or 31.8 mm by faculty. Six of the guides read put the title of a figure below it, and one, psychology at RSU, above it. A student set all of this by hand, in the report and again after every new export. The owner chose it as the milestone after D36.
+
+**Decisions**
+
+- **A list with three entries on *Reports*, *Layout of the Word file*:** APA 7, which stays the default; *Thesis*, with the values the guides name most often (left margin 30 mm, the others 20 mm, spacing 1.5, the title below the figure); and *My own values*. The fields for one's own values are shown only then, and start from what was chosen before.
+- **Nothing is guessed.** Neither the language nor the country chooses a layout, and the page says that faculties differ. A link beside the list opens the Handbook's *Requirements of your university*, with the page of every rule.
+- **Every Word file follows it:** the report, the report in the bundle, and the file of a single result, which says so in the line of its export settings.
+- **Only the look changes.** In every layout the words, the numbers, the tables and the pictures are the same. Tables stay single-spaced with their title above, as every guide asks.
+- **Below the figure the number and the title are one line**, *1. attēls. Divu neatkarīgu grupu salīdzinājums*, as at LU ESZF, RTU and DU IT; it is bold and centred, as RTU DITEF and DU IT ask. Above it they stay APA's two lines. The title is never on another page than its figure.
+- **The project keeps the choice** (`layout` in the report's settings, only when it is not APA's; older versions ignore it). A value that this version does not know is read as APA's.
+- **The rules are in the inventory with their pages:** seven documents got the place of the titles or the margins they had been read for but did not say (`handbook/academic_requirements.json`). It still has 54 rules.
+
+**Found on the way**
+
+- **A limitation that was not true.** Every report with a Spearman correlation said *Small groups: … Results involving them are exploratory*, whatever its sample, because the report looked for the words "permutation p" and "fewer than five" in the engine's warnings, and those of a Spearman correlation and of a correlation matrix have them too. It now looks for groups. The results themselves were right; only this sentence of the report was wrong, since Stage 36.6. Seen in the sample report of this milestone.
+- A figure taller than a page: the chart of a scale of 40 items is 1.6 times as tall as wide, and in the report it ran out of the page. A figure is now no taller than its page has room for, together with its title.
+- The reason under *Figure number* (*Results*) was never seen: the program set it in a property that this version of Flet does not know. It is shown now, and a test looks at every page for such properties.
+- The title of a figure in the report said the same twice, *1. attēls. Rezultāta “…” attēls*. It is now the title of the result, as on the screen. The item chart no longer carries a second title inside the picture.
+
+**Pinned by** `tests/test_report_layout.py`, and by the Windows journey *report-composition* with its twin test, which now choose the thesis layout, restart, and read the margins, the spacing and the figure titles of the Word file.
+
+**Not in this slice:** the font (all of them accept Times New Roman 12, which the files have), first-line indents and justified text, page numbers, numbering by chapter (*2.1. attēls*), the forms of table titles, black-and-white figures, and profiles of single programmes, which need the owner's choice of the first ones (`docs/ACADEMIC_REQUIREMENTS.md`, section 4).

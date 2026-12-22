@@ -38,4 +38,6 @@ Programmā *Rediģēt diagrammu* maina virsrakstus, krāsas un burtus, neskarot 
 
 Latviešu valodā numuru raksta pirms vārda (*1. tabula*, *1. attēls*), angļu un krievu valodā – aiz tā. Word atskaite ievēro savu valodu.
 
+**Programma liek attēla nosaukumu tur, kur to prasa jūsu programma.** Lapā *Atskaites* izvēlnē *Word faila noformējums* ir APA 7 ar nosaukumu virs attēla un noslēguma darbs ar nosaukumu zem tā. Ar *Savas vērtības* izvēlaties vietu, malas un rindstarpu paši.
+
 Ievērojiet savas studiju programmas prasības. Uz katru tabulu un attēlu tekstā atsaucieties, pirms tas parādās.

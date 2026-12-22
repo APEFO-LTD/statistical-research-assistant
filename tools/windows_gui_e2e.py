@@ -3913,6 +3913,7 @@ REPORT_TITLE = "Fictional loneliness study"
 REPORT_NOTE = "Fictional reading: loneliness goes with more cautious action."
 LEFT_OUT = "limitations"                                  # the section left out (research_report)
 REPORT_LANGUAGES = ["English", "Latviešu", "Русский"]       # the report language dropdown
+REPORT_LAYOUTS = ("apa7", "thesis", "own")                  # the layout dropdown (D37)
 
 
 def run_button() -> str:
@@ -4290,6 +4291,20 @@ def report_order(path: Path, language: str) -> dict[str, list[str]]:
     return order
 
 
+def word_layout(document) -> dict:
+    """The margins in millimetres, the line spacing and what stands under
+    each figure of a Word file (D37)."""
+    from docx.oxml.ns import qn
+    from report_layout import SIDES
+
+    lines = document.paragraphs
+    return {"margins": [round(getattr(document.sections[0], f"{side}_margin").mm, 1)
+                        for side in SIDES],
+            "spacing": document.styles["Normal"].paragraph_format.line_spacing,
+            "below": [after.text for line, after in zip(lines, lines[1:])
+                      if line._p.findall(".//" + qn("w:drawing"))]}
+
+
 def report_checks(batch: str) -> dict[str, str]:
     """The batch result's first assumption check (reviewed) and its second
     (left open), as the Latvian report writes them."""
@@ -4309,10 +4324,11 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     restart, the composition is kept). Two results go into the report and
     their order is changed with the Reports page's own Move up; the batch
     result gets a researcher's note and one assumption check reviewed; the
-    report gets a title, one section left out and Latvian. After a restart
-    all of it is back, and the Word report has the results in that order,
-    the title, no left-out section and the reviewed check marked in
-    Latvian. A second project created in the hub shows none of it.
+    report gets a title, one section left out, Latvian and the layout of a
+    thesis (D37). After a restart all of it is back, and the Word report has
+    the results in that order, the title, no left-out section, the reviewed
+    check marked in Latvian, the margins of the layout and the titles of the
+    figures below them. A second project created in the hub shows none of it.
     tests/test_stage368_review_journeys.py walks the same flow."""
     import research_report as rr
     from stage36_fixtures import generator
@@ -4373,6 +4389,19 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
                                              "language": "lv"},
                f"report settings saved in the project: {settings[-1:] or None}")
         shot_at(gui, box, "section left out")
+    with journey.step("the layout of a thesis for the Word file"):
+        from report_layout import SIDES, THESIS
+
+        gui.choose(T("reports.layout"), T("reports.layout.thesis.choice"),
+                   options=[T(f"reports.layout.{name}.choice") for name in REPORT_LAYOUTS],
+                   current=T("reports.layout.apa7.choice"))
+        element, _ = find_text(gui, T("reports.layout.thesis.hint"), exact=True, first="up")
+        (saved,) = project_query(gui, REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                                      "'report_settings' ORDER BY id DESC LIMIT 1")
+        journey.facts["saved_layout"] = json.loads(saved[0]).get("layout")
+        expect(journey.facts["saved_layout"] == THESIS.to_dict(),
+               f"the layout saved in the project: {saved[0]}")
+        shot_at(gui, element, "thesis layout")
     with journey.step("restart the program and open the project"):
         gui.stop()
         gui.start()
@@ -4384,6 +4413,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
         field = gui.find(T("reports.study_title"), control_type="Edit")
         journey.facts["title_after_restart"] = gui.value(field)
         expect(gui.value(field) == REPORT_TITLE, f"the study title: {gui.value(field)!r}")
+        find_text(gui, T("reports.layout.thesis.hint"), exact=True)       # its layout too
         box = section_box(gui, "lv")
         journey.facts["section_after_restart"] = {"text": element_text(gui, box),
                                                   "ticked": toggle_state(box)}
@@ -4428,6 +4458,13 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
         left_out = rr.text("lv", LEFT_OUT)
         expect(not any(left_out in heading for heading in headings) and left_out not in text,
                f"the left-out section {left_out!r} is in the report")
+        pages = word_layout(document)
+        journey.facts["word_report_layout"] = pages
+        expect(pages["margins"] == [getattr(THESIS, side) for side in SIDES]
+               and pages["spacing"] == THESIS.spacing
+               and pages["below"] == [f"{n}. attēls. {title}" for n, title in
+                                      enumerate(TITLES_LV, start=1)],
+               f"the layout of the Word report: {pages}")
     # A second project, created in the hub (Home), with a result of its own.
     create_project(gui, journey, SECOND_REPORT_PROJECT)
     open_data(gui, journey, csv_path)

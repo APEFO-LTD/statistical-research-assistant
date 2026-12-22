@@ -63,7 +63,9 @@ DESCRIPTIVE_METHODS = ("descriptive", "explore")
 MEASUREMENT_METHODS = ("alpha", "omega", "factor", "item_diagnostics", "reliability")
 RELIABILITY_BENCHMARK = 0.70
 _COEFFICIENT = re.compile(r"(cronbach|mcdonald|\bα\b|\bω\b|alpha|omega)", re.I)
-_SMALL_GROUP = re.compile(r"small group|fewer than (five|5)|permutation p", re.I)
+# D37: of a group, not of any small number: "permutation p" is in the warnings
+# of every Spearman correlation, "fewer than five" in those of a matrix.
+_SMALL_GROUP = re.compile(r"\bsmall groups?\b|\bgroups? with fewer than (?:five|5)\b", re.I)
 _UNEQUAL = re.compile(r"unequal group", re.I)
 _GROUP_SIZES = re.compile(f"{_SMALL_GROUP.pattern}|{_UNEQUAL.pattern}", re.I)
 
@@ -131,7 +133,6 @@ TEXT = {
         "words_translated": "The texts of the results, their tables and the words in the "
                             "figures are in English, as the program calculated them.",
         "words_left": "Sentences without a translation, kept in English: {count}.",
-        "figure_title": "Figure of the result “{title}”",
         "task": "Research task: {title}",
         # Stage 37.0b: the hypothesis rows and the hypotheses-and-evidence table.
         "hyp_direction": "H{number}: direction {direction}; α = {alpha}; plan version {version}.",
@@ -281,7 +282,6 @@ TEXT = {
                             "pārtulkojusi programma pēc gataviem teikumiem; skaitļi un mainīgo "
                             "nosaukumi nav mainīti. Projektā saglabāts programmas angļu teksts.",
         "words_left": "Teikumi bez tulkojuma, kas palikuši angliski: {count}.",
-        "figure_title": "Rezultāta “{title}” attēls",
         "task": "Pētījuma uzdevums: {title}",
         # Stage 37.0b. LV drafts — needs native review.
         "hyp_direction": "H{number}: virziens {direction}; α = {alpha}; plāna versija {version}.",
@@ -430,7 +430,6 @@ TEXT = {
                             "переменных не изменены. В проекте сохранён английский текст "
                             "программы.",
         "words_left": "Предложений без перевода, оставшихся на английском: {count}.",
-        "figure_title": "Рисунок результата «{title}»",
         "task": "Исследовательская задача: {title}",
         # Stage 37.0b. RU drafts — needs native review.
         "hyp_direction": "H{number}: направленность {direction}; α = {alpha}; версия плана "
@@ -803,7 +802,7 @@ def _figure(result: ResultInfo, language: str) -> Item:
     if result.figure_kept:
         note = (note.strip() + " " + text(language, "figure_point")).strip()
     return Item("figure", image=result.figure,
-                title=result.figure_title or text(language, "figure_title", title=result.title),
+                title=result.figure_title or result.title,
                 note=note, studio=result.figure_from_studio, section=result.method)
 
 

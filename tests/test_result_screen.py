@@ -686,8 +686,11 @@ class FileTests(ScreenCase):
     def test_a_chart_without_a_caption_of_its_own_is_left_whole(self):
         for key, _, _, run in jobs():
             if key in ("item_diagnostics", "descriptive", "linear_model", "mediation"):
-                self.assertIs(apa_figures.plot_only(run.png, key), run.png, key)
                 self.assertEqual(apa_figures.screen_figure_png(run.png, key), run.png)
+                # The item chart has a title, without a number: a document or a
+                # file gives it another (D37, test_report_layout).
+                if key != "item_diagnostics":
+                    self.assertIs(apa_figures.plot_only(run.png, key), run.png, key)
 
     def test_the_exploration_of_a_variable_has_one_figure_number(self):
         """Its chart is "Figure 8", but its section is that of a chart without one."""

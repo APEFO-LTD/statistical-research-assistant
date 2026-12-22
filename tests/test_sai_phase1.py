@@ -317,7 +317,9 @@ class N9FigureNumberTests(_Opened, unittest.TestCase):
         for typed in ("abc", "0", "1000", ""):
             ws.type("export-figure-number", typed)
             ws.dispatch(ws.find("export-figure-number").on_blur, None)
-            self.assertEqual(ws.find("export-figure-number").error_text,
+            # ``error`` is what Flet shows under a field (D37: the program set
+            # ``error_text``, which this version does not know).
+            self.assertEqual(ws.find("export-figure-number").error,
                              wt.t("en", "results.figure_number_invalid"), typed)
             ws.click("export-png")
             self.assertEqual(len(ws.saved), saved, typed)

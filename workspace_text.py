@@ -2753,6 +2753,43 @@ _SAI_TEXTS = {
         "Only the way numbers are written changes, in the text, tables and figures of this report. Every value stays as calculated.",
         "Mainās tikai tas, kā skaitļi pierakstīti šīs atskaites tekstā, tabulās un attēlos. Katra vērtība paliek tāda, kāda aprēķināta.",
         "Меняется только запись чисел в тексте, таблицах и рисунках этого отчёта. Каждое значение остаётся таким, как рассчитано."),
+    # D37: the pages of the Word file. LV/RU drafts.
+    "reports.layout": ("Layout of the Word file", "Word faila noformējums",
+                       "Оформление файла Word"),
+    "reports.layout.apa7": ("APA 7", "APA 7", "APA 7"),
+    "reports.layout.thesis": ("thesis", "noslēguma darbs", "дипломная работа"),
+    "reports.layout.own": ("own values", "savas vērtības", "свои значения"),
+    "reports.layout.apa7.choice": (
+        "APA 7: margins 25.4 mm, double spacing",
+        "APA 7: malas 25,4 mm, dubulta rindstarpa",
+        "APA 7: поля 25,4 мм, двойной интервал"),
+    "reports.layout.thesis.choice": (
+        "Thesis: left margin 30 mm, spacing 1.5",
+        "Noslēguma darbs: kreisā mala 30 mm, rindstarpa 1,5",
+        "Дипломная работа: левое поле 30 мм, интервал 1,5"),
+    "reports.layout.own.choice": ("My own values", "Savas vērtības", "Свои значения"),
+    "reports.layout.apa7.hint": (
+        "The number and title of a figure stand above it. Only the look of the page changes, never a number.",
+        "Attēla numurs un nosaukums ir virs attēla. Mainās tikai lapas izskats, nevis skaitļi.",
+        "Номер и название рисунка стоят над ним. Меняется только вид страницы, а не числа."),
+    "reports.layout.thesis.hint": (
+        "The other margins are 20 mm, and the number and title of a figure stand below it. The guides of four Latvian universities ask for these values most often, but faculties differ: check yours.",
+        "Pārējās malas ir 20 mm, attēla numurs un nosaukums ir zem attēla. Četru Latvijas universitāšu norādījumos šīs vērtības prasītas visbiežāk, bet fakultātēs tās atšķiras: pārbaudiet savējās.",
+        "Остальные поля 20 мм, номер и название рисунка стоят под ним. В указаниях четырёх латвийских вузов эти значения встречаются чаще всего, но у факультетов они разные: сверьтесь со своими."),
+    "reports.layout.own.hint": (
+        "A margin has 10 to 50 mm. Take the values from the guide of your programme.",
+        "Mala var būt no 10 līdz 50 mm. Vērtības ņemiet no savas programmas norādījumiem.",
+        "Поле может быть от 10 до 50 мм. Значения возьмите из указаний своей программы."),
+    "reports.layout.left": ("Left margin, mm", "Kreisā mala, mm", "Левое поле, мм"),
+    "reports.layout.right": ("Right margin, mm", "Labā mala, mm", "Правое поле, мм"),
+    "reports.layout.top": ("Top margin, mm", "Augšējā mala, mm", "Верхнее поле, мм"),
+    "reports.layout.bottom": ("Bottom margin, mm", "Apakšējā mala, mm", "Нижнее поле, мм"),
+    "reports.layout.spacing": ("Line spacing", "Rindstarpa", "Межстрочный интервал"),
+    "reports.layout.figure_title": ("Figure title", "Attēla nosaukums", "Название рисунка"),
+    "reports.layout.above": ("Above the figure", "Virs attēla", "Над рисунком"),
+    "reports.layout.below": ("Below the figure", "Zem attēla", "Под рисунком"),
+    "reports.layout.invalid": ("From 10 to 50", "No 10 līdz 50", "От 10 до 50"),
+    "prov.export_layout": ("layout: {name}", "noformējums: {name}", "оформление: {name}"),
     "reports.drawing": ("Drawing the figures for the report…", "Zīmē attēlus atskaitei…",
                         "Рисунки перерисовываются для отчёта…"),
 }

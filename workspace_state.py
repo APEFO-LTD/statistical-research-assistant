@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Callable
 import pandas as pd
 
 from number_style import PROGRAM, STYLES, NumberStyle, usual
+from report_layout import APA7, ReportLayout
 from variable_rules import looks_like_identifier
 from workspace_text import source_name
 
@@ -208,9 +209,13 @@ class ReportSettings:
     language: str | None = None             # None: the interface language
     # D34: "point" or "comma"; None: as usual in the report's language.
     numbers: str | None = None
+    # D37: margins, spacing and the place of a figure's title in Word files.
+    layout: ReportLayout = APA7
 
     def to_dict(self) -> dict:
         chosen = {"numbers": self.numbers} if self.numbers else {}
+        if self.layout != APA7:
+            chosen["layout"] = self.layout.to_dict()
         return {"title": self.title, "sections_off": sorted(self.sections_off),
                 "language": self.language, **chosen}
 
@@ -221,7 +226,8 @@ class ReportSettings:
         return cls(title=str(data.get("title") or ""),
                    sections_off=frozenset(str(s) for s in data.get("sections_off") or ()),
                    language=language if language in ("en", "lv", "ru") else None,
-                   numbers=numbers if numbers in STYLES else None)
+                   numbers=numbers if numbers in STYLES else None,
+                   layout=ReportLayout.from_dict(data.get("layout")))
 
 
 @dataclass

@@ -19,6 +19,7 @@ import uuid
 import flet as ft
 
 from number_style import STYLES, NumberStyle, usual
+import report_layout as rl
 from result_language import Wording
 import research_handbook as rh
 import workspace_components as wc
@@ -2357,7 +2358,8 @@ class ResultsPage:
         figure_number.on_blur = self._figure_left
         figure_number.on_submit = self._figure_left
         if self._figure_no() is None:
-            figure_number.error_text = ui.t("results.figure_number_invalid")
+            figure_number.error = ui.t("results.figure_number_invalid")
+            figure_number.error_max_lines = 3
         # The outcome of the last save or copy sits right under the buttons.
         feedback = ([wc.notice(ui, *self.feedback[entry.id], data="result-feedback")]
                     if entry.id in self.feedback else [])
@@ -2365,7 +2367,9 @@ class ResultsPage:
             "prov.export_settings", reviewed=len([a for a in evidence.assumptions if a in reviewed]),
             total=len(evidence.assumptions), figure=self._figure_no() or "—",
             title=self.app.session.report.title or "—",
-            notes=ui.t("common.yes") if entry.note.strip() else ui.t("common.no")),
+            notes=ui.t("common.yes") if entry.note.strip() else ui.t("common.no"))
+            + " · " + ui.t("prov.export_layout", name=ui.t(
+                f"reports.layout.{self.app.session.report.layout.name}")),
             data="result-export-settings")
         return wc.card(ui, [ft.Row([
             wc.button(ui, ui.t("results.copy"), lambda e, i=entry.id: self._copied(i),
@@ -2417,7 +2421,8 @@ class ResultsPage:
         return f"{section}_apa7_draft.docx", lambda path: save_apa_docx(
             path, evidence, reviewed=reviewed, researcher_notes=notes,
             study_title=self.app.session.report.title, figure_title=title,
-            figure_note=note, figure_number=number, figure_section=chart, words=words)
+            figure_note=note, figure_number=number, figure_section=chart, words=words,
+            page_layout=self.app.session.report.layout)
 
     async def _save(self, entry, kind: str):
         app = self.app
@@ -2448,6 +2453,10 @@ class ReportsPage:
         self.include_stale = False
         self.opened: set[str] = set()
         self.feedback: tuple[str, str] | None = None
+        # D37: the fields of one's own layout are open; what is typed in them
+        # is kept until it is a margin.
+        self.own_layout = False
+        self._margins: dict[str, str] = {}
         # The preview is kept between renders and changed in place while the
         # title is typed (a "hosted" control, Issue #80): see _preview_text.
         self._preview: ft.Text | None = None
@@ -2503,6 +2512,7 @@ class ReportsPage:
         override for this project's outdated results is not carried over."""
         self.include_stale = False
         self.feedback = None
+        self.own_layout, self._margins = False, {}
         self._preview = None
         self.export.feedback = None
 
@@ -2590,6 +2600,7 @@ class ReportsPage:
                                 width=280, data="reports-numbers"),
                 ], wrap=True, spacing=tk.SPACE_3),
                 wc.caption(ui, ui.t("reports.numbers_hint"), data="reports-numbers-hint"),
+                self._layout(),
                 *gate,
                 *items,
                 self._structure(),
@@ -2621,6 +2632,81 @@ class ReportsPage:
         chosen = value if value in STYLES and value != usual(self.report_language()) else None
         self.app.session.update_report(numbers=chosen)
         self.app.render()
+
+    # ------------------------------------------------- the Word pages (D37)
+    def _layout(self) -> ft.Control:
+        """Margins, spacing and the place of a figure's title: a ready layout
+        from a list, or the researcher's own values, whose fields are shown
+        only then."""
+        app, ui, layout = self.app, self.app.ui, self.app.session.report.layout
+        name = rl.OWN if self.own_layout else layout.name
+        article = "university-requirements"
+        rows = [ft.Row([
+            wc.dropdown(ui, ui.t("reports.layout"),
+                        [(key, ui.t(f"reports.layout.{key}.choice")) for key in (*rl.PRESETS, rl.OWN)],
+                        name, on_select=lambda e: self._set_layout(e.control.value), width=500,
+                        data="reports-layout"),
+            wc.button(ui, ui.t("handbook.link", title=rh.article_title(article, ui.language)),
+                      lambda e: app.pages["handbook"].consult(article), kind="quiet",
+                      icon=workspace_handbook.ICON, data="reports-layout-requirements"),
+        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
+        if name == rl.OWN:
+            rows.append(ft.Row([
+                *[self._margin_field(side, layout) for side in rl.SIDES],
+                wc.dropdown(ui, ui.t("reports.layout.spacing"),
+                            [(f"{value:g}", rl.written(value, ui.language)) for value in rl.SPACINGS],
+                            f"{layout.spacing:g}", width=200, data="reports-spacing",
+                            on_select=lambda e: self._change_layout(
+                                spacing=float(e.control.value))),
+                wc.dropdown(ui, ui.t("reports.layout.figure_title"),
+                            [(place, ui.t(f"reports.layout.{place}")) for place in rl.PLACES],
+                            layout.figure_title, width=240, data="reports-figure-title",
+                            on_select=lambda e: self._change_layout(
+                                figure_title=e.control.value)),
+            ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3,
+                vertical_alignment=ft.CrossAxisAlignment.START, data="reports-layout-own"))
+        rows.append(wc.caption(ui, ui.t(f"reports.layout.{name}.hint"), data="reports-layout-hint"))
+        return ft.Column(rows, spacing=tk.SPACE_3)
+
+    def _margin_field(self, side: str, layout) -> ft.Control:
+        ui, typed = self.app.ui, self._margins.get(side)
+        field = wc.text_field(
+            ui, ui.t(f"reports.layout.{side}"),
+            rl.written(getattr(layout, side), ui.language) if typed is None else typed, width=170,
+            on_change=lambda e: self._margins.update({side: e.control.value or ""}),
+            data=f"reports-margin-{side}")
+        field.on_blur = field.on_submit = self._margins_left
+        if typed is not None and rl.margin(typed) is None:
+            field.error = ui.t("reports.layout.invalid")
+        return field
+
+    def _set_layout(self, name: str):
+        self.own_layout, self._margins = name == rl.OWN, {}
+        if name in rl.PRESETS:
+            self.app.session.update_report(layout=rl.PRESETS[name])
+        self.app.render()
+
+    def _change_layout(self, **values):
+        self.app.session.update_report(
+            layout=replace(self.app.session.report.layout, **values))
+        self.app.render()
+
+    def _keep_margins(self) -> bool:
+        """What is typed and is a margin is kept (also before an export);
+        whether anything was typed. The rest stays in its field, with the
+        reason, and the last margin holds."""
+        typed = dict(self._margins)
+        margins = {side: value for side, text in typed.items()
+                   if (value := rl.margin(text)) is not None}
+        for side in margins:
+            del self._margins[side]
+        self.app.session.update_report(
+            layout=replace(self.app.session.report.layout, **margins))
+        return bool(typed)
+
+    def _margins_left(self, e=None) -> None:
+        if self._keep_margins():
+            self.app.render()
 
     def report_inputs(self):
         """What the fifteen-section report is written from: saved engine
@@ -2787,13 +2873,15 @@ class ReportsPage:
         import research_report as rr
 
         self._save_title()          # the report is written with the settings saved
+        self._keep_margins()
         inputs = self.report_inputs()
         await self.write_figures(inputs)
         plan = rr.plan_report(inputs)
-        version = app_identity.build_info().version
+        version, page_layout = app_identity.build_info().version, app.session.report.layout
 
         def write(path):
-            document = report_docx.build_research_docx(plan, version=version)
+            document = report_docx.build_research_docx(plan, version=version,
+                                                       page_layout=page_layout)
             return report_docx.save_report_docx(path, document)
 
         outcome = await app.save_file(app.t("reports.export_docx"),

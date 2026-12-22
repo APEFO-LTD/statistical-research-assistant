@@ -15,4 +15,8 @@ Universitātes, fakultātes un studiju programmas noslēguma darbam nosaka savas
 3. Meklējiet prasības par izlasi, vajadzīgo statistiku, decimālzīmēm, tabulām un MI rīkiem.
 4. Ja savai programmai neko neatrodat, jautājiet programmas direktoram, kuri norādījumi attiecas uz jums.
 
+## Malas, rindstarpa un nosaukumi programmā
+
+Lapā *Atskaites* izvēlne *Word faila noformējums* nosaka, kā izskatās Word faili. Izvēlei *Noslēguma darbs* ir vērtības, ko turpmāk minētie dokumenti prasa visbiežāk: kreisā mala 30 mm, pārējās 20 mm, rindstarpa 1,5, attēla numurs un nosaukums zem attēla. Tās neder katrai fakultātei, tāpēc salīdziniet ar savējām un, ja tās atšķiras, izvēlieties *Savas vērtības*. Izvēle glabājas projektā un nemaina nevienu skaitli.
+
 {{requirements}}
