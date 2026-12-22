@@ -17,6 +17,7 @@ import flet as ft
 import chart_views as cv
 from lazy_module import OnFirstUse
 import workspace_components as wc
+import workspace_handbook
 import workspace_tokens as tk
 
 # Drawing a chart imports matplotlib and SciPy: on first use (SAI Phase 6).
@@ -112,7 +113,8 @@ class ChartStudioPage:
     # ------------------------------------------------------------ build
     def build(self) -> ft.Control:
         app, ui, s = self.app, self.app.ui, self.app.session
-        header = wc.page_header(ui, ui.t("chart.title"), ui.t("chart.subtitle"))
+        header = wc.page_header(ui, ui.t("chart.title"), ui.t("chart.subtitle"),
+                                badge=workspace_handbook.link(app))
         entry = self._entry()
         if entry is None:
             return app.constrained(ft.Column([header, wc.empty_state(

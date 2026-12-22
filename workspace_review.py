@@ -23,6 +23,7 @@ import flet as ft
 
 import supervisor_review as sr
 import workspace_components as wc
+import workspace_handbook
 import workspace_tokens as tk
 
 
@@ -124,7 +125,8 @@ class ReviewPage:
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
         controls: list[ft.Control] = [
-            wc.page_header(ui, ui.t("nav.review"), ui.t("review.body"), actions=[
+            wc.page_header(ui, ui.t("nav.review"), ui.t("review.body"),
+                           badge=workspace_handbook.link(app), actions=[
                 wc.button(ui, ui.t("review.open"), action=self.open_action,
                           kind="secondary" if self.package else "primary",
                           icon=ft.Icons.FOLDER_OPEN_OUTLINED, data="review-open")]),

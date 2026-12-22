@@ -4,8 +4,9 @@ One field and a list of what can be reached from the keyboard: the pages
 (with their own shortcuts), the views of the Data page, the project's
 results by title, the presentation level (Guided, Standard, Expert), the
 theme and the interface language. Typing narrows the list (every word must
-appear); the arrow keys move the highlight, Enter opens it and Esc closes
-the palette.
+appear) and adds the Research Handbook's articles, found by title and
+keyword (D29); the arrow keys move the highlight, Enter opens it and Esc
+closes the palette.
 
 A command only opens or shows something. None of them runs an analysis,
 gives a confirmation, changes data, deletes, exports or sends anything, so
@@ -32,6 +33,7 @@ class Command:
     group: str                 # Page, View, Result, Setting
     hint: str                  # its own shortcut, if it has one
     run: Callable[[], object]  # may return an awaitable
+    words: str = ""            # also found by these (a Handbook article's keywords)
 
 
 def words(text: str) -> list[str]:
@@ -39,13 +41,15 @@ def words(text: str) -> list[str]:
 
 
 def matches(command: Command, query: str) -> bool:
-    """Every word of the query appears in the label or the group."""
-    haystack = f"{command.label} {command.group}".casefold()
+    """Every word of the query appears in the label, the group or the
+    command's own words."""
+    haystack = f"{command.label} {command.group} {command.words}".casefold()
     return all(word in haystack for word in words(query))
 
 
 class CommandPalette:
     MAX_RESULTS = 20         # results of the project offered by title, newest first
+    MAX_ARTICLES = 8         # Handbook articles offered for what is typed
 
     def __init__(self, app):
         self.app = app
@@ -98,10 +102,26 @@ class CommandPalette:
                                  "", lambda c=code: app.set_language(c)))
         found.append(Command("open-data", ui.t("data.open"), page, "Ctrl+O",
                              app.open_data_dialog))
+        found.append(Command("page-handbook", ui.t("nav.handbook"), page, "",
+                             lambda: app.pages["handbook"].read()))
         return found
 
+    def articles(self) -> list[Command]:
+        """The Handbook's articles, only once something is typed: they come
+        after the commands and never crowd the list the palette opens with."""
+        if not words(self.query):
+            return []
+        handbook = self.app.pages["handbook"]
+        book = handbook.book()
+        group = self.app.ui.t("palette.group.handbook")
+        found = (Command(f"handbook-{article_id}", book.article(article_id).title, group, "",
+                         lambda a=article_id: handbook.read(a),
+                         " ".join(book.article(article_id).keywords))
+                 for article_id in book.order())
+        return [c for c in found if matches(c, self.query)][:self.MAX_ARTICLES]
+
     def shown(self) -> list[Command]:
-        return [c for c in self.commands() if matches(c, self.query)]
+        return [c for c in self.commands() if matches(c, self.query)] + self.articles()
 
     def _data_view(self, name: str) -> None:
         self.app.pages["data"].view = name

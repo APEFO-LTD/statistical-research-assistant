@@ -203,3 +203,57 @@ In a dictionary in pages, while a level is still to confirm, the tick and the bu
 | Key | English | Latviešu (draft) | Русский (draft) |
 |---|---|---|---|
 | `data.accept_pinned` | The tick and the button for this are in the bar at the bottom of the window, which stays in view while you read the rows. | Atzīme un poga tam ir joslā loga apakšā, kas paliek redzama, kamēr lasāt rindas. | Отметка и кнопка для этого — на панели внизу окна; она остаётся на виду, пока вы читаете строки. |
+
+## The Research Handbook (D29)
+
+The interface around the Handbook: its page, its search, the link beside each page's title, the article beside the work, the Help card and the command palette. The articles themselves are in `handbook/lv/` and `handbook/ru/`, drafts too (`docs/HANDBOOK.md`); the program says so on every Handbook page in Latvian and Russian.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `nav.handbook` | Research Handbook | Pētnieka rokasgrāmata | Справочник исследователя |
+| `handbook.subtitle` | Methods, interpretation and reporting, with worked examples. It works without the internet. | Metodes, interpretācija un atskaite ar izstrādātiem piemēriem. Darbojas bez interneta. | Методы, интерпретация и отчёт с разобранными примерами. Работает без интернета. |
+| `handbook.link` | Handbook: {title} | Rokasgrāmata: {title} | Справочник: {title} |
+| `handbook.contents` | Contents | Saturs | Содержание |
+| `handbook.back` | Back: {place} | Atpakaļ: {place} | Назад: {place} |
+| `handbook.search` | Search the Handbook | Meklēt rokasgrāmatā | Искать в справочнике |
+| `handbook.search_hint` | A symbol, a method, an SPSS menu | Simbols, metode vai SPSS izvēlne | Обозначение, метод или меню SPSS |
+| `handbook.search_button` | Search | Meklēt | Найти |
+| `handbook.search_for` | search for “{query}” | meklēšana “{query}” | поиск «{query}» |
+| `handbook.found` | Found for “{query}”: {count} | Atrasts pēc “{query}”: {count} | Найдено по запросу «{query}»: {count} |
+| `handbook.none` | Nothing was found for “{query}”. Try one word: a symbol, or the name of a method. | Pēc “{query}” nekas nav atrasts. Pamēģiniet vienu vārdu: simbolu vai metodes nosaukumu. | По запросу «{query}» ничего не найдено. Попробуйте одно слово: обозначение или название метода. |
+| `handbook.version` | Version {version}, {date}. The PDF manual is made from the same text. | Versija {version}, {date}. PDF rokasgrāmata ir veidota no tā paša teksta. | Версия {version}, {date}. PDF сделан из того же текста. |
+| `handbook.draft` | This translation is a draft that a native speaker has not reviewed yet. Where a sentence is unclear, the English text is the reference. | Šis tulkojums ir melnraksts, ko dzimtās valodas runātājs vēl nav pārbaudījis. Ja teikums nav skaidrs, noteicošais ir angļu teksts. | Этот перевод — черновик, который ещё не проверил носитель языка. Если предложение неясно, ориентируйтесь на английский текст. |
+| `handbook.on_this_page` | On this page | Šajā rakstā | В этой статье |
+| `handbook.see_also` | See also | Skatiet arī | См. также |
+| `handbook.links` | Documents and websites | Dokumenti un vietnes | Документы и сайты |
+| `handbook.sources` | Sources | Avoti | Источники |
+| `handbook.previous` | Previous: {title} | Iepriekšējais: {title} | Предыдущая: {title} |
+| `handbook.next` | Next: {title} | Nākamais: {title} | Следующая: {title} |
+| `handbook.copy` | Copy this wording | Kopēt šo formulējumu | Копировать эту формулировку |
+| `handbook.copied` | The wording is copied. Replace its numbers with yours. | Formulējums nokopēts. Aizstājiet tā skaitļus ar savējiem. | Формулировка скопирована. Замените числа своими. |
+| `handbook.beside` | Keep beside my work | Turēt blakus darbam | Держать рядом с работой |
+| `handbook.pane_close` | Close the Handbook | Aizvērt rokasgrāmatu | Закрыть справочник |
+| `handbook.pane_page` | Open the article as a page | Atvērt rakstu kā lapu | Открыть статью на всю страницу |
+| `handbook.sample_open` | Open the sample data | Atvērt parauga datus | Открыть пример данных |
+| `handbook.sample_note` | Opens the synthetic dataset of the tutorials. | Atver pamācību sintētisko datu kopu. | Открывает синтетический набор данных уроков. |
+| `handbook.sample_replaces` | Opens the synthetic dataset of the tutorials in place of {name}. The file itself is not changed. | Atver pamācību sintētisko datu kopu {name} vietā. Pats fails netiek mainīts. | Открывает синтетический набор данных уроков вместо {name}. Сам файл не меняется. |
+| `handbook.sample_project` | Adds the synthetic dataset of the tutorials to the open project “{title}”. To keep that project for your own data, close it first. | Pievieno pamācību sintētisko datu kopu atvērtajam projektam “{title}”. Ja projekts ir jūsu pašu datiem, vispirms to aizveriet. | Добавляет синтетический набор данных уроков в открытый проект «{title}». Если проект — для ваших данных, сначала закройте его. |
+| `handbook.sample_back` | The data are open. The tutorial is under Help (F1), on the Handbook card. | Dati ir atvērti. Pamācība ir sadaļā Palīdzība (F1), rokasgrāmatas kartītē. | Данные открыты. Урок — в «Справке» (F1), в карточке справочника. |
+| `handbook.pdf_open` | Open the PDF manual | Atvērt PDF rokasgrāmatu | Открыть PDF |
+| `handbook.pdf_save` | Save the PDF manual… | Saglabāt PDF rokasgrāmatu… | Сохранить PDF… |
+| `handbook.pdf_opened` | {name} was sent to the PDF viewer of this computer. | {name} nosūtīts šī datora PDF skatītājam. | {name} передан программе для просмотра PDF. |
+| `handbook.pdf_missing` | This copy of the program does not contain the PDF manual. | Šajā programmas kopijā PDF rokasgrāmatas nav. | В этой копии программы нет PDF. |
+| `handbook.pdf_failed` | The PDF manual could not be opened: {error} | PDF rokasgrāmatu neizdevās atvērt: {error} | Не удалось открыть PDF: {error} |
+| `handbook.tone.info` | Note | Piezīme | Примечание |
+| `handbook.tone.success` | Tip | Padoms | Совет |
+| `handbook.tone.warning` | Caution | Uzmanību | Внимание |
+| `handbook.page_ref` | p. {page} | {page}. lpp. | с. {page} |
+| `handbook.pdf_subtitle` | Choosing a method, reading the result and reporting it, with worked examples | Metodes izvēle, rezultāta lasīšana un ziņošana ar izstrādātiem piemēriem | Выбор метода, чтение результата и отчёт, с разобранными примерами |
+| `handbook.pdf_imprint` | Version {version}, {date}. The Handbook inside the program has the same text. | Versija {version}, {date}. Programmas rokasgrāmatā ir tas pats teksts. | Версия {version}, {date}. Справочник внутри программы содержит тот же текст. |
+| `handbook.pdf_computed` | The statistics in the examples were computed by the program from synthetic data. | Piemēru statistiku aprēķināja pati programma no sintētiskiem datiem. | Статистику в примерах рассчитала сама программа по синтетическим данным. |
+| `handbook.pdf_universities` | University documents are cited with links and dates. No university has reviewed or endorsed this manual. | Augstskolu dokumenti ir norādīti ar saitēm un datumiem. Neviena augstskola šo rokasgrāmatu nav izskatījusi vai apstiprinājusi. | Документы университетов указаны со ссылками и датами. Ни один университет не рассматривал и не одобрял это руководство. |
+| `handbook.pdf_trademarks` | SPSS is a trademark of International Business Machines Corporation. PROCESS is a macro by Andrew F. Hayes. This program is not affiliated with them. | SPSS ir International Business Machines Corporation preču zīme. PROCESS ir Andrew F. Hayes makross. Šī programma ar tiem nav saistīta. | SPSS — товарный знак International Business Machines Corporation. PROCESS — макрос Эндрю Хейса (Andrew F. Hayes). Эта программа с ними не связана. |
+| `help.handbook.body` | Which method answers a question, what the numbers mean, how to report them, and five tutorials with synthetic data. It works offline and is also a PDF manual. | Kura metode atbild uz jautājumu, ko nozīmē skaitļi, kā par tiem ziņot, un piecas pamācības ar sintētiskiem datiem. Darbojas bezsaistē, un ir arī PDF. | Какой метод отвечает на вопрос, что означают числа, как о них сообщать, и пять уроков на синтетических данных. Работает без интернета, есть и в PDF. |
+| `help.handbook.open` | Open the Handbook | Atvērt rokasgrāmatu | Открыть справочник |
+| `palette.group.handbook` | Handbook | Rokasgrāmata | Справочник |
+| `sample.handbook` | Handbook study | Rokasgrāmatas pētījums | Исследование справочника |

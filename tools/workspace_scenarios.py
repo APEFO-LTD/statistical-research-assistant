@@ -30,7 +30,8 @@ SCENARIOS = (
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
     "data-master", "project-plan", "help-about", "results-checks", "data-export",
-    "project-trace", "review",
+    "project-trace", "review", "handbook", "handbook-search", "handbook-article",
+    "handbook-beside",
 )
 
 
@@ -162,6 +163,28 @@ async def apply(app, name: str) -> None:
         app.navigate("help")
         await asyncio.sleep(1.5)
         workspace_about.open_about(app)
+        return
+    if name.startswith("handbook"):
+        # SAI (D29): the Research Handbook: its contents, a search, an
+        # article, and a tutorial beside the analysis it describes.
+        handbook = app.pages["handbook"]
+        app.navigate("help")
+        if name == "handbook-search":
+            handbook.read(None, query={"lv": "apgriezti panti", "ru": "обратные пункты"}.get(
+                app.session.language, "reverse items"))
+        elif name == "handbook-article":
+            handbook.read("two-groups")
+        elif name == "handbook-beside":
+            await app.load_sample("handbook_study.csv")
+            for info in list(app.session.variables.values()):
+                app.session.confirm_level(info.name, info.suggested)
+            page = app.pages["analyze"]
+            page._set_goal("compare")
+            page.selection = {"outcome": ["exam_2"], "group": "course_format"}
+            app.navigate("analyze")
+            handbook.consult("tutorial-compare-groups")
+        else:
+            handbook.read()
         return
     if name == "project-trace":
         await traced_project(app)

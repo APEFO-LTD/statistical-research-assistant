@@ -21,6 +21,7 @@ import shutil
 import flet as ft
 
 import workspace_components as wc
+import workspace_handbook
 import workspace_tokens as tk
 from import_review import (
     DEFAULT_OCR, OCR_CHOICES, FormReview, ReviewRecord, ReviewStore, form_fingerprint,
@@ -168,7 +169,8 @@ class QuestionnairesPage:
     # ------------------------------------------------------------- build
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        header = wc.page_header(ui, ui.t("q.title"), ui.t("q.subtitle"), actions=[
+        header = wc.page_header(ui, ui.t("q.title"), ui.t("q.subtitle"),
+                                badge=workspace_handbook.link(app), actions=[
             wc.button(ui, ui.t("q.import"), action=app.open_document_action,
                       icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, data="q-import"),
             wc.button(ui, ui.t("q.publish"), self._ask_publish, kind="primary",
@@ -1340,7 +1342,8 @@ class ImportPage:
     # ------------------------------------------------------------- build
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        header = wc.page_header(ui, ui.t("imp.title"), ui.t("imp.subtitle"), actions=[
+        header = wc.page_header(ui, ui.t("imp.title"), ui.t("imp.subtitle"),
+                                badge=workspace_handbook.link(app), actions=[
             wc.button(ui, ui.t("imp.choose"), action=app.open_document_action, kind="primary",
                       icon=ft.Icons.UPLOAD_FILE, disabled=self.busy, data="imp-choose"),
             wc.button(ui, ui.t("nav.questionnaires"), lambda e: app.navigate("questionnaires"),

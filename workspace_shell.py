@@ -30,7 +30,9 @@ import flet as ft
 import pandas as pd
 
 import app_identity
+import research_handbook as rh
 import workspace_about
+import workspace_handbook
 import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
@@ -53,6 +55,8 @@ SAMPLES = (
     ("sample_ancova_interaction.csv", "sample.ancova_interaction"),
     ("sample_omega_bootstrap.csv", "sample.omega_bootstrap"),
     ("sample_factor.csv", "sample.factor"),
+    # The study of the Research Handbook's tutorials (D29).
+    ("handbook_study.csv", "sample.handbook"),
 )
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
 # SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
@@ -204,9 +208,12 @@ class WorkspaceApp:
         self.content_host = ft.Container(self._page_stack, expand=True)
         self.sidebar_host = ft.Container()
         self.context_host = ft.Container()
+        # SAI (D29): the Research Handbook beside the page, when it is open.
+        self.pane_host = ft.Container(visible=False)
         self._classic_seen = None      # id() of the classic dataframe last exchanged
         self._handed_over = None       # id() of the workspace dataframe last handed over
         self._rendered_width = None
+        self._pane_state = None        # what the Handbook beside the page was built from
         self.last_folder: str | None = None   # the next save dialog opens here
         self.question_draft = ""      # research question without a project
         self._install_services()
@@ -233,6 +240,8 @@ class WorkspaceApp:
             "library": LibraryPage(self),
             # SAI Phase 5 (D19): a supervisor's review of a project package.
             "review": ReviewPage(self),
+            # SAI (D29): the Research Handbook (from Help and every page).
+            "handbook": workspace_handbook.HandbookPage(self),
         }
         self.session.subscribe(self._on_session_change)
         from survey_storage import get_survey
@@ -251,14 +260,25 @@ class WorkspaceApp:
         return self.ui.t(key, **values)
 
     @property
+    def pane_width(self) -> int:
+        """The width the Handbook takes beside the page (0: not shown)."""
+        handbook = self.pages.get("handbook")
+        return handbook.PANE_WIDTH if handbook is not None and handbook.pane_shown() else 0
+
+    @property
+    def free_width(self) -> int:
+        """The window's width without the Handbook beside the page: what a
+        page lays itself out for."""
+        return int(getattr(self.page, "width", None) or 1280) - self.pane_width
+
+    @property
     def content_width(self) -> int:
-        width = int(getattr(self.page, "width", None) or 1280)
         sidebar = tk.SIDEBAR_EXPANDED if self.sidebar_expanded else tk.SIDEBAR_COLLAPSED
-        return max(360, width - sidebar - 2 * tk.SPACE_6)
+        return max(360, self.free_width - sidebar - 2 * tk.SPACE_6)
 
     @property
     def compact(self) -> bool:
-        return int(getattr(self.page, "width", None) or 1280) < tk.BREAKPOINT_COMPACT
+        return self.free_width < tk.BREAKPOINT_COMPACT
 
     def constrained(self, content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> ft.Control:
         return ft.Row([ft.Container(content, width=min(max_width, self.content_width))],
@@ -432,6 +452,8 @@ class WorkspaceApp:
         marks as current (Stage 36, D1)."""
         if route in ("project", "library") and not self.projects.active:
             route = "home"            # the project page and its library need a project
+        if route == "help" and self.route not in ("help", "handbook"):
+            self.came_from = self.route      # Help offers the article about that page
         self.route = route
         self.section = section
         self.area = self.SUB_ROUTES.get(route, route)
@@ -656,7 +678,7 @@ class WorkspaceApp:
     # Pages that belong to an area of the sidebar (Chart Studio is part of Results,
     # the research library of the open project is part of its Project page).
     SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project",
-                  "review": "home"}
+                  "review": "home", "handbook": "help"}
     SECTION_KEYS = {("data", "data"): "data-top", ("data", "variables"): "data-variables",
                     ("analyze", "design"): "step-design", ("analyze", "method"): "step-method",
                     ("analyze", "variables"): "step-variables",
@@ -665,6 +687,7 @@ class WorkspaceApp:
                     ("results", "detail"): "result-detail",
                     ("settings", "ai"): "settings-ai"}
     section: str | None = None
+    came_from: str | None = None             # the page before Help
 
     def journey_status(self) -> dict[str, bool]:
         """What the journey strip ticks. Stage 37.0b (design §7.6, AC-5,
@@ -794,6 +817,7 @@ class WorkspaceApp:
             controls.append(ft.Container(footer, key=f"workspace-footer-{self.route}",
                                          data="workspace-footer"))
         self._page_stack.controls = controls
+        self._fit_beside_the_pane()
         # The focus transaction (Issue #80): declared on the new tree before
         # it is sent, requested with focus() after; nothing set afterwards.
         focus = self._take_focus_target()
@@ -811,6 +835,19 @@ class WorkspaceApp:
         self.page.update()
         if focus is not None:
             self._request_client_focus(focus)
+
+    def _fit_beside_the_pane(self) -> None:
+        """Flet chooses a ResponsiveRow's columns by the *window's* width: with
+        the Handbook beside the page, the page's rows change columns at
+        window widths larger by the pane (D29). Set on the tree this render
+        built, before it is sent."""
+        pane = self.pane_width
+        if not pane:
+            return
+        for control in self._descendants(self._page_stack):
+            if isinstance(control, ft.ResponsiveRow):
+                control.breakpoints = {name: limit + pane if limit else limit
+                                       for name, limit in control.breakpoints.items()}
 
     def update_hosted(self, control) -> None:
         """Send the changes of a hosted control (or of a control inside one)
@@ -860,6 +897,13 @@ class WorkspaceApp:
     def _render_chrome(self):
         self.sidebar_host.content = self._sidebar()
         self.context_host.content = self._context_bar()
+        # The Handbook beside the page is rebuilt only when what it shows
+        # changes, so it keeps its scroll position while the work goes on.
+        state = self.pages["handbook"].pane_state()
+        if state != self._pane_state:
+            self._pane_state = state
+            self.pane_host.content = self.pages["handbook"].pane() if state else None
+            self.pane_host.visible = state is not None
         # SAI Phase 1 (audit N4): the status bar is built once with the
         # window; it takes the current theme and text size at every render
         # (in dark mode it stayed white).
@@ -934,7 +978,7 @@ class WorkspaceApp:
             spacing=0, expand=True,
         )
         self.root = ft.Container(
-            content=ft.Row([self.sidebar_host, main], spacing=0, expand=True,
+            content=ft.Row([self.sidebar_host, main, self.pane_host], spacing=0, expand=True,
                            vertical_alignment=ft.CrossAxisAlignment.STRETCH),
             expand=True, bgcolor=ui.p.canvas, data="workspace-root",
         )
@@ -962,7 +1006,8 @@ class WorkspaceApp:
         last = self._rendered_width or 0
         crossed = any((last < b) != (width < b) for b in
                       (tk.BREAKPOINT_NARROW, tk.BREAKPOINT_COMPACT, 1600))
-        if crossed or abs(width - last) >= 96:
+        pane = self.pages["handbook"].pane_shown() != (self._pane_state is not None)
+        if crossed or pane or abs(width - last) >= 96:
             self.render()
 
     def _nav_item(self, key: str, icon, label: str, *, selected: bool, on_click,
@@ -1088,11 +1133,15 @@ class WorkspaceApp:
             # and a long file name shortened so the bar stays on one row; the
             # whole name is in the tooltip.
             name = shown_source(ui, s.source_name)
+            counts = (f"{count_text(ui.language, rows, 'rows')} · "
+                      f"{count_text(ui.language, cols, 'variables')}")
+            # In a narrow bar (a small window, the Handbook beside the page:
+            # D29) the counts move to the tooltip.
             left.append(wc.chip(
-                ui, f"{shorten(name, 28)} · {count_text(ui.language, rows, 'rows')} · "
-                f"{count_text(ui.language, cols, 'variables')}", "neutral",
-                icon=ft.Icons.TABLE_CHART_OUTLINED,
-                tooltip=f"{name}\n{ui.t('context.open_data_tip')}",
+                ui, shorten(name, 22) if self.compact else f"{shorten(name, 28)} · {counts}",
+                "neutral", icon=ft.Icons.TABLE_CHART_OUTLINED,
+                tooltip=f"{name} · {counts}\n{ui.t('context.open_data_tip')}" if self.compact
+                else f"{name}\n{ui.t('context.open_data_tip')}",
                 on_click=lambda e: self.navigate("data"), data="context-dataset"))
             pending = s.pending_levels()
             if pending:
@@ -1123,7 +1172,9 @@ class WorkspaceApp:
             self._presentation_switch(),
             wc.chip(ui, ui.t("context.local"), "success", icon=ft.Icons.LOCK_OUTLINE,
                     tooltip=ui.t("context.local_tip"), data="context-local"),
-            theme, language, languages,
+            # Beside the Handbook the globe's menu alone offers the languages
+            # (D29): the dataset and project chips keep their row.
+            theme, *([] if self.pane_width else [language]), languages,
         ]
         return ft.Container(
             content=ft.Row(
@@ -1131,7 +1182,9 @@ class WorkspaceApp:
                  ft.Row(right, spacing=tk.SPACE_2)],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            height=tk.CONTEXT_BAR_HEIGHT + 8, bgcolor=ui.p.surface,
+            # A narrow bar grows with the chips that break onto a second row.
+            height=None if self.compact else tk.CONTEXT_BAR_HEIGHT + 8,
+            min_height=tk.CONTEXT_BAR_HEIGHT + 8, bgcolor=ui.p.surface,
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_2),
             border=ft.Border(bottom=ft.BorderSide(1, ui.p.border)),
             data="workspace-context",
@@ -1470,7 +1523,8 @@ class HomePage:
                 wc.button(ui, ui.t("common.close"), self._hide, kind="quiet")],
                 data="home-how")]
         body = ft.Column([
-            wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle")),
+            wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle"),
+                           badge=workspace_handbook.link(app)),
             *self._continue(),
             # SAI Phase 3 (audit: Home buried the research projects below the
             # fold): the projects lead, and the other ways to start follow.
@@ -1510,7 +1564,7 @@ class HomePage:
         """
         import math
 
-        page_width = int(getattr(self.app.page, "width", None) or 1280)
+        page_width = self.app.free_width
         columns = 4 if page_width >= 1200 else 2 if page_width >= 768 else 1
         if columns == 1:
             return
@@ -1787,19 +1841,20 @@ class DataPage:
             # SAI Phase 3: one Open CSV / Excel… entry on an empty page, where
             # the empty state asks for it (the header had a second one).
             return app.constrained(ft.Column([
-                wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle")),
+                wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"),
+                               badge=workspace_handbook.link(app)),
                 wc.empty_state(ui, ft.Icons.TABLE_CHART_OUTLINED, ui.t("data.empty.title"),
                                ui.t("data.empty.body"), actions=[open_data], data="data-empty"),
                 self._sample_picker(),
                 self._path_fallback(),
             ], spacing=tk.SPACE_5))
-        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=[open_data])
         df = s.df
+        actions = [open_data]
         if app.projects.active:
             # Every dataset of the project stays available; this one is in use.
             datasets = app.projects.project.datasets()
             if len(datasets) > 1:
-                header.controls[1].controls.insert(0, wc.dropdown(
+                actions.insert(0, wc.dropdown(
                     ui, ui.t("source.in_use"), [(d.id, d.name) for d in datasets],
                     app.projects.dataset_id,
                     on_select=self._on_source, width=300,
@@ -1823,6 +1878,9 @@ class DataPage:
             self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
             self.dictionary_filter, self.dictionary_pending = "all", []
         shown = self.view if self.view in self.VIEWS else "variables"
+        # After the view is settled: the Handbook link follows it (D29).
+        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=actions,
+                                badge=workspace_handbook.link(app))
         # SAI Phase 6 (D21): the two views that grow with the number of
         # variables, the dictionary and the 12-row preview, are built only
         # while they are shown (with 300 variables they were 14,500 of the
@@ -1850,6 +1908,11 @@ class DataPage:
               for name, controls in views.items()),
             self._sample_picker(),
         ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+
+    def handbook_article(self) -> str | None:
+        """The article about the view on screen (D29)."""
+        return rh.article_for(place=f"data/{self.view}" if self.app.session.has_data
+                              else "data/empty")
 
     def footer(self) -> ft.Control | None:
         """Stage 37.0b: the next action, below the page (design §7.9). SAI
@@ -2280,6 +2343,7 @@ class HelpPage:
             wc.page_header(ui, ui.t("help.title"), actions=[
                 wc.button(ui, ui.t("help.about"), lambda e: workspace_about.open_about(app),
                           icon=ft.Icons.INFO_OUTLINE, data="help-about")]),
+            self._handbook(),
             wc.card(ui, shortcuts, title=ui.t("help.shortcuts"), data="help-shortcuts"),
             wc.card(ui, [wc.text(ui, ui.t("help.privacy.body"), tk.TYPE_BODY_L)],
                     title=ui.t("help.privacy")),
@@ -2298,3 +2362,17 @@ class HelpPage:
         return app.constrained(ft.Column(cards, spacing=tk.SPACE_5,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                                tk.READING_MAX_WIDTH + 200)
+
+    def _handbook(self) -> ft.Control:
+        """The Research Handbook first (D29), with the article about the page
+        Help was opened from."""
+        app, ui = self.app, self.app.ui
+        handbook = app.pages["handbook"]
+        actions = [wc.button(ui, ui.t("help.handbook.open"), lambda e: handbook.read(),
+                             kind="primary", icon=workspace_handbook.ICON, data="help-handbook")]
+        about = workspace_handbook.link(app, app.came_from, data="help-handbook-article") \
+            if app.came_from else None
+        if about is not None:
+            actions.append(about)
+        return wc.card(ui, [wc.text(ui, ui.t("help.handbook.body"), tk.TYPE_BODY_L)],
+                       title=ui.t("nav.handbook"), actions=actions, data="help-handbook-card")

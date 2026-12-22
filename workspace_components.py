@@ -263,12 +263,20 @@ def card(ui: Ui, content: list[ft.Control], *, title: str | None = None,
 
 
 def page_header(ui: Ui, title: str, subtitle: str | None = None, *,
-                actions: Iterable[ft.Control] = (), badge: ft.Control | None = None) -> ft.Control:
+                actions: Iterable[ft.Control] = (), badge: ft.Control | None = None,
+                stacked: bool = False) -> ft.Control:
+    """``badge`` stands beside the title (the page's Handbook link). With
+    ``stacked`` the actions go below the title instead of beside it: for a
+    page with many of them in a narrow window, where they would squeeze the
+    title into a column one word wide."""
     left = [ft.Row([heading(ui, title, tk.TYPE_TITLE_L)] + ([badge] if badge else []),
                    spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER,
                    wrap=True)]
     if subtitle:
         left.append(text(ui, subtitle, tk.TYPE_BODY_L, color=ui.p.text_secondary))
+    if stacked:
+        return ft.Column([*left, ft.Row(list(actions), spacing=tk.SPACE_2, wrap=True)],
+                         spacing=tk.SPACE_1)
     return ft.Row(
         [ft.Column(left, spacing=tk.SPACE_1, expand=True),
          ft.Row(list(actions), spacing=tk.SPACE_2)],

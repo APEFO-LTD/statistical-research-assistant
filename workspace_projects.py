@@ -17,6 +17,7 @@ import flet as ft
 
 import workspace_tokens as tk
 import workspace_components as wc
+import workspace_handbook
 from project_session import _local_time
 from project_store import ProjectError
 from workspace_state import LEVELS
@@ -508,7 +509,9 @@ class ProjectPage:
         hub = app.hub
         info = binding.info()
         datasets = binding.project.datasets()
-        header = wc.page_header(ui, info.title, ui.t("project.dashboard_subtitle"), actions=[
+        header = wc.page_header(ui, info.title, ui.t("project.dashboard_subtitle"),
+                                badge=workspace_handbook.link(app), stacked=app.compact,
+                                actions=[
             wc.button(ui, ui.t("project.backup"),
                       wc.handler(hub.backup, info.id, info.title),
                       icon=ft.Icons.SAVE_ALT, data="project-backup-current"),

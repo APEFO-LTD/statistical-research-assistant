@@ -15,7 +15,9 @@ import uuid
 
 import flet as ft
 
+import research_handbook as rh
 import workspace_components as wc
+import workspace_handbook
 import workspace_tokens as tk
 from workspace_methods import (
     FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
@@ -198,6 +200,12 @@ class AnalyzePage:
         self.filters: dict[str, str] = {}
         self.copy_of: dict | None = None
         self.opened: set[str] = set()      # D17: the Guided options fold, once opened
+        self.shown_method: str | None = None    # D29: the method on screen now
+
+    def handbook_article(self) -> str | None:
+        """The article about the method on screen: the recommended (or chosen)
+        one, the open form's, else how to choose one (D29)."""
+        return rh.article_for(method=self.shown_method) or rh.article_for(place="analyze")
 
     def rerun(self, entry) -> None:
         """Open a saved result's analysis for the current data. The researcher
@@ -266,8 +274,7 @@ class AnalyzePage:
         switch = wc.segmented(ui, [("guided", ui.t("analyze.mode.guided")),
                                    ("all", ui.t("analyze.mode.all"))], self.mode,
                               self._set_mode, data="analyze-mode")
-        header = wc.page_header(ui, ui.t("analyze.title"), ui.t("analyze.subtitle"),
-                                actions=[switch])
+        self.shown_method = None
         if not app.session.has_data:
             body = [wc.empty_state(ui, ft.Icons.QUERY_STATS, ui.t("data.empty.title"),
                                    ui.t("analyze.needs_data"), actions=[
@@ -283,6 +290,9 @@ class AnalyzePage:
             body = self._catalog()
         if self.message:
             body.append(wc.notice(ui, self.message[0], self.message[1], data="analyze-message"))
+        # After the body: the Handbook link follows the method it shows (D29).
+        header = wc.page_header(ui, ui.t("analyze.title"), ui.t("analyze.subtitle"),
+                                actions=[switch], badge=workspace_handbook.link(app))
         return app.constrained(ft.Column([header, *body], spacing=tk.SPACE_5,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
@@ -356,6 +366,7 @@ class AnalyzePage:
         advice = advise(self.goal, self.selection, s)
         chosen = self._chosen(advice)
         holding = self._holding(chosen)
+        self.shown_method = chosen[0] if chosen else None
         steps.append(wc.step_card(ui, 3, ui.t("step.design"),
                                   self._design(advice, chosen, holding),
                                   state="active" if self._roles_filled() else "locked",
@@ -1351,6 +1362,7 @@ class AnalyzePage:
     def _method_form(self) -> list[ft.Control]:
         ui, s = self.app.ui, self.app.session
         spec = METHODS[self.method]
+        self.shown_method = self.method
         roles: list[ft.Control] = []
         for role in spec.roles:
             options = _variable_options(ui, s)
@@ -1617,7 +1629,8 @@ class ResultsPage:
 
     def build(self) -> ft.Control:
         app, ui, s = self.app, self.app.ui, self.app.session
-        header = wc.page_header(ui, ui.t("results.title"), ui.t("results.subtitle"))
+        header = wc.page_header(ui, ui.t("results.title"), ui.t("results.subtitle"),
+                                badge=workspace_handbook.link(app))
         if not s.results:
             return app.constrained(ft.Column([header, wc.empty_state(
                 ui, ft.Icons.INSIGHTS_OUTLINED, ui.t("results.empty.title"),
@@ -1650,6 +1663,14 @@ class ResultsPage:
     def _select(self, entry_id: int):
         self.app.session.selected_result = entry_id
         self.app.render()
+
+    def handbook_article(self) -> str | None:
+        """The article about the method of the result on screen (D29)."""
+        session = self.app.session
+        entry = session.result(session.selected_result) or \
+            (session.results[-1] if session.results else None)
+        return (rh.article_for(method=entry.method) if entry is not None else None) or \
+            rh.article_for(place="results")
 
     def _log(self, current) -> ft.Control:
         ui = self.app.ui
@@ -2374,7 +2395,8 @@ class ReportsPage:
         disabled = not s.report_order or self._blocked()
         why = (ui.t("disabled.report_empty") if not s.report_order else
                ui.t("disabled.report_stale") if self._blocked() else None)
-        header = wc.page_header(ui, ui.t("reports.title"), ui.t("reports.subtitle"), actions=[
+        header = wc.page_header(ui, ui.t("reports.title"), ui.t("reports.subtitle"),
+                                badge=workspace_handbook.link(app), actions=[
             wc.button(ui, ui.t("reports.export_docx"), self._export_docx, kind="primary",
                       icon=ft.Icons.DESCRIPTION_OUTLINED, disabled=disabled, tooltip=why,
                       data="reports-export-docx"),
