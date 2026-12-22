@@ -668,3 +668,12 @@ After D24, the largest Results page is a result's *Tables* view: in T3 (one 20-i
   - An opened fold stays open, with its rows, across renders and views.
   - `wc.expansion`: with `build`, opening calls `on_open` and closing does not; with its children given, a section is built as before.
 - **Not in this slice:** the Settings page (545 controls) and the Analyze page (524).
+
+## D27. Phase 6: a second classic start in the same Windows job
+
+D20 left a question open: in the *gui-journeys* job after D20, the one start with the classic interface as the start interface took 3.756 s instead of 2.479 s. A possible reason, not proven, is that it was the first start of the job to read the classic interface's modules, since the workspace starts no longer import them.
+
+- **The *startup-workspace* journey starts the classic interface twice** (`tools/windows_gui_e2e.py`): "the next start opens the classic interface", then "and again: a second classic start in the same job". If the second start is as fast as the classic starts before D20, the first one paid for reading the modules once.
+- **Both starts are timed** by the driver, from the start to the classic Home's *Open the research workspace*. The journey report has them as `classic_start_seconds`; `startup.log` in the job's artifacts has the launcher's own phase times, as D20 read them.
+- **Nothing else changed:** the journey's checks, the program and its start. The program is started once more in the job.
+- **Run here:** the 15 test modules that import the driver, 254 tests, all passed. The journey itself runs only on Windows, in the CI of PR #82; its numbers are recorded when that CI is read.

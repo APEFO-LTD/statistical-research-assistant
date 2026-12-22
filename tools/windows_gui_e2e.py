@@ -5058,7 +5058,8 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
     classic interface and not "Open the preview". The classic interface is
     one click away (the sidebar) and the classic Home leads back. Chosen in
     Settings as the start interface, the classic interface opens at the next
-    start; the choice is in the settings file. The workspace is chosen again
+    start, and at the one after (SAI Phase 6, D27: both are timed); the
+    choice is in the settings file. The workspace is chosen again
     at the end. tests/test_stage37_shell_journeys.py walks the same flow."""
     previous = gui.start_ui
     gui.start_ui = None
@@ -5099,9 +5100,22 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
             expect(saved == "classic", f"start interface saved: {saved!r}")
         with journey.step("the next start opens the classic interface"):
             gui.stop()
+            started = time.monotonic()
             gui.start(ready=CLASSIC_OPEN_WORKSPACE)
+            journey.facts["classic_start_seconds"] = [round(time.monotonic() - started, 1)]
             expect(gui.has_text(CLASSIC_BANNER), "the classic Home is not shown")
             gui.shot("classic interface at start")
+        with journey.step("and again: a second classic start in the same job"):
+            # SAI Phase 6 (D20, D27): the job's one classic start was slower
+            # after D20 (3.756 s instead of 2.479 s in startup.log). A second
+            # start shows whether the first was slow because it was the first
+            # of the job to read the classic interface's modules.
+            gui.stop()
+            started = time.monotonic()
+            gui.start(ready=CLASSIC_OPEN_WORKSPACE)
+            journey.facts["classic_start_seconds"].append(
+                round(time.monotonic() - started, 1))
+            expect(gui.has_text(CLASSIC_BANNER), "the classic Home is not shown")
         with journey.step("the research workspace as the start interface again"):
             gui.click(CLASSIC_OPEN_WORKSPACE, control_type="Button")
             gui.find(T("project.create"), timeout=30, scroll=False, visible=False)
