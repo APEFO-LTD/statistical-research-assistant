@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); five slices of Phase 6 (D20–D24); D25: *SAI* is a temporary internal codename, and the product's name is written in one place |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); six slices of Phase 6 (D20–D24, D26); D25: *SAI* is a temporary internal codename, and the product's name is written in one place |
 
 ## Done
 
@@ -120,6 +120,9 @@ This is the single continuation document for the SAI work. Decisions are recorde
 - **Phase 6, a result's tables only while shown** (D24), the fifth slice.
   - A result's *Tables* view (its verified estimates and the method's own tables) is built only while it is shown, as the Data page's dictionary is (D21). The other views, and the sections below them, are built in every view. The tables, the reports and every number are unchanged.
   - In the Stage 37 recording, the Results page in the summary view has 394–430 controls instead of 3,651–3,687, and a render takes 27–45 ms instead of 102–180 ms. The *Tables* view takes as long as before. The interaction counts and the scrolling are unchanged.
+- **Phase 6, the folded verified estimates built when they open** (D26), the sixth slice.
+  - A long list of verified estimates (more than 30 rows, folded above the method's own tables, D16) is built when its fold opens; opening it renders the page with its rows. While it is closed, the fold shows its number, title and row count. The rows, the reports and every number are unchanged.
+  - In the Stage 37 recording, the *Tables* view with the fold closed has 1,101–1,137 controls instead of 3,651–3,687, and a render takes 40–51 ms instead of 93–106 ms. Open, it is as before. The interaction counts and the scrolling are unchanged.
 - **Product identity: *SAI* is a temporary internal codename** (D25), at the owner's request of 2026-12-21: a competing statistics program is named *SAI Statistics*.
   - Every name the researcher sees comes from `app_identity` (`PRODUCT`, `PRODUCT_LONG`, `DISPLAY_NAME`): the texts in three languages, the start screen, the exports and reports, and the brand images' generator. A rename changes those lines, the build's two startup messages and the redrawn brand images (D25 lists them).
   - Nothing visible changed: the 1,995 texts are identical in English, Latvian and Russian. Identifiers, the installer's `AppId`, folders, project formats, update endpoints, the `.sav` export mark, the brand files and the design tokens are kept.
@@ -142,7 +145,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 3. **Phase 3, the rest:** a look at the folded sections (D15, D16) on a Windows desktop, with the next installer; with Narrator, whether the focus rectangle of a row in an open fold follows the page (UI Automation reported the rows where they were when the fold opened; see D16).
 4. **Phase 4, the rest:** the specification's later items (D17, *Not in this slice*): the *Why this choice?* drawer, the variable dock, split panes, `F6` and syntax export, and the first-launch offer of *Guided*; a look at the level menu and the palette on Windows, with Narrator.
 5. **Phase 5, the rest:** the way back from a report section to its hypothesis (D18); the review inside the student's own project, replies and resolved comments, and the review as a document (D19, *Not in this slice*).
-6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): a second classic start in the same job would show whether that start was the first to read its modules (D20, *Windows numbers*); a background warm-up of the analysis modules after the start, if the first-use waits matter; filters for the preview's columns (D22); the bulk confirmation's keyboard shortcut, and its bar on Windows with Narrator (D23); the folded verified estimates built when they open (D24); other long pages (Settings, Analyze); the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
+6. **Phase 6, the rest:** the classic interface as the start interface was slower in one Windows job after D20 (3.756 s instead of 2.479 s): since D27 the *startup-workspace* journey starts it twice in the same job and times both, which shows whether that start was the first to read its modules; the numbers are read with the CI of `3f5b8da` (D20, D27); a background warm-up of the analysis modules after the start, if the first-use waits matter; filters for the preview's columns (D22); the bulk confirmation's keyboard shortcut, and its bar on Windows with Narrator (D23); other long pages (Settings, Analyze); the CSV reader and hashing; partial page updates; `sai_core`, drawn out module by module.
 
 ## Tests and CI (this branch)
 
@@ -178,7 +181,10 @@ Recorded per milestone, with the commit SHA. "Running" means the job had not fin
 | `7112ae0` Phase 6: the bulk confirmation of a dictionary in pages stays in view (D23) | the full suite: 2,049 tests, all passed (14 skipped); before it, the 45 modules that touch the Data page, its texts or the Stage 37 recording: 799 tests, all passed (3 skipped); web state checks: 11 of 11 passed (run alone); the Data page profile and the Stage 37 recording before and after (D23); the bar seen in Chromium | pushed |
 | `99d89b7` Phase 6: a result's *Tables* view is built only while it is shown (D24) | the full suite: 2,052 tests, all passed (14 skipped); before it, the 40 modules that touch the Results page: 579 tests, all passed (4 skipped), and the 3 new tests; web state checks: 11 of 11 passed (run alone); the Results page profile and the Stage 37 recording before and after (D24); the *Tables* view seen in Chromium | pushed |
 | `25354d1` status record | documentation only | read once: 9 of 13 jobs passed (build a and b, compare, native-dpi, update, windows-ocr-bundle, windows-research-journey, windows-sqlite, workspace-screenshots); gui-journeys, installer, pruned-runtime and unittest were still running. |
-| `20aa465` Product identity: *SAI* as an internal codename (D25) | the full suite: 2,057 tests, all passed (14 skipped); before it, the 28 modules that read the changed outputs: 447 tests, 1 failure (the locale audit reads the start screen's texts as a literal, which the first version no longer was; fixed before the commit), then the locale audit, start-screen, brand, identity and CSV-guard modules: all passed; the 5 new tests, 3 of which fail on `99d89b7`; all 1,995 texts compared before and after, none differs | not read yet |
+| `20aa465` Product identity: *SAI* as an internal codename (D25) | the full suite: 2,057 tests, all passed (14 skipped); before it, the 28 modules that read the changed outputs: 447 tests, 1 failure (the locale audit reads the start screen's texts as a literal, which the first version no longer was; fixed before the commit), then the locale audit, start-screen, brand, identity and CSV-guard modules: all passed; the 5 new tests, 3 of which fail on `99d89b7`; all 1,995 texts compared before and after, none differs | read once: 11 of 13 jobs passed (unittest, pruned-runtime, build a and b, compare, native-dpi, update, windows-ocr-bundle, windows-research-journey, windows-sqlite, workspace-screenshots); gui-journeys and installer were still running. |
+| `d295520` status record | documentation only | not read yet |
+| `a6259db` Phase 6: the folded verified estimates are built when they open (D26) | the full suite: 2,060 tests, all passed (14 skipped); before it, the 33 modules that touch results with long lists: 517 tests, all passed, and the 3 new tests, 2 of which fail on `20aa465`; web state checks: 11 of 11 passed (run alone); the Results page profile and the Stage 37 recording before and after (D26); the fold opened in Chromium (D26) | not read yet |
+| `3f5b8da` Windows journeys: a second classic start in the same job (D27) | the 15 modules that import the driver: 254 tests, all passed. No full suite on this commit: it changes only a Windows journey, which runs in CI; the full suite ran on `a6259db` | not read yet |
 
 The two installer-job failures are in the test driver, not in the program; the evidence saved by the runs shows it:
 - *export-data*: audit N5 (Phase 1) put the Export card after the preparation work, below the 98-row dictionary, the scales, the groups and the preview. The driver looks for *Export .xlsx…* for 15 s while scrolling down; the saved screen recording shows the page still moving down when the time ran out, at the preview. The step now looks for 60 s.
@@ -236,19 +242,21 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 
 ## Next action
 
-Phase 6 has five slices in.
+Phase 6 has six slices in.
 - D20: the research workspace starts without the classic interface. It is shown at 0.500 s instead of 1.834 s here, and on Windows CI at 1.430 s instead of 2.646 s (the job's first start: 1.607 s instead of 6.293 s).
 - D21: the Data page builds only the view shown, and shows a long dictionary and a wide preview in pages of 50. With 300 variables it has 1,405 controls instead of 14,740, and choosing a level takes 27 ms instead of 225 ms.
 - D22: a dictionary in pages has filters (*All · To confirm · Numbers · Text · Missing over 5%*), and the way to the levels still to confirm opens *To confirm*. No filter is a measurement level or sets one.
 - D23: in a dictionary in pages, the bulk confirmation stays in view, in a bar below the page, while a level is still to confirm. It still needs its tick.
 - D24: a result's *Tables* view is built only while it is shown. In the summary view the Results page has about 400 controls instead of about 3,650, and a render takes 27–45 ms instead of 102–180 ms.
+- D26: the folded list of verified estimates is built when it opens. In the *Tables* view with the fold closed the Results page has about 1,100 controls instead of about 3,650, and a render takes 40–51 ms instead of 93–106 ms.
+- D27: the *startup-workspace* journey starts the classic interface twice in the same Windows job and times both starts; the numbers come with the CI of `3f5b8da`.
 
 D25, at the owner's request: *SAI* is a temporary internal codename until the owner approves a public name, and the name is written once, in `app_identity`. Nothing visible changed.
 
 On `93a6d3c` the driver fix for another program in front passed gui-journeys. Two driver failures followed. Their fixes (`c32142b`, `89c920f`) passed in the CI of `31fc4d7`, all 13 jobs, and its unsigned preview `1.0.0-preview.123` is recorded under *Previews*. The accessibility observation from the `93a6d3c` run is open (see *Tests and CI*). The CI of the pushed head is read once at the next milestone, and its unsigned preview is recorded if the installer job passes.
 
 Next in Phase 6, with no change to any statistical result:
-- a second classic start in one Windows job (D20);
-- the folded verified estimates built when they open (D24), and the Settings and Analyze pages, each measured before and after.
+- the two classic starts' numbers, read from the CI of `3f5b8da` (D27);
+- the Settings and Analyze pages, each measured before and after.
 
 Before each push: the affected test modules, the web state checks (`tools/workspace_state_checks.py`), and a full suite in the worktree. CI is read once per milestone.
