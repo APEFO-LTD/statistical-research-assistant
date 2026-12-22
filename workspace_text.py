@@ -2592,6 +2592,21 @@ _SAI_TEXTS = {
         "Atzīme un poga tam ir joslā loga apakšā, kas paliek redzama, kamēr lasāt rindas.",
         "Отметка и кнопка для этого — на панели внизу окна; она остаётся на виду, "
         "пока вы читаете строки."),
+    # SAI (D30): a .sav file weighted in SPSS.
+    "data.weighted": (
+        "This file is weighted in SPSS",
+        "Šis fails programmā SPSS ir svērts",
+        "В SPSS этот файл взвешен"),
+    "data.weighted.body": (
+        "SPSS counts its rows with the weight “{name}”. This program does not use weights: every "
+        "result here is unweighted and can differ from SPSS. For an analysis that needs the "
+        "weight, stay with SPSS.",
+        "SPSS rindas skaita ar svaru “{name}”. Šī programma svarus nelieto: visi rezultāti šeit "
+        "ir nesvērti un var atšķirties no SPSS. Analīzei, kurai svars ir vajadzīgs, palieciet "
+        "pie SPSS.",
+        "SPSS считает строки с весом «{name}». Эта программа веса не использует: все результаты "
+        "здесь невзвешенные и могут отличаться от SPSS. Для анализа, которому нужен вес, "
+        "оставайтесь в SPSS."),
     # SAI (D29): the Research Handbook. Its articles are in handbook/, not here.
     "nav.handbook": ("Research Handbook", "Pētnieka rokasgrāmata", "Справочник исследователя"),
     "handbook.subtitle": (

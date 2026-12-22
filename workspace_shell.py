@@ -1900,7 +1900,8 @@ class DataPage:
                                    for name, label in self.VIEWS.items()],
                               f"data-view-{shown}", self._set_view, data="data-view", wrap=True)
         return app.constrained(ft.Column([
-            ft.Container(header, key=ft.ScrollKey("data-top")), stats, self._next_step(),
+            ft.Container(header, key=ft.ScrollKey("data-top")), stats, *self._weight_note(),
+            self._next_step(),
             ft.Row([switch], wrap=True),      # the switch keeps its own width
             *(ft.Column(controls, spacing=tk.SPACE_5, visible=name == shown,
                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
@@ -1937,6 +1938,16 @@ class DataPage:
     async def _use_source(self, dataset_id: str | None):
         if dataset_id and dataset_id != self.app.projects.dataset_id:
             await self.app.pages["project"].use(dataset_id)
+
+    def _weight_note(self) -> list[ft.Control]:
+        """A file weighted in SPSS says that its weight is not used here,
+        before the first analysis and not only in the folded diagnostics (D30)."""
+        name = getattr(self.app.session.import_report, "weight", None)
+        if name is None:
+            return []
+        ui = self.app.ui
+        return [wc.notice(ui, ui.t("data.weighted.body", name=name or "?"), "warning",
+                          title=ui.t("data.weighted"), data="data-weighted")]
 
     def _next_step(self) -> ft.Control:
         """What to do with this dataset now: confirm levels, then analyze."""

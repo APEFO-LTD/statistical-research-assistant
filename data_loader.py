@@ -26,6 +26,17 @@ from variable_rules import looks_like_identifier
 
 SUPPORTED_EXTENSIONS = {".csv", ".tsv", ".xlsx", ".xlsm", ".sav", ".zsav"}
 SAV_EXTENSIONS = {".sav", ".zsav"}
+# SPSS files that are not opened, and the way out (docs/SPSS_INTEROPERABILITY.md):
+# a portable file loses its missing-value codes in the reader, syntax is a
+# program, and output is not data.
+OTHER_SPSS_FILES = {
+    ".por": "An SPSS portable file (.por) is not opened: its missing-value codes would be lost. "
+            "Open it in SPSS, or in the free PSPP, and save it as .sav.",
+    ".sps": "SPSS syntax (.sps) holds commands, not data. This program never runs it; open it in "
+            "a text editor to read which steps were taken.",
+    ".spv": "SPSS output (.spv) holds tables and charts, not data. Open the .sav file it was made "
+            "from; to keep the output, export it from SPSS as PDF or Word.",
+}
 # The first note of a .sav file this program exported (data_export.sav_notes).
 # SAI writes "SAI export" (SAI Phase 2); files exported under the program's
 # former name begin with the old mark and are recognised the same way, so
@@ -73,6 +84,9 @@ class ImportReport:
     # Stage 37 (#67): what the file documents about its variables
     # ({variable: {"label", "value_labels", "missing_codes", "measure", "source"}}).
     metadata: dict | None = None
+    # The variable SPSS weights the cases of a .sav file by (D30); "" when the
+    # file is weighted by a variable that cannot be named, None when it is not.
+    weight: str | None = None
 
     def as_text(self) -> str:
         source_details = [f"{self.rows} rows × {self.columns} variables",
@@ -138,7 +152,8 @@ def _file_guard(path: Path) -> None:
     if not path.is_file():
         raise FileNotFoundError(f"File not found: {path}")
     if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-        raise ValueError("Supported file formats: .csv, .tsv, .xlsx, .xlsm, .sav")
+        raise ValueError(OTHER_SPSS_FILES.get(
+            path.suffix.lower(), "Supported file formats: .csv, .tsv, .xlsx, .xlsm, .sav, .zsav"))
     if not path.stat().st_size:
         raise ValueError("The selected file is empty.")
     if path.stat().st_size > MAX_BYTES:
@@ -729,6 +744,39 @@ def _read_sav_without_long_names(path: Path):
     return frame, meta, long_names
 
 
+def _sav_weight(path: Path, types: dict) -> int | None:
+    """Data → Weight Cases travels in an SPSS file's header, as the place of
+    the weight variable among the 8-byte slots of a case, and pyreadstat
+    does not report it. Returns that variable's position in ``types`` (column
+    → ReadStat type, in the file's order), -1 when the file is weighted but
+    the variable cannot be found, None when it is not weighted."""
+    import struct
+
+    numeric = [position for position, kind in enumerate(types.values()) if kind != "string"]
+    with open(path, "rb") as stream:
+        head = stream.read(176)
+        if len(head) < 176:
+            return None
+        order = "<" if struct.unpack_from("<i", head, 64)[0] in (2, 3) else ">"
+        weight = struct.unpack_from(order + "i", head, 76)[0]
+        if not weight:
+            return None
+        before = slot = 0            # numeric variables before it; slots read so far
+        while True:
+            record = stream.read(32)
+            if len(record) < 32 or struct.unpack_from(order + "i", record)[0] != 2:
+                return -1            # the variables ended: no such slot
+            width, has_label, missing = struct.unpack_from(order + "iii", record, 4)
+            if has_label:
+                size = struct.unpack(order + "i", stream.read(4))[0]
+                stream.seek((size + 3) // 4 * 4, 1)
+            stream.seek(8 * abs(missing), 1)
+            slot += 1                # the rest of a text is a record of width -1
+            if slot == weight:
+                return numeric[before] if width == 0 and before < len(numeric) else -1
+            before += width == 0
+
+
 def _load_sav(path: Path, options: ImportOptions | None = None
               ) -> tuple[pd.DataFrame, ImportReport]:
     """An SPSS file: values as stored, user-missing values as missing (or
@@ -764,6 +812,18 @@ def _load_sav(path: Path, options: ImportOptions | None = None
     elif any(name != str(column) for name, column in zip(names, frame.columns)):
         warnings.append(f"{sum(n != str(c) for n, c in zip(names, frame.columns))} original "
                         "variable name(s) restored from the notes of this exported file.")
+    weight = None
+    try:
+        place = _sav_weight(path, {c: (meta.readstat_variable_types or {}).get(c)
+                                   for c in frame.columns})
+        if place is not None:
+            weight = names[place] if place >= 0 else ""
+    except Exception:           # a header nobody can read never stops an import
+        pass
+    if weight is not None:
+        warnings.append("SPSS weights the cases of this file" + (f" by '{weight}'" if weight else "")
+                        + ". Weights are not used here: every result is unweighted and can differ "
+                          "from SPSS output made with the weight on.")
     metadata: dict[str, dict] = {}
     user_missing = 0
     columns = {}
@@ -819,7 +879,7 @@ def _load_sav(path: Path, options: ImportOptions | None = None
         rows=len(table), columns=len(table.columns), source=path.name, sheet=None,
         header_row=1, data_start_row=2, encoding=getattr(meta, "file_encoding", None),
         separator=None, converted_columns=(), warnings=tuple(warnings),
-        metadata=metadata or None)
+        metadata=metadata or None, weight=weight)
     return table, report
 
 

@@ -17,7 +17,7 @@ keywords: SPSS, sav, zsav, por, sps, spv, import SPSS, syntax, output, viewer, c
 - Codes declared as *user-missing*. They count as missing, as in SPSS, and stay listed with the variable. An import option keeps them as values.
 - The measurement level. The program proposes it, and you confirm it.
 
-Not kept: filters, split-file settings, weights and the output. If your data are weighted, note that the methods of this program do not use weights.
+Not kept: filters, split-file settings, weights and the output. If a weight was switched on in SPSS, the program names it on the *Data* page. Its own results are unweighted, so they will differ from weighted SPSS output.
 
 ## A .por file
 

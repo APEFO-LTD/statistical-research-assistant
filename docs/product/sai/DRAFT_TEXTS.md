@@ -204,6 +204,13 @@ In a dictionary in pages, while a level is still to confirm, the tick and the bu
 |---|---|---|---|
 | `data.accept_pinned` | The tick and the button for this are in the bar at the bottom of the window, which stays in view while you read the rows. | Atzīme un poga tam ir joslā loga apakšā, kas paliek redzama, kamēr lasāt rindas. | Отметка и кнопка для этого — на панели внизу окна; она остаётся на виду, пока вы читаете строки. |
 
+## SPSS files (D30)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `data.weighted` | This file is weighted in SPSS | Šis fails programmā SPSS ir svērts | В SPSS этот файл взвешен |
+| `data.weighted.body` | SPSS counts its rows with the weight “{name}”. This program does not use weights: every result here is unweighted and can differ from SPSS. For an analysis that needs the weight, stay with SPSS. | SPSS rindas skaita ar svaru “{name}”. Šī programma svarus nelieto: visi rezultāti šeit ir nesvērti un var atšķirties no SPSS. Analīzei, kurai svars ir vajadzīgs, palieciet pie SPSS. | SPSS считает строки с весом «{name}». Эта программа веса не использует: все результаты здесь невзвешенные и могут отличаться от SPSS. Для анализа, которому нужен вес, оставайтесь в SPSS. |
+
 ## The Research Handbook (D29)
 
 The interface around the Handbook: its page, its search, the link beside each page's title, the article beside the work, the Help card and the command palette. The articles themselves are in `handbook/lv/` and `handbook/ru/`, drafts too (`docs/HANDBOOK.md`); the program says so on every Handbook page in Latvian and Russian.

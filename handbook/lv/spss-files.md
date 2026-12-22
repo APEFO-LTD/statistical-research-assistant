@@ -17,7 +17,7 @@ keywords: SPSS, sav, zsav, por, sps, spv, SPSS imports, sintakse, izvade, viewer
 - Kodi, kas norādīti kā *user-missing*. Tie tāpat kā SPSS nozīmē trūkstošu vērtību un paliek pierakstīti pie mainīgā. Importa iestatījums ļauj tos paturēt kā vērtības.
 - Mērījumu līmenis. Programma to ierosina, un jūs apstiprināt.
 
-Nesaglabājas filtri, *split file* iestatījumi, svari un izvade. Ja jūsu dati ir svērti, ņemiet vērā, ka šīs programmas metodes svarus neizmanto.
+Nesaglabājas filtri, *split file* iestatījumi, svari un izvade. Ja programmā SPSS bija ieslēgts svars, programma to nosauc lapā *Dati*. Tās pašas rezultāti ir nesvērti, tāpēc no svērtas SPSS izvades tie atšķirsies.
 
 ## .por fails
 
