@@ -168,13 +168,14 @@ _METHOD_LABELS = {
     "pearson": "Pearson product–moment correlation",
     "spearman": "Spearman rank correlation",
     "anova": "One-way analysis of variance",
-    "welch_anova": "Welch analysis of variance",
     "kruskal": "Kruskal–Wallis test",
     "friedman": "Friedman repeated-ranks test",
     "rm_anova": "Repeated-measures analysis of variance",
     "pca": "Principal component analysis",
     "efa": "Exploratory factor analysis",
 }
+# A method key that another analysis uses too: its section says which one ran.
+_SECTION_METHOD_LABELS = {("omnibus", "welch"): "Welch analysis of variance"}
 
 
 @dataclass(frozen=True)
@@ -249,7 +250,8 @@ def _method_name(section: str, title: str, result: object | None) -> str:
         return title
     explicit = getattr(result, "method", None)
     if explicit:
-        return _METHOD_LABELS.get(str(explicit).lower(), str(explicit))
+        key = str(explicit).lower()
+        return _SECTION_METHOD_LABELS.get((section, key)) or _METHOD_LABELS.get(key, str(explicit))
     if section == "reliability":
         return "McDonald’s omega" if hasattr(result, "omega") else "Cronbach’s alpha"
     return title
