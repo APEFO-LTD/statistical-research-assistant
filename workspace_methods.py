@@ -922,6 +922,28 @@ def _names(value) -> list[str]:
     return list(value) if isinstance(value, (list, tuple)) else [value]
 
 
+def shaped(goal: str, selection: dict | None) -> dict:
+    """``selection`` with each role in the shape this kind of question uses: a
+    list for a role of several variables, one name for the others.
+
+    Two kinds can share a role and not its shape (a comparison has a list of
+    outcomes, a prediction one outcome), so a plan whose question became
+    another kind, or an analysis started from it, can hold the other shape; a
+    name taken for a list came out as its letters. Several names are not
+    squeezed into a role of one: which one is meant is the researcher's choice."""
+    roles = {role.key: role for role in GOAL_ROLES.get(goal, ())}
+    out = {}
+    for key, value in (selection or {}).items():
+        if key not in roles:
+            out[key] = list(value) if isinstance(value, list) else value
+        elif roles[key].multiple:
+            out[key] = _names(value)
+        else:
+            names = _names(value)
+            out[key] = names[0] if len(names) == 1 else None
+    return out
+
+
 def allowed_levels(levels) -> str:
     """Text keys of the levels a role accepts, joined for the interface."""
     return " / ".join(f"level.{level}" for level in levels)

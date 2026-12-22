@@ -55,7 +55,7 @@ async def projects(app) -> None:
     page = app.pages["analyze"]
     page.mode = "guided"
     page._set_goal("compare")
-    page.selection = {"outcome": "stress_q1", "group": "group"}
+    page.selection = {"outcome": ["stress_q1"], "group": "group"}
     s.confirm_level("stress_q1", "ordinal", "analyze")
     s.confirm_level("group", "nominal", "analyze")
     # Ticked through the handler, which records what it is given for (36.8).
@@ -77,7 +77,7 @@ async def project_page(app) -> None:
     page = app.pages["analyze"]
     page.mode = "guided"
     page._set_goal("compare")
-    page.selection = {"outcome": "stress_q1", "group": "group"}
+    page.selection = {"outcome": ["stress_q1"], "group": "group"}
     s.confirm_level("stress_q1", "ordinal", "analyze")
     s.confirm_level("group", "nominal", "analyze")
     page._confirm("independent", True)
@@ -243,7 +243,7 @@ async def apply(app, name: str) -> None:
     if name in {"guided", "results", "reports", "results-checks"}:
         page.mode = "guided"
         page._set_goal("compare")
-        page.selection = {"outcome": "stress_q1", "group": "group"}
+        page.selection = {"outcome": ["stress_q1"], "group": "group"}
         s.confirm_level("stress_q1", "ordinal", "analyze")
         s.confirm_level("group", "nominal", "analyze")
         page._confirm("independent", True)

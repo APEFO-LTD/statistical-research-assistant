@@ -179,6 +179,67 @@ class PlannedVariablesTests(Case):
         ws.click("plan-save")
         self.assertNotIn("roles", ws.app.projects.project.plan()["plan"]["hypotheses"][0])
 
+    def kind_changed(self, before, after, plan):
+        """A hypothesis planned for one kind of question, whose question then
+        becomes another kind; its analysis is started from the Project page."""
+        ws = self.workspace()
+        ws.app.navigate("project")
+        ws.type("plan-q0-text", QUESTION)
+        ws.segment("plan-q0-type", before)
+        ws.click("plan-q0-add-hypothesis")
+        ws.type("plan-h0-text", H1)
+        plan(ws)
+        ws.segment("plan-q0-type", after)
+        return ws
+
+    def start(self, ws):
+        ws.click("plan-save")
+        ws.click("next-create-analysis")
+        return ws.app.pages["analyze"]
+
+    def test_one_planned_outcome_stays_one_name_when_the_question_takes_several(self):
+        # Prediction has one outcome, a group comparison one or more: the name
+        # came out as its letters, each ticked ("U", "C", "L", "A").
+        ws = self.kind_changed("predict", "compare", lambda w: w.choose("plan-h0-role-outcome", "UCLA"))
+        self.assertTrue(ws.find("plan-h0-role-outcome-UCLA").value)
+        page = self.start(ws)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        self.assertTrue(ws.find("role-outcome-UCLA").value)
+        self.assertNotIn("role-outcome-U", [c.data for c in ws.find_all("role-outcome-")])
+
+    def test_several_planned_outcomes_are_not_forced_into_one(self):
+        def plan(ws):
+            for name in ("UCLA", "SocialJoining"):
+                ws.check(f"plan-h0-role-outcome-{name}")
+        ws = self.kind_changed("compare", "predict", plan)
+        self.assertNotIn("roles", ws.app.pages["project"].plan.draft["hypotheses"][0],
+                         "which of the two is the outcome is the researcher's choice")
+        page = self.start(ws)
+        self.assertEqual(page.selection, {})
+
+    def test_a_single_name_in_a_list_becomes_the_one_outcome(self):
+        ws = self.kind_changed("compare", "predict", lambda w: w.check("plan-h0-role-outcome-UCLA"))
+        self.assertEqual(ws.find("plan-h0-role-outcome", ft.Dropdown).value, "UCLA")
+        page = self.start(ws)
+        self.assertEqual(page.selection, {"outcome": "UCLA"})
+
+    def test_a_plan_and_an_analysis_saved_before_this_fix_open_with_whole_names(self):
+        ws = self.kind_changed("predict", "compare", lambda w: w.choose("plan-h0-role-outcome", "UCLA"))
+        ws.click("plan-save")
+        project = ws.app.projects.project
+        plan = project.plan()["plan"]
+        plan["hypotheses"][0]["roles"] = {"outcome": "UCLA"}          # as it was written then
+        project.save_plan(plan)
+        page = ws.app.pages["analyze"]
+        page.create_for_hypothesis(plan["hypotheses"][0]["id"])
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        task = ws.app.session.task(page.task_id)
+        task.selection = {"outcome": "UCLA"}                           # and an analysis of it
+        page._open_task(task.id)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        page.duplicate_task(task.id)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+
 
 if __name__ == "__main__":
     unittest.main()

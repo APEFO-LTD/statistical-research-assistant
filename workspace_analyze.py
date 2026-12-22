@@ -22,7 +22,7 @@ import workspace_tokens as tk
 from workspace_methods import (
     FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
     confirmation_scope, default_options, method_confirmations, required_confirmations,
-    run_method, settle_confirmations, total_score_problem, unchosen_options,
+    run_method, settle_confirmations, shaped, total_score_problem, unchosen_options,
 )
 from workspace_state import LEVELS, ResearchTask
 from workspace_text import count_text, label as engine_label
@@ -665,8 +665,9 @@ class AnalyzePage:
         selection = {}
         if goal:
             names = set(app.session.variables)
+            plans = shaped(goal, hypothesis.get("roles"))
             for role in GOAL_ROLES[goal]:
-                planned = (hypothesis.get("roles") or {}).get(role.key)
+                planned = plans.get(role.key)
                 if isinstance(planned, list):
                     chosen = [n for n in planned if n in names]
                     if chosen:
@@ -768,8 +769,7 @@ class AnalyzePage:
         self.pending_hypothesis = None
         self.filters, self.copy_of = {}, None
         self.mode, self.task_id, self.goal = "guided", task.id, task.goal or None
-        self.selection = {k: (list(v) if isinstance(v, list) else v)
-                          for k, v in task.selection.items()}
+        self.selection = shaped(task.goal, task.selection)
         # Each confirmation comes back with what it was given for; on screen
         # it holds only for the same variables (design) or the same table,
         # variables and method (data) — see _holding.
@@ -820,8 +820,7 @@ class AnalyzePage:
                     method: str, options: dict) -> None:
         app = self.app
         self.mode, self.task_id, self.goal = "guided", None, goal
-        self.selection = {k: (list(v) if isinstance(v, list) else v)
-                          for k, v in (selection or {}).items()}
+        self.selection = shaped(goal, selection)
         self.confirms, self.confirm_scopes, self.reconfirm = {}, {}, set()
         self.pending_hypothesis = None
         self.choosing_goal, self.message, self.filters = False, None, {}

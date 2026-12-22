@@ -569,12 +569,14 @@ class ResearchPlanCard:
 
     def _prune_roles(self, hypothesis: dict) -> None:
         """Planned variables belong to the roles of the question's kind: those
-        of another kind are left out of the draft (nothing saved is changed)."""
-        from workspace_methods import GOAL_ROLES
+        of another kind are left out of the draft (nothing saved is changed).
+        A role both kinds have keeps its names in the shape of the new kind."""
+        from workspace_methods import GOAL_ROLES, shaped
 
-        roles = hypothesis.get("roles") or {}
-        allowed = {role.key for role in GOAL_ROLES.get(self._goal_of(hypothesis), ())}
-        kept = {key: value for key, value in roles.items() if key in allowed}
+        goal = self._goal_of(hypothesis)
+        allowed = {role.key for role in GOAL_ROLES.get(goal, ())}
+        kept = {key: value for key, value in shaped(goal, hypothesis.get("roles")).items()
+                if key in allowed and value}
         if kept:
             hypothesis["roles"] = kept
         else:
