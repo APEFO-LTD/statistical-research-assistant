@@ -1,8 +1,8 @@
 # Statistical Research Assistant
 
-A Python project for exploring research datasets and, later, selecting and interpreting statistical methods.
+A local-first statistical research workspace for Windows, written in Python: from a hypothesis to a report whose every number can be traced. It works on the researcher's own computer.
 
-**Goal:** a small, transparent alternative to common SPSS workflows for psychology, marketing and business research. The program will calculate statistics using established Python libraries. An optional AI assistant (Stage 36.6) can draft explanations of a result for the researcher to check; it never calculates, never invents numbers and stays off until the researcher connects a provider with their own key ([details](docs/STAGE36_AI_ASSISTANT.md)).
+**Goal:** a transparent workspace for students, supervisors, researchers and universities, and for marketing and business analysts, that covers common SPSS workflows without promising all of SPSS. The statistics are calculated with established Python libraries. An optional AI assistant (Stage 36.6) can draft explanations of a result for the researcher to check; it never calculates, never invents numbers and stays off until the researcher connects a provider with their own key ([details](docs/STAGE36_AI_ASSISTANT.md)).
 
 **[Full development roadmap](ROADMAP.md)** — finish essential statistics, validate results, maintain usable copy/save workflows, then add optional AI and multilingual UI/UX.
 
@@ -12,6 +12,10 @@ A Python project for exploring research datasets and, later, selecting and inter
 3. **v0.3 Research methods** (in progress) — reliability, correlations, chi-square, independent and repeated designs, group omnibus/post-hoc tests, linear/logistic regression and ANCOVA; local preparation/forms added; advanced psychometrics and data dictionaries remain planned.
 4. **v0.4 Method advisor / AI** — after statistical validation, recommend candidate tests from study design; optionally explain results with AI, without inventing calculations.
 5. **v0.5 Reports and localization** — TXT/PNG export and copying are available across analysis screens; next are structured APA tables, DOCX/PDF, and EN/LV/RU translations.
+
+## Research Handbook
+
+Which method answers a question, what the numbers mean, how to report them, how to move from SPSS, and five tutorials on a synthetic study, in English, Latvian and Russian. It works offline: **Help (F1) → Research Handbook**, the link beside each page's title, or `Ctrl+K`. The same text is printed as a PDF manual: [English](handbook/pdf/Research-Handbook-EN.pdf), [Latvian](handbook/pdf/Research-Handbook-LV.pdf), [Russian](handbook/pdf/Research-Handbook-RU.pdf). The Latvian and Russian texts are drafts without a native review. How it is made: [docs/HANDBOOK.md](docs/HANDBOOK.md).
 
 ## Stage 37 — the research workspace is the normal start; one Settings hub
 

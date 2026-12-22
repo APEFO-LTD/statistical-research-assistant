@@ -2,15 +2,49 @@
 
 ## Project goal
 
-A **local-first, reproducible statistical workbench** for psychology and marketing research, with correct calculations, practical guidance, APA-style output and later optional AI interpretation. This is a focused SPSS-like assistant, **not a promise to reproduce all IBM SPSS procedures**.
-
-**Next development sequence**: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
+A **local-first, reproducible statistical research workspace**: from hypothesis to evidence, for students, supervisors, researchers, universities, marketing professionals and business analysts. It covers the whole of a study: question, hypotheses, questionnaire, data, analysis, interpretation, report. It began with psychology and marketing questionnaires and keeps their depth, but it is not a psychology program. It is **not a promise to reproduce all IBM SPSS procedures**.
 
 ### Product direction (owner, 2026-12-22)
 
-- **Name.** *SAI* stays an internal codename until the owner approves the final public brand. The leading alternative is **Evidaryn — Scientific Research & Statistical Analysis**, by APEFO LTD. It is a candidate, not a decision: it has not been checked as a trademark, company name or domain, and the application does not show it.
-- **What sets the product apart.** The complete research lifecycle, with particular emphasis on research integrity, hypothesis traceability, reproducibility, questionnaire workflows and supervisor review.
-- This records a direction. It adds no work to the current milestone.
+- **Core positioning:** *From hypothesis to evidence.*
+- **Markets:** Latvia first, then the Baltic countries, then the wider European market. English, Latvian and Russian; the Latvian and Russian texts need a native review before a public release.
+- **What sets the product apart:** the complete research lifecycle, with particular emphasis on research integrity, hypothesis traceability, reproducibility, questionnaire workflows and supervisor review.
+- **Name.** *SAI* stays an internal codename until the owner approves the public brand. No candidate is approved, and none is shown by the application or listed here: candidates have not been checked as trademarks, company names or domains, and this repository is public.
+- **Separate from Ynvar.** The product shares no name, brand, account or data with it.
+
+### Architecture (owner, 2026-12-22; D32)
+
+- **No rewrite in Rust at this stage.** The validated Python statistical engine stays.
+- **Rust only for a measured bottleneck**, as a small extension beside the Python code, when all of this holds: a user waits for it on a realistic dataset, a vectorised NumPy or SciPy version is not enough, and the results equal those of the present engine in its tests on Linux and Windows. The thresholds are gate 2 of `docs/product/sai/architecture_and_multidisciplinary_strategy.md`. Nothing measured so far meets them: the slow places of Phase 6 were solved in Python.
+- **Unchanged:** one code base for the desktop and the browser, work on the researcher's own computer, project format 6 and the projects made so far. The browser version is an experiment, not a validated product.
+
+### Milestones
+
+- [x] **Research Handbook** (D29): 55 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
+- [x] Inventory of the requirements of LU, RSU, RTU and DU, and the design of optional profiles (D31, `docs/ACADEMIC_REQUIREMENTS.md`)
+- [x] SPSS interoperability: what works, what is lost, what was not tested; a file weighted in SPSS says so (D30, `docs/SPSS_INTEROPERABILITY.md`)
+- [ ] The owner's manual acceptance on Windows (issue #80 stays open for it)
+- [ ] Native review of the Latvian and Russian texts, the Handbook included; Narrator
+- [ ] Real `.sav` files from IBM SPSS: labels, dates, weights
+- [ ] Number style of the Word report (decimal comma, zero before it) and the place of a figure's title, as settings
+- [ ] Academic Requirements Profiles, for the programmes the owner chooses first
+- [ ] Multiple response sets and frequencies for them (survey and market research)
+
+Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
+
+### Product website (separate project)
+
+A bilingual EN/LV website, kept outside this repository and its release pipeline. A staging preview may be prepared; nothing is published or indexed before the owner approves the name and the publication.
+
+- [ ] An alternative to SPSS: what is the same, what is missing
+- [ ] Students and academic supervisors
+- [ ] Researchers and universities
+- [ ] Business and marketing analysis
+- [ ] Privacy and reproducibility
+- [ ] Documentation and tutorials, from the Handbook's source
+- [ ] Authentic screenshots and interactive demonstrations, never mockups shown as the product
+- [ ] Desktop downloads, release notes and web access. An unsigned preview is never offered as a stable download
+- [ ] Developed by APEFO LTD, <https://apefo.ltd>
 
 ## Stage 33 — student-first research workspace (Issue #19)
 

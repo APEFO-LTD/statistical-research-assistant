@@ -707,3 +707,53 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
   - the files timed above, and four small ones with European, US and ambiguous formats: the same values, types, warnings and converted columns.
 - **Pinned by** `tests/test_sai_phase6.NumberConversionOnceTests`, 3 tests. One fails on `20aa465` (3,000 parses instead of 5). The other two pass there too: they pin what the reader accepted before the change.
 - **Not in this slice:** the Data page works out what an .xlsx export would change at every import and every change of the data, although its *Export* view is not shown. Under the profiler that is about a quarter of what is left of the 20,000-row import. Reading an .xlsx file uses the same conversion; it was not timed.
+
+## D29. The Research Handbook: one source, read beside the work
+
+**What was asked:** an integrated, searchable, offline handbook in three languages, a PDF manual from the same versioned source, no duplicate manuals.
+
+**What was there.** `statistical_guide.py` explains about 40 terms under a result, and Help lists shortcuts, privacy and the interfaces. Nothing said which method answers a question, how a scale is scored, how a result is written, or how SPSS menus map to the program. The terms are reused as the glossary, not copied.
+
+**Decisions**
+
+- **The source is text files in the repository** (`handbook/`), one per article and language, in a strict part of Markdown with its own small parser. No new runtime dependency, readable on GitHub, and a mistake is an error in the tests.
+- **No statistic is typed.** The examples use one synthetic study; `tools/handbook_values.py` computes every number with the program's engine, the text names it, and the tests compute it again.
+- **Search is the research library's**, without its database: the same stems for English, Latvian and Russian, BM25 over the sections, titles and keywords counting more. An article that explains comes before a tutorial that uses it.
+- **It is part of Help, not a seventh item of the sidebar.** F1 leads to it. Each page has one link beside its title to the article about what is on screen: the recommended method, the open form's method, the method of the result, the view of the Data page. Where the Handbook has no article there is no link.
+- **The article opens beside the page** when the window has room for both (the page keeps at least 640 px), because the steps of a tutorial are useless on a page of their own. The pane keeps its scroll position while the work goes on: it is rebuilt only when what it shows changes. Flet chooses the columns of a `ResponsiveRow` by the window's width, so the rows of a page beside the pane get their limits moved by the pane's width. In a narrow window the article opens as a page and *Back* returns to the work as it was left.
+- **Links in a sentence are repeated as buttons** at the end of the article: Flutter gives a link inside selectable text no keyboard focus.
+- **The PDF is printed by Chromium** through Playwright, which the browser checks already use. ReportLab was the other candidate: a new development dependency, and no tags for screen readers. The PDF has an outline, tags, a language, page numbers beside every link, and the digest of its source; two builds give the same bytes. The fonts are cut from Source Serif 4, Source Sans 3 and Source Code Pro and renamed, as their licence asks.
+- **The latest text wins over the PDF by test**, not by discipline: a test compares the digest on the manual's second page with the source.
+- **LV and RU are drafts**, and say so on every page of the Handbook and in the manuals.
+
+**Found while doing the tutorials with the program's own controls** (`TutorialTests`), and corrected before the first version: the text called the reversed item `stress_4_r`, the program names it `stress_4_reverse`; the hypothesis tutorial left out *Save plan version*, without which no hypothesis exists; the pairwise comparisons were not said to be under *Tables*.
+
+**Not in this slice:** diagrams and screenshots in the articles; a native review; Narrator.
+
+## D30. A file weighted in SPSS says so; other SPSS files are refused with the reason
+
+- **The defect.** SPSS stores *Weight Cases* in the header of a `.sav` file. pyreadstat does not report it, so the program opened such a file without a word. Its unweighted results then differ from SPSS output, and nothing on screen explains why.
+- **The change.** `data_loader._sav_weight` reads the place of the weight variable from the header and finds its name in the dictionary (texts take several places). The Data page shows a warning above the next step, in three languages; the import diagnostics say it too. The program still has no weighted analysis: it says so instead of being silent.
+- **`.por`, `.sps`, `.spv`** are refused as before, now with the reason and the way out. pyreadstat could read `.por`, but it turns user-missing codes into empty cells and returns no declaration of them, so a study would lose the difference between *refused* and *not asked* (measured on a file written by PSPP 2.0.0). Syntax is never run, not even in part.
+- **Pinned by** `tests/test_spss_interoperability.py`, 11 tests; 10 of their cases fail before the change. Checked on files written by PSPP with `WEIGHT BY`, not on a file from IBM SPSS.
+- The whole picture: `docs/SPSS_INTEROPERABILITY.md`.
+
+## D31. Academic requirements are an inventory now, profiles later
+
+- **Evidence only.** 12 public documents of LU, RSU, RTU and DU, read on 2026-12-22 from the universities' own sites; 45 rules, each with its clause or page, the date of the document and whom it is for. Three documents could not be read and are listed as such.
+- **Level matters.** General regulations hardly speak of statistics (RSU's clause 24 is the exception); the detailed rules are in programme guides, and only psychology at RSU and DU has them. So a profile is of a *programme*, layered on its faculty and university.
+- **A profile will never touch the statistics**: no method, option, confirmation or result. It changes the look of a report and reminds. It is off until chosen, and each value shows its source.
+- **No endorsement is claimed or suggested**, and no acceptance is promised.
+- Design, gaps and order of work: `docs/ACADEMIC_REQUIREMENTS.md`. Nothing of it changes a report yet.
+
+## D32. Architecture: Python stays; Rust only where a measurement asks for it (owner)
+
+- The application is not rewritten in Rust at this stage. The validated Python engine is kept.
+- A Rust extension is considered only for a measured bottleneck in which a hybrid gives a demonstrable benefit (gate 2 of the strategy document). It would replace one function behind the present tests, not a layer.
+- The desktop and browser strategy, work on the researcher's own computer and the compatibility of existing projects do not change.
+
+## D33. The product is a statistical research workspace, not a psychology program (owner)
+
+- Core positioning: *From hypothesis to evidence.* Markets: Latvia, then the Baltic countries, then Europe. Audiences: students, supervisors, researchers, universities, marketing professionals and business analysts. `ROADMAP.md` opens with it.
+- The name question stays open (D25). `ROADMAP.md` no longer names a candidate: the candidates change, none has been cleared, and the repository is public.
+- The product website is a separate project with its own repository and pipeline. This repository holds only its plan.
