@@ -76,6 +76,14 @@ def _labels(*keys: str):
     return arguments
 
 
+def _handbook_link() -> list[str]:
+    """The last article a tutorial leads to: a button at its end."""
+    from research_handbook import load
+
+    book = load("en")
+    return [book.article(book.article("tutorial-compare-groups").links()[-1]).title]
+
+
 def _clickable_kinds() -> list[str]:
     """One control of each clickable kind on the Results page (role:label),
     its Checks view shown (SAI Phase 3)."""
@@ -159,6 +167,10 @@ CHECKS = (
     ("projects-open-from-home", "projects", "effect",
      _labels_with("=", "project.open", "project.dashboard_subtitle"),
      lambda r: not r["shown_before"] and r["shown_after"]),
+    # SAI (D29): the Handbook beside the page stays where it is being read
+    # while the page behind it is rebuilt by a tick.
+    ("handbook-beside-keeps-its-place", "handbook-beside", "beside", _handbook_link,
+     lambda r: _near(r["moved_by"]) and r["checked_after"] != r["checked_before"]),
 )
 
 

@@ -406,6 +406,42 @@ async function nodeFor(page, role, wanted, exact) {
   }, [role, wanted, exact]);
 }
 
+// beside: the Research Handbook beside the page (SAI, D29) is scrolled to one of
+//   its buttons; then a box of the page is ticked. The page is rebuilt, the
+//   article must stay where it was being read.
+async function besideCheck(url, label) {
+  const { browser, page } = await openPage(url);
+  try {
+    let button = await nodeFor(page, 'button', label, true);
+    await page.mouse.move(1250, 600);
+    for (let i = 0; i < 40 && (!button || button.y > 820); i += 1) {
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(150);
+      button = await nodeFor(page, 'button', label, true);
+    }
+    if (!button) throw new Error(`${label} never came into view`);
+    await page.waitForTimeout(1000);
+    const before = await nodeFor(page, 'button', label, true);
+    let box = (await semanticNodes(page, 'checkbox')).find((b) => b.y > 100 && b.y < 840);
+    if (!box) {
+      await page.mouse.move(600, 600);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(1000);
+      box = (await semanticNodes(page, 'checkbox')).find((b) => b.y > 100 && b.y < 840);
+    }
+    if (!box) throw new Error('no checkbox on the page');
+    await page.mouse.click(box.x - box.w / 2 + 20, box.y);
+    await page.waitForTimeout(2500);
+    const after = await nodeFor(page, 'button', label, true);
+    const ticked = (await semanticNodes(page, 'checkbox')).find((b) => b.label === box.label);
+    return { label, before_y: Math.round(before.y), after_y: after && Math.round(after.y),
+             moved_by: after && Math.round(after.y - before.y), box: box.label,
+             checked_before: box.checked, checked_after: ticked && ticked.checked };
+  } finally {
+    await browser.close();
+  }
+}
+
 async function cursorNow(page) {
   return page.evaluate(() => {
     const view = document.querySelector('flutter-view') || document.body;
@@ -458,6 +494,12 @@ async function affordanceCheck(url, targets) {
 
 (async () => {
   const [mode, url, out, text = 'Fictional stress study', fieldLabel, anchor] = process.argv.slice(2);
+  if (mode === 'beside') {
+    const result = await besideCheck(url, text);
+    require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
+    console.log(JSON.stringify(result));
+    return;
+  }
   if (mode === 'effect') {
     const result = await effectCheck(url, text, fieldLabel);
     require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
