@@ -481,6 +481,36 @@ def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjus
     return _written(write)
 
 
+def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered",
+                          order: str = "listed", confirmed: bool = False) -> AnalysisRun:
+    """The answers to a question that allows several (docs D42): ``definition``
+    is a ``response_sets.ResponseSet`` that the researcher has confirmed."""
+    from response_charts import make_response_chart
+    from response_sets import analyze, interpretation
+
+    if not confirmed:
+        raise ValueError("Confirm that these columns are the answers to one question first.")
+    result = analyze(df, definition, base=base, order=order)
+    png, draw = _drawn(make_response_chart, result)
+
+    def write() -> AnalysisRun:
+        sentences = interpretation(result)
+        lines: list[str] = []
+        for table in result.tables:
+            lines += [table.title, " | ".join(table.columns),
+                      *(" | ".join(row) for row in table.rows), ""]
+        report = "\n".join([*lines, "Interpretation:", *sentences, "", "Notes:", *result.warnings])
+        return AnalysisRun(
+            "multiple_response", result.title, report, png, result,
+            summary="\n".join(sentences), interpretation="\n".join(sentences),
+            guide="\n".join(result.warnings), warnings=tuple(result.warnings),
+            tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in result.tables),
+            inputs={"question": definition.label, "columns": list(definition.columns),
+                    "base": base, "order": order}, draw=draw)
+
+    return _written(write)
+
+
 def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_chi_square(df, a, b, bool(confirmed))
     png, draw = _drawn(make_chi_square_chart, analysis)

@@ -36,7 +36,7 @@ from spatial_review_ui import SpatialReviewController
 from desktop_button_style import style_buttons
 from survey_storage import (
     validate_questions, create_survey, get_survey, list_surveys,
-    submit_response, response_count, responses_dataframe, export_survey_responses,
+    choose_answer, submit_response, response_count, responses_dataframe, export_survey_responses,
     question_is_visible, likert_choices,
     reorder_questions, reorder_sections, section_blocks, validate_page_answers,
 )
@@ -304,6 +304,39 @@ def _template_questions(template: str) -> list[dict]:
             dict(
                 key="suggestion", prompt="Optional improvement suggestion",
                 kind="long_text", required=False, section="Feedback",
+            ),
+        ]
+    if template == "students":
+        # Two questions with several answers (docs D42): one that offers "None
+        # of these", and one that only those who work are asked.
+        return [
+            dict(
+                key="consent", prompt="I agree to take part in this fictional student survey.",
+                kind="consent", required=True, section="Study information",
+            ),
+            dict(
+                key="programme", prompt="Study programme", kind="single_choice",
+                options=["Psychology", "Sociology", "Education", "Business"],
+                required=True, section="Studies",
+            ),
+            dict(
+                key="sources", prompt="Where did you look for literature last month?",
+                kind="multiple_choice", options=[
+                    "University library", "Academic search engine", "Open-access journals",
+                    "Course materials", "AI assistant", "None of these",
+                ], none_option="None of these", required=False, section="Studies",
+            ),
+            dict(
+                key="works", prompt="Do you have a paid job while you study?",
+                kind="yes_no", required=True, section="Work",
+            ),
+            dict(
+                key="work_reasons", prompt="Why do you work?",
+                kind="multiple_choice", options=[
+                    "To pay for living", "To gain experience", "To make contacts",
+                    "To support my family",
+                ], required=False, section="Work",
+                condition={"question": "works", "operator": "equals", "value": "Yes"},
             ),
         ]
     if template == "marketing":
@@ -1596,6 +1629,7 @@ def build_survey_workspace(
         options=[
             ft.DropdownOption(key="psychology", text="Psychology / Likert"),
             ft.DropdownOption(key="demographics", text="Demographics"),
+            ft.DropdownOption(key="students", text="Students"),
             ft.DropdownOption(key="hr", text="HR / Workplace"),
             ft.DropdownOption(key="marketing", text="Marketing / Feedback"),
         ],
@@ -2269,6 +2303,18 @@ def build_survey_workspace(
                     ft.Checkbox(label=v, value=False, on_change=update_visibility)
                     for v in q["options"]
                 ]
+
+                def exclusive(e, question=q, boxes=field):
+                    """"None of these" and the other answers exclude each other (D42)."""
+                    before = [box.label for box in boxes if box.value and box is not e.control]
+                    kept = choose_answer(question, before, e.control.label, bool(e.control.value))
+                    for box in boxes:
+                        box.value = box.label in kept
+                    return update_visibility(e)
+
+                if q.get("none_option"):
+                    for box in field:
+                        box.on_change = exclusive
                 field_controls = [ft.Column(controls=field, spacing=5)]
             elif kind == "consent":
                 field = ft.Checkbox(

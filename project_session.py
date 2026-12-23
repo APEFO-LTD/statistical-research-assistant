@@ -38,6 +38,7 @@ from project_store import (
     DB_NAME, Project, ProjectError, ProjectInfo, ProjectStore, RunRecord, load_verified,
     sha256_bytes,
 )
+from response_sets import register_from_json, register_json
 from workspace_state import LEVELS, ReportSettings, ResearchSession
 
 # Dataset origins in the session (see ResearchSession.dataset_origin) that
@@ -204,6 +205,7 @@ class ProjectBinding:
         self._saved_report = ReportSettings()
         # Stage 37 (#67): the variable metadata as saved for the dataset in use.
         self._saved_metadata: dict | None = None
+        self._saved_sets: list = []         # its questions with several answers (D42)
         self.message: tuple[str, str] | None = None  # (text key, tone) for the UI
         session.subscribe(self._on_session)
         atexit.register(_release_at_exit, weakref.ref(self))
@@ -284,6 +286,7 @@ class ProjectBinding:
         self._saved_notes = {}
         self._saved_report = ReportSettings()
         self._saved_metadata = None
+        self._saved_sets = []
         for entry in self.session.results:
             entry.record_id = None
             entry.stale_reasons = ()
@@ -406,6 +409,8 @@ class ProjectBinding:
             metadata = {}
         session.set_metadata(metadata, notify=False, replace_all=True)
         self._saved_metadata = session.metadata()
+        session.response_sets = register_from_json(project.response_sets(record.id))
+        self._saved_sets = list(session.response_sets)
         saved = project.levels(record.id)
         for name in list(session.variables):
             row = saved.get(name) or {}
@@ -605,6 +610,8 @@ class ProjectBinding:
                 self._save_notes()
             elif what == "report_settings":
                 self._save_report_settings()
+            elif what == "answers":
+                self._save_response_sets()
         except Exception:
             self.message = ("project.save_failed", "danger")
 
@@ -617,6 +624,7 @@ class ProjectBinding:
         try:
             self._save_notes()
             self._save_report_settings()
+            self._save_response_sets()
         except Exception:
             self.message = ("project.save_failed", "danger")
 
@@ -639,6 +647,13 @@ class ProjectBinding:
         if report != self._saved_report:
             self.project.save_report_settings(report.to_dict())
             self._saved_report = report
+
+    def _save_response_sets(self) -> None:
+        """The questions with several answers belong to the dataset (D42)."""
+        if self.dataset_id is not None and self.session.response_sets != self._saved_sets:
+            self.project.save_response_sets(self.dataset_id,
+                                            register_json(self.session.response_sets))
+            self._saved_sets = list(self.session.response_sets)
 
     def _save_tasks(self) -> None:
         """Research tasks are written through: what the researcher chose is in
@@ -716,7 +731,12 @@ class ProjectBinding:
             if record is None:
                 record = project.add_frame(frame, name, origin="copy")
         project.set_active_dataset(record.id)
-        self.dataset_id = record.id
+        before, self.dataset_id = self.dataset_id, record.id
+        self._saved_sets = register_from_json(project.response_sets(record.id))
+        if self._saved_sets and before != record.id:
+            # A dataset of this project again: its questions as they were left.
+            session.response_sets = list(self._saved_sets)
+        self._save_response_sets()
         self._saved_levels = {}
         self._save_levels()
         self._saved_metadata = None

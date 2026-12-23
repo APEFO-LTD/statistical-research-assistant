@@ -281,6 +281,9 @@ class ResearchSession:
     # Stage 36.3: history records of derived variables not yet stored with
     # the dataset version they created (the project stores and clears them).
     pending_transformations: list[dict] = field(default_factory=list, repr=False)
+    # Questions with several answers of the dataset in use
+    # (``response_sets.ResponseSet``, D42).
+    response_sets: list = field(default_factory=list)
     # Stage 36.8 (K2): the report's title, sections and language.
     report: ReportSettings = field(default_factory=ReportSettings)
     language: str = "en"
@@ -315,6 +318,7 @@ class ResearchSession:
         self.guided = {}
         self.tasks = []
         self.pending_transformations = []
+        self.response_sets = []
         self.report = ReportSettings()
         self._digest = None
         self.notify("dataset")
@@ -339,6 +343,11 @@ class ResearchSession:
         # came with (review integrity F3): they stay for a prepared version
         # or the same content, never for another file by column name alone.
         same_content = same_columns and not prepared and self._same_table(df)
+        same_source = same_columns and (path is not None and path == self.source_path or
+                                        survey_id is not None and
+                                        survey_id == self.dataset_survey_id)
+        if not (prepared or same_content or same_source):
+            self.response_sets = self._carried_sets(df, report)
         self.variables = build_dictionary(df, self.variables if keep else None,
                                           keep_metadata=prepared or same_content)
         metadata = getattr(report, "metadata", None)
@@ -353,6 +362,34 @@ class ResearchSession:
         self.dataset_survey_id = survey_id
         self.guided = {}
         self.notify("dataset")
+        self.offer_sets(getattr(report, "response_sets", None) or ())
+
+    def _carried_sets(self, df: pd.DataFrame, report) -> list:
+        """The questions with several answers of the table before, for another
+        table that has their columns: the definitions, to be compared and
+        confirmed again (a column of the same name can be another answer).
+        What the new data says about its own columns goes first."""
+        names = {str(name) for name in df.columns}
+        own = {d.columns for d in getattr(report, "response_sets", None) or ()}
+        return [replace(d, confirmed={}) for d in self.response_sets
+                if set(d.used_columns()) <= names and d.columns not in own]
+
+    def offer_sets(self, definitions) -> None:
+        """Questions with several answers that came with the data (from an
+        SPSS file, a codebook or a questionnaire). One whose columns are a
+        question already is not added again."""
+        from response_sets import identifier
+
+        sets, known = list(self.response_sets), {d.columns for d in self.response_sets}
+        for d in definitions:
+            if d.columns not in known:
+                sets.append(replace(d, name=identifier(d.name, [other.name for other in sets])))
+        if len(sets) > len(self.response_sets):
+            self.set_response_sets(sets)
+
+    def set_response_sets(self, definitions) -> None:
+        self.response_sets = list(definitions)
+        self.notify("answers")
 
     def _same_table(self, df: pd.DataFrame) -> bool:
         """Whether ``df`` holds exactly the table on screen (its SHA-256)."""

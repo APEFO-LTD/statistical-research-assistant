@@ -264,6 +264,7 @@ class DataViewTests(unittest.TestCase):
         self.assertEqual(self.shown(ws), ["variables"])
         self.assertEqual(self.labels(ws), [
             ("data-view-variables", "Variables"), ("data-view-scales", "Scales"),
+            ("data-view-answers", "Several answers"),                       # D42
             ("data-view-preview", "Preview"), ("data-view-prepare", "Prepare"),
             ("data-view-export", "Export")])
 
@@ -392,10 +393,10 @@ class DataViewTests(unittest.TestCase):
             self.assertLess(top(data), 800, f"{data} on the first screen")
 
     def test_the_view_labels_are_translated(self):
-        for language, labels in (("lv", ["Mainīgie", "Skalas", "Priekšskatījums",
-                                         "Sagatavošana", "Eksports"]),
-                                 ("ru", ["Переменные", "Шкалы", "Предпросмотр",
-                                         "Подготовка", "Экспорт"])):
+        for language, labels in (("lv", ["Mainīgie", "Skalas", "Vairākas atbildes",
+                                         "Priekšskatījums", "Sagatavošana", "Eksports"]),
+                                 ("ru", ["Переменные", "Шкалы", "Несколько ответов",
+                                         "Предпросмотр", "Подготовка", "Экспорт"])):
             with self.subTest(language=language):
                 ws = self.workspace(language)
                 self.assertEqual([label for _, label in self.labels(ws)], labels)

@@ -9,7 +9,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - **Core positioning:** *From hypothesis to evidence.*
 - **Markets:** Latvia first, then the Baltic countries, then the wider European market. English, Latvian and Russian; the Latvian and Russian texts need a native review before a public release.
 - **What sets the product apart:** the complete research lifecycle, with particular emphasis on research integrity, hypothesis traceability, reproducibility, questionnaire workflows and supervisor review.
-- **Name.** *SAI* stays an internal codename until the owner approves the public brand. No candidate is approved, and none is shown by the application or listed here: candidates have not been checked as trademarks, company names or domains, and this repository is public.
+- **Name.** *SAYVIQ* is the working public-facing brand (owner, 2026-12-23). The application still shows its internal codename, *SAI*; identifiers, folders and the project format stay as they are, and their migration is a separate piece of work. No check of the name as a trademark, company name or domain is recorded.
 - **Separate from Ynvar.** The product shares no name, brand, account or data with it.
 
 ### Architecture (owner, 2026-12-22; D32)
@@ -20,7 +20,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 
 ### Milestones
 
-- [x] **Research Handbook** (D29, corrected and cited in D41): 56 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
+- [x] **Research Handbook** (D29, corrected and cited in D41): 57 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
 - [x] Inventory of the requirements of LU, RSU, RTU and DU, and the design of optional profiles (D31, `docs/ACADEMIC_REQUIREMENTS.md`)
 - [x] SPSS interoperability: what works, what is lost, what was not tested; a file weighted in SPSS says so (D30, `docs/SPSS_INTEROPERABILITY.md`)
 - [ ] The owner's manual acceptance on Windows (issue #80 stays open for it)
@@ -35,9 +35,57 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] Two decimals in every result of a report, three for *p*, each number rounded once from its exact value (D40)
 - [x] Every *p* of a family of tests says whether it is adjusted, and by what; a *p* at the level of significance shows its side (D41)
 - [ ] Profiles of more programmes, each from its own guide read page by page
-- [ ] Multiple response sets and frequencies for them (survey and market research)
+- [x] Questions with several answers: from the questionnaire, a file or an SPSS set to counts, named bases and the report (D42, `docs/MULTIPLE_RESPONSE.md`)
+- [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a crosstab of such a question by groups
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
+
+**Reconciled on 2026-12-23.** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section.
+
+### Future directions (owner, 2026-12-23)
+
+Recorded, **not started**. Each needs the owner's word before work begins. The order inside a direction is a proposal.
+
+**1. Web Survey: a separate page for respondents**
+
+- What exists: the builder, immutable published questionnaires, conditions, pages, *None of these*, local storage of responses, and the way from responses to analysis. A respondent answers on the researcher's computer only.
+- What it needs: forms made for a phone first; links that can be shared; a version of the questionnaire with every response; participant sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; CSV and XLSX export and the present import into a project; written rules for how long data are kept, and deletion that works, for a person and for a study.
+- First decisions: who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. Nothing is collected from real people before that, a legal review and a security review.
+
+**2. Research Requirements Assistant**
+
+- What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`), local reading of PDF, DOCX and scans, and the offline library with page numbers.
+- What it needs: the researcher opens the guide of a university or a journal as PDF or DOCX; the program proposes rules, each with the document, the page, the original wording, and whether it was read with certainty; the researcher confirms each one before it changes a report or a piece of advice. Parsing and OCR are local. An external AI service is optional, off, and uses the preview and permission that exist.
+- Not: a rule applied without a person's confirmation, or a judgement that a thesis meets the requirements.
+
+**3. Statistical expansion**, practical methods first
+
+| Order | Method | Note |
+|---|---|---|
+| 1 | *M* and *SD* in the correlation table; partial correlation | The table exists; the profiles ask for the first |
+| 2 | Categorical data: McNemar, goodness of fit, one proportion and one-sample tests, a question with several answers by groups | The last needs the methods of Bilder and Loughin (2004) |
+| 3 | Sample size planning and sensitivity | Before the data, not power after the result |
+| 4 | Weighted observations | Every method and every text is concerned. The program names a weighted file today and does not weight |
+| Evaluate apart | CFA and SEM, mixed models, time series | A dedicated library or R as the reference, one method at a time. Ordinal and nested data come before time series for the readers of today |
+
+Each method comes with a reference check, its assumptions, three languages and a Handbook article, as now.
+
+**4. AI integration**
+
+- What exists: optional drafts from the engine's own text, numbers checked against it, permissions per project, an exact preview, the offline library with citations (Stages 36.6 and 37.3; `docs/STAGE36_AI_ASSISTANT.md`, `docs/STAGE37_RAG.md`). It is extended, not replaced.
+- Next: explanations of a method that cite the Handbook and the library; finding the place in the literature; the requirements of direction 2; a check of what a report lacks to be repeated; a model on the researcher's own computer.
+- Always: AI never changes a hypothesis, a number or the data, silently or otherwise. It proposes, and the researcher decides.
+
+**5. Web Research Workspace**
+
+- One validated Python engine for the desktop and the browser; no second one. Work on the researcher's own computer stays the main way.
+- First evaluate a copy that one person or one institution runs for itself. A service for many customers is a later question, with its own security, isolation and legal work. The browser version today is an experiment.
+
+**6. Positioning**
+
+- Latvia first, then the Baltic states, then Europe. Psychology, sociology, education, academic research, market research and business analysis.
+- No claim of a method the program does not have, and none of an endorsement by a university.
+- The website stays static and quiet in design. No migration to WordPress.
 
 ### Product website (separate project)
 
@@ -65,10 +113,12 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Journeys: XLSX → Mann–Whitney → APA/Word; PDF → scale review → responses → α/ω; preparation → EFA
 - [x] Screenshot suite (light/dark, EN/LV/RU, 960–1600 px, 100/125/150 %) and Windows GUI check of the workspace
 - [ ] Owner evaluation on a real Windows PC; native LV/RU review; Narrator/NVDA and keyboard-only QA
-- [ ] Workspace as default shell; persist theme; share confirmed levels with classic screens (33-B)
+- [x] Workspace as default shell; the theme is kept (Stage 37)
+- [ ] Share confirmed levels with classic screens (33-B)
 - [ ] Builder parity: pages/page titles, DK/PNA, value-label editor, clone published, multi-page respondent flow, response table, matrix grid, regions, OCR batch inside the import workspace (33-C)
-- [ ] Combined Word report from several results (33-D); remove classic routes after sign-off (33-F)
-- [ ] Secure web respondent interface (architecture proposal only in Stage 33)
+- [x] Combined Word report from several results (33-D; the *Reports* page)
+- [ ] Remove classic routes after sign-off (33-F)
+- [ ] Secure web respondent interface (architecture proposal only in Stage 33) — *Future directions*, 1
 
 ## Stage 32 — spatial OCR, confidence, matrices and bundled Windows OCR
 
@@ -93,7 +143,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [ ] Clean-machine manual test of the ZIP on Windows 10/11 (no Python/Tesseract), high-DPI and Narrator QA
 - [ ] Transposed matrices (items as columns), rotated header text and filled-in answer marks
 - [ ] Dedicated respondent-facing matrix/grid control and persisting region corrections with the draft
-- [ ] Signed installer and legal review of the redistributed GPL/LGPL components before a public release
+- [ ] Signed installer and legal review of the redistributed GPL/LGPL components before a public release (an unsigned preview installer is built by CI)
 
 ## Stage 31 — local OCR and visual PDF/Word questionnaire editing
 
@@ -124,10 +174,10 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Add synthetic regressions for structures modeled on PSS-10, UCLA short/multiple versions, ISMA Stress, PSQ image table and legacy DOC conditional survey
 - [x] Add offline audit CLI for privately held source files, without uploading their question text or checking it into Git
 - [ ] Verify all six user-provided original documents in target Windows desktop environment using private local audit and manual page-by-page checklist
-- [ ] Add offline OCR for scans/image-only PSQ with source-pixel review and error indicators
-- [ ] Capture complex Word/PDF rating matrices and row/column semantics robustly
+- [x] Add offline OCR for scans/image-only PSQ with source-pixel review and error indicators — Stages 31 and 32
+- [x] Capture complex Word/PDF rating matrices and row/column semantics robustly — Stage 32
 - [ ] Add reviewed, version-specific composite scoring recipes, missingness rules, scholarly source/permissions registry and reproducible score provenance
-- [ ] Build full GUI preview with actual rendered document page (currently extracted text snippets only)
+- [x] Build full GUI preview with actual rendered document page (currently extracted text snippets only) — Stage 31
 
 ## Stage 29 — Windows/macOS-inspired desktop shell and Word/PDF questionnaire drafts
 
@@ -142,11 +192,14 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Reject scanned PDFs without text, encrypted PDFs, oversized files and ambiguous unnumbered documents; do not silently invent questions
 - [x] Test PDF/DOCX extraction and top menu/appearance preferences offline
 - [ ] Manually smoke-test Windows desktop at 100%/125%/150% scaling, full LV/RU labels, screenshot regression and native MacOS renderer
-- [ ] Implement secure local .sra project save/open, project list, backup/restore and database maintenance screen (beyond current survey SQLite view)
-- [ ] Add scanned-document OCR with explicit local processing and review; preserve complex Word tables/rating scale matrices and branching rules where safely parsable
+- [x] Implement secure local .sra project save/open, project list, backup/restore — Stages 34–36, project format 6
+- [ ] A database maintenance screen (beyond current survey SQLite view)
+- [x] Add scanned-document OCR with explicit local processing and review; preserve complex Word tables/rating scale matrices and branching rules where safely parsable — Stages 31 and 32; branching rules stay manual
 - [x] Define opt-in AI architecture: deterministic method selection, strict calculation facts, per-project consent and an optional external provider with the researcher's own key (Stage 35–36.6; `docs/STAGE36_AI_ASSISTANT.md`)
-- [ ] A configurable **local-only** model; citations for literature the assistant mentions
-- [ ] Build Windows packaged .exe/installer and signed-release QA; assess native macOS distribution separately
+- [ ] A configurable **local-only** model
+- [x] Citations for literature the assistant mentions — from the project's own library (Stage 37.3)
+- [x] Build Windows packaged .exe and installer (unsigned previews)
+- [ ] Signed-release QA; assess native macOS distribution separately
 
 ## Stage 28 — end-to-end reliability and research journey
 
@@ -182,7 +235,8 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Clear cached evidence on new dataset imports; add EN/LV/RU wizard navigation
 - [x] Add synthetic tests for confidence-interval integrity and editable Word file round-trips
 - [ ] Visually review Word rendering on Windows and test table break behavior and accessibility
-- [ ] Add editable vector figure data, fully formatted bibliography, complete model-specific JARS tables and reproducibility metadata
+- [x] Figures as SVG and PDF (Chart Studio), a formatted bibliography, reproducibility metadata (Stages 36 and 37)
+- [ ] Complete model-specific JARS tables
 
 ## Stage 25 — methodological guidance, LV/RU UI and APA figures
 
@@ -192,26 +246,30 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Add collapsible multilingual methodological glossary to each of 17 workspaces, with source references and interpretive limitations
 - [x] Append scientific explanations and bibliographic URLs to copyable and exported TXT analysis outputs, without changing calculated results
 - [x] Offer an APA 7-inspired high-resolution PNG export template with user-specified figure number, italic title and figure note
-- [ ] Translate every contextual status/error, the complete free-text mathematical narratives and all statistical chart internals; complete LV/RU native-specialist review
-- [ ] Add editable APA figure objects / scalable vector export and automatic manuscript-wide sequential figure numbering
-- [ ] Extend source-backed guides to every infrequently used statistic and individual model-specific diagnostic; add clickable primary-literature links and publication date review
+- [x] Translate the contextual statuses and errors, the free-text narratives and the words in the charts (D35, D36; checked by the locale audit)
+- [ ] The reasons Chart Studio gives for a change it cannot draw; the classic interface's results; complete LV/RU native-specialist review
+- [x] Scalable vector export and automatic sequential numbering of figures and tables in a report
+- [ ] Editable APA figure objects in Word
+- [x] Source-backed guides with clickable primary literature for the statistics and diagnostics the program shows — the Research Handbook and its glossary (D29, D41)
 - [ ] Compare formatted APA outputs with journal-specific JARS/reporting requirements; test screen-reader/keyboard-only accessibility on Windows
-- [ ] Package a tested and signed Windows release including an accessible help browser
+- [ ] Package a tested and signed Windows release (the help is in the program: the Handbook)
 
 ## Stage 24 — localized onboarding and robust survey-data imports
 
 - [x] Default language **English** with optional **Latvian** and **Russian** navigation/onboarding selection; preserve preference locally
 - [x] First batch of translated home/sidebar and workspace headings, with fallback English for technical areas
-- [ ] Full validated EN/LV/RU terminology across 16 analysis screens, all questionnaires, errors, output and documentation
+- [x] One EN/LV/RU terminology for the program, the reports and the Handbook (`handbook/terminology.json`, checked by a test)
+- [ ] Its validation by native speakers
 - [x] CSV/TSV delimiter selection (comma/semicolon/tab/pipe), UTF-8/UTF-16 and legacy Baltic/Cyrillic encodings
 - [x] Excel XLSX/XLSM worksheet selection, header-row override and non-destructive re-import
 - [x] Explicit missing token settings, conservative localized decimal conversion, preservation of leading-zero IDs and mixed text
 - [x] Import diagnostics and rejection of blank/duplicate headers, malformed data rows and empty sheets; retain previous dataset on failure
 - [x] Offline synthetic import tests for external survey exports and manually edited Excel workbooks
 - [x] Local history of up to eight recent file paths (no automatic upload)
-- [ ] Saved .sra research project snapshots with analysis settings, validation, backups and portable relative paths
+- [x] Saved .sra research project snapshots with analysis settings, validation, backups and portable relative paths — Stages 34–36
 - [x] Explicit respondent data-start row for Qualtrics-style metadata/header records, with skipped-row diagnostics
-- [ ] User confirmation screen for ambiguous encodings, automatic Qualtrics metadata detection and multi-response column mapping
+- [x] Mapping of the columns of a question with several answers, confirmed by the researcher (D42)
+- [ ] User confirmation screen for ambiguous encodings, automatic Qualtrics metadata detection
 - [ ] Signed, tested Windows installer/executable with versioning, update policy and accessibility review
 
 ## 1. Implemented statistical core
@@ -245,13 +303,13 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [ ] Independent reference checks against SciPy, statsmodels and jamovi/JASP
 
 ### P1. Data preparation and psychometrics
-- [ ] Variable labels, value labels, nominal/ordinal/quantitative metadata and manual designation of ID/group/scale
+- [x] Variable labels, value labels, nominal/ordinal/quantitative metadata and manual designation of ID/group/scale — Stages 33 and 37
 - [x] Non-destructive explicit missing codes, recoding, reverse-scored items, sum/mean scale variables with minimum-completeness rules
 - [x] Safe working-copy preparation; new columns only, protected source file and new CSV + JSON transformation log
 - [ ] Reuse or import existing transformation recipes and manually audit all steps before reuse
-- [ ] Import SPSS `.sav` (optional `pyreadstat`) without remote uploads
-- [ ] McNemar for paired binary classifications; chi-square goodness-of-fit for one categorical variable
-- [ ] Partial correlations
+- [x] Import SPSS `.sav` (optional `pyreadstat`) without remote uploads — Stages 36 and 37; export too
+- [ ] McNemar for paired binary classifications; chi-square goodness-of-fit for one categorical variable — *Future directions*, 3
+- [ ] Partial correlations — *Future directions*, 3
 - [x] **One-factor standardized McDonald's ω**, ML Pearson factor loadings, uniqueness, corrected item-rest r, item mean/SD/missingness, PNG and cautious APA report
 - [x] Optional 95% case-resampling percentile bootstrap CI for one-factor omega, deterministic seed and inadequate-fit rejection; Pearson/Spearman item-rest diagnostics
 - [ ] Omega extensions: BCa/model-based intervals, polychoric/ordinal reliability, multi-factor ω total/hierarchical and formal fit assessment
@@ -269,7 +327,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [ ] Verify final survey spacing, keyboard focus and accessibility manually on Windows
 - [x] **P0 - Basic editing**: reorder, duplicate, remove and edit draft questions; preview without storing responses; clone published survey to a new draft
 - [x] **P0 - Response usability**: submission confirmation, response count, first-ten-rows table, direct Dataset loading and CSV + JSON codebook export
-- [ ] Keep the statistical/data-processing engine independent of Flet so a future dedicated browser-based respondent interface remains feasible
+- [x] Keep the statistical/data-processing engine independent of Flet so a future dedicated browser-based respondent interface remains feasible — `analysis_runs`, Stage 33
 
 **Priority decision:** test the rebuilt editor manually on Windows, fix confirmed UI blockers, then resume **McDonald's ω, item-level reliability checks and EFA/PCA**. Keep public survey hosting, clinical triage and complex logic outside this phase.
 
@@ -283,7 +341,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Clear numbered builder steps and a respondent page-progress bar; reuse existing required and conditional validation
 - [ ] Test visual rendering, screen-reader semantics, keyboard focus, long text wrapping, and desktop window sizing manually on Windows
 - [ ] Package a signed Windows executable/installer and establish reproducible release builds
-- [ ] Fully localize the interface and scale labels in EN/LV/RU with language selection; current UI copy remains largely English
+- [x] Fully localize the interface and scale labels in EN/LV/RU with language selection (Stages 33–37; native review open)
 
 ### Questionnaire editor: deferred usability improvements
 
@@ -295,21 +353,23 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [ ] Localized per-language label dictionaries and in-form language switching
 - [x] Support custom numeric-coded ordinal scales, semantic differential labels and explicit `DK` / `PNA` codes retained in SQLite; numeric CSV score is null with a separate missing-reason column
 - [ ] Consider richer visual semantic differential response controls and scoring-rule validation for unequal categories
-- [ ] Keep response labels, raw codes, ordinal metadata and reverse-key flags in the codebook; require the researcher to confirm reverse scoring before creating transformed columns
+- [x] Keep response labels, raw codes, ordinal metadata and reverse-key flags in the codebook; require the researcher to confirm reverse scoring before creating transformed columns (Stage 37)
 - [x] Responsive Build editor columns (stack on narrower windows), label wrapping and compact cards; dedicated previews show full labels
 - [ ] Manual Windows/mobile-sized UX audit, focus order, accessible contrast and assistive technology checks
 - [ ] Usability test builder on Windows with several participants creating/previewing a real **licensed** questionnaire (no actual sensitive participant data during development)
 
-### Future: questionnaire import from a photo or document (AI-assisted)
+### Questionnaire import from a photo or document
+
+Done in Stages 30–32 without AI, for PDF, Word and scans in a PDF, with local OCR and a review of every question beside its source. Open: a photo file, and the tests on clean scans and phone photos named below.
 
 - [ ] Accept an **image/photo, scanned PDF or digital PDF**; prefer extracting text directly from digital PDFs and use OCR/vision on scanned pages
-- [ ] Detect question blocks, item wording, numbering, Likert anchors, choices, required fields and possible reversed-key markers, then generate a **draft survey schema (JSON)** rather than publishing a form automatically
-- [ ] Open a **side-by-side source image/PDF and editable questionnaire draft** with uncertain items highlighted; researcher must review and approve each question, coding and skip rule
+- [x] Detect question blocks, item wording, numbering, Likert anchors, choices, required fields and possible reversed-key markers, then generate a **draft survey schema (JSON)** rather than publishing a form automatically
+- [x] Open a **side-by-side source image/PDF and editable questionnaire draft** with uncertain items highlighted; researcher must review and approve each question, coding and skip rule
 - [ ] Check for omitted/duplicated questions, broken page order, wrong answer scales, ambiguous instructions and inconsistent key names before finalizing
 - [ ] Offer an optional local OCR/vision pathway; any cloud AI document processing requires explicit consent and clear disclosure of what is uploaded, with **local-only as the default**
-- [ ] Respect permissions and copyright/licensing of published psychological instruments; a photograph does **not** establish the right to reproduce or deploy a questionnaire
+- [x] Respect permissions and copyright/licensing of published psychological instruments; a photograph does **not** establish the right to reproduce or deploy a questionnaire (the import asks for the right of use before a draft is made)
 - [ ] Test with clean scans, skewed phone photos, multilingual EN/LV/RU forms, tables, multi-page instruments and deliberately ambiguous layouts
-- [ ] Do not infer scale validity, reliability or scoring/reverse coding from an image alone. Require the official scoring manual or researcher confirmation.
+- [x] Do not infer scale validity, reliability or scoring/reverse coding from an image alone. Require the official scoring manual or researcher confirmation.
 
 ### Local questionnaire collection
 
@@ -329,7 +389,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 
 ### P2. Advanced / only if research needs it
 - [ ] MANOVA, repeated-measures mixed models and generalized linear models
-- [ ] Mediation/moderation with appropriately interpreted uncertainty
+- [x] Mediation/moderation with appropriately interpreted uncertainty (Stage 37: the structure of PROCESS Models 1, 4, 7 and 14)
 - [ ] Clustering, discriminant analysis and advanced dimensionality reduction
 - [ ] Time series, survival analysis, classification and other domain-specific methods
 - [ ] Structural equation modeling / confirmatory factor analysis (may be better delegated to dedicated packages)
@@ -342,30 +402,30 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Dedicated **Explore** boxplots and Q–Q plots with Shapiro/Levene results
 - [x] Copy APA report text; save report TXT and PNG through a native *Save as* dialog (desktop)
 - [x] Per-analysis output cache in memory; no upload; explicit output location
-- [ ] APA-style **editable** tables, suitable DOCX and PDF with headings, numbered tables/figures and sources
-- [ ] Export full analysis workbooks as Excel and CSV including metadata, decisions and reproducible method settings
-- [ ] Combined report containing several selected analyses, not only one active panel
-- [ ] High-resolution SVG/PDF vector chart option and configurable graphical style
-- [ ] Store reproducible analysis history, seeds, library versions and input file hashes
+- [x] APA-style **editable** tables in Word with headings, numbered tables/figures and sources (Stages 36 and 37, D34–D40)
+- [x] Export full analysis workbooks as Excel and CSV including metadata, decisions and reproducible method settings (Stage 37)
+- [x] Combined report containing several selected analyses, not only one active panel (Stage 34)
+- [x] High-resolution SVG/PDF vector chart option and configurable graphical style (Chart Studio, Stage 36.4)
+- [x] Store reproducible analysis history, seeds, library versions and input file hashes (Stages 34–37)
 - [ ] Audit/verify export on Windows and ensure report text can be selected/copied accessibly
 
 ## 4. Research method advisor, then AI
 
-- [ ] Deterministic method advisor: research question, variables, measurement scales, independent/paired design, outcomes, N and missing data
-- [ ] Explain assumptions, alternatives, effect sizes and appropriate caution
+- [x] Deterministic method advisor: research question, variables, measurement scales, independent/paired design, outcomes (Stage 33). N and missing data are shown and never choose the method (D41)
+- [x] Explain assumptions, alternatives, effect sizes and appropriate caution (Stages 25, 33 and the Handbook)
 - [x] **Optional AI** after calculation: interpret a strictly structured summary; never fabricate p-values, results or references (Stage 36.6: the engine's text only, numbers not in it flagged as unverified)
 - [x] User approval before sharing any research data with external AI (Stage 36.6: an exact preview and one click per request, per-project permissions, data rows only after an anonymity statement); nothing is sent until a provider is connected
-- [ ] Track the exact analysis, assumptions and code version backing every explanation
+- [x] Track the exact analysis, assumptions and code version backing every explanation (Stage 36.6)
 
 ## 5. Languages and product interface
 
 - [x] Sidebar split into datasets, descriptives, reliability, associations and group comparisons
 - [x] Reusable copy/save buttons accessible above results; main outcome and figures prioritized; lengthy cautions collapsible
-- [ ] Separate **result table / data preview / variable dictionary** from the analysis setup
+- [x] Separate **result table / data preview / variable dictionary** from the analysis setup (Stage 33, D14)
 - [ ] Sortable/exportable post-hoc and descriptive tables, improved compactness and keyboard navigation
-- [ ] EN / LV / RU localization using translation keys for menus, errors, notes, reports and accessibility strings
-- [ ] English default; Latvian and Russian selectable in Settings
-- [ ] Fix questionnaire editor layout and navigation now; reserve broader Flet polish for after the next psychometrics milestone
+- [x] EN / LV / RU localization using translation keys for menus, errors, notes, reports and accessibility strings (Stages 33–37)
+- [x] English default; Latvian and Russian selectable in Settings
+- [x] Fix questionnaire editor layout and navigation (Stage 33)
 
 ### GUI platform decision
 

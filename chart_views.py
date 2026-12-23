@@ -38,8 +38,8 @@ MAX_VIEWS = 12
 #: Roles that name the grouping of a result, in the order they are tried.
 GROUP_ROLES = ("group",)
 #: Roles a method uses as categories (the two variables of a chi-square
-#: test): they are never plotted as numbers.
-CATEGORY_ROLES = ("a", "b")
+#: test; who was asked a question, D42): they are never plotted as numbers.
+CATEGORY_ROLES = ("a", "b", "asked")
 #: Measurement levels a plotted variable may have (charts draw numbers).
 PLOTTED_LEVELS = ("scale", "ordinal")
 GROUP_LEVELS = ("nominal", "ordinal")

@@ -2302,6 +2302,333 @@ _SAI_TEXTS = {
     "results.view.cautions": ("Cautions: {count}", "Brīdinājumi: {count}",
                               "Предупреждения: {count}"),
     # SAI Phase 3: Home, below the research projects.
+    "data.view.answers": ("Several answers", "Vairākas atbildes", "Несколько ответов"),
+    "answers.title": (
+        "Questions with several answers",
+        "Jautājumi ar vairākām atbildēm",
+        "Вопросы с несколькими ответами"),
+    "answers.body": (
+        "In “Which of these do you use?” a person may select several answers, so one question "
+        "takes several columns. Say which columns belong together and what their codes mean, and "
+        "the program counts the question as a whole.",
+        "Jautājumā “Ko no šī jūs lietojat?” var izvēlēties vairākas atbildes, tāpēc vienam "
+        "jautājumam ir vairākas kolonnas. Norādiet, kuras kolonnas ir kopā un ko nozīmē to kodi, "
+        "un programma saskaitīs jautājumu kopumā.",
+        "В вопросе «Чем из этого вы пользуетесь?» можно выбрать несколько ответов, поэтому у "
+        "одного вопроса несколько столбцов. Укажите, какие столбцы относятся к вопросу и что "
+        "значат их коды, и программа посчитает вопрос целиком."),
+    "answers.add": ("Define a question", "Definēt jautājumu", "Задать вопрос"),
+    "answers.count_all": (
+        "Count the answers ({count})",
+        "Saskaitīt atbildes ({count})",
+        "Посчитать ответы ({count})"),
+    "answers.count_none": (
+        "Confirm a question first: its columns, its answers and their codes.",
+        "Vispirms apstipriniet jautājumu: tā kolonnas, atbildes un to kodus.",
+        "Сначала подтвердите вопрос: его столбцы, ответы и их коды."),
+    "answers.unnamed": ("(no question yet)", "(vēl bez jautājuma)", "(вопрос ещё не указан)"),
+    "answers.facts.dichotomy": (
+        "Answers: {answers}, a column for each",
+        "Atbildes: {answers}, katrai sava kolonna",
+        "Ответов: {answers}, у каждого свой столбец"),
+    "answers.facts.category": (
+        "Answers: {answers}; columns: {columns}, one for each mention",
+        "Atbildes: {answers}; kolonnas: {columns}, katram minējumam sava",
+        "Ответов: {answers}; столбцов: {columns}, по одному на упоминание"),
+    "answers.state.confirm": (
+        "To confirm: compare it with the questionnaire.",
+        "Jāapstiprina: salīdziniet ar anketu.",
+        "Нужно подтвердить: сверьте с анкетой."),
+    "answers.state.ready": (
+        "Confirmed. Answered: {answered} of {asked}.",
+        "Apstiprināts. Atbildēja: {answered} no {asked}.",
+        "Подтверждён. Ответили: {answered} из {asked}."),
+    "answers.state.counted": (
+        "Counted: {answered} respondents, {responses} answers.",
+        "Saskaitīts: respondenti – {answered}, atbildes – {responses}.",
+        "Посчитан: респондентов — {answered}, ответов — {responses}."),
+    "answers.source.spss": ("From the SPSS file", "No SPSS faila", "Из файла SPSS"),
+    "answers.source.codebook": ("From the codebook", "No kodu grāmatas", "Из кодовой книги"),
+    "answers.source.questionnaire": ("From the questionnaire", "No anketas", "Из анкеты"),
+    "answers.label": ("The question", "Jautājums", "Вопрос"),
+    "answers.label_hint": ("As in the questionnaire", "Kā anketā", "Как в анкете"),
+    "answers.name": ("Short name", "Īss nosaukums", "Короткое имя"),
+    "answers.name_hint": (
+        "Latin letters, digits and _, for SPSS",
+        "Latīņu burti, cipari un _, SPSS vajadzībām",
+        "Латинские буквы, цифры и _, для SPSS"),
+    "answers.kind": (
+        "How the table holds the answers",
+        "Kā atbildes ir tabulā",
+        "Как ответы хранятся в таблице"),
+    "answers.kind.dichotomy": (
+        "A column for each answer",
+        "Kolonna katrai atbildei",
+        "Столбец для каждого ответа"),
+    "answers.kind.category": (
+        "A column for each mention",
+        "Kolonna katram minējumam",
+        "Столбец для каждого упоминания"),
+    "answers.kind_body": (
+        "A column for each answer says whether that answer was selected, often 1 or 0. A column "
+        "for each mention holds the code of the first, second or third answer given.",
+        "Kolonna katrai atbildei rāda, vai šī atbilde izvēlēta, bieži 1 vai 0. Kolonnā katram "
+        "minējumam ir pirmās, otrās vai trešās dotās atbildes kods.",
+        "Столбец для каждого ответа показывает, выбран ли этот ответ, часто 1 или 0. В столбце "
+        "для каждого упоминания стоит код первого, второго или третьего названного ответа."),
+    "answers.columns": (
+        "Columns of this question",
+        "Šī jautājuma kolonnas",
+        "Столбцы этого вопроса"),
+    "answers.codes": ("What the codes mean", "Ko nozīmē kodi", "Что значат коды"),
+    "answers.selected": ("“Selected” is", "“Izvēlēta” ir", "«Выбран» — это"),
+    "answers.unselected": ("“Not selected” is", "“Nav izvēlēta” ir", "«Не выбран» — это"),
+    "answers.code.any": (
+        "any entry in the cell",
+        "jebkurš ieraksts šūnā",
+        "любая запись в ячейке"),
+    "answers.code.empty": ("an empty cell", "tukša šūna", "пустая ячейка"),
+    "answers.missing": ("Codes for “no answer”", "Kodi “nav atbildes”", "Коды «нет ответа»"),
+    "answers.missing_hint": ("e.g. 9, 99", "piem., 9, 99", "напр. 9, 99"),
+    "answers.answers": ("The answers", "Atbildes", "Ответы"),
+    "answers.answers_body": (
+        "Compare each answer with its column or code. These labels stand in the table and the "
+        "figure.",
+        "Salīdziniet katru atbildi ar tās kolonnu vai kodu. Šīs etiķetes ir tabulā un attēlā.",
+        "Сверьте каждый ответ с его столбцом или кодом. Эти подписи будут в таблице и на рисунке."),
+    "answers.answer_code": ("Code {code}", "Kods {code}", "Код {code}"),
+    "answers.selected_n": ("selected: {count}", "izvēlēta: {count}", "выбран: {count}"),
+    "answers.none": (
+        "The answer “none of these”",
+        "Atbilde “nekas no minētā”",
+        "Ответ «ничего из этого»"),
+    "answers.none.no": ("(not among the answers)", "(nav starp atbildēm)", "(нет среди ответов)"),
+    "answers.rules": (
+        "Not selected, or no answer?",
+        "Nav izvēlēta vai nav atbildes?",
+        "Не выбран или нет ответа?"),
+    "answers.rules_body": (
+        "The table cannot tell whether a person selected nothing or did not answer. You know how "
+        "the answers were collected.",
+        "No tabulas nevar zināt, vai cilvēks neko neizvēlējās vai neatbildēja. Jūs zināt, kā "
+        "atbildes vāktas.",
+        "По таблице нельзя узнать, ничего не выбрал человек или не ответил. Вы знаете, как "
+        "собирали ответы."),
+    "answers.nothing": (
+        "Rows with “not selected” everywhere: {count}",
+        "Rindas, kurās visur ir “nav izvēlēta”: {count}",
+        "Строк, где везде «не выбран»: {count}"),
+    "answers.empty": (
+        "Rows without any code: {count}",
+        "Rindas bez neviena koda: {count}",
+        "Строк без единого кода: {count}"),
+    "answers.partial": (
+        "Rows with a code for some answers only: {count}",
+        "Rindas, kurās kods ir tikai dažām atbildēm: {count}",
+        "Строк, где код есть только у части ответов: {count}"),
+    "answers.means.none": (
+        "answered, nothing selected",
+        "atbildēja, neko neizvēlējās",
+        "ответили, ничего не выбрали"),
+    "answers.means.missing": ("no answer", "neatbildēja", "не ответили"),
+    "answers.partial.exclude": ("left out", "izlaist", "исключить"),
+    "answers.partial.unselected": (
+        "empty cells mean “not selected”",
+        "tukša šūna nozīmē “nav izvēlēta”",
+        "пустая ячейка значит «не выбран»"),
+    "answers.asked": ("Who was asked", "Kam jautāts", "Кому задавали вопрос"),
+    "answers.asked.all": ("everyone", "visiem", "всем"),
+    "answers.asked.values": (
+        "Only people with this code in “{name}”:",
+        "Tikai cilvēkiem ar šādu kodu kolonnā “{name}”:",
+        "Только людям с таким кодом в «{name}»:"),
+    "answers.preview": (
+        "Rows: {rows}. Asked: {asked}. No answer: {no_answer}. Left out as incomplete: "
+        "{incomplete}. Answered: {answered}, of these nothing selected: {nothing}.",
+        "Rindas: {rows}. Jautāts: {asked}. Nav atbildes: {no_answer}. Izlaisti kā nepilnīgi: "
+        "{incomplete}. Atbildēja: {answered}, no tiem neko neizvēlējās: {nothing}.",
+        "Строк: {rows}. Вопрос задали: {asked}. Нет ответа: {no_answer}. Исключено как неполные: "
+        "{incomplete}. Ответили: {answered}, из них ничего не выбрали: {nothing}."),
+    "answers.stale": (
+        "It was changed after you confirmed it. Compare it again.",
+        "Pēc apstiprināšanas tas mainīts. Salīdziniet vēlreiz.",
+        "После подтверждения его изменили. Сверьте ещё раз."),
+    "answers.levels": (
+        "With this you also confirm that the columns hold codes, not amounts (nominal).",
+        "Ar to jūs apstiprināt arī to, ka kolonnās ir kodi, nevis daudzumi (nominālā skala).",
+        "Этим вы подтверждаете и то, что в столбцах коды, а не количества (номинальная шкала)."),
+    "answers.suggest": (
+        "These columns look like one question:",
+        "Šīs kolonnas izskatās pēc viena jautājuma:",
+        "Эти столбцы похожи на один вопрос:"),
+    "answers.suggest_row": (
+        "{first} … {last} ({count})",
+        "{first} … {last} ({count})",
+        "{first} … {last} ({count})"),
+    "answers.split": (
+        "Several answers in one cell:",
+        "Vairākas atbildes vienā šūnā:",
+        "Несколько ответов в одной ячейке:"),
+    "answers.split_row": ("{name}: {answers}", "{name}: {answers}", "{name}: {answers}"),
+    "answers.split_use": (
+        "Make a column for each answer",
+        "Izveidot kolonnu katrai atbildei",
+        "Сделать столбец для каждого ответа"),
+    "answers.split_done": (
+        "New columns: {count}. The column {name} stays as it is. Now compare the question with "
+        "the questionnaire.",
+        "Jaunas kolonnas: {count}. Kolonna {name} paliek, kāda ir. Tagad salīdziniet jautājumu "
+        "ar anketu.",
+        "Новых столбцов: {count}. Столбец {name} остался как был. Теперь сверьте вопрос с "
+        "анкетой."),
+    "answers.split_failed": (
+        "The column {name} was not split: {error}",
+        "Kolonna {name} nav sadalīta: {error}",
+        "Столбец {name} не разделён: {error}"),
+    "answers.counted": (
+        "Questions counted: {count}. They are on Results.",
+        "Saskaitīti jautājumi: {count}. Tie ir lapā Rezultāti.",
+        "Посчитано вопросов: {count}. Они на странице «Результаты»."),
+    "answers.count_failed": ("{name}: {error}", "{name}: {error}", "{name}: {error}"),
+    "answers.none_ready": (
+        "No question with several answers is confirmed for this table yet. Define it on the Data "
+        "page.",
+        "Šai tabulai vēl nav apstiprināta neviena jautājuma ar vairākām atbildēm. Definējiet to "
+        "lapā Dati.",
+        "Для этой таблицы ещё не подтверждён ни один вопрос с несколькими ответами. Задайте его "
+        "на странице «Данные»."),
+    "answers.as_in_result": (
+        "As in the result: {label}",
+        "Kā rezultātā: {label}",
+        "Как в результате: {label}"),
+    "answers.value.selected": ("Selected", "Izvēlēta", "Выбран"),
+    "answers.value.unselected": ("Not selected", "Nav izvēlēta", "Не выбран"),
+    "q.none_option": (
+        "“None of these”, if the question offers it",
+        "“Nekas no minētā”, ja jautājumā tāda atbilde ir",
+        "«Ничего из этого», если такой ответ есть"),
+    "q.none_hint": ("e.g. None of these", "piem., Nekas no minētā", "напр. Ничего из этого"),
+    "q.none_body": (
+        "Choosing it clears the other answers. Without it, a person who ticks nothing counts as "
+        "“no answer”: nobody can tell whether nothing applies or the question was skipped.",
+        "Ja to izvēlas, pārējās atbildes tiek noņemtas. Bez tās cilvēks, kas neko neatzīmē, tiek "
+        "skaitīts kā “nav atbildes”: nevar zināt, vai nekas neder vai jautājums izlaists.",
+        "Если его выбрать, остальные ответы снимаются. Без него человек, который ничего не "
+        "отметил, считается как «нет ответа»: нельзя узнать, ничего не подошло или вопрос "
+        "пропущен."),
+    "q.template.students": (
+        "Students / several answers",
+        "Studenti / vairākas atbildes",
+        "Студенты / несколько ответов"),
+    "sample.students": (
+        "Students · several answers, from a questionnaire",
+        "Studenti · vairākas atbildes, no anketas",
+        "Студенты · несколько ответов, из анкеты"),
+    "sample.volunteering": (
+        "Volunteering · several answers, SPSS file",
+        "Brīvprātīgais darbs · vairākas atbildes, SPSS fails",
+        "Волонтёрство · несколько ответов, файл SPSS"),
+    "sample.customers": (
+        "Customers · several answers in one cell",
+        "Klienti · vairākas atbildes vienā šūnā",
+        "Клиенты · несколько ответов в одной ячейке"),
+    "answers.columns_now": ("Columns: {names}", "Kolonnas: {names}", "Столбцы: {names}"),
+    "answers.columns_change": ("Change the columns", "Mainīt kolonnas", "Изменить столбцы"),
+    "answers.columns_done": (
+        "Hide the list of columns",
+        "Paslēpt kolonnu sarakstu",
+        "Скрыть список столбцов"),
+    "answers.asked.many": (
+        "Many rows have no answer. If the question was for some people only, choose the column "
+        "that tells who they are.",
+        "Daudzās rindās nav atbildes. Ja jautājums bija tikai daļai cilvēku, izvēlieties "
+        "kolonnu, kas parāda, kuriem.",
+        "Во многих строках нет ответа. Если вопрос задавали не всем, выберите столбец, по "
+        "которому видно кому."),
+    "vars.role.asked": ("who was asked", "kam jautāts", "кому задавали вопрос"),
+    "answers.need.asked": (
+        "Choose who was asked: at least one code of “{name}”.",
+        "Izvēlieties, kam jautāts: vismaz vienu “{name}” kodu.",
+        "Выберите, кому задавали вопрос: хотя бы один код «{name}»."),
+    "why.part_of_question": (
+        "This column is one answer of the question “{question}”. To count all its answers "
+        "together, open “Questions with several answers” under All methods.",
+        "Šī kolonna ir viena no atbildēm uz jautājumu “{question}”. Lai saskaitītu visas "
+        "atbildes kopā, sadaļā “Visas metodes” atveriet “Jautājumi ar vairākām atbildēm”.",
+        "Этот столбец — один из ответов на вопрос «{question}». Чтобы посчитать все ответы "
+        "вместе, откройте «Вопросы с несколькими ответами» в разделе «Все методы»."),
+    "answers.rule.nothing": (
+        "“not selected” everywhere",
+        "visur “nav izvēlēta”",
+        "везде «не выбран»"),
+    "answers.rule.empty": ("no code at all", "neviena koda", "ни одного кода"),
+    "answers.rule.partial": (
+        "a code for some answers only",
+        "kods tikai dažām atbildēm",
+        "код только у части ответов"),
+    "answers.need.name": (
+        "Give it a short name: Latin letters, digits and _, first a letter.",
+        "Dodiet īsu nosaukumu: latīņu burti, cipari un _, vispirms burts.",
+        "Дайте короткое имя: латинские буквы, цифры и _, первой буква."),
+    "answers.need.taken": (
+        "Another question has the short name {name} already.",
+        "Īsais nosaukums {name} jau ir citam jautājumam.",
+        "Короткое имя {name} уже есть у другого вопроса."),
+    "answers.need.label": ("Write the question.", "Ierakstiet jautājumu.", "Впишите вопрос."),
+    "answers.need.columns": (
+        "Choose at least two columns.",
+        "Izvēlieties vismaz divas kolonnas.",
+        "Выберите хотя бы два столбца."),
+    "answers.need.fewer": (
+        "A question can have at most {count} columns and answers.",
+        "Jautājumam var būt ne vairāk par {count} kolonnām un atbildēm.",
+        "У вопроса может быть не больше {count} столбцов и ответов."),
+    "answers.need.present": (
+        "Not in this table: {names}.",
+        "Šajā tabulā nav: {names}.",
+        "Нет в этой таблице: {names}."),
+    "answers.need.selected": (
+        "Say which code means “selected”.",
+        "Norādiet, kurš kods nozīmē “izvēlēta”.",
+        "Укажите, какой код значит «выбран»."),
+    "answers.need.two_codes": (
+        "The code {code} cannot mean two things.",
+        "Kods {code} nevar nozīmēt divas lietas.",
+        "Код {code} не может значить две вещи."),
+    "answers.need.answers": (
+        "There is no answer to count.",
+        "Nav nevienas atbildes, ko skaitīt.",
+        "Нет ни одного ответа, который можно посчитать."),
+    "answers.need.labels": (
+        "Give every answer a label.",
+        "Katrai atbildei ierakstiet etiķeti.",
+        "Дайте подпись каждому ответу."),
+    "answers.need.distinct": (
+        "Two answers have the label “{label}”.",
+        "Divām atbildēm ir etiķete “{label}”.",
+        "У двух ответов подпись «{label}»."),
+    "answers.need.codes": (
+        "Codes that the question does not know: {codes}. Say what they mean, or correct the data.",
+        "Kodi, ko jautājums nepazīst: {codes}. Norādiet, ko tie nozīmē, vai izlabojiet datus.",
+        "Коды, которых вопрос не знает: {codes}. Укажите, что они значат, или исправьте данные."),
+    "role.answer_columns": ("Columns of the question", "Jautājuma kolonnas", "Столбцы вопроса"),
+    "role.asked": ("Who was asked", "Kam jautāts", "Кому задавали вопрос"),
+    "task.title_answers": ("Answers: {label}", "Atbildes: {label}", "Ответы: {label}"),
+    "export.change.sets_left_out": (
+        "Questions with several answers that an SPSS file cannot hold as a set, or that you have "
+        "not confirmed: {names}. Their columns are in the file.",
+        "Jautājumi ar vairākām atbildēm, ko SPSS fails nevar glabāt kā kopu vai ko neesat "
+        "apstiprinājis: {names}. To kolonnas failā ir.",
+        "Вопросы с несколькими ответами, которые файл SPSS не может хранить как набор или "
+        "которые вы не подтвердили: {names}. Их столбцы в файле есть."),
+    "export.change.set_rules": (
+        "Of a question with several answers ({names}) an SPSS file holds the columns, the "
+        "question and the code for “selected”. What an empty row means and who was asked is only "
+        "in the codebook.",
+        "No jautājuma ar vairākām atbildēm ({names}) SPSS fails glabā kolonnas, jautājumu un "
+        "kodu “izvēlēta”. Ko nozīmē tukša rinda un kam jautāts, ir tikai kodu grāmatā.",
+        "О вопросе с несколькими ответами ({names}) файл SPSS хранит столбцы, вопрос и код "
+        "«выбран». Что значит пустая строка и кому задавали вопрос, есть только в кодовой книге."),
     "home.start": ("Other ways to start", "Citi veidi, kā sākt", "Другие способы начать"),
     # SAI Phase 3 (D14): the views of the Data page. "Prepare" is the name
     # the messages already use ("Recode it in Data → Prepare first").
@@ -5900,6 +6227,27 @@ LABELS: dict[str, tuple[str, str]] = {
     "Scale quality: α, ω and item diagnostics": (
         "Skalas kvalitāte: α, ω un apgalvojumu diagnostika",
         "Качество шкалы: α, ω и диагностика пунктов"),
+    "Questions with several answers": ("Jautājumi ar vairākām atbildēm", "Вопросы с несколькими ответами"),
+    "How many people selected each answer of a question that allows several: counts, percentages "
+    "of respondents and of responses, and who is counted.": (
+        "Cik cilvēku izvēlējās katru atbildi jautājumā, kurā drīkst izvēlēties vairākas: skaits, "
+        "procenti no respondentiem un no atbildēm un tas, kas ir ieskaitīts.",
+        "Сколько человек выбрали каждый ответ на вопрос, где можно выбрать несколько: число, "
+        "проценты от респондентов и от ответов и кто учтён."),
+    "Percentages of respondents are of": ("Procentus no respondentiem rēķina no", "Проценты от респондентов считаются от"),
+    "Everyone who answered the question": ("Visiem, kas atbildēja uz jautājumu", "Всех, кто ответил на вопрос"),
+    "Everyone who selected at least one answer (as SPSS)": (
+        "Visiem, kas izvēlējās vismaz vienu atbildi (kā SPSS)",
+        "Всех, кто выбрал хотя бы один ответ (как в SPSS)"),
+    "Everyone who was asked": ("Visiem, kam jautāts", "Всех, кому задали вопрос"),
+    "Order of the answers": ("Atbilžu secība", "Порядок ответов"),
+    "As in the question": ("Kā jautājumā", "Как в вопросе"),
+    "Most frequent first": ("Vispirms biežākās", "Сначала самые частые"),
+    "I compared the columns, the answers and their codes with the question: they are the answers "
+    "to one question": (
+        "Es salīdzināju kolonnas, atbildes un to kodus ar jautājumu: tās ir atbildes uz vienu "
+        "jautājumu",
+        "Я сверил(а) столбцы, ответы и их коды с вопросом: это ответы на один вопрос"),
     "Descriptive statistics of many variables": (
         "Daudzu mainīgo aprakstošā statistika", "Описательная статистика многих переменных"),
     "Chi-square test of independence": (

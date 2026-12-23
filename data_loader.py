@@ -13,7 +13,7 @@ CSV this program exported brings its codebook's metadata the same way.
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import re
 from typing import Any
@@ -87,6 +87,9 @@ class ImportReport:
     # The variable SPSS weights the cases of a .sav file by (D30); "" when the
     # file is weighted by a variable that cannot be named, None when it is not.
     weight: str | None = None
+    # Questions with several answers that the file describes (docs D42), as
+    # ``response_sets.ResponseSet``; the researcher confirms each.
+    response_sets: tuple = ()
 
     def as_text(self) -> str:
         source_details = [f"{self.rows} rows × {self.columns} variables",
@@ -104,6 +107,9 @@ class ImportReport:
         if self.metadata:
             lines.append(f"Labels, value labels or missing codes read for "
                          f"{len(self.metadata)} variable(s)")
+        if self.response_sets:
+            lines.append("Questions with several answers: "
+                         + ", ".join(found.name for found in self.response_sets))
         if self.warnings:
             lines.extend("Review: " + item for item in self.warnings)
         else:
@@ -593,7 +599,7 @@ def load_dataset_with_report(
         source=source.name, sheet=sheet, header_row=options.header_row,
         data_start_row=first_data, encoding=encoding, separator=separator,
         converted_columns=tuple(converted), warnings=tuple(warnings),
-        metadata=metadata,
+        metadata=metadata, response_sets=codebook_sets(book, frame),
     )
     return frame, report
 
@@ -604,6 +610,81 @@ def _code_text(value) -> str:
     if isinstance(value, float) and value.is_integer() and abs(value) < 2 ** 53:
         return str(int(value))
     return str(value)
+
+
+def codebook_sets(book: dict | None, frame: pd.DataFrame) -> tuple:
+    """The questions with several answers of a codebook this program wrote
+    whose columns are in the table. They were confirmed for the data they came
+    from; here they are to be confirmed again."""
+    from response_sets import register_from_json
+
+    found = register_from_json({"sets": (book or {}).get("response_sets") or ()})
+    return tuple(replace(one, source="codebook", confirmed={}) for one in found
+                 if set(one.used_columns()) <= {str(c) for c in frame.columns})
+
+
+def _sav_sets(path: Path, meta, names: dict[str, str], table: pd.DataFrame,
+              metadata: dict) -> tuple:
+    """The multiple response sets of an SPSS file (docs D42) as questions with
+    several answers. ``names``: SPSS name → name in the table. SPSS stores the
+    code for "selected" and nothing about the other codes: they are taken from
+    the table, and the researcher confirms them."""
+    from response_sets import (
+        CATEGORY, DICHOTOMY, ResponseSet, code_text, codes_of, identifier, with_columns,
+    )
+
+    labels = {name: entry.get("label") or "" for name, entry in metadata.items()}
+    value_labels = {name: entry.get("value_labels") or {} for name, entry in metadata.items()}
+    counted = None
+    found: list = []
+    for name, entry in (getattr(meta, "mr_sets", None) or {}).items():
+        columns = [names.get(str(v), str(v)) for v in entry.get("variable_list") or ()]
+        if len(columns) < 2 or any(column not in table.columns for column in columns):
+            continue
+        made = ResponseSet(identifier(name, [d.name for d in found]), str(entry.get("label") or ""),
+                           DICHOTOMY if entry.get("is_dichotomy") else CATEGORY, source="spss",
+                           missing=tuple(dict.fromkeys(
+                               str(code) for column in columns
+                               for code in (metadata.get(column) or {}).get("missing_codes") or ()
+                               if not isinstance(code, list))))
+        if made.kind == DICHOTOMY:
+            selected = entry.get("counted_value")
+            if selected is None:            # pyreadstat does not give a text: read the record
+                counted = _sav_counted_values(path) if counted is None else counted
+                selected = counted.get(str(name).casefold())
+            selected = code_text(selected)
+            other = {code for column in columns for code in codes_of(table[column]).unique()
+                     } - {"", selected, *made.missing}
+            made = replace(made, selected=selected,
+                           unselected=next(iter(other)) if len(other) == 1 else
+                           "0" if "0" in other else "")
+            own = [value_labels.get(column, {}).get(selected) or "" for column in columns]
+            if entry.get("type") == "E" and all(own) and len(set(own)) == len(own):
+                labels = {**labels, **dict(zip(columns, own))}      # labels of the counted value
+        found.append(with_columns(made, columns, table, labels, value_labels))
+    return tuple(found)
+
+
+def _sav_counted_values(path: Path) -> dict[str, str]:
+    """{set name without $, in lower case: counted value} of the dichotomy sets
+    in a system file's dictionary (extension records 7/7 and 7/19)."""
+    from data_export import _sav_dictionary
+
+    data, found = Path(path).read_bytes(), {}
+    try:
+        _, extensions = _sav_dictionary(data)
+    except Exception:                       # another byte order, or a record nobody knows
+        return {}
+    for subtype, at, size in extensions:
+        if subtype not in (7, 19):
+            continue
+        for line in data[at:at + size].split(b"\n"):
+            match = re.match(rb"\$([^=]+)=(?:D|E \d+ )(\d+) ", line)
+            if match:
+                value = line[match.end():match.end() + int(match[2])]
+                found[match[1].decode("utf-8", "replace").casefold()] = \
+                    value.decode("utf-8", "replace").strip()
+    return found
 
 
 def codebook_metadata(book: dict) -> dict:
@@ -631,6 +712,12 @@ def codebook_metadata(book: dict) -> dict:
                              (question.get("value_labels") or {}).items()},
             "missing_codes": [], "source": "codebook",
             "measure": levels.get(str(question.get("measurement_level") or ""))}
+        for column, answer in (question.get("answer_columns") or {}).items():       # D42
+            found[str(column)] = {
+                "label": str(answer), "missing_codes": [], "source": "codebook",
+                "value_labels": {str(k): str(v) for k, v in
+                                 (question.get("answer_codes") or {}).items()},
+                "measure": "nominal"}
         options = question.get("missing_options") or {}
         if options and question.get("missing_reason_column"):
             found[str(question["missing_reason_column"])] = {
@@ -875,11 +962,17 @@ def _load_sav(path: Path, options: ImportOptions | None = None
                         "SPSS treats them; the codes are kept with the variables.")
     if table.empty:
         raise ValueError("No respondent rows found in the SPSS file.")
+    try:
+        sets = _sav_sets(path, meta, dict(zip(map(str, frame.columns), names)), table, metadata)
+    except Exception:           # a set nobody can read never stops an import
+        sets = ()
+        warnings.append("The multiple response sets of this file could not be read; define the "
+                        "questions with several answers again (Data → Several answers).")
     report = ImportReport(
         rows=len(table), columns=len(table.columns), source=path.name, sheet=None,
         header_row=1, data_start_row=2, encoding=getattr(meta, "file_encoding", None),
         separator=None, converted_columns=(), warnings=tuple(warnings),
-        metadata=metadata or None, weight=weight)
+        metadata=metadata or None, weight=weight, response_sets=sets)
     return table, report
 
 

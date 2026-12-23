@@ -401,7 +401,12 @@ class ReportByHypothesisTests(Case):
                 self.assertRegex(body, r"H\d tested by “.+”: (Spearman’s ρ|Pearson’s r|Linear "
                                        r"regression)")
                 self.assertRegex(body, r"n = \d+")
-                self.assertRegex(body, r"= -?\d*\.\d+, 95% CI \[")
+                # D41: in a family of tests the interval is called individual, and
+                # both of its p values have a name.
+                family = " tests; correction: " in body
+                interval = "individual 95% CI" if family else "95% CI"
+                self.assertRegex(body, rf"= -?\d*\.\d+, {interval} \[")
+                self.assertEqual("p (Holm) = " in body and "p (unadjusted) = " in body, family)
                 self.assertIn("assumption checks reviewed", body)
                 self.assertRegex(body, rf"(Decisions recorded for H{number}:|No decision is "
                                        rf"recorded for H{number}\.)")

@@ -51,6 +51,9 @@ TITLE_BANDS = {"batch_correlation": (0.08, 0.17), "batch_groups": (0.06, 0.14),
 SECTION_NOTES = {
     "descriptive": "Note. Frequencies and distributions are descriptive; "
                    "confirm the measurement scale and treatment of missing values.",
+    "multiple_response": "Note. Bars are percentages of the respondents in the base; lines are "
+                         "individual 95% intervals (Wilson). One person can select several "
+                         "answers, so the bars can add up to more than 100%.",
     "reliability": "Note. Error bars apply only to the full-scale Cronbach alpha. "
                    "Item-deletion estimates have no displayed confidence intervals. "
                    "Reliability does not establish construct validity.",

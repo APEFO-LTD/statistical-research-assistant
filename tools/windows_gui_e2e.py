@@ -2686,7 +2686,7 @@ def journey_stage36_charts(gui: Gui, work: Path, journey: Journey) -> None:
         gui.check(option_label("UCLA", "scale"), False)
         # The recommendation (which needs the outcomes too) explains the small
         # groups before Run (D9).
-        gui.wait_text("fewer than five values", timeout=20)
+        gui.wait_text("only when every group has at least five values", timeout=20)
         # The method's own confirmations (engine wording, never pre-ticked).
         gui.check("I confirm the groups contain independent participants")
         gui.check("I reviewed the outcome distributions, outliers and group sizes")
@@ -4001,7 +4001,7 @@ def journey_confirmations(gui: Gui, work: Path, journey: Journey) -> None:
         pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
-        gui.wait_text("fewer than five values", timeout=20)
+        gui.wait_text("only when every group has at least five values", timeout=20)
         gui.check(design)
         gui.check(data)
         gui.click(regex=run_button(), control_type="Button")

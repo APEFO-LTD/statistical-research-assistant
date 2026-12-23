@@ -57,6 +57,10 @@ SAMPLES = (
     ("sample_factor.csv", "sample.factor"),
     # The study of the Research Handbook's tutorials (D29).
     ("handbook_study.csv", "sample.handbook"),
+    # Questions with several answers (D42): each kind of table that has them.
+    ("sample_students.csv", "sample.students"),
+    ("sample_volunteering.sav", "sample.volunteering"),
+    ("sample_customers.csv", "sample.customers"),
 )
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
 # SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
@@ -1624,6 +1628,9 @@ class DataPage:
         from workspace_scales import ScalesCard
 
         self.scales = ScalesCard(app)      # Stage 37: the scales register
+        from workspace_answers import AnswersCard
+
+        self.answers = AnswersCard(app)    # D42: questions with several answers
         from workspace_export import ExportPanel
 
         self.export = ExportPanel(app, "data")     # Stage 37 (#67): one Export action
@@ -1646,6 +1653,7 @@ class DataPage:
     # one long column (Export was ~7,000 px down for 98 variables). Nothing
     # is removed; the parts not shown are kept on the page, hidden.
     VIEWS = {"variables": "data.view.variables", "scales": "data.view.scales",
+             "answers": "data.view.answers",
              "preview": "data.view.preview", "prepare": "data.view.prepare",
              "export": "data.view.export"}
 
@@ -1660,6 +1668,8 @@ class DataPage:
         if section == "variables":
             self.view = "variables"
             self._show_pending()
+        elif section in ("answers", "scales"):
+            self.view, self._view_dataset = section, self._dataset_key()
 
     # SAI Phase 6 (D21): more variables than this are shown a page at a time
     # (adaptive UX specification §3.5, "50 rows/page" with a search).
@@ -1881,6 +1891,9 @@ class DataPage:
             if shown == "variables" else [],
             "scales": [ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
                        ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups"))],
+            # It reads the columns to suggest questions: only while it is shown.
+            "answers": [ft.Container(self.answers.build(), key=ft.ScrollKey("data-answers"))]
+            if shown == "answers" else [],
             "preview": [self._preview(), self._import_options()] if shown == "preview" else [],
             "prepare": [self._preparation_card()],
             "export": [ft.Container(self.export.build(), key=ft.ScrollKey("data-export"))],

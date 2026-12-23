@@ -1,0 +1,263 @@
+{
+  "format": "statistical-research-assistant-codebook",
+  "survey_id": "c9cd1300d13243599755158469f1f996",
+  "title": "Fictional student survey: sources and work",
+  "description": "Synthetic answers; no real people.",
+  "response_id": "Random identifier, not an anonymization guarantee",
+  "questions": [
+    {
+      "key": "consent",
+      "prompt": "I agree to take part in this fictional student survey.",
+      "kind": "consent",
+      "required": true,
+      "options": [],
+      "section": "Study information",
+      "page": 1,
+      "page_title": "",
+      "scale_id": "",
+      "reverse_scored": false,
+      "min_label": "",
+      "max_label": "",
+      "value_labels": {},
+      "missing_options": {},
+      "condition": null,
+      "measurement_level": "nominal",
+      "missing_reason_column": null
+    },
+    {
+      "key": "programme",
+      "prompt": "Study programme",
+      "kind": "single_choice",
+      "required": true,
+      "options": [
+        "Psychology",
+        "Sociology",
+        "Education",
+        "Business"
+      ],
+      "section": "Studies",
+      "page": 1,
+      "page_title": "",
+      "scale_id": "",
+      "reverse_scored": false,
+      "min_label": "",
+      "max_label": "",
+      "value_labels": {},
+      "missing_options": {},
+      "condition": null,
+      "measurement_level": "nominal",
+      "missing_reason_column": null
+    },
+    {
+      "key": "sources",
+      "prompt": "Where did you look for literature last month?",
+      "kind": "multiple_choice",
+      "required": false,
+      "options": [
+        "University library",
+        "Academic search engine",
+        "Open-access journals",
+        "Course materials",
+        "AI assistant",
+        "None of these"
+      ],
+      "section": "Studies",
+      "page": 1,
+      "page_title": "",
+      "scale_id": "",
+      "reverse_scored": false,
+      "min_label": "",
+      "max_label": "",
+      "value_labels": {},
+      "missing_options": {},
+      "condition": null,
+      "none_option": "None of these",
+      "measurement_level": "nominal",
+      "missing_reason_column": null,
+      "answer_columns": {
+        "sources_1": "University library",
+        "sources_2": "Academic search engine",
+        "sources_3": "Open-access journals",
+        "sources_4": "Course materials",
+        "sources_5": "AI assistant",
+        "sources_6": "None of these"
+      },
+      "answer_codes": {
+        "1": "Selected",
+        "0": "Not selected"
+      }
+    },
+    {
+      "key": "works",
+      "prompt": "Do you have a paid job while you study?",
+      "kind": "yes_no",
+      "required": true,
+      "options": [],
+      "section": "Work",
+      "page": 1,
+      "page_title": "",
+      "scale_id": "",
+      "reverse_scored": false,
+      "min_label": "",
+      "max_label": "",
+      "value_labels": {},
+      "missing_options": {},
+      "condition": null,
+      "measurement_level": "nominal",
+      "missing_reason_column": null
+    },
+    {
+      "key": "work_reasons",
+      "prompt": "Why do you work?",
+      "kind": "multiple_choice",
+      "required": false,
+      "options": [
+        "To pay for living",
+        "To gain experience",
+        "To make contacts",
+        "To support my family"
+      ],
+      "section": "Work",
+      "page": 1,
+      "page_title": "",
+      "scale_id": "",
+      "reverse_scored": false,
+      "min_label": "",
+      "max_label": "",
+      "value_labels": {},
+      "missing_options": {},
+      "condition": {
+        "question": "works",
+        "operator": "equals",
+        "value": "Yes"
+      },
+      "measurement_level": "nominal",
+      "missing_reason_column": null,
+      "answer_columns": {
+        "work_reasons_1": "To pay for living",
+        "work_reasons_2": "To gain experience",
+        "work_reasons_3": "To make contacts",
+        "work_reasons_4": "To support my family"
+      },
+      "answer_codes": {
+        "1": "Selected",
+        "0": "Not selected"
+      }
+    }
+  ],
+  "scoring_note": "Reverse-scored flags are METADATA ONLY. Raw responses have not been reversed, and scale totals have not been calculated.",
+  "response_sets": [
+    {
+      "name": "sources",
+      "label": "Where did you look for literature last month?",
+      "kind": "dichotomy",
+      "columns": [
+        "sources_1",
+        "sources_2",
+        "sources_3",
+        "sources_4",
+        "sources_5",
+        "sources_6"
+      ],
+      "answers": [
+        {
+          "code": "1",
+          "label": "University library",
+          "column": "sources_1"
+        },
+        {
+          "code": "2",
+          "label": "Academic search engine",
+          "column": "sources_2"
+        },
+        {
+          "code": "3",
+          "label": "Open-access journals",
+          "column": "sources_3"
+        },
+        {
+          "code": "4",
+          "label": "Course materials",
+          "column": "sources_4"
+        },
+        {
+          "code": "5",
+          "label": "AI assistant",
+          "column": "sources_5"
+        },
+        {
+          "code": "6",
+          "label": "None of these",
+          "column": "sources_6"
+        }
+      ],
+      "selected": "1",
+      "unselected": "0",
+      "missing": [],
+      "none_answer": "6",
+      "nothing": "none",
+      "empty": "missing",
+      "partial": "exclude",
+      "asked": null,
+      "source": "questionnaire"
+    },
+    {
+      "name": "work_reasons",
+      "label": "Why do you work?",
+      "kind": "dichotomy",
+      "columns": [
+        "work_reasons_1",
+        "work_reasons_2",
+        "work_reasons_3",
+        "work_reasons_4"
+      ],
+      "answers": [
+        {
+          "code": "1",
+          "label": "To pay for living",
+          "column": "work_reasons_1"
+        },
+        {
+          "code": "2",
+          "label": "To gain experience",
+          "column": "work_reasons_2"
+        },
+        {
+          "code": "3",
+          "label": "To make contacts",
+          "column": "work_reasons_3"
+        },
+        {
+          "code": "4",
+          "label": "To support my family",
+          "column": "work_reasons_4"
+        }
+      ],
+      "selected": "1",
+      "unselected": "0",
+      "missing": [],
+      "none_answer": "",
+      "nothing": "none",
+      "empty": "missing",
+      "partial": "exclude",
+      "asked": {
+        "column": "works",
+        "operator": "equals",
+        "value": "Yes"
+      },
+      "source": "questionnaire"
+    }
+  ],
+  "data_file": {
+    "name": "sample_students.csv",
+    "sha256": "abca99911b20fed649d5b4d4509ba8deb678c3ffa5720f7724cf00d61c54412f",
+    "bytes": 21110,
+    "format": "csv",
+    "encoding": "utf-8",
+    "formula_protection": {
+      "rule": "owasp-separator-apostrophe-v2",
+      "cells": 0,
+      "description": "at the start of a text and after every , ; tab, carriage return or line feed (each time after any spaces and double quotes), a text that begins with = + - @ (also full-width), a tab, a carriage return or a line feed, or with apostrophes followed by one, gets one apostrophe in front; numbers are never changed; remove one such apostrophe at each of those places to get the exported text back"
+    }
+  }
+}

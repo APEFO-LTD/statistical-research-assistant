@@ -18,6 +18,7 @@ keywords: SPSS, sav, zsav, por, sps, spv, SPSS imports, sintakse, izvade, viewer
 - Visas vērtības; mainīgo un vērtību etiķetes.
 - Kodi, kas norādīti kā *user-missing*. Tie tāpat kā SPSS [@spssdocs] nozīmē trūkstošu vērtību un paliek pierakstīti pie mainīgā. Importa iestatījums ļauj tos paturēt kā vērtības.
 - Mērījumu līmenis. Programma to ierosina, un jūs apstiprināt.
+- *Multiple response sets*: jautājums, tā kolonnas un kodi. Jūs tos apstiprināt lapā *Dati → Vairākas atbildes*. Skatiet [Jautājumi ar vairākām atbildēm](several-answers.md).
 
 Nesaglabājas filtri, *split file* iestatījumi, svari un izvade. Ja programmā SPSS bija ieslēgts svars, programma to nosauc lapā *Dati*. Tās pašas rezultāti ir nesvērti, tāpēc no svērtas SPSS izvades tie atšķirsies.
 
@@ -35,4 +36,4 @@ Saglabājiet `.spv` un no SPSS eksportējiet to PDF vai Word formātā. Tad skai
 
 ## Dati atpakaļ uz SPSS
 
-*Dati → Eksports → .sav* ieraksta nosaukumus, etiķetes, vērtību etiķetes, līmeņus un trūkstošo vērtību kodus. Pirms saglabāšanas ir saraksts ar visu, ko formāts nevar uzglabāt, piemēram, nosaukumiem, kas jāsaīsina.
+*Dati → Eksports → .sav* ieraksta nosaukumus, etiķetes, vērtību etiķetes, līmeņus un trūkstošo vērtību kodus. Pirms saglabāšanas ir saraksts ar visu, ko formāts nevar uzglabāt, piemēram, nosaukumiem, kas jāsaīsina. Jautājums ar vairākām atbildēm, ko esat apstiprinājis, tiek ierakstīts kā *multiple response set*. Tam, ko nozīmē tukša rinda un kam jautāts, tur nav vietas; tas ir kodu grāmatā.

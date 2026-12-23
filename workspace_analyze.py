@@ -28,7 +28,7 @@ import workspace_components as wc
 import workspace_handbook
 import workspace_tokens as tk
 from workspace_methods import (
-    FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
+    ANSWERS_SET, FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
     confirmation_scope, default_options, method_confirmations, required_confirmations,
     run_method, settle_confirmations, shaped, total_score_problem, unchosen_options,
 )
@@ -1385,8 +1385,9 @@ class AnalyzePage:
         ui, s = self.app.ui, self.app.session
         spec = METHODS[self.method]
         self.shown_method = self.method
-        roles: list[ft.Control] = []
-        for role in spec.roles:
+        question = spec.key == "multiple_response"
+        roles: list[ft.Control] = [self._question_picker()] if question else []
+        for role in () if question else spec.roles:
             options = _variable_options(ui, s)
             if role.multiple:
                 # Stage 37 (Issue #68, D7): the same panel as the guided step:
@@ -1491,6 +1492,51 @@ class AnalyzePage:
         return [wc.card(ui, content, title=engine_label(ui.language, spec.title),
                         description=engine_label(ui.language, spec.summary),
                         data=f"form-{spec.key}")]
+
+    # ------------------------------------- a question with several answers (D42)
+    def _questions(self) -> list[tuple[str, str]]:
+        """(definition, label) of the questions the form offers: those that are
+        confirmed on the Data page, and the one of a result opened again."""
+        from response_sets import ResponseSet
+
+        offered = [(d.to_json(), d.label) for d in self.app.pages["data"].answers.ready()]
+        now = self.form_options.get(ANSWERS_SET)
+        if now and now not in dict(offered):
+            offered.insert(0, (now, self.app.ui.t("answers.as_in_result",
+                                                  label=ResponseSet.from_json(now).label)))
+        return offered
+
+    def _question_picker(self) -> ft.Control:
+        """The analysis takes a question as it was confirmed, not single columns."""
+        ui, offered = self.app.ui, self._questions()
+        define = wc.button(ui, ui.t("answers.add"), lambda e: self.app.navigate(
+            "data", section="answers"), icon=ft.Icons.ADD, data="form-define-question")
+        if not offered:
+            return wc.notice(ui, ui.t("answers.none_ready"), "info", actions=[define],
+                             data="form-no-question")
+        now = [text for text, _ in offered].index(self.form_options[ANSWERS_SET]) \
+            if self.form_options.get(ANSWERS_SET) else None
+        return ft.Row([wc.dropdown(
+            ui, ui.t("answers.label"), [(str(i), label) for i, (_, label) in enumerate(offered)],
+            None if now is None else str(now),
+            on_select=lambda e: self._pick_question(offered[int(e.control.value)][0]),
+            width=520, data="form-question"), define], wrap=True, spacing=tk.SPACE_3)
+
+    def _pick_question(self, definition: str) -> None:
+        """The question's columns are the roles, its definition goes with the
+        options. It was compared and confirmed on the Data page."""
+        from response_sets import ResponseSet
+        from workspace_answers import roles_of
+
+        chosen = ResponseSet.from_json(definition)
+        self.form_roles = roles_of(chosen)
+        self.form_options = {**self.form_options, ANSWERS_SET: definition}
+        if any(d.to_json() == definition for d in self.app.pages["data"].answers.ready()):
+            for confirmation in METHODS[self.method].confirmations:
+                self.form_confirms[confirmation.key] = True
+                self.form_scopes[confirmation.key] = confirmation_scope(
+                    confirmation, self.method, self.form_roles, self.form_options, self.app.session)
+        self.app.render()
 
     def _options_in_use(self, ui, spec) -> str:
         """The values a method runs with, as the Guided fold names them
@@ -1967,7 +2013,8 @@ class ResultsPage:
             note = " ".join((ui.t("results.sig_note"), ui.t("results.dash_note"),
                              *([ui.t("results.family_note")] if len(heads) > 4 else [])))
             title = ui.t("results.verified", title=words(run.title))
-            if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
+            if (len(rows) > self.LONG_ESTIMATES or run.section in self.IN_TABLES) and \
+                    run.tables and not self.app.expert:
                 # SAI Phase 3 (D16): a long list of verified estimates (282
                 # rows for a 20-item scale) is folded under its number and
                 # title, so that the method's own tables below it are read
@@ -1999,6 +2046,8 @@ class ResultsPage:
 
     OTHERS = 5     # other results listed at the end of a result
     LONG_ESTIMATES = 30          # D16: more verified estimates than this are folded
+    # … and those of a method whose own tables have every one of them (D42).
+    IN_TABLES = ("multiple_response",)
     # SAI Phase 3: the views of a result (name: label key), in reading order.
     VIEWS = {"summary": "results.answer", "tables": "results.view.tables",
              "checks": "results.view.checks", "report": "results.view.report",
@@ -2140,6 +2189,11 @@ class ResultsPage:
                 for o in spec.options)
             rows.append(wc.labeled(ui, ui.t("prov.method"), engine_label(ui.language, spec.title)
                                    + (f" · {options}" if options else "")))
+            if (entry.options or {}).get(ANSWERS_SET):
+                from workspace_answers import definition_rows
+
+                rows += [wc.labeled(ui, label, value) for label, value in
+                         definition_rows(ui, entry.options[ANSWERS_SET])]
         rows += [
             wc.labeled(ui, ui.t("results.confirmed"), "; ".join(
                 engine_label(ui.language, given) for given in entry.confirmations) or "—"),

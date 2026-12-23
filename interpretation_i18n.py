@@ -5,6 +5,16 @@ changes stable assumption keys or numeric calculation values.
 """
 
 METHOD_TEXT = {
+  "multiple_response": {
+    "lv": {
+      "rationale": "Saskaitiet atbildes uz jautājumu, kurā drīkst izvēlēties vairākas; katrai atbildei norādiet procentus no respondentiem un no visām atbildēm.",
+      "limitation": "Procenti apraksta bāzē iekļautos cilvēkus. Viena cilvēka atbildes nav savstarpēji neatkarīgas, tāpēc parastie biežumu testi tām neder."
+    },
+    "ru": {
+      "rationale": "Посчитайте ответы на вопрос, где можно выбрать несколько; для каждого ответа укажите процент от респондентов и от всех ответов.",
+      "limitation": "Проценты описывают людей, вошедших в базу. Ответы одного человека не независимы, поэтому обычные критерии для частот к ним не подходят."
+    }
+  },
   "descriptive": {
     "lv": {
       "rationale": "Aprakstiet mainīgo atbilstoši tā apstiprinātajam mērījumu līmenim; aprakstošie grafiki un rādītāji nepārbauda ne cēloņsakarības, ne hipotēzes par grupām.",
@@ -198,6 +208,18 @@ METHOD_TEXT = {
 }
 
 ASSUMPTION_TEXT = {
+  "Compare each column and its answer with the wording of the questionnaire": {
+    "lv": "Salīdzināt katru kolonnu un tās atbildi ar aptaujas formulējumu",
+    "ru": "Сверить каждый столбец и его ответ с формулировкой в анкете"
+  },
+  "Check what an empty row and a row of “not selected” mean in these data": {
+    "lv": "Pārbaudīt, ko šajos datos nozīmē tukša rinda un rinda, kurā nekas nav izvēlēts",
+    "ru": "Проверить, что в этих данных означают пустая строка и строка, где ничего не выбрано"
+  },
+  "Check who was asked and who did not answer": {
+    "lv": "Pārbaudīt, kam jautājums uzdots un kas neatbildēja",
+    "ru": "Проверить, кому задавали вопрос и кто не ответил"
+  },
   "Confirm categorical, ordinal, or quantitative scale": {
     "lv": "Apstiprināt nominālu, ordinālu vai kvantitatīvu skalu",
     "ru": "Подтвердить номинальную, порядковую или количественную шкалу"

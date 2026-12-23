@@ -3,7 +3,7 @@
 The Handbook's articles never hold a typed statistic: they name a value
 (``{{welch.t}}``) and ``research_handbook`` fills it in from
 ``handbook/values.json``. This tool computes that file from the synthetic
-study (``examples/handbook_study.csv``) and one sample dataset with the
+study (``examples/handbook_study.csv``) and two sample datasets with the
 program's own analysis modules, so a tutorial shows what the program shows:
 
     python tools/handbook_values.py            # writes handbook/values.json
@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
 TARGET = ROOT / "handbook" / "values.json"
 STUDY = ROOT / "examples" / "handbook_study.csv"
 REPEATED = ROOT / "examples" / "sample_repeated.csv"
+STUDENTS = ROOT / "examples" / "sample_students.csv"
 STRESS_RAW = [f"stress_{i}" for i in range(1, 7)]
 # The program's own name for a reversed item (scale_register.REVERSE_SUFFIX).
 STRESS = [name + "_reverse" if name == "stress_4" else name for name in STRESS_RAW]
@@ -338,12 +339,34 @@ def compute() -> dict[str, list]:
     put("mod.low", crossed.ci_low, "f2")
     put("mod.high", crossed.ci_high, "f2")
     put("mod.p", crossed.p, "p")
+    # ------------------------------------- a question with several answers (D42)
+    from data_loader import load_dataset_with_report
+    from response_sets import analyze
+
+    students, report = load_dataset_with_report(STUDENTS)
+    sources, reasons = (analyze(students, one) for one in report.response_sets)
+    number = lambda result, key: {q.key: q for q in (  # noqa: E731
+        *result.quantities, *result.diagnostics)}[key]
+    course = next(q for q in sources.quantities if q.label.startswith("Course materials"))
+    if course.value < max(q.value for q in sources.quantities if q.key.startswith("respondents:")):
+        raise ValueError("The article says that course materials were chosen most often.")
+    put("mr.asked", sources.sample["n_total"], "n")
+    put("mr.answered", sources.sample["n_used"], "n")
+    put("mr.mean", sources.quantity("mean").value, "f1")
+    put("mr.course_pct", course.value, "f1")
+    put("mr.course_low", course.ci_low, "f1")
+    put("mr.course_high", course.ci_high, "f1")
+    put("mr.none", number(sources, "nothing_selected").value, "n")
+    put("mr.none_pct", number(sources, "nothing").value, "f1")
+    put("mr.work_asked", reasons.sample["n_total"], "n")
+    put("mr.work_answered", reasons.sample["n_used"], "n")
     return dict(sorted(out.items()))
 
 
 def text() -> str:
     return json.dumps({"format": 1, "source": ["examples/handbook_study.csv",
-                                               "examples/sample_repeated.csv"],
+                                               "examples/sample_repeated.csv",
+                                               "examples/sample_students.csv"],
                        "values": compute()}, ensure_ascii=False, indent=1) + "\n"
 
 

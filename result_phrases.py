@@ -2055,6 +2055,10 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Item KMO": ("Apgalvojuma KMO", "KMO пункта"),
     "Component / factor loading matrix": (
         "Komponentu / faktoru slodžu matrica", "Матрица нагрузок компонент / факторов"),
+    "Answer": ("Atbilde", "Ответ"),
+    "% of responses": ("% no atbildēm", "% от ответов"),
+    "% of respondents": ("% no respondentiem", "% от респондентов"),
+    "Respondents": ("Respondenti", "Респонденты"),
     "Min": ("Min.", "Мин."),
     "Max": ("Maks.", "Макс."),
     "Coefficient": ("Koeficients", "Коэффициент"),
@@ -2778,6 +2782,103 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "{method}: скорректированное p < .05 у {n} из {all} пар групп."),
     "95% CI for mean change [{low:n}, {high:n}]": (
         "Vidējās izmaiņas 95% TI [{low}, {high}]", "95% ДИ среднего изменения [{low}, {high}]"),
+    # ------------------------------------------- a question with several answers
+    "Answers to “{question:own}”": (
+        "Atbildes uz jautājumu “{question}”", "Ответы на вопрос «{question}»"),
+    "Who is counted": ("Kas ir ieskaitīts", "Кто учтён"),
+    "Selected most often, as a percentage of respondents: {answers:own}.": (
+        "Visbiežāk izvēlētās atbildes, procentos no respondentiem: {answers}.",
+        "Чаще всего выбирали, в процентах от респондентов: {answers}."),
+    "A respondent selected {n:n} answers on average.": (
+        "Vidēji viens respondents izvēlējās tik atbilžu: {n}.",
+        "В среднем один респондент выбрал ответов: {n}."),
+    "The numbers describe the people in this table.": (
+        "Skaitļi apraksta cilvēkus šajā tabulā.", "Числа описывают людей в этой таблице."),
+    "They do not say why an answer was selected, and differences between answers were not tested.": (
+        "Tie nerāda, kāpēc atbilde izvēlēta, un atšķirības starp atbildēm nav pārbaudītas.",
+        "Они не говорят, почему ответ выбран, и различия между ответами не проверялись."),
+    "Base of the percentages of respondents: n = {n:n}, everyone who answered the question, those "
+    "who selected nothing included.": (
+        "Procentu no respondentiem bāze: n = {n}, visi, kas atbildēja uz jautājumu, arī tie, kas "
+        "neko neizvēlējās.",
+        "База процентов от респондентов: n = {n}, все, кто ответил на вопрос, включая тех, кто "
+        "ничего не выбрал."),
+    "Base of the percentages of respondents: n = {n:n}, everyone who selected at least one answer.": (
+        "Procentu no respondentiem bāze: n = {n}, visi, kas izvēlējās vismaz vienu atbildi.",
+        "База процентов от респондентов: n = {n}, все, кто выбрал хотя бы один ответ."),
+    "Base of the percentages of respondents: n = {n:n}, everyone who was asked, those without an "
+    "answer included.": (
+        "Procentu no respondentiem bāze: n = {n}, visi, kam jautāts, arī tie, kas neatbildēja.",
+        "База процентов от респондентов: n = {n}, все, кому задали вопрос, включая тех, кто не "
+        "ответил."),
+    "One person can select several answers, so the percentages of respondents can add up to more "
+    "than 100%; the percentages of responses add up to 100%.": (
+        "Viens cilvēks var izvēlēties vairākas atbildes, tāpēc procenti no respondentiem kopā var "
+        "pārsniegt 100%; procenti no atbildēm kopā ir 100%.",
+        "Один человек может выбрать несколько ответов, поэтому проценты от респондентов в сумме "
+        "могут превышать 100%; проценты от ответов в сумме дают 100%."),
+    "No answer: n = {n:n}.": ("Nav atbildes: n = {n}.", "Нет ответа: n = {n}."),
+    "An answer that was not selected is not a missing answer; these people gave none at all.": (
+        "Neizvēlēta atbilde nav trūkstoša atbilde; šie cilvēki neatbildēja vispār.",
+        "Невыбранный ответ — не пропуск; эти люди не ответили вообще."),
+    "Incomplete, left out: n = {n:n}.": (
+        "Nepilnīga atbilde, izlaista: n = {n}.", "Неполный ответ, исключён: n = {n}."),
+    "There is a code for some answers and none for others.": (
+        "Dažām atbildēm kods ir, citām nav.", "У одних ответов код есть, у других нет."),
+    "Incomplete, counted: n = {n:n}.": (
+        "Nepilnīga atbilde, ieskaitīta: n = {n}.", "Неполный ответ, учтён: n = {n}."),
+    "The answers without a code were counted as not selected.": (
+        "Atbildes bez koda uzskatītas par neizvēlētām.",
+        "Ответы без кода посчитаны как невыбранные."),
+    "People with “not selected” for every answer were counted as no answer.": (
+        "Cilvēki, kuriem visas atbildes ir “nav izvēlēta”, uzskatīti par neatbildējušiem.",
+        "Люди, у которых все ответы «не выбраны», посчитаны как не ответившие."),
+    "People without any code were counted as having selected nothing.": (
+        "Cilvēki bez neviena koda uzskatīti par tādiem, kas neko neizvēlējās.",
+        "Люди без единого кода посчитаны как ничего не выбравшие."),
+    "Not asked, but with an answer in the data: n = {n:n}.": (
+        "Nav jautāts, bet datos ir atbilde: n = {n}.",
+        "Вопрос не задавали, но в данных есть ответ: n = {n}."),
+    "They were not counted; check the rule for who was asked.": (
+        "Tie nav ieskaitīti; pārbaudiet nosacījumu, kam jautāts.",
+        "Они не учтены; проверьте условие, кому задавали вопрос."),
+    "“{none:own}” together with another answer: n = {n:n}.": (
+        "“{none}” kopā ar citu atbildi: n = {n}.", "«{none}» вместе с другим ответом: n = {n}."),
+    "The other answers were counted.": (
+        "Ieskaitītas pārējās atbildes.", "Учтены остальные ответы."),
+    "The same answer given twice by one person: n = {n:n}.": (
+        "Viens cilvēks vienu atbildi devis divreiz: n = {n}.",
+        "Один человек дал один и тот же ответ дважды: n = {n}."),
+    "It was counted once.": ("Tā ieskaitīta vienreiz.", "Он учтён один раз."),
+    "The intervals are Wilson score intervals, one for each percentage of respondents.": (
+        "Intervāli ir Vilsona intervāli, pa vienam katram procentam no respondentiem.",
+        "Интервалы — интервалы Уилсона, по одному для каждого процента от респондентов."),
+    "They hold for a random sample and do not correct for people who did not take part or did not "
+    "answer.": (
+        "Tie der nejaušai izlasei un neņem vērā tos, kas nepiedalījās vai neatbildēja.",
+        "Они верны для случайной выборки и не учитывают тех, кто не участвовал или не ответил."),
+    "Respondents in the base": ("Respondenti bāzē", "Респондентов в базе"),
+    "Selected answers in total": ("Izvēlēto atbilžu kopskaits", "Всего выбрано ответов"),
+    "Answers per respondent, mean": (
+        "Atbildes uz vienu respondentu, vidēji", "Ответов на респондента, в среднем"),
+    "Nothing selected, % of respondents": (
+        "Nekas nav izvēlēts, % no respondentiem", "Ничего не выбрано, % от респондентов"),
+    "{answer:own}, % of respondents": (
+        "{answer}, % no respondentiem", "{answer}, % от респондентов"),
+    "{answer:own}, % of responses": ("{answer}, % no atbildēm", "{answer}, % от ответов"),
+    "{answer:own}, n": ("{answer}, n", "{answer}, n"),
+    "% of respondents (N = {n:n})": ("% no respondentiem (N = {n})", "% от респондентов (N = {n})"),
+    "Nothing selected": ("Nekas nav izvēlēts", "Ничего не выбрано"),
+    "Bars are percentages of the respondents in the base; lines are individual 95% intervals "
+    "(Wilson).": (
+        "Stabiņi rāda procentus no bāzē iekļautajiem respondentiem, līnijas – individuālus 95% "
+        "intervālus (Vilsona).",
+        "Столбцы — проценты от респондентов в базе, линии — индивидуальные 95% интервалы "
+        "(Уилсона)."),
+    "One person can select several answers, so the bars can add up to more than 100%.": (
+        "Viens cilvēks var izvēlēties vairākas atbildes, tāpēc stabiņi kopā var pārsniegt 100%.",
+        "Один человек может выбрать несколько ответов, поэтому столбцы в сумме могут превышать "
+        "100%."),
     # ------------------------------------------- the interpretation for a professor
     "Method: {method:t}.": ("Metode: {method}.", "Метод: {method}."),
     "Verified calculation output:": (
@@ -3464,6 +3565,19 @@ STATUS: dict[str, tuple[str, str]] = {
 # "small" is never in these columns.
 COLUMNS: dict[str, dict[str, tuple[str, str]]] = {
     "Sig.": {"Yes": ("Jā", "Да"), "No": ("Nē", "Нет")},
+    "Answer": {"Total": ("Kopā", "Всего"),
+               "Nothing selected": ("Nekas nav izvēlēts", "Ничего не выбрано")},
+    "Respondents": {
+        "Rows in the data": ("Rindas datos", "Строк в данных"),
+        "Not asked": ("Nav jautāts", "Вопрос не задавали"),
+        "Asked": ("Jautāts", "Вопрос задали"),
+        "No answer": ("Nav atbildes", "Нет ответа"),
+        "Incomplete answer, left out": (
+            "Nepilnīga atbilde, izlaista", "Неполный ответ, исключён"),
+        "Answered the question": ("Atbildēja uz jautājumu", "Ответили на вопрос"),
+        "of these, nothing selected": ("no tiem neko neizvēlējās", "из них ничего не выбрали"),
+        "of these, at least one answer": (
+            "no tiem izvēlējās vismaz vienu atbildi", "из них выбрали хотя бы один ответ")},
     "Magnitude": {
         "negligible": ("niecīga", "пренебрежимо малая"), "small": ("vāja", "слабая"),
         "moderate": ("mērena", "умеренная"), "large": ("cieša", "сильная")},
@@ -3675,7 +3789,8 @@ def sentences() -> dict[str, tuple[str, str]]:
         for name in ("rationale", "limitation"):
             found[getattr(profile, name)] = tuple(
                 METHOD_TEXT[section][language][name] for language in _LANGUAGES[1:])
-    return {**found, **SENTENCES}
+    # Who is counted: the rows of its table, and the same words as estimates.
+    return {**found, **COLUMNS["Respondents"], **SENTENCES}
 
 
 def engine_sentences() -> tuple:

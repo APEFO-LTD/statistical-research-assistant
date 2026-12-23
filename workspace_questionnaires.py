@@ -56,7 +56,7 @@ CHOICE_KINDS = {"single_choice", "multiple_choice"}
 SCALE_KINDS = {"likert5", "likert7", "rating_scale"}
 CONDITION_PARENTS = {"single_choice", "yes_no", "likert5", "likert7", "rating_scale", "number"}
 OPERATORS = ("equals", "not_equals", "greater", "less")     # labels: q.operator.*
-TEMPLATES = ("psychology", "demographics", "hr", "marketing")  # labels: q.template.*
+TEMPLATES = ("psychology", "demographics", "students", "hr", "marketing")  # labels: q.template.*
 
 
 def scale_library(language: str, draft: list[dict]) -> list[tuple[str, str, dict]]:
@@ -94,7 +94,7 @@ def scale_library(language: str, draft: list[dict]) -> list[tuple[str, str, dict
 def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: int | None = None,
                         width: int | None = None) -> ft.Control:
     """One question rendered with the control a respondent will use."""
-    from survey_storage import likert_choices
+    from survey_storage import choose_answer, likert_choices
 
     kind = question.get("kind")
     prompt = question.get("prompt", "")
@@ -119,8 +119,7 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
         controls.append(ft.Column([
             wc.checkbox(ui, option, option in chosen,
                         on_change=lambda e, o=option: on_change(
-                            key, sorted({*chosen, o} if e.control.value else set(chosen) - {o},
-                                        key=question["options"].index)),
+                            key, choose_answer(question, chosen, o, bool(e.control.value))),
                         data=f"answer-{key}-{option}")
             for option in question.get("options", [])], spacing=0))
     elif kind in SCALE_KINDS:
@@ -406,11 +405,14 @@ class QuestionnairesPage:
         ]
         if kind in CHOICE_KINDS:
             fields.append(wc.text_field(
-                ui, ui.t("q.options"), "\n".join(q.get("options", [])), multiline=True,
-                on_change=lambda e: self._set("options", [x.strip() for x in
-                                                          (e.control.value or "").splitlines()
-                                                          if x.strip()]),
+                ui, ui.t("q.options"), "\n".join(self._choices(q)), multiline=True,
+                on_change=lambda e: self._set_choices(lines=(e.control.value or "").splitlines()),
                 data="editor-options"))
+        if kind == "multiple_choice":
+            fields += [wc.text_field(ui, ui.t("q.none_option"), q.get("none_option", ""),
+                                     on_change=lambda e: self._set_choices(none=e.control.value),
+                                     data="editor-none", hint=ui.t("q.none_hint")),
+                       wc.caption(ui, ui.t("q.none_body"))]
         if kind in SCALE_KINDS:
             library = scale_library(ui.language, self.draft)
             labels = q.get("value_labels") or {}
@@ -483,9 +485,27 @@ class QuestionnairesPage:
     def _set(self, name: str, value):
         self.draft[self.selected][name] = value
 
+    @staticmethod
+    def _choices(q: dict) -> list[str]:
+        """The choices without "None of these", which has a field of its own."""
+        return [option for option in q.get("options", []) if option != q.get("none_option")]
+
+    def _set_choices(self, lines=None, none=None):
+        """The choices as typed; "None of these" is the last of them (D42)."""
+        q = self.draft[self.selected]
+        lines = [x.strip() for x in lines if x.strip()] if lines is not None else self._choices(q)
+        none = (q.get("none_option") or "") if none is None else none.strip()
+        q["options"] = [*(line for line in lines if line != none), *([none] if none else [])]
+        if none:
+            q["none_option"] = none
+        else:
+            q.pop("none_option", None)
+
     def _set_kind(self, kind: str):
         q = self.draft[self.selected]
         q["kind"] = kind
+        if kind != "multiple_choice":
+            q.pop("none_option", None)
         if kind not in CHOICE_KINDS:
             q.pop("options", None)
         else:
@@ -753,11 +773,13 @@ class QuestionnairesPage:
         The dataset in use is never replaced without asking: in a project it
         stays among the project's data sources; without one, the researcher
         is told that it will be closed."""
-        from survey_storage import responses_dataframe
+        from survey_storage import response_table
 
         app, s = self.app, self.app.session
         try:
-            df = responses_dataframe(app.survey_root, survey.survey_id)
+            table = response_table(app.survey_root, survey.survey_id,
+                                   selected=app.t("answers.value.selected"),
+                                   unselected=app.t("answers.value.unselected"))
         except (OSError, ValueError) as error:
             self.feedback = (app.t("data.load_failed", error=error), "danger")
             app.render()
@@ -765,16 +787,17 @@ class QuestionnairesPage:
         name = app.t("responses.name", title=survey.title)
         same = s.dataset_origin == "survey" and s.dataset_survey_id == survey.survey_id
         if not s.has_data or same:
-            self._use_responses(survey, df, name)
+            self._use_responses(survey, table, name)
             return
         ui = app.ui
 
         def use(e=None):
             app.page.pop_dialog()
-            self._use_responses(survey, df, name)
+            self._use_responses(survey, table, name)
 
         body = ui.t("responses.body_project" if app.projects.active else "responses.body_alone",
-                    name=name, current=source_name(ui.language, s.source_name), count=len(df))
+                    name=name, current=source_name(ui.language, s.source_name),
+                    count=len(table.frame))
         app.page.show_dialog(ft.AlertDialog(
             modal=True,
             title=wc.heading(ui, ui.t("responses.title", title=survey.title), tk.TYPE_TITLE_S),
@@ -785,11 +808,19 @@ class QuestionnairesPage:
                                icon=ft.Icons.QUERY_STATS, data="responses-use")],
         ))
 
-    def _use_responses(self, survey, df, name: str):
-        app = self.app
-        app.session.set_dataset(df, name, origin="survey", survey_id=survey.survey_id)
+    def _use_responses(self, survey, table, name: str):
+        """The responses as the dataset, with the questions as its labels and
+        the questions with several answers as the questionnaire defines them."""
+        app, s = self.app, self.app.session
+        s.set_dataset(table.frame, name, origin="survey", survey_id=survey.survey_id)
+        s.set_metadata(table.metadata)
+        s.offer_sets(table.response_sets)
+        for made in table.response_sets:        # their columns hold codes by definition
+            for column in made.columns:
+                if s.variables[column].confirmed == "unknown":
+                    s.confirm_level(column, "nominal", "answers")
         app.pages["analyze"].reset()
-        app.status(app.t("responses.loaded", name=name, count=len(df)), "success")
+        app.status(app.t("responses.loaded", name=name, count=len(table.frame)), "success")
         app.navigate("data")
 
 

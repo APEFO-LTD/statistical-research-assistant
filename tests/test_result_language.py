@@ -55,7 +55,7 @@ from workspace_state import ResearchSession  # noqa: E402
 LANGUAGES = ("lv", "ru")
 # What the study of these tests calls its variables and groups.
 NAMES = [*STRESS, *ENGAGEMENT, *LEVELS, "on site", "online", "Business", "Engineering",
-         "Social sciences"]
+         "Social sciences", "What applies to you?", "I work", "I passed"]
 # Words no Latvian or Russian sentence holds, once the names, what stands in
 # quotes and the odds ratio (OR) are taken out.
 ENGLISH = re.compile(r"\b(?:the|of|and|is|are|was|were|not|with|without|for|from|this|that|does|do"

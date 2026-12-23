@@ -2,7 +2,8 @@
  "format": 1,
  "source": [
   "examples/handbook_study.csv",
-  "examples/sample_repeated.csv"
+  "examples/sample_repeated.csv",
+  "examples/sample_students.csv"
  ],
  "values": {
   "age.max": [
@@ -724,6 +725,46 @@
   "mod.p": [
    0.123222,
    "p"
+  ],
+  "mr.answered": [
+   133,
+   "n"
+  ],
+  "mr.asked": [
+   140,
+   "n"
+  ],
+  "mr.course_high": [
+   70.879078,
+   "f1"
+  ],
+  "mr.course_low": [
+   54.697966,
+   "f1"
+  ],
+  "mr.course_pct": [
+   63.157895,
+   "f1"
+  ],
+  "mr.mean": [
+   2.466165,
+   "f1"
+  ],
+  "mr.none": [
+   3,
+   "n"
+  ],
+  "mr.none_pct": [
+   2.255639,
+   "f1"
+  ],
+  "mr.work_answered": [
+   79,
+   "n"
+  ],
+  "mr.work_asked": [
+   84,
+   "n"
   ],
   "mwu.median_a": [
    62.0,

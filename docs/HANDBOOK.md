@@ -7,7 +7,7 @@ One text in three languages, used twice: in the program (*Help → Research Hand
 | Path | What it holds |
 |---|---|
 | `handbook/manifest.json` | Version and date; the parts and the order of the articles; the sample of each article with a worked example; which article a method or a page opens |
-| `handbook/en`, `lv`, `ru` | The text: 56 articles per language, one file each |
+| `handbook/en`, `lv`, `ru` | The text: 57 articles per language, one file each |
 | `handbook/values.json` | Every statistic in the text, computed by the engine |
 | `handbook/academic_requirements.json` | What the universities' own documents ask for (`docs/ACADEMIC_REQUIREMENTS.md`) |
 | `handbook/references.json` | The sources that `statistical_guide.py` does not have already, in APA 7 style: `["entry with *italics*", "https address"]`, and a third part when the text calls a work by another name than its author |

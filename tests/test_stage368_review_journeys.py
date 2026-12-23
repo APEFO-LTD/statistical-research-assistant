@@ -122,7 +122,7 @@ class ConfirmationsJourneyTests(unittest.TestCase):
                 self.assertEqual(ws.find(f"role-outcome-{name}").label,
                                  e2e.option_label(name, "scale"))
                 ws.check(f"role-outcome-{name}", False)
-            self.assertTrue(on_screen(ws, "fewer than five values"))
+            self.assertTrue(on_screen(ws, "only when every group has at least five values"))
             self.assertEqual(ws.find("design-confirm-independent").label, design)
             self.assertEqual(ws.find("design-confirm-assumptions").label, data)
             ws.check("design-confirm-independent")

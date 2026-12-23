@@ -48,6 +48,11 @@ SOURCES = {
         "Psychology*, *4*, Article 863.",
         "https://doi.org/10.3389/fpsyg.2013.00863",
     ),
+    "wilson1927": Source(
+        "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical "
+        "inference. *Journal of the American Statistical Association*, *22*(158), 209–212.",
+        "https://doi.org/10.1080/01621459.1927.10502953",
+    ),
     "uncertainty": Source(
         "Cumming, G. (2014). The new statistics: Why and how. *Psychological Science*, "
         "*25*(1), 7–29.",
@@ -223,6 +228,15 @@ TERMS = {
              "Trūkstošas atbildes; pārbaudiet iemeslus un ietekmi uz rezultātu.",
              "Пропущенные ответы; уточните причину и влияние на расчёты.",
              "schafer2002"),
+        Term("share", "% of respondents", "The people who selected an answer, of all in the "
+             "base. When people select several, these percentages add up to more than 100%; "
+             "percentages of responses add up to 100%. The interval is Wilson's.",
+             "Cilvēki, kas izvēlējās atbildi, no visiem bāzē. Ja drīkst izvēlēties vairākas "
+             "atbildes, šie procenti kopā pārsniedz 100%; procenti no atbildēm kopā ir 100%. "
+             "Intervāls ir Vilsona intervāls.",
+             "Люди, выбравшие ответ, от всех в базе. Если можно выбрать несколько ответов, эти "
+             "проценты в сумме больше 100%; проценты от ответов в сумме дают 100%. Интервал — "
+             "интервал Уилсона.", "wilson1927"),
         Term("mean", "M", "Arithmetic mean of numeric scores. It may be "
              "misleading for heavily skewed or merely ordinal data.",
              "Aritmētiskais vidējais. Var būt maldinošs asimetriskiem "
@@ -427,6 +441,7 @@ TERMS = {
 # The terms that are words, in Latvian and Russian; the others are symbols.
 NAMES: dict[str, tuple[str, str]] = {
     "missing": ("Trūkstošās vērtības", "Пропуски"),
+    "share": ("% no respondentiem", "% от респондентов"),
     "ci": ("95% TI", "95% ДИ"),
     "effect": ("Efekta lielums", "Размер эффекта"),
     "normality": ("Šapiro–Vilka W", "W Шапиро–Уилка"),
@@ -458,6 +473,7 @@ SCREEN_TERMS = {
     "preparation": ("missing", "mean", "sd"),
     "survey": ("missing", "alpha", "omega", "itemrest"),
     "descriptive": ("n", "missing", "mean", "median", "sd", "normality", "levene"),
+    "multiple_response": ("n", "missing", "share", "ci"),
     "reliability": ("alpha", "omega", "ci", "itemrest", "alphadelete"),
     "factor": ("loading", "eigen", "parallel", "ci"),
     "correlation": ("r", "rho", "p", "ci"),

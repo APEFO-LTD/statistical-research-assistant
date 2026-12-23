@@ -525,6 +525,14 @@ def task_title(language: str, method: str, roles: dict | None,
     if method == "batch_groups" and roles.get("group") and roles.get("outcomes"):
         return t(language, "task.title_compare", group=roles["group"],
                  count=len(roles["outcomes"]))
+    if method == "multiple_response" and (options or {}).get("set"):
+        from response_sets import ResponseSet
+
+        try:
+            question = ResponseSet.from_json(options["set"]).label
+            return t(language, "task.title_answers", label=question)
+        except (KeyError, TypeError, ValueError):
+            pass
     names = [v for value in roles.values()
              for v in (value if isinstance(value, list) else [value]) if v]
     title = label(language, method_title(method, options or {}))

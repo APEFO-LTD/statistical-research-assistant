@@ -67,6 +67,7 @@ class Quantity:
     p: float | None = None
     p_method: str = ""
     integer: bool = False            # counts are shown without decimals
+    digits: int | None = None        # decimals it is shown with; None: two
     # A test of a family (docs D41) says which procedure adjusted its p for the
     # number of tests ("none" is an answer too) and keeps the p that ``p`` is
     # not: ``p`` itself is the unadjusted one of ``batch_correlation`` and
@@ -117,7 +118,7 @@ class Quantity:
             return STATUS_TEXT[self.status]
         if self.integer:
             return str(int(round(float(self.value))))
-        return f"{float(self.value):.{digits}f}"
+        return f"{float(self.value):.{digits if self.digits is None else self.digits}f}"
 
     def ci_text(self, digits: int = 2) -> str:
         if not self.has_ci:

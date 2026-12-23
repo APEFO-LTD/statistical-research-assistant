@@ -50,6 +50,11 @@
   {"en": "missing data", "lv": "trūkstošie dati", "ru": "пропуски"},
   {"en": "confirmatory", "lv": "apstiprinošs", "ru": "подтверждающий"},
   {"en": "exploratory", "lv": "izpētes", "ru": "поисковый", "avoid": {"lv": ["ir pētniecisk"], "ru": ["[Рр]азведочн", "ксплораторн\\w+ (?!факторн)"]}},
-  {"en": "preregistration", "lv": "priekšreģistrācija", "ru": "предрегистрация", "avoid": {"lv": ["[Pp]irmsreģistr"], "ru": ["[Пп]ререгистр"]}}
+  {"en": "preregistration", "lv": "priekšreģistrācija", "ru": "предрегистрация", "avoid": {"lv": ["[Pp]irmsreģistr"], "ru": ["[Пп]ререгистр"]}},
+  {"en": "question with several answers", "lv": "jautājums ar vairākām atbildēm", "ru": "вопрос с несколькими ответами", "avoid": {"lv": ["daudzatbilžu"], "ru": ["вопрос с множественным выбором"]}},
+  {"en": "% of respondents", "lv": "% no respondentiem", "ru": "% от респондентов", "avoid": {"lv": ["% no gadījumiem"], "ru": ["% от случаев", "% наблюдений"]}},
+  {"en": "% of responses", "lv": "% no atbildēm", "ru": "% от ответов"},
+  {"en": "base (of a percentage)", "lv": "bāze", "ru": "база", "avoid": {"lv": ["denominators"], "ru": ["деноминатор"]}},
+  {"en": "codebook", "lv": "kodu grāmata", "ru": "кодовая книга", "avoid": {"lv": ["kodēšanas grāmata"], "ru": ["кодбук", "книга кодов"]}}
  ]
 }

@@ -43,6 +43,7 @@ import figure_page  # noqa: E402
 from handbook_values import ENGAGEMENT, STRESS, study  # noqa: E402
 from number_style import COMMA, POINT, PROGRAM, NumberStyle, usual  # noqa: E402
 import research_report as rr  # noqa: E402
+from response_sets import Answer, ResponseSet  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 from workspace_methods import (  # noqa: E402
     METHODS, default_options, required_confirmations, run_method,
@@ -89,6 +90,11 @@ JOBS = (
     ("moderation", {**PATH, "w": "stress"}, {}),
     ("conditional_process", {**PATH, "mediators": ["engagement"], "w": "stress"},
      {"method": "7", **QUICK}),
+    # Two 0/1 columns read as the answers to one question (docs D42).
+    ("multiple_response", {"items": ["works", "passed_first_try"]}, {"set": ResponseSet(
+        "applies", "What applies to you?", columns=("works", "passed_first_try"),
+        answers=(Answer("1", "I work", "works"), Answer("2", "I passed", "passed_first_try")),
+    ).to_json()}),
 )
 
 

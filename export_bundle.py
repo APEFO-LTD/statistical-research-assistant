@@ -129,7 +129,8 @@ def codebook_for(session, *, project=None, dataset_id: str | None = None,
     return de.build_codebook(session.df, session.source_name or "Dataset", levels=levels,
                              metadata=metadata, questionnaires=books, history=history,
                              sha256=session.dataset_sha256(), created=stamp,
-                             app_version=app_version)
+                             app_version=app_version,
+                             response_sets=getattr(session, "response_sets", ()))
 
 
 # ============================================================ engine values

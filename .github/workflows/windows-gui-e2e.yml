@@ -72,6 +72,8 @@ on:
       - "reliability.py"
       - "cronbach.py"
       - "scale_register.py"
+      - "response_sets.py"
+      - "response_charts.py"
       - "variable_tables.py"
       - "item_diagnostics.py"
       - "linear_model.py"

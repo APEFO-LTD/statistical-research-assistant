@@ -189,7 +189,7 @@ class PanelLogicTests(unittest.TestCase):
                                                   "results.other", "catalog.recent",
                                                   "analyze.recent"))]
         # 51 of UX-3, plus the six Stage 37 role names of SAI Phase 1 (audit N1).
-        self.assertEqual(len(keys), 57)
+        self.assertEqual(len(keys), 58)      # D42 added vars.role.asked
         for key in keys:
             self.assertEqual(len(TABLE[key]), 3, key)
             self.assertTrue(all(TABLE[key]), key)

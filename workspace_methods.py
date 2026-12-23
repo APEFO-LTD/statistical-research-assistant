@@ -42,6 +42,9 @@ class Role:
     # Stage 37: the role names a variable already in another role (the two
     # parts of a product term); it is not a second use of that variable.
     refers: bool = False
+    # docs D42: only the codes of the variable are read (who was asked a
+    # question), so its measurement level does not matter.
+    coded: bool = False
 
 
 @dataclass(frozen=True)
@@ -87,6 +90,10 @@ class MethodSpec:
     confirmations: tuple[Confirmation, ...] = ()
     runner: Callable | None = field(default=None, compare=False)
 
+
+# The definition of a question with several answers among the options of its
+# analysis (docs D42): not an option with choices, but what was counted.
+ANSWERS_SET = "set"
 
 ORDERED = ("ordinal", "scale")
 CATEGORICAL = ("nominal", "ordinal")
@@ -185,6 +192,20 @@ def _run_matrix(df, roles, options, confirms, session):
 
 def _run_descriptives_many(df, roles, options, confirms, session):
     return runs.run_descriptives_many(df, list(roles["variables"]))
+
+
+def _run_multiple_response(df, roles, options, confirms, session):
+    """Its definition (docs D42) goes with the options as a text, so that a
+    result can be calculated again without the page it was made on."""
+    from response_sets import ResponseSet
+
+    if not options.get(ANSWERS_SET):
+        raise ValueError("Choose a question with several answers first.")
+    definition = ResponseSet.from_json(options[ANSWERS_SET])
+    if list(roles.get("items") or []) != list(definition.columns):
+        raise ValueError("The chosen columns are not those of the question.")
+    return runs.run_multiple_response(df, definition, base=options["base"], order=options["order"],
+                                      confirmed=confirms.get("one_question", False))
 
 
 def _run_correlation_table(df, roles, options, confirms, session):
@@ -455,6 +476,24 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         (Role("variables", "role.variables", ORDERED, multiple=True, minimum=2, maximum=60),),
         runner=_run_descriptives_many),
     MethodSpec(
+        "multiple_response", "multiple_response", "describe", "Questions with several answers",
+        "How many people selected each answer of a question that allows several: counts, "
+        "percentages of respondents and of responses, and who is counted.",
+        (Role("items", "role.answer_columns", ANY, multiple=True, minimum=2, maximum=60),
+         Role("asked", "role.asked", ANY, optional=True, coded=True)),
+        options=(Option("base", "Percentages of respondents are of",
+                        (("answered", "Everyone who answered the question"),
+                         ("selecting", "Everyone who selected at least one answer (as SPSS)"),
+                         ("asked", "Everyone who was asked")), "answered"),
+                 Option("order", "Order of the answers",
+                        (("listed", "As in the question"), ("frequency", "Most frequent first")),
+                        "listed")),
+        confirmations=(Confirmation(
+            "one_question",
+            "I compared the columns, the answers and their codes with the question: they are the "
+            "answers to one question", kind="design", about=("items",)),),
+        runner=_run_multiple_response),
+    MethodSpec(
         "correlation_table", "batch_correlation", "relationships",
         "Correlation matrix with CIs and adjusted p",
         "Every pair of 2–16 variables with its N, coefficient, 95% CI and p-value; all "
@@ -699,6 +738,8 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
     if confirmation.kind == "design":
         scope = {"kind": "design", "variables": {
             role: sorted(_names(roles.get(role))) for role in confirmation.about}}
+        if ANSWERS_SET in (options or {}):
+            scope["definition"] = str(options[ANSWERS_SET])     # its answers and codes too (D42)
         if confirmation.applies_to:
             # Review integration F1: a design confirmation of one option
             # value (Model 7, Model 14) is given for that value too, so it
@@ -777,6 +818,8 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
                 problems.append(("block.unknown_variable", {"name": name}))
             elif info.confirmed == "id" or info.suggested == "id":
                 problems.append(("block.identifier", {"name": name}))
+            elif role.coded:
+                continue
             elif info.confirmed == "unknown":
                 problems.append(("design.confirm_level", {"name": name}))
             elif info.confirmed not in role.levels:
@@ -1313,7 +1356,10 @@ def _describe(sel, session, level):
         return Advice("explore", {}, {"variable": variable, "group": group},
                       reasons=(("why.explore", {}),),
                       alternatives=(Alternative("descriptive", {}, "alt.descriptive"),))
+    question = next((d.label for d in getattr(session, "response_sets", ())
+                     if variable in d.columns and d.holds), None)
     return Advice("descriptive", {}, {"variable": variable},
-                  reasons=(("why.describe", {"level": level(variable)}),),
+                  reasons=(("why.describe", {"level": level(variable)}),
+                           *([("why.part_of_question", {"question": question})] if question else [])),
                   alternatives=(() if level(variable) != "scale" else
                                 (Alternative("explore", {}, "alt.explore"),)))

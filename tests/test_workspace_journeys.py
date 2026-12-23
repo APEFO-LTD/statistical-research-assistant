@@ -238,7 +238,7 @@ class PreparationToFactorJourney(unittest.TestCase):
         # 15 classic + 2 batch (36.1) + item diagnostics (36.3) + the linear model and the
         # three path models (37) + descriptives of many variables and the correlation
         # matrix with CIs and adjusted p (37, Fable review item 5)
-        self.assertEqual(len(ws.find_all("method-")), 24)
+        self.assertEqual(len(ws.find_all("method-")), 25)      # D42: several answers
         ws.click("method-factor")
         for item in items:
             ws.check(f"form-items-{item}")

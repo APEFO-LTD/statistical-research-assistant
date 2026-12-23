@@ -12,6 +12,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 | Transform → Compute, `MEAN.5(…)` | *Data → Scales*, mean with a minimum of answered items |
 | Frequencies, Descriptives | *Descriptive statistics*, one variable or many |
 | Explore | *Explore distributions* |
+| Multiple Response → Define Variable Sets, Frequencies | *Data → Several answers* and *Questions with several answers* |
 | Crosstabs with chi-square | *Chi-square test of independence* |
 | Independent-Samples T Test | *Two independent groups*, Welch’s *t* |
 | Paired-Samples T Test | *Two paired measurements* |
@@ -35,6 +36,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 - Select Cases, Split File and Weight Cases: prepare the subset before you open the file.
 - Factorial ANOVA with several between-subjects factors, MANOVA, mixed designs and mixed models.
 - Partial correlation, McNemar’s test and the one-sample tests.
+- Multiple Response → Crosstabs: compare the groups one answer at a time.
 - Ordinal and multinomial regression, survival analysis, cluster analysis.
 - Syntax and macros.
 

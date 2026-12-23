@@ -12,6 +12,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 | Transform → Compute, `MEAN.5(…)` | *Dati → Skalas*, vidējais ar atbildēto apgalvojumu minimumu |
 | Frequencies, Descriptives | *Aprakstošā statistika*, viens mainīgais vai daudzi |
 | Explore | *Sadalījuma izpēte* |
+| Multiple Response → Define Variable Sets, Frequencies | *Dati → Vairākas atbildes* un *Jautājumi ar vairākām atbildēm* |
 | Crosstabs ar hī kvadrātu | *Hī kvadrāta neatkarības tests* |
 | Independent-Samples T Test | *Divas neatkarīgas grupas*, Velča *t* |
 | Paired-Samples T Test | *Divi saistīti mērījumi* |
@@ -35,6 +36,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 - Select Cases, Split File un Weight Cases: apakškopu sagatavojiet pirms faila atvēršanas.
 - Daudzfaktoru ANOVA ar vairākiem starpgrupu faktoriem, MANOVA, jauktie plānojumi un jauktie modeļi.
 - Parciālā korelācija, McNemar tests un vienas izlases testi.
+- Multiple Response → Crosstabs: grupas salīdziniet pa vienai atbildei.
 - Ordinālā un multinominālā regresija, izdzīvošanas analīze, klasteru analīze.
 - Sintakse un makro.
 

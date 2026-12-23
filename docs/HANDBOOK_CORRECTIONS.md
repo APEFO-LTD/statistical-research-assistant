@@ -1,5 +1,7 @@
 # The Research Handbook: scientific corrections of version 1.1
 
+*Version 1.2, of the same day, adds the article* Questions with several answers *(D42) and changes none of these corrections.*
+
 One bounded pass on 2026-12-23 over the 55 articles in English, Latvian and Russian. It started from 16 findings that the owner received about the English PDF manual of 71 pages. Each was compared with the text and with what the program does, corrected in all three languages, and is held by a test.
 
 **This is not a review by a methodologist or a native speaker.** Both are pending. The Handbook says so on its contents page, in *About this Handbook* and on the second page of each manual.

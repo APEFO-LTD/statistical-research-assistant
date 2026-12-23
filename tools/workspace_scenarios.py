@@ -69,7 +69,7 @@ async def projects(app) -> None:
 async def project_page(app) -> None:
     """The open project's page: a data file with a result in the report, and a
     published questionnaire whose responses are their own dataset."""
-    from survey_storage import create_survey, responses_dataframe, submit_response
+    from survey_storage import create_survey, response_table, submit_response
 
     s = app.session
     app.projects.create("Sleep and stress (fictional)")
@@ -93,7 +93,7 @@ async def project_page(app) -> None:
         submit_response(app.survey_root, survey.survey_id, {"group": group, "rested": value})
     app.projects.link_questionnaire(survey.survey_id, survey.title, "published")
     app.pages["questionnaires"]._use_responses(
-        survey, responses_dataframe(app.survey_root, survey.survey_id),
+        survey, response_table(app.survey_root, survey.survey_id),
         app.t("responses.name", title=survey.title))
     app.projects.activate_dataset(app.projects.project.datasets()[0].id)
     app.status("")

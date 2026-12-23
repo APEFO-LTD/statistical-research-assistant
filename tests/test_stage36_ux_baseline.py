@@ -172,7 +172,10 @@ class Stage36Workflows(unittest.TestCase):
         ws.click("goal-compare")
         ws.choose("role-group", "UCLA_Level")
         ws.click(f"role-outcome-from-{task.id}")
-        self.assertTrue(ws.has_text("fewer than five values"), "small groups explained before Run")
+        # D41: a limit of this program, not advice to change the test.
+        self.assertTrue(ws.has_text("only when every group has at least five values"),
+                        "small groups explained before Run")
+        self.assertFalse(ws.has_text("is used instead of ANOVA"))
         ws.check("design-confirm-independent")
         ws.check("design-confirm-assumptions")
         ws.click("guided-run")
@@ -191,7 +194,10 @@ class Stage36Workflows(unittest.TestCase):
         ws.click("goal-compare")
         ws.choose("role-group", "UCLA_Level")
         ws.check(f"role-outcome-{fx.SCALES[0]}")
-        self.assertTrue(ws.has_text("fewer than five values"), "explained before Run")
+        # D41: a limit of this program, not advice to change the test.
+        self.assertTrue(ws.has_text("only when every group has at least five values"),
+                        "explained before Run")
+        self.assertFalse(ws.has_text("is used instead of ANOVA"))
         ws.check("design-confirm-independent")
         ws.check("design-confirm-assumptions")
         ws.click("guided-run")

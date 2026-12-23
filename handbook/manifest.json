@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "1.1",
+ "version": "1.2",
  "date": "2026-12-23",
  "parts": [
   {
@@ -74,6 +74,7 @@
    "articles": [
     "choose-method",
     "describe-sample",
+    "several-answers",
     "correlation",
     "two-groups",
     "several-groups",
@@ -233,6 +234,9 @@
   },
   "describe-sample": {
    "sample": "handbook_study.csv"
+  },
+  "several-answers": {
+   "sample": "sample_students.csv"
   },
   "correlation": {
    "sample": "handbook_study.csv"
@@ -444,6 +448,7 @@
   "descriptive": "describe-sample",
   "descriptives_many": "describe-sample",
   "explore": "normality",
+  "multiple_response": "several-answers",
   "alpha": "reliability",
   "omega": "reliability",
   "item_diagnostics": "item-analysis",
@@ -474,6 +479,7 @@
   "data/empty": "prepare-file",
   "data/variables": "measurement-levels",
   "data/scales": "scale-scoring",
+  "data/answers": "several-answers",
   "data/preview": "prepare-file",
   "data/prepare": "missing-data",
   "data/export": "spss-files",

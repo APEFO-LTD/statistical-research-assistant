@@ -1,6 +1,6 @@
 # SPSS interoperability: what works, what does not, what could come next
 
-Checked on 2026-12-22 against the code of this branch (`data_loader.py`, `data_export.py`), pyreadstat 1.3.7 (ReadStat) and GNU PSPP 2.0.0. The details of the export are in `docs/STAGE37_EXPORT.md` §2.3; the reader's version is the Handbook part *Moving from SPSS*.
+Checked on 2026-12-22, and for multiple response sets on 2026-12-23, against the code of this branch (`data_loader.py`, `data_export.py`), pyreadstat 1.3.7 (ReadStat) and GNU PSPP 2.0.0. The details of the export are in `docs/STAGE37_EXPORT.md` §2.3; the reader's version is the Handbook part *Moving from SPSS*.
 
 **The program is not a replacement for SPSS and does not claim full compatibility.** It reads and writes SPSS *data* files. It does not read portable files, does not run syntax and does not open output.
 
@@ -28,7 +28,7 @@ Each refusal says why and what to do (`data_loader.OTHER_SPSS_FILES`; `tests/tes
 | User-missing codes and ranges | Missing, as in SPSS, and kept with the variable; an import option keeps them as values |
 | Dates and times | Kept as dates and times |
 | **Weight Cases** | **Named, and not used.** See below |
-| Multiple response sets | Not carried. The variables come as separate columns |
+| Multiple response sets | Kept as questions with several answers: name, label, columns, counted value (D42). The researcher confirms each; SPSS does not store what an empty row means or who was asked |
 | Custom attributes, roles, display widths | Not carried |
 | Documents (notes) | Read only to restore the names of the program's own exports |
 | Filter, Split File | Not applied. A filter variable comes as an ordinary column |
@@ -40,7 +40,9 @@ Each refusal says why and what to do (`data_loader.OTHER_SPSS_FILES`; `tests/tes
 
 Values, names, labels, value labels, levels, up to three missing codes (or a range and one code), dates and notes. Names that SPSS refuses are changed by a reversible rule. Everything the format cannot hold is listed before saving, and the file is read back and compared before the program says *saved*.
 
-Not written: `.zsav`, multiple response sets, attributes, a weight.
+Multiple response sets that the researcher has confirmed are written too (D42). ReadStat has no function for them, so the program adds the record to the finished file, reads the file again and keeps the sets only if everything else is unchanged. A set that the format cannot hold, or that is not confirmed, is named before saving; its columns are in the file. Details: `docs/MULTIPLE_RESPONSE.md` §5.
+
+Not written: `.zsav`, attributes, a weight.
 
 ## 4. `.por`: why it is refused
 
@@ -85,7 +87,7 @@ Correct programs can print different numbers. The twelve places where this progr
 |---|---|---|---|
 | Real files from IBM SPSS (LV and RU labels, dates, weights) never tried | Everyone | Small, needs the owner's files | First |
 | No weighted analysis | Survey and market researchers | Large: every method | Say it, as now; decide with user evidence |
-| Multiple response sets are dropped | Survey and market researchers | Medium | Keep the set as metadata, then a frequency table for it |
+| Multiple response sets never exchanged with IBM SPSS itself (PSPP reads and writes the same ones) | Survey and market researchers | Small, needs the owner's files | With the first gap |
 | Dictionary commands of `.sps` as suggestions | People with a CSV and a syntax file | Medium | After demand |
 | `.por` | People with archives from before 2000 | Medium | After demand |
 | `.zsav` export | Very large files | Small | Low value; `.sav` is enough |

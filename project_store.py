@@ -2319,6 +2319,33 @@ class Project:
         """The latest saved scales register ({} when none was saved)."""
         return self._latest_event(self.SCALE_REGISTER)
 
+    RESPONSE_SETS = "response_sets"
+
+    def save_response_sets(self, dataset_id: str, register: dict) -> None:
+        """Record the questions with several answers of a dataset (docs D42,
+        ``response_sets.register_json``) as the scales register is: an entry
+        of the activity log, so format 6 is unchanged and a program that does
+        not know the kind ignores it. They belong to one dataset: in another,
+        a column of the same name can be another answer."""
+        self.dataset(dataset_id)
+        with self._write() as db:
+            _log(db, self.RESPONSE_SETS, {**register, "dataset": dataset_id})
+            self._touch(db)
+
+    def response_sets(self, dataset_id: str) -> dict:
+        """The latest saved questions with several answers of a dataset
+        ({}: none yet)."""
+        with self._db() as db:
+            for row in db.execute("SELECT detail FROM events WHERE kind = ? ORDER BY id DESC",
+                                  (self.RESPONSE_SETS,)):
+                try:
+                    detail = json.loads(row["detail"] or "{}")
+                except ValueError:
+                    continue
+                if isinstance(detail, dict) and detail.get("dataset") == dataset_id:
+                    return detail
+        return {}
+
     def _latest_event(self, kind: str) -> dict:
         with self._db() as db:
             row = db.execute("SELECT detail FROM events WHERE kind = ? ORDER BY id DESC LIMIT 1",

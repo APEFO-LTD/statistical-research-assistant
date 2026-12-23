@@ -35,6 +35,14 @@ METHOD_PROFILES: dict[str, MethodProfile] = {
         ("Confirm categorical, ordinal, or quantitative scale",
          "Inspect missing values and outliers", "Check that any grouping is meaningful"),
         "A distribution alone cannot establish causation or representativeness."),
+    "multiple_response": MethodProfile(
+        "Count the answers to a question that allows several, with each answer's percentage of "
+        "respondents and of responses.",
+        ("Compare each column and its answer with the wording of the questionnaire",
+         "Check what an empty row and a row of “not selected” mean in these data",
+         "Check who was asked and who did not answer"),
+        "The percentages describe the people in the base. The answers of one person are not "
+        "independent, so ordinary tests of frequencies do not apply to them."),
     "reliability": MethodProfile(
         "Estimate internal consistency for items intended to measure the same construct.",
         ("Confirm theoretical coherence and dimensionality of items",
@@ -493,7 +501,9 @@ def _structured_evidence(section, title, report, png, result, profile) -> Analys
             else number
         if quantity.has_ci:
             low, high = quantity.interval
-            ci = f"[{write(low)}, {write(high)}]" if fewer else f"[{low:.2f}, {high:.2f}]"
+            digits = 2 if quantity.digits is None else quantity.digits
+            ci = f"[{write(low)}, {write(high)}]" if fewer else \
+                f"[{low:.{digits}f}, {high:.{digits}f}]"
         if fewer and quantity.ok and not quantity.integer:
             value = write(float(quantity.value))
         p, adjusted, procedure = _p_values(quantity, result)

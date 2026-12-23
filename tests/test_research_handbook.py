@@ -338,16 +338,18 @@ class CitationTests(unittest.TestCase):
 class ExampleTests(unittest.TestCase):
     """Every worked example names its synthetic dataset and can be repeated."""
 
-    NAMES = {"handbook_study.csv": "sample.handbook", "sample_repeated.csv": "sample.repeated"}
+    NAMES = {"handbook_study.csv": "sample.handbook", "sample_repeated.csv": "sample.repeated",
+             "sample_students.csv": "sample.students"}
     MADE = {"stress", "engagement", "stress_4_reverse"}         # Tutorial 2 makes them
 
     def test_an_article_with_computed_values_names_the_data(self):
         from workspace_text import t
 
         # "Rokasgrāmatas pētījums" and its cases: the stem is enough.
-        stems = {language: [t(language, key).rsplit(" ", 1)[0] for key in self.NAMES.values()]
-                 for language in rh.LANGS}
-        stems["ru"] = ["сследовани", t("ru", "sample.repeated")]
+        # What the students' list of samples says after the dot is about the file.
+        stems = {language: [t(language, key).split(" · ")[0].rsplit(" ", 1)[0]
+                            for key in self.NAMES.values()] for language in rh.LANGS}
+        stems["ru"] = ["сследовани", t("ru", "sample.repeated"), "Студенты"]
         for article in rh.article_ids():
             for language in rh.LANGS:
                 text = raw(language, article).split("---", 2)[2]
@@ -417,6 +419,9 @@ class ScientificWordingTests(unittest.TestCase):
         ("ethics-data", "No program makes a study comply with the GDPR", "Nothing is uploaded"),
         ("ethics-data", "one of several; a university may rely on", ""),
         ("reporting-checklist", "None of the first three makes a study valid", ""),
+        ("several-answers", "The table cannot tell you which", "a 0 is a missing answer"),
+        ("several-answers", "Say in words who is in the base", ""),
+        ("several-answers", "An ordinary chi-square test on the counts of the answers is not valid", ""),
         ("about-handbook", "No independent methodologist has reviewed the text yet", "Every worked example uses one"),
     )
 

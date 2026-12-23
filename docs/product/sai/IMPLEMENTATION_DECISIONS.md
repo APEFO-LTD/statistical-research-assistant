@@ -958,3 +958,32 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_family_p_values.py`, `tests/test_research_handbook.py` (`CitationTests`, `ExampleTests`, `ScientificWordingTests`), `tests/test_terminology.py`.
 
 **Not in this slice:** adjusted (simultaneous) intervals for a family of correlations; the *p* of several single analyses on one report page, which the program does not join into a family by itself; a review by a methodologist and by native speakers.
+
+## D42. Questions with several answers, from the questionnaire to the report (owner)
+
+**The need.** The owner asked for one complete vertical slice of survey work: questions that allow several answers, with their codes, denominators, missing data, exports and three languages. The builder had the question; nothing could count it. What was there, the definitions and the formats: `docs/MULTIPLE_RESPONSE.md`.
+
+**Decisions**
+
+- **A question is a definition over existing columns** (`response_sets.ResponseSet`), not a new kind of data. It says which column or code is which answer and what *everything else* in the columns means. One module without interface code defines and counts; the card on the Data page, the form of the analysis, the importer, the exports and the questionnaire use it. No second questionnaire engine, no new project format.
+- **The program suggests, the researcher confirms.** Columns that look alike, SPSS sets, codebooks and cells with several answers are offered. Nothing is counted before the researcher has compared the answers and their codes with the questionnaire; a later change of any of them ends the confirmation, as for the scales. The confirmation also says that the columns hold codes, so it confirms them as nominal.
+- **The program's own questionnaire is a definition already.** Its responses get a column for each answer with the wording as label, and the question needs no second confirmation. The column with the list of answers stays, so that a result made with it can be made again.
+- **Not selected, no answer and not asked are three things.** A table cannot tell what an empty row means. The card shows how many rows it concerns, only when there are such rows, and asks. The defaults are the cautious ones: an empty row is no answer, an incomplete one is left out, a row of zeros is an answer.
+- **"None of these" is an answer with a role.** In the builder it excludes the others, and without it a question left empty counts as no answer. The builder says why.
+- **An unknown code stops the count.** The code, the column and the number of people are named.
+- **Every percentage has a named base.** The default is everyone who answered, those who selected nothing included. The base of SPSS, people with at least one selected answer, is an option with its name on it. The table gives *% of responses* and *% of respondents* side by side, and a second table shows the way from the rows of the data to the base.
+- **Description only.** An individual Wilson interval for each percentage of respondents; no comparison of answers and no *p*, because the answers of one person are not independent. The text says so.
+- **The definition goes with the result:** into its options, its provenance, the appendix of the report and the workbook. A result counted with an older definition keeps it, and a test counts everything again from an exported workbook alone.
+- **The definitions belong to a dataset,** as labels do (review finding F3 of Stage 37): in another file, `media_2` can be another answer. Another table with the same columns gets the definitions, unconfirmed. They are kept in the project's activity log, as the scales are; format 6 is unchanged, and an older program ignores them.
+- **SPSS sets are read and written.** pyreadstat reads them, but not a counted value that is a text, and cannot write them. The program reads the value and writes the record itself (`data_loader._sav_counted_values`, `data_export.with_response_sets`), then reads the finished file again: if anything but the sets has changed, it saves the file without them and says so. What the format has no place for is listed before saving. PSPP confirms both directions; IBM SPSS Statistics has not been tried.
+- **The three examples are three ways in:** a questionnaire of this program, an SPSS file written by PSPP, and the export of an online form.
+
+**Changed on the way**
+
+- The responses of a questionnaire bring its wording, value labels and levels into the dataset; before, only their export did.
+- The CSV of the responses writes codes as `1`, not `1.0`, which a spreadsheet with a decimal comma takes for a text.
+- *Descriptive statistics of many variables* stands among the descriptive results of a report, not among the tests of hypotheses.
+
+**Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook).
+
+**Not in this slice:** a crosstab of a whole question by groups and tests for it; weights; rules for *who was asked* on several columns; the order of mentions; more than 12 options in the builder; a file exchanged with IBM SPSS Statistics; a native review of the Latvian and Russian texts.

@@ -18,6 +18,7 @@ The program reads and writes these files with the open library pyreadstat [@pyre
 - Every value; variable labels and value labels.
 - Codes declared as *user-missing*. They count as missing, as in SPSS [@spssdocs], and stay listed with the variable. An import option keeps them as values.
 - The measurement level. The program proposes it, and you confirm it.
+- Multiple response sets: the question, its columns and its codes. You confirm them on *Data → Several answers*. See [Questions with several answers](several-answers.md).
 
 Not kept: filters, split-file settings, weights and the output. If a weight was switched on in SPSS, the program names it on the *Data* page. Its own results are unweighted, so they will differ from weighted SPSS output.
 
@@ -35,4 +36,4 @@ Keep the `.spv` and export it from SPSS as PDF or Word. Then you can compare the
 
 ## Giving data back to SPSS
 
-*Data → Export → .sav* writes names, labels, value labels, levels and missing codes. Before saving, it lists everything that the format cannot hold, such as names that must be shortened.
+*Data → Export → .sav* writes names, labels, value labels, levels and missing codes. Before saving, it lists everything that the format cannot hold, such as names that must be shortened. A question with several answers that you confirmed goes with it as a multiple response set. What an empty row means and who was asked have no place there; they are in the codebook.

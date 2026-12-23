@@ -60,7 +60,7 @@ SECTIONS = (
 )
 # Method keys of the workspace and the engine's own section keys (a result
 # produced through the classic interface carries only the latter).
-DESCRIPTIVE_METHODS = ("descriptive", "explore")
+DESCRIPTIVE_METHODS = ("descriptive", "explore", "descriptives_many", "multiple_response")
 MEASUREMENT_METHODS = ("alpha", "omega", "factor", "item_diagnostics", "reliability")
 RELIABILITY_BENCHMARK = 0.70
 _COEFFICIENT = re.compile(r"(cronbach|mcdonald|\bα\b|\bω\b|alpha|omega)", re.I)
@@ -104,6 +104,7 @@ TEXT = {
         "kind.mark_missing": "mark_missing", "kind.recode_column": "recode_column",
         "kind.reverse_item": "reverse_item", "kind.score_scale": "score_scale",
         "kind.scale_groups": "scale_groups", "kind.preparation": "preparation",
+        "kind.split_answers": "split_answers",
         "plain_line": "Dataset: {name} ({rows} rows) · calculated {when}",
         "assumption_reviewed": "reviewed by the researcher",
         "assumption_open": "not yet reviewed",
@@ -273,6 +274,7 @@ TEXT = {
         "kind.recode_column": "pārkodēta kolonna",
         "kind.reverse_item": "apgriezts apgalvojums", "kind.score_scale": "aprēķināta skala",
         "kind.scale_groups": "grupas pēc skalas vērtībām",
+        "kind.split_answers": "vienas šūnas atbildes sadalītas pa kolonnām",
         "kind.preparation": "datu sagatavošana",
         "plain_line": "Datu kopa: {name} (rindas: {rows}) · aprēķināts {when}",
         "assumption_reviewed": "pētnieks pārbaudījis",
@@ -441,6 +443,7 @@ TEXT = {
         "kind.mark_missing": "отмечены пропуски", "kind.recode_column": "перекодирован столбец",
         "kind.reverse_item": "перевёрнут пункт", "kind.score_scale": "рассчитана шкала",
         "kind.scale_groups": "группы по значениям шкалы",
+        "kind.split_answers": "ответы из одной ячейки разнесены по столбцам",
         "kind.preparation": "подготовка данных",
         "plain_line": "Набор данных: {name} (строк: {rows}) · рассчитано {when}",
         "assumption_reviewed": "проверено исследователем",
@@ -1552,8 +1555,10 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     if unequal:
         limits.append(text(language, "limit.unequal", titles="; ".join(unequal)))
     for result in results:
+        # A question with several answers says itself who was not asked, who did
+        # not answer and who is in the base (D42).
         if result.complete is not None and result.dataset_rows and \
-                result.complete < result.dataset_rows:
+                result.complete < result.dataset_rows and result.method != "multiple_response":
             limits.append(text(language, "limit.missing", title=result.title,
                                complete=result.complete, rows=result.dataset_rows))
     if len(versions) > 1:
@@ -1565,6 +1570,8 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     for result in results:
         for warning in result.warnings:
             warning = warning.strip()
+            if result.method == "multiple_response" and "n = " in warning:
+                continue            # a number of people: under its question's table
             if warning and warning not in writer.seen and warning not in engine:
                 engine.append(warning)
     add("limitations", [Item("list", "\n".join(limits + engine))] if limits or engine else [])
@@ -1573,7 +1580,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     appendix_rows = tuple(
         (str(number), r.title,
          r.method + ("" if not r.options else " · " + ", ".join(
-             f"{k}={v}" for k, v in sorted(r.options.items()))),
+             f"{k}={_option(k, v)}" for k, v in sorted(r.options.items()))),
          (r.dataset_sha or "—")[:12], (r.run_id or "—")[:12])
         for number, r in enumerate(results, start=1))
     appendix = [Item("table", title=text(language, "appendix"),
@@ -1615,8 +1622,35 @@ def names_in(entries) -> tuple:
         result = getattr(getattr(entry, "run", None), "result", None)
         key = getattr(result, "reverse_source", None) or ""
         found += [entry.roles, provenance.get("variables"), provenance.get("groups"),
-                  re.findall("“(.+)”", key)]
+                  re.findall("“(.+)”", key), _question_words(entry)]
     return tuple(item for item in found if item)
+
+
+def _option(key: str, value) -> str:
+    """An option in the appendix; the definition of a question with several
+    answers as a line that can be read (D42)."""
+    if key != "set":
+        return str(value)
+    from response_sets import ResponseSet, describe
+
+    try:
+        return describe(ResponseSet.from_json(str(value)))
+    except (KeyError, TypeError, ValueError):
+        return str(value)
+
+
+def _question_words(entry) -> list[str]:
+    """The question and the answers of a result that counted several (D42)."""
+    text = (getattr(entry, "options", None) or {}).get("set")
+    if not text:
+        return []
+    from response_sets import ResponseSet
+
+    try:
+        definition = ResponseSet.from_json(text)
+    except (KeyError, TypeError, ValueError):
+        return []
+    return [definition.label, *(answer.label for answer in definition.answers)]
 
 
 def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str = "",
