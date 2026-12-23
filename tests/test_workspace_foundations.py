@@ -60,6 +60,8 @@ class TextTests(unittest.TestCase):
 
     def test_headings_are_not_all_caps(self):
         for key, values in T.items():
+            if key == "app.name":
+                continue            # the brand as its owner writes it (D44), no heading
             for value in values:
                 letters = re.sub(r"[^A-Za-zĀ-žА-я]", "", value)
                 if len(letters) > 4:
