@@ -1531,6 +1531,41 @@ ANCOVA_OPTIONS = [option_label("group", "nominal"), option_label("age", "scale")
                   option_label("baseline_score", "scale"), option_label("wellbeing", "scale")]
 
 
+def place_of(element) -> tuple[int, int, int, int] | None:
+    """Where a control is now; None when it is gone (an empty rectangle, or
+    UI Automation no longer knows it)."""
+    with contextlib.suppress(Exception):
+        r = element.element_info.rectangle
+        if r.right > r.left and r.bottom > r.top:
+            return r.left, r.top, r.right, r.bottom
+    return None
+
+
+def open_button(gui: Gui, title: str, *, timeout: float = 10):
+    """The Open button of the project ``title`` on Home, once two looks find
+    it in the same place and it is still there.
+
+    After a start the window is maximized and the page is laid out again;
+    the controls listed before that are gone. In CI run 51370210888 (a4a8e2a,
+    stage37-hypothesis) this came some 4 s after the maximize, between the
+    look and the click: the click on a control that was gone went to the
+    corner of the screen, opened the window's system menu, and the second
+    press, of the same control, did nothing either."""
+    deadline = time.monotonic() + timeout
+    before = None
+    while True:
+        # Windows exposes the tooltip as an element over the button itself.
+        holder = gui.find(regex=re.escape(T("project.open_named", title=title)),
+                          control_type=("Button", "Group", "Custom", "Text"), timeout=timeout)
+        place = place_of(holder)
+        button = next((b for b in gui.query(T("project.open"), control_type="Button")
+                       if place and place_of(b) == place), holder)
+        if place and place == before == place_of(button) or time.monotonic() > deadline:
+            return button
+        before = place
+        time.sleep(0.5)
+
+
 def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
     """Open the project ``title`` from Home with its own Open button (its
     accessible name carries the tooltip "Open “title”"), then check that it
@@ -1542,13 +1577,11 @@ def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
     until ``timeout``; the failure then says what was missing."""
     nav(gui, "nav.home")
     subtitle = T("project.dashboard_subtitle")
-    holder = None
+    button = None
     deadline = time.monotonic() + timeout
-    while holder is None:
+    while button is None:
         try:
-            # Windows exposes the tooltip as an element over the button itself.
-            holder = gui.find(regex=re.escape(T("project.open_named", title=title)),
-                              control_type=("Button", "Group", "Custom", "Text"), timeout=10)
+            button = open_button(gui, title)
         except StepFailure:
             # Already the open project: its row says "Open now" instead.
             if gui.query(T("nav.project"), control_type=("Button", "Text")):
@@ -1559,20 +1592,22 @@ def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
             print(f"  [open] Home shows no Open button for {title!r} yet; looking again",
                   flush=True)
             nav(gui, "nav.home")
-    if holder is None:
+    if button is None:
         gui.click(T("nav.project"), control_type=("Button", "Text"), timeout=8)
     else:
-        rect = holder.element_info.rectangle
-        button = next((b for b in gui.query(T("project.open"), control_type="Button")
-                       if b.element_info.rectangle == rect), holder)
         button.click_input()
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline and not gui.has_text(subtitle):
             time.sleep(0.5)
         if not gui.has_text(subtitle):
-            print(f"  [open] the click on Open did not open {title!r}; pressing it through "
-                  f"UI Automation", flush=True)
-            Gui.activate(button)
+            print(f"  [open] the click on Open did not open {title!r} (system menu open: "
+                  f"{gui.system_menu_open()}); looking for the button again and pressing it "
+                  f"through UI Automation", flush=True)
+            gui.close_menus()
+            # Up to 4 s: find() scrolls the page after that, and the project
+            # may have opened meanwhile. The check below decides.
+            with contextlib.suppress(StepFailure):
+                Gui.activate(open_button(gui, title, timeout=4))
     gui.wait_text(subtitle, timeout=20, scroll=False)
     heading = [e for e in gui.query(title, control_type="Text")
                if e.element_info.rectangle.top < gui.window_box()[1] + 200]

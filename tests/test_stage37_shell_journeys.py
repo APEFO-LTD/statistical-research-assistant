@@ -14,6 +14,8 @@ nothing here relies on a disabled state. Synthetic data only.
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import io
 import json
 import os
 import re
@@ -517,6 +519,118 @@ PROGRAM = {"hwnd": 100, "pid": 7, "class": e2e.FLUTTER_WINDOW_CLASS,
 # after a restart (step 192's screenshot), from (55, 45) to (1085, 672).
 CONSOLE = {"hwnd": 200, "pid": 9, "class": "CASCADIA_HOSTING_WINDOW_CLASS",
            "title": "C:\\ProgramData\\GitHub\\Host"}
+
+
+class _Clock:
+    """The driver's clock, without waiting: a pause only moves it on."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self):
+        self.now += 0.01            # looking takes a moment too
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+class _HomeAfterRestart:
+    """Home as UI Automation listed it in CI run 51370210888 (a4a8e2a),
+    journey stage37-hypothesis: laid out for the window of 1200 x 720, then
+    once more for the maximized one. What was listed before that is gone: it
+    has an empty rectangle, UI Automation cannot press it, and a mouse click
+    on it goes to the corner of the screen, where it opens the window's
+    system menu."""
+
+    TITLE = "Fictional Stage 37 hypothesis study"
+    NARROW, WIDE = (672, 646, 764, 686), (1389, 520, 1482, 560)
+
+    def __init__(self, laid_out_at, *, at_the_click=False, answers=True):
+        self.clock, self.laid_out_at = _Clock(), laid_out_at
+        self.at_the_click, self.answers = at_the_click, answers
+        self.menu, self.opened, self.corner = False, False, 0
+        self.narrow = self.home(self.NARROW)
+        self.wide = self.home(self.WIDE)
+
+    def home(self, place):
+        name = e2e.T("project.open_named", title=self.TITLE)
+        page = [_Element("Button", "Home", (10, 145, 221, 185)),
+                _Element("Text", self.TITLE, (494, 521, 726, 541)),
+                _Element("Group", name, place),
+                _Element("Button", e2e.T("project.open"), place)]
+        for element in page[2:]:
+            element.click_input = lambda e=element, **_: self.click(e)
+        page[3].invoke = lambda e=page[3]: self.press(e)
+        return page
+
+    def gone(self, element):
+        return element in self.narrow and self.clock.now >= self.laid_out_at
+
+    def click(self, element):
+        if self.at_the_click:                  # the new layout comes with the click
+            self.laid_out_at = min(self.laid_out_at, self.clock.now)
+        if self.gone(element):
+            self.corner += 1
+            self.menu = not self.menu
+        else:
+            self.opened = self.answers
+
+    def press(self, element):
+        if self.gone(element):
+            raise RuntimeError("the element is not available")
+        self.opened = self.answers
+
+    def descendants(self):
+        listed = self.listed()
+        self.clock.sleep(0.3)       # listing the window takes a moment as well
+        if self.clock.now >= self.laid_out_at:
+            for element in self.narrow:
+                element.element_info.rectangle = _Rect(0, 0, 0, 0)
+        return listed
+
+    def listed(self):
+        if self.opened:
+            return [_Element("Text", self.TITLE, (456, 111, 900, 143)),
+                    _Element("Text", e2e.T("project.dashboard_subtitle"), (456, 155, 1200, 179))]
+        return list(self.narrow if self.clock.now < self.laid_out_at else self.wide)
+
+
+class OpenProjectTests(unittest.TestCase):
+    """The driver opens a project where its button is, not where it was."""
+
+    def open(self, home):
+        gui = DriverGeometryTests.gui(self, MAXIMIZED, [])
+        gui.win.descendants = home.descendants
+        gui.keep_in_front = lambda *a, **k: None
+        gui.system_menu_open = lambda: home.menu
+
+        def close_menus():
+            home.menu = False
+
+        gui.close_menus = close_menus
+        with mock.patch.object(e2e, "time", home.clock), contextlib.redirect_stdout(io.StringIO()):
+            e2e.open_project(gui, home.TITLE)
+
+    def test_the_page_is_laid_out_again_at_any_moment(self):
+        for tenths in range(81):
+            with self.subTest(laid_out_at=tenths / 10):
+                home = _HomeAfterRestart(tenths / 10)
+                self.open(home)
+                self.assertTrue(home.opened)
+
+    def test_the_page_is_laid_out_again_with_the_click(self):
+        home = _HomeAfterRestart(1e9, at_the_click=True)
+        self.open(home)
+        self.assertTrue(home.opened)
+        self.assertEqual(home.corner, 1, "the lost click is not repeated in the corner")
+        self.assertFalse(home.menu, "the system menu it opened is closed first")
+
+    def test_the_step_fails_where_open_does_nothing(self):
+        for moment in (0.0, 1.0, 1e9):
+            with self.subTest(laid_out_at=moment), self.assertRaises(e2e.StepFailure) as failure:
+                self.open(_HomeAfterRestart(moment, answers=False))
+            self.assertIn(e2e.T("project.dashboard_subtitle"), str(failure.exception))
 
 
 class DriverFrontTests(unittest.TestCase):
