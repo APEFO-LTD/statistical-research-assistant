@@ -449,6 +449,26 @@ class JourneyTests(Case):
         self.assertTrue(ws.find_all("answers-stale"))
         self.assertTrue(ws.find("answers-count").disabled)
 
+    def test_a_message_is_about_the_dataset_it_was_made_for(self):
+        """Seen in the recording of the Windows journey: another file was open,
+        and the page still said what had been counted in the one before."""
+        ws = self.workspace()
+        ws.app.projects.create("Two files")
+        ws.run(ws.app.load_sample("sample_students.csv"))
+        students = ws.app.projects.dataset_id
+        self.confirm_all(ws)
+        ws.click("answers-count")
+        self.assertTrue(ws.find_all("answers-message"))
+        ws.run(ws.app.load_sample("sample_customers.csv"))
+        card = self.answers_view(ws)
+        self.assertEqual(ws.find_all("answers-message"), [])
+        ws.click(ws.find_all("answers-split-")[0].data)
+        self.assertTrue(ws.find_all("answers-message"), "new columns, but the same dataset")
+        self.assertEqual(card.editing, 0)
+        ws.choose("data-source", students)
+        self.answers_view(ws)
+        self.assertEqual((ws.find_all("answers-message"), card.editing), ([], None))
+
     def test_a_short_name_belongs_to_one_question(self):
         ws = self.workspace()
         ws.run(ws.app.load_sample("sample_students.csv"))

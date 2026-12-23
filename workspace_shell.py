@@ -1670,7 +1670,8 @@ class DataPage:
             self.view = "variables"
             self._show_pending()
         elif section in ("answers", "scales"):
-            self.view, self._view_dataset = section, self._dataset_key()
+            self._settle_dataset()
+            self.view = section
 
     # SAI Phase 6 (D21): more variables than this are shown a page at a time
     # (adaptive UX specification §3.5, "50 rows/page" with a search).
@@ -1832,6 +1833,22 @@ class DataPage:
         name = (s.source_name or "").removesuffix(PREPARED_SUFFIX)
         return (name, getattr(s, "dataset_survey_id", None))
 
+    def _settle_dataset(self) -> None:
+        """Another dataset is open: the page starts at its variables."""
+        dataset = self._dataset_key()
+        if dataset == self._view_dataset:
+            return
+        self._view_dataset, self.view = dataset, "variables"
+        self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
+        self.dictionary_filter, self.dictionary_pending = "all", []
+        self.answers.editing = None
+        self.forget_messages()
+
+    def forget_messages(self) -> None:
+        """What the cards of the page said was about another dataset."""
+        self.scales.messages, self.answers.messages = [], []
+        self.groups.feedback = self.groups.created = self.export.feedback = None
+
     def build(self) -> ft.Control:
         self.hosted_now = []
         app, ui, s = self.app, self.app.ui, self.app.session
@@ -1872,11 +1889,7 @@ class DataPage:
         # variable dictionary, comes right after the summary. SAI Phase 3
         # (D14): each part of the work is a view of the page; the dataset's
         # summary and the next step stay above every view.
-        dataset = self._dataset_key()
-        if dataset != self._view_dataset:
-            self._view_dataset, self.view = dataset, "variables"
-            self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
-            self.dictionary_filter, self.dictionary_pending = "all", []
+        self._settle_dataset()
         shown = self.view if self.view in self.VIEWS else "variables"
         # After the view is settled: the Handbook link follows it (D29).
         header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=actions,

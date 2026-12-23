@@ -5890,6 +5890,8 @@ def journey_several_answers(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("columns that look like one question: the researcher says what they are"):
         improve = asked[IMPROVE]
         data_view(gui, "answers")
+        expect(not gui.has_text(T("answers.counted", count=len(questions))),
+               f"with {customers.name} open, the page says what was counted in {students.name}")
         gui.click(T("answers.suggest_row", first=improve["columns"][0],
                     last=improve["columns"][-1], count=len(improve["columns"])),
                   control_type="Button")

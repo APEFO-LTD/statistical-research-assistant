@@ -311,6 +311,45 @@ class DataViewTests(unittest.TestCase):
         ws.app.navigate("data")
         self.assertEqual(self.shown(ws), ["variables"], "another dataset")
 
+    def test_what_the_cards_said_is_gone_with_the_dataset(self):
+        """Seen in the recording of the Windows journey *several-answers*:
+        another file was open, and the page still said what had been counted
+        in the one before (that card: `test_answers_journey`)."""
+        from test_stage368_acceptance import create_project_in_ui
+
+        ws = Workspace()
+        self.addCleanup(ws.close)
+        cards = ["scales-message", "groups-feedback", "export-feedback-data"]
+
+        def said() -> list[str]:
+            return [name for name in cards if ws.find_all(name)]
+
+        def work():
+            """A scale scored, groups made from the score, the table saved."""
+            ws.run(ws.app.load_sample("sample_scale.csv"))
+            ws.click("scales-add")
+            ws.type("scales-name", "STRESS")
+            ws.type("scales-items:search", "stress")
+            ws.click("scales-items:select-shown")
+            ws.segment("scales-method", "sum")
+            ws.type("scales-min", "4")
+            ws.click("scales-score-all")
+            ws.click("scales-levels")
+            ws.choose("groups-source", "STRESS")
+            ws.click("groups-create")
+            ws.click("export-save-data")
+            self.assertEqual(said(), cards, "new columns, but the same dataset")
+
+        create_project_in_ui(ws, "Fictional study A")
+        work()
+        ws.run(ws.app.load_sample("sample_customers.csv"))
+        self.assertEqual(said(), [], "another file")
+        create_project_in_ui(ws, "Fictional study B")
+        work()
+        create_project_in_ui(ws, "Fictional study C")
+        ws.run(ws.app.load_sample("sample_scale.csv"))
+        self.assertEqual(said(), [], "another project with a file of the same name")
+
     def test_the_levels_to_confirm_lead_to_the_variables_view(self):
         ws = self.workspace()
         self.assertTrue(ws.app.session.pending_levels())

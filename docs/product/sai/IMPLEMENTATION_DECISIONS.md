@@ -983,6 +983,7 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 - The responses of a questionnaire bring its wording, value labels and levels into the dataset; before, only their export did.
 - The CSV of the responses writes codes as `1`, not `1.0`, which a spreadsheet with a decimal comma takes for a text.
 - *Descriptive statistics of many variables* stands among the descriptive results of a report, not among the tests of hypotheses.
+- What the cards of the Data page say (counted, scored, groups made, saved) is about the dataset they said it for. With another file or project open it is gone. The recording of the Windows journey showed that it stayed on this card, and two older ones, for scales and for the export, did the same.
 
 **Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook). On the packaged Windows program: the journey *several-answers*, which counts four questions itself from their files.
 
