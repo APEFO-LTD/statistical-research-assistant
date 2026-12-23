@@ -634,6 +634,70 @@ class OpenProjectTests(unittest.TestCase):
             self.assertIn(e2e.T("project.dashboard_subtitle"), str(failure.exception))
 
 
+class _NewProject:
+    """Home while a project is created: the first click may get no answer."""
+
+    def __init__(self, *, lost=False, answers=True):
+        self.lost, self.answers = lost, answers
+        self.pressed, self.made = [], False
+
+    def click(self, name=None, *, regex=None, control_type=None):
+        if name == e2e.T("project.create"):
+            self.pressed.append("click")
+            self.made = self.answers and not self.lost
+
+    def find(self, name, control_type=None, timeout=15):
+        return self
+
+    def invoke(self):
+        self.pressed.append("invoke")
+        self.made = self.answers
+
+    def has_text(self, fragment):
+        return self.made
+
+    def wait_text(self, fragment):
+        if not self.made:
+            raise e2e.StepFailure(f"text never appeared: {fragment!r}")
+
+    def type_into(self, label, text):
+        pass
+
+    def close_menus(self):
+        pass
+
+    def system_menu_open(self):
+        return False
+
+
+class CreateProjectTests(unittest.TestCase):
+    def create(self, home):
+        facts = {}
+        journey = SimpleNamespace(step=lambda name: contextlib.nullcontext(), facts=facts)
+        said = io.StringIO()
+        with mock.patch.object(e2e, "time", _Clock()), contextlib.redirect_stdout(said):
+            e2e.create_project(home, journey, "Fictional study")
+        return facts, said.getvalue()
+
+    def test_a_click_that_is_answered_is_the_only_one(self):
+        home = _NewProject()
+        self.assertEqual(self.create(home), ({}, ""))
+        self.assertEqual(home.pressed, ["click"])
+
+    def test_a_lost_click_is_repeated_once_and_said(self):
+        home = _NewProject(lost=True)
+        facts, said = self.create(home)
+        self.assertEqual(home.pressed, ["click", "invoke"])
+        self.assertEqual(facts, {"create_project_pressed_again": "Fictional study"})
+        self.assertIn("nothing followed", said)
+
+    def test_the_step_fails_where_the_program_does_not_answer(self):
+        home = _NewProject(answers=False)
+        with self.assertRaises(e2e.StepFailure):
+            self.create(home)
+        self.assertEqual(home.pressed, ["click", "invoke"], "once, not again and again")
+
+
 class DriverFrontTests(unittest.TestCase):
     """A click reaches the program, not a window of another program in
     front of it (CI run 50874100761: after a restart the runner's console

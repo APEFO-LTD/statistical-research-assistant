@@ -77,6 +77,14 @@ def _labels(*keys: str):
     return arguments
 
 
+def _answer_to_type() -> list[str]:
+    """A typed answer, and the field of the form it goes into (the page
+    behind the form has text fields too)."""
+    from workspace_text import T
+
+    return ["Fictional answer", T["q.your_answer"][0]]
+
+
 def _handbook_link() -> list[str]:
     """The last article a tutorial leads to: a button at its end."""
     from research_handbook import load
@@ -170,8 +178,8 @@ CHECKS = (
      lambda r: not r["shown_before"] and r["shown_after"]),
     # A typed answer in the form of a response (only its first letter was
     # kept: the form made its fields again after each letter).
-    ("collect-types-an-answer", "collect-form", "type", "Fictional answer",
-     lambda r: r["kept_everything"]),
+    ("collect-types-an-answer", "collect-form", "type", _answer_to_type,
+     lambda r: r["kept_everything"] and "Your answer" in r["label"]),
     # Three confirmations ticked faster than a busy program handles them
     # (the third was taken back, CI run 51383745323).
     ("ticks-while-busy", "import-busy", "ticks", "",

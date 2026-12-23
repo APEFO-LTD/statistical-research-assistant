@@ -84,18 +84,32 @@ async function scrollCheck(url) {
   }
 }
 
-async function typeCheck(url, text) {
+// <read>'s first answer that is not empty, asked for again until it is there: a
+// slow runner can show the page before the scenario has done its part (CI run
+// of 27966be: no checkbox on the page yet).
+async function awaited(page, read, wait = 60000) {
+  const until = Date.now() + wait;
+  let found = await read();
+  while (!found.length && Date.now() < until) {
+    await page.waitForTimeout(500);
+    found = await read();
+  }
+  return found;
+}
+
+async function typeCheck(url, text, label = '') {
   const { browser, page } = await openPage(url);
   try {
     // Flutter web exposes text fields as real <input>/<textarea> elements
     // labelled with the field's label.
-    const fields = await page.evaluate(() => Array.from(document.querySelectorAll('input, textarea'))
-      .map((e) => {
-        const r = e.getBoundingClientRect();
-        return { x: r.x + Math.min(r.width / 2, 200), y: r.y + r.height / 2, w: r.width,
-                 label: e.getAttribute('aria-label') || '' };
-      }).filter((f) => f.w > 0 && f.y > 0 && f.y < 900));
-    if (!fields.length) throw new Error('no text field on the page');
+    const fields = await awaited(page, () => page.evaluate((wanted) => (
+      Array.from(document.querySelectorAll('input, textarea'))
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return { x: r.x + Math.min(r.width / 2, 200), y: r.y + r.height / 2, w: r.width,
+                   label: e.getAttribute('aria-label') || '' };
+        }).filter((f) => f.w > 0 && f.y > 0 && f.y < 900 && f.label.includes(wanted))), label));
+    if (!fields.length) throw new Error(`no text field ${label} on the page`);
     await page.mouse.click(fields[0].x, fields[0].y);
     await page.waitForTimeout(800);
     for (const ch of text) {
@@ -119,6 +133,8 @@ async function typeCheck(url, text) {
 async function ticksCheck(url, pause = 500) {
   const { browser, page } = await openPage(url);
   try {
+    await awaited(page, () => semanticNodes(page, 'checkbox'));
+    await page.waitForTimeout(1500);                             // all of them, in their place
     const boxes = await semanticNodes(page, 'checkbox');
     if (!boxes.length) throw new Error('no checkbox on the page');
     for (const box of boxes) {
@@ -561,7 +577,7 @@ async function affordanceCheck(url, targets) {
     : mode === 'ticks' ? await ticksCheck(url)
     : mode === 'list' ? await listCheck(url, text, ' (edited)', fieldLabel || undefined,
                                          anchor || undefined)
-      : await typeCheck(url, text);
+      : await typeCheck(url, text, fieldLabel);
   require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
   console.log(JSON.stringify(result));
 })().catch((error) => {

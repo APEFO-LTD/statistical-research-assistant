@@ -1613,11 +1613,28 @@ def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
     expect(heading, f"{title} is not the open project")
 
 
-def create_project(gui: Gui, journey: Journey, title: str) -> None:
+def create_project(gui: Gui, journey: Journey, title: str, *, wait: float = 12) -> None:
+    """Create a project from Home and see its page.
+
+    In the update job of 27966be the click (103 such steps passed in the
+    seven other runs read) was on the button, the field lost its focus, and nothing followed for
+    30 s: no project, no message, and not the screen that an unexpected
+    error brings up. Whether the click was lost on its way or the program
+    did not answer could not be told. Now the button is pressed once more
+    after ``wait`` seconds, through UI Automation, and both the log and the
+    facts say so: if the project comes then, the click was lost."""
     with journey.step(f"create project {title}"):
         nav(gui, "nav.home")
         gui.type_into(T("project.new_title"), title)
         gui.click(T("project.create"), control_type="Button")
+        if not wait_for(lambda: gui.has_text(T("project.dashboard_subtitle")), timeout=wait):
+            print(f"  [click] 'Create project' was pressed and nothing followed in {wait:.0f} s "
+                  f"(system menu open: {gui.system_menu_open()}); pressing it once more through "
+                  f"UI Automation", flush=True)
+            journey.facts["create_project_pressed_again"] = title
+            gui.close_menus()
+            with contextlib.suppress(StepFailure):       # it may have come meanwhile
+                Gui.activate(gui.find(T("project.create"), control_type="Button", timeout=4))
         gui.wait_text(title)
         gui.wait_text(T("next.add_data"))
 
