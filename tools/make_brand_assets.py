@@ -24,7 +24,7 @@ Outputs (committed; tests/test_sai_brand.py checks them):
 - brand/sai.ico (the six sizes, each drawn for its size, stored as bitmaps
   for the widest compatibility; Setup.exe's icon)
 - packaging/windows/brand/wizard-*.bmp and wizard-small-*.bmp: the installer's
-  navy side panel with the mark and "SAI", and its small header image, at
+  navy side panel with the mark and the name, and its small header image, at
   100, 150 and 200 % (Inno Setup picks the size for the screen)
 - assets/icon_windows.png (1024 px, the finished Windows icon that
   ``flet build windows`` turns into the executable's icon)
@@ -155,7 +155,8 @@ def _font(size: int):
 
 
 def wizard(width: int, height: int) -> Image.Image:
-    """The installer's side panel: navy, the mark's glyph and "SAI" in white."""
+    """The installer's side panel: navy, the mark's glyph and the name in white,
+    as large as four fifths of the panel hold."""
     panel = Image.new("RGB", (width, height), NAVY)
     side = round(width * 0.62)
     # The glyph alone on navy (pasting the tile would leave a faint outline
@@ -170,7 +171,10 @@ def wizard(width: int, height: int) -> Image.Image:
     panel.paste(glyph.resize((side, side), Image.Resampling.LANCZOS),
                 ((width - side) // 2, round(height * 0.22)))
     pen = ImageDraw.Draw(panel)
-    font = _font(round(width * 0.24))
+    size = round(width * 0.24)
+    while pen.textlength(app_identity.PRODUCT, font=_font(size)) > width * 0.8:
+        size -= 1
+    font = _font(size)
     left, top, right, bottom = pen.textbbox((0, 0), app_identity.PRODUCT, font=font)
     pen.text(((width - (right - left)) // 2 - left, round(height * 0.22) + side + round(width * 0.08)),
              app_identity.PRODUCT, font=font, fill=WHITE)

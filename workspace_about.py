@@ -72,14 +72,15 @@ def content(app) -> list[ft.Control]:
     build = app_identity.build_info()
     mark = app_identity.mark_png(256)
     names = ft.Column(
-        [wc.text(ui, app_identity.DISPLAY_NAME, tk.TYPE_TITLE_S, selectable=True,
+        [wc.text(ui, app_identity.display_name(ui.language), tk.TYPE_TITLE_S, selectable=True,
                  data="about-name"),
          wc.text(ui, ui.t("help.about.tagline"), color=ui.p.text_secondary, selectable=True,
                  data="about-tagline")],
         spacing=tk.SPACE_1, expand=True)
     heading = ft.Row(
-        ([ft.Image(src=mark, width=56, height=56, semantics_label=app_identity.DISPLAY_NAME,
-                   data="about-mark")] if mark else []) + [names],
+        ([ft.Image(src=mark, width=56, height=56, data="about-mark",
+                   semantics_label=app_identity.display_name(ui.language))] if mark else [])
+        + [names],
         spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
     lines = update_ui.version_lines(app.session.language, build)
     lines.append(ui.t("help.about.format", format=SCHEMA_VERSION))

@@ -1012,3 +1012,15 @@ All four are as old as the research workspace (Stage 33). The first needs a slow
 **Responses that were collected before.** An answer typed in the workspace's form with an earlier build is its first character only, unless the person saw it and typed again. The program cannot recognise or restore such answers: 3 may be a true answer. They have to be compared with their source or collected again. Ticked and chosen answers are stored as the screen showed them.
 
 **Pinned by** `tests/test_given_while_busy.py` (on Flet's own session, in the order in which its server takes the messages), `collect-types-an-answer` and `ticks-while-busy` in `tools/workspace_state_checks.py`, and the journey *responses*.
+
+## D44. The program shows SAYVIQ (owner)
+
+On 2026-12-23 the owner wrote that *SAYVIQ* is the current working public-facing brand, and answered the question whether the program itself should show it: *"Sayviq - correct"*. D25 had prepared the place for a name; this decision fills it in.
+
+- **What a person sees** is SAYVIQ now: the window's title, the sidebar, *About*, the start screen in every language, the note of a Word report, the R syntax, the *Program* row of a codebook, the description inside a figure's file, the first note of an exported `.sav` file, the installer's side panel and the covers of the three Handbook manuals.
+- **What it is, in words.** *Scientific Analysis Interface* explained the letters of the codename, so it went with them. Under the name stands the line of the product's website: *Statistical analysis and research workspace*. It is a description, not a name, so the program's own pages have it in their language; the window's title and the files have the English one. The Latvian line is the website's, the Russian one is new, and neither has been read by a native speaker (`DRAFT_TEXTS.md`).
+- **What did not change:** the identifiers, the installer's `AppId`, `AppName` and shortcuts (*Statistical Research Assistant*, so an installed program updates in place), the folders, the update endpoints, the project formats, and the names of the brand's files. The owner asked for no migration of identifiers or of the project format yet. *SAI* stays in documents, comments, tests and style names as the codename of this work.
+- **An exported `.sav` file begins with `SAYVIQ export`.** Files that begin with either former name are read as before, with their original variable names. A preview from before today does not know the new mark and shows the short names of such a file.
+- **Open, for the owner:** the name as a trademark, a company name and a domain (Q5). The website's own note still calls it a working candidate, and nothing is published under it.
+
+**Pinned by** `tests/test_product_identity.py` (one place; a simulated rename reaches everything; neither name is written elsewhere; the marks) and `tests/test_sai_brand.py` (the names as shown).

@@ -482,10 +482,10 @@ def source_digest(folder: Path = FOLDER) -> str:
     """SHA-256 of the whole source and of the product's name on the cover:
     the PDF manuals carry it, and a test compares it, so a manual made from
     another text, or before a rename, is noticed."""
-    from app_identity import DISPLAY_NAME
+    from app_identity import display_name
     from statistical_guide import SOURCES, TERMS
 
-    digest = hashlib.sha256(DISPLAY_NAME.encode("utf-8") + b"\0")
+    digest = hashlib.sha256("\0".join(map(display_name, LANGS)).encode("utf-8") + b"\0")
     names = [*DATA_FILES, *(f"{lang}/{a}.md" for lang in LANGS for a in article_ids(folder))]
     for name in sorted(names):
         digest.update(name.encode("utf-8") + b"\0" + _read(folder / name).encode("utf-8") + b"\0")

@@ -591,7 +591,8 @@ class ManualTests(unittest.TestCase):
                     document.close()
                 self.assertIn(" ".join(t(language, "nav.handbook").split()),
                               " ".join(cover.split()))
-                self.assertIn(app_identity.DISPLAY_NAME, cover)
+                self.assertIn(" ".join(app_identity.display_name(language).split()),
+                              " ".join(cover.split()))
                 self.assertIn(book.version, cover)
 
     def test_the_digest_follows_the_text_and_the_product_name(self):
@@ -600,7 +601,7 @@ class ManualTests(unittest.TestCase):
         import app_identity
 
         before = rh.source_digest()
-        with mock.patch.object(app_identity, "DISPLAY_NAME", "Another name"):
+        with mock.patch.object(app_identity, "PRODUCT", "Another name"):
             self.assertNotEqual(rh.source_digest(), before)
         self.assertEqual(rh.source_digest(), before)
 

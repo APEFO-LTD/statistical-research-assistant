@@ -1,6 +1,8 @@
 # SAI — Scientific Analysis Interface: Product, UX, Branding & Architecture Strategy
 
-> **Status (2026-12-21, D25):** *SAI* is a temporary internal codename until the owner approves a distinct public product name: a competing statistics program is named *SAI Statistics* (see the competitive analysis addendum in [`independent_product_ux_audit.md`](./independent_product_ux_audit.md), §6). Irreversible public branding and distribution under the SAI name are deferred. The name shown in the application is written once, in `app_identity.py` (`docs/product/sai/IMPLEMENTATION_DECISIONS.md`, D25). The text below is preserved as written.
+> **Status (2026-12-23, D44):** the program shows *SAYVIQ*, the owner's working name. *SAI* in these documents is the codename they were written under.
+>
+> **Before that (2026-12-21, D25):** *SAI* is a temporary internal codename until the owner approves a distinct public product name: a competing statistics program is named *SAI Statistics* (see the competitive analysis addendum in [`independent_product_ux_audit.md`](./independent_product_ux_audit.md), §6). Irreversible public branding and distribution under the SAI name are deferred. The name shown in the application is written once, in `app_identity.py` (`docs/product/sai/IMPLEMENTATION_DECISIONS.md`, D25). The text below is preserved as written.
 
 This directory preserves the complete, independent product, UX, branding, technical architecture, multidisciplinary platform, and adaptive UX design package for **SAI — Scientific Analysis Interface** (`apefo.ltd`, APEFO · *"Research with clarity."*), anchored on the verified Stage 37 integration baseline (`claude/stage37-integration` @ `fb00e61`).
 

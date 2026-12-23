@@ -38,12 +38,11 @@ OTHER_SPSS_FILES = {
             "from; to keep the output, export it from SPSS as PDF or Word.",
 }
 # The first note of a .sav file this program exported (data_export.sav_notes).
-# SAI writes "SAI export" (SAI Phase 2); files exported under the program's
-# former name begin with the old mark and are recognised the same way, so
+# It begins with the program's name (D44). Files exported under its former
+# names begin with the marks of that time and are recognised the same way, so
 # their original variable names are still restored (brand specification §5).
-SAV_EXPORT_MARK = "SAI export"
-LEGACY_SAV_EXPORT_MARK = "Statistical Research Assistant export"
-SAV_EXPORT_MARKS = (SAV_EXPORT_MARK, LEGACY_SAV_EXPORT_MARK)
+SAV_EXPORT_MARK = "SAYVIQ export"
+SAV_EXPORT_MARKS = (SAV_EXPORT_MARK, "SAI export", "Statistical Research Assistant export")
 ENCODINGS = ("utf-8-sig", "utf-16", "cp1257", "cp1251", "cp1252")
 SEPARATORS = {"auto": None, "comma": ",", "semicolon": ";", "tab": "\t", "pipe": "|"}
 DECIMALS = {"auto", "dot", "comma"}

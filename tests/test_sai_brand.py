@@ -1,4 +1,4 @@
-"""SAI Phase 2: the mark, the visible names and Help → About SAI.
+"""SAI Phase 2, D44: the mark, the visible names and Help → About SAYVIQ.
 
 The program is renamed on screen only. Every identifier an installed
 program, an update, a shortcut, a data folder or a project depends on keeps
@@ -219,14 +219,15 @@ class FrozenIdentifierTests(unittest.TestCase):
 
 class VisibleNameTests(unittest.TestCase):
     def test_the_display_names(self):
-        self.assertEqual(app_identity.DISPLAY_NAME, "SAI — Scientific Analysis Interface")
+        self.assertEqual(app_identity.DISPLAY_NAME,
+                         "SAYVIQ — Statistical analysis and research workspace")
         self.assertEqual(app_identity.TAGLINE, "Research with clarity.")
         self.assertEqual(app_identity.WEBSITE, "https://apefo.ltd")
         self.assertEqual(app_identity.COPYRIGHT, "© 2026 APEFO LTD")
         self.assertEqual(app_identity.describe()["product"], app_identity.DISPLAY_NAME)
         self.assertEqual(app_identity.describe()["name"], app_identity.NAME)
 
-    def test_every_window_title_is_the_sai_name(self):
+    def test_every_window_title_is_the_product_s_name(self):
         for name in ("app.py", "workspace_app.py", "research_app.py",
                      "tools/workspace_scenarios.py"):
             source = (ROOT / name).read_text(encoding="utf-8")
@@ -242,7 +243,8 @@ class VisibleNameTests(unittest.TestCase):
         config = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         boot = config["tool"]["flet"]["boot_screen"]["flet"]
         self.assertEqual(boot["bgcolor_light"], app.BACKGROUND, "no colour jump at the hand-over")
-        self.assertEqual(boot["startup_message"], "Starting SAI — Scientific Analysis Interface…")
+        self.assertEqual(boot["startup_message"],
+                         "Starting SAYVIQ — Statistical analysis and research workspace…")
         self.assertEqual(boot["spinner_color_light"], app.NAVY, "the navy spinner")
         self.assertEqual(app.BACKGROUND, "#F6F7F9")
         view, _status = app.build_splash("ru")
@@ -259,10 +261,10 @@ class VisibleNameTests(unittest.TestCase):
         images = [c for c in found if isinstance(c, ft.Image)]
         self.assertEqual(len(images), 1)
         self.assertEqual(images[0].src, app_identity.mark_png(64))
-        self.assertEqual(images[0].semantics_label, app_identity.DISPLAY_NAME)
+        self.assertEqual(images[0].semantics_label, app_identity.display_name("ru"))
         texts = [c for c in found if isinstance(c, ft.Text)]
-        self.assertEqual(texts[0].value, "SAI")
-        self.assertIn("Scientific Analysis Interface", [t.value for t in texts])
+        self.assertEqual(texts[0].value, "SAYVIQ")
+        self.assertIn("Среда статистического анализа и исследований", [t.value for t in texts])
         for text in texts:
             self.assertGreaterEqual(tk.contrast_ratio(text.color, app.BACKGROUND), 4.5,
                                     text.value)
@@ -292,8 +294,9 @@ class SidebarTests(_Workspace, unittest.TestCase):
         mark = ws.find("brand-mark", ft.Image)
         self.assertEqual(mark.src, app_identity.mark_png(64))
         self.assertEqual(mark.semantics_label, app_identity.DISPLAY_NAME)
-        self.assertEqual(ws.find("brand-name").value, "SAI")
-        self.assertEqual(ws.find("brand-long-name").value, "Scientific Analysis Interface")
+        self.assertEqual(ws.find("brand-name").value, "SAYVIQ")
+        self.assertEqual(ws.find("brand-long-name").value,
+                         "Statistical analysis and research workspace")
         ws.app.toggle_sidebar()
         mark = ws.find("brand-mark", ft.Image)
         self.assertEqual(mark.tooltip, app_identity.DISPLAY_NAME, "named when collapsed")
@@ -301,7 +304,7 @@ class SidebarTests(_Workspace, unittest.TestCase):
 
 
 class AboutTests(_Workspace, unittest.TestCase):
-    """About SAI is a dialog opened from the top of Help (brand specification §4)."""
+    """About is a dialog opened from the top of Help (brand specification §4)."""
 
     def open_about(self, ws, entry=("nav-help", "help-about")):
         for data in entry:
@@ -316,7 +319,7 @@ class AboutTests(_Workspace, unittest.TestCase):
     def test_about_shows_this_source_checkout_as_it_is(self):
         ws = self.workspace()
         shown = self.about_texts(ws)
-        for expected in ("About SAI", "SAI — Scientific Analysis Interface",
+        for expected in ("About SAYVIQ", "SAYVIQ — Statistical analysis and research workspace",
                          "Research with clarity.", f"Version {app_identity.VERSION}",
                          "Channel: source checkout", "Project format: 6",
                          "Developed by APEFO LTD", "© 2026 APEFO LTD · MIT License"):
@@ -336,7 +339,8 @@ class AboutTests(_Workspace, unittest.TestCase):
             ws = self.workspace(language="ru")
             shown = self.about_texts(ws)
             copy = ws.find("about-copy")
-        self.assertIn("О программе SAI", shown)
+        self.assertIn("О программе SAYVIQ", shown)
+        self.assertIn("SAYVIQ — Среда статистического анализа и исследований", shown)
         self.assertIn("Исследования с ясностью.", shown)
         self.assertTrue(any("1.1.0-preview.3" in t for t in shown), shown)
         self.assertTrue(any("512" in t and "0123456789ab" in t for t in shown), shown)
@@ -385,7 +389,7 @@ class AboutTests(_Workspace, unittest.TestCase):
         self.assertEqual(ws.find("about-link-website").content, "apefo.ltd")
         self.assertEqual(ws.find("about-link-changelog").content, "Izmaiņu žurnāls")
         mark = ws.find("about-mark", ft.Image)
-        self.assertEqual(mark.semantics_label, app_identity.DISPLAY_NAME)
+        self.assertEqual(mark.semantics_label, app_identity.display_name("lv"))
         self.assertEqual(mark.src, app_identity.mark_png(256))
         self.assertIsNotNone(dialog)
         ws.page.update()                      # the dialog is sent as Flet sends it
@@ -415,16 +419,16 @@ class AboutTests(_Workspace, unittest.TestCase):
     def test_help_has_no_about_card_left_at_the_bottom(self):
         ws = self.workspace()
         ws.click("nav-help")
-        self.assertEqual(ws.find("help-about").content, "About SAI")
+        self.assertEqual(ws.find("help-about").content, "About SAYVIQ")
         self.assertIsNone(ws.page.dialog)
         self.assertFalse([c for c in ws.controls() if getattr(c, "data", None) == "about-name"])
 
 
 class ExportProvenanceTests(unittest.TestCase):
-    """Exported files name SAI (brand specification §3); .sav files exported
-    under the former name are still recognised on import (§5)."""
+    """Exported files name the program (brand specification §3); .sav files
+    exported under its former names are still recognised on import (§5)."""
 
-    def test_reports_syntax_tables_and_figures_name_sai(self):
+    def test_reports_syntax_tables_and_figures_name_the_program(self):
         import apa_figures
         import data_export
         import export_bundle
@@ -438,18 +442,19 @@ class ExportProvenanceTests(unittest.TestCase):
                 note = labels["generated"].format(product=app_identity.PRODUCT,
                                                   version="1.0.0", date="2026-12-21",
                                                   project="Demo")
-                self.assertIn("SAI 1.0.0 (apefo.ltd)", note)
+                self.assertIn("SAYVIQ 1.0.0 (apefo.ltd)", note)
                 self.assertNotIn("Statistical Research Assistant", labels["generated"])
         header = export_bundle.R_HEADER.format(
             title="R1. Demo", version="1.0.0", number=1, script="syntax/R1_demo.R",
             csv='"data/demo.csv"', product=app_identity.PRODUCT,
             product_long=app_identity.PRODUCT_LONG)
-        self.assertIn("# R syntax written by SAI 1.0.0 (Scientific Analysis Interface)", header)
+        self.assertIn("# R syntax written by SAYVIQ 1.0.0 "
+                      "(Statistical analysis and research workspace)", header)
         codebook = data_export.Codebook(dataset="demo.csv", rows=2, columns=1, sha256="",
                                         variables=[], app_version="1.0.0")
         rows = data_export.provenance_rows(codebook, {})
         program = [r for r in rows if r and r[0] == ("Program", "text")][0]
-        self.assertIn("SAI 1.0.0 (Scientific Analysis Interface)", str(program[1]))
+        self.assertIn("SAYVIQ 1.0.0 (Statistical analysis and research workspace)", str(program[1]))
 
         from PIL import Image
 
@@ -457,9 +462,10 @@ class ExportProvenanceTests(unittest.TestCase):
         Image.new("RGB", (40, 30), "white").save(chart, format="PNG")
         figure = apa_figures.make_apa7_export_png(chart.getvalue(), "Demo", dpi=150)
         software = Image.open(io.BytesIO(figure)).text.get("Software", "")
-        self.assertEqual(software, "SAI — Scientific Analysis Interface (APA 7-style export)")
+        self.assertEqual(software, "SAYVIQ — Statistical analysis and research workspace "
+                                   "(APA 7-style export)")
 
-    def test_sav_notes_start_with_the_sai_mark(self):
+    def test_sav_notes_start_with_the_program_s_mark(self):
         import pandas as pd
 
         import data_export
@@ -469,15 +475,15 @@ class ExportProvenanceTests(unittest.TestCase):
         codebook = data_export.build_codebook(frame, "demo.csv")
         plan = data_export.plan_sav(frame, codebook)
         notes = data_export.sav_notes(codebook, plan, "2026-12-21")
-        self.assertEqual(notes[0], "SAI export, 2026-12-21")
+        self.assertEqual(notes[0], "SAYVIQ export, 2026-12-21")
         self.assertEqual(data_loader.sav_renames(notes),
                          {spss: original for original, spss in plan.renamed.items()})
 
-    def test_both_the_new_and_the_former_mark_restore_variable_names(self):
+    def test_the_marks_of_every_name_restore_variable_names(self):
         import data_loader
 
         tail = ["Dataset: demo.csv", "Renamed: Wellbeing_T1 = Wellbeing score (T1)"]
-        for mark in ("SAI export", "Statistical Research Assistant export"):
+        for mark in ("SAYVIQ export", "SAI export", "Statistical Research Assistant export"):
             with self.subTest(mark=mark):
                 notes = [f"{mark}, 2026-01-05", *tail]
                 self.assertEqual(data_loader.sav_renames(notes),
@@ -517,13 +523,13 @@ class DraftTextTests(unittest.TestCase):
                 self.assertTrue(all(value.strip() for value in T[key]))
                 english, latvian, russian = T[key]
                 self.assertIn(f"| `{key}` | {english} | {latvian} | {russian} |", doc)
-        for key in ("app.name", "app.long_name"):
-            self.assertEqual(len(set(T[key])), 1, f"{key}: a product name, the same everywhere")
+        self.assertEqual(len(set(T["app.name"])), 1, "a name, the same everywhere")
+        self.assertEqual(len(set(T["app.long_name"])), 3, "what it is, in each language")
 
 
 class OpenUrlTests(_Workspace, unittest.TestCase):
     """Flet 1.1 has no Page.launch_url: these buttons raised and opened
-    nothing (found while building About SAI)."""
+    nothing (found while building About)."""
 
     def test_flet_has_no_page_launch_url(self):
         import flet as ft

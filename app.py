@@ -132,9 +132,10 @@ def build_splash(language: str = "en") -> tuple[ft.Control, ft.Text]:
     status = ft.Text(message, size=13, color="#536781")
     mark = app_identity.mark_png(64)
     heading: list[ft.Control] = [ft.Image(src=mark, width=56, height=56,
-                                          semantics_label=app_identity.DISPLAY_NAME)] if mark else []
+                                          semantics_label=app_identity.display_name(language))
+                                 ] if mark else []
     heading += [ft.Text(title, size=24, weight="bold", color=NAVY),
-                ft.Text(app_identity.PRODUCT_LONG, size=13, color="#536781")]
+                ft.Text(app_identity.PRODUCT_LONG_IN[language], size=13, color="#536781")]
     view = ft.Container(
         expand=True, alignment=ft.Alignment.CENTER, bgcolor=BACKGROUND,
         content=ft.Column(

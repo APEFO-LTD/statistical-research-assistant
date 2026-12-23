@@ -253,7 +253,7 @@ class Printed:
                 f'<span class="dots"></span><span class="page">{self.page_of(f"part:{part.id}")}'
                 f"</span></a><ol>{rows}</ol></li>")
         imprint = [
-            f"{escape(app_identity.DISPLAY_NAME)}. {word('handbook.pdf_imprint', version=book.version, date=book.date)}",
+            f"{escape(app_identity.display_name(book.language))}. {word('handbook.pdf_imprint', version=book.version, date=book.date)}",
             word("handbook.pdf_computed"), word("handbook.review"),
             word("handbook.pdf_universities"),
             word("handbook.pdf_trademarks"),
@@ -265,7 +265,7 @@ class Printed:
         body = [
             f'<div class="cover"><img src="data:image/png;base64,{mark}" alt="">'
             f"{self.heading(1, title)}<p class=\"subtitle\">{word('handbook.pdf_subtitle')}</p>"
-            f'<p class="foot">{escape(app_identity.DISPLAY_NAME)}<br>'
+            f'<p class="foot">{escape(app_identity.display_name(book.language))}<br>'
             f"{escape(app_identity.DEVELOPER)} · {book.version} · {book.date}</p></div>",
             '<div class="imprint">' + "".join(f"<p>{line}</p>" for line in imprint) + "</div>",
             f'<nav class="contents">{self.heading(1, t(book.language, "handbook.contents"))}<ol>'

@@ -27,7 +27,7 @@ REPOSITORY = "adriano18/statistical-research-assistant"
 MUTEX = "StatisticalResearchAssistant.Running"
 BUILD_INFO = "build_info.json"
 CHANNELS = ("stable", "preview")
-# The public repository's pages, linked from About SAI (all checked live on
+# The public repository's pages, linked from About (all checked live on
 # 2026-12-21). REPOSITORY above keeps the old slug the installed updater
 # polls; GitHub forwards it to this one.
 SOURCE_URL = "https://github.com/APEFO-LTD/statistical-research-assistant"
@@ -42,22 +42,30 @@ UPDATE_ENDPOINTS = {
                "sra-update-preview.json",
 }
 
-# ------------------------------------------------------------ SAI (Phase 2)
-# D25 (2026-12-21): "SAI" is a temporary internal codename until the owner
-# approves a distinct public name (a competing statistics program is named
-# SAI Statistics). Every name the researcher sees comes from PRODUCT,
+# -------------------------------------------------------- the visible name
+# D44 (2026-12-23): the program shows SAYVIQ, the owner's working name.
+# Before it, "SAI" was a temporary codename (D25: a competing statistics
+# program is named SAI Statistics); it stays in documents, comments, file
+# names and style names. Every name the researcher sees comes from PRODUCT,
 # PRODUCT_LONG and DISPLAY_NAME below: the texts (workspace_text), exports,
 # reports, the start screen and the brand images (tools/make_brand_assets.py)
 # read them; pyproject.toml's startup messages must match them
 # (tests/test_product_identity.py). A rename changes these lines and those
-# messages, and redraws the brand images.
+# messages, adds a mark to data_loader.SAV_EXPORT_MARKS, and redraws the
+# brand images and the Handbook's manuals.
 # What the researcher sees. Display only: NAME, APP_ID, INSTALLER_APP_ID,
 # MUTEX, the update endpoints and the data folders above keep their
 # Statistical Research Assistant values, so an installed program updates in
 # place, its folder, shortcuts and research data stay where they are, and
 # projects (.sra, project_store.SCHEMA_VERSION) open unchanged.
-PRODUCT = "SAI"
-PRODUCT_LONG = "Scientific Analysis Interface"
+PRODUCT = "SAYVIQ"
+# What it is, in the words of the product's website. The window's title and
+# the files the program writes have the English line; its own pages have the
+# line in their language (Latvian and Russian: not reviewed by a native
+# speaker yet).
+PRODUCT_LONG = "Statistical analysis and research workspace"
+PRODUCT_LONG_IN = {"en": PRODUCT_LONG, "lv": "Statistiskās analīzes un pētniecības vide",
+                   "ru": "Среда статистического анализа и исследований"}
 DISPLAY_NAME = f"{PRODUCT} — {PRODUCT_LONG}"
 TAGLINE = "Research with clarity."
 DEVELOPER = "APEFO LTD"
@@ -70,9 +78,14 @@ BRAND_DIR = "brand"
 MARK_SIZES = (16, 24, 32, 48, 64, 256)
 
 
+def display_name(language: str = "en") -> str:
+    """The name and what it is, for the program's own pages."""
+    return f"{PRODUCT} — {PRODUCT_LONG_IN.get(language, PRODUCT_LONG)}"
+
+
 @lru_cache(maxsize=len(MARK_SIZES))
 def mark_png(size: int = 64) -> bytes:
-    """The SAI mark drawn at ``size`` pixels (``brand/sai-mark-<size>.png``).
+    """The program's mark drawn at ``size`` pixels (``brand/sai-mark-<size>.png``).
     Empty if the file cannot be read, so a damaged installation still starts
     (callers then show no mark)."""
     if size not in MARK_SIZES:

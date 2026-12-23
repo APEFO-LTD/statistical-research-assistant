@@ -22,7 +22,7 @@ T: dict[str, tuple[str, str, str]] = {
     # SAI Phase 2: the product's names (app_identity.PRODUCT, PRODUCT_LONG)
     # stay the same in every language. D25: they are read from there.
     "app.name": (_identity.PRODUCT,) * 3,
-    "app.long_name": (_identity.PRODUCT_LONG,) * 3,
+    "app.long_name": tuple(_identity.PRODUCT_LONG_IN[code] for code in ("en", "lv", "ru")),
     "app.tagline": ("Research workspace", "Pētījumu darba vide", "Исследовательская среда"),
     "nav.home": ("Home", "Sākums", "Главная"),
     "nav.data": ("Data", "Dati", "Данные"),
@@ -3284,7 +3284,8 @@ _SAI_TEXTS = {
                         "Рисунки перерисовываются для отчёта…"),
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
-SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS)
+# app.long_name: what the program is, in the words of its website (D44).
+SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS) | {"app.long_name"}
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -6792,18 +6793,15 @@ T.update(_SAI_TEXTS)
 
 
 def _name_the_product(table: dict) -> None:
-    """D25: "{product}" and "{product_long}" in the texts become the product's
-    names from app_identity, once, here. "SAI" is a temporary codename until
-    the owner approves a public name, so the name is written in one place."""
-    names = {"{product}": _identity.PRODUCT, "{product_long}": _identity.PRODUCT_LONG}
+    """D25, D44: "{product}" and "{product_long}" in the texts become the
+    product's name and what it is, in the language of the text, once, here:
+    the name is written in one place, app_identity."""
     for key, row in table.items():
-        if any(token in text for text in row for token in names):
-            filled = []
-            for text in row:
-                for token, value in names.items():
-                    text = text.replace(token, value)
-                filled.append(text)
-            table[key] = tuple(filled)
+        if any("{product" in text for text in row):
+            table[key] = tuple(
+                text.replace("{product}", _identity.PRODUCT)
+                .replace("{product_long}", _identity.PRODUCT_LONG_IN[code])
+                for code, text in zip(("en", "lv", "ru"), row))
 
 
 _name_the_product(T)

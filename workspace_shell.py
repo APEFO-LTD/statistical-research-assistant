@@ -1094,8 +1094,9 @@ class WorkspaceApp:
         mark = app_identity.mark_png(64)
         brand_children: list[ft.Control] = [
             ft.Image(src=mark, width=32, height=32, data="brand-mark",
-                     semantics_label=app_identity.DISPLAY_NAME,
-                     tooltip=None if self.sidebar_expanded else app_identity.DISPLAY_NAME)
+                     semantics_label=app_identity.display_name(ui.language),
+                     tooltip=None if self.sidebar_expanded
+                     else app_identity.display_name(ui.language))
             if mark else
             ft.Container(ft.Icon(ft.Icons.INSIGHTS, color=ui.p.on_accent, size=18),
                          bgcolor=ui.p.accent, width=32, height=32, border_radius=8,
@@ -1106,7 +1107,7 @@ class WorkspaceApp:
                 [ft.Text(ui.t("app.name"), size=ui.size(15), weight=ft.FontWeight.W_700,
                          color=ui.p.text, max_lines=1, data="brand-name"),
                  ft.Text(ui.t("app.long_name"), size=ui.size(12), color=ui.p.text_muted,
-                         max_lines=2, data="brand-long-name")],
+                         max_lines=3, data="brand-long-name")],
                 spacing=0, expand=True))
         brand = ft.Row(brand_children, spacing=tk.SPACE_3,
                        vertical_alignment=ft.CrossAxisAlignment.CENTER)

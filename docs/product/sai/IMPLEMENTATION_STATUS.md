@@ -197,7 +197,8 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - In the form of a response only the first character of a typed answer was kept, quick answers were lost, and a question that depends on a scale was never asked.
   - Anywhere in the workspace, a tick or a choice made while the program was busy could be taken back.
   - **Typed answers collected in that form with an earlier build have to be checked against their source** (D43, *Responses that were collected before*).
-- **The roadmap reconciled** with what the program has, and the owner's future directions of 2026-12-23 recorded there: web survey, research requirements assistant, statistical expansion, AI integration, web research workspace, positioning. None of them is started. *SAYVIQ* is recorded as the working public-facing brand; the application still shows *SAI*, and no identifier or project format was migrated.
+- **The roadmap reconciled** with what the program has, and the owner's future directions of 2026-12-23 recorded there: web survey, research requirements assistant, statistical expansion, AI integration, web research workspace, positioning. None of them is started. *SAYVIQ* is recorded as the working public-facing brand.
+- **The program shows SAYVIQ** (D44), at the owner's word of 2026-12-23: the window, the sidebar, *About*, the start screen, the exported files, the installer's side panel and the covers of the manuals. No identifier, folder or project format was migrated; the installer and its shortcuts still say *Statistical Research Assistant*.
 
 ## Remaining (in order)
 
@@ -207,7 +208,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
    - the Windows preview, built by PR #82's CI.
 2. **Phase 2, open items:**
    - the owner's choice of the legal publisher and certificate subject (`AppPublisher`);
-   - a distinct public product name: *SAI* is a temporary internal codename (D25); trademark clearance stays open (Q5);
+   - the public name: the program shows the owner's working name, *SAYVIQ* (D44); trademark, company name and domain are not checked (Q5);
    - native review of the About texts, including the LV/RU tagline and description (`DRAFT_TEXTS.md`);
    - a look at the icon on a real Windows desktop (taskbar, Start menu and file properties at 100–200 % scaling);
    - before any public release: a bundled third-party notices viewer (`licenses.md`) and the OCR runtime's source offer (specification §6);
@@ -344,7 +345,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - Issue #80 stays open until the owner's manual check.
 - Signing is not configured (owner-controlled keys).
 - Q5 (trademark), and Q8–Q11, are open (D3).
-- *SAI* is a temporary internal codename (D25): the public name is the owner's decision, and nothing irreversible is published under the SAI name before it.
+- *SAYVIQ* is the owner's working name (D44); nothing irreversible is published under it before the owner has the name checked. *SAI* is the former codename (D25).
 - Typed answers collected in the workspace's form of a response before D43 are their first character only; the program cannot tell which (D43).
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
@@ -366,9 +367,9 @@ On `93a6d3c` the driver fix for another program in front passed gui-journeys. Tw
 
 **The Research Handbook milestone (D29–D33) is done** and stops here. The product website is a separate project with its own repository; nothing of it is in this one.
 
-**Numbers in the report (D34)**, **the results in the language of the report (D35)**, **the results on the screen in the interface's language (D36)**, **the layout of the Word files (D37)**, **the requirements of a programme (D38)**, **the figures drawn for the page (D39)** **two decimals in the report (D40)**, **the corrected Handbook (D41)** and **questions with several answers (D42)** are the milestones the owner chose next. All nine are done, with the repairs of D43; the work stops here.
+**Numbers in the report (D34)**, **the results in the language of the report (D35)**, **the results on the screen in the interface's language (D36)**, **the layout of the Word files (D37)**, **the requirements of a programme (D38)**, **the figures drawn for the page (D39)** **two decimals in the report (D40)**, **the corrected Handbook (D41)** and **questions with several answers (D42)** are the milestones the owner chose next. All nine are done, with the repairs of D43 and the name of D44; the work stops here.
 
-Next: the owner chooses the next milestone. Nothing after D43 is started.
+Next: the owner chooses the next milestone. Nothing after D44 is started.
 
 Not started, for a later milestone, with no change to any statistical result:
 - the .xlsx export plan worked out only when the Data page's *Export* view is shown (D28);

@@ -130,10 +130,9 @@ for _path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(_path))
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-# The window is found by its process; its title is the fallback. SAI Phase 2
-# names the window app_identity.DISPLAY_NAME ("SAI — Scientific Analysis
-# Interface"; D25: SAI is a codename); an earlier build (the in-app update
-# journey starts from one) is still app_identity.NAME.
+# The window is found by its process; its title is the fallback. It is
+# app_identity.DISPLAY_NAME (D44); an earlier build (the in-app update journey
+# starts from one) can still be app_identity.NAME.
 import app_identity  # noqa: E402
 
 WINDOW_TITLES = (app_identity.DISPLAY_NAME, app_identity.NAME)

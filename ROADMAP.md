@@ -9,7 +9,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - **Core positioning:** *From hypothesis to evidence.*
 - **Markets:** Latvia first, then the Baltic countries, then the wider European market. English, Latvian and Russian; the Latvian and Russian texts need a native review before a public release.
 - **What sets the product apart:** the complete research lifecycle, with particular emphasis on research integrity, hypothesis traceability, reproducibility, questionnaire workflows and supervisor review.
-- **Name.** *SAYVIQ* is the working public-facing brand (owner, 2026-12-23). The application still shows its internal codename, *SAI*; identifiers, folders and the project format stay as they are, and their migration is a separate piece of work. No check of the name as a trademark, company name or domain is recorded.
+- **Name.** *SAYVIQ* is the working public-facing brand (owner, 2026-12-23), and the application shows it (D44). Identifiers, folders, the installer's own name and the project format stay as they are, and their migration is a separate piece of work. *SAI* is the former codename and stays in documents and code. No check of the name as a trademark, company name or domain is recorded.
 - **Separate from Ynvar.** The product shares no name, brand, account or data with it.
 
 ### Architecture (owner, 2026-12-22; D32)

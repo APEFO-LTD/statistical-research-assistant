@@ -1,20 +1,21 @@
 # SAI — texts drafted for native review
 
-These Latvian and Russian texts were drafted for SAI and have **not** been reviewed by a native speaker. `workspace_text.SAI_DRAFT_KEYS` lists the keys, and `tests/test_sai_brand.py` checks that each one appears here. Product names stay the same in every language: SAI, Scientific Analysis Interface and APEFO LTD (D10). The tagline and the description use the Latvian and Russian drafts of the brand specification (`sai_brand_identity_and_migration.md`, "Multilingual Copy Specification"), which also asks for native review before any public release.
+These Latvian and Russian texts were drafted for SAI and have **not** been reviewed by a native speaker. `workspace_text.SAI_DRAFT_KEYS` lists the keys, and `tests/test_sai_brand.py` checks that each one appears here. The product's name, SAYVIQ, stays the same in every language.
 
-In `workspace_text.py` these texts write the product's name as `{product}`, filled in from `app_identity.PRODUCT` when the module loads (D25: *SAI* is a temporary internal codename until the owner approves a public name). The tables below show the texts as they read today, with *SAI*.
+In `workspace_text.py` these texts write the product's name as `{product}`, filled in from `app_identity.PRODUCT` when the module loads (D25, D44). The tables below show the texts as they read today, with *SAYVIQ*. *SAI* in the headings is the codename of this work.
 
-## Phase 2 — About SAI (Help → About SAI, Settings → Updates → About SAI)
+## Phase 2 — About (Help → About SAYVIQ, Settings → Updates → About SAYVIQ)
 
 | Key | English | Latviešu (draft) | Русский (draft) |
 |---|---|---|---|
-| `help.about` | About SAI | Par SAI | О программе SAI |
+| `app.long_name` | Statistical analysis and research workspace | Statistiskās analīzes un pētniecības vide | Среда статистического анализа и исследований |
+| `help.about` | About SAYVIQ | Par SAYVIQ | О программе SAYVIQ |
 | `help.about.tagline` | Research with clarity. | Pētniecība ar skaidrību. | Исследования с ясностью. |
 | `help.about.description` | Integrated workspace for academic research, statistical analysis, psychometrics, and reproducible scientific reporting. | Integrēta darba vide akadēmiskiem pētījumiem, statistiskajai analīzei, psihometrijai un reproducējamai zinātniskai ziņošanai. | Интегрированная среда для академических исследований, статистического анализа, психометрии и воспроизводимой научной отчётности. |
 | `help.about.developer` | Developed by {developer} | Izstrādātājs: {developer} | Разработчик: {developer} |
 | `help.about.format` | Project format: {format} | Projekta formāts: {format} | Формат проекта: {format} |
 | `help.about.responsibility` | Projects and data are processed on this computer and leave it only when you export them or confirm an AI request. Statistical choices and their interpretation remain the researcher's responsibility. | Projekti un dati tiek apstrādāti šajā datorā un to atstāj tikai tad, ja tos eksportējat vai apstiprināt MI pieprasījumu. Par statistiskajām izvēlēm un to interpretāciju atbild pētnieks. | Проекты и данные обрабатываются на этом компьютере и покидают его, только когда вы их экспортируете или подтверждаете запрос к ИИ. За выбор статистических методов и интерпретацию результатов отвечает исследователь. |
-| `help.about.former` | SAI was previously called {former}. Your projects, settings, research data and updates are unchanged. | Agrāk SAI sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un atjauninājumi nav mainījušies. | Раньше программа SAI называлась {former}. Ваши проекты, настройки, исследовательские данные и обновления не изменились. |
+| `help.about.former` | SAYVIQ was previously called {former}. Your projects, settings, research data and updates are unchanged. | Agrāk SAYVIQ sauca par {former}. Jūsu projekti, iestatījumi, pētījuma dati un atjauninājumi nav mainījušies. | Раньше программа SAYVIQ называлась {former}. Ваши проекты, настройки, исследовательские данные и обновления не изменились. |
 | `help.about.changelog` | Changelog | Izmaiņu žurnāls | Журнал изменений |
 | `help.about.issue` | Report an issue | Ziņot par kļūdu | Сообщить о проблеме |
 | `help.about.license` | License | Licence | Лицензия |
@@ -125,7 +126,7 @@ The *Supervisor review* page (Home → *Review a package…*, or the command pal
 | `review.other_version` | Comments written for another version of this package: {count}. Its SHA-256 differs from the one they name, so what they say may no longer apply. | Komentāri, kas rakstīti citai šīs pakotnes versijai: {count}. Tās SHA-256 atšķiras no tajos norādītā, tāpēc teiktais var vairs neattiekties. | Комментарии, написанные к другой версии этого пакета: {count}. Его SHA-256 отличается от указанного в них, поэтому сказанное может уже не относиться к нему. |
 | `review.sha_note` | A SHA-256 shows whether the content differs. It does not prove who made a file, and neither file is signed. | SHA-256 parāda, vai saturs atšķiras. Tas nepierāda, kas failu izveidoja, un neviens no failiem nav parakstīts. | SHA-256 показывает, отличается ли содержимое. Он не доказывает, кто создал файл, и ни один из файлов не подписан. |
 | `review.state.unreadable` | The review file {name} could not be read ({detail}). It was left unchanged; no comment can be added until it is moved or renamed. | Recenzijas failu {name} neizdevās nolasīt ({detail}). Tas atstāts nemainīts; komentārus nevar pievienot, kamēr tas nav pārvietots vai pārdēvēts. | Не удалось прочитать файл рецензии {name} ({detail}). Он оставлен без изменений; комментарии нельзя добавить, пока он не перемещён или не переименован. |
-| `review.state.newer` | The review file {name} was written by a newer version of SAI. It was left unchanged; add comments with that version. | Recenzijas failu {name} ir rakstījusi jaunāka SAI versija. Tas atstāts nemainīts; pievienojiet komentārus ar šo versiju. | Файл рецензии {name} записан более новой версией SAI. Он оставлен без изменений; добавляйте комментарии в той версии. |
+| `review.state.newer` | The review file {name} was written by a newer version of SAYVIQ. It was left unchanged; add comments with that version. | Recenzijas failu {name} ir rakstījusi jaunāka SAYVIQ versija. Tas atstāts nemainīts; pievienojiet komentārus ar šo versiju. | Файл рецензии {name} записан более новой версией SAYVIQ. Он оставлен без изменений; добавляйте комментарии в той версии. |
 | `review.state.other_project` | The review file {name} belongs to another project. It was left unchanged; no comment can be added until it is moved or renamed. | Recenzijas fails {name} pieder citam projektam. Tas atstāts nemainīts; komentārus nevar pievienot, kamēr tas nav pārvietots vai pārdēvēts. | Файл рецензии {name} относится к другому проекту. Он оставлен без изменений; комментарии нельзя добавить, пока он не перемещён или не переименован. |
 | `review.author` | Your name | Jūsu vārds | Ваше имя |
 | `review.author_hint` | Saved with each comment | Tiek saglabāts ar katru komentāru | Сохраняется с каждым комментарием |

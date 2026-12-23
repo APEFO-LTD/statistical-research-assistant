@@ -34,6 +34,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 
 import flet as ft  # noqa: E402
 
+import app_identity  # noqa: E402
 import app_preferences  # noqa: E402
 from test_stage368_acceptance import T, folder_of  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
@@ -514,7 +515,7 @@ class DriverGeometryTests(unittest.TestCase):
 
 
 PROGRAM = {"hwnd": 100, "pid": 7, "class": e2e.FLUTTER_WINDOW_CLASS,
-           "title": "SAI — Scientific Analysis Interface"}
+           "title": app_identity.DISPLAY_NAME}
 # CI run 50874100761: the runner's console window in front of the program
 # after a restart (step 192's screenshot), from (55, 45) to (1085, 672).
 CONSOLE = {"hwnd": 200, "pid": 9, "class": "CASCADIA_HOSTING_WINDOW_CLASS",
@@ -783,7 +784,7 @@ class DriverFrontTests(unittest.TestCase):
                                 False)):
             gui = DriverGeometryTests.gui(self, MAXIMIZED, elements)
             gui.close_menus = lambda: None
-            gui.win.window_text = lambda: "SAI — Scientific Analysis Interface"
+            gui.win.window_text = lambda: app_identity.DISPLAY_NAME
             # No real window is maximized on a Windows runner.
             with mock.patch("ctypes.windll", create=True), \
                     mock.patch.object(e2e.time, "sleep"), \
