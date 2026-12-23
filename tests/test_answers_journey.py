@@ -268,6 +268,34 @@ class JourneyTests(Case):
         ws.click("answers-count")
         self.assertEqual(ws.app.session.results[-2].run.result.quantity("respondents").value, 6)
 
+    def test_two_questionnaires_with_the_same_keys_keep_their_own_answers(self):
+        """Version 2 of a questionnaire is a new one: ``sources_1`` can be
+        another answer there. In a project and without one."""
+        reworded = [dict(q) for q in STUDENTS]
+        reworded[2] = {**reworded[2], "options": [
+            "Textbooks", "University library", "Open-access journals", "Course materials",
+            "AI assistant", "None of these"]}
+        answers = ([["University library"], "No", None],)
+        for in_project in (False, True):
+            with self.subTest(project=in_project):
+                ws = self.workspace()
+                if in_project:
+                    ws.app.projects.create("Fictional versions")
+                first = answered(ws.app.survey_root)
+                second = answered(ws.app.survey_root, reworded, answers)
+                for survey, label, count in ((first, "University library", 2),
+                                             (second, "Textbooks", 0),
+                                             (first, "University library", 2)):
+                    ws.app.navigate("questionnaires")
+                    ws.click(f"analyze-{survey.survey_id}")
+                    if ws.page.dialog is not None:
+                        ws.click("responses-use")
+                    definition = ws.app.session.response_sets[0]
+                    self.assertEqual(definition.answers[0].label, label)
+                    self.assertTrue(definition.holds)
+                    self.assertEqual(rs.tally(ws.app.session.df, definition).counts[0], count)
+                    self.assertEqual(len(ws.app.session.response_sets), 2)
+
     def test_from_a_file_to_the_report(self):
         """The customers of an online form: columns that look like one question,
         and a column with several answers in one cell."""

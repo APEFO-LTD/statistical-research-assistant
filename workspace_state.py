@@ -377,14 +377,22 @@ class ResearchSession:
     def offer_sets(self, definitions) -> None:
         """Questions with several answers that came with the data (from an
         SPSS file, a codebook or a questionnaire). One whose columns are a
-        question already is not added again."""
+        question already is not added again; a questionnaire's own definition,
+        which holds, takes the place of one that nobody has confirmed (of
+        another questionnaire whose questions have the same keys)."""
         from response_sets import identifier
 
-        sets, known = list(self.response_sets), {d.columns for d in self.response_sets}
+        sets = list(self.response_sets)
         for d in definitions:
-            if d.columns not in known:
-                sets.append(replace(d, name=identifier(d.name, [other.name for other in sets])))
-        if len(sets) > len(self.response_sets):
+            at = next((i for i, o in enumerate(sets) if o.columns == d.columns), None)
+            if at is None or d.holds and not sets[at].holds:
+                others = [other.name for i, other in enumerate(sets) if i != at]
+                d = replace(d, name=identifier(d.name, others))
+                if at is None:
+                    sets.append(d)
+                else:
+                    sets[at] = d
+        if sets != self.response_sets:
             self.set_response_sets(sets)
 
     def set_response_sets(self, definitions) -> None:

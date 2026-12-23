@@ -73,6 +73,8 @@ No answers are compared with each other and no *p* is calculated: the answers of
 | Several answers in one cell (`Shop; Delivery`) | *Make a column for each answer*, a step of data preparation that is kept in the data's history, then confirms |
 | Anything else | *Define a question* and choose the columns |
 
+**Projects made before.** They open as they were, and nothing is converted by itself. A dataset of responses from an older version has only the column with the list: *Make a column for each answer* splits it, or *Analyze responses* on the *Questionnaires* page loads the responses again with a column for each answer. That is a new version of the data, so results made with the old one say that the data changed. A published questionnaire never changes, so *None of these* needs a new one.
+
 ## 5. SPSS files
 
 SPSS keeps multiple response sets in an extension record of the system file (type 7, subtypes 7 and 19).
