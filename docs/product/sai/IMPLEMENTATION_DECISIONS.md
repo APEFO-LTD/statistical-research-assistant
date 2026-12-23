@@ -987,3 +987,28 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook).
 
 **Not in this slice:** a crosstab of a whole question by groups and tests for it; weights; rules for *who was asked* on several columns; the order of mentions; more than 12 options in the builder; a file exchanged with IBM SPSS Statistics; a native review of the Latvian and Russian texts.
+
+## D43. An answer that was given is kept
+
+**How it was found.** The CI of `7b086cf` (run 51383745323) failed in one of the 26 journeys of the installed program, the import of a scanned questionnaire: of three confirmations ticked one after another, the third was gone. The recording showed that the program had taken it back. Looking for the cause led to the form in which responses are given (Questionnaires → *Collect a response*), which lost more.
+
+| What a person did | What the program kept |
+|---|---|
+| Ticked a box or chose from a list while the program was still busy with the one before | Nothing: it drew the page as it knew it before, which put the field back, and then read the field |
+| Typed an answer in the form of a response: a number, a text, a date | **Its first character.** The form made all its fields again after every letter, and the window lost the field with the caret |
+| Answered quickly in that form | The first of the answers |
+| Answered a scale on which another question depends | That question was never asked, because the text `4` was compared with the number 3. If it was required, the response could not be saved |
+
+All four are as old as the research workspace (Stage 33). The first needs a slow moment and was seen once in the CI runs read. The second happened every time. The Windows journey types the ages 30, 31 and 32, and the file that CI keeps has 3, 3 and 3: the journey counted the responses and did not compare them. The classic interface is not affected, because its form keeps its fields.
+
+**Decisions**
+
+- **The handler of a tick or a choice gets what was given.** The event carries it; the field may have been put back meanwhile. One function does this for every tick and list of the workspace (`workspace_components.given`), and draws the page again in that case only, so that the screen and the record agree.
+- **Typed text is left alone there.** Its field can be ahead of the event, with the next letters in it already; writing the event's text back would take letters away. On a page that is drawn again, text typed within the same busy moment as a tick can still go back to what it was. It is seen on the screen, and nothing else is recorded than what the screen shows.
+- **The form makes each field once and keeps it.** It shows and hides questions, and it takes ticks back itself where *None of these* excludes them.
+- **Which questions are asked is one rule** (`survey_storage.questions_asked`), with the values as they are stored. The classic form and the workspace's form share the conversion.
+- **What only a window can show is tested in a window.** Two browser checks run in CI: a typed answer, and three ticks faster than the program. The Windows journey now compares the stored answers with those it gave.
+
+**Responses that were collected before.** An answer typed in the workspace's form with an earlier build is its first character only, unless the person saw it and typed again. The program cannot recognise or restore such answers: 3 may be a true answer. They have to be compared with their source or collected again. Ticked and chosen answers are stored as the screen showed them.
+
+**Pinned by** `tests/test_given_while_busy.py` (on Flet's own session, in the order in which its server takes the messages), `collect-types-an-answer` and `ticks-while-busy` in `tools/workspace_state_checks.py`, and the journey *responses*.

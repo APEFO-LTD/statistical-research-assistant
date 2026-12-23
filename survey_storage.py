@@ -313,6 +313,41 @@ def question_is_visible(question: dict, answers: dict[str, Any]) -> bool:
     return parent > compare if op == "greater" else parent < compare
 
 
+def context_value(question: dict[str, Any], value):
+    """An answer as a form holds it, as a condition compares it: the code of
+    a scale and a number are numbers, as in the stored response. None: no
+    answer (yet), or none that can be compared."""
+    if value is None or value == "":
+        return None
+    if question["kind"] in {"likert5", "likert7", "rating_scale"}:
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            return None
+    if question["kind"] == "number":
+        try:
+            return float(value)
+        except (ValueError, TypeError):
+            return None
+    return value
+
+
+def questions_asked(questions: list[dict[str, Any]], answers: dict[str, Any]) -> set[str]:
+    """The keys of the questions a respondent sees after ``answers``. A
+    question that is not asked has no answer, so one that depends on it is
+    not asked either (as :func:`submit_response` stores them)."""
+    earlier: dict[str, Any] = {}
+    asked = set()
+    for question in questions:
+        key = question["key"]
+        if question_is_visible(question, earlier):
+            asked.add(key)
+            earlier[key] = context_value(question, answers.get(key))
+        else:
+            earlier[key] = None
+    return asked
+
+
 def _database(root: Path, survey_id: str) -> Path:
     if not re.fullmatch(r"[0-9a-f]{32}", survey_id):
         raise ValueError("Invalid survey identifier.")

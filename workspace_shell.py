@@ -258,7 +258,7 @@ class WorkspaceApp:
     def ui(self) -> wc.Ui:
         return wc.Ui(tk.palette(self.session.theme, self.session.accent), self.session.language,
                      self.session.corners, text_scale=self.text_scale / 100,
-                     typeface=self.typeface)
+                     typeface=self.typeface, redraw=self.render)
 
     def t(self, key: str, **values) -> str:
         return self.ui.t(key, **values)

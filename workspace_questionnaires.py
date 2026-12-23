@@ -92,8 +92,12 @@ def scale_library(language: str, draft: list[dict]) -> list[tuple[str, str, dict
 
 
 def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: int | None = None,
-                        width: int | None = None) -> ft.Control:
-    """One question rendered with the control a respondent will use."""
+                        width: int | None = None, stays: bool = False) -> ft.Control:
+    """One question rendered with the control a respondent will use.
+
+    ``stays``: this control is kept on screen after an answer (the form in
+    which a response is given), so it shows itself which other answers a
+    tick takes back; the preview is drawn again by its page."""
     from survey_storage import choose_answer, likert_choices
 
     kind = question.get("kind")
@@ -105,7 +109,7 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
     def radio(options: list[tuple[str, str]]):
         return ft.RadioGroup(
             value=None if value is None else str(value),
-            on_change=lambda e: on_change(key, e.control.value),
+            on_change=wc.given(ui, lambda e: on_change(key, e.control.value)),
             content=ft.Column([ft.Radio(value=v, label=label,
                                         label_style=ft.TextStyle(size=ui.size(14),
                                                                  color=ui.p.text))
@@ -116,12 +120,23 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
         controls.append(radio([(o, o) for o in question.get("options", [])]))
     elif kind == "multiple_choice":
         chosen = list(value or [])
-        controls.append(ft.Column([
-            wc.checkbox(ui, option, option in chosen,
-                        on_change=lambda e, o=option: on_change(
-                            key, choose_answer(question, chosen, o, bool(e.control.value))),
-                        data=f"answer-{key}-{option}")
-            for option in question.get("options", [])], spacing=0))
+        boxes: dict[str, ft.Checkbox] = {}
+
+        def ticked(option: str, tick: bool) -> None:
+            answer = choose_answer(question, [o for o, box in boxes.items() if box.value],
+                                   option, tick)
+            if stays:
+                for other, box in boxes.items():
+                    if bool(box.value) != (other in answer):
+                        box.value = other in answer
+            on_change(key, answer)
+
+        for option in question.get("options", []):
+            boxes[option] = wc.checkbox(
+                ui, option, option in chosen,
+                on_change=lambda e, o=option: ticked(o, bool(e.control.value)),
+                data=f"answer-{key}-{option}")
+        controls.append(ft.Column(list(boxes.values()), spacing=0))
     elif kind in SCALE_KINDS:
         try:
             options = [(str(code), label) for code, label in likert_choices(question)]
@@ -705,26 +720,30 @@ class QuestionnairesPage:
                        title=ui.t("q.saved_list"), data="q-published")
 
     def _collect(self, survey):
+        """The form in which a response is given. Every field is made once
+        and stays: a person who types keeps the caret, and one who answers
+        quickly keeps every answer. (It used to make all fields again after
+        each letter and each tick: of a typed answer only the first letter
+        was kept.)"""
+        from survey_storage import questions_asked
+
         ui = self.app.ui
         answers: dict = {}
-        holder = ft.Column(scroll=ft.ScrollMode.AUTO, height=460, width=560, spacing=tk.SPACE_2)
         message = ft.Text("", size=ui.size(13), color=ui.p.danger)
-
-        def redraw():
-            from survey_storage import question_is_visible
-
-            holder.controls = [
-                respondent_question(ui, q, answers.get(q["key"]), change, number=i + 1)
-                for i, q in enumerate(survey.questions) if question_is_visible(q, answers)
-            ]
 
         def change(key, value):
             answers[key] = value
-            redraw()
-            try:
-                self.app.page.update()
-            except Exception:
-                pass
+            show()
+            self.app.page.update()
+
+        def show():
+            asked = questions_asked(survey.questions, answers)
+            for name, field in fields.items():
+                if field.visible != (name in asked):
+                    field.visible = name in asked
+
+        fields = {q["key"]: respondent_question(ui, q, None, change, number=i + 1, stays=True)
+                  for i, q in enumerate(survey.questions)}
 
         def submit(e=None):
             from survey_storage import submit_response
@@ -739,7 +758,9 @@ class QuestionnairesPage:
             self.feedback = (ui.t("run.done"), "success")
             self.app.render()
 
-        redraw()
+        show()
+        holder = ft.Column(list(fields.values()), scroll=ft.ScrollMode.AUTO, height=460, width=560,
+                           spacing=tk.SPACE_2)
         self.app.page.show_dialog(ft.AlertDialog(
             title=wc.heading(ui, survey.title, tk.TYPE_TITLE_S),
             content=ft.Column([holder, message], tight=True),

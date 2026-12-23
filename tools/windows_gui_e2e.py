@@ -2219,6 +2219,14 @@ def journey_responses(gui: Gui, work: Path, journey: Journey) -> None:
                                                  kind="json")
         rows = (work / "pilot_responses.csv").read_text(encoding="utf-8-sig").strip().splitlines()
         expect(len(rows) == 4, f"3 responses expected in the CSV, found {len(rows) - 1}")
+        # What was typed is what is stored: up to run 51383745323 the form kept
+        # one digit of a typed number, and this journey did not look.
+        from csv import DictReader
+
+        stored = [(r["age"], r["group"], r["stress_q1"]) for r in DictReader(rows)]
+        journey.facts["stored_answers"] = stored
+        expect(stored == [("30", "A", "2"), ("31", "B", "4"), ("32", "A", "3")],
+               f"the stored age, group and rating are not those given: {stored}")
     with journey.step("analyze the responses: asked first, explicitly named"):
         gui.click(T("q.analyze_responses"), control_type="Button", index=0)
         gui.click(T("responses.use"), control_type="Button")

@@ -6,9 +6,10 @@ Each check serves a scenario from ``tools/workspace_scenarios.py`` in a Flet
 web preview and drives it with ``tools/e2e_web_state.js`` (Playwright
 Chromium, through Flutter's accessibility tree) the way a person would:
 scroll and tick a checkbox, type into a field, select item 60 of a
-120-item questionnaire and edit it, open a section and tick inside it. The
-page must not jump, lose the keyboard focus or the typed text, or close the
-section. Fictional data only. Stage 34.5, issue #30.
+120-item questionnaire and edit it, open a section and tick inside it, tick
+faster than a busy program answers. The page must not jump, lose the
+keyboard focus, the typed text or a tick, or close the section. Fictional
+data only. Stage 34.5, issue #30.
 
 The pointer checks hover one control of each clickable kind (sidebar item,
 context chip, journey step, result card, buttons, segmented switch,
@@ -167,6 +168,14 @@ CHECKS = (
     ("projects-open-from-home", "projects", "effect",
      _labels_with("=", "project.open", "project.dashboard_subtitle"),
      lambda r: not r["shown_before"] and r["shown_after"]),
+    # A typed answer in the form of a response (only its first letter was
+    # kept: the form made its fields again after each letter).
+    ("collect-types-an-answer", "collect-form", "type", "Fictional answer",
+     lambda r: r["kept_everything"]),
+    # Three confirmations ticked faster than a busy program handles them
+    # (the third was taken back, CI run 51383745323).
+    ("ticks-while-busy", "import-busy", "ticks", "",
+     lambda r: r["ticked"] == 3 and r["shown"] == ["true"] * 3),
     # SAI (D29): the Handbook beside the page stays where it is being read
     # while the page behind it is rebuilt by a tick.
     ("handbook-beside-keeps-its-place", "handbook-beside", "beside", _handbook_link,

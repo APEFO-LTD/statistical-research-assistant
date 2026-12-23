@@ -193,6 +193,10 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - *Not verified:* a file exchanged with IBM SPSS Statistics; the new pages on a Windows desktop and with Narrator; the Latvian and Russian texts by native speakers.
   - *Planned, not started:* a crosstab of such a question by groups; weights.
   - Changed on the way: responses bring the questionnaire's wording and value labels into the dataset; their CSV writes `1`, not `1.0`.
+- **An answer that was given is kept** (D43): four faults found after a failed CI journey, all as old as the workspace.
+  - In the form of a response only the first character of a typed answer was kept, quick answers were lost, and a question that depends on a scale was never asked.
+  - Anywhere in the workspace, a tick or a choice made while the program was busy could be taken back.
+  - **Typed answers collected in that form with an earlier build have to be checked against their source** (D43, *Responses that were collected before*).
 - **The roadmap reconciled** with what the program has, and the owner's future directions of 2026-12-23 recorded there: web survey, research requirements assistant, statistical expansion, AI integration, web research workspace, positioning. None of them is started. *SAYVIQ* is recorded as the working public-facing brand; the application still shows *SAI*, and no identifier or project format was migrated.
 
 ## Remaining (in order)
@@ -340,6 +344,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - Signing is not configured (owner-controlled keys).
 - Q5 (trademark), and Q8–Q11, are open (D3).
 - *SAI* is a temporary internal codename (D25): the public name is the owner's decision, and nothing irreversible is published under the SAI name before it.
+- Typed answers collected in the workspace's form of a response before D43 are their first character only; the program cannot tell which (D43).
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
 ## Next action
@@ -360,9 +365,9 @@ On `93a6d3c` the driver fix for another program in front passed gui-journeys. Tw
 
 **The Research Handbook milestone (D29–D33) is done** and stops here. The product website is a separate project with its own repository; nothing of it is in this one.
 
-**Numbers in the report (D34)**, **the results in the language of the report (D35)**, **the results on the screen in the interface's language (D36)**, **the layout of the Word files (D37)**, **the requirements of a programme (D38)**, **the figures drawn for the page (D39)** and **two decimals in the report (D40)** are the milestones the owner chose next. All seven are done; the work stops here.
+**Numbers in the report (D34)**, **the results in the language of the report (D35)**, **the results on the screen in the interface's language (D36)**, **the layout of the Word files (D37)**, **the requirements of a programme (D38)**, **the figures drawn for the page (D39)** **two decimals in the report (D40)**, **the corrected Handbook (D41)** and **questions with several answers (D42)** are the milestones the owner chose next. All nine are done, with the repairs of D43; the work stops here.
 
-Next: the owner chooses the next milestone. Nothing after D40 is started.
+Next: the owner chooses the next milestone. Nothing after D43 is started.
 
 Not started, for a later milestone, with no change to any statistical result:
 - the .xlsx export plan worked out only when the Data page's *Export* view is shown (D28);

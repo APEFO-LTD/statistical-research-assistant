@@ -106,6 +106,8 @@ All people and answers are invented (`tools/make_answer_examples.py`, fixed seed
 
 From a questionnaire: *Questionnaires* → template *Students / several answers* → publish → collect → *Analyze responses* → *Data → Several answers* → *Count the answers* → *Results* → *Add to report* → *Reports* → Word.
 
+The form behind *collect* lost typed and quick answers until D43; responses typed in it with an earlier build have to be checked (`IMPLEMENTATION_DECISIONS.md`, D43).
+
 From a file: *Data* → sample *Customers* → *Several answers* → take the suggested question → say what the empty rows mean → confirm → *Make a column for each answer* for the other question → confirm → *Count the answers*.
 
 `tests/test_answers_journey.py` does both in the program, in Latvian and English, and `test_the_workbook_has_what_is_needed_to_count_the_same_again` counts everything again from an exported workbook alone.

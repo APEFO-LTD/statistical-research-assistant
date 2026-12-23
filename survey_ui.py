@@ -37,7 +37,7 @@ from desktop_button_style import style_buttons
 from survey_storage import (
     validate_questions, create_survey, get_survey, list_surveys,
     choose_answer, submit_response, response_count, responses_dataframe, export_survey_responses,
-    question_is_visible, likert_choices,
+    context_value, question_is_visible, likert_choices,
     reorder_questions, reorder_sections, section_blocks, validate_page_answers,
 )
 
@@ -2169,22 +2169,6 @@ def build_survey_workspace(
             ]
         value = entry["input"].value
         return bool(value) if q["kind"] == "consent" else value
-
-    def context_value(question, value):
-        if value is None or value == "":
-            return None
-        kind = question["kind"]
-        if kind in {"likert5", "likert7", "rating_scale"}:
-            try:
-                return int(value)
-            except (ValueError, TypeError):
-                return None
-        if kind == "number":
-            try:
-                return float(value)
-            except (ValueError, TypeError):
-                return None
-        return value
 
     def make_form(questions, *, mode):
         """Build a respondent form with topic headings and local page navigation."""

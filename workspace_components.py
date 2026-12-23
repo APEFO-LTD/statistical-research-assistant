@@ -13,6 +13,7 @@ Rules every component follows (docs/UX_STAGE33_SPEC.md §7):
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import inspect
 from typing import Callable, Iterable
@@ -33,6 +34,7 @@ class Ui:
     corners: str = "windows"
     text_scale: float = 1.0
     typeface: str = tk.DEFAULT_TYPEFACE
+    redraw: Callable[[], None] | None = None     # draws the page again (see given())
 
     def t(self, key: str, **values) -> str:
         return translate(self.language, key, **values)
@@ -95,6 +97,55 @@ def handler(fn: Callable, *args) -> Callable:
     else:
         def run(e=None):
             fn(*args)
+    return run
+
+
+class _Left:
+    """A field as the researcher left it: its value is the one given."""
+
+    def __init__(self, control, value):
+        self._control, self.value = control, value
+
+    def __getattr__(self, name):
+        return getattr(self._control, name)
+
+
+def given(ui: Ui, handle: Callable | None) -> Callable | None:
+    """``handle``, the handler of a tick or a choice, with what was given.
+
+    The window shows a tick at once and sends it. A program that is busy
+    with the one before first draws the page as it knew it then: that puts
+    the field back, on the screen too, and a handler that reads
+    ``e.control.value`` finds the old value. The third of three
+    confirmations was lost that way (CI run 51383745323). The event still
+    carries what was given: the handler reads that, and the page is drawn
+    once more, so that the screen says the same.
+
+    Not for typed text: its field can be ahead of the event, with the next
+    letters in it already."""
+    if handle is None:
+        return None
+
+    def as_left(e):
+        value, control = getattr(e, "data", None), getattr(e, "control", None)
+        if value is None or control is None or control.value == value:
+            return None
+        event = copy.copy(e)
+        event.control = _Left(control, value)
+        return event
+
+    if inspect.iscoroutinefunction(handle):
+        async def run(e):
+            event = as_left(e)
+            await handle(event or e)
+            if event is not None and ui.redraw is not None:
+                ui.redraw()
+    else:
+        def run(e):
+            event = as_left(e)
+            handle(event or e)
+            if event is not None and ui.redraw is not None:
+                ui.redraw()
     return run
 
 
@@ -514,7 +565,7 @@ def dropdown(ui: Ui, label: str, options: list[tuple[str, str]], value: str | No
     return ft.Dropdown(
         label=label, value=value, width=width, data=data, disabled=disabled,
         options=[ft.DropdownOption(key=k, text=v) for k, v in options],
-        on_select=on_select, border_radius=ui.radius("control"),
+        on_select=given(ui, on_select), border_radius=ui.radius("control"),
         border_color=ui.p.border_strong, focused_border_color=ui.p.focus,
         text_size=ui.size(14), tooltip=tooltip, dense=False,
     )
@@ -543,7 +594,7 @@ def wide(field: ft.Control) -> ft.Row:
 def checkbox(ui: Ui, label: str, value: bool = False, on_change=None, *,
              data=None, disabled: bool = False) -> ft.Checkbox:
     return ft.Checkbox(
-        label=label, value=value, on_change=on_change, data=data, disabled=disabled,
+        label=label, value=value, on_change=given(ui, on_change), data=data, disabled=disabled,
         label_style=ft.TextStyle(size=ui.size(14), color=ui.p.text),
         active_color=ui.p.accent, check_color=ui.p.on_accent,
     )

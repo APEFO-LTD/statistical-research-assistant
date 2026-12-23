@@ -3,6 +3,7 @@
 //   node tools/e2e_web_state.js scroll <url> <out.json>
 //   node tools/e2e_web_state.js type   <url> <out.json> <text>
 //   node tools/e2e_web_state.js affordance <url> <out.json> <role:label>...
+//   node tools/e2e_web_state.js ticks  <url> <out.json>
 //
 // Drives a running Flet web preview with Playwright Chromium through Flutter's
 // accessibility tree (the same semantics a screen reader uses), like a user:
@@ -108,6 +109,26 @@ async function typeCheck(url, text) {
     });
     return { typed: text, focused_tag: focus.tag, focused_value: focus.value,
              kept_everything: focus.value === text, label: fields[0].label };
+  } finally {
+    await browser.close();
+  }
+}
+
+// ticks: ticks every box on the page, one after another, and reports what the
+//   boxes show when the program has handled them all.
+async function ticksCheck(url, pause = 500) {
+  const { browser, page } = await openPage(url);
+  try {
+    const boxes = await semanticNodes(page, 'checkbox');
+    if (!boxes.length) throw new Error('no checkbox on the page');
+    for (const box of boxes) {
+      await page.mouse.click(box.x - box.w / 2 + 20, box.y);     // on the box itself
+      await page.waitForTimeout(pause);
+    }
+    await page.waitForTimeout(3000 + 2000 * boxes.length);
+    const after = await semanticNodes(page, 'checkbox');
+    return { ticked: boxes.length, before: boxes.map((b) => b.checked),
+             shown: after.map((b) => b.checked), labels: boxes.map((b) => b.label) };
   } finally {
     await browser.close();
   }
@@ -537,6 +558,7 @@ async function affordanceCheck(url, targets) {
     return;
   }
   const result = mode === 'scroll' ? await scrollCheck(url)
+    : mode === 'ticks' ? await ticksCheck(url)
     : mode === 'list' ? await listCheck(url, text, ' (edited)', fieldLabel || undefined,
                                          anchor || undefined)
       : await typeCheck(url, text);

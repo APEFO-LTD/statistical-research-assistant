@@ -31,7 +31,7 @@ SCENARIOS = (
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
     "data-master", "project-plan", "help-about", "results-checks", "data-export",
     "project-trace", "review", "handbook", "handbook-search", "handbook-article",
-    "handbook-beside",
+    "handbook-beside", "import-busy", "collect-form",
 )
 
 
@@ -325,6 +325,40 @@ async def apply(app, name: str) -> None:
         await page.open_bytes(psq_like_pdf(), "synthetic_strain_questionnaire.pdf")
         page.opened.add("imp-excluded")
         app.render()
+        return
+    if name == "import-busy":
+        # Step 4 of a review, in a program that needs a second to keep each
+        # change (a slow computer): the next ticks come before it is done.
+        import time
+
+        from synthetic_documents import psq_like_pdf
+
+        page = app.pages["import"]
+        app.navigate("import")
+        await page.open_bytes(psq_like_pdf(), "synthetic_strain_questionnaire.pdf")
+        page.step = "confirm"
+        app.render()
+        keep = page._autosave
+
+        def slowly():
+            time.sleep(1.0)
+            keep()
+
+        page._autosave = slowly
+        return
+    if name == "collect-form":
+        # The form in which a response is given, a typed answer first.
+        from survey_storage import create_survey
+
+        survey = create_survey(app.survey_root, "Fictional study habits", "Fictional items", [
+            {"key": "helped", "kind": "short_text", "prompt": "What helped you most (fictional)?"},
+            {"key": "sources", "kind": "multiple_choice", "prompt": "Where did you look?",
+             "options": ["Library", "Search engine", "None of these"],
+             "none_option": "None of these"},
+            {"key": "rested", "kind": "likert5", "prompt": "I wake up rested (fictional)."},
+        ])
+        app.navigate("questionnaires")
+        app.pages["questionnaires"]._collect(survey)
         return
     if name == "import-120":
         from synthetic_documents import numbered_items_pdf
