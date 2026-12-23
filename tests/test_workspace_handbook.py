@@ -148,7 +148,7 @@ class ArticleTests(_Case):
         ws.click("handbook-next")
         ws.click("handbook-contents")
         self.assertEqual(self.label(ws, "handbook-back"),
-                         f"Back: {rh.article_title('numbers-apa', 'en')}")
+                         f"Back: {rh.article_title('reporting-checklist', 'en')}")
         ws.click("handbook-back")
         ws.click("handbook-back")
         self.assertEqual(handbook.article_id, "report-structure")
@@ -169,6 +169,40 @@ class ArticleTests(_Case):
             self.assertEqual(web, {u for _, u in workspace_handbook.outside_links(article)})
             sources = {c.action.url for c in ws.find_all("handbook-source-")}
             self.assertEqual(sources, {rh.load("en").sources[k].url for k in article.sources})
+
+    def test_the_references_stand_as_apa_writes_them(self):
+        """D41: the entry with its italics, and the address in full."""
+        ws = self.workspace()
+        ws.app.pages["handbook"].read("two-groups")
+        book = rh.load("en")
+        shown = {c.semantics_label: c for c in ws.controls() if isinstance(c, ft.Text) and c.spans}
+        for number, key in enumerate(book.article("two-groups").sources, start=1):
+            source = book.sources[key]
+            with self.subTest(source=key):
+                entry = shown[source.label]
+                self.assertEqual([s.text for s in entry.spans if s.style and s.style.italic],
+                                 [s.text for s in source.spans if s.italic])
+                self.assertEqual(self.label(ws, f"handbook-source-{number}"), source.url)
+        text = " ".join(shown)
+        self.assertIn("(Delacre et al., 2017)", text)
+
+    def test_the_contents_say_what_nobody_has_reviewed_yet(self):
+        for language, native in (("en", False), ("lv", True), ("ru", True)):
+            ws = self.workspace(language=language)
+            ws.app.navigate("handbook")
+            with self.subTest(language=language):
+                self.assertEqual(ws.find("handbook-review").value,
+                                 T["handbook.review"][rh.LANGS.index(language)])
+                self.assertEqual(bool(ws.find_all("handbook-draft")), native)
+
+    def test_a_worked_example_opens_its_data_and_stays_beside_them(self):
+        ws = self.workspace()
+        handbook = ws.app.pages["handbook"]
+        handbook.read("two-groups")
+        self.assertEqual(ws.find("handbook-sample-note").value, T["handbook.sample_note"][0])
+        ws.click("handbook-sample")
+        self.assertEqual((ws.app.route, ws.app.session.source_name), ("data", "handbook_study.csv"))
+        self.assertEqual(handbook.pane_article, "two-groups")
 
     def test_a_link_in_the_text_opens_its_article(self):
         ws = self.workspace()
@@ -667,7 +701,7 @@ class TutorialTests(_Case):
                                 ("engagement", "corr_eng", "eng"), ("exam_2", "corr_exam", "exam")):
             row = rows[name]
             self.assertEqual(row["r"].replace("-", "−"), self.value(f"{key}.r"))
-            self.assertEqual(row["p (raw)"], self.value(f"{key}.p").removeprefix("= "))
+            self.assertEqual(row["p (unadjusted)"], self.value(f"{key}.p").removeprefix("= "))
             self.assertEqual(row["p (Holm)"], self.value(f"holm.{holm}").removeprefix("= "))
         ws.app.navigate("analyze")
         ws.segment("analyze-mode", "guided")

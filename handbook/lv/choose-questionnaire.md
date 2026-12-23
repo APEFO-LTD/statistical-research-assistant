@@ -14,19 +14,19 @@ Gatava anketa ietaupa darbu un ļauj salīdzināt rezultātus ar agrākiem pēt�
 
 ## Ja adaptējat paši
 
-Tulkojums vien nav adaptācija. Starptautiskās testu komisijas vadlīnijas prasa vairāk: neatkarīgus tulkojumus, salīdzinājumu ar oriģinālu, izmēģinājumu ar dažiem mērķgrupas cilvēkiem un jaunus pierādījumus, ka skala darbojas. Noslēguma darbam vispirms pārrunājiet, vai tas ir paveicams.
+Tulkojums vien nav adaptācija. Starptautiskās testu komisijas vadlīnijas prasa vairāk: neatkarīgus tulkojumus, salīdzinājumu ar oriģinālu, izmēģinājumu ar dažiem mērķgrupas cilvēkiem un jaunus pierādījumus, ka skala darbojas [@itc2018]. Noslēguma darbam vispirms pārrunājiet, vai tas ir paveicams.
 
 ## Ticamība un validitāte
 
-- **Ticamība (drošums):** vai skala atkal dotu līdzīgus rādītājus? Skat. [Ticamība: α un ω](reliability.md).
-- **Validitāte (pamatotība):** vai tā mēra to, kas tai jāmēra? Neviens atsevišķs skaitlis to nerāda. To pamato teorija, sakarības ar citiem mērījumiem un cilvēki, ar kuriem skala pārbaudīta.
+- **Ticamība (drošums):** cik precīzi ir rādītāji? Viena tās daļa ir, vai apgalvojumi turas kopā, cita – vai tie paši cilvēki pēc mēneša iegūst līdzīgu rādītāju. Skat. [Ticamība: α un ω](reliability.md).
+- **Validitāte (pamatotība):** vai rādītāji nozīmē to, kas tiem jānozīmē, jūsu nolūkam un jūsu cilvēkiem? Neviens atsevišķs skaitlis to nerāda [@messick1995]. To pamato teorija, sakarības ar citiem mērījumiem un cilvēki, ar kuriem skala pārbaudīta. Arī ticama skala var mērīt nepareizo.
 
 ## Kas jāziņo
 
 1. Nosaukums, autori, gads un valodas versija.
 2. Apgalvojumu skaits, atbilžu skala un apgalvojuma piemērs, ja licence to atļauj.
 3. Rādītāja iespējamais diapazons un tas, ko nozīmē augsts rādītājs.
-4. Autoru norādītā ticamība un ticamība jūsu izlasē.
+4. Autoru norādītā ticamība un ticamība jūsu izlasē [@appelbaum2018].
 
 > [!NOTE]
 > Programma var izveidot anketu vai tās melnrakstu no Word vai PDF faila. Tā nepārbauda, vai jūs drīkstat tekstu izmantot.

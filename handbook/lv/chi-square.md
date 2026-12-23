@@ -12,16 +12,18 @@ Programma saskaita cilvēkus katrā tabulas šūnā un salīdzina šos *novērot
 ## Vispirms pārbaudiet
 
 - Katrs cilvēks ir saskaitīts vienu reizi.
-- Sagaidāmie biežumi nav pārāk mazi. Ja kāds ir zem 5, programma brīdina. Tabulai ar divām rindām un divām kolonnām tā tad pievieno Fišera eksakto testu.
+- Sagaidāmie biežumi nav pārāk mazi. Ja kāds ir zem 5, programma brīdina; tā ir piesardzīga sena likuma forma [@cochran1954]. Tabulai ar divām rindām un divām kolonnām tā tad pievieno Fišera eksakto testu.
 
 ## Piemērs
+
+*Rokasgrāmatas pētījums*: `course_format` un `passed_first_try`.
 
 > Pirmajā reizē eksāmenu nokārtoja {{chi.onsite_pct|local}}% klātienes un {{chi.online_pct|local}}% tiešsaistes studentu. Atšķirība nebija statistiski nozīmīga, χ²({{chi.df}}, *N* = {{chi.n}}) = {{chi.chi2|local}}, *p* {{chi.p|local}}, Kramēra *V* = {{chi.v|local}}.
 
 ## Kā to lasīt
 
 - Norādiet procentus. χ² viens pats neko nepasaka par lielumu un virzienu.
-- Kramēra *V* ir no 0 līdz 1. Tā nozīme ir atkarīga no tabulas lieluma, tāpēc nelietojiet visām tabulām vienus un tos pašus apzīmējumus.
+- Kramēra *V* ir no 0 līdz 1. Tā nozīme ir atkarīga no tabulas lieluma, tāpēc nelietojiet visām tabulām vienus un tos pašus apzīmējumus [@cohen1988].
 - Lielākā tabulā meklējiet šūnas, kurās novērotie un sagaidāmie biežumi atšķiras visvairāk.
 
 > [!WARNING]

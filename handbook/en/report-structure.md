@@ -3,7 +3,7 @@ title: What a results chapter contains
 summary: Method and results section by section, and where the program gives you the pieces.
 keywords: thesis, results section, method section, structure, write up, APA, JARS, chapter, discussion, report
 ---
-A reader should be able to follow what you did, and to repeat it. The order below suits most theses in the social, health and business sciences. Your programme may prescribe another one.
+A reader should be able to follow what you did, and to repeat it [@appelbaum2018]. The order below suits most theses in the social, health and business sciences. Your programme may prescribe another one. What each part has to contain is in the [Reporting checklist](reporting-checklist.md).
 
 ## Method
 

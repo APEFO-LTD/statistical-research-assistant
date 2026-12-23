@@ -3,7 +3,7 @@ title: Making the analysis reproducible
 summary: What to keep and what to hand over so that another person gets the same numbers.
 keywords: reproducibility, provenance, SHA-256, seed, bundle, version, open science, replication, supervisor, R code
 ---
-An analysis is reproducible when someone else takes your data and your description and gets your numbers. The first person to need this is usually you, three months later.
+An analysis is reproducible when someone else takes your data and your description and gets your numbers [@sandve2013]. The first person to need this is usually you, three months later.
 
 ## What the program records with each result
 
@@ -11,7 +11,7 @@ An analysis is reproducible when someone else takes your data and your descripti
 - The method, the variables, their confirmed levels and every option.
 - The *seed* of each random procedure, so that a bootstrap gives the same interval again.
 - The statements you confirmed, and when.
-- The versions of the program and its libraries.
+- The versions of the program and its libraries. Most tests are calculated with the open library SciPy [@scipy].
 
 You see this under *Provenance*. When the data change later, the result is marked as needing attention.
 

@@ -1,13 +1,17 @@
 ---
 title: Apstiprinošs un izpētes darbs
-summary: Kāpēc ir svarīgi, ko plānojāt pirms datu apskates, un kā godīgi ziņot par pārējo.
-keywords: pirmsreģistrācija, HARKing, p-hacking, post hoc, novirze, plāns, atklātība, preregistration
+summary: Kas šķir plānotu testu no atraduma, kas radies pa ceļam, un kāpēc saglabāts plāns nav priekšreģistrācija.
+keywords: priekšreģistrācija, pirmsreģistrācija, reģistrēts plāns, laika zīmogs, HARKing, p-hacking, post hoc, novirze, plāns, atklātība, preregistration
 ---
-*Apstiprinošs* tests pārbauda hipotēzi, kas uzrakstīta, pirms redzēti rezultāti. *Izpētes* darbs meklē likumsakarības un rosina hipotēzes. Noderīgi ir abi. Grūtības sākas, ja par otro ziņo kā par pirmo.
+*Apstiprinoša* analīze pārbauda hipotēzi ar metodi, kas noteikta, pirms kāds redzējis rezultātus. *Izpētes* analīze izvēlēta vai mainīta pēc datu apskates, vai arī tai nebija prognozes, ko pārbaudīt. Noderīgas ir abas [@tukey1980]. Grūtības sākas, ja par otro ziņo kā par pirmo.
+
+## Izpētē var būt arī testi
+
+Svarīgi ir tas, *kad* analīze izvēlēta, nevis tās formulas. Izpēte nav tikai grafiki: tajā var būt testi, intervāli un modeļi. Mainās tas, cik lielā mērā var uzticēties to *p* vērtībām. Norādītais kļūdas risks attiecas uz testu, kas izvēlēts neatkarīgi no datiem [@wagenmakers2012]. Ja izvēle izdarīta pēc datiem, *p* tikai apraksta: tā rāda, kurš atradums izceļas un ir jauna pētījuma vērts. Hipotēzi tā neapstiprina.
 
 ## Kāpēc tas ir svarīgi
 
-Ja salīdzina pietiekami daudz ko, kaut kas nejauši būs nozīmīgs. Ja ir 20 neatkarīgu testu un nav neviena īsta efekta, varbūtība iegūt vismaz vienu *p* zem .05 ir aptuveni 64%. Hipotēze, kas izdomāta šim vienam rezultātam, izskatās apstiprināta, bet tā nav. To sauc par *HARKing*: hipotēžu izvirzīšana, kad rezultāti jau zināmi.
+Ja salīdzina pietiekami daudz ko, kaut kas nejauši būs nozīmīgs. Pieņemsim, ka ir 20 *neatkarīgi* testi ar α = .05 un *neviena* īsta efekta nav: varbūtība iegūt vismaz vienu *p* zem .05 ir aptuveni 64%. Testi ar tiem pašiem cilvēkiem reti ir neatkarīgi, tāpēc precīzs skaitlis būs cits, bet grūtības paliek. Hipotēze, kas izdomāta šim vienam rezultātam, izskatās apstiprināta, bet tā nav. To sauc par *HARKing*: hipotēžu izvirzīšana, kad rezultāti jau zināmi [@kerr1998]. Tikpat kaitīgi ir izvēlēties vienu no vairākām analīzēm, kad visas jau redzētas [@simmons2011].
 
 ## Ko pieraksta programma
 
@@ -18,10 +22,13 @@ Ja salīdzina pietiekami daudz ko, kaut kas nejauši būs nozīmīgs. Ja ir 20 n
 
 Tas nav pārmetums. Plāni mainās labu iemeslu dēļ, un pierakstīts iemesls ir labākā aizstāvība.
 
+## Saglabāts plāns nav priekšreģistrācija
+
+- **Plāns jūsu projektā** ir pieraksts jums un darba vadītājam. Tā datums ņemts no jūsu datora pulksteņa, un fails ir jūsu rokās, tāpēc svešam cilvēkam tas neko nepierāda.
+- **Priekšreģistrācija** ir plāns, kas nodots neatkarīgam dienestam, pirms dati redzēti. Dienests pievieno laika zīmogu, ko nevarat mainīt, un adresi, kuru var atvērt ikviens lasītājs [@nosek2018]. Piemēri ir Open Science Framework (`osf.io`) un AsPredicted (`aspredicted.org`).
+
+Noslēguma darbam plāns ar datumu, ko apstiprinājis darba vadītājs, ir labs pieraksts, un bieži vairāk nekas netiek prasīts. Tā to arī sauciet, nevis par *priekšreģistrētu*. Ja pētījumu tiešām reģistrējāt, ierakstiet adresi plānā lapā *Projekts* un pasakiet, kuri dati tajā dienā jau bija.
+
 ## Kā to uzrakstīt
 
 > Salīdzinājums pa fakultātēm nebija plānots; tas pievienots pēc galveno rezultātu apskates un ir izpētes rakstura.
-
-## Pirmsreģistrācija
-
-Lielākam pētījumam publicējiet plānu pirms datu vākšanas, piemēram, platformā Open Science Framework (`osf.io`). Noslēguma darbam to pašu dod plāns ar datumu, ko apstiprinājis vadītājs.

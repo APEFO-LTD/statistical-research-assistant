@@ -57,9 +57,9 @@ def correlation_forest(family) -> bytes:
         fig.text(0.08, 0.93, f"{CORRELATION_METHODS[family.method]} Between {family.focal} and "
                  f"{len(rows)} Variables", style="italic", fontsize=11, va="top")
         ci_note = rows[0].ci_method if rows else ""
-        note = (f"Note. Dots are coefficients; lines are {family.ci_level:.0%} intervals "
-                f"({ci_note}). The dashed line marks no association. Correlation does not "
-                "establish causation.")
+        note = (f"Note. Dots are coefficients; lines are individual {family.ci_level:.0%} "
+                f"intervals ({ci_note}). The dashed line marks no association. Correlation does "
+                "not establish causation.")
         fig.text(0.08, 0.02, textwrap.fill(note, width=110), fontsize=8.5, va="bottom")
         fig.tight_layout(rect=(0.03, 0.12, 0.98, 0.88))
         return _png(fig)

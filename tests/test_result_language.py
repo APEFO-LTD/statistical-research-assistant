@@ -255,6 +255,7 @@ class TableTests(unittest.TestCase):
     # What a field of each kind can hold, and how it is written afterwards.
     NESTED = "Fisher z transformation"
     SAMPLES = {"": "x_1", "k": "x_1", "n": "1.25", "v": "< .001", "p": "p = .013", "l": "1.25, 2.50",
+               "pv": "= .031",
                "terms": "x_1, x_2 × x_1", "plus": "x_1 + x_2 × x_1", "own": "x_1: the first one"}
     # Lists of names, in English, Latvian and Russian.
     LISTS = {"names": ("x_2, x_1 and x_2", "x_2, x_1 un x_2", "x_2, x_1 и x_2"),
@@ -1027,9 +1028,13 @@ class ReportTests(ReportCase):
             self.assertTrue([text for text in texts if part in text], part)
         effects = next(table for table in Document(path).tables
                        if table.rows[0].cells[1].text == "Novērtējums")
-        self.assertEqual({cell.text for cell in effects.columns[4].cells if cell.text != "—"}
-                         - {"p", "< 0,001"}, {cell.text for cell in effects.columns[4].cells
-                                              if re.fullmatch(r"0,\d{3}", cell.text)})
+        # D41: the results have families too, so each p says whether it is adjusted.
+        for column, head, number in ((4, "p (bez korekcijas)", r"0,\d{3}"),
+                                     (5, "p (Holma korekcija)", r"0,\d{3}")):
+            cells = [cell.text for cell in effects.columns[column].cells if cell.text != "—"]
+            self.assertEqual(set(cells) - {head, "< 0,001"},
+                             {text for text in cells if re.fullmatch(number, text)})
+            self.assertGreater(len(cells), 2)
         footer = "".join(Document(path).sections[0].footer._element.itertext())
         self.assertIn(". lpp.", footer)
         self.assertEqual([(e.run.report, e.run.title, e.run.tables)

@@ -3,12 +3,12 @@ title: Efekta lielumi šajā programmā
 summary: Kurš efekta lielums pieder pie kuras metodes, ko tas nozīmē un kā vērtēt, vai tas ir liels.
 keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon kvadrāts, rangu biseriālais, Kramēra V, izredžu attiecība, mazs vidējs liels, praktiskā nozīme, effect size
 ---
-*p* vērtība pasaka, vai efekts ir pamanīts. Efekta lielums pasaka, cik tas ir liels. Norādiet abus.
+*p* vērtība pasaka, vai efekts ir pamanīts. Efekta lielums pasaka, cik tas ir liels. Norādiet abus [@effect].
 
 | Metode | Efekta lielums | Nozīme |
 |---|---|---|
 | Velča *t* tests | Hedžesa *g* | Vidējo starpība apvienotajās standartnovirzēs |
-| Manna–Vitnija *U* | Rangu biseriālais *r* | Pāru daļa, kur pirmā grupa ir augstāka, mīnus daļa, kur tā ir zemāka |
+| Manna–Vitnija *U* | Rangu biseriālais *r* [@kerby2014] | Pāru daļa, kur pirmā grupa ir augstāka, mīnus daļa, kur tā ir zemāka |
 | ANOVA, Velča ANOVA | η² | Dispersijas daļa starp grupām |
 | Kraskela–Volisa tests | η²H, programmā redzama kā *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): rangu dispersijas daļa starp grupām |
 | Pāru *t* tests | *d*z | Vidējā izmaiņa izmaiņu standartnovirzēs |
@@ -26,10 +26,10 @@ Tāda pati uzmanība vajadzīga pēc Kraskela–Volisa testa. Mācību grāmatā
 
 ## Vai tas ir liels?
 
-Koena vārdi *d* lielumam ir .20 mazs, .50 vidējs, .80 liels; *r* lielumam .10, .30 un .50. Viņš tos piedāvāja gadījumiem, kad nekas labāks nav zināms. Labāki orientieri ir:
+Koena [-@cohen1988] vārdi *d* lielumam ir .20 mazs, .50 vidējs, .80 liels; *r* lielumam .10, .30 un .50. Viņš tos piedāvāja gadījumiem, kad nekas labāks nav zināms. Labāki orientieri ir [@funder2019]:
 
 - efekti agrākos pētījumos par to pašu jautājumu;
-- mērvienības: {{welch.diff}} eksāmena punkti var izšķirt starp divām atzīmēm;
+- mērvienības: {{welch.diff}} punkti starp abām kursa formām *Rokasgrāmatas pētījumā* (`exam_2`) var izšķirt starp divām atzīmēm;
 - izmaksas: mazs bezmaksas pasākuma efekts tūkstošiem cilvēku var būt svarīgāks par lielu dārga pasākuma efektu.
 
 > [!NOTE]

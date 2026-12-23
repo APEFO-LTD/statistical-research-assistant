@@ -12,6 +12,8 @@ A topic names a field: *stress of students*. A research question names what you 
 - **Relation:** a difference, an association, a change or a description.
 - **Setting:** when and where (during the spring term).
 
+A title and an abstract should tell a reader the same [@appelbaum2018].
+
 ## From a word to a measurement
 
 Each variable needs a definition you can measure. *Stress* may be a questionnaire score, a hormone level or a teacher's rating, and these are three different studies. Write down the instrument, its range and what a high value means.

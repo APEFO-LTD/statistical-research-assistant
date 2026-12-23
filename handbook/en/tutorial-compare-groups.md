@@ -7,7 +7,7 @@ keywords: tutorial, t test, Welch, ANOVA, Games-Howell, compare groups, practice
 
 *Did on-site and online students reach different marks in the second exam?*
 
-1. Open the sample and confirm the levels as in [Tutorial 1](tutorial-first-look.md).
+1. Open the sample *Handbook study* and confirm the levels as in [Tutorial 1](tutorial-first-look.md).
 2. Go to *Analyze*, stay with *By question* and choose *Compare groups*.
 3. Choose `exam_2` as the outcome and `course_format` as the group variable.
 4. Read why the program recommends Welch’s *t* test.

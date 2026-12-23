@@ -5,6 +5,8 @@ keywords: APA stils, decimālzīmes, komats, nulle pirms komata, slīpraksts, no
 ---
 ## Cik ciparu aiz komata
 
+Tādi ir ierastie skaitļi APA stilā [@apa]. Piemēri ir no *Rokasgrāmatas pētījuma*.
+
 | Lielums | Cipari | Piemērs |
 |---|---|---|
 | Vidējie, standartnovirzes, *t*, *F*, χ² | 2 | *M* = {{exam2.mean|local}} |
@@ -15,7 +17,7 @@ keywords: APA stils, decimālzīmes, komats, nulle pirms komata, slīpraksts, no
 
 Noapaļojiet tikai beigās, nekad pa vidu.
 
-**Atskaite to izdara jūsu vietā.** Lapā *Atskaites* izvēlnē *Zīmes aiz komata* ir *Divas, p vērtībai trīs*. Katru skaitli noapaļo vienu reizi, no precīzās vērtības. Ja divām zīmēm tas ir par mazu, paliek pirmais cipars, piemēram, 0,003, jo 0,00 izskatītos pēc nulles. Izvēle *Kā aprēķināts, līdz trim* atstāj skaitļus, kādus rāda lapa *Rezultāti*.
+**Atskaite to izdara jūsu vietā.** Lapā *Atskaites* izvēlnē *Zīmes aiz komata* ir *Divas, p vērtībai trīs*. Katru skaitli noapaļo vienu reizi, no precīzās vērtības. Ja divām zīmēm tas ir par mazu, paliek pirmais cipars, piemēram, 0,003, jo 0,00 izskatītos pēc nulles. Ja *p* ar trim cipariem nonāktu uz .05 vai .01, tai ir vairāk ciparu, piemēram, .0497, lai būtu redzams, kurā pusē tā ir. Izvēle *Kā aprēķināts, līdz trim* atstāj skaitļus, kādus rāda lapa *Rezultāti*.
 
 ## Nulle un komats
 

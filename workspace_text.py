@@ -360,8 +360,8 @@ T: dict[str, tuple[str, str, str]] = {
                                   "Помочь сформулировать гипотезы"),
     "assistant.task.hypotheses.detail": (
         "H1 and H0 wording for your research question, never “proven”. Hypotheses written after seeing a result are exploratory.",
-        "H1 un H0 formulējumi jūsu pētījuma jautājumam, nekad “pierādīts”. Hipotēzes, kas uzrakstītas pēc rezultāta apskates, ir pētnieciskas (exploratory).",
-        "Формулировки H1 и H0 для вашего исследовательского вопроса, никогда не «доказано». Гипотезы, написанные после просмотра результата, — разведочные.",
+        "H1 un H0 formulējumi jūsu pētījuma jautājumam, nekad “pierādīts”. Hipotēzes, kas uzrakstītas pēc rezultāta apskates, ir izpētes hipotēzes (exploratory).",
+        "Формулировки H1 и H0 для вашего исследовательского вопроса, никогда не «доказано». Гипотезы, написанные после просмотра результата, — поисковые.",
     ),
     "assistant.task.report_structure": ("Help structure the report", "Palīdzēt strukturēt atskaiti",
                                         "Помочь структурировать отчёт"),
@@ -2648,10 +2648,17 @@ _SAI_TEXTS = {
         "teikums nav skaidrs, noteicošais ir angļu teksts.",
         "Этот перевод — черновик, который ещё не проверил носитель языка. Если предложение "
         "неясно, ориентируйтесь на английский текст."),
+    "handbook.review": (
+        "The statistics in the examples were compared with the program and the references with "
+        "their publishers’ records. No independent methodologist has reviewed the text yet.",
+        "Piemēru statistika salīdzināta ar programmu un literatūras ieraksti – ar izdevēju "
+        "datiem. Neatkarīgs metodologs tekstu vēl nav izskatījis.",
+        "Статистика примеров сверена с программой, а список литературы — с записями издателей. "
+        "Независимый методолог текст ещё не рецензировал."),
     "handbook.on_this_page": ("On this page", "Šajā rakstā", "В этой статье"),
     "handbook.see_also": ("See also", "Skatiet arī", "См. также"),
     "handbook.links": ("Documents and websites", "Dokumenti un vietnes", "Документы и сайты"),
-    "handbook.sources": ("Sources", "Avoti", "Источники"),
+    "handbook.sources": ("References", "Literatūra un avoti", "Литература и источники"),
     "handbook.previous": ("Previous: {title}", "Iepriekšējais: {title}", "Предыдущая: {title}"),
     "handbook.next": ("Next: {title}", "Nākamais: {title}", "Следующая: {title}"),
     "handbook.copy": ("Copy this wording", "Kopēt šo formulējumu", "Копировать эту формулировку"),
@@ -2670,25 +2677,25 @@ _SAI_TEXTS = {
         "Atvērt parauga datus",
         "Открыть пример данных"),
     "handbook.sample_note": (
-        "Opens the synthetic dataset of the tutorials.",
-        "Atver pamācību sintētisko datu kopu.",
-        "Открывает синтетический набор данных уроков."),
+        "Opens the synthetic dataset this article uses.",
+        "Atver sintētisko datu kopu, ko izmanto šis raksts.",
+        "Открывает синтетический набор данных этой статьи."),
     "handbook.sample_replaces": (
-        "Opens the synthetic dataset of the tutorials in place of {name}. The file itself is not "
-        "changed.",
-        "Atver pamācību sintētisko datu kopu {name} vietā. Pats fails netiek mainīts.",
-        "Открывает синтетический набор данных уроков вместо {name}. Сам файл не меняется."),
+        "Opens the synthetic dataset this article uses in place of {name}. The file itself is "
+        "not changed.",
+        "Atver šī raksta sintētisko datu kopu {name} vietā. Pats fails netiek mainīts.",
+        "Открывает синтетический набор данных этой статьи вместо {name}. Сам файл не меняется."),
     "handbook.sample_project": (
-        "Adds the synthetic dataset of the tutorials to the open project “{title}”. To keep that "
-        "project for your own data, close it first.",
-        "Pievieno pamācību sintētisko datu kopu atvērtajam projektam “{title}”. Ja projekts ir "
+        "Adds the synthetic dataset this article uses to the open project “{title}”. To keep "
+        "that project for your own data, close it first.",
+        "Pievieno šī raksta sintētisko datu kopu atvērtajam projektam “{title}”. Ja projekts ir "
         "jūsu pašu datiem, vispirms to aizveriet.",
-        "Добавляет синтетический набор данных уроков в открытый проект «{title}». Если проект — "
-        "для ваших данных, сначала закройте его."),
+        "Добавляет синтетический набор данных этой статьи в открытый проект «{title}». Если "
+        "проект — для ваших данных, сначала закройте его."),
     "handbook.sample_back": (
-        "The data are open. The tutorial is under Help (F1), on the Handbook card.",
-        "Dati ir atvērti. Pamācība ir sadaļā Palīdzība (F1), rokasgrāmatas kartītē.",
-        "Данные открыты. Урок — в «Справке» (F1), в карточке справочника."),
+        "The data are open. The article is under Help (F1), on the Handbook card.",
+        "Dati ir atvērti. Raksts ir sadaļā Palīdzība (F1), rokasgrāmatas kartītē.",
+        "Данные открыты. Статья — в «Справке» (F1), в карточке справочника."),
     "handbook.pdf_open": ("Open the PDF manual", "Atvērt PDF rokasgrāmatu", "Открыть PDF"),
     "handbook.pdf_save": ("Save the PDF manual…", "Saglabāt PDF rokasgrāmatu…", "Сохранить PDF…"),
     "handbook.pdf_opened": (
@@ -2716,9 +2723,11 @@ _SAI_TEXTS = {
         "Versija {version}, {date}. Programmas rokasgrāmatā ir tas pats teksts.",
         "Версия {version}, {date}. Справочник внутри программы содержит тот же текст."),
     "handbook.pdf_computed": (
-        "The statistics in the examples were computed by the program from synthetic data.",
-        "Piemēru statistiku aprēķināja pati programma no sintētiskiem datiem.",
-        "Статистику в примерах рассчитала сама программа по синтетическим данным."),
+        "The statistics in the examples were computed by the program from synthetic data, which "
+        "come with it.",
+        "Piemēru statistiku aprēķināja pati programma no sintētiskiem datiem, kas nāk tai līdzi.",
+        "Статистику в примерах рассчитала сама программа по синтетическим данным, которые к ней "
+        "приложены."),
     "handbook.pdf_universities": (
         "University documents are cited with links and dates. No university has reviewed or "
         "endorsed this manual.",
@@ -2989,10 +2998,13 @@ T.update({
         "Одних и тех же людей измерили дважды, поэтому тест работает с изменением у каждого человека.",
     ),
     "why.wilcoxon": (
-        "The measurements are ordinal: the Wilcoxon signed-rank test uses ranks of the within-person differences.",
-        "Mērījumi ir ordināli: Vilkoksona zīmju rangu tests izmanto personu iekšējo atšķirību rangus.",
-        "Измерения порядковые: критерий Уилкоксона использует ранги внутрииндивидуальных разностей.",
-    ),
+        "The measurements are ordinal: the Wilcoxon signed-rank test uses ranks of the "
+        "within-person differences. This takes for granted that the differences can be put in "
+        "order by size.",
+        "Mērījumi ir ordināli: Vilkoksona zīmju rangu tests izmanto personu iekšējo starpību "
+        "rangus. Tas pieņem, ka starpības var sakārtot pēc lieluma.",
+        "Измерения порядковые: критерий Уилкоксона использует ранги внутрииндивидуальных "
+        "разностей. Это предполагает, что разности можно упорядочить по величине."),
     "why.paired_t": (
         "The measurements are quantitative: the paired t-test estimates the mean within-person change with a confidence interval.",
         "Mērījumi ir kvantitatīvi: pāru t tests novērtē vidējo izmaiņu ar ticamības intervālu.",
@@ -3069,25 +3081,31 @@ T.update({
         "Ящичковая диаграмма и Q–Q-график по группам показывают форму, разброс и выбросы перед сравнением групп. Исследование не проверяет гипотезу; чтобы проверить, различаются ли группы, выберите «Сравнить группы».",
     ),
     "alt.mannwhitney": (
-        "Mann–Whitney U compares ranks (whole distributions) instead of means — useful when outliers dominate or means are not meaningful.",
-        "Manna–Vitnija U salīdzina rangus (visus sadalījumus), nevis vidējos — noderīgi, ja dominē izlēcēji vai vidējie nav jēgpilni.",
-        "U Манна–Уитни сравнивает ранги (распределения целиком), а не средние — полезно при выбросах или когда средние неинформативны.",
-    ),
+        "Mann–Whitney U answers another question: whether the values of one group tend to be "
+        "higher, not whether the means differ.",
+        "Manna–Vitnija U atbild uz citu jautājumu: vai vienas grupas vērtības mēdz būt "
+        "augstākas, nevis vai atšķiras vidējie.",
+        "U Манна–Уитни отвечает на другой вопрос: склонны ли значения одной группы быть выше, а "
+        "не различаются ли средние."),
     "alt.anova": (
         "Classic one-way ANOVA assumes equal variances in all groups.",
         "Klasiskā vienfaktora ANOVA pieņem vienādas dispersijas visās grupās.",
         "Классический однофакторный ANOVA предполагает равные дисперсии во всех группах.",
     ),
     "alt.kruskal": (
-        "Kruskal–Wallis H compares ranks across groups instead of means.",
-        "Kruskala–Volisa H salīdzina rangus grupās, nevis vidējos.",
-        "H Краскела–Уоллиса сравнивает ранги между группами вместо средних.",
-    ),
+        "Kruskal–Wallis H answers another question: whether the values of some groups tend to be "
+        "higher, not whether the means differ.",
+        "Kraskela–Volisa H atbild uz citu jautājumu: vai dažu grupu vērtības mēdz būt augstākas, "
+        "nevis vai atšķiras vidējie.",
+        "H Краскела–Уоллиса отвечает на другой вопрос: склонны ли значения одних групп быть "
+        "выше, а не различаются ли средние."),
     "alt.wilcoxon": (
-        "Wilcoxon signed-rank uses ranks of the changes — useful with outliers or skewed differences.",
-        "Vilkoksona tests izmanto izmaiņu rangus — noderīgi ar izlēcējiem vai asimetriskām atšķirībām.",
-        "Критерий Уилкоксона использует ранги изменений — полезно при выбросах или асимметричных разностях.",
-    ),
+        "Wilcoxon signed-rank answers another question: whether the changes spread symmetrically "
+        "around zero, not whether their mean is zero.",
+        "Vilkoksona zīmju rangu tests atbild uz citu jautājumu: vai izmaiņas izkliedētas "
+        "simetriski ap nulli, nevis vai to vidējais ir nulle.",
+        "Критерий Уилкоксона отвечает на другой вопрос: разбросаны ли изменения симметрично "
+        "вокруг нуля, а не равно ли нулю их среднее."),
     "alt.friedman": (
         "The Friedman test compares ranks within people instead of means.",
         "Frīdmana tests salīdzina rangus cilvēku ietvaros, nevis vidējos.",
@@ -3226,9 +3244,14 @@ T.update({
     "role.outcomes": ("Outcomes (one or more)", "Rezultāti (viens vai vairāki)",
                       "Зависимые переменные (одна или несколько)"),
     "why.batch_family": (
-        "{count} analyses answer one question: they run together, share one table and one multiple-comparison adjustment (Holm by default), and keep their raw p-values.",
-        "{count} analīzes atbild uz vienu jautājumu: tās veic kopā ar vienu tabulu un vienu daudzkārtējo salīdzinājumu korekciju (pēc noklusējuma Holma), saglabājot neapstrādātās p vērtības.",
-        "{count} анализов отвечают на один вопрос: они выполняются вместе, с одной таблицей и одной поправкой на множественные сравнения (по умолчанию Холма), исходные p сохраняются."),
+        "{count} analyses answer one question: they run together, share one table and one "
+        "multiple-comparison adjustment (Holm by default), and keep their unadjusted p-values.",
+        "{count} analīzes atbild uz vienu jautājumu: tās veic kopā ar vienu tabulu un vienu "
+        "daudzkārtējo salīdzinājumu korekciju (pēc noklusējuma Holma), saglabājot nekoriģētās p "
+        "vērtības.",
+        "{count} анализов отвечают на один вопрос: они выполняются вместе, с одной таблицей и "
+        "одной поправкой на множественные сравнения (по умолчанию Холма), нескорректированные p "
+        "сохраняются."),
     "why.batch_kruskal": (
         "Kruskal–Wallis compares the rank distributions of every outcome across the groups; it does not assume normal distributions.",
         "Kraskela–Volisa tests salīdzina katra rezultāta rangu sadalījumus grupās; tas neprasa normālu sadalījumu.",
@@ -3252,21 +3275,39 @@ T.update({
         "{name}: šajās grupās ir mazāk nekā {minimum} vērtības: {groups}. Tās nevar salīdzināt.",
         "{name}: в этих группах меньше {minimum} значений: {groups}. Их нельзя сравнить."),
     "block.small_groups_parametric": (
-        "ANOVA needs at least five values per group; {name} has {groups}. Use Kruskal–Wallis, which reports a permutation p-value.",
-        "ANOVA vajag vismaz piecas vērtības katrā grupā; {name}: {groups}. Izmantojiet Kraskela–Volisa testu ar permutāciju p vērtību.",
-        "Для ANOVA нужно минимум пять значений в группе; в {name}: {groups}. Используйте критерий Краскела–Уоллиса с перестановочным p."),
+        "In this program ANOVA needs at least five values in every group; {name} has {groups}. "
+        "Kruskal–Wallis accepts smaller groups and reports a permutation p-value, but it "
+        "compares ranks, not means.",
+        "Šajā programmā ANOVA vajag vismaz piecas vērtības katrā grupā; {name}: {groups}. "
+        "Kraskela–Volisa tests pieņem arī mazākas grupas un rāda permutāciju p vērtību, bet tas "
+        "salīdzina rangus, nevis vidējos.",
+        "В этой программе для ANOVA нужно минимум пять значений в каждой группе; в {name}: "
+        "{groups}. Критерий Краскела–Уоллиса принимает и меньшие группы и показывает "
+        "перестановочное p, но сравнивает ранги, а не средние."),
     "warn.small_groups_permutation": (
-        "Small groups in {name}: {groups}. Kruskal–Wallis is used with a permutation p-value; results involving these groups are exploratory.",
-        "Mazas grupas mainīgajā {name}: {groups}. Kraskela–Volisa testam izmanto permutāciju p vērtību; rezultāti par šīm grupām ir pētnieciski.",
-        "Малые группы в {name}: {groups}. Для критерия Краскела–Уоллиса используется перестановочное p; выводы об этих группах носят разведочный характер."),
+        "Small groups in {name}: {groups}. Kruskal–Wallis is used with a permutation p-value; "
+        "results involving these groups are exploratory.",
+        "Mazas grupas mainīgajā {name}: {groups}. Kraskela–Volisa testam izmanto permutāciju p "
+        "vērtību; rezultāti par šīm grupām ir izpētes rakstura.",
+        "Малые группы в {name}: {groups}. Для критерия Краскела–Уоллиса используется "
+        "перестановочное p; выводы об этих группах носят поисковый характер."),
     "warn.unequal_groups": (
         "Very unequal group sizes in {name} ({sizes}); the comparison is dominated by the largest group.",
         "Ļoti nevienādi grupu lielumi mainīgajā {name} ({sizes}); salīdzinājumu nosaka lielākā grupa.",
         "Сильно неравные размеры групп в {name} ({sizes}); сравнение определяется самой большой группой."),
     "why.small_groups_rank": (
-        "{name} has groups with fewer than five values ({groups}): Kruskal–Wallis with a permutation p-value is used instead of ANOVA, and results for these groups are exploratory.",
-        "{name} ir grupas ar mazāk nekā piecām vērtībām ({groups}): ANOVA vietā izmanto Kraskela–Volisa testu ar permutāciju p vērtību; rezultāti par šīm grupām ir pētnieciski.",
-        "В {name} есть группы меньше пяти значений ({groups}): вместо ANOVA используется критерий Краскела–Уоллиса с перестановочным p; выводы об этих группах носят разведочный характер."),
+        "This program runs ANOVA only when every group has at least five values; {name} has "
+        "{groups}. Kruskal–Wallis with a permutation p-value is offered instead. It compares "
+        "ranks, not means, and a small group alone is no reason to prefer it. Results for these "
+        "groups are exploratory.",
+        "Šī programma ANOVA veic tikai tad, ja katrā grupā ir vismaz piecas vērtības; {name}: "
+        "{groups}. Tās vietā tiek piedāvāts Kraskela–Volisa tests ar permutāciju p vērtību. Tas "
+        "salīdzina rangus, nevis vidējos, un maza grupa pati par sevi nav iemesls to izvēlēties. "
+        "Rezultāti par šīm grupām ir izpētes rakstura.",
+        "Эта программа выполняет ANOVA, только если в каждой группе не меньше пяти значений; в "
+        "{name}: {groups}. Вместо него предлагается критерий Краскела–Уоллиса с перестановочным "
+        "p. Он сравнивает ранги, а не средние, и малая группа сама по себе не причина выбирать "
+        "его. Выводы об этих группах носят поисковый характер."),
     "block.group_count": ("{name} has {count} groups; this question needs 2–8 groups.",
                           "{name} ir {count} grupas; šim jautājumam vajag 2–8 grupas.",
                           "У {name} групп: {count}; для этого вопроса нужно 2–8 групп."),
@@ -3707,6 +3748,11 @@ T.update({
     "sample.factor": ("Factor analysis", "Faktoru analīze", "Факторный анализ"),
     "page.failed": ("This page could not be shown", "Šo lapu neizdevās parādīt",
                     "Не удалось показать эту страницу"),
+    "est.ci_one": ("individual 95% CI", "individuālais 95% TI", "индивидуальный 95% ДИ"),
+    "results.family_note": (
+        "The adjusted p takes all tests of this result into account; the intervals do not.",
+        "Koriģētā p ņem vērā visus šī rezultāta testus; intervāli to neņem vērā.",
+        "Скорректированное p учитывает все проверки этого результата; интервалы — нет."),
     "results.table_number": ("Table {number}", "{number}. tabula", "Таблица {number}"),
     "q.template.psychology": ("Psychology / Likert", "Psiholoģija / Likerta skala",
                               "Психология / шкала Лайкерта"),
@@ -5785,7 +5831,7 @@ LABELS: dict[str, tuple[str, str]] = {
         "Я проверил(а) независимость наблюдений, количественные ковариаты, групповой дизайн, время измерения ковариат, линейность и выбросы"),
     "Omega 95% bootstrap CI": ("Omega 95% bootstrap TI", "95% бутстреп-ДИ для омеги"),
     "Off (fast)": ("Izslēgts (ātri)", "Выключено (быстро)"),
-    "200 resamples (exploratory)": ("200 atkārtojumi (izpētei)", "200 повторов (разведочно)"),
+    "200 resamples (exploratory)": ("200 atkārtojumi (izpētei)", "200 повторов (для поиска)"),
     "500 resamples (more stable)": ("500 atkārtojumi (stabilāk)", "500 повторов (стабильнее)"),
     "Exploratory method": ("Izpētes metode", "Метод"),
     "Principal-axis factors (EFA)": ("Galveno asu faktori (EFA)", "Факторы главных осей (EFA)"),
@@ -5817,7 +5863,9 @@ LABELS: dict[str, tuple[str, str]] = {
     "Benjamini–Hochberg (false discovery rate)": ("Benjamini–Hohbergs (kļūdaino atklājumu daļa)",
                                                   "Бенджамини–Хохберг (доля ложных открытий)"),
     "Bonferroni (familywise error)": ("Bonferroni (kopējā kļūda)", "Бонферрони (групповая ошибка)"),
-    "None (raw p only)": ("Nav (tikai neapstrādātās p)", "Нет (только исходные p)"),
+    "None (raw p only)": (
+        "Nav (tikai nekoriģētās p vērtības)",
+        "Нет (только нескорректированные p)"),
     "Kendall’s τ-b": ("Kendala τ-b", "τ-b Кендалла"),
     "Spearman p-value": ("Spīrmena p vērtība", "p-значение Спирмена"),
     "Permutation (as the single analysis)": ("Permutāciju (kā atsevišķā analīzē)",
@@ -5912,7 +5960,7 @@ LABELS: dict[str, tuple[str, str]] = {
         "Связь двух порядковых или количественных переменных с диаграммой рассеяния."),
     "Exploratory pairwise coefficients with pairwise N, as a heatmap (no p values).": (
         "Izpētes koeficients un N katram pārim siltumkartē (bez p vērtībām).",
-        "Разведочный коэффициент и N каждой пары на тепловой карте (без p-значений)."),
+        "Поисковый коэффициент и N каждой пары на тепловой карте (без p-значений)."),
     "One table: N, missing, mean, SD, median, quartiles, minimum and maximum of each ordinal or quantitative variable.": (
         "Viena tabula: N, trūkstošās vērtības, vidējais, SD, mediāna, kvartiles, minimums un "
         "maksimums katram ordinālam vai kvantitatīvam mainīgajam.",
@@ -5990,15 +6038,15 @@ LABELS: dict[str, tuple[str, str]] = {
     "Linear model with categorical covariates": (
         "Lineārais modelis ar kategoriāliem kovariātiem",
         "Линейная модель с категориальными ковариатами"),
-    "Mediation (PROCESS-equivalent Model 4)": (
-        "Mediācija (PROCESS 4. modelim līdzvērtīga struktūra)",
-        "Медиация (структура, эквивалентная модели 4 PROCESS)"),
-    "Moderation (PROCESS-equivalent Model 1)": (
-        "Moderācija (PROCESS 1. modelim līdzvērtīga struktūra)",
-        "Модерация (структура, эквивалентная модели 1 PROCESS)"),
-    "Conditional process (PROCESS-equivalent Model 7 or 14)": (
-        "Nosacīts process (PROCESS 7. vai 14. modelim līdzvērtīga struktūra)",
-        "Условный процесс (структура, эквивалентная модели 7 или 14 PROCESS)"),
+    "Mediation (structure of PROCESS Model 4)": (
+        "Mediācija (PROCESS 4. modeļa struktūra)",
+        "Медиация (структура модели 4 PROCESS)"),
+    "Moderation (structure of PROCESS Model 1)": (
+        "Moderācija (PROCESS 1. modeļa struktūra)",
+        "Модерация (структура модели 1 PROCESS)"),
+    "Conditional process (structure of PROCESS Model 7 or 14)": (
+        "Nosacīts process (PROCESS 7. vai 14. modeļa struktūra)",
+        "Условный процесс (структура модели 7 или 14 PROCESS)"),
     "Reference category of categorical covariates": (
         "Kategoriālo kovariātu atsauces kategorija",
         "Опорная категория категориальных ковариат"),
@@ -6054,9 +6102,9 @@ LABELS: dict[str, tuple[str, str]] = {
     "500 replications (assumed effect sizes)": (
         "500 atkārtojumi (pieņemti efektu lielumi)",
         "500 повторений (принятые размеры эффекта)"),
-    "PROCESS-equivalent model: which path W moderates": (
-        "PROCESS līdzvērtīgs modelis: kuru ceļu moderē W",
-        "Модель, эквивалентная PROCESS: какой путь модерирует W"),
+    "Which path W moderates (structure of PROCESS Model 7 or 14)": (
+        "Kuru ceļu moderē W (PROCESS 7. vai 14. modeļa struktūra)",
+        "Какой путь модерирует W (структура модели 7 или 14 PROCESS)"),
     "Model 7 · W moderates X → M (a path)": ("7. modelis · W moderē X → M (a ceļš)",
                                              "Модель 7 · W модерирует X → M (путь a)"),
     "Model 14 · W moderates M → Y (b path)": ("14. modelis · W moderē M → Y (b ceļš)",
@@ -6216,7 +6264,7 @@ T.update({
         "No scale is ready for its reliability: score it first and confirm that its items are "
         "meant to measure one construct.",
         "Neviena skala nav gatava ticamības pārbaudei: vispirms aprēķiniet to un apstipriniet, "
-        "ka tās apgalvojumi ir paredzēti vienas konstrukcijas mērīšanai.",
+        "ka tās apgalvojumi ir paredzēti viena konstrukta mērīšanai.",
         "Ни одна шкала не готова к проверке надёжности: сначала подсчитайте её и подтвердите, "
         "что её пункты предназначены для измерения одного конструкта."),
     "scales.confirm_levels": ("Confirm as quantitative (scale): {names}",
@@ -6323,7 +6371,7 @@ T.update({
     "scales.confirm": ("Before the reliability", "Pirms ticamības", "Перед надёжностью"),
     "scales.one_construct": (
         "I checked that the items of this scale are meant to measure one construct",
-        "Es pārbaudīju, ka šīs skalas apgalvojumi ir paredzēti vienas konstrukcijas mērīšanai",
+        "Es pārbaudīju, ka šīs skalas apgalvojumi ir paredzēti viena konstrukta mērīšanai",
         "Я проверил(а), что пункты этой шкалы предназначены для измерения одного конструкта"),
     "scales.not_totals": (
         "I checked that these columns hold answers to single items, not total or mean scores: "
@@ -6371,7 +6419,7 @@ T.update({
                                 "Сначала подсчитайте шкалу (нет: {names})."),
     "scales.need.one_construct": (
         "Confirm that the items are meant to measure one construct.",
-        "Apstipriniet, ka apgalvojumi ir paredzēti vienas konstrukcijas mērīšanai.",
+        "Apstipriniet, ka apgalvojumi ir paredzēti viena konstrukta mērīšanai.",
         "Подтвердите, что пункты предназначены для измерения одного конструкта."),
     "scales.need.not_totals": (
         "Some columns look like totals: confirm that they are single items.",

@@ -7,7 +7,7 @@ keywords: normālais sadalījums, Šapiro-Vilka, Kolmogorova-Smirnova, Q-Q grafi
 
 Nevis pašam mainīgajam, bet tam, ar ko strādā tests: vērtībām katrā grupā *t* testam vai ANOVA, starpībām pāru testam, atlikumiem regresijai. Prediktoriem noteikts sadalījums nav vajadzīgs.
 
-Jo lielāka izlase, jo mazāk tas svarīgi. Ja katrā grupā ir aptuveni 30 vai vairāk vērtību un nav galēju izlēcēju, vidējo testi ir diezgan noturīgi. Mazās grupās skatieties rūpīgāk.
+Vidējo testam tas ir jo mazāk svarīgi, jo lielāka izlase: ja katrā grupā ir aptuveni 30 vai vairāk vērtību un nav galēju izlēcēju, šādi testi parasti ir noturīgi. Tas ir aptuvens likums, un stiprai asimetrijai vajag vairāk cilvēku. Mazās grupās skatieties rūpīgāk. Nepārejiet uz rangiem tikai tāpēc, ka grupa ir maza; tie atbild uz citu jautājumu.
 
 ## Kā lasīt Q–Q grafiku
 
@@ -22,8 +22,8 @@ Neliela svārstība galos ir parasta.
 
 ## Šapiro–Vilka tests
 
-Maza *p* vērtība saka, ka dati normālam sadalījumam atbilst vāji. Tests ir grafika pavadonis, nevis tiesnesis. Rokasgrāmatas pētījuma otrajam eksāmenam ({{exam2.n}} vērtības, *M* = {{exam2.mean}}, *Mdn* = {{exam2.median}}) vidējais un mediāna gandrīz sakrīt, un grafikā redzama gandrīz taisna līnija.
+Maza *p* vērtība saka, ka dati normālam sadalījumam atbilst vāji [@shapiro]. Tests ir grafika pavadonis, nevis tiesnesis. *Rokasgrāmatas pētījuma* otrajam eksāmenam (`exam_2`, {{exam2.n}} vērtības, *M* = {{exam2.mean}}, *Mdn* = {{exam2.median}}) vidējais un mediāna gandrīz sakrīt, un grafikā redzama gandrīz taisna līnija.
 
 ## Asimetrija un ekscess
 
-Asimetrija ir 0 simetriskam sadalījumam, pozitīva, ja garā aste ir pa labi, un negatīva, ja tā ir pa kreisi. Programma rāda arī ekscesu, kas normālam sadalījumam ir 0. Dažas studiju programmas nosaka robežas, bieži ±1 vai ±2. Ja jūsu programma to dara, nosauciet robežas avotu.
+Asimetrija ir 0 simetriskam sadalījumam, pozitīva, ja garā aste ir pa labi, un negatīva, ja tā ir pa kreisi. Programma rāda arī ekscesu, kas normālam sadalījumam ir 0. Dažas studiju programmas nosaka robežas, bieži ±1 vai ±2. Tās ir vienošanās, nevis testi. Ja jūsu studiju programmai tāda ir, nosauciet to kā avotu.

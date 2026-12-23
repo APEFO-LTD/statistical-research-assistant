@@ -14,7 +14,7 @@ Te ir nosauktas grupas, mainīgais un virziens. *Kursa forma ietekmē mācīšan
 - **H₁, alternatīvā hipotēze,** ir tas, ko sagaidāt: abi vidējie atšķiras.
 - **H₀, nulles hipotēze,** ir tas, ko pieņem tests: ģenerālkopā abi vidējie ir vienādi.
 
-Tests mēra, cik labi dati atbilst H₀. Maza *p* vērtība liecina pret H₀. Tā nepasaka, cik varbūtīga ir H₁; skat. [Ko pasaka p vērtība](p-values.md).
+Tests mēra, cik labi dati atbilst H₀. Maza *p* vērtība liecina pret H₀. Tā nepasaka, cik varbūtīga ir H₁; skat. [Ko pasaka p vērtība](p-values.md) [@pvalue].
 
 ## Virziens
 
@@ -24,9 +24,9 @@ Programma rēķina divpusējus testus. Virzienu prognozējiet hipotēzes tekstā
 
 - **Primārā:** viena vai divas hipotēzes, kuru dēļ pētījums plānots.
 - **Sekundārā:** arī plānota, bet pētījums ar to nestāv un nekrīt.
-- **Izpētes:** ideja, kas jāaplūko, nevis tests.
+- **Izpētes:** jautājums bez stingras prognozes vai ideja, kas radusies no datiem. To drīkst pārbaudīt ar testu, bet rezultāts ir pavediens jaunam pētījumam, nevis apstiprinājums.
 
-Projektā katrai hipotēzei piešķirat vienu no šiem statusiem un nozīmības līmeni α, parasti .05. Hipotēze, kas pievienota pēc rezultātiem, tiek atzīmēta kā izpētes. To pasaka arī atskaite.
+Projektā katrai hipotēzei piešķirat vienu no šiem statusiem un nozīmības līmeni α, parasti .05. Hipotēze, kas pievienota pēc rezultātiem, tiek atzīmēta kā izpētes. To pasaka arī atskaite. Tādas pašas trīs grupas prasa APA ziņošanas standarti [@appelbaum2018].
 
 ## Pārbaudes saraksts
 

@@ -116,7 +116,7 @@ def strings(run):
     for table in run.tables:
         yield from (table.title, *table.columns, *(str(v) for row in table.rows for v in row))
     for row in evidence.rows:
-        yield from (row.parameter, row.estimate, row.ci, row.p)
+        yield from (row.parameter, row.estimate, row.ci, row.p, row.p_adjusted)
 
 
 # The engine names the milestone of a report in its heading; it is not a number.

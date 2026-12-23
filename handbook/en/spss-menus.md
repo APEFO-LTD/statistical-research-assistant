@@ -3,6 +3,8 @@ title: SPSS menus and where to find the same here
 summary: The common SPSS menu commands and their places in this program, including what is missing.
 keywords: SPSS menu, Analyze, Transform, Data, Graphs, equivalent, where is, crosstabs, frequencies, recode, compute, select cases
 ---
+The left column has the English menu commands of SPSS [@spssdocs].
+
 | In SPSS | Here |
 |---|---|
 | Variable View: Measure | *Data → Variables*, measurement level |

@@ -10,7 +10,7 @@ Three facts lead to the method: your question, the measurement level of the outc
 | Do two groups differ? | Quantitative | Different people | Welch’s *t* test |
 | Do two groups differ? | Ordinal | Different people | Mann–Whitney *U* |
 | Do 3–8 groups differ? | Quantitative | Different people | Welch’s ANOVA |
-| Do 3–8 groups differ? | Ordinal; or a group has fewer than five values | Different people | Kruskal–Wallis |
+| Do 3–8 groups differ? | Ordinal | Different people | Kruskal–Wallis |
 | Did people change? | Quantitative | Same people, twice | Paired *t* test |
 | Did people change? | Ordinal | Same people, twice | Wilcoxon signed-rank |
 | Did people change? | Quantitative | Same people, 3–8 times | Repeated-measures ANOVA |
@@ -21,9 +21,11 @@ Three facts lead to the method: your question, the measurement level of the outc
 | What predicts an amount? | Quantitative | Different people | Linear regression |
 | What predicts yes or no? | Coded 0/1 | Different people | Logistic regression |
 
+**The number of people is not in this table.** A small sample alone never turns a question about means into a question about ranks. It only makes every answer less certain. When two methods answer your question equally well, take the simpler one [@wilkinson1999].
+
 ## How the program recommends
 
-On the *Analyze* page, *By question* asks for your question and your variables. It then names a method, gives its reasons and lists the alternatives. The rules use the design and the levels you confirmed. They never look at a *p*-value, and they never let a test of normality choose the method for you.
+On the *Analyze* page, *By question* asks for your question and your variables. It then names a method, gives its reasons and lists the alternatives. The rules use the design and the levels you confirmed. They never look at a *p*-value, and they never let a test of normality choose the method for you [@rasch2011].
 
 *All methods* opens any method directly.
 

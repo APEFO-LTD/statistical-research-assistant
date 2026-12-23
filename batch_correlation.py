@@ -40,7 +40,8 @@ import pandas as pd
 from scipy import stats
 
 from correlation import analyze_correlation
-from multiple_comparisons import adjust as adjust_family
+from decimals import p_value
+from multiple_comparisons import adjust as adjust_family, p_heads
 from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance
 from variable_rules import looks_like_identifier
 
@@ -105,26 +106,31 @@ class CorrelationFamily:
                 return row
         raise KeyError(y)
 
-    def table(self) -> Table:
-        symbol = SYMBOLS[self.method]
-        adjusted_label = {"holm": "p (Holm)", "bh": "p (BH)", "bonferroni": "p (Bonferroni)",
-                          "none": "p (unadjusted)"}[self.adjustment]
+    def table(self, before_d41: bool = False) -> Table:
+        """The pairs as a table; ``before_d41``: with the heads that a result
+        saved by an earlier version has (docs D41)."""
+        symbol, level = SYMBOLS[self.method], f"{self.ci_level:.0%} CI"
+        heads = p_heads(self.adjustment)
+        if before_d41:
+            heads = ("p (raw)", heads[-1])
         rows = []
         for row in self.rows:
             if row.status != "ok":
-                rows.append((row.x, row.y, str(row.n), "Calculation failed", "", "", "", ""))
+                rows.append((row.x, row.y, str(row.n), "Calculation failed", "",
+                             *("" for _ in heads), ""))
                 continue
             ci = (f"[{row.ci_low:.2f}, {row.ci_high:.2f}]"
                   if row.ci_low is not None and row.ci_high is not None else "Unavailable")
-            rows.append((row.x, row.y, str(row.n), _r(row.estimate), ci, _p(row.p_raw),
-                         _p(row.p_adjusted), row.magnitude or "—"))
+            rows.append((row.x, row.y, str(row.n), _r(row.estimate), ci,
+                         *(_p(row.p_raw), _p(row.p_adjusted))[:len(heads)], row.magnitude or "—"))
         return Table(f"{self.method_label}: {self.focal} with {len(self.rows)} variables",
-                     ("Variable 1", "Variable 2", "N", symbol, f"{self.ci_level:.0%} CI",
-                      "p (raw)", adjusted_label, "Magnitude"), tuple(rows))
+                     ("Variable 1", "Variable 2", "N", symbol,
+                      level if before_d41 else f"Individual {level}", *heads, "Magnitude"),
+                     tuple(rows))
 
-    def interpretation(self, language: str = "en") -> list[str]:
+    def interpretation(self, language: str = "en", before_d41: bool = False) -> list[str]:
         """One cautious sentence per pair (never causal, never 'no effect proven')."""
-        return [interpret_row(self, row, language) for row in self.rows]
+        return [interpret_row(self, row, language, before_d41) for row in self.rows]
 
     def structured(self) -> StructuredResult:
         quantities = []
@@ -138,6 +144,7 @@ class CorrelationFamily:
                 key, label, row.estimate, ci_low=row.ci_low, ci_high=row.ci_high,
                 ci_level=self.ci_level if row.ci_low is not None else None,
                 ci_method=row.ci_method, p=row.p_raw, p_method=row.p_method,
+                adjustment=self.adjustment, p_adjusted=row.p_adjusted,
                 note=f"N = {row.n}; adjusted p = {_p(row.p_adjusted)} ({self.adjustment})"))
         return StructuredResult(
             "batch_correlation", self.table().title,
@@ -176,7 +183,7 @@ def _r(value: float) -> str:
 def _p(value: float | None) -> str:
     if value is None:
         return "Unavailable"
-    return "< .001" if value < 0.001 else f"{value:.3f}".replace("0.", ".", 1)
+    return "< .001" if value < 0.001 else p_value(value).replace("0.", ".", 1)
 
 
 def magnitude_label(value: float, method: str, rule: str) -> str:
@@ -395,6 +402,7 @@ TEMPLATES = {
         "failed": "{x} and {y}: not calculated — {note}",
         "positive": "positive", "negative": "negative", "none": "",
         "ci": "{level} CI [{low}, {high}]", "no_ci": "no interval",
+        "ci_one": "individual {level} CI [{low}, {high}]",
     },
     "lv": {
         "assoc": "{x} un {y}: {sym} = {est}, {ci}, {plabel} = {padj}. Šajā izlasē {direction} "
@@ -404,6 +412,7 @@ TEMPLATES = {
         "failed": "{x} un {y}: nav aprēķināts — {note}",
         "positive": "pozitīva", "negative": "negatīva", "none": "",
         "ci": "{level} TI [{low}, {high}]", "no_ci": "bez intervāla",
+        "ci_one": "individuālais {level} TI [{low}, {high}]",
     },
     "ru": {
         "assoc": "{x} и {y}: {sym} = {est}, {ci}, {plabel} = {padj}. В этой выборке "
@@ -414,6 +423,7 @@ TEMPLATES = {
         "failed": "{x} и {y}: не вычислено — {note}",
         "positive": "положительная", "negative": "отрицательная", "none": "",
         "ci": "{level} ДИ [{low}, {high}]", "no_ci": "без интервала",
+        "ci_one": "индивидуальный {level} ДИ [{low}, {high}]",
     },
 }
 # The p-value a sentence reports, named by the procedure actually applied
@@ -450,12 +460,14 @@ MAGNITUDE_WORDS = {
 }
 
 
-def interpret_row(family: CorrelationFamily, row: CorrelationRow, language: str = "en") -> str:
+def interpret_row(family: CorrelationFamily, row: CorrelationRow, language: str = "en",
+                  before_d41: bool = False) -> str:
     words = TEMPLATES.get(language, TEMPLATES["en"])
     if row.status != "ok":
         return words["failed"].format(x=row.x, y=row.y, note=row.note)
-    ci = (words["ci"].format(level=f"{family.ci_level:.0%}", low=_r(row.ci_low),
-                             high=_r(row.ci_high))
+    # The p of the sentence is adjusted for all tests, its interval is not.
+    ci = (words["ci" if before_d41 else "ci_one"].format(
+              level=f"{family.ci_level:.0%}", low=_r(row.ci_low), high=_r(row.ci_high))
           if row.ci_low is not None else words["no_ci"])
     fields = dict(x=row.x, y=row.y, sym=SYMBOLS[family.method], est=_r(row.estimate), ci=ci,
                   padj=_p(row.p_adjusted), plabel=p_label(family.adjustment, language),

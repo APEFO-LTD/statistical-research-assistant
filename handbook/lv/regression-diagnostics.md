@@ -11,13 +11,13 @@ Atlikumu grafikā pret prognozētajām vērtībām punktiem jābūt ap nulli bez
 
 ## 2. Vai izkliede ir nemainīga?
 
-Piltuves forma nozīmē, ka izkliede mainās (*heteroskedasticitāte*). Koeficienti paliek nenobīdīti, bet parastās standartkļūdas nav uzticamas. Programma rāda arī Breusch–Pagan testu. Risinājums ir vienkāršs: izvēlieties *HC3 standartkļūdas*. Tās der gan nemainīgai, gan mainīgai izkliedei.
+Piltuves forma nozīmē, ka izkliede mainās (*heteroskedasticitāte*). Koeficienti paliek nenobīdīti, bet parastās standartkļūdas nav uzticamas. Programma rāda arī Breusch–Pagan testu. Risinājums ir vienkāršs: izvēlieties *HC3 standartkļūdas*. Tās der gan nemainīgai, gan mainīgai izkliedei [@long2000].
 
 ## 3. Vai prediktori atkārto cits citu?
 
-Ja prediktori ir cieši saistīti (*multikolinearitāte*), modelis nevar nošķirt to ieguldījumu: intervāli kļūst plati, un zīmes var pārsteigt. To mēra VIF. 1 nozīmē, ka pārklāšanās nav. Programma brīdina, ja tas ir virs 5; dažas mācību grāmatas pieļauj līdz 10.
+Ja prediktori ir cieši saistīti (*multikolinearitāte*), modelis nevar nošķirt to ieguldījumu: intervāli kļūst plati, un zīmes var pārsteigt. To mēra VIF. 1 nozīmē, ka pārklāšanās nav. Programma brīdina, ja tas ir virs 5; dažas mācību grāmatas pieļauj līdz 10. Abi ir aptuveni likumi [@obrien2007].
 
-Piemērā rakstā [Lineārā regresija](linear-regression.md) lielākais VIF ir {{reg.vif}}. Tas ir nekaitīgi, kaut gan miegs un stress korelē ar {{corr_sleep.r}}.
+Piemērā no *Rokasgrāmatas pētījuma* rakstā [Lineārā regresija](linear-regression.md) lielākais VIF ir {{reg.vif}}. Tas ir nekaitīgi, kaut gan miegs un stress korelē ar {{corr_sleep.r}}.
 
 ## 4. Vai rezultātu izšķir viens gadījums?
 

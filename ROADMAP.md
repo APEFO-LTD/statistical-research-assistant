@@ -20,7 +20,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 
 ### Milestones
 
-- [x] **Research Handbook** (D29): 55 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
+- [x] **Research Handbook** (D29, corrected and cited in D41): 56 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
 - [x] Inventory of the requirements of LU, RSU, RTU and DU, and the design of optional profiles (D31, `docs/ACADEMIC_REQUIREMENTS.md`)
 - [x] SPSS interoperability: what works, what is lost, what was not tested; a file weighted in SPSS says so (D30, `docs/SPSS_INTEROPERABILITY.md`)
 - [ ] The owner's manual acceptance on Windows (issue #80 stays open for it)
@@ -33,6 +33,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] Academic Requirements Profiles, the first three: psychology at RSU (bachelor's and master's) and at Daugavpils University (D38), with black-and-white figures, a triangular correlation table and every table of the report as a table
 - [x] Figures of the files drawn for the page: letters and numbers of 10 points, the legend under the plot, the note as text (D39)
 - [x] Two decimals in every result of a report, three for *p*, each number rounded once from its exact value (D40)
+- [x] Every *p* of a family of tests says whether it is adjusted, and by what; a *p* at the level of significance shows its side (D41)
 - [ ] Profiles of more programmes, each from its own guide read page by page
 - [ ] Multiple response sets and frequencies for them (survey and market research)
 

@@ -307,6 +307,8 @@ def compute() -> dict[str, list]:
         put(f"logit.{key}_low", row.or_low, "f2")
         put(f"logit.{key}_high", row.or_high, "f2")
         put(f"logit.{key}_p", row.p, "p")
+        if key == "sleep":                                  # no estimate: the interval is lopsided
+            put("logit.sleep_middle", (row.or_low + row.or_high) / 2, "f2")
 
     adjusted = analyze_ancova(df, "exam_2", "course_format", ["exam_1"], "ancova", True)
     put("ancova.f", adjusted.f_group, "f2")

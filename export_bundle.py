@@ -163,8 +163,13 @@ def engine_values(result, prefix: str = "", depth: int = 0) -> list[tuple[str, o
                 found.append((base, float(quantity.value)))
             else:
                 found.append((base, quantity.status))
-            for key in ("ci_low", "ci_high", "p"):
-                value = getattr(quantity, key)
+            numbers = {"ci_low": quantity.ci_low, "ci_high": quantity.ci_high, "p": quantity.p}
+            if quantity.adjustment:         # docs D41: which p is it?
+                del numbers["p"]
+                numbers["p_unadjusted"], adjusted = quantity.p_values
+                if quantity.adjustment != "none":
+                    numbers[f"p_{quantity.adjustment}"] = adjusted
+            for key, value in numbers.items():
                 if value is not None and math.isfinite(float(value)):
                     found.append((f"{base}.{key}", float(value)))
         for key, value in (result.sample or {}).items():
@@ -234,6 +239,8 @@ def _t(value) -> tuple:
 
 def analysis_rows(number: int, entry, *, method_title: str = "") -> list:
     """One analysis as rows of its own sheet."""
+    from interpretation_wizard import evidence_table
+
     run = entry.run
     evidence = run.evidence()
     facts = entry.provenance or {}
@@ -247,12 +254,11 @@ def analysis_rows(number: int, entry, *, method_title: str = "") -> list:
         rows.append([_t("Complete cases used"), int(complete)])
     if entry.stale_reasons:
         rows.append([_t("Needs review"), _t("; ".join(entry.stale_reasons))])
-    rows += [[], [_t("Verified estimates (as shown in the program)")],
-             [_t("Parameter"), _t("Estimate"), _t("95% CI"), _t("p")]]
-    for row in evidence.rows:
-        rows.append([_t(row.parameter), _t(row.estimate),
-                     _t("" if row.ci == "Not calculated" else row.ci),
-                     _t("" if row.p == "Not calculated" else row.p)])
+    heads, estimates = evidence_table(evidence.rows)
+    rows += [[], [_t("Verified estimates (as shown in the program)")], [_t(h) for h in heads]]
+    for parameter, estimate, *others in estimates:
+        rows.append([_t(parameter), _t(estimate),
+                     *(_t("" if value == "Not calculated" else value) for value in others)])
     if not evidence.rows:
         rows.append([_t("none")])
     for table in run.tables:

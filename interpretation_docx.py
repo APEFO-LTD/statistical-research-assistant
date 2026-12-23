@@ -22,7 +22,7 @@ from PIL import Image
 
 from apa_figures import default_section_figure_note, without_caption
 from interpretation_wizard import (
-    AnalysisEvidence, interpretation_summary, source_references,
+    AnalysisEvidence, evidence_table, interpretation_summary, source_references,
 )
 from figure_page import WIDTH, Page, parts, size_of, smallest_letters
 from output_workspace import PNG_SIGNATURE
@@ -323,22 +323,23 @@ def build_apa_docx(
         interpretation_summary(evidence, reviewed_set, words=words)
     )
     _title(document, say("Table 1"), say("Verified Statistics From the Current Analysis"))
-    table = document.add_table(rows=1, cols=4)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    table.autofit = True
     # In Latvian and Russian the first head is the report's word for it; there
     # "Statistic" is the value of a test.
     first = "Statistic" if words is None or words.language == "en" else "Parameter"
-    for place, label in zip(table.rows[0].cells, (first, "Estimate", "95% CI", "p")):
+    heads, rows = evidence_table(evidence.rows, first)
+    table = document.add_table(rows=1, cols=len(heads))
+    table.alignment = WD_TABLE_ALIGNMENT.CENTER
+    table.autofit = True
+    for place, label in zip(table.rows[0].cells, heads):
         place.text = say(label)
         for para in place.paragraphs:
             para.alignment = WD_ALIGN_PARAGRAPH.CENTER
             para.paragraph_format.line_spacing = 1
-    for entry in evidence.rows:
+    for parameter, estimate, interval, *ps in rows:
         cells = table.add_row().cells
         for place, value in zip(
-            cells, (say(entry.parameter), *map(cell, (entry.estimate, entry.ci,
-                                                          entry.p.removeprefix("= "))))
+            cells, (say(parameter), *map(cell, (estimate, interval,
+                                                *(p.removeprefix("= ") for p in ps))))
         ):
             place.text = value
             place.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER

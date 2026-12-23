@@ -14,7 +14,7 @@ keywords: tutorial, project, hypothesis, report, Word, docx, export, workflow, p
 2. Press *Add a hypothesis to Q1* and write: *Online students have a lower mean mark in the second exam than on-site students.*
 3. Leave it as a primary hypothesis with α = .05 and press *Save plan version*.
 
-You wrote it before any result existed, and the program records that.
+You wrote it before any result existed, and the program records that. It is a dated note in your own project, not a preregistration; see [Confirmatory and exploratory work](confirmatory-exploratory.md).
 
 ## 3. Test it
 

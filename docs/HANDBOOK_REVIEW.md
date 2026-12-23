@@ -1,5 +1,7 @@
 # Research Handbook: review record
 
+The corrections of version 1.1 (2026-12-23), from 16 later findings, are in [HANDBOOK_CORRECTIONS.md](HANDBOOK_CORRECTIONS.md).
+
 One independent, read-only review of the milestone on 2026-12-22, at commit `28c3cbb`, by a second language model. It is not a review by a statistician, a university or a native speaker. Its scope: scientific accuracy, usability for students, and the academic requirements. It reported no blocking finding, 8 major and 17 minor ones.
 
 Every finding was checked against the code, the documents of the universities and the engine's numbers before anything was changed. Accepted corrections were made once, in English, Latvian and Russian. There was no second review.

@@ -3,7 +3,7 @@ title: 4. pamācība: No korelācijas līdz regresijai
 summary: Korelāciju saime, korekcija un modelis, kas nošķir savstarpēji pārklājošus prediktorus. Aptuveni 20 minūtes.
 keywords: pamācība, korelācija, regresija, Holma, multikolinearitāte, vingrinājums, rokasgrāmatas pētījums, tutorial
 ---
-Vajadzīgi rādītāji `stress` un `engagement` no [2. pamācības](tutorial-scales.md).
+Vajadzīgs *Rokasgrāmatas pētījums* ar rādītājiem `stress` un `engagement` no [2. pamācības](tutorial-scales.md).
 
 ## 1. Viens mainīgais ar vairākiem
 

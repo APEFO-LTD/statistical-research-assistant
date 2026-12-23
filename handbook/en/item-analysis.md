@@ -7,17 +7,17 @@ Item analysis looks at each question of a scale separately. It is most useful wh
 
 | Value | What it says | Look closer when |
 |---|---|---|
-| Corrected item–total correlation | How well the item goes with the rest of the scale | It is below about .30 |
+| Corrected item–total correlation [@howard1962] | How well the item goes with the rest of the scale | It is far below that of the other items; .30 is a common convention, not a limit |
 | A negative correlation | The item runs against the others | Always: check whether it should be reversed |
 | α if deleted | α of the scale without this item | It is clearly higher than the α of the scale |
 | Floor and ceiling | Share of people with the lowest or the highest answer | Most answers pile up at one end |
 | Mean and *SD* | Where the answers lie, and how much they differ | Nearly everyone gave the same answer |
 
-The program marks 15% or more at one end. That convention was made for total scores. For a single item with five options such a share is ordinary, so take the mark as a prompt to look at the distribution.
+The program marks 15% or more at one end. That convention was made for total scores [@terwee2007]. For a single item with five options such a share is ordinary, so take the mark as a prompt to look at the distribution.
 
 ## Example
 
-In the stress scale of the Handbook study the correlations run from {{item.low}} to {{item.high}}. With `stress_4` left as answered, its value is {{item.raw4}}. The program marks such an item as possibly reversed. It changes nothing by itself.
+In the stress scale of the *Handbook study* the correlations run from {{item.low}} to {{item.high}}. With `stress_4` left as answered, its value is {{item.raw4}}. The program marks such an item as possibly reversed. It changes nothing by itself.
 
 ## Should you remove a weak item?
 
@@ -29,4 +29,4 @@ In a scale of your own, an item may go if
 2. what is left still covers the whole construct.
 
 > [!WARNING]
-> Removing items one after another until α stops rising fits the scale to the chance features of your sample. Test the shorter version on new people.
+> Removing items one after another until α stops rising fits the scale to the chance features of your sample. Test the shorter version on new people [@kopalle1997].

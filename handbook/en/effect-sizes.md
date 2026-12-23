@@ -3,12 +3,12 @@ title: Effect sizes in this program
 summary: Which effect size belongs to which method, what it means, and how to judge its size.
 keywords: Cohen d, Hedges g, eta squared, partial eta squared, epsilon squared, rank-biserial, Cramer V, r squared, odds ratio, small medium large, practical significance
 ---
-A *p*-value says whether an effect was noticed. An effect size says how big it is. Report both.
+A *p*-value says whether an effect was noticed. An effect size says how big it is. Report both [@effect].
 
 | Method | Effect size | Meaning |
 |---|---|---|
 | Welch’s *t* test | Hedges’ *g* | Difference of the means in pooled standard deviations |
-| Mann–Whitney *U* | Rank-biserial *r* | Share of pairs in which the first group is higher, minus the share in which it is lower |
+| Mann–Whitney *U* | Rank-biserial *r* [@kerby2014] | Share of pairs in which the first group is higher, minus the share in which it is lower |
 | ANOVA, Welch’s ANOVA | η² | Share of the variance between the groups |
 | Kruskal–Wallis | η²H, shown by the program as *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): share of the variance of the ranks between the groups |
 | Paired *t* test | *d*z | Mean change in standard deviations of the changes |
@@ -26,10 +26,10 @@ Take the same care after Kruskal–Wallis. Textbooks also use ε² for another f
 
 ## Is it large?
 
-Cohen’s words for *d* are .20 small, .50 medium, .80 large; for *r* .10, .30 and .50. He offered them for cases where nothing better is known. Better guides are:
+The words of Cohen [-@cohen1988] for *d* are .20 small, .50 medium, .80 large; for *r* .10, .30 and .50. He offered them for cases where nothing better is known. Better guides are [@funder2019]:
 
 - effects found in earlier studies of the same question;
-- the units: {{welch.diff}} exam points may decide between two grades;
+- the units: the {{welch.diff}} points between the two course formats of the *Handbook study* (`exam_2`) may decide between two grades;
 - the cost: a small effect of a free measure on thousands of people can matter more than a large effect of an expensive one.
 
 > [!NOTE]

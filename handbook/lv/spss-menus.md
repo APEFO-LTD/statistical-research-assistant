@@ -3,6 +3,8 @@ title: SPSS izvēlnes un to atbilstība šeit
 summary: Biežākās SPSS izvēlnes komandas un to vieta šajā programmā, arī tas, kā nav.
 keywords: SPSS izvēlne, Analyze, Transform, Data, Graphs, atbilstība, kur ir, crosstabs, frequencies, recode, compute, select cases, SPSS menu
 ---
+Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
+
 | Programmā SPSS | Šeit |
 |---|---|
 | Variable View: Measure | *Dati → Mainīgie*, mērījumu līmenis |

@@ -230,10 +230,11 @@ The interface around the Handbook: its page, its search, the link beside each pa
 | `handbook.none` | Nothing was found for “{query}”. Try one word: a symbol, or the name of a method. | Pēc “{query}” nekas nav atrasts. Pamēģiniet vienu vārdu: simbolu vai metodes nosaukumu. | По запросу «{query}» ничего не найдено. Попробуйте одно слово: обозначение или название метода. |
 | `handbook.version` | Version {version}, {date}. The PDF manual is made from the same text. | Versija {version}, {date}. PDF rokasgrāmata ir veidota no tā paša teksta. | Версия {version}, {date}. PDF сделан из того же текста. |
 | `handbook.draft` | This translation is a draft that a native speaker has not reviewed yet. Where a sentence is unclear, the English text is the reference. | Šis tulkojums ir melnraksts, ko dzimtās valodas runātājs vēl nav pārbaudījis. Ja teikums nav skaidrs, noteicošais ir angļu teksts. | Этот перевод — черновик, который ещё не проверил носитель языка. Если предложение неясно, ориентируйтесь на английский текст. |
+| `handbook.review` | The statistics in the examples were compared with the program and the references with their publishers’ records. No independent methodologist has reviewed the text yet. | Piemēru statistika salīdzināta ar programmu un literatūras ieraksti – ar izdevēju datiem. Neatkarīgs metodologs tekstu vēl nav izskatījis. | Статистика примеров сверена с программой, а список литературы — с записями издателей. Независимый методолог текст ещё не рецензировал. |
 | `handbook.on_this_page` | On this page | Šajā rakstā | В этой статье |
 | `handbook.see_also` | See also | Skatiet arī | См. также |
 | `handbook.links` | Documents and websites | Dokumenti un vietnes | Документы и сайты |
-| `handbook.sources` | Sources | Avoti | Источники |
+| `handbook.sources` | References | Literatūra un avoti | Литература и источники |
 | `handbook.previous` | Previous: {title} | Iepriekšējais: {title} | Предыдущая: {title} |
 | `handbook.next` | Next: {title} | Nākamais: {title} | Следующая: {title} |
 | `handbook.copy` | Copy this wording | Kopēt šo formulējumu | Копировать эту формулировку |
@@ -242,10 +243,10 @@ The interface around the Handbook: its page, its search, the link beside each pa
 | `handbook.pane_close` | Close the Handbook | Aizvērt rokasgrāmatu | Закрыть справочник |
 | `handbook.pane_page` | Open the article as a page | Atvērt rakstu kā lapu | Открыть статью на всю страницу |
 | `handbook.sample_open` | Open the sample data | Atvērt parauga datus | Открыть пример данных |
-| `handbook.sample_note` | Opens the synthetic dataset of the tutorials. | Atver pamācību sintētisko datu kopu. | Открывает синтетический набор данных уроков. |
-| `handbook.sample_replaces` | Opens the synthetic dataset of the tutorials in place of {name}. The file itself is not changed. | Atver pamācību sintētisko datu kopu {name} vietā. Pats fails netiek mainīts. | Открывает синтетический набор данных уроков вместо {name}. Сам файл не меняется. |
-| `handbook.sample_project` | Adds the synthetic dataset of the tutorials to the open project “{title}”. To keep that project for your own data, close it first. | Pievieno pamācību sintētisko datu kopu atvērtajam projektam “{title}”. Ja projekts ir jūsu pašu datiem, vispirms to aizveriet. | Добавляет синтетический набор данных уроков в открытый проект «{title}». Если проект — для ваших данных, сначала закройте его. |
-| `handbook.sample_back` | The data are open. The tutorial is under Help (F1), on the Handbook card. | Dati ir atvērti. Pamācība ir sadaļā Palīdzība (F1), rokasgrāmatas kartītē. | Данные открыты. Урок — в «Справке» (F1), в карточке справочника. |
+| `handbook.sample_note` | Opens the synthetic dataset this article uses. | Atver sintētisko datu kopu, ko izmanto šis raksts. | Открывает синтетический набор данных этой статьи. |
+| `handbook.sample_replaces` | Opens the synthetic dataset this article uses in place of {name}. The file itself is not changed. | Atver šī raksta sintētisko datu kopu {name} vietā. Pats fails netiek mainīts. | Открывает синтетический набор данных этой статьи вместо {name}. Сам файл не меняется. |
+| `handbook.sample_project` | Adds the synthetic dataset this article uses to the open project “{title}”. To keep that project for your own data, close it first. | Pievieno šī raksta sintētisko datu kopu atvērtajam projektam “{title}”. Ja projekts ir jūsu pašu datiem, vispirms to aizveriet. | Добавляет синтетический набор данных этой статьи в открытый проект «{title}». Если проект — для ваших данных, сначала закройте его. |
+| `handbook.sample_back` | The data are open. The article is under Help (F1), on the Handbook card. | Dati ir atvērti. Raksts ir sadaļā Palīdzība (F1), rokasgrāmatas kartītē. | Данные открыты. Статья — в «Справке» (F1), в карточке справочника. |
 | `handbook.pdf_open` | Open the PDF manual | Atvērt PDF rokasgrāmatu | Открыть PDF |
 | `handbook.pdf_save` | Save the PDF manual… | Saglabāt PDF rokasgrāmatu… | Сохранить PDF… |
 | `handbook.pdf_opened` | {name} was sent to the PDF viewer of this computer. | {name} nosūtīts šī datora PDF skatītājam. | {name} передан программе для просмотра PDF. |
@@ -257,7 +258,7 @@ The interface around the Handbook: its page, its search, the link beside each pa
 | `handbook.page_ref` | p. {page} | {page}. lpp. | с. {page} |
 | `handbook.pdf_subtitle` | Choosing a method, reading the result and reporting it, with worked examples | Metodes izvēle, rezultāta lasīšana un ziņošana ar izstrādātiem piemēriem | Выбор метода, чтение результата и отчёт, с разобранными примерами |
 | `handbook.pdf_imprint` | Version {version}, {date}. The Handbook inside the program has the same text. | Versija {version}, {date}. Programmas rokasgrāmatā ir tas pats teksts. | Версия {version}, {date}. Справочник внутри программы содержит тот же текст. |
-| `handbook.pdf_computed` | The statistics in the examples were computed by the program from synthetic data. | Piemēru statistiku aprēķināja pati programma no sintētiskiem datiem. | Статистику в примерах рассчитала сама программа по синтетическим данным. |
+| `handbook.pdf_computed` | The statistics in the examples were computed by the program from synthetic data, which come with it. | Piemēru statistiku aprēķināja pati programma no sintētiskiem datiem, kas nāk tai līdzi. | Статистику в примерах рассчитала сама программа по синтетическим данным, которые к ней приложены. |
 | `handbook.pdf_universities` | University documents are cited with links and dates. No university has reviewed or endorsed this manual. | Augstskolu dokumenti ir norādīti ar saitēm un datumiem. Neviena augstskola šo rokasgrāmatu nav izskatījusi vai apstiprinājusi. | Документы университетов указаны со ссылками и датами. Ни один университет не рассматривал и не одобрял это руководство. |
 | `handbook.pdf_trademarks` | SPSS is a trademark of International Business Machines Corporation. PROCESS is a macro by Andrew F. Hayes. This program is not affiliated with them. | SPSS ir International Business Machines Corporation preču zīme. PROCESS ir Andrew F. Hayes makross. Šī programma ar tiem nav saistīta. | SPSS — товарный знак International Business Machines Corporation. PROCESS — макрос Эндрю Хейса (Andrew F. Hayes). Эта программа с ними не связана. |
 | `help.handbook.body` | Which method answers a question, what the numbers mean, how to report them, and five tutorials with synthetic data. It works offline and is also a PDF manual. | Kura metode atbild uz jautājumu, ko nozīmē skaitļi, kā par tiem ziņot, un piecas pamācības ar sintētiskiem datiem. Darbojas bezsaistē, un ir arī PDF. | Какой метод отвечает на вопрос, что означают числа, как о них сообщать, и пять уроков на синтетических данных. Работает без интернета, есть и в PDF. |
@@ -446,3 +447,12 @@ Changed to the words of the Handbook, so the program uses one word for one thing
 In the Word report (D39): *{number}. attēla turpinājums* and *Рисунок {number} (продолжение)* over the rest of a figure of several pages (`report_docx.LABELS` `continued`). In the figures: *Mērījumu reize* / *Момент измерения*, *Iekļautie apgalvojumi* / *Включённые пункты*, and the sentences of a note about the pairs behind a coefficient and the two counts of a cell (`result_phrases.py`).
 
 In the Word report: the notes of a correlation triangle (`matrix_n`, `matrix_stars`, `matrix_none`, `matrix_exploratory` in `research_report.py`) and the words *Korelācijas (Pīrsona r)*, *Komponente*, *Īpašvērtība*, *Simulētā 95. procentile* and *1. komponente* (`result_phrases.py`). The 46 rules of the three psychology guides in Latvian and Russian are paraphrases in `handbook/academic_requirements.json`; someone who teaches in each programme should compare them with the guide.
+
+## Two p values of one test (D41)
+
+Where a result tests a family: *Verified estimates* in the summary and in the tables. The names of the p values are the engine's (`multiple_comparisons.UNADJUSTED`, `ADJUSTED`), translated in `result_phrases.py`. In the Word report: `effects_columns_family`, `effects_family`, `estimate_ci_one` in `research_report.py`.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `est.ci_one` | individual 95% CI | individuālais 95% TI | индивидуальный 95% ДИ |
+| `results.family_note` | The adjusted p takes all tests of this result into account; the intervals do not. | Koriģētā p ņem vērā visus šī rezultāta testus; intervāli to neņem vērā. | Скорректированное p учитывает все проверки этого результата; интервалы — нет. |

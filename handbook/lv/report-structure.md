@@ -3,7 +3,7 @@ title: Kas jāietver rezultātu nodaļā
 summary: Metodes un rezultātu nodaļa pa daļām un kur programma dod vajadzīgos gabalus.
 keywords: noslēguma darbs, rezultātu nodaļa, metodes nodaļa, struktūra, rakstīšana, APA, JARS, nodaļa, diskusija, atskaite, report
 ---
-Lasītājam jāspēj izsekot, ko darījāt, un to atkārtot. Turpmākā secība der lielākajai daļai darbu sociālajās, veselības un vadības zinātnēs. Jūsu studiju programma var prasīt citu.
+Lasītājam jāspēj izsekot, ko darījāt, un to atkārtot [@appelbaum2018]. Turpmākā secība der lielākajai daļai darbu sociālajās, veselības un vadības zinātnēs. Jūsu studiju programma var prasīt citu. Kas jāietver katrā daļā, ir rakstā [Ziņošanas pārbaudes saraksts](reporting-checklist.md).
 
 ## Metode
 

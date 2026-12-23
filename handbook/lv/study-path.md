@@ -15,10 +15,12 @@ Pētījumu ir vieglāk aizstāvēt, ja katrs solis balstās uz iepriekšējo. Pr
 | Rezultāts | Ko rāda novērtējums un cik tas ir drošs? | Visus skaitļus kopā ar izlases apjomu |
 | Atskaite | Ko es rakstu? | Jūsu izvēlēto tekstu, tabulas un attēlus |
 
+Katra rinda ir kaut kas, par ko lasītājs jautās. Tos pašus soļus nosauc ziņošanas standarti un atkārtojama darba noteikumi [@appelbaum2018; @sandve2013].
+
 ## Ātra analīze vai projekts?
 
 - **Ātra analīze.** Atveriet failu, apstipriniet vajadzīgos mainīgos un palaidiet vienu metodi. Nekas cits nav nepieciešams.
-- **Projekts.** Izveidojiet projektu, ja darbs ilgs vairākas dienas, pārbaudīs hipotēzes vai beigsies ar noslēguma darbu. Projekts saglabājas pats. Tas pieraksta, kad hipotēze pievienota un kas mainīts pēc rezultāta apskates.
+- **Projekts.** Izveidojiet projektu, ja darbs ilgs vairākas dienas, pārbaudīs hipotēzes vai beigsies ar noslēguma darbu. Projekts saglabājas pats. Tas pieraksta, kad hipotēze pievienota un kas mainīts pēc rezultāta apskates. Tas ir jūsu pašu pieraksts, nevis priekšreģistrācija.
 
 > [!TIP]
 > Uzrakstiet jautājumu, pirms atverat datus. Pietiek ar vienu teikumu. Tas pasargā no kārdinājuma pārbaudīt visu un izskaidrot to vēlāk; skat. [Apstiprinošs un izpētes darbs](confirmatory-exploratory.md).

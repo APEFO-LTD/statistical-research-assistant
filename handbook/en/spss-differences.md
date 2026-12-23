@@ -3,7 +3,7 @@ title: Why a number can differ from SPSS
 summary: Twelve places where correct programs give different numbers, and which SPSS row to compare with.
 keywords: SPSS difference, different result, not the same, mismatch, quartiles, percentiles, equal variances not assumed, Bonferroni, exact, asymptotic
 ---
-Two correct programs can print different numbers because they use different definitions or defaults. Compare like with like:
+Two correct programs can print different numbers because they use different definitions or defaults. The right column follows the documentation of SPSS [@spssdocs]. Compare like with like:
 
 | Analysis | In this program | In SPSS, compare with |
 |---|---|---|
@@ -15,7 +15,7 @@ Two correct programs can print different numbers because they use different defi
 | Repeated measures | Greenhouse–Geisser | The row *Greenhouse-Geisser* |
 | Spearman’s ρ | *p* by permutation, up to 500 cases | SPSS uses an approximation; *Correlations: one variable with several* offers it too |
 | 2 × 2 table | Pearson’s χ² without correction | *Pearson Chi-Square*, not *Continuity Correction* |
-| Quartiles | Linear interpolation (type 7) | SPSS uses another definition; small samples differ visibly |
+| Quartiles | Linear interpolation (type 7) [@hyndman1996] | SPSS uses another definition; small samples differ visibly |
 | McDonald’s ω | Maximum likelihood on correlations | Another estimator; the second decimal may differ |
 | EFA | You choose the number of factors | Set the same extraction, number and rotation; signs may be reversed |
 | Bootstrap intervals | A fixed seed | Another random draw; the last decimals differ |

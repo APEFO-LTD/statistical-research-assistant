@@ -1,31 +1,49 @@
 ---
 title: Confidence intervals
-summary: How to read an interval, what 95% refers to, and which intervals the program calculates.
-keywords: CI, 95% CI, interval, precision, margin of error, bootstrap, uncertainty
+summary: How to read an interval, when it agrees with the test, and why most intervals speak about one estimate only.
+keywords: CI, 95% confidence interval, precision, margin of error, bootstrap, uncertainty, interval estimate, individual interval, simultaneous interval
 ---
-An estimate from a sample is never exact. A 95% confidence interval shows the range of true values that fit your data reasonably well.
+An estimate from a sample is never exact. A 95% confidence interval shows the range of true values that fit your data and the model reasonably well.
 
 ## Reading one
 
-The on-site and online students differed by {{welch.diff}} points, 95% CI [{{welch.low}}, {{welch.high}}].
+In the *Handbook study* the on-site and online students (`course_format`) differed in the second exam (`exam_2`) by {{welch.diff}} points, 95% CI [{{welch.low}}, {{welch.high}}].
 
-- **The middle** is the best single estimate.
+- **The estimate** is the number {{welch.diff}}, not the middle of the interval. Here the two agree, because an interval from the *t* distribution is symmetrical. Many intervals are not; see below.
 - **The width** is the precision. A narrow interval comes from many people or little variation.
-- **Zero** outside the interval means *p* < .05 for the same test.
 - **The ends** deserve a sentence each: would a difference of {{welch.low}} points matter? Would {{welch.high}}?
+
+## Lopsided intervals
+
+Intervals of correlations, of α, of odds ratios and those made by bootstrap may reach further to one side of the estimate. An example from [Logistic regression](logistic-regression.md): the odds ratio for sleep is {{logit.sleep_or}}, 95% CI [{{logit.sleep_low}}, {{logit.sleep_high}}]. The middle of this interval would be {{logit.sleep_middle}}, and that is no estimate of anything. Always report the estimate itself with both ends.
 
 ## What 95% refers to
 
-To the method, not to this one interval. If you repeated the study many times, about 95% of the intervals calculated this way would contain the true value. Yours contains it or not; you cannot know.
+To the method, not to this one interval. If you repeated the study many times and every assumption held, about 95% of the intervals calculated this way would contain the true value [@greenland2016]. Yours contains it or not; you cannot know.
+
+## When an interval and a test agree
+
+*Zero lies outside the 95% interval* and *p < .05* say the same only when both come from one calculation: the same estimate and standard error, the same distribution, a two-sided test at .05, and no correction for several tests.
+
+- **They always agree** for Welch’s *t* test, the paired *t* test and the coefficients of a linear regression.
+- **They can disagree near the border** for a correlation, where the interval and *p* are calculated in different ways, and wherever the interval comes from a bootstrap and *p* from a formula.
+- **For a ratio** such as an odds ratio, *no effect* is 1, not 0.
+
+## One interval or a family
+
+In the tables of this program almost every interval is *individual*: 95% holds for that one estimate alone. Correcting the *p*-values for [many tests](multiple-tests.md) does not widen the intervals. So an interval without zero can stand beside a corrected *p* above .05. In the Handbook study the correlation of stress with the second exam is such a case: *r* = {{corr_exam.r}}, 95% CI [{{corr_exam.low}}, {{corr_exam.high}}], *p* {{corr_exam.p}} by itself, and *p* {{holm.exam}} after Holm’s correction in a family of four. Both are right. The interval speaks about one coefficient, the corrected *p* about the family. Write under such a table that the intervals are individual.
+
+The pairwise comparisons after ANOVA are the exception: the intervals of Tukey and of Games–Howell are *simultaneous*, made for all pairs together. And if you report only the intervals that looked interesting, they contain the true value less often than 95% [@benjamini2005].
 
 ## Which intervals you get
 
 | Estimate | Method |
 |---|---|
 | Difference of means, mean change | From the *t* distribution |
+| Pairwise differences after ANOVA | Tukey, Games–Howell: simultaneous |
 | Pearson’s *r* | Fisher’s *z* |
 | Spearman, Kendall (in *one variable with several*) | Bootstrap |
-| Cronbach’s α | Feldt |
+| Cronbach’s α | Feldt [@feldt1987] |
 | McDonald’s ω | Bootstrap |
 | Regression coefficients | From the *t* distribution |
 | Odds ratios | Wald |
@@ -34,4 +52,4 @@ To the method, not to this one interval. If you repeated the study many times, a
 Hedges’ *g*, rank-biserial *r*, η² and Cramér’s *V* are shown without an interval in this version. If your programme requires one, calculate it with another tool and say which.
 
 > [!TIP]
-> Overlapping intervals of two groups do not prove that the groups are equal. Look at the interval of the *difference*.
+> Overlapping intervals of two groups do not prove that the groups are equal. Look at the interval of the *difference* [@uncertainty].

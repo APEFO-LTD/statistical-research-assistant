@@ -433,6 +433,8 @@ class HandbookPage:
         content += self._found(book) if self.query else self._parts(book)
         content += [wc.caption(ui, ui.t("handbook.version", version=book.version, date=book.date),
                                color=ui.p.text_secondary, data="handbook-version"),
+                    wc.caption(ui, ui.t("handbook.review"), color=ui.p.text_secondary,
+                               data="handbook-review"),
                     *self._draft_note()]
         return content
 
@@ -576,9 +578,10 @@ class HandbookPage:
             web(words, address, f"{view.name}-link-{number}")
             for number, (words, address) in enumerate(outside_links(article), start=1)], "links")
         sources = [book.sources[key] for key in article.sources]
+        # APA 7: the entry with its italics, and the address in full.
         group(ui.t("handbook.sources"), [ft.Column([
-            wc.caption(ui, source.label, color=ui.p.text_secondary, selectable=True),
-            web(source.url.split("//", 1)[-1], source.url, f"{view.name}-source-{number}")],
+            view.text(source.spans, tk.TYPE_CAPTION, color=ui.p.text_secondary),
+            web(source.url, source.url, f"{view.name}-source-{number}")],
             spacing=0, tight=True) for number, source in enumerate(sources, start=1)], "sources")
         return [ft.Divider(height=1, color=ui.p.border), *controls] if controls else []
 
@@ -587,8 +590,8 @@ class HandbookPage:
 
     # ------------------------------------------------------ tutorial data
     def _sample(self, article: rh.Article) -> ft.Control:
-        """A tutorial's dataset, one click away, with what the click does to
-        the data now open."""
+        """The dataset of a tutorial or a worked example, one click away, with
+        what the click does to the data now open."""
         app, ui = self.app, self.app.ui
         if app.projects.active:
             note = ui.t("handbook.sample_project", title=app.projects.info().title)
@@ -599,14 +602,15 @@ class HandbookPage:
             note = ui.t("handbook.sample_note")
         return ft.Column([
             ft.Row([wc.button(ui, ui.t("handbook.sample_open"),
-                              wc.handler(self.open_sample, article), kind="primary",
+                              wc.handler(self.open_sample, article),
+                              kind="primary" if article.part == rh.TUTORIALS else "secondary",
                               icon=ft.Icons.SCIENCE_OUTLINED, data="handbook-sample")]),
             wc.caption(ui, note, color=ui.p.text_secondary, data="handbook-sample-note"),
         ], spacing=tk.SPACE_1, tight=True)
 
     async def open_sample(self, article: rh.Article) -> None:
-        """Load the synthetic dataset; the tutorial stays beside the Data page
-        when there is room, so its steps can be followed."""
+        """Load the synthetic dataset; the article stays beside the Data page
+        when there is room, so its steps or its example can be followed."""
         beside = self.has_room()
         if beside:
             self.pane_article, self.pane_trail = article.id, []

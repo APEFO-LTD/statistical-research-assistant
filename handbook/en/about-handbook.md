@@ -21,7 +21,18 @@ The Handbook explains the methods of this program in the order of a study: quest
 
 ## Where the numbers come from
 
-Every worked example uses one synthetic dataset, *Handbook study*, that comes with the program. Its 160 students are invented, and so are its questionnaire items. The statistics in the text were computed by the program itself, so you can repeat each example and compare.
+All data in this Handbook are invented. Most worked examples use one sample, the *Handbook study*: 160 students, and two questionnaires whose items are invented as well. [Three or more repeated measurements](repeated-measures.md) uses another, *Three occasions*, with 32 people. Each example names its sample and its variables. In the program, *Open the sample data* at the top of the article loads them, or choose the sample on the *Data* page. The program itself computed the statistics in the text, so you can repeat every example and compare. A few explanations use round numbers that belong to no data, such as 80 of 100 people who pass.
+
+## Sources
+
+The articles cite their sources by author and year in the style of the American Psychological Association [@apa]. The full entries are in the list of [References](references.md); inside the program they also stand at the end of each article.
+
+## What has been checked, and what has not
+
+- The statistics in the examples are compared with the program at every change.
+- The sources were compared with the records of their publishers.
+- No independent methodologist has reviewed the text yet.
+- The Latvian and Russian versions are drafts that no native speaker has reviewed yet. Where a sentence is unclear, the English text decides.
 
 > [!IMPORTANT]
 > The Handbook explains; it does not decide. Your research question, your design and the rules of your study programme decide which analysis is right. When they disagree with this text, follow them and ask your supervisor.

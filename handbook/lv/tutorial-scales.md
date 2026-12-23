@@ -3,7 +3,7 @@ title: 2. pamācība: Divu skalu aprēķins un ticamība
 summary: Apgrieziet apgalvojumu, izveidojiet divus rādītājus un skatiet, ko ar α izdara aizmirsta apgriešana. Aptuveni 15 minūtes.
 keywords: pamācība, skala, rādītājs, apgriezts apgalvojums, Kronbaha alfa, omega, ticamība, vingrinājums, rokasgrāmatas pētījums, tutorial
 ---
-Uz stresa apgalvojumiem atbild no 1 līdz 5. Pieci apraksta stresu. `stress_4` formulēts pretēji: augsta atbilde nozīmē *maz* stresa.
+Uz *Rokasgrāmatas pētījuma* stresa apgalvojumiem atbild no 1 līdz 5. Pieci apraksta stresu. `stress_4` formulēts pretēji: augsta atbilde nozīmē *maz* stresa. Šī skala ir izdomāta, un izdomāti ir arī tās noteikumi. Īstam instrumentam ņemiet tos no tā rokasgrāmatas; skat. [Skalas aprēķināšana](scale-scoring.md).
 
 ## 1. Definējiet stresa skalu
 
@@ -12,7 +12,7 @@ Uz stresa apgalvojumiem atbild no 1 līdz 5. Pieci apraksta stresu. `stress_4` f
 3. Rādītāju nosauciet par `stress` un atlasiet sešus apgalvojumus ar `All stress_*`.
 4. Sadaļā *Apgrieztie apgalvojumi* atzīmējiet `stress_4`. Kā zemāko atbildes kodu ierakstiet 1, kā augstāko – 5.
 5. Izvēlieties *Atbildēto apgalvojumu vidējais* un kā minimumu ierakstiet 5.
-6. Atzīmējiet, ka apgalvojumi ir paredzēti vienas konstrukcijas mērīšanai.
+6. Atzīmējiet, ka apgalvojumi ir paredzēti viena konstrukta mērīšanai.
 
 ## 2. Definējiet iesaistes skalu
 

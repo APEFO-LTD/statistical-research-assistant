@@ -9,7 +9,9 @@ manuals from the source they were printed from.
 
 from __future__ import annotations
 
+import csv
 import datetime
+from itertools import groupby
 import json
 from pathlib import Path
 import re
@@ -32,10 +34,12 @@ def raw(language: str, article: str) -> str:
 
 
 def shape(article: rh.Article) -> list[tuple]:
-    """What a translation must keep: the pieces in order, the links, the names
-    in code (variables, files) and the size of every list and table."""
+    """What a translation must keep: the pieces in order, the links (one that
+    holds italics is several runs), the sources, the names in code (variables,
+    files) and the size of every list and table."""
     return [(b.kind, b.level, b.tone, len(b.items), len(b.rows), len(b.rows[0]) if b.rows else 0,
-             [s.link for s in b.every_span() if s.link],
+             [link for link, _ in groupby(s.link for s in b.every_span()) if link],
+             sorted(s.cite for s in b.every_span() if s.cite),
              sorted(s.text for s in b.every_span() if s.code)) for b in article.blocks]
 
 
@@ -96,6 +100,7 @@ class BookTests(unittest.TestCase):
         listed = book.article(rh.REFERENCES).blocks[0].text
         for key in used:
             self.assertIn(book.sources[key].label, listed)
+        self.assertEqual(set(book.cited_works()), used)
 
     def test_the_glossary_is_the_programs_own_list_of_terms(self):
         from statistical_guide import TERMS
@@ -103,10 +108,12 @@ class BookTests(unittest.TestCase):
         for language, book in self.books.items():
             text = "\n".join(b.text for b in book.article(rh.GLOSSARY).blocks)
             for term in TERMS.values():
-                self.assertIn(f"{term.symbol} — {term.explanation(language)}", text)
-            # The words the articles use although no result shows them as a symbol.
+                self.assertIn(f"{term.symbol} — {term.explanation(language).removesuffix('.')} "
+                              f"({book.sources[term.source].cited}).", text)
+            # The words the articles use although no result shows them as a symbol,
+            # and the table of names under its heading and a sentence.
             words = rh.manifest()["generated"][rh.GLOSSARY]["words"]
-            self.assertEqual(len(book.article(rh.GLOSSARY).blocks), len(TERMS) + len(words))
+            self.assertEqual(len(book.article(rh.GLOSSARY).blocks), len(TERMS) + len(words) + 3)
             for row in words:
                 self.assertIn(f"{row['word'][language]} — {row['text'][language]}", text)
 
@@ -245,6 +252,190 @@ class SourceFormatTests(unittest.TestCase):
         for text in ("title: no dashes", "---\ntitle: only\n---\nx", "---\ntitle: a\nauthor: b\n---\nx"):
             with self.subTest(text=text), self.assertRaises(rh.HandbookError):
                 rh.parse_front_matter(text, "a test")
+
+
+class CitationTests(unittest.TestCase):
+    """APA 7 (D41): the text cites by author and year, the list has the entries,
+    and neither is typed twice."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.sources = rh.all_sources()
+
+    def cite(self, text: str) -> str:
+        return rh.plain(rh.parse_inline(rh.fill_citations(text, self.sources, "a test")))
+
+    def test_whom_and_when_an_entry_names(self):
+        for label, wanted in (
+                ("Spearman, C. (1904). The proof.", ("Spearman", "1904")),
+                ("Shapiro, S. S., & Wilk, M. B. (1965). An analysis.", ("Shapiro & Wilk", "1965")),
+                ("Delacre, M., Lakens, D., & Leys, C. (2017). Why.", ("Delacre et al.", "2017")),
+                ("American Psychological Association. (2020). Manual.",
+                 ("American Psychological Association", "2020")),
+                ("IBM. (n.d.). Documentation.", ("IBM", "n.d."))):
+            with self.subTest(label=label):
+                self.assertEqual(rh.author_year(label), wanted)
+
+    def test_how_the_text_cites(self):
+        for written, shown in (
+                ("so [@holm].", "so (Holm, 1979)."),
+                ("so [@nosek2018].", "so (Nosek et al., 2018)."),
+                ("so [@pvalue].", "so (Wasserstein & Lazar, 2016)."),
+                ("two [@shaffer1995; @holm].", "two (Holm, 1979; Shaffer, 1995)."),
+                ("a law [@gdpr, Art. 6].", "a law (GDPR, 2016, Art. 6)."),
+                ("Stevens [-@stevens1946] kept", "Stevens (1946) kept")):
+            with self.subTest(written=written):
+                self.assertEqual(self.cite(written), shown)
+        for wrong in ("[@nobody2020]", "[@holm; shaffer1995]", "[@]", "[-@nobody]"):
+            with self.subTest(wrong=wrong), self.assertRaises(rh.HandbookError):
+                rh.fill_citations(wrong, self.sources, "a test")
+
+    def test_every_entry_is_written_as_apa_7_asks(self):
+        for key, source in self.sources.items():
+            with self.subTest(source=key):
+                self.assertTrue(any(s.italic for s in source.spans) or key == "gdpr",
+                                "the journal and its volume, or the book, in italics")
+                self.assertRegex(source.label, r"(?:[.?!…]| from)$")
+                self.assertNotIn("*", source.label.replace("G*Power", ""))
+                self.assertNotRegex(source.label, r"\d-\d+\.$|doi:|Retrieved from",
+                                    "an en dash in a range, no old forms")
+                if "doi.org" in source.url:
+                    self.assertRegex(source.url, r"^https://doi\.org/10\.\d{4,}/\S+$")
+                if "(n.d.)" in source.label and "[Computer software]" not in source.label:
+                    self.assertRegex(source.label, r"Retrieved \w+ \d{1,2}, \d{4}, from$")
+
+    def test_the_list_is_in_order_and_undated_works_come_first(self):
+        listed = rh.load("en").cited_works()
+        labels = [self.sources[key].label for key in listed]
+        self.assertEqual(listed, rh.in_order(listed, self.sources))
+        self.assertLess(labels.index(self.sources["jars"].label), labels.index(self.sources["apa"].label))
+        self.assertLess(listed.index("benjamini1995"), listed.index("benjamini2001"))
+        self.assertLess(listed.index("cohen1988"), listed.index("cohen2003"),
+                        "one author before the same author with others")
+
+    def test_the_articles_that_claim_something_say_where_it_comes_from(self):
+        book = rh.load("en")
+        silent = {a for part in book.parts for a in part.articles
+                  if part.id not in (rh.TUTORIALS, "reference") and not book.article(a).sources}
+        self.assertEqual(silent, {"prepare-file", "university-requirements", "spss-checklist"})
+
+    def test_every_term_of_the_program_names_a_source_about_it(self):
+        """D41: χ², V, VIF, the odds ratio and others used to cite works on
+        other subjects."""
+        from statistical_guide import SOURCES, TERMS
+
+        about = {"chi": "χ² tests", "cramer": "Statistical power analysis", "vif": "variance inflation",
+                 "or": "odds ratios", "roc": "receiver operating", "levene": "equality of variances",
+                 "alphadelete": "eliminating scale items", "itemrest": "item-total correlations",
+                 "adjusted": "marginal means", "w": "rankings", "r": "correlation coefficient",
+                 "parallel": "number of factors", "u": "fails as a test of medians"}
+        for key, words in about.items():
+            with self.subTest(term=key):
+                self.assertIn(words, SOURCES[TERMS[key].source].label)
+        self.assertEqual({t.source for t in TERMS.values()} - set(SOURCES), set())
+
+
+class ExampleTests(unittest.TestCase):
+    """Every worked example names its synthetic dataset and can be repeated."""
+
+    NAMES = {"handbook_study.csv": "sample.handbook", "sample_repeated.csv": "sample.repeated"}
+    MADE = {"stress", "engagement", "stress_4_reverse"}         # Tutorial 2 makes them
+
+    def test_an_article_with_computed_values_names_the_data(self):
+        from workspace_text import t
+
+        # "Rokasgrāmatas pētījums" and its cases: the stem is enough.
+        stems = {language: [t(language, key).rsplit(" ", 1)[0] for key in self.NAMES.values()]
+                 for language in rh.LANGS}
+        stems["ru"] = ["сследовани", t("ru", "sample.repeated")]
+        for article in rh.article_ids():
+            for language in rh.LANGS:
+                text = raw(language, article).split("---", 2)[2]
+                if TOKEN.search(text.replace("{{requirements}}", "")):
+                    with self.subTest(article=article, language=language):
+                        self.assertTrue([s for s in stems[language] if s in text], stems[language])
+
+    def test_the_data_open_beside_the_example_and_have_its_variables(self):
+        for article in rh.article_ids():
+            made = rh.read_article(article, "en")
+            has_values = bool(TOKEN.search(raw("en", article).replace("{{requirements}}", "")))
+            if not made.sample:
+                self.assertFalse(has_values and article not in (
+                    "variances", "p-values", "regression-diagnostics", "numbers-apa",
+                    "spss-checklist"), article)
+                continue
+            with open(ROOT / "examples" / made.sample, encoding="utf-8") as file:
+                columns = set(next(csv.reader(file))) | self.MADE
+            named = {s.text for b in made.blocks for s in b.every_span() if s.code}
+            with self.subTest(article=article):
+                self.assertTrue(named & columns, "no variable of the dataset is named")
+                self.assertEqual({n for n in named if n.startswith(("exam_", "stress_", "engagement_"))}
+                                 - columns, set())
+
+    def test_the_numbers_typed_as_explanations_are_right(self):
+        """Not from data: the chance of a false alarm in 10 and 20 tests, and
+        Feldt's interval for α = .72 with 6 items and 40 people."""
+        from scipy import stats
+
+        self.assertEqual(round(100 * (1 - 0.95 ** 10)), 40)
+        self.assertEqual(round(100 * (1 - 0.95 ** 20)), 64)
+        df1, df2 = 39, 39 * 5
+        low, high = (1 - 0.28 * stats.f.ppf(q, df1, df2) for q in (0.975, 0.025))
+        self.assertEqual((f"{low:.2f}"[1:], f"{high:.2f}"[1:]), (".56", ".84"))
+        for language in rh.LANGS:
+            self.assertRegex(raw(language, "multiple-tests"), r"40%")
+            self.assertRegex(raw(language, "confirmatory-exploratory"), r"64%")
+            self.assertRegex(raw(language, "reliability"), r"\.56\D+\.84")
+
+
+class ScientificWordingTests(unittest.TestCase):
+    """The corrections of D41 (docs/HANDBOOK_CORRECTIONS.md): what each article
+    must say, and what must not come back. The other languages follow by the
+    test of structure, links, sources and numbers."""
+
+    SAYS = (
+        ("confirmatory-exploratory", "can contain tests, intervals and models", "Exploratory* work looks for"),
+        ("hypotheses", "You may test it", "not a test"),
+        ("confirmatory-exploratory", "A saved plan is not a preregistration", "serves the same purpose"),
+        ("tutorial-report", "not a preregistration", ""),
+        ("missing-data", "The percentage alone does not answer this", "A few per cent without a pattern"),
+        ("choose-method", "The number of people is not in this table", "fewer than five values |"),
+        ("assumptions", "A small sample is no reason to change the method", "Strong skew in a small sample"),
+        ("several-groups", "a limit of the program, not advice", "the risks add up"),
+        ("paired-measurements", "*symmetrically around zero*", "the differences contain extreme values"),
+        ("ancova", "this does not prove that the slopes are equal", "**Fairness.**"),
+        ("ancova", "It is not the effect of the group", ""),
+        ("mediation", "The same structure is not the same program", "computes the same model as PROCESS"),
+        ("confidence-intervals", "not the middle of the interval", "**The middle** is the best"),
+        ("confidence-intervals", "almost every interval is *individual*", "means *p* < .05 for the same test"),
+        ("multiple-tests", "*global null hypothesis*", "Ten such tests together have a risk"),
+        ("multiple-tests", "Tests that are independent, or related in a positive way", ""),
+        ("reliability", "No number holds for every scale and every use", "consistency of the six-item stress scale was good"),
+        ("reliability", "Test–retest reliability", "Decisions about single people need more, .90"),
+        ("scale-scoring", "the rule belongs to the instrument", "for example 5 of 6"),
+        ("factor-analysis", "also when you chose EFA", "it is not a factor analysis"),
+        ("ethics-data", "No program makes a study comply with the GDPR", "Nothing is uploaded"),
+        ("ethics-data", "one of several; a university may rely on", ""),
+        ("reporting-checklist", "None of the first three makes a study valid", ""),
+        ("about-handbook", "No independent methodologist has reviewed the text yet", "Every worked example uses one"),
+    )
+
+    def test_the_corrected_statements_stand(self):
+        for article, says, gone in self.SAYS:
+            text = raw("en", article)
+            with self.subTest(article=article, says=says):
+                self.assertIn(says, text)
+                if gone:
+                    self.assertNotIn(gone, text)
+
+    def test_a_review_that_has_not_happened_is_not_claimed(self):
+        from workspace_text import t
+
+        for language in rh.LANGS:
+            text = " ".join(b.text for a in rh.load(language).articles.values() for b in a.blocks)
+            for claim in ("reviewed by a statistician", "peer-reviewed by", "clinically validated"):
+                self.assertNotIn(claim, text)
+        self.assertIn("No independent methodologist has reviewed", t("en", "handbook.review"))
 
 
 class SearchTests(unittest.TestCase):
@@ -408,16 +599,21 @@ class ManualTests(unittest.TestCase):
             self.assertNotEqual(rh.source_digest(), before)
         self.assertEqual(rh.source_digest(), before)
 
-    def test_a_source_is_cited_as_the_text_cites_it(self):
-        import build_handbook_pdf as builder
-
-        self.assertEqual(builder.cited("Spearman, C. (1904). The proof."), "Spearman (1904)")
-        self.assertEqual(builder.cited("Shapiro, S. S., & Wilk, M. B. (1965). An analysis."),
-                         "Shapiro & Wilk (1965)")
-        self.assertEqual(builder.cited("Delacre, M., Lakens, D., & Leys, C. (2017). Why."),
-                         "Delacre et al. (2017)")
-        self.assertEqual(builder.cited("American Psychological Association. (2020). Manual."),
-                         "American Psychological Association (2020)")
+    def test_every_link_in_a_manual_leads_somewhere(self):
+        """Links from the contents, between articles and from a citation to
+        its entry: each names a place that the file has on some page."""
+        for language in rh.LANGS:
+            data = rh.pdf_path(language).read_bytes()
+            number = re.search(rb"/Dests (\d+) 0 R", data).group(1)
+            start = data.index(b"\n" + number + b" 0 obj")
+            places = set(re.findall(rb"/([\w-]+) \[\d+ 0 R /XYZ", data[start:data.index(b"endobj", start)]))
+            wanted = set(re.findall(rb"/Dest /([\w-]+)", data))
+            book = rh.load(language)
+            with self.subTest(language=language):
+                self.assertEqual(wanted - places, set())
+                self.assertLessEqual({a.encode("ascii") for a in book.order()}, wanted)
+                self.assertLessEqual({b"source-" + k.encode("ascii") for k in book.cited_works()},
+                                     wanted)
 
 
 if __name__ == "__main__":

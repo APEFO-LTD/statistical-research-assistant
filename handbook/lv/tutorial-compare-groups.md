@@ -7,7 +7,7 @@ keywords: pamācība, t tests, Velča, ANOVA, Games-Howell, grupu salīdzināša
 
 *Vai klātienes un tiešsaistes studentu vērtējums otrajā eksāmenā atšķīrās?*
 
-1. Atveriet paraugu un apstipriniet līmeņus kā [1. pamācībā](tutorial-first-look.md).
+1. Atveriet paraugu *Rokasgrāmatas pētījums* un apstipriniet līmeņus kā [1. pamācībā](tutorial-first-look.md).
 2. Lapā *Analīze* palieciet režīmā *Pēc jautājuma* un izvēlieties *Salīdzināt grupas*.
 3. Kā rezultāta mainīgo izvēlieties `exam_2`, kā grupu mainīgo – `course_format`.
 4. Izlasiet, kāpēc programma iesaka Velča *t* testu.

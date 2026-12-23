@@ -21,7 +21,18 @@ Rokasgrāmata skaidro programmas metodes tādā secībā, kādā rit pētījums:
 
 ## No kurienes ir skaitļi
 
-Visos piemēros ir viena sintētiska datu kopa – *Rokasgrāmatas pētījums*, kas nāk kopā ar programmu. Tajā ir 160 izdomāti studenti, un arī anketas apgalvojumi ir izdomāti. Teksta statistiku aprēķināja pati programma, tāpēc katru piemēru varat atkārtot un salīdzināt.
+Visi dati šajā rokasgrāmatā ir izdomāti. Vairumam piemēru ir viens paraugs – *Rokasgrāmatas pētījums*: 160 studenti un divas anketas, kuru apgalvojumi arī ir izdomāti. Rakstam [Trīs vai vairāk atkārtoti mērījumi](repeated-measures.md) ir cits paraugs – *Trīs mērījumu reizes* ar 32 cilvēkiem. Katrs piemērs nosauc savu paraugu un mainīgos. Programmā tos ielādē poga *Atvērt parauga datus* raksta sākumā, vai arī paraugu var izvēlēties lapā *Dati*. Teksta statistiku aprēķināja pati programma, tāpēc katru piemēru varat atkārtot un salīdzināt. Dažos skaidrojumos ir apaļi skaitļi, kas nav ne no kādiem datiem, piemēram, 80 no 100 cilvēkiem nokārto eksāmenu.
+
+## Avoti
+
+Raksti atsaucas uz avotiem pēc autora un gada Amerikas Psiholoģijas asociācijas stilā [@apa]. Pilnie ieraksti ir [Literatūras un avotu sarakstā](references.md); programmā tie ir arī katra raksta beigās.
+
+## Kas ir pārbaudīts un kas ne
+
+- Piemēru statistiku pie katras izmaiņas salīdzina ar programmu.
+- Avoti salīdzināti ar izdevēju ierakstiem.
+- Neatkarīgs metodologs tekstu vēl nav izskatījis.
+- Latviešu un krievu versija ir melnraksti, ko dzimtās valodas runātājs vēl nav pārbaudījis. Ja teikums nav skaidrs, noteicošais ir angļu teksts.
 
 > [!IMPORTANT]
 > Rokasgrāmata skaidro, bet neizlemj. To, kura analīze ir pareiza, nosaka jūsu pētījuma jautājums, plānojums un studiju programmas prasības. Ja tās nesakrīt ar šo tekstu, ievērojiet tās un jautājiet darba vadītājam.

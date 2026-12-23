@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "1.0",
- "date": "2026-12-22",
+ "version": "1.1",
+ "date": "2026-12-23",
  "parts": [
   {
    "id": "start",
@@ -162,6 +162,7 @@
    },
    "articles": [
     "report-structure",
+    "reporting-checklist",
     "numbers-apa",
     "tables-figures",
     "report-wording",
@@ -211,9 +212,9 @@
   {
    "id": "reference",
    "title": {
-    "en": "Glossary and sources",
-    "lv": "Vārdnīca un avoti",
-    "ru": "Словарь и источники"
+    "en": "Glossary and references",
+    "lv": "Vārdnīca un literatūra",
+    "ru": "Словарь и литература"
    },
    "summary": {
     "en": "Every symbol the program explains, and the literature behind the Handbook.",
@@ -227,285 +228,74 @@
   }
  ],
  "articles": {
-  "about-handbook": {},
-  "study-path": {
-   "sources": [
-    "sandve2013",
-    "appelbaum2018"
-   ]
-  },
-  "research-question": {
-   "sources": [
-    "appelbaum2018"
-   ]
-  },
-  "hypotheses": {
-   "sources": [
-    "pvalue",
-    "nosek2018"
-   ]
-  },
-  "study-designs": {
-   "sources": [
-    "rohrer2018"
-   ]
-  },
-  "confirmatory-exploratory": {
-   "sources": [
-    "kerr1998",
-    "nosek2018",
-    "simmons2011"
-   ]
-  },
-  "sample-size": {
-   "sources": [
-    "lakens2022",
-    "faul2007",
-    "cohen1988"
-   ]
-  },
-  "ethics-data": {
-   "sources": [
-    "gdpr"
-   ]
-  },
-  "prepare-file": {},
-  "measurement-levels": {
-   "sources": [
-    "stevens1946",
-    "liddell2018"
-   ]
-  },
   "missing-data": {
-   "sources": [
-    "rubin1976",
-    "schafer2002"
-   ]
-  },
-  "choose-method": {
-   "sources": [
-    "wilkinson1999"
-   ]
+   "sample": "handbook_study.csv"
   },
   "describe-sample": {
-   "sources": [
-    "wilkinson1999",
-    "apa"
-   ]
+   "sample": "handbook_study.csv"
   },
   "correlation": {
-   "sources": [
-    "spearman",
-    "cohen1988"
-   ]
+   "sample": "handbook_study.csv"
   },
   "two-groups": {
-   "sources": [
-    "delacre2017",
-    "divine2018",
-    "effect",
-    "kerby2014"
-   ]
+   "sample": "handbook_study.csv"
   },
   "several-groups": {
-   "sources": [
-    "delacre2019",
-    "games1976",
-    "dunn1964",
-    "holm"
-   ]
+   "sample": "handbook_study.csv"
   },
   "paired-measurements": {
-   "sources": [
-    "effect",
-    "kerby2014"
-   ]
+   "sample": "handbook_study.csv"
   },
   "repeated-measures": {
-   "sources": [
-    "gg",
-    "holm"
-   ],
    "sample": "sample_repeated.csv"
   },
   "chi-square": {
-   "sources": [
-    "wilkinson1999"
-   ]
+   "sample": "handbook_study.csv"
   },
   "linear-regression": {
-   "sources": [
-    "long2000",
-    "rohrer2018"
-   ]
+   "sample": "handbook_study.csv"
   },
   "logistic-regression": {
-   "sources": [
-    "peduzzi1996"
-   ]
+   "sample": "handbook_study.csv"
   },
   "ancova": {
-   "sources": [
-    "wilkinson1999",
-    "rohrer2018"
-   ]
+   "sample": "handbook_study.csv"
   },
   "mediation": {
-   "sources": [
-    "hayes2022",
-    "maxwell2007"
-   ]
+   "sample": "handbook_study.csv"
   },
   "moderation": {
-   "sources": [
-    "hayes2022"
-   ]
-  },
-  "assumptions": {
-   "sources": [
-    "wilkinson1999",
-    "delacre2017"
-   ]
+   "sample": "handbook_study.csv"
   },
   "normality": {
-   "sources": [
-    "shapiro"
-   ]
-  },
-  "variances": {
-   "sources": [
-    "brown1974",
-    "delacre2017",
-    "delacre2019",
-    "gg"
-   ]
+   "sample": "handbook_study.csv"
   },
   "outliers": {
-   "sources": [
-    "wilkinson1999",
-    "simmons2011"
-   ]
-  },
-  "regression-diagnostics": {
-   "sources": [
-    "long2000"
-   ]
-  },
-  "p-values": {
-   "sources": [
-    "pvalue"
-   ]
+   "sample": "handbook_study.csv"
   },
   "effect-sizes": {
-   "sources": [
-    "effect",
-    "cohen1988",
-    "funder2019",
-    "kerby2014"
-   ]
+   "sample": "handbook_study.csv"
   },
   "confidence-intervals": {
-   "sources": [
-    "uncertainty",
-    "feldt1987",
-    "hayes2022"
-   ]
+   "sample": "handbook_study.csv"
   },
   "multiple-tests": {
-   "sources": [
-    "holm",
-    "benjamini1995"
-   ]
+   "sample": "handbook_study.csv"
   },
   "no-effect": {
-   "sources": [
-    "altman1995",
-    "lakens2018"
-   ]
-  },
-  "causal-wording": {
-   "sources": [
-    "rohrer2018"
-   ]
-  },
-  "choose-questionnaire": {
-   "sources": [
-    "itc2018"
-   ]
+   "sample": "handbook_study.csv"
   },
   "scale-scoring": {
-   "sources": [
-    "schafer2002"
-   ]
+   "sample": "handbook_study.csv"
   },
   "reliability": {
-   "sources": [
-    "cronbach",
-    "omega",
-    "feldt1987"
-   ]
+   "sample": "handbook_study.csv"
   },
   "item-analysis": {
-   "sources": [
-    "omega"
-   ]
+   "sample": "handbook_study.csv"
   },
   "factor-analysis": {
-   "sources": [
-    "factor",
-    "horn1965"
-   ]
-  },
-  "report-structure": {
-   "sources": [
-    "appelbaum2018",
-    "apa"
-   ]
-  },
-  "numbers-apa": {
-   "sources": [
-    "apa"
-   ]
-  },
-  "tables-figures": {
-   "sources": [
-    "apa"
-   ]
-  },
-  "report-wording": {
-   "sources": [
-    "apa",
-    "appelbaum2018"
-   ]
-  },
-  "reproducibility": {
-   "sources": [
-    "sandve2013"
-   ]
-  },
-  "university-requirements": {},
-  "spss-files": {
-   "sources": [
-    "spssdocs",
-    "pspp",
-    "pyreadstat"
-   ]
-  },
-  "spss-menus": {
-   "sources": [
-    "spssdocs"
-   ]
-  },
-  "spss-differences": {
-   "sources": [
-    "spssdocs",
-    "hyndman1996"
-   ]
-  },
-  "spss-checklist": {
-   "sources": [
-    "spssdocs"
-   ]
+   "sample": "handbook_study.csv"
   },
   "tutorial-first-look": {
    "sample": "handbook_study.csv"
@@ -531,14 +321,14 @@
     "ru": "Словарь"
    },
    "summary": {
-    "en": "Short explanations of every symbol the program shows under a result, and of five words the articles use.",
-    "lv": "Īsi skaidrojumi visiem simboliem, ko programma rāda pie rezultāta, un pieciem rakstos lietotiem vārdiem.",
-    "ru": "Краткие объяснения всех обозначений, которые программа показывает под результатом, и пяти слов из статей."
+    "en": "Short explanations of every symbol the program shows under a result and of five words the articles use, and the names of methods in three languages.",
+    "lv": "Īsi skaidrojumi visiem simboliem, ko programma rāda pie rezultāta, un pieciem rakstos lietotiem vārdiem, kā arī metožu nosaukumi trīs valodās.",
+    "ru": "Краткие объяснения всех обозначений, которые программа показывает под результатом, и пяти слов из статей, а также названия методов на трёх языках."
    },
    "keywords": {
     "en": "symbols, terms, definitions, abbreviations, degrees of freedom, df, residual, rank, bootstrap, seed, construct",
-    "lv": "simboli, termini, definīcijas, saīsinājumi, brīvības pakāpes, df, atlikums, rangs, bootstrap, sēkla, konstrukts",
-    "ru": "обозначения, термины, определения, сокращения, степени свободы, df, остаток, ранг, бутстрэп, конструкт"
+    "lv": "simboli, termini, definīcijas, saīsinājumi, brīvības pakāpes, df, atlikums, rangs, butstrapa metode, bootstrap, sākumvērtība, seed, konstrukts",
+    "ru": "обозначения, термины, определения, сокращения, степени свободы, df, остаток, ранг, бутстреп, bootstrap, зерно, конструкт"
    },
    "words": [
     {
@@ -580,13 +370,13 @@
     {
      "word": {
       "en": "Bootstrap",
-      "lv": "Bootstrap",
-      "ru": "Бутстрэп (bootstrap)"
+      "lv": "Butstrapa metode (bootstrap)",
+      "ru": "Бутстреп (bootstrap)"
      },
      "text": {
       "en": "A way to get an interval without a formula. The program draws thousands of new samples of the same size from your own rows, with replacement, repeats the calculation in each and takes the middle 95% of the results. The seed is the starting number of the random draw: the same seed gives the same interval.",
-      "lv": "Veids, kā iegūt intervālu bez formulas. Programma no jūsu pašu rindām ar atkārtošanos izvelk tūkstošiem jaunu tikpat lielu izlašu, katrā atkārto aprēķinu un ņem vidējos 95% rezultātu. Sēkla (seed) ir nejaušās izvēles sākuma skaitlis: ar to pašu sēklu intervāls ir tāds pats.",
-      "ru": "Способ получить интервал без формулы. Программа извлекает из ваших же строк, с возвращением, тысячи новых выборок того же объёма, повторяет в каждой расчёт и берёт средние 95% результатов. Начальное число (seed) задаёт случайный выбор: с тем же числом интервал будет тем же."
+      "lv": "Veids, kā iegūt intervālu bez formulas. Programma no jūsu pašu rindām ar atkārtošanos izvelk tūkstošiem jaunu tikpat lielu izlašu, katrā atkārto aprēķinu un ņem vidējos 95% rezultātu. Sākumvērtība (seed) ir skaitlis, ar ko sākas nejaušā izvēle: ar to pašu sākumvērtību intervāls ir tāds pats.",
+      "ru": "Способ получить интервал без формулы. Программа извлекает из ваших же строк, с возвращением, тысячи новых выборок того же объёма, повторяет в каждой расчёт и берёт средние 95% результатов. Зерно (seed) — число, с которого начинается случайный выбор: с тем же зерном интервал будет тем же."
      }
     },
     {
@@ -601,23 +391,52 @@
       "ru": "То, что призвана измерять шкала, например стресс или вовлечённость. Непосредственно наблюдать его нельзя."
      }
     }
-   ]
+   ],
+   "names": {
+    "title": {
+     "en": "Names in three languages",
+     "lv": "Nosaukumi trīs valodās",
+     "ru": "Названия на трёх языках"
+    },
+    "text": {
+     "en": "The program, its reports and this Handbook use these words. The Latvian and Russian ones are drafts until a native speaker has confirmed them.",
+     "lv": "Šos vārdus lieto programma, tās atskaites un šī rokasgrāmata. Latviešu un krievu nosaukumi ir melnraksti, līdz tos apstiprinājis dzimtās valodas runātājs.",
+     "ru": "Эти слова используют программа, её отчёты и этот справочник. Латышские и русские названия — черновики, пока их не подтвердил носитель языка."
+    },
+    "columns": {
+     "en": {
+      "en": "English",
+      "lv": "Latvian",
+      "ru": "Russian"
+     },
+     "lv": {
+      "en": "Angļu",
+      "lv": "Latviešu",
+      "ru": "Krievu"
+     },
+     "ru": {
+      "en": "Английский",
+      "lv": "Латышский",
+      "ru": "Русский"
+     }
+    }
+   }
   },
   "references": {
    "title": {
-    "en": "Sources",
-    "lv": "Avoti",
-    "ru": "Источники"
+    "en": "References",
+    "lv": "Literatūras un avotu saraksts",
+    "ru": "Список литературы и источников"
    },
    "summary": {
-    "en": "The literature and documents that the articles refer to.",
-    "lv": "Literatūra un dokumenti, uz kuriem atsaucas raksti.",
-    "ru": "Литература и документы, на которые ссылаются статьи."
+    "en": "Every work the articles cite, in the style of the APA.",
+    "lv": "Visi darbi, uz kuriem atsaucas raksti, APA stilā.",
+    "ru": "Все работы, на которые ссылаются статьи, в стиле APA."
    },
    "keywords": {
-    "en": "literature, bibliography, references, DOI",
-    "lv": "literatūra, bibliogrāfija, atsauces, DOI",
-    "ru": "литература, библиография, ссылки, DOI"
+    "en": "literature, bibliography, sources, DOI",
+    "lv": "literatūra, bibliogrāfija, avoti, DOI",
+    "ru": "литература, библиография, источники, DOI"
    }
   }
  },

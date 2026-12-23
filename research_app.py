@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 import flet as ft
 import pandas as pd
 
+from decimals import p_value
 from data_loader import (
     load_dataset, load_dataset_with_report, workbook_sheets,
     variable_overview, ImportOptions,
@@ -2404,18 +2405,18 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None,
                         f"{p.first} - {p.second}",
                         f"{p.estimate:+.2f}",
                         f"{p.statistic:.2f}",
-                        f"{p.p_adjusted:.3f}" if p.p_adjusted >= 0.001 else "< .001",
+                        p_value(p.p_adjusted) if p.p_adjusted >= 0.001 else "< .001",
                         "Yes" if p.p_adjusted < 0.05 else "No",
                     ] for p in comparisons.pairs
                 ]
             else:
-                headers = ["Pair", "Mean diff.", "95% CI", "p adj.", "Sig."]
+                headers = ["Pair", "Mean diff.", "95% simultaneous CI", "p adj.", "Sig."]
                 data_rows = [
                     [
                         f"{p.first} - {p.second}",
                         f"{p.estimate:+.2f}",
                         f"[{p.ci_low:.2f}, {p.ci_high:.2f}]",
-                        f"{p.p_adjusted:.3f}" if p.p_adjusted >= 0.001 else "< .001",
+                        p_value(p.p_adjusted) if p.p_adjusted >= 0.001 else "< .001",
                         "Yes" if p.p_adjusted < 0.05 else "No",
                     ] for p in comparisons.pairs
                 ]
@@ -2677,7 +2678,7 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None,
                     f"{pair.before} → {pair.after}",
                     f"{pair.estimate:+.2f}",
                     f"{pair.statistic:.2f}" if pair.statistic is not None else "N/A",
-                    "< .001" if pair.p_holm < .001 else f"{pair.p_holm:.3f}",
+                    "< .001" if pair.p_holm < .001 else p_value(pair.p_holm),
                     "Yes" if pair.p_holm < .05 else "No",
                 ])
             rep_pair_table.controls.append(ft.DataTable(

@@ -5,6 +5,8 @@ keywords: APA style, decimals, decimal comma, leading zero, italics, rounding, s
 ---
 ## How many decimals
 
+These are the usual numbers of APA Style [@apa]. The examples come from the *Handbook study*.
+
 | Quantity | Decimals | Example |
 |---|---|---|
 | Means, standard deviations, *t*, *F*, χ² | 2 | *M* = {{exam2.mean|local}} |
@@ -15,7 +17,7 @@ keywords: APA style, decimals, decimal comma, leading zero, italics, rounding, s
 
 Round only at the end, never in between.
 
-**The report does it for you.** On *Reports*, *Decimal places* is set to *Two, and three for p*. Each number is rounded once, from its exact value. One too small for two decimals keeps its first digit, such as 0.003, because 0.00 would read as nothing at all. *As calculated, up to three* keeps the numbers that *Results* shows.
+**The report does it for you.** On *Reports*, *Decimal places* is set to *Two, and three for p*. Each number is rounded once, from its exact value. One too small for two decimals keeps its first digit, such as 0.003, because 0.00 would read as nothing at all. A *p* that three decimals would put on .05 or .01 has more, such as .0497, so that its side can be seen. *As calculated, up to three* keeps the numbers that *Results* shows.
 
 ## The zero and the comma
 

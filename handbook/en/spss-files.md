@@ -13,15 +13,17 @@ keywords: SPSS, sav, zsav, por, sps, spv, import SPSS, syntax, output, viewer, c
 
 ## What is kept from a .sav file
 
+The program reads and writes these files with the open library pyreadstat [@pyreadstat].
+
 - Every value; variable labels and value labels.
-- Codes declared as *user-missing*. They count as missing, as in SPSS, and stay listed with the variable. An import option keeps them as values.
+- Codes declared as *user-missing*. They count as missing, as in SPSS [@spssdocs], and stay listed with the variable. An import option keeps them as values.
 - The measurement level. The program proposes it, and you confirm it.
 
 Not kept: filters, split-file settings, weights and the output. If a weight was switched on in SPSS, the program names it on the *Data* page. Its own results are unweighted, so they will differ from weighted SPSS output.
 
 ## A .por file
 
-Open it in SPSS and choose *Save as*, type `.sav`. Without SPSS, the free program PSPP does the same: `pspp-convert old.por new.sav`. Variable names in this old format have at most eight characters.
+Open it in SPSS and choose *Save as*, type `.sav`. Without SPSS, the free program PSPP does the same: `pspp-convert old.por new.sav` [@pspp]. Variable names in this old format have at most eight characters.
 
 ## A syntax file
 

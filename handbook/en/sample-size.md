@@ -3,9 +3,11 @@ title: How many participants?
 summary: Four honest ways to justify a sample size, and why a rule of thumb is only a start.
 keywords: power, sample size, N, G\*Power, precision, minimum sample, participants
 ---
-Decide the sample size before you collect data, and write down the reason. This program does not calculate it in advance; free tools such as G\*Power do.
+Decide the sample size before you collect data, and write down the reason. This program does not calculate it in advance; free tools such as G\*Power do [@faul2007].
 
 ## Four ways to justify it
+
+An overview of current practice names these and others [@lakens2022]:
 
 - **Power.** Choose the smallest effect that would matter to you, α = .05 and a power of .80 or more, and calculate the size needed.
 - **Precision.** Choose how wide a confidence interval you can accept.
@@ -14,7 +16,7 @@ Decide the sample size before you collect data, and write down the reason. This 
 
 ## What power means
 
-Power is the chance that a test finds an effect of a given size, if that effect is real. For two groups and a two-sided test at α = .05 with a power of .80, you need roughly:
+Power is the chance that a test finds an effect of a given size, if that effect is real [@cohen1988]. For two groups and a two-sided test at α = .05 with a power of .80, you need roughly:
 
 | Effect (Cohen's *d*) | People per group |
 |---|---|
@@ -31,4 +33,4 @@ For a correlation, with the same α and power, you need about 30 people to detec
 Some programmes state a minimum, for example 30 people in each compared group or 50 for a correlation; see [Requirements of your university](university-requirements.md). Treat such a number as the lowest acceptable, not as proof that the sample is large enough.
 
 > [!WARNING]
-> Power calculated from your own result after the study tells you nothing new: it only repeats the p-value in other words. Report the confidence interval instead.
+> Power calculated from your own result after the study tells you nothing new: it only repeats the p-value in other words [@hoenig2001]. Report the confidence interval instead.

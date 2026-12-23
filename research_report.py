@@ -96,8 +96,9 @@ TEXT = {
         "one_version": "All results come from one version of the data ({sha}).",
         "questionnaires": "Questionnaires linked to the project: {items}.",
         "low_reliability": "Measurement quality: {parameter} = {value} for “{title}” is below "
-                           "the common .70 benchmark; relationships with this scale are "
-                           "attenuated and should be interpreted with caution.",
+                           ".70, a common convention and not a limit for every scale. The less "
+                           "reliable a score is, the weaker its relationships look; interpret "
+                           "them with caution.",
         "transformation": "{dataset}: {kind} → {outputs}",
         # A step of data preparation: the function that made it (English).
         "kind.mark_missing": "mark_missing", "kind.recode_column": "recode_column",
@@ -115,6 +116,13 @@ TEXT = {
         "matrix_exploratory": "Exploratory coefficients; no p-values are calculated for them.",
         "effects_note": "Estimates as calculated by the analysis engine; intervals are the "
                         "engine's 95% confidence intervals.",
+        # D41: where a result tests a family, each p says which it is.
+        "effects_columns_family": ("Result", "Estimate", "Value", "Individual 95% CI",
+                                   "p (unadjusted)", "p (adjusted)"),
+        "effects_family": "The adjusted p takes all tests of its result into account. The "
+                          "intervals are individual: they are not adjusted for the number of "
+                          "tests, so one can leave out 0 although its adjusted p is not below "
+                          ".05.",
         "researcher_note": "Researcher's note (not verified by the analysis engine):",
         "duplicate": "Calculated {count} times with an identical result; written once.",
         "version_line": "Data of “{title}”: {name} ({rows} rows), version {sha}, calculated "
@@ -128,16 +136,17 @@ TEXT = {
         "limit.versions": "The results draw on {count} versions of the data.",
         "limit.stale": "{count} result(s) were calculated before later changes and are marked "
                        "as needing review.",
-        "limit.reliability": "Reliability below .70: {titles}.",
+        "limit.reliability": "Reliability below .70, a common convention: {titles}.",
         "appendix_columns": ("#", "Result", "Method and options", "Dataset version", "Run"),
         "libraries": "Software: {items}.",
         "numbers_comma": "Numbers in this report have a decimal comma and a zero before it. "
                          "Only the way of writing differs from the program: every value is the "
                          "one it saved.",
-        "numbers_decimals": "Numbers of the results have two decimals, and p has three. Each "
-                            "was rounded once, from its exact value; one too small for two "
-                            "decimals keeps its first digit. The program keeps every number as "
-                            "calculated.",
+        "numbers_decimals": "Numbers of the results have two decimals, and p has three (more "
+                            "only where three would hide on which side of a level of "
+                            "significance it is). Each was rounded once, from its exact value; "
+                            "one too small for two decimals keeps its first digit. The program "
+                            "keeps every number as calculated.",
         "numbers_decimals_comma": "Numbers have a decimal comma and a zero before it.",
         "numbers_saved": "Not calculated again, so with the numbers as they were saved, up to "
                          "three decimals: {titles}.",
@@ -156,6 +165,7 @@ TEXT = {
                        "{estimates}; {review}.",
         "estimate": "{parameter} = {estimate}",
         "estimate_ci": "{parameter} = {estimate}, 95% CI {ci}",
+        "estimate_ci_one": "{parameter} = {estimate}, individual 95% CI {ci}",
         "no_estimate": "no estimate in the saved result",
         "state.current": "result current",
         "state.stale": "result needs review ({reasons})",
@@ -241,22 +251,23 @@ TEXT = {
         "no_question": "Pētījuma jautājums projektā nav norādīts.",
         "hypothesis": "H{number} ({priority}): {text}",
         "h0": "H{number} nulles hipotēze: {text}",
-        "post_hoc": "H{number} pievienota pēc rezultātu aprēķina: pētnieciska (post hoc), nevis "
+        "post_hoc": "H{number} pievienota pēc rezultātu aprēķina: izpētes (post hoc), nevis "
                     "apstiprinoša pārbaude.",
         "planned": "H{number} plānota pirms rezultātiem.",
         "standing_unknown": "H{number} iekļauta plāna versijā, ko saglabāja agrāka programmas "
                             "versija, kas nepierakstīja, vai tolaik esošie rezultāti bija "
                             "secinājumu testi; tās statuss paliek, kā saglabāts, un ir jāpārskata.",
         "priority.primary": "galvenā", "priority.secondary": "papildu",
-        "priority.exploratory": "pētnieciska",
+        "priority.exploratory": "izpētes",
         "data_columns": ("Rezultāts", "Datu kopa", "Versija", "Pilnie gadījumi", "Rindas"),
         "versions": "Šie rezultāti iegūti no {count} datu versijām; katrs rezultāts norāda savu "
                     "versiju, un tie netiek apvienoti vienā secinājumā.",
         "one_version": "Visi rezultāti iegūti no vienas datu versijas ({sha}).",
         "questionnaires": "Projektam piesaistītās anketas: {items}.",
         "low_reliability": "Mērījumu kvalitāte: {parameter} = {value} rezultātam “{title}” ir "
-                           "zem ierastā .70 sliekšņa; sakarības ar šo skalu ir vājinātas, tās "
-                           "jāinterpretē piesardzīgi.",
+                           "zem .70; tā ir izplatīta vienošanās, nevis robeža katrai skalai. Jo "
+                           "mazāk ticams ir rādītājs, jo vājākas izskatās tā sakarības; "
+                           "interpretējiet tās piesardzīgi.",
         "transformation": "{dataset}: {kind} → {outputs}",
         "kind.mark_missing": "atzīmētas trūkstošās vērtības",
         "kind.recode_column": "pārkodēta kolonna",
@@ -275,26 +286,33 @@ TEXT = {
         "matrix_exploratory": "Izpētes koeficienti; p vērtības tiem nav aprēķinātas.",
         "effects_note": "Novērtējumi, kā tos aprēķināja analīzes dzinējs; intervāli ir dzinēja "
                         "95% ticamības intervāli.",
+        "effects_columns_family": ("Rezultāts", "Novērtējums", "Vērtība", "Individuālais 95% TI",
+                                   "p (bez korekcijas)", "p (koriģētā)"),
+        "effects_family": "Koriģētā p ņem vērā visus sava rezultāta testus. Intervāli ir "
+                          "individuāli: tie nav koriģēti pēc testu skaita, tāpēc intervāls var "
+                          "neietvert 0 arī tad, ja koriģētā p nav mazāka par .05.",
         "researcher_note": "Pētnieka piezīme (analīzes dzinējs to nav pārbaudījis):",
         "duplicate": "Aprēķināts {count} reizes ar identisku rezultātu; uzrakstīts vienreiz.",
         "version_line": "“{title}” dati: {name} ({rows} rindas), versija {sha}, aprēķināts "
                         "{when}.",
         "stale": "Jāpārskata: aprēķināts pirms šīm izmaiņām: {reasons}.",
         "limit.post_hoc": "{count} hipotēze(s) pievienotas pēc rezultātu aprēķina; to pārbaudes "
-                          "ir pētnieciskas.",
-        "limit.small_groups": "Mazas grupas: {titles}. Rezultāti par tām ir pētnieciski.",
+                          "ir izpētes rakstura.",
+        "limit.small_groups": "Mazas grupas: {titles}. Rezultāti par tām ir izpētes rakstura.",
         "limit.unequal": "Ļoti nevienādi grupu lielumi: {titles}.",
         "limit.missing": "Trūkstošās vērtības: {title} izmanto {complete} no {rows} rindām.",
         "limit.versions": "Rezultāti balstās uz {count} datu versijām.",
         "limit.stale": "{count} rezultāts(-i) aprēķināti pirms vēlākām izmaiņām un atzīmēti kā "
                        "pārskatāmi.",
-        "limit.reliability": "Ticamība zem .70: {titles}.",
+        "limit.reliability": "Ticamība zem .70, kas ir izplatīta vienošanās: {titles}.",
         "appendix_columns": ("#", "Rezultāts", "Metode un iestatījumi", "Datu versija", "Aprēķins"),
         "libraries": "Programmatūra: {items}.",
         "numbers_comma": "Skaitļi šajā atskaitē rakstīti ar decimālkomatu un nulli pirms tā. No "
                          "programmas atšķiras tikai pieraksts: katra vērtība ir tā, ko programma "
                          "saglabājusi.",
-        "numbers_decimals": "Rezultātu skaitļiem ir divas zīmes aiz komata, p vērtībai trīs. "
+        "numbers_decimals": "Rezultātu skaitļiem ir divas zīmes aiz komata, p vērtībai trīs "
+                            "(vairāk tikai tad, ja ar trim nebūtu redzams, kurā nozīmības "
+                            "līmeņa pusē tā ir). "
                             "Katrs skaitlis noapaļots vienu reizi, no precīzās vērtības; ja "
                             "divām zīmēm tas ir par mazu, paliek pirmais cipars. Programmā katrs "
                             "skaitlis ir tāds, kā aprēķināts.",
@@ -317,6 +335,7 @@ TEXT = {
                        "{estimates}; {review}.",
         "estimate": "{parameter} = {estimate}",
         "estimate_ci": "{parameter} = {estimate}, 95% TI {ci}",
+        "estimate_ci_one": "{parameter} = {estimate}, individuālais 95% TI {ci}",
         "no_estimate": "saglabātajā rezultātā nav novērtējuma",
         "state.current": "rezultāts ir aktuāls",
         "state.stale": "rezultāts jāpārskata ({reasons})",
@@ -400,7 +419,7 @@ TEXT = {
         "no_question": "Исследовательский вопрос в проекте не указан.",
         "hypothesis": "H{number} ({priority}): {text}",
         "h0": "Нулевая гипотеза для H{number}: {text}",
-        "post_hoc": "H{number} добавлена после расчёта результатов: разведочная (post hoc), а не "
+        "post_hoc": "H{number} добавлена после расчёта результатов: поисковая (post hoc), а не "
                     "подтверждающая проверка.",
         "planned": "H{number} запланирована до получения результатов.",
         "standing_unknown": "H{number} вошла в версию плана, сохранённую более ранней версией "
@@ -408,15 +427,16 @@ TEXT = {
                             "результаты статистическими проверками; её статус остаётся "
                             "сохранённым и требует проверки.",
         "priority.primary": "основная", "priority.secondary": "дополнительная",
-        "priority.exploratory": "разведочная",
+        "priority.exploratory": "поисковая",
         "data_columns": ("Результат", "Набор данных", "Версия", "Полные наблюдения", "Строк"),
         "versions": "Эти результаты получены на {count} версиях данных; у каждого результата "
                     "указана его версия, и они не объединяются в один вывод.",
         "one_version": "Все результаты получены на одной версии данных ({sha}).",
         "questionnaires": "Анкеты, связанные с проектом: {items}.",
         "low_reliability": "Качество измерения: {parameter} = {value} для «{title}» ниже "
-                           "общепринятого порога .70; связи с этой шкалой ослаблены и требуют "
-                           "осторожной интерпретации.",
+                           ".70; это распространённое соглашение, а не граница для каждой "
+                           "шкалы. Чем менее надёжен балл, тем слабее выглядят его связи; "
+                           "толкуйте их осторожно.",
         "transformation": "{dataset}: {kind} → {outputs}",
         "kind.mark_missing": "отмечены пропуски", "kind.recode_column": "перекодирован столбец",
         "kind.reverse_item": "перевёрнут пункт", "kind.score_scale": "рассчитана шкала",
@@ -434,26 +454,34 @@ TEXT = {
         "matrix_exploratory": "Исследовательские коэффициенты; p-значения для них не рассчитаны.",
         "effects_note": "Оценки рассчитаны движком анализа; интервалы — его 95% доверительные "
                         "интервалы.",
+        "effects_columns_family": ("Результат", "Оценка", "Значение", "Индивидуальный 95% ДИ",
+                                   "p (без поправки)", "p (скорр.)"),
+        "effects_family": "Скорректированное p учитывает все проверки своего результата. "
+                          "Интервалы индивидуальные: на число проверок они не скорректированы, "
+                          "поэтому интервал может не включать 0, хотя скорректированное p не "
+                          "меньше .05.",
         "researcher_note": "Примечание исследователя (не проверено движком анализа):",
         "duplicate": "Рассчитано {count} раз(а) с идентичным результатом; приведено один раз.",
         "version_line": "Данные «{title}»: {name} ({rows} строк), версия {sha}, рассчитано "
                         "{when}.",
         "stale": "Требует проверки: рассчитано до этих изменений: {reasons}.",
         "limit.post_hoc": "Гипотез, добавленных после расчёта результатов: {count}; их проверки "
-                          "носят разведочный характер.",
-        "limit.small_groups": "Малые группы: {titles}. Выводы о них носят разведочный характер.",
+                          "носят поисковый характер.",
+        "limit.small_groups": "Малые группы: {titles}. Выводы о них носят поисковый характер.",
         "limit.unequal": "Сильно неравные размеры групп: {titles}.",
         "limit.missing": "Пропуски: «{title}» использует {complete} из {rows} строк.",
         "limit.versions": "Результаты опираются на {count} версии данных.",
         "limit.stale": "Результатов, рассчитанных до последующих изменений и отмеченных как "
                        "требующие проверки: {count}.",
-        "limit.reliability": "Надёжность ниже .70: {titles}.",
+        "limit.reliability": "Надёжность ниже .70, распространённого соглашения: {titles}.",
         "appendix_columns": ("№", "Результат", "Метод и параметры", "Версия данных", "Расчёт"),
         "libraries": "Программное обеспечение: {items}.",
         "numbers_comma": "Числа в этом отчёте записаны с десятичной запятой и нулём перед ней. "
                          "От программы отличается только запись: каждое значение — то, которое "
                          "она сохранила.",
-        "numbers_decimals": "У чисел в результатах два знака после запятой, у p — три. Каждое "
+        "numbers_decimals": "У чисел в результатах два знака после запятой, у p — три (больше "
+                            "только там, где по трём не видно, с какой стороны от уровня "
+                            "значимости оно лежит). Каждое "
                             "округлено один раз, из точного значения; если для двух знаков "
                             "число слишком мало, остаётся его первая цифра. В программе каждое "
                             "число такое, как рассчитано.",
@@ -478,6 +506,7 @@ TEXT = {
                        "{estimates}; {review}.",
         "estimate": "{parameter} = {estimate}",
         "estimate_ci": "{parameter} = {estimate}, 95% ДИ {ci}",
+        "estimate_ci_one": "{parameter} = {estimate}, индивидуальный 95% ДИ {ci}",
         "no_estimate": "в сохранённом результате нет оценки",
         "state.current": "результат актуален",
         "state.stale": "результат требует проверки ({reasons})",
@@ -584,7 +613,7 @@ class ResultInfo:
     warnings: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     reviewed: frozenset = frozenset()
-    rows: tuple = ()                    # EvidenceRow(parameter, estimate, ci, p, value)
+    rows: tuple = ()                    # interpretation_wizard.EvidenceRow
     dataset: str = ""
     dataset_rows: int = 0
     dataset_sha: str = ""
@@ -920,7 +949,8 @@ def as_written(inputs: ReportInputs) -> ReportInputs:
     def rows(result):
         return tuple(replace(row, parameter=words(row.parameter),
                              estimate=words.cell(row.estimate), ci=words.numbers(row.ci),
-                             p=words.numbers(row.p)) for row in result.rows)
+                             p=words.numbers(row.p), p_adjusted=words.numbers(row.p_adjusted))
+                     for row in result.rows)
 
     def estimate(row):
         parameter, value, ci, p, *rest = row
@@ -1150,6 +1180,38 @@ def _change_value(language: str, what: str, value, numbers: NumberStyle = PROGRA
     return "“" + _one_line(value) + "”" if value else "—"
 
 
+def _effects(rows, language: str, numbers: NumberStyle) -> list[Item]:
+    """The table of the estimates with an interval, (title of the result, row)
+    each. If one of them is a test of a family, the table says of every p
+    whether it is adjusted, and has a column for the adjusted one: a reader
+    must not take a raw p of .041 for a result that Holm made .082 (D41)."""
+    from batch_correlation import p_label
+
+    if not rows:
+        return []
+
+    def shown(p):       # in a column headed p a sign is needed only for "< .001"
+        return "—" if p == "Not calculated" else p.removeprefix("= ")
+
+    procedures = list(dict.fromkeys(row.adjustment for _, row in rows if row.adjustment))
+    adjusted = [name for name in procedures if name != "none"]
+    columns = text(language, "effects_columns_family" if procedures else "effects_columns")
+    if len(adjusted) == 1:              # "p (Holm)"; several are named in their cells
+        columns = (*columns[:-1], p_label(adjusted[0], language))
+    cells = []
+    for title, row in rows:
+        cells.append([title, row.parameter, row.estimate, row.ci, shown(row.p)])
+        if adjusted:
+            name = f" ({p_label(row.adjustment, language)[len('p ('):-1]})" \
+                if len(adjusted) > 1 else ""                    # ".082 (Holm)"
+            cells[-1].append(shown(row.p_adjusted) + name if row.adjustment in adjusted else "—")
+    note = text(language, "effects_note")
+    if adjusted:
+        note += " " + _sentence(numbers, language, "effects_family")
+    return [Item("table", title=text(language, "effects"), columns=columns[:len(cells[0])],
+                 rows=tuple(map(tuple, cells))), Item("note", note)]
+
+
 def _review(language: str, item) -> str:
     return text(language, "review_line", reviewed=item.reviewed, total=item.assumptions,
                 note=text(language, f"note.{item.note}"))
@@ -1163,11 +1225,12 @@ def _estimates(language: str, result: EvidenceResult) -> str:
     parts = []
     for parameter, estimate, ci, p, *rest in result.estimates:
         adjusted = rest[0] if rest else None
-        key = "estimate_ci" if ci and ci != "Not calculated" else "estimate"
+        key = "estimate" if not ci or ci == "Not calculated" else \
+            "estimate_ci_one" if adjusted else "estimate_ci"
         part = text(language, key, parameter=parameter, estimate=estimate, ci=ci)
         if adjusted:
-            # A test of a batch: the p of its correction first, then the raw p,
-            # each with its label (review R1).
+            # A test of a family: the p of its correction first, then the
+            # unadjusted one, each with its label (review R1, docs D41).
             adjustment, p_adjusted = adjusted
             if adjustment != "none" and p_adjusted and p_adjusted != "Not calculated":
                 part += f", {p_label(adjustment, language)} {p_adjusted}"
@@ -1456,14 +1519,9 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     add("tests", _result_blocks(tests, counts, writer, words, figures=False))
 
     # 11. Effects and confidence intervals
-    effect_rows = tuple((r.title, row.parameter, row.estimate, row.ci,
-                         # In a column headed p a sign is needed only for "< .001".
-                         "—" if row.p == "Not calculated" else row.p.removeprefix("= "))
-                        for r in results if r.method not in DESCRIPTIVE_METHODS
-                        for row in r.rows if row.ci and row.ci != "Not calculated")
-    add("effects", [Item("table", title=text(language, "effects"),
-                         columns=text(language, "effects_columns"), rows=effect_rows),
-                    Item("note", text(language, "effects_note"))] if effect_rows else [])
+    add("effects", _effects([(r.title, row) for r in results
+                             if r.method not in DESCRIPTIVE_METHODS for row in r.rows
+                             if row.ci and row.ci != "Not calculated"], language, numbers))
 
     # 12. Figures
     add("figures", [_figure(r, language) for r in results if r.figure])
@@ -1664,33 +1722,6 @@ def _n(entry) -> str:
     return "—"
 
 
-def _adjusted_p(entry) -> dict:
-    """{structured quantity key: (adjustment, adjusted p as saved)} of a batch
-    result: the engine row of each test with its saved adjusted p (review R1)."""
-    from interpretation_wizard import _p
-
-    result = getattr(entry.run, "result", None)
-    adjustment = str(getattr(result, "adjustment", "") or "")
-    rows = getattr(result, "rows", None) or ()
-    if not adjustment or not rows or not callable(getattr(result, "structured", None)):
-        return {}
-    by_name = {}
-    for row in rows:
-        name = getattr(row, "y", None) or getattr(row, "outcome", None)
-        if name is not None and getattr(row, "p_adjusted", None) is not None:
-            by_name[str(name)] = _p(row.p_adjusted)
-    try:
-        quantities = result.structured().quantities
-    except Exception:
-        return {}
-    found = {}
-    for quantity in quantities:
-        name = quantity.key.split(":", 1)[1] if ":" in quantity.key else None
-        if quantity.p is not None and name in by_name:
-            found[quantity.label] = (adjustment, by_name[name])
-    return found
-
-
 def _rows(entry) -> tuple:
     """(parameter, estimate, ci, p, adjusted) of the engine's verified rows, as
     saved; the n rows are given apart. ``adjusted`` is (adjustment, adjusted p)
@@ -1699,9 +1730,9 @@ def _rows(entry) -> tuple:
         rows = entry.run.evidence().rows
     except Exception:
         return ()
-    adjusted = _adjusted_p(entry)
     skip = ("Complete observations (N)", "Original records", "N", "Missing")
-    return tuple((row.parameter, row.estimate, row.ci, row.p, adjusted.get(row.parameter))
+    return tuple((row.parameter, row.estimate, row.ci, row.p,
+                  (row.adjustment, row.p_adjusted) if row.adjustment else None)
                  for row in rows if row.parameter not in skip)
 
 

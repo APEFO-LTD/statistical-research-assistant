@@ -44,6 +44,7 @@ KINDS = {
     "l": rf"{_NUMBER}(?:, {_NUMBER})*",
     "v": rf"(?:[<>≤≥] )?(?:{_NUMBER}|N/A|—)",
     "p": rf"p [<=>≤≥] {_NUMBER}",
+    "pv": rf"[<=>≤≥] {_NUMBER}",              # a p value after its name: "p (Holm)" "= .082"
     "t": r"[^\n]+?", "s": r"[^\n]+?", "own": r"[^\n]+?",
 }
 # Lists of names the report knows ({0}), as a chart describes them.

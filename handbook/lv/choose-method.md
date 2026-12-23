@@ -10,7 +10,7 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Vai divas grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča *t* tests |
 | Vai divas grupas atšķiras? | Ordināls | Dažādi cilvēki | Manna–Vitnija *U* |
 | Vai 3–8 grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča ANOVA |
-| Vai 3–8 grupas atšķiras? | Ordināls; vai kādā grupā ir mazāk par piecām vērtībām | Dažādi cilvēki | Kraskela–Volisa tests |
+| Vai 3–8 grupas atšķiras? | Ordināls | Dažādi cilvēki | Kraskela–Volisa tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, divreiz | Pāru *t* tests |
 | Vai cilvēki mainījās? | Ordināls | Tie paši cilvēki, divreiz | Vilkoksona zīmju rangu tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, 3–8 reizes | Atkārtotu mērījumu ANOVA |
@@ -21,9 +21,11 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Kas prognozē daudzumu? | Kvantitatīvs | Dažādi cilvēki | Lineārā regresija |
 | Kas prognozē “jā” vai “nē”? | Kodēts 0/1 | Dažādi cilvēki | Loģistiskā regresija |
 
+**Cilvēku skaita šajā tabulā nav.** Maza izlase viena pati nekad nepārvērš jautājumu par vidējiem jautājumā par rangiem. Tā tikai padara jebkuru atbildi mazāk drošu. Ja uz jūsu jautājumu vienlīdz labi atbild divas metodes, ņemiet vienkāršāko [@wilkinson1999].
+
 ## Kā programma iesaka
 
-Lapā *Analīze* režīms *Pēc jautājuma* prasa jūsu jautājumu un mainīgos. Tad tas nosauc metodi, pamatojumu un alternatīvas. Noteikumi balstās uz plānojumu un jūsu apstiprinātajiem līmeņiem. Tie nekad neskatās uz *p* vērtību un neļauj normalitātes testam izvēlēties metodi jūsu vietā.
+Lapā *Analīze* režīms *Pēc jautājuma* prasa jūsu jautājumu un mainīgos. Tad tas nosauc metodi, pamatojumu un alternatīvas. Noteikumi balstās uz plānojumu un jūsu apstiprinātajiem līmeņiem. Tie nekad neskatās uz *p* vērtību un neļauj normalitātes testam izvēlēties metodi jūsu vietā [@rasch2011].
 
 *Visas metodes* atver jebkuru metodi tieši. Tur metodi var atrast arī pēc angļu nosaukuma, piemēram, *Wilcoxon*.
 

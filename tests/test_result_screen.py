@@ -184,7 +184,7 @@ class PageTests(ScreenCase):
                 rows = entry.run.evidence().rows[:6]
                 shown = list(texts(ws, ws.find("result-estimates")))
                 for row in rows:
-                    for value in (row.estimate, row.ci, row.p):
+                    for value in (row.estimate, row.ci, row.p, row.p_adjusted):
                         if value != "Not calculated":
                             self.assertTrue(any(ws.app.session.words(entry).cell(value) in text
                                                 for text in shown), (entry.method, value))

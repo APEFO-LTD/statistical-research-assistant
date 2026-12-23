@@ -61,11 +61,11 @@ def format_repeated_report(result) -> str:
     ])
     if result.method == "friedman":
         lines.append(
-            "Pair | Median paired change | W | Raw p | Adjusted p | Rank-biserial r"
+            "Pair | Median paired change | W | Unadjusted p | Adjusted p | Rank-biserial r"
         )
     else:
         lines.append(
-            "Pair | Mean paired change | t | Raw p | Adjusted p | Cohen’s dz"
+            "Pair | Mean paired change | t | Unadjusted p | Adjusted p | Cohen’s dz"
         )
     for p in result.pairs:
         stat = f"{p.statistic:.2f}" if p.statistic is not None else "N/A"

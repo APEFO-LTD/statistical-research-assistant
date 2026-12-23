@@ -14,7 +14,7 @@ It names the groups, the variable and the direction. *The course format influenc
 - **H₁, the alternative hypothesis,** is what you expect: the two means differ.
 - **H₀, the null hypothesis,** is what the test assumes: the two means are equal in the population.
 
-A test measures how well the data fit H₀. A small *p* speaks against H₀. It does not measure how probable H₁ is; see [What a p-value says](p-values.md).
+A test measures how well the data fit H₀. A small *p* speaks against H₀. It does not measure how probable H₁ is; see [What a p-value says](p-values.md) [@pvalue].
 
 ## Direction
 
@@ -24,9 +24,9 @@ The program computes two-sided tests. Predict the direction in the text of the h
 
 - **Primary:** the one or two hypotheses the study was planned for.
 - **Secondary:** planned as well, but the study does not stand or fall with them.
-- **Exploratory:** an idea to look into, not a test.
+- **Exploratory:** a question without a firm prediction, or an idea that came from the data. You may test it, but the result is a lead for a new study, not a confirmation.
 
-In a project you give each hypothesis one of these standings and a significance level α, usually .05. A hypothesis added after results exist is marked as exploratory. The report says so.
+In a project you give each hypothesis one of these standings and a significance level α, usually .05. A hypothesis added after results exist is marked as exploratory. The report says so. The reporting standards of the APA ask for the same three groups [@appelbaum2018].
 
 ## Checklist
 

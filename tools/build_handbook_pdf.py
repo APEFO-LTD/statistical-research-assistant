@@ -113,7 +113,7 @@ code { font: 400 9pt "Handbook Code"; background: #EEF1F5; padding: 0 1mm; borde
    heading that begins a page twice into the outline ("CorrelationCorrelation"). */
 .article { margin-bottom: 11mm; padding-top: 0.3mm; }
 .article > .summary { font: 400 10.6pt/1.45 "Handbook Sans"; color: #415570; break-after: avoid;
-  margin-bottom: 3.4mm; }
+  break-inside: avoid; margin-bottom: 3.4mm; }
 ul, ol { padding-left: 6mm; }
 li { margin-bottom: 1.1mm; }
 li::marker { color: #5B6675; }
@@ -131,8 +131,10 @@ aside.warning { background: #FBF3E3; border-color: #8A5A00; }
 aside b.tone { margin-right: 1.4mm; }
 blockquote { background: #F3F4F6; border-left: 0.9mm solid #9AA6B4; padding: 2.4mm 3.6mm;
   break-inside: avoid; }
-.sources { font: 400 8.4pt/1.4 "Handbook Sans"; color: #5B6675; break-before: avoid; }
-.reference li { font: 400 9.2pt/1.45 "Handbook Sans"; break-inside: avoid; overflow-wrap: anywhere; }
+/* A list of references as APA 7 sets it: no marks, a hanging indent of half an inch. */
+.references { list-style: none; padding: 0; }
+.references li { font: 400 9.2pt/1.45 "Handbook Sans"; padding-left: 12.7mm; text-indent: -12.7mm;
+  break-inside: avoid; overflow-wrap: anywhere; }
 .ref { white-space: nowrap; color: #5B6675; font-style: normal; font-weight: 400; }
 """
 
@@ -165,8 +167,8 @@ class Printed:
 
     # ------------------------------------------------------------- inline
     def spans(self, spans) -> str:
-        out = []
-        for span in spans:
+        out, spans = [], list(spans)
+        for span, after in zip(spans, [*spans[1:], None]):
             text = escape(span.text)
             if span.code:
                 text = f"<code>{text}</code>"
@@ -176,9 +178,12 @@ class Printed:
                 text = f"<b>{text}</b>"
             if span.link.startswith("https://"):
                 text = f'<a href="{escape(span.link)}">{text}</a>'
+            elif span.cite:
+                text = f'<a href="#source-{escape(span.cite)}">{text}</a>'
             elif span.link:
                 text = f'<a href="#{escape(span.link)}">{text}</a>'
-                if span.link != self.here:
+                # Once, after the last piece of a link that holds italics.
+                if span.link != self.here and (after is None or after.link != span.link):
                     text += f' <span class="ref">({self.page(span.link)})</span>'
             out.append(text)
         return "".join(out)
@@ -213,17 +218,20 @@ class Printed:
             return f"<blockquote>{self.spans(block.spans)}</blockquote>"
         raise ManualError(f"No printed form of a {block.kind} block")
 
+    def references(self) -> str:
+        """The list the citations in the text lead to."""
+        entries = self.book.article(rh.REFERENCES).blocks[0].items
+        return '<ul class="references">' + "".join(
+            f'<li id="source-{key}">{self.spans(entry)}</li>'
+            for key, entry in zip(self.book.cited_works(), entries, strict=True)) + "</ul>"
+
     def article(self, article: rh.Article) -> str:
         self.here = article.id
-        reference = " reference" if article.id == rh.REFERENCES else ""
-        sources = ""
-        if article.sources:
-            short = "; ".join(escape(cited(self.book.sources[key].label)) for key in article.sources)
-            sources = (f'<p class="sources">{self.word("handbook.sources")} '
-                       f'({self.page(rh.REFERENCES)}): {short}.</p>')
-        return (f'<section class="article{reference}">{self.heading(2, article.title, name=article.id)}'
-                f'<p class="summary">{escape(article.summary)}</p>'
-                + "".join(self.block(b) for b in article.blocks) + sources + "</section>")
+        title = self.heading(2, article.title, name=article.id)     # before those of its blocks
+        body = (self.references() if article.id == rh.REFERENCES
+                else "".join(self.block(b) for b in article.blocks))
+        return (f'<section class="article">{title}<p class="summary">{escape(article.summary)}</p>'
+                f"{body}</section>")
 
     # ----------------------------------------------------------- document
     def document(self) -> str:
@@ -246,7 +254,8 @@ class Printed:
                 f"</span></a><ol>{rows}</ol></li>")
         imprint = [
             f"{escape(app_identity.DISPLAY_NAME)}. {word('handbook.pdf_imprint', version=book.version, date=book.date)}",
-            word("handbook.pdf_computed"), word("handbook.pdf_universities"),
+            word("handbook.pdf_computed"), word("handbook.review"),
+            word("handbook.pdf_universities"),
             word("handbook.pdf_trademarks"),
             f"{escape(app_identity.COPYRIGHT)} · {escape(app_identity.LICENSE_NAME)} · "
             f"{escape(app_identity.WEBSITE.split('//', 1)[-1])}",
@@ -269,18 +278,6 @@ class Printed:
         return (f'<!doctype html><html lang="{book.language}"><head><meta charset="utf-8">'
                 f"<title>{escape(title)} · {escape(app_identity.PRODUCT)}</title>"
                 f"<style>{faces}{style}</style></head><body>" + "".join(body) + "</body></html>")
-
-
-def cited(label: str) -> str:
-    """An APA entry as the text cites it: "Welch (1947)", "Shapiro & Wilk
-    (1965)", "Delacre et al. (2017)"; a group or an undated work by name."""
-    found = re.match(r"^(.{3,200}?)\.? \((\d{4}|n\.d\.)[^)]*\)", label)
-    if not found:
-        return label.split(". ", 1)[0].rstrip(".")
-    people = re.split(r",? & |(?<=\.), ", found.group(1))
-    names = [person.split(",", 1)[0].strip() for person in people]
-    shown = f"{names[0]} et al." if len(names) > 2 else " & ".join(names)
-    return f"{shown} ({found.group(2)})"
 
 
 # ================================================================ printing

@@ -3,7 +3,7 @@ title: Formulējums atskaitei katrai metodei
 summary: Paraugs katrai metodei: kurus skaitļus norādīt un kādā secībā. Ierakstiet savas vērtības.
 keywords: veidne, kā ziņot, teikums, piemērs, rezultātu teikums, rezultātu rakstīšana, APA, report wording
 ---
-Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu rakstos katrs paraugs ir aizpildīts.
+Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu rakstos katrs paraugs ir aizpildīts. Tabulā ir tas, ko prasa ziņošanas standarti: statistika ar brīvības pakāpēm, precīza *p*, efekta lielums un, ja tāds ir, tā intervāls [@appelbaum2018].
 
 | Metode | Kādi skaitļi jānorāda |
 |---|---|
@@ -30,4 +30,4 @@ Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu raks
 - Pasakiet virzienu: *augstāks*, *zemāks*, *biežāk*.
 - Lietojiet mērvienības, ko lasītājs zina: punkti, stundas, procenti.
 - Nosauciet testu. Ar *atšķirība bija nozīmīga* nepietiek.
-- Par rezultātiem, kas nebija nozīmīgi, ziņojiet tikpat sīki.
+- Par rezultātiem, kas nebija nozīmīgi, ziņojiet tikpat sīki [@appelbaum2018].

@@ -1,7 +1,7 @@
 """Copyable APA-style regression summaries, with conditional interpretation."""
 
 from correlation_reporting import apa_p_value
-from decimals import number, size
+from decimals import number, p_text, size
 
 
 def format_regression_report(result) -> str:
@@ -35,8 +35,8 @@ def format_regression_report(result) -> str:
     lines.extend([
         "",
         (
-            f"Residual Shapiro–Wilk p = {result.shapiro_p:.3f}; "
-            f"Breusch–Pagan p = {result.bp_p:.3f}; "
+            f"Residual Shapiro–Wilk {p_text(result.shapiro_p)}; "
+            f"Breusch–Pagan {p_text(result.bp_p)}; "
             f"Cook's D > 4/N in {result.high_cook_count} cases."
         ),
         "Notes:",

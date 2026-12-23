@@ -14,9 +14,9 @@ Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galveni
 | Kvantitatīvais | Vidējo, standartnovirzi, minimumu, maksimumu | Histogramma vai kastes diagramma |
 | Kvantitatīvais, ļoti asimetrisks | Arī mediānu un kvartiles | Kastes diagramma |
 
-*Vidējais* līdzsvaro visas vērtības un seko galējām. *Mediāna* ir vidū esošā vērtība un tām neseko. Ja tie stipri atšķiras, sadalījums ir asimetrisks; norādiet abus.
+*Vidējais* līdzsvaro visas vērtības un seko galējām. *Mediāna* ir vidū esošā vērtība un tām neseko. Ja tie stipri atšķiras, sadalījums ir asimetrisks; norādiet abus. Aplūkojiet katra mainīgā diagrammu, pirms rēķināt ko citu [@wilkinson1999].
 
-*Standartnovirze* (SD) pasaka, cik tālu no vidējā parasti ir vērtības. Tā nav *standartkļūda*, kas pasaka, cik precīzi novērtēts vidējais.
+*Standartnovirze* (SD) pasaka, cik tālu no vidējā parasti ir vērtības. Tā nav *standartkļūda*, kas pasaka, cik precīzi novērtēts vidējais [@uncertainty].
 
 ## Programmā
 
@@ -26,7 +26,9 @@ Rezultātu nodaļa sākas ar aprakstu: kas piedalījās un kā izskatās galveni
 
 ## Piemērs
 
+*Rokasgrāmatas pētījums*: `age` un `sleep_hours`, metode *Daudzu mainīgo aprakstošā statistika*.
+
 > Izlasi veidoja {{study.rows}} studenti vecumā no {{age.min}} līdz {{age.max}} gadiem (*M* = {{age.mean|local}}, *SD* = {{age.sd|local}}). Vidēji viņi gulēja {{sleep.mean|local}} stundas naktī (*SD* = {{sleep.sd|local}}, *n* = {{sleep.n}}).
 
 > [!TIP]
-> Vienmēr norādiet, cik cilvēku ir aiz katra vidējā. Viena pētījuma diviem mainīgajiem izlases apjoms bieži atšķiras.
+> Vienmēr norādiet, cik cilvēku ir aiz katra vidējā [@appelbaum2018]. Viena pētījuma diviem mainīgajiem izlases apjoms bieži atšķiras.

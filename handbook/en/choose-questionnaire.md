@@ -14,19 +14,19 @@ An existing questionnaire saves work and lets you compare your results with earl
 
 ## Adapting one yourself
 
-Translation alone is not adaptation. The guidelines of the International Test Commission ask for more: independent translations, a comparison with the original, a trial with a few people from your target group, and new evidence that the scale works. For a thesis, discuss first whether this is feasible.
+Translation alone is not adaptation. The guidelines of the International Test Commission ask for more: independent translations, a comparison with the original, a trial with a few people from your target group, and new evidence that the scale works [@itc2018]. For a thesis, discuss first whether this is feasible.
 
 ## Reliability and validity
 
-- **Reliability:** would the scale give similar scores again? See [Reliability: α and ω](reliability.md).
-- **Validity:** does it measure what it is meant to measure? No single number shows this. It comes from theory, from relations with other measures and from the people it was tested on.
+- **Reliability:** how precise are the scores? Whether the items go together is one part of this, whether the same people score alike a month later another. See [Reliability: α and ω](reliability.md).
+- **Validity:** do the scores mean what they should mean, for your purpose and your people? No single number shows this [@messick1995]. It comes from theory, from relations with other measures and from the people the scale was tested on. A reliable scale can still measure the wrong thing.
 
 ## What to report
 
 1. The name, authors, year and language version.
 2. The number of items, the answer scale and an example item, if the licence allows it.
 3. The possible range of the score and the meaning of a high value.
-4. The reliability reported by the authors, and the reliability in your sample.
+4. The reliability reported by the authors, and the reliability in your sample [@appelbaum2018].
 
 > [!NOTE]
 > The program can build a questionnaire or draft one from a Word or PDF file. It does not check whether you may use the text.

@@ -39,7 +39,7 @@ Dažās studiju programmās attēliem jābūt melnbaltiem. Lapā *Atskaites* izv
 
 | Stils | Tabula | Attēls |
 |---|---|---|
-| APA 7 | Virs | Virs |
+| APA 7 [@apa] | Virs | Virs |
 | Daudzi Latvijas norādījumi | Virs | Zem |
 
 Latviešu valodā numuru raksta pirms vārda (*1. tabula*, *1. attēls*), angļu un krievu valodā – aiz tā. Word atskaite ievēro savu valodu.

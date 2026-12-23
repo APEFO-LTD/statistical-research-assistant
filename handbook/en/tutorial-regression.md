@@ -3,7 +3,7 @@ title: Tutorial 4: From correlation to regression
 summary: A family of correlations, a correction, and a model that tells overlapping predictors apart. About 20 minutes.
 keywords: tutorial, correlation, regression, Holm, multicollinearity, practice, handbook study
 ---
-You need the scores `stress` and `engagement` from [Tutorial 2](tutorial-scales.md).
+You need the *Handbook study* with the scores `stress` and `engagement` from [Tutorial 2](tutorial-scales.md).
 
 ## 1. One variable with several
 

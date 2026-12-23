@@ -33,6 +33,7 @@ import re
 import sqlite3
 import weakref
 
+import decimals
 from project_store import (
     DB_NAME, Project, ProjectError, ProjectInfo, ProjectStore, RunRecord, load_verified,
     sha256_bytes,
@@ -82,15 +83,35 @@ def _without_added_notes(report: str) -> str:
                      if not line.startswith(ADDED_NOTES))
 
 
+# A p value on a level of significance has more decimals since docs D41
+# (0.0497), and one near zero is no longer written 0.000.
+_LONG = re.compile(r"(?<![\d.])0?\.\d{4,7}(?![\d%])")
+_TINY = re.compile(r"\bp (?:= 0\.00[01]|< 0\.001)(?!\d)")
+
+
+def _three_decimals(report: str) -> str:
+    """The report with each p value rounded as it was before docs D41."""
+    def short(match):
+        text = f"{float(match[0]):.3f}"
+        if float(text) not in decimals.LEVELS:
+            return match[0]
+        return text if match[0].startswith("0") else text[1:]
+
+    return _LONG.sub(short, report)
+
+
 def same_report(saved, now) -> bool:
     """The recalculated report (``now``) is the ``saved`` one: byte for byte,
     or after leaving out the note lines of ``ADDED_NOTES`` (only when the saved
     report has none of them, i.e. it was saved before they existed), or as the
-    version before wrote the same result (``AnalysisRun.earlier``)."""
+    version before wrote the same result (``AnalysisRun.earlier``), its p
+    values with three decimals."""
     known = [now.report, getattr(now, "earlier", "")]
     if not any(line.startswith(ADDED_NOTES) for line in saved.report.split("\n")):
         known.append(_without_added_notes(now.report))
-    return bool(saved.report) and saved.report in known
+    known += [_three_decimals(report) for report in known]
+    tiny = _TINY.sub("p < 0.001", saved.report)
+    return bool(saved.report) and any(tiny == _TINY.sub("p < 0.001", report) for report in known)
 
 
 @dataclass(frozen=True)

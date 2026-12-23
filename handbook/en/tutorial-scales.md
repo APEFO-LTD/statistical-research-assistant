@@ -3,7 +3,7 @@ title: Tutorial 2: Score two scales and check their reliability
 summary: Reverse an item, build two scores, and see what a forgotten reversal does to α. About 15 minutes.
 keywords: tutorial, scale, score, reverse item, Cronbach alpha, omega, reliability, practice, handbook study
 ---
-The stress items are answered from 1 to 5. Five of them describe stress. `stress_4` is worded the other way: a high answer means *little* stress.
+The stress items of the *Handbook study* are answered from 1 to 5. Five of them describe stress. `stress_4` is worded the other way: a high answer means *little* stress. This scale is invented, and so are its rules. For a real instrument take them from its manual; see [Scoring a scale](scale-scoring.md).
 
 ## 1. Define the stress scale
 

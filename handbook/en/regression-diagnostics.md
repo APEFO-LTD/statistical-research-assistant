@@ -11,13 +11,13 @@ In the plot of residuals against predicted values, the points should lie around 
 
 ## 2. Is the spread constant?
 
-A funnel shape means that the spread changes (*heteroscedasticity*). The coefficients stay unbiased, but the ordinary standard errors are not reliable. The program also reports the Breusch–Pagan test. The remedy is simple: choose *HC3 standard errors*. They work with constant and with changing spread.
+A funnel shape means that the spread changes (*heteroscedasticity*). The coefficients stay unbiased, but the ordinary standard errors are not reliable. The program also reports the Breusch–Pagan test. The remedy is simple: choose *HC3 standard errors*. They work with constant and with changing spread [@long2000].
 
 ## 3. Do the predictors repeat each other?
 
-When predictors are closely related (*multicollinearity*), the model cannot tell their contributions apart: the intervals become wide and the signs may surprise you. VIF measures this. 1 means no overlap. The program warns above 5; some textbooks accept up to 10.
+When predictors are closely related (*multicollinearity*), the model cannot tell their contributions apart: the intervals become wide and the signs may surprise you. VIF measures this. 1 means no overlap. The program warns above 5; some textbooks accept up to 10. Both are rules of thumb [@obrien2007].
 
-In the example of [Linear regression](linear-regression.md) the largest VIF is {{reg.vif}}. That is harmless, although sleep and stress correlate at {{corr_sleep.r}}.
+In the example of [Linear regression](linear-regression.md), from the *Handbook study*, the largest VIF is {{reg.vif}}. That is harmless, although sleep and stress correlate at {{corr_sleep.r}}.
 
 ## 4. Does a single case decide the result?
 

@@ -3,7 +3,7 @@ title: Report wording for each method
 summary: A pattern for every method: which numbers to give, in which order. Fill in your own values.
 keywords: template, how to report, sentence, example, results sentence, write results, APA reporting
 ---
-Write the finding first, in words, and then the numbers that support it. The articles about the methods show each pattern filled in.
+Write the finding first, in words, and then the numbers that support it. The articles about the methods show each pattern filled in. The table names what the reporting standards ask for: the statistic with its degrees of freedom, the exact *p*, an effect size and, where there is one, its interval [@appelbaum2018].
 
 | Method | Numbers to give |
 |---|---|
@@ -30,4 +30,4 @@ Write the finding first, in words, and then the numbers that support it. The art
 - Say the direction: *higher*, *lower*, *more often*.
 - Use the units a reader knows: points, hours, per cent.
 - Name the test. *The difference was significant* is not enough.
-- Report results that were not significant in the same detail.
+- Report results that were not significant in the same detail [@appelbaum2018].

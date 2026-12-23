@@ -58,7 +58,7 @@ def p_cell(p) -> str:
     if p is None or not math.isfinite(float(p)):
         return "—"
     p = min(max(float(p), 0.0), 1.0)
-    return "< .001" if p < 0.001 else f"{p:.3f}".replace("0.", ".", 1)
+    return "< .001" if p < 0.001 else decimals.p_value(p).replace("0.", ".", 1)
 
 
 def p_text(p) -> str:

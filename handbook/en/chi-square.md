@@ -12,16 +12,18 @@ The program counts the people in each cell of the table and compares these *obse
 ## Check first
 
 - Each person is counted once.
-- The expected counts are not too small. When any is below 5 the program warns you. For a table of two rows and two columns it then adds Fisher’s exact test.
+- The expected counts are not too small. When any is below 5 the program warns you, a cautious form of an old rule [@cochran1954]. For a table of two rows and two columns it then adds Fisher’s exact test.
 
 ## Example
+
+The *Handbook study*: `course_format` and `passed_first_try`.
 
 > {{chi.onsite_pct|local}}% of the on-site students and {{chi.online_pct|local}}% of the online students passed at the first attempt. The difference was not statistically significant, χ²({{chi.df}}, *N* = {{chi.n}}) = {{chi.chi2|local}}, *p* {{chi.p|local}}, Cramér’s *V* = {{chi.v|local}}.
 
 ## How to read it
 
 - Give the percentages. χ² alone tells a reader nothing about the size or the direction.
-- Cramér’s *V* runs from 0 to 1. Its meaning depends on the size of the table, so do not apply one set of labels to all tables.
+- Cramér’s *V* runs from 0 to 1. Its meaning depends on the size of the table, so do not apply one set of labels to all tables [@cohen1988].
 - In a larger table, look for the cells whose observed and expected counts differ most.
 
 > [!WARNING]

@@ -26,6 +26,20 @@ PROCEDURES = {
     "bonferroni": "Bonferroni; familywise error rate",
     "none": "No adjustment (raw p-values only)",
 }
+# The heads of the p values of a family in a table. Each says which p it is
+# (docs D41): "p" alone could be taken for the one or the other.
+UNADJUSTED = "p (unadjusted)"
+ADJUSTED = {"holm": "p (Holm)", "bh": "p (BH)", "bonferroni": "p (Bonferroni)"}
+# What is said of the intervals of a family, whose p values are adjusted for
+# the number of tests while its intervals are not.
+INDIVIDUAL = "individual, not adjusted for the number of tests"
+
+
+def p_heads(procedure: str) -> tuple[str, ...]:
+    """The heads of a family's p values: before the adjustment, and after it
+    if there is one."""
+    adjusted = ADJUSTED.get(procedure)
+    return (UNADJUSTED, adjusted) if adjusted else (UNADJUSTED,)
 
 
 @dataclass(frozen=True)

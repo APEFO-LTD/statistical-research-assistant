@@ -24,7 +24,7 @@ from correlation_charts import make_correlation_chart
 from correlation_matrix import analyze_correlation_matrix
 from correlation_matrix_charts import make_correlation_matrix_chart
 from correlation_reporting import apa_p_value, format_correlation_report
-from decimals import at_most, cell, number, size, wanted
+from decimals import at_most, cell, number, p_value, size, wanted
 from descriptive_charts import make_descriptive_chart
 from explore_analysis import explore_quantitative, format_explore_report, make_explore_chart
 from factor_charts import make_factor_chart
@@ -138,7 +138,7 @@ def _join_warnings(warnings) -> str:
 
 
 def _p_cell(p: float) -> str:
-    return f"{p:.3f}" if p >= 0.001 else "< .001"
+    return p_value(p) if p >= 0.001 else "< .001"
 
 
 # ---------------------------------------------------------------- describe
@@ -459,17 +459,21 @@ def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjus
                           pearson_confirmed: bool) -> AnalysisRun:
     """Stage 37 (Fable review §4 item 5): every pair of the variables, with N,
     95% CI and p adjusted as one family (variable_tables.correlation_table)."""
-    from variable_tables import correlation_table
+    from multiple_comparisons import INDIVIDUAL
+    from variable_tables import COLUMNS_BEFORE_D41, correlation_table
 
     result = correlation_table(df, list(items), method=method, adjust=adjust,
                                pearson_confirmed=pearson_confirmed)
 
     def write() -> AnalysisRun:
         table = result.tables[0]
+        report = _table_report(result)
         return AnalysisRun(
-            "batch_correlation", result.title, _table_report(result), None, result,
+            "batch_correlation", result.title, report, None, result,
             summary=result.title, guide="\n".join(result.warnings),
             warnings=tuple(result.warnings),
+            earlier=report.replace("\t".join(table.columns), "\t".join(COLUMNS_BEFORE_D41))
+            .replace(f"; {INDIVIDUAL}.", "."),
             tables=(ResultTable(table.title, table.columns, table.rows),),
             inputs={"items": list(items), "method": method, "adjust": adjust,
                     "seed": result.inputs["seed"], "resamples": result.inputs["resamples"]})
@@ -578,7 +582,7 @@ def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
                 for p in comparisons.pairs
             )
         else:
-            columns = ("Pair", "Mean diff.", "95% CI", "p adj.", "Sig.")
+            columns = ("Pair", "Mean diff.", "95% simultaneous CI", "p adj.", "Sig.")
             rows = tuple(
                 (f"{p.first} - {p.second}", f"{p.estimate:+.2f}",
                  f"[{p.ci_low:.2f}, {p.ci_high:.2f}]", _p_cell(p.p_adjusted),
@@ -624,13 +628,14 @@ def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
             tuple(
                 (f"{pair.before} → {pair.after}", f"{pair.estimate:+.2f}",
                  f"{pair.statistic:.2f}" if pair.statistic is not None else "N/A",
-                 "< .001" if pair.p_holm < .001 else f"{pair.p_holm:.3f}",
+                 _p_cell(pair.p_holm),
                  "Yes" if pair.p_holm < .05 else "No")
                 for pair in result.pairs
             ),
         )
         return AnalysisRun(
             "repeated", "Repeated measurements", report, png, result,
+            earlier=report.replace(" | Unadjusted p | ", " | Raw p | "),
             summary=repeated_main(result), interpretation=repeated_brief(result),
             warnings=tuple(result.warnings), tables=(table,),
             inputs={"items": list(items), "method": method, "scale": scale},
@@ -703,7 +708,7 @@ def run_ancova(df: pd.DataFrame, outcome: str, group: str, covariates: list[str]
         report = format_ancova_report(result)
         means = ResultTable(
             "Adjusted group means at covariate reference",
-            ("Group", "N", "Raw mean", "Adjusted mean", "95% CI"),
+            ("Group", "N", "Raw mean", "Adjusted mean", "Individual 95% CI"),
             tuple(
                 (g.label, str(g.n), f"{g.raw_mean:.2f}", f"{g.adjusted_mean:.2f}",
                  f"[{g.ci_low:.2f}, {g.ci_high:.2f}]")
@@ -721,6 +726,7 @@ def run_ancova(df: pd.DataFrame, outcome: str, group: str, covariates: list[str]
         )
         return AnalysisRun(
             "ancova", "ANCOVA / General Linear Model", report, png, result,
+            earlier=report.replace(" | Unadjusted p | ", " | Raw p | "),
             summary=ancova_main(result), interpretation=ancova_brief(result),
             warnings=tuple(result.warnings), tables=(means, pairs),
             inputs={"outcome": outcome, "group": group, "covariates": list(covariates),
@@ -748,6 +754,7 @@ def run_batch_correlation(df: pd.DataFrame, focal: str, others: list[str], metho
     """One variable against several (Stage 36, spec §4–5)."""
     from batch_charts import correlation_forest
     from batch_correlation import correlate_many
+    from multiple_comparisons import INDIVIDUAL
 
     family = correlate_many(df, focal, list(others), method=method, adjust=adjust,
                             spearman_p=spearman_p,
@@ -759,7 +766,8 @@ def run_batch_correlation(df: pd.DataFrame, focal: str, others: list[str], metho
         first = next((row for row in family.rows if row.status == "ok"), None)
         method_lines = [f"Coefficient: {family.method_label}; complete pairs per pair (N per row)."]
         if first is not None:
-            method_lines += [f"p-values: {first.p_method}.", f"Intervals: {first.ci_method}."]
+            method_lines += [f"p-values: {first.p_method}.",
+                             f"Intervals: {first.ci_method}; {INDIVIDUAL}."]
         method_lines.append(f"Adjustment: {family.adjustment_text}; {family.family_size} tests.")
         if family.magnitude_rule != "none" and family.method != "kendall":
             from batch_correlation import MAGNITUDE_RULES
@@ -767,8 +775,11 @@ def run_batch_correlation(df: pd.DataFrame, focal: str, others: list[str], metho
             method_lines.append(f"Magnitude labels: {MAGNITUDE_RULES[family.magnitude_rule][0]}.")
         interpretation = family.interpretation(language)
         report = _family_report(table, interpretation, method_lines, family.warnings)
+        earlier = _family_report(family.table(before_d41=True),
+                                 family.interpretation(language, before_d41=True), method_lines,
+                                 family.warnings).replace(f"; {INDIVIDUAL}.", ".")
         return AnalysisRun(
-            "batch_correlation", table.title, report, png, result=family,
+            "batch_correlation", table.title, report, png, result=family, earlier=earlier,
             summary="\n".join(interpretation), interpretation="\n".join(interpretation),
             guide="\n".join(method_lines), warnings=tuple(family.warnings),
             tables=(ResultTable(table.title, table.columns, table.rows),),
@@ -817,11 +828,15 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
         table = family.table()
         # Kruskal–Wallis: groups (n, median, mean rank) and Dunn's pairs follow
         # the omnibus table (review finding K5).
-        extra = family.tables()[1:] if hasattr(family, "tables") else ()
+        several = hasattr(family, "tables")
+        extra = family.tables()[1:] if several else ()
         interpretation = interpret_groups(family, language)
         report = _family_report(table, interpretation, method_lines, family.warnings, extra)
+        before = family.tables(before_d41=True) if several else (family.table(before_d41=True),)
         return AnalysisRun(
             "batch_groups", table.title, report, png, result=family,
+            earlier=_family_report(before[0], interpretation, method_lines, family.warnings,
+                                   before[1:]),
             summary="\n".join(interpretation), interpretation="\n".join(interpretation),
             guide="\n".join(method_lines), warnings=tuple(family.warnings),
             tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in (table, *extra)),
@@ -834,10 +849,10 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
 # ------------------------------------------------- Stage 37 (Issue #66): models
 PROCESS_SECTIONS = {"4": "mediation", "1": "moderation", "7": "conditional_process",
                     "14": "conditional_process"}
-PROCESS_TITLES = {"4": "Mediation (PROCESS-equivalent Model 4)",
-                  "1": "Moderation (PROCESS-equivalent Model 1)",
-                  "7": "Conditional process (PROCESS-equivalent Model 7)",
-                  "14": "Conditional process (PROCESS-equivalent Model 14)"}
+PROCESS_TITLES = {"4": "Mediation (structure of PROCESS Model 4)",
+                  "1": "Moderation (structure of PROCESS Model 1)",
+                  "7": "Conditional process (structure of PROCESS Model 7)",
+                  "14": "Conditional process (structure of PROCESS Model 14)"}
 
 
 def run_process(df: pd.DataFrame, *, model: str, x: str, y: str, mediators=(), w=None,

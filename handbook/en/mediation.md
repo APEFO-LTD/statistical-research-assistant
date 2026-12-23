@@ -14,9 +14,13 @@ A mediation model asks whether X goes with Y *through* a third variable M: does 
 | *a* × *b* | The indirect effect | {{med.indirect}} |
 | *c*′ | The direct effect, X → Y adjusted for M | {{med.direct}} |
 
-The program computes the same model as PROCESS Model 4, with one to four mediators side by side. It calculates the interval of the indirect effect by bootstrap: 5,000 samples drawn with a fixed seed, so you get the same interval each time.
+The model has the *structure* of Model 4 of PROCESS, Hayes’s macro for SPSS, SAS and R [@hayes2022]: the same paths and the same equations, with one to four mediators side by side. The interval of the indirect effect comes from a bootstrap of 5,000 samples drawn with a fixed seed, so you get the same interval each time.
+
+**The same structure is not the same program.** Coefficients and their *p*-values follow from the equations and should agree with PROCESS when the cases, the coding and the kind of standard errors are the same. Bootstrap intervals depend on the random draw and agree only roughly. The calculations here were checked against other open tools, never against the macro itself. So write *a path model with the structure of PROCESS Model 4, estimated in this program*, not *PROCESS was used*.
 
 ## Example
+
+The *Handbook study*: X `sleep_hours`, M the score `stress`, Y the score `engagement`. Both scores are made in [Tutorial 2](tutorial-scales.md).
 
 > The indirect association of sleep with engagement through stress was {{med.indirect|local}}, 95% bootstrap CI [{{med.low|local}}, {{med.high|local}}], *N* = {{med.n}}. The direct association was not statistically significant, *c*′ = {{med.direct|local}}, *p* {{med.direct_p|local}}.
 
@@ -30,4 +34,4 @@ The program computes the same model as PROCESS Model 4, with one to four mediato
 The program asks you to confirm that theory, not a table of *p*-values, named the mediator. Trying every variable and keeping the one that *works* produces mediators by chance.
 
 > [!WARNING]
-> In a survey where everything was measured at once, stress could just as well come before sleep. The model fits both stories. Write *indirect association*, and say that the order of the variables is an assumption.
+> In a survey where everything was measured at once, stress could just as well come before sleep. The model fits both stories [@maxwell2007]. Write *indirect association*, and say that the order of the variables is an assumption.

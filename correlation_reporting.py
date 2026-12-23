@@ -1,5 +1,6 @@
 """Human-readable correlation reporting with APA 7-style notation."""
 
+from decimals import p_value
 from reliability_reporting import apa_coefficient
 
 
@@ -9,7 +10,7 @@ def apa_p_value(value: float) -> str:
         raise ValueError("p-value must be in [0, 1].")
     if value < 0.001:
         return "p < .001"
-    text = f"{value:.3f}"
+    text = p_value(value)
     if text.startswith("0."):
         text = text[1:]
     return f"p = {text}"

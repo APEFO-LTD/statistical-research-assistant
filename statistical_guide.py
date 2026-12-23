@@ -10,69 +10,178 @@ from localization import tr
 
 @dataclass(frozen=True)
 class Source:
-    label: str
+    """A source as APA 7 writes it in a list of references, with asterisks
+    around what stands in italics (the journal and its volume, a book)."""
+
+    apa: str
     url: str
 
+    @property
+    def label(self) -> str:
+        """The entry as plain text."""
+        return self.apa.replace("*", "")
 
+
+# Checked against the publishers' records (docs/HANDBOOK_CORRECTIONS.md). The
+# Handbook adds its own in handbook/references.json; no entry stands in both.
 SOURCES = {
     "cronbach": Source(
-        "Cronbach, L. J. (1951). Coefficient alpha and the internal structure "
-        "of tests. Psychometrika, 16, 297–334.",
+        "Cronbach, L. J. (1951). Coefficient alpha and the internal structure of tests. "
+        "*Psychometrika*, *16*(3), 297–334.",
         "https://doi.org/10.1007/BF02310555",
     ),
     "omega": Source(
-        "Hayes, A. F., & Coutts, J. J. (2020). Use omega rather than "
-        "Cronbach's alpha for estimating reliability. But… "
-        "Communication Methods and Measures, 14(1), 1–24.",
+        "Hayes, A. F., & Coutts, J. J. (2020). Use omega rather than Cronbach’s alpha for "
+        "estimating reliability. But… *Communication Methods and Measures*, *14*(1), "
+        "1–24.",
         "https://doi.org/10.1080/19312458.2020.1718629",
     ),
     "factor": Source(
-        "Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., & "
-        "Strahan, E. J. (1999). Evaluating the use of exploratory factor "
-        "analysis in psychological research. Psychological Methods, 4(3), 272–299.",
+        "Fabrigar, L. R., Wegener, D. T., MacCallum, R. C., & Strahan, E. J. (1999). "
+        "Evaluating the use of exploratory factor analysis in psychological research. "
+        "*Psychological Methods*, *4*(3), 272–299.",
         "https://doi.org/10.1037/1082-989X.4.3.272",
     ),
     "effect": Source(
-        "Lakens, D. (2013). Calculating and reporting effect sizes to "
-        "facilitate cumulative science: A practical primer for t-tests "
-        "and ANOVAs. Frontiers in Psychology, 4, Article 863.",
+        "Lakens, D. (2013). Calculating and reporting effect sizes to facilitate "
+        "cumulative science: A practical primer for t-tests and ANOVAs. *Frontiers in "
+        "Psychology*, *4*, Article 863.",
         "https://doi.org/10.3389/fpsyg.2013.00863",
     ),
     "uncertainty": Source(
-        "Cumming, G. (2014). The new statistics: Why and how. "
-        "Psychological Science, 25(1), 7–29.",
+        "Cumming, G. (2014). The new statistics: Why and how. *Psychological Science*, "
+        "*25*(1), 7–29.",
         "https://doi.org/10.1177/0956797613504966",
     ),
     "pvalue": Source(
-        "Wasserstein, R. L., & Lazar, N. A. (2016). The ASA statement "
-        "on p-values: Context, process, and purpose. "
-        "The American Statistician, 70(2), 129–133.",
+        "Wasserstein, R. L., & Lazar, N. A. (2016). The ASA statement on *p*-values: "
+        "Context, process, and purpose. *The American Statistician*, *70*(2), 129–133.",
         "https://doi.org/10.1080/00031305.2016.1154108",
     ),
     "holm": Source(
-        "Holm, S. (1979). A simple sequentially rejective multiple test "
-        "procedure. Scandinavian Journal of Statistics, 6(2), 65–70.",
+        "Holm, S. (1979). A simple sequentially rejective multiple test procedure. "
+        "*Scandinavian Journal of Statistics*, *6*(2), 65–70.",
         "https://www.jstor.org/stable/4615733",
     ),
     "shapiro": Source(
-        "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance "
-        "test for normality (complete samples). Biometrika, 52(3–4), 591–611.",
+        "Shapiro, S. S., & Wilk, M. B. (1965). An analysis of variance test for normality "
+        "(complete samples). *Biometrika*, *52*(3–4), 591–611.",
         "https://doi.org/10.1093/biomet/52.3-4.591",
     ),
     "spearman": Source(
-        "Spearman, C. (1904). The proof and measurement of association "
-        "between two things. The American Journal of Psychology, 15(1), 72–101.",
+        "Spearman, C. (1904). The proof and measurement of association between two "
+        "things. *The American Journal of Psychology*, *15*(1), 72–101.",
         "https://doi.org/10.2307/1412159",
     ),
     "gg": Source(
-        "Greenhouse, S. W., & Geisser, S. (1959). On methods in the "
-        "analysis of profile data. Psychometrika, 24(2), 95–112.",
+        "Greenhouse, S. W., & Geisser, S. (1959). On methods in the analysis of profile "
+        "data. *Psychometrika*, *24*(2), 95–112.",
         "https://doi.org/10.1007/BF02289823",
     ),
     "apa": Source(
-        "American Psychological Association. (2020). Publication manual "
-        "of the American Psychological Association (7th ed.).",
+        "American Psychological Association. (2020). *Publication manual of the American "
+        "Psychological Association* (7th ed.).",
         "https://doi.org/10.1037/0000165-000",
+    ),
+    "appelbaum2018": Source(
+        "Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. "
+        "M. (2018). Journal article reporting standards for quantitative research in "
+        "psychology: The APA Publications and Communications Board task force report. "
+        "*American Psychologist*, *73*(1), 3–25.",
+        "https://doi.org/10.1037/amp0000191",
+    ),
+    "brown1974": Source(
+        "Brown, M. B., & Forsythe, A. B. (1974). Robust tests for the equality of "
+        "variances. *Journal of the American Statistical Association*, *69*(346), "
+        "364–367.",
+        "https://doi.org/10.1080/01621459.1974.10482955",
+    ),
+    "cochran1954": Source(
+        "Cochran, W. G. (1954). Some methods for strengthening the common χ² tests. "
+        "*Biometrics*, *10*(4), 417–451.",
+        "https://doi.org/10.2307/3001616",
+    ),
+    "cohen1988": Source(
+        "Cohen, J. (1988). *Statistical power analysis for the behavioral sciences* (2nd "
+        "ed.). Routledge.",
+        "https://doi.org/10.4324/9780203771587",
+    ),
+    "cohen2003": Source(
+        "Cohen, J., Cohen, P., West, S. G., & Aiken, L. S. (2003). *Applied multiple "
+        "regression/correlation analysis for the behavioral sciences* (3rd ed.). "
+        "Routledge.",
+        "https://doi.org/10.4324/9780203774441",
+    ),
+    "davies1998": Source(
+        "Davies, H. T. O., Crombie, I. K., & Tavakoli, M. (1998). When can odds ratios "
+        "mislead? *BMJ*, *316*(7136), 989–991.",
+        "https://doi.org/10.1136/bmj.316.7136.989",
+    ),
+    "divine2018": Source(
+        "Divine, G. W., Norton, H. J., Barón, A. E., & Juarez-Colunga, E. (2018). The "
+        "Wilcoxon–Mann–Whitney procedure fails as a test of medians. *The American "
+        "Statistician*, *72*(3), 278–286.",
+        "https://doi.org/10.1080/00031305.2017.1305291",
+    ),
+    "greenland2016": Source(
+        "Greenland, S., Senn, S. J., Rothman, K. J., Carlin, J. B., Poole, C., Goodman, "
+        "S. N., & Altman, D. G. (2016). Statistical tests, *P* values, confidence "
+        "intervals, and power: A guide to misinterpretations. *European Journal of "
+        "Epidemiology*, *31*(4), 337–350.",
+        "https://doi.org/10.1007/s10654-016-0149-3",
+    ),
+    "guthrie2020": Source(
+        "Guthrie, W. F. (2020). *NIST/SEMATECH e-handbook of statistical methods* (NIST "
+        "Handbook 151). National Institute of Standards and Technology.",
+        "https://doi.org/10.18434/M32189",
+    ),
+    "hanley1982": Source(
+        "Hanley, J. A., & McNeil, B. J. (1982). The meaning and use of the area under a "
+        "receiver operating characteristic (ROC) curve. *Radiology*, *143*(1), 29–36.",
+        "https://doi.org/10.1148/radiology.143.1.7063747",
+    ),
+    "horn1965": Source(
+        "Horn, J. L. (1965). A rationale and test for the number of factors in factor "
+        "analysis. *Psychometrika*, *30*(2), 179–185.",
+        "https://doi.org/10.1007/BF02289447",
+    ),
+    "howard1962": Source(
+        "Howard, K. I., & Forehand, G. A. (1962). A method for correcting item-total "
+        "correlations for the effect of relevant item inclusion. *Educational and "
+        "Psychological Measurement*, *22*(4), 731–735.",
+        "https://doi.org/10.1177/001316446202200407",
+    ),
+    "kendall1939": Source(
+        "Kendall, M. G., & Babington Smith, B. (1939). The problem of *m* rankings. *The "
+        "Annals of Mathematical Statistics*, *10*(3), 275–287.",
+        "https://doi.org/10.1214/aoms/1177732186",
+    ),
+    "kopalle1997": Source(
+        "Kopalle, P. K., & Lehmann, D. R. (1997). Alpha inflation? The impact of "
+        "eliminating scale items on Cronbach’s alpha. *Organizational Behavior and Human "
+        "Decision Processes*, *70*(3), 189–197.",
+        "https://doi.org/10.1006/obhd.1997.2702",
+    ),
+    "obrien2007": Source(
+        "O’Brien, R. M. (2007). A caution regarding rules of thumb for variance inflation "
+        "factors. *Quality & Quantity*, *41*(5), 673–690.",
+        "https://doi.org/10.1007/s11135-006-9018-6",
+    ),
+    "rodgers1988": Source(
+        "Rodgers, J. L., & Nicewander, W. A. (1988). Thirteen ways to look at the "
+        "correlation coefficient. *The American Statistician*, *42*(1), 59–66.",
+        "https://doi.org/10.1080/00031305.1988.10475524",
+    ),
+    "schafer2002": Source(
+        "Schafer, J. L., & Graham, J. W. (2002). Missing data: Our view of the state of "
+        "the art. *Psychological Methods*, *7*(2), 147–177.",
+        "https://doi.org/10.1037/1082-989X.7.2.147",
+    ),
+    "searle1980": Source(
+        "Searle, S. R., Speed, F. M., & Milliken, G. A. (1980). Population marginal means "
+        "in the linear model: An alternative to least squares means. *The American "
+        "Statistician*, *34*(4), 216–221.",
+        "https://doi.org/10.1080/00031305.1980.10483031",
     ),
 }
 
@@ -108,23 +217,23 @@ TERMS = {
              "Izlases apjoms. Norādiet analīzē izmantoto novērojumu skaitu; "
              "trūkstošas vērtības var samazināt N.",
              "Размер выборки. Указывайте число наблюдений в анализе; "
-             "пропуски могут уменьшать N.", "uncertainty"),
+             "пропуски могут уменьшать N.", "appelbaum2018"),
         Term("missing", "Missing", "Absent responses; identify the mechanism "
              "and whether deletion or coding affects estimates.",
              "Trūkstošas atbildes; pārbaudiet iemeslus un ietekmi uz rezultātu.",
              "Пропущенные ответы; уточните причину и влияние на расчёты.",
-             "uncertainty"),
+             "schafer2002"),
         Term("mean", "M", "Arithmetic mean of numeric scores. It may be "
              "misleading for heavily skewed or merely ordinal data.",
              "Aritmētiskais vidējais. Var būt maldinošs asimetriskiem "
              "vai tikai ordināliem datiem.",
              "Среднее арифметическое. Может вводить в заблуждение при "
-             "асимметрии и чисто порядковых данных.", "uncertainty"),
+             "асимметрии и чисто порядковых данных.", "guthrie2020"),
         Term("median", "Mdn", "The middle ordered value; less sensitive to "
              "extreme observations than the mean.",
              "Sakārtotu datu vidējā vērtība; mazāk jutīga pret izlēcējiem.",
              "Серединное значение упорядоченных данных; устойчивее к выбросам.",
-             "uncertainty"),
+             "guthrie2020"),
         Term("sd", "SD", "Sample standard deviation: variation around the "
              "mean in the original units, not a confidence interval.",
              "Standartnovirze: izkliede ap vidējo sākotnējās mērvienībās.",
@@ -166,7 +275,7 @@ TERMS = {
              "Pārbauda grupu dispersiju atšķirības; liels p nepierāda "
              "dispersiju vienādību.",
              "Проверяет неоднородность дисперсий; большое p не доказывает "
-             "их равенство.", "pvalue"),
+             "их равенство.", "brown1974"),
         Term("alpha", "Cronbach’s α", "Internal-consistency coefficient under "
              "specific assumptions. It does not establish scale validity, "
              "unidimensionality or test–retest stability.",
@@ -186,13 +295,13 @@ TERMS = {
              "Apgalvojuma korelācija ar pārējo apgalvojumu summu, bez paša "
              "apgalvojuma.",
              "Корреляция пункта с суммой остальных пунктов, без самого пункта.",
-             "omega"),
+             "howard1962"),
         Term("alphadelete", "α if deleted", "Recomputed coefficient without "
              "one item; changes do not alone justify dropping an item.",
              "Koeficients bez viena apgalvojuma; izmaiņas vien nav pamats to "
              "izņemt.",
              "Коэффициент без одного пункта; изменение само по себе не основание "
-             "удалять пункт.", "cronbach"),
+             "удалять пункт.", "kopalle1997"),
         Term("loading", "Factor loading", "Association between an observed "
              "variable and a factor in a specified exploratory model.",
              "Novērotā mainīgā saistība ar faktoru konkrētā modelī.",
@@ -208,13 +317,13 @@ TERMS = {
              "with values from simulated random datasets.",
              "Salīdzina empīriskās īpašvērtības ar nejaušu datu rezultātiem.",
              "Сравнивает собственные значения с моделированными случайными "
-             "данными.", "factor"),
+             "данными.", "horn1965"),
         Term("r", "Pearson r", "Linear association of quantitative variables "
              "from −1 to 1; not causation.",
              "Lineāra saistība starp kvantitatīviem mainīgajiem; "
              "nepierāda cēloņsakarību.",
              "Линейная связь количественных переменных; не причинность.",
-             "uncertainty"),
+             "rodgers1988"),
         Term("rho", "Spearman ρ", "Rank-based monotonic association; appropriate "
              "when a monotonic relation is scientifically meaningful.",
              "Rangu korelācija monotonai saistībai.",
@@ -235,12 +344,12 @@ TERMS = {
              "Rangu salīdzinājums divām neatkarīgām grupām; "
              "ne vienmēr mediānu tests.",
              "Ранговое сравнение двух независимых групп; не всегда тест медиан.",
-             "effect"),
+             "divine2018"),
         Term("w", "Kendall’s W", "Effect-size-style agreement measure for "
              "Friedman/repeated ranks, from 0 to 1.",
              "Saskaņotības rādītājs atkārtotām rangotām atbildēm (0–1).",
              "Мера согласованности рангов в повторных измерениях (0–1).",
-             "effect"),
+             "kendall1939"),
         Term("f", "F", "Variance-ratio test statistic; its interpretation "
              "depends on design and numerator/denominator df.",
              "Dispersiju attiecības statistika; nepieciešamas divas "
@@ -264,44 +373,44 @@ TERMS = {
              "Salīdzina novērotos un sagaidāmos kategoriju biežumus; "
              "pārbaudiet šūnas ar mazu sagaidāmo biežumu.",
              "Сравнивает наблюдаемые и ожидаемые частоты; проверяйте "
-             "малые ожидаемые значения.", "effect"),
+             "малые ожидаемые значения.", "cochran1954"),
         Term("cramer", "Cramér’s V", "Nonnegative association-size measure "
              "for contingency tables; magnitude depends on table structure.",
              "Saistības lielums kontingenču tabulām; atkarīgs no "
              "tabulas struktūras.",
              "Мера силы связи в таблицах сопряжённости; зависит от "
-             "структуры таблицы.", "effect"),
+             "структуры таблицы.", "cohen1988"),
         Term("b", "B / β", "Regression coefficient: B is an unstandardized "
              "conditional slope; standardized β depends on measurement SDs.",
              "Regresijas koeficients: B ir slīpums oriģinālajās mērvienībās, "
              "β — standartizēts.",
              "Коэффициент регрессии: B — наклон в исходных единицах, "
-             "β — стандартизованный.", "uncertainty"),
+             "β — стандартизованный.", "cohen2003"),
         Term("r2", "R² / adjusted R²", "Variance explained in-sample. "
              "Adjusted R² penalizes predictor count; neither proves "
              "predictive validity outside the sample.",
              "Izlasē izskaidrotā dispersija; koriģētais R² ņem vērā "
              "prediktoru skaitu.",
              "Объяснённая дисперсия в выборке; скорректированный R² "
-             "учитывает число предикторов.", "uncertainty"),
+             "учитывает число предикторов.", "cohen2003"),
         Term("vif", "VIF", "Variance inflation factor for collinear "
              "predictors; investigate design and estimation instability.",
              "Prediktoru multikolinearitātes rādītājs; pārbaudiet "
              "novērtējumu stabilitāti.",
              "Показатель мультиколлинеарности; проверьте устойчивость "
-             "оценок.", "uncertainty"),
+             "оценок.", "obrien2007"),
         Term("or", "Odds ratio (OR)", "Exponentiated logistic coefficient: "
              "multiplicative change in odds per unit of predictor; not "
              "a risk ratio unless special conditions hold.",
              "Loģistiskā koeficienta eksponente; izredžu attiecība, "
              "ne automātiski riska attiecība.",
              "Экспонента логистического коэффициента; отношение шансов, "
-             "не автоматически отношение рисков.", "uncertainty"),
+             "не автоматически отношение рисков.", "davies1998"),
         Term("roc", "ROC / AUC", "In-sample discrimination between binary "
              "outcome classes; not calibrated probability or external validation.",
              "Bināro klašu atšķiršana izlasē; ne ārēja validācija.",
              "Разделение бинарных классов в выборке; не внешняя валидация.",
-             "uncertainty"),
+             "hanley1982"),
         Term("gg", "Greenhouse–Geisser ε", "Correction for repeated-measures "
              "sphericity violations; interpretation requires within-subject design.",
              "Korekcija sfēriskuma pieņēmumam atkārtotos mērījumos.",
@@ -311,7 +420,7 @@ TERMS = {
              "specified covariate values; not raw group means.",
              "Modeļa grupu vidējie pie noteiktām kovariātu vērtībām.",
              "Модельные средние групп при заданных ковариатах; "
-             "не исходные средние.", "uncertainty"),
+             "не исходные средние.", "searle1980"),
     ]
 }
 

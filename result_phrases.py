@@ -101,7 +101,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "числового расстояния."),
     "Exploratory diagnostics (not automatic test selection)": (
         "Izpētes diagnostika (tests netiek izvēlēts automātiski)",
-        "Разведочная диагностика (критерий не выбирается автоматически)"),
+        "Поисковая диагностика (критерий не выбирается автоматически)"),
     "Variable: {variable}": ("Mainīgais: {variable}", "Переменная: {variable}"),
     "Grouping: none": ("Grupēšana: nav", "Группировка: нет"),
     "Grouping: {group}": ("Grupēšana: {group}", "Группировка: {group}"),
@@ -109,11 +109,11 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "All observations: n = {n:n}, M = {m:n}, SD = {sd:n}, Mdn = {mdn:n}, IQR = {iqr:n}": (
         "Visi novērojumi: n = {n}, M = {m}, SD = {sd}, Mdn = {mdn}, IQR = {iqr}",
         "Все наблюдения: n = {n}, M = {m}, SD = {sd}, Mdn = {mdn}, IQR = {iqr}"),
-    "Shapiro–Wilk W = {w:n}, p = {p:n}": (
-        "Šapiro–Vilka W = {w}, p = {p}", "W Шапиро–Уилка = {w}, p = {p}"),
-    "Median-centered Levene (Brown–Forsythe) = {w:n}, p = {p:n}": (
-        "Levēna tests ar mediānu (Brauna–Forsaita) = {w}, p = {p}",
-        "Критерий Левена по медиане (Брауна–Форсайта) = {w}, p = {p}"),
+    "Shapiro–Wilk W = {w:n}, {p:p}": (
+        "Šapiro–Vilka W = {w}, {p}", "W Шапиро–Уилка = {w}, {p}"),
+    "Median-centered Levene (Brown–Forsythe) = {w:n}, {p:p}": (
+        "Levēna tests ar mediānu (Brauna–Forsaita) = {w}, {p}",
+        "Критерий Левена по медиане (Брауна–Форсайта) = {w}, {p}"),
     "Visual checks and study design matter more than a single p-value.": (
         "Grafiku pārbaude un pētījuma plāns ir svarīgāki par vienu p vērtību.",
         "Визуальная проверка и дизайн исследования важнее одного p-значения."),
@@ -133,7 +133,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "design assumptions remain.": (
         "Šapiro–Vilka tests šeit kā izpētes pārbaude izmanto novirzes no grupu vidējiem; pieņēmumi "
         "par neatkarību un pētījuma plānu paliek spēkā.",
-        "Критерий Шапиро–Уилка здесь служит разведочной проверкой отклонений от групповых средних; "
+        "Критерий Шапиро–Уилка здесь служит поисковой проверкой отклонений от групповых средних; "
         "допущения о независимости и дизайне остаются в силе."),
     "Brown–Forsythe/Levene could not be calculated.": (
         "Levēna (Brauna–Forsaita) testu nevarēja aprēķināt.",
@@ -566,7 +566,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "review.": (
         "Tikai izpētei: faktoru skaits, apgalvojumu saturs un modeļa atbilstība pētniekam "
         "jāpārskata pēc būtības.",
-        "Только разведочно: число факторов, содержание пунктов и согласие модели требуют проверки "
+        "Только для поиска: число факторов, содержание пунктов и согласие модели требуют проверки "
         "исследователем по существу."),
     "Pearson item correlations approximate Likert answers as numeric.": (
         "Apgalvojumu Pīrsona korelācijas uztver Likerta skalas atbildes kā skaitļus.",
@@ -773,18 +773,18 @@ SENTENCES: dict[str, tuple[str, str]] = {
 
     # ----------------------------------------------- tables of many variables
     "Exploratory correlation matrix": (
-        "Izpētes korelāciju matrica", "Разведочная матрица корреляций"),
+        "Izpētes korelāciju matrica", "Поисковая матрица корреляций"),
     "Correlation matrix": ("Korelāciju matrica", "Матрица корреляций"),
     "Exploratory {method:coefficient} matrix with {n:n} variables.": (
         "Izpētes korelāciju matrica: {method}, mainīgo skaits – {n}.",
-        "Разведочная матрица корреляций: {method}, переменных — {n}."),
+        "Поисковая матрица корреляций: {method}, переменных — {n}."),
     "Each cell shows a coefficient and its pairwise-complete N.": (
         "Katrā šūnā ir koeficients un pilno pāru skaits N.",
         "В каждой ячейке — коэффициент и число полных пар N."),
     "No significance tests or p-values are calculated for this matrix.": (
         "Nozīmības testi un p vērtības šai matricai nav aprēķinātas.",
         "Проверки значимости и p-значения для этой матрицы не рассчитаны."),
-    "Exploratory coefficients only.": ("Tikai izpētes koeficienti.", "Только разведочные коэффициенты."),
+    "Exploratory coefficients only.": ("Tikai izpētes koeficienti.", "Только поисковые коэффициенты."),
     "No p-values or significance stars are shown.": (
         "p vērtības un nozīmības zvaigznītes nav rādītas.",
         "p-значения и звёздочки значимости не показаны."),
@@ -837,7 +837,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Все p-значения таблицы — одно семейство: {rule}; проверок — {n}."),
     "Raw p-values are reported next to the adjusted ones.": (
         "Blakus koriģētajām dotas arī nekoriģētās p vērtības.",
-        "Рядом со скорректированными приведены и исходные p-значения."),
+        "Рядом со скорректированными приведены и нескорректированные p-значения."),
     "N is counted per pair (pairwise-complete cases).": (
         "N skaitīts katram pārim (pilnie pāri).", "N посчитано для каждой пары (полные пары)."),
     "Correlation does not establish causation; p at or above α is not evidence of no "
@@ -847,6 +847,9 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Корреляция не доказывает причинность; p не меньше α не доказывает отсутствие связи."),
     "p: {method:t}.": ("p: {method}.", "p: {method}."),
     "CI: {method:t}.": ("TI: {method}.", "ДИ: {method}."),
+    "CI: {method:t}; individual, not adjusted for the number of tests.": (
+        "TI: {method}; individuāli, nav koriģēti pēc testu skaita.",
+        "ДИ: {method}; индивидуальные, без поправки на число проверок."),
     "Pairs with fewer than {n:n} complete cases or without variation are not calculated and not "
     "part of the family.": (
         "Pāri, kuros ir mazāk par {n} pilnajiem gadījumiem vai nav izkliedes, nav aprēķināti un "
@@ -1034,13 +1037,13 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "H-критерий Краскела–Уоллиса с поправкой на одинаковые ранги (SciPy, асимптотическое "
         "p-значение)"),
     "Tie-corrected Kruskal–Wallis H; Monte Carlo permutation p ({n:n} permutations, seed "
-    "{seed:n}) because a group has fewer than five values (asymptotic p = {p:n})": (
+    "{seed:n}) because a group has fewer than five values (asymptotic {p:p})": (
         "Kraskela–Volisa H ar vienādo rangu korekciju; Monte Karlo permutāciju p vērtība ({n} "
         "permutācijas, sākumvērtība {seed}), jo kādā grupā ir mazāk par piecām vērtībām "
-        "(asimptotiskā p = {p})",
+        "(asimptotiskā {p})",
         "H-критерий Краскела–Уоллиса с поправкой на одинаковые ранги; перестановочное p-значение "
         "Монте-Карло ({n} перестановок, зерно {seed}), потому что в одной из групп меньше пяти "
-        "значений (асимптотическое p = {p})"),
+        "значений (асимптотическое {p})"),
     "F({a:n}, {b:n}) = {f:n}  |  {p:p}": ("F({a}, {b}) = {f}  |  {p}", "F({a}, {b}) = {f}  |  {p}"),
     "H({a:n}) = {h:n}  |  {p:p}": ("H({a}) = {h}  |  {p}", "H({a}) = {h}  |  {p}"),
     "Descriptive η² = {e:n}  |  N = {n:n}  |  Groups = {k:n}": (
@@ -1172,7 +1175,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "exploratory, not as confirmed differences.": (
         "Kopējais tests pie nozīmības līmeņa .05 nebija nozīmīgs; šos pāru salīdzinājumus uztveriet kā "
         "izpēti, nevis kā apstiprinātas atšķirības.",
-        "Общий критерий на уровне значимости .05 не был значим; считайте эти попарные сравнения разведочными, "
+        "Общий критерий на уровне значимости .05 не был значим; считайте эти попарные сравнения поисковыми, "
         "а не подтверждёнными различиями."),
     "Group membership, independent observations and scientific relevance must be verified; "
     "comparisons do not prove causality.": (
@@ -1428,9 +1431,11 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Coefficient inference uses classical OLS standard errors (95% CI).": (
         "Koeficientiem lietotas klasiskās OLS standartkļūdas (95% TI).",
         "Для коэффициентов взяты классические стандартные ошибки OLS (95% ДИ)."),
-    "Residual Shapiro–Wilk p = {s:n}; Breusch–Pagan p = {b:n}; Cook's D > 4/N in {n:n} cases.": (
-        "Atlikumu Šapiro–Vilka p = {s}; Breuša–Pagana p = {b}; gadījumi ar Kuka D > 4/N: {n}.",
-        "p Шапиро–Уилка для остатков = {s}; p Бройша–Пагана = {b}; случаев с D Кука > 4/N: {n}."),
+    "Residual Shapiro–Wilk {s:p}; Breusch–Pagan {b:p}; Cook's D > 4/N in {n:n} cases.": (
+        "Atlikumu Šapiro–Vilka tests: {s}; Breuša–Pagana tests: {b}; gadījumi ar Kuka D > 4/N: "
+        "{n}.",
+        "Критерий Шапиро–Уилка для остатков: {s}; критерий Бройша–Пагана: {b}; случаев с D Кука "
+        "> 4/N: {n}."),
     "OLS estimates associations conditional on the included predictors, NOT causal effects.": (
         "OLS novērtē saistības, ņemot vērā iekļautos prediktorus, nevis cēloniskus efektus.",
         "OLS оценивает связи с учётом включённых предикторов, а не причинные эффекты."),
@@ -1680,11 +1685,11 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Adjusted mean comparisons (second − first):": (
         "Koriģēto vidējo salīdzinājumi (otrā − pirmā):",
         "Сравнения скорректированных средних (вторая − первая):"),
-    "Residual Shapiro–Wilk p = {s:n}; median-centered Levene p = {l:n}; {n:n} observations have "
-    "Cook's D > 4/N.": (
-        "Atlikumu Šapiro–Vilka p = {s}; Levēna testa (ar mediānu) p = {l}; novērojumi ar Kuka D > "
+    "Residual Shapiro–Wilk {s:p}; median-centered Levene {l:p}; {n:n} observations have Cook's D > "
+    "4/N.": (
+        "Atlikumu Šapiro–Vilka tests: {s}; Levēna tests ar mediānu: {l}; novērojumi ar Kuka D > "
         "4/N: {n}.",
-        "p Шапиро–Уилка для остатков = {s}; p критерия Левена по медиане = {l}; наблюдений с D "
+        "Критерий Шапиро–Уилка для остатков: {s}; критерий Левена по медиане: {l}; наблюдений с D "
         "Кука > 4/N: {n}."),
     "General Linear Model means an identity-link Gaussian linear model, NOT generalized linear "
     "models.": (
@@ -1709,10 +1714,10 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "времени измерения ковариат и дизайна исследования."),
     "Holm-adjusted pairwise p-values control familywise error; individual 95% CIs are NOT "
     "multiplicity-adjusted.": (
-        "Pāru p vērtības ar Holma korekciju ierobežo kļūdas risku visai saimei; atsevišķie 95% TI "
-        "pēc testu skaita nav koriģēti.",
+        "Pāru p vērtības ar Holma korekciju ierobežo kļūdas risku visai saimei; individuālie 95% "
+        "TI pēc testu skaita nav koriģēti.",
         "Попарные p-значения с поправкой Холма ограничивают риск ошибки для всего семейства; "
-        "отдельные 95% ДИ на множественность не скорректированы."),
+        "индивидуальные 95% ДИ на множественность не скорректированы."),
     "A nonsignificant diagnostic does NOT prove any assumption holds.": (
         "Nenozīmīgs diagnostikas tests nepierāda, ka pieņēmums izpildās.",
         "Незначимая диагностика не доказывает, что допущение выполнено."),
@@ -1848,6 +1853,9 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Коэффициент: {method}; для каждой пары взяты её полные случаи (N в каждой строке)."),
     "p-values: {method:t}.": ("p vērtības: {method}.", "p-значения: {method}."),
     "Intervals: {method:t}.": ("Intervāli: {method}.", "Интервалы: {method}."),
+    "Intervals: {method:t}; individual, not adjusted for the number of tests.": (
+        "Intervāli: {method}; individuāli, nav koriģēti pēc testu skaita.",
+        "Интервалы: {method}; индивидуальные, без поправки на число проверок."),
     "Adjustment: {rule:adjustment}; {n:n} tests.": (
         "Korekcija: {rule}; testu skaits – {n}.", "Поправка: {rule}; проверок — {n}."),
     "Magnitude labels: Cohen (1988) benchmarks for r and ρ: |coefficient| < .10 negligible, "
@@ -1867,7 +1875,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "множественность ({rule}; проверок — {n})."),
     "Raw p-values are reported unchanged next to the adjusted ones.": (
         "Blakus koriģētajām bez izmaiņām dotas arī nekoriģētās p vērtības.",
-        "Рядом со скорректированными без изменений приведены исходные p-значения."),
+        "Рядом со скорректированными без изменений приведены нескорректированные p-значения."),
     "Correlation does not establish causation.": (
         "Korelācija nepierāda cēloņsakarību.", "Корреляция не доказывает причинность."),
     "A p-value at or above α is not evidence that there is no association.": (
@@ -1976,8 +1984,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "The outcomes form one family ({rule:adjustment}; {n:n} tests); raw p-values are kept.": (
         "Rezultāta mainīgie veido vienu saimi ({rule}; testu skaits – {n}); nekoriģētās p vērtības "
         "ir saglabātas.",
-        "Зависимые переменные образуют одно семейство ({rule}; проверок — {n}); исходные "
-        "p-значения сохранены."),
+        "Зависимые переменные образуют одно семейство ({rule}; проверок — {n}); "
+        "нескорректированные p-значения сохранены."),
     "Group differences do not establish causation; a non-significant result does not show that the "
     "groups are equal.": (
         "Grupu atšķirības nepierāda cēloņsakarību; nenozīmīgs rezultāts nepierāda, ka grupas ir "
@@ -1989,7 +1997,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Mazas grupas: galvenā ir permutāciju p vērtība, un salīdzinājumi ar šīm grupām ir tikai "
         "izpētei.",
         "Малые группы: основное — перестановочное p-значение, а сравнения с этими группами только "
-        "разведочные."),
+        "поисковые."),
     "{n:n} record(s) without a group or value were left out.": (
         "Izlaisti ieraksti, kuros trūkst grupas vai vērtības: {n}.",
         "Пропущено записей без группы или значения: {n}."),
@@ -2052,7 +2060,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Coefficient": ("Koeficients", "Коэффициент"),
     "95% CI": ("95% TI", "95% ДИ"),
     "p (adjusted)": ("p (koriģētā)", "p (скорр.)"),
-    "p (raw)": ("p (nekoriģētā)", "p (исходное)"),
+    "p (raw)": ("p (bez korekcijas)", "p (без поправки)"),
     "p (unadjusted)": ("p (bez korekcijas)", "p (без поправки)"),
     "p (Holm)": ("p (Holma korekcija)", "p (поправка Холма)"),
     "p (BH)": (
@@ -2072,7 +2080,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "95% simultaneous CI": ("Vienlaicīgais 95% TI", "Совместный 95% ДИ"),
     "Adjusted p": ("Koriģētā p", "Скорректированное p"),
     "Unadjusted p": ("Nekoriģētā p", "Нескорректированное p"),
-    "Raw p": ("Nekoriģētā p", "Исходное p"),
+    "Raw p": ("Nekoriģētā p", "Нескорректированное p"),
     "Holm-adjusted p": ("p ar Holma korekciju", "p с поправкой Холма"),
     "Holm p": ("p (Holma korekcija)", "p (поправка Холма)"),
     "p adj.": ("Koriģētā p", "Скорр. p"),
@@ -2086,7 +2094,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "OR 95% CI": ("OR 95% TI", "95% ДИ для OR"),
     "Raw mean": ("Nekoriģētais vidējais", "Исходное среднее"),
     "Adjusted mean": ("Koriģētais vidējais", "Скорректированное среднее"),
-    "Individual 95% CI": ("Atsevišķais 95% TI", "Отдельный 95% ДИ"),
+    "Individual 95% CI": ("Individuālais 95% TI", "Индивидуальный 95% ДИ"),
     "Difference": ("Starpība", "Разность"),
     "Adjusted diff.": ("Koriģētā starpība", "Скорректированная разность"),
     "Unadjusted 95% CI": ("Nekoriģētais 95% TI", "Нескорректированный 95% ДИ"),
@@ -2338,8 +2346,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Estimate with 95% percentile bootstrap interval": (
         "Novērtējums ar 95% butstrapa procentiļu intervālu",
         "Оценка с 95% процентильным бутстреп-интервалом"),
-    "Model {model:n} (PROCESS-equivalent structure)": (
-        "{model}. modelis (struktūra kā PROCESS)", "Модель {model} (структура как в PROCESS)"),
+    "Model {model:n} (structure of PROCESS)": (
+        "{model}. modelis (PROCESS struktūra)", "Модель {model} (структура PROCESS)"),
     "Simple slopes of X at W = mean ± 1 SD": (
         "X vienkāršie slīpumi pie W = vidējais ± 1 SD", "Простые наклоны X при W = среднее ± 1 SD"),
     "Johnson–Neyman W = {w:n}": ("Džonsona–Neimana W = {w}", "W Джонсона–Неймана = {w}"),
@@ -2581,9 +2589,9 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "{method:coefficient} Between {focal} and {n:n} Variables": (
         "{method}: {focal} un citi mainīgie (skaits: {n})",
         "{method}: {focal} и другие переменные (число: {n})"),
-    "Dots are coefficients; lines are {level:n} intervals ({method:t}).": (
-        "Punkti ir koeficienti, līnijas – {level} intervāli ({method}).",
-        "Точки — коэффициенты, линии — {level} интервалы ({method})."),
+    "Dots are coefficients; lines are individual {level:n} intervals ({method:t}).": (
+        "Punkti ir koeficienti, līnijas – individuāli {level} intervāli ({method}).",
+        "Точки — коэффициенты, линии — индивидуальные {level} интервалы ({method})."),
     "The dashed line marks no association.": (
         "Pārtrauktā līnija atbilst tam, ka saistības nav.",
         "Пунктир соответствует отсутствию связи."),
@@ -2620,16 +2628,27 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "positive": ("pozitīva", "положительная"),
     "unavailable": ("nav pieejams", "недоступно"),
     "leverage 2p/N": ("svira 2p/N", "рычаг 2p/N"),
+    # As results saved before D41 are called.
     "Mediation (PROCESS-equivalent Model 4)": (
-        "Mediācija (4. modelis, struktūra kā PROCESS)", "Медиация (модель 4, структура как в PROCESS)"),
+        "Mediācija (PROCESS 4. modeļa struktūra)", "Медиация (структура модели 4 PROCESS)"),
     "Moderation (PROCESS-equivalent Model 1)": (
-        "Moderācija (1. modelis, struktūra kā PROCESS)", "Модерация (модель 1, структура как в PROCESS)"),
+        "Moderācija (PROCESS 1. modeļa struktūra)", "Модерация (структура модели 1 PROCESS)"),
     "Conditional process (PROCESS-equivalent Model 7)": (
-        "Nosacīts process (7. modelis, struktūra kā PROCESS)",
-        "Условный процесс (модель 7, структура как в PROCESS)"),
+        "Nosacīts process (PROCESS 7. modeļa struktūra)",
+        "Условный процесс (структура модели 7 PROCESS)"),
     "Conditional process (PROCESS-equivalent Model 14)": (
-        "Nosacīts process (14. modelis, struktūra kā PROCESS)",
-        "Условный процесс (модель 14, структура как в PROCESS)"),
+        "Nosacīts process (PROCESS 14. modeļa struktūra)",
+        "Условный процесс (структура модели 14 PROCESS)"),
+    "Mediation (structure of PROCESS Model 4)": (
+        "Mediācija (PROCESS 4. modeļa struktūra)", "Медиация (структура модели 4 PROCESS)"),
+    "Moderation (structure of PROCESS Model 1)": (
+        "Moderācija (PROCESS 1. modeļa struktūra)", "Модерация (структура модели 1 PROCESS)"),
+    "Conditional process (structure of PROCESS Model 7)": (
+        "Nosacīts process (PROCESS 7. modeļa struktūra)",
+        "Условный процесс (структура модели 7 PROCESS)"),
+    "Conditional process (structure of PROCESS Model 14)": (
+        "Nosacīts process (PROCESS 14. modeļa struktūra)",
+        "Условный процесс (структура модели 14 PROCESS)"),
 
     # ------------------------------------- why an interval or ω is not there
     "At least {n:n} listwise complete participants are required for this introductory one-factor "
@@ -2770,6 +2789,20 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "{name:t}: {value:v}, 95% CI [{low:n}, {high:n}], {p:p}.": (
         "{name}: {value}, 95% TI [{low}, {high}], {p}.",
         "{name}: {value}, 95% ДИ [{low}, {high}], {p}."),
+    # A test of a family: the adjusted p first, then the other (docs D41).
+    "{name:t}: {value:v}, {head:p_head} {p:pv}, p (unadjusted) {raw:pv}.": (
+        "{name}: {value}, {head} {p}, p (bez korekcijas) {raw}.",
+        "{name}: {value}, {head} {p}, p (без поправки) {raw}."),
+    "{name:t}: {value:v}, p (unadjusted) {raw:pv}.": (
+        "{name}: {value}, p (bez korekcijas) {raw}.", "{name}: {value}, p (без поправки) {raw}."),
+    "{name:t}: {value:v}, individual 95% CI [{low:n}, {high:n}], {head:p_head} {p:pv}, "
+    "p (unadjusted) {raw:pv}.": (
+        "{name}: {value}, individuālais 95% TI [{low}, {high}], {head} {p}, p (bez korekcijas) "
+        "{raw}.",
+        "{name}: {value}, индивидуальный 95% ДИ [{low}, {high}], {head} {p}, p (без поправки) {raw}."),
+    "{name:t}: {value:v}, individual 95% CI [{low:n}, {high:n}], p (unadjusted) {raw:pv}.": (
+        "{name}: {value}, individuālais 95% TI [{low}, {high}], p (bez korekcijas) {raw}.",
+        "{name}: {value}, индивидуальный 95% ДИ [{low}, {high}], p (без поправки) {raw}."),
     "{name:t}: {value:status}.": ("{name}: {value}.", "{name}: {value}."),
     "Assumptions: All listed checks have been reviewed by the researcher; this is not an "
     "automated confirmation that they hold.": (
@@ -2897,7 +2930,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "наглядности; в оценках использованы исходные наблюдения."),
     "Correlations are exploratory associations, not causation.": (
         "Korelācijas ir izpētes saistības, nevis cēloņsakarības.",
-        "Корреляции — разведочные связи, а не причинность."),
+        "Корреляции — поисковые связи, а не причинность."),
     "Different pairs may have different effective sample sizes.": (
         "Dažādiem pāriem var būt atšķirīgs izlases apjoms.",
         "У разных пар может быть разный размер выборки."),
@@ -2953,8 +2986,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Koriģētie vidējie aprēķināti pie visu kovariātu kopējiem vidējiem PILNAJOS gadījumos.",
         "Скорректированные средние относятся к общим средним всех ковариат по ПОЛНЫМ случаям."),
     "Displayed 95% group CIs are individual, not multiplicity-adjusted.": (
-        "Parādītie grupu 95% TI ir atsevišķi, bez daudzkārtējo salīdzinājumu korekcijas.",
-        "Показанные 95% ДИ групп — отдельные, без поправки на множественные сравнения."),
+        "Parādītie grupu 95% TI ir individuāli, bez daudzkārtējo salīdzinājumu korekcijas.",
+        "Показанные 95% ДИ групп — индивидуальные, без поправки на множественные сравнения."),
     "In the interaction model, group contrasts vary with covariate values.": (
         "Modelī ar mijiedarbību grupu atšķirības ir atkarīgas no kovariātu vērtībām.",
         "В модели с взаимодействием различия групп зависят от значений ковариат."),
@@ -3406,7 +3439,7 @@ CELLS: dict[str, tuple[str, str]] = {
     "Rank-biserial r": ("Rangu biseriālais r", "Рангово-бисериальный r"),
     "a group with fewer than 5 values: exploratory": (
         "grupā ir mazāk par 5 vērtībām: tikai izpētei",
-        "в группе меньше 5 значений: только разведочно"),
+        "в группе меньше 5 значений: только для поиска"),
     "{used:n} of {possible:n}": ("{used} no {possible}", "{used} из {possible}"),
     "{factor} = {level} (vs {reference})": (
         "{factor} = {level} (pret {reference})", "{factor} = {level} (относительно {reference})"),
@@ -3468,6 +3501,9 @@ WORDS: dict[str, tuple[tuple[str, str, str], ...]] = {
                ("Calculation failed", "neizdevās aprēķināt", "не удалось рассчитать"),
                ("Not captured", "nav iegūts", "не получено")),
     "bound": (("given", "norādīts", "указан"), ("observed", "novērots", "наблюдался")),
+    "p_head": (("p (Holm)", "p (Holma korekcija)", "p (поправка Холма)"),
+               ("p (BH)", "p (Benjamini–Hohberga korekcija)", "p (поправка Бенджамини–Хохберга)"),
+               ("p (Bonferroni)", "p (Bonferroni korekcija)", "p (поправка Бонферрони)")),
     "rotation": (("none", "nav", "нет"), ("varimax", "Varimax", "варимакс"),
                  ("oblimin", "Oblimin", "облимин")),
     "correlation": (("Pearson", "Pīrsona", "Пирсона"), ("Spearman", "Spīrmena", "Спирмена"),
@@ -3494,7 +3530,7 @@ WORDS: dict[str, tuple[tuple[str, str, str], ...]] = {
          "Bonferroni metode; ierobežo kļūdas risku visai saimei",
          "метод Бонферрони; ограничивает риск ошибки для всего семейства"),
         ("No adjustment (raw p-values only)", "nav (tikai nekoriģētās p vērtības)",
-         "нет (только исходные p-значения)")),
+         "нет (только нескорректированные p-значения)")),
     "mwu": (("asymptotic", "asimptotisks", "асимптотический"), ("exact", "eksakts", "точный")),
     "posthoc": (("Tukey HSD / Tukey–Kramer", "Tjūkija HSD / Tjūkija–Krāmera",
                  "HSD Тьюки / Тьюки–Крамера"),
@@ -3612,7 +3648,7 @@ def _batches() -> tuple:
     from batch_groups import GROUP_TEMPLATES
 
     rows = []
-    for key in ("assoc", "no_evidence", "failed", "ci", "no_ci"):
+    for key in ("assoc", "no_evidence", "failed", "ci", "ci_one", "no_ci"):
         texts = [TEMPLATES[language][key] for language in _LANGUAGES]
         if key == "assoc":              # with a word for the size of r and ρ, and without (τ)
             rows += [_row([text.replace("{magnitude}", size) for text in texts])

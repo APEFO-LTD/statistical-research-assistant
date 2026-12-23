@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 import decimals
 from decimals import number, size
+from multiple_comparisons import ADJUSTED, UNADJUSTED, p_heads
 from statistical_guide import SCREEN_TERMS, SOURCES, TERMS
 
 if TYPE_CHECKING:
@@ -192,6 +193,34 @@ class EvidenceRow:
     # The estimate itself: whatever has to be decided about it is not decided
     # by a text with two decimals (docs D40).
     value: float | None = field(default=None, repr=False, compare=False)
+    # A test of a family (docs D41): ``p`` is its p before any adjustment,
+    # ``p_adjusted`` the one after it, and ``adjustment`` the procedure ("none"
+    # when the researcher chose none). Its interval is an individual one.
+    p_adjusted: str = "Not calculated"
+    adjustment: str = ""
+
+    @property
+    def p_values(self) -> tuple[tuple[str, str], ...]:
+        """(name, value) of each p of the row. A test on its own has a "p"; one
+        of a family has names that say which p it is, the adjusted one first."""
+        if self.p == self.p_adjusted == "Not calculated":
+            return ()
+        if not self.adjustment:
+            return (("p", self.p),)
+        adjusted = ADJUSTED.get(self.adjustment)
+        return (*(((adjusted, self.p_adjusted),) if adjusted else ()), (UNADJUSTED, self.p))
+
+
+def evidence_table(rows, first: str = "Parameter") -> tuple[tuple[str, ...], tuple]:
+    """The heads and the cells of the verified estimates. One result tests one
+    family at most: then the table has a column for each p, and its head says
+    which it is, so that a raw p of .041 is not read as the adjusted .082 (D41)."""
+    procedure = next((row.adjustment for row in rows if row.adjustment), "")
+    heads = p_heads(procedure) if procedure else ("p",)
+    interval = "Individual 95% CI" if procedure else "95% CI"
+    return ((first, "Estimate", interval, *heads),
+            tuple((row.parameter, row.estimate, row.ci, *(row.p, row.p_adjusted)[:len(heads)])
+                  for row in rows))
 
 
 @dataclass(frozen=True)
@@ -230,7 +259,7 @@ def _number(value: Any, write=size) -> str | None:
 
 
 def _p(value: Any) -> str:
-    text = _number(value, "{:.3f}".format)          # three decimals in every report
+    text = _number(value, decimals.p_value)         # three decimals in every report
     if text is None or float(value) < 0 or float(value) > 1:
         return "Not calculated"
     if float(value) < .001:
@@ -436,6 +465,21 @@ _COEFFICIENTS = frozenset({"batch_groups", "linear_model", "mediation", "moderat
 _SIZES = frozenset({"r2", "adj_r2", "delta_r2", "f2", "eta2_h", "epsilon2_r"})
 
 
+def _p_values(quantity, result) -> tuple[str, str, str]:
+    """(p, adjusted p, procedure) of a quantity as a row shows them."""
+    raw, adjusted = quantity.p_values
+    if quantity.p is not None and not quantity.adjustment and \
+            result.method_id == "correlation_table":
+        # Saved before docs D41: its p is the adjusted one, and the other is in
+        # the table only (two names, N, the coefficient, its interval, p, p).
+        shown = {f"{row[0]}~{row[1]}": row[5] for table in result.tables for row in table.rows
+                 if len(row) == 7}.get(quantity.key, "")
+        return (shown if shown.startswith("<") else f"= {shown}" if shown else "Not calculated",
+                _p(quantity.p), str(result.inputs.get("adjust") or "holm"))
+    return (_p(raw) if raw is not None else "Not calculated",
+            _p(adjusted) if adjusted is not None else "Not calculated", quantity.adjustment)
+
+
 def _structured_evidence(section, title, report, png, result, profile) -> AnalysisEvidence:
     """Evidence rows straight from a Stage 36 structured result: every value
     is a computed quantity; an absent value says why (never 'Not captured')."""
@@ -452,9 +496,10 @@ def _structured_evidence(section, title, report, png, result, profile) -> Analys
             ci = f"[{write(low)}, {write(high)}]" if fewer else f"[{low:.2f}, {high:.2f}]"
         if fewer and quantity.ok and not quantity.integer:
             value = write(float(quantity.value))
-        p_text = _p(quantity.p) if quantity.p is not None else "Not calculated"
-        rows.append(EvidenceRow(quantity.label, value, ci, p_text,
-                                float(quantity.value) if quantity.ok else None))
+        p, adjusted, procedure = _p_values(quantity, result)
+        rows.append(EvidenceRow(quantity.label, value, ci, p,
+                                float(quantity.value) if quantity.ok else None,
+                                adjusted, procedure))
     warnings = tuple(result.warnings)
     if section != "descriptive" and not any(row.ci != "Not calculated" for row in rows):
         warnings += ("No confidence interval is available in this analysis summary. "
@@ -496,9 +541,9 @@ def interpretation_summary(
     for row in evidence.rows:
         detail = row.parameter + ": " + row.estimate
         if row.ci != "Not calculated":
-            detail += f", 95% CI {row.ci}"
-        if row.p != "Not calculated":
-            detail += f", p {row.p}"
+            detail += f", {'individual ' if row.adjustment else ''}95% CI {row.ci}"
+        for name, value in row.p_values:
+            detail += f", {name} {value}"
         lines.append(detail + ".")
     lines.append(
         "Assumptions: " + (

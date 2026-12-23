@@ -14,7 +14,7 @@ Tas, ko drīkstat apgalvot, atkarīgs no pētījuma plānojuma. Neviena statisti
 
 ## Kāpēc sakarība nav cēlonis
 
-Miegs un stress var būt saistīti tāpēc, ka miega trūkums palielina stresu, tāpēc, ka stress traucē miegu, vai tāpēc, ka sesija dara abus. Trešais mainīgais, kas ietekmē abus, ir *jaucējfaktors*. Aptaujā varat izmērīt iespējamos jaucējfaktorus un [ņemt tos vērā modelī](linear-regression.md), bet tikai tos, par kuriem iedomājāties.
+Miegs un stress var būt saistīti tāpēc, ka miega trūkums palielina stresu, tāpēc, ka stress traucē miegu, vai tāpēc, ka sesija dara abus. Trešais mainīgais, kas ietekmē abus, ir *jaucējfaktors*. Aptaujā varat izmērīt iespējamos jaucējfaktorus un [ņemt tos vērā modelī](linear-regression.md), bet tikai tos, par kuriem iedomājāties [@rohrer2018].
 
 ## Neatkarīgi vai atkārtoti?
 

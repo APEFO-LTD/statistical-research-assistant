@@ -1047,7 +1047,7 @@ def structured_result(result: ProcessResult, language: str = "en") -> Structured
                    for t in process_tables(result, language))
     provenance = _provenance(
         engine=ENGINE_VERSION, statsmodels=str(getattr(sm, "__version__", "")),
-        model=f"PROCESS-equivalent Model {spec.model} (computed by this program)",
+        model=f"Structure of PROCESS Model {spec.model} (computed by this program)",
         seed=spec.seed if result.bootstrap else None,
         resamples=spec.resamples if result.bootstrap else None,
         valid_resamples=result.bootstrap.valid if result.bootstrap else None,

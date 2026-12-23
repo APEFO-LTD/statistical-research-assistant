@@ -12,6 +12,8 @@ Temats nosauc jomu: *studentu stress*. Pētījuma jautājums nosauc to, ko uzzin
 - **Attiecība:** atšķirība, sakarība, pārmaiņa vai apraksts.
 - **Apstākļi:** kad un kur (pavasara semestrī).
 
+To pašu lasītājam pasaka arī darba nosaukums un anotācija [@appelbaum2018].
+
 ## No vārda līdz mērījumam
 
 Katram mainīgajam vajadzīga izmērāma definīcija. *Stress* var būt anketas rādītājs, hormona līmenis vai skolotāja vērtējums, un tie ir trīs dažādi pētījumi. Pierakstiet instrumentu, tā diapazonu un to, ko nozīmē augsts rādītājs.

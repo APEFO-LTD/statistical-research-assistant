@@ -3,7 +3,7 @@ title: Vārdi, kas sola par daudz
 summary: Darbības vārdi, kas sola cēloni, un ko rakstīt, ja pētījuma plānojums to nevar pierādīt.
 keywords: cēloņsakarība, korelācija nav cēlonis, formulējums, ietekme, efekts, saistība, valoda, secinājums, causality
 ---
-Lasītāji darbības vārdu uztver nopietni. *Stress samazina iesaisti* nozīmē, ka mazāks stress dotu lielāku iesaisti. Aptauja to parādīt nevar.
+Lasītāji darbības vārdu uztver nopietni. *Stress samazina iesaisti* nozīmē, ka mazāks stress dotu lielāku iesaisti. Aptauja to parādīt nevar [@rohrer2018].
 
 | Ja dati ir no aptaujas, izvairieties | Labāk rakstiet |
 |---|---|

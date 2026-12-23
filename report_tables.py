@@ -160,14 +160,16 @@ def triangle(method: str, tables, quantities=()) -> Triangle | None:
             return None
         return Triangle(names, {(i, j): (rows[i][j + 1], "")
                                 for i in range(len(names)) for j in range(i)})
-    if method != "correlation_table" or any(len(row) != 7 for row in rows):
+    # Two names, N, the coefficient, its interval, and one p or two: before the
+    # adjustment and after it.
+    if method != "correlation_table" or any(len(row) not in (6, 7) for row in rows):
         return None
     names = tuple(dict.fromkeys(name for row in rows for name in row[:2]))
     if len(rows) != len(names) * (len(names) - 1) // 2:
         return None
     exact = {q.key: q.p for q in quantities if q.p is not None}
     cells = {}
-    for x, y, _, coefficient, _, _, adjusted in rows:
+    for x, y, _, coefficient, _, *_, adjusted in rows:
         p = exact.get(f"{x}~{y}", _number(adjusted))
         cells[names.index(y), names.index(x)] = coefficient, _level(p)
     counts = [int(row[2]) for row in rows if row[2].isdigit()]

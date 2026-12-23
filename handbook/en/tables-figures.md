@@ -39,7 +39,7 @@ Some programmes accept only black-and-white figures. On *Reports*, *Figures in t
 
 | Style | Table | Figure |
 |---|---|---|
-| APA 7 | Above | Above |
+| APA 7 [@apa] | Above | Above |
 | Many Latvian guidelines | Above | Below |
 
 In English and Russian the number stands after the word (*Table 1*, *Figure 1*), in Latvian before it (*1. tabula*, *1. attēls*). The Word report follows its language.

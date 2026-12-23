@@ -105,7 +105,7 @@ class PlanTests(unittest.TestCase):
         reliability = texts(report.section("reliability"))
         self.assertIn("Cronbach's α = 0.62", reliability)
         self.assertNotIn("0.84 for", reliability)
-        self.assertIn("Reliability below .70: Fictional scale", texts(report.section("limitations")))
+        self.assertIn("Reliability below .70, a common convention: Fictional scale", texts(report.section("limitations")))
 
     def test_small_unequal_groups_and_missing_values_are_limitations(self):
         report = plan([result(1, "KW", warnings=("Small groups in G: 1 (3).",

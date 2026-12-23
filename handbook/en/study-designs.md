@@ -14,7 +14,7 @@ The design decides what you may claim. No statistical method can add what the de
 
 ## Why an association is not a cause
 
-Sleep and stress may go together because lack of sleep raises stress, because stress disturbs sleep, or because an exam period does both. A third variable that affects both is a *confounder*. In a survey you can measure likely confounders and [adjust for them](linear-regression.md), but only for those you thought of.
+Sleep and stress may go together because lack of sleep raises stress, because stress disturbs sleep, or because an exam period does both. A third variable that affects both is a *confounder*. In a survey you can measure likely confounders and [adjust for them](linear-regression.md), but only for those you thought of [@rohrer2018].
 
 ## Independent or repeated?
 

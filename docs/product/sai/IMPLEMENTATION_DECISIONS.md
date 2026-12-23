@@ -933,3 +933,28 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 **Pinned by** `tests/test_decimals.py`: every method in its texts, tables, evidence and figures; the same number in the same place, never further from the engine's than rounding allows; *p* unchanged; values that a second rounding would get wrong; the warning about a low reliability; a project opened again; and a result that cannot be calculated again. The Windows journey *project-a* saves one result with three decimals and its report with two.
 
 **Not in this slice:** the classic regression writes a coefficient below 0.0005 as 0.000 on the screen (in the report it has its first digit); three decimals for errors of measurement alone, which RSU's guides allow *sometimes*; *M* and *SD* in the correlation table; the files for other programs, which keep every digit.
+
+## D41. The Handbook corrected and cited; a *p* says which one it is (owner)
+
+**The need.** The owner received 16 methodological findings about the English manual, and saw a correlation with *p* = .041, .082 after Holm's correction, of which a summary table showed a bare .041. Findings, corrections, sources and tests: `docs/HANDBOOK_CORRECTIONS.md`.
+
+**Decisions on the Handbook (version 1.1)**
+
+- **The text cites its sources** by author and year in APA 7 style, `[@nosek2018]` in the source files, and *References* lists what is cited, nothing else. Before, an article had a list of sources at its end, and a reader could not see which statement came from which.
+- **One name for one thing.** `handbook/terminology.json` has the name of 49 terms in each language and the words that must not come back; a test reads every text of the program, the reports and the Handbook. The glossary shows the table.
+- **What must not return is written down as a test,** in English; the structure, the links, the citations and the numbers of the other languages are compared with it.
+- **What nobody has reviewed is not called reviewed:** the contents page, *About this Handbook* and the manual say that a methodologist and native speakers have not read it.
+- The program's own texts followed: no rank test *because* a group is small, .70 as a common convention, and path models *with the structure of PROCESS Model 4* instead of *PROCESS-equivalent*. The old titles of saved results are still recognised.
+
+**Decisions on the *p* values**
+
+- **A test of a family keeps both of its *p* values** and the name of the procedure (`Quantity.adjustment`, `p_unadjusted`, `p_adjusted`; `EvidenceRow.p_adjusted`). `Quantity.p` stays what each engine has always stored, the unadjusted one of a batch and the adjusted one of the matrix, so that a saved result means the same; readers ask `p_values`, which says which is which.
+- **Wherever a *p* of a family stands, its name says whether it is adjusted:** *Verified estimates*, the engine's tables, the Word file of one result, the table of effects in the report, the results workbook (`r:exam_2.p_unadjusted`, `r:exam_2.p_holm` instead of `r:exam_2.p`), the text for an AI service. One name: *p (unadjusted)*; *p (raw)* and a bare *p* are gone from the tables. A family without an adjustment has one column, not the same numbers twice.
+- **An interval beside them is an *individual* 95% CI,** and the text says that it is not adjusted for the number of tests: it can leave out zero while the adjusted *p* is above .05, which would otherwise look like a mistake. The intervals of Tukey and Games–Howell are called simultaneous.
+- **Three decimals must not hide the side of the level.** The program compared the exact value everywhere, but .0497 and .0503 were both written .050. A *p* that three decimals would put on .05 or .01 keeps the decimals that show its side (`decimals.p_value`), up to seven. APA 7 asks for two or three; this is a rare exception, and the appendix of a report names it. Other levels, such as a planned α of .10, have three.
+- **No *p* is written as zero.** The checks of residuals and distributions wrote `p = 0.000`.
+- **Old projects open as before.** A run says how the version before wrote its text (`AnalysisRun.earlier`), and the comparison rounds a longer *p* back to three decimals. The nine kinds of text that changed are pinned by their SHA-256 at `5595523`.
+
+**Pinned by** `tests/test_family_p_values.py`, `tests/test_research_handbook.py` (`CitationTests`, `ExampleTests`, `ScientificWordingTests`), `tests/test_terminology.py`.
+
+**Not in this slice:** adjusted (simultaneous) intervals for a family of correlations; the *p* of several single analyses on one report page, which the program does not join into a family by itself; a review by a methodologist and by native speakers.

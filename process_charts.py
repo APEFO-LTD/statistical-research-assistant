@@ -210,7 +210,7 @@ def _path_diagram(ax, result) -> None:
                           edgecolor=COLORS[1]))
         ax.annotate("", xy=target, xytext=(target[0], target[1] - 1.3),
                     arrowprops=dict(arrowstyle="->", color=COLORS[1]))
-    ax.set_title(f"Model {spec.model} (PROCESS-equivalent structure)", fontsize=10)
+    ax.set_title(f"Model {spec.model} (structure of PROCESS)", fontsize=10)
 
 
 @alone

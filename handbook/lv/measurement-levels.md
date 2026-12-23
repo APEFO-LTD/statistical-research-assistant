@@ -11,7 +11,7 @@ Mērījumu līmenis pasaka, ko nozīmē skaitļi kolonnā. No tā atkarīgs, kur
 | Ordinālais | Secību, nevis attālumu | Izglītības pakāpe, viena atbilde no *nekad* līdz *vienmēr* | Mediāna, kvartiles |
 | Kvantitatīvais | Secību un attālumu | Vecums, miega stundas, eksāmena punkti | Vidējais un standartnovirze |
 
-SPSS kvantitatīvo līmeni sauc par *Scale*. Tajā apvienoti intervālu un attiecību līmeņi, ar kuriem testi rīkojas vienādi.
+SPSS kvantitatīvo līmeni sauc par *Scale*. Tajā apvienoti divi līmeņi, ko šķīra Stīvenss [-@stevens1946], intervālu un attiecību; testi ar tiem rīkojas vienādi.
 
 ## Kāpēc programma jautā jums
 
@@ -19,7 +19,7 @@ Kolonnā ar vērtībām 1, 2 un 3 var būt bērnu skaits, piekrišanas pakāpe v
 
 ## Anketas atbildes
 
-Viena atbilde piecu punktu skalā ir ordināla. Vairāku apgalvojumu summu vai vidējo, ja tie mēra vienu un to pašu, parasti uzskata par kvantitatīvu. Tā ir vienošanās, nevis likums. Atskaitē pasakiet, ka to ievērojat, un aplūkojiet rādītāju sadalījumu.
+Viena atbilde piecu punktu skalā ir ordināla. Vairāku apgalvojumu summu vai vidējo, ja tie mēra vienu un to pašu, parasti uzskata par kvantitatīvu. Tā ir vienošanās, nevis likums, un tā var maldināt, ja atbildes sakrājas vienā galā [@liddell2018]. Atskaitē pasakiet, ka to ievērojat, un aplūkojiet rādītāju sadalījumu.
 
 ## Ja līmenis izvēlēts nepareizi
 

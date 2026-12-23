@@ -67,6 +67,14 @@ class Quantity:
     p: float | None = None
     p_method: str = ""
     integer: bool = False            # counts are shown without decimals
+    # A test of a family (docs D41) says which procedure adjusted its p for the
+    # number of tests ("none" is an answer too) and keeps the p that ``p`` is
+    # not: ``p`` itself is the unadjusted one of ``batch_correlation`` and
+    # ``batch_groups`` and the adjusted one of ``variable_tables``, as projects
+    # have stored it. Read both by ``p_values``.
+    adjustment: str = ""
+    p_unadjusted: float | None = None
+    p_adjusted: float | None = None
     # The bounds before they were rounded, where ``ci_low`` and ``ci_high`` are
     # rounded ones: a number is written from these (docs D40).
     ci_exact: tuple[float, float] | None = None
@@ -88,6 +96,14 @@ class Quantity:
     @property
     def interval(self) -> tuple:
         return self.ci_exact or (self.ci_low, self.ci_high)
+
+    @property
+    def p_values(self) -> tuple[float | None, float | None]:
+        """(p before the adjustment, p after it); a test on its own has no other p."""
+        if not self.adjustment:
+            return self.p, None
+        return (self.p if self.p_unadjusted is None else self.p_unadjusted,
+                self.p if self.p_adjusted is None else self.p_adjusted)
 
     @classmethod
     def missing(cls, key: str, label: str, status: str, note: str) -> "Quantity":

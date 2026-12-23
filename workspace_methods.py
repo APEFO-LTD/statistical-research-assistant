@@ -317,7 +317,7 @@ CENTER_OPTION = Option("center", "Mean-centre the variables that form products",
 SENSITIVITY_OPTION = Option("sensitivity", "Monte Carlo sensitivity simulation at this N",
                             (("0", "Off"), ("500", "500 replications (assumed effect sizes)")),
                             "0")
-MODEL_OPTION = Option("method", "PROCESS-equivalent model: which path W moderates",
+MODEL_OPTION = Option("method", "Which path W moderates (structure of PROCESS Model 7 or 14)",
                       (("7", "Model 7 · W moderates X → M (a path)"),
                        ("14", "Model 14 · W moderates M → Y (b path)")), "", required=True,
                       prompt="option.moderated_path")
@@ -646,7 +646,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                      "measurement level and the reference categories"),),
         runner=_run_linear_model),
     MethodSpec(
-        "mediation", "mediation", "models", "Mediation (PROCESS-equivalent Model 4)",
+        "mediation", "mediation", "models", "Mediation (structure of PROCESS Model 4)",
         "X → M → Y with one or several parallel mediators you name, covariates in every "
         "equation and a percentile bootstrap interval of each indirect effect.",
         (PROCESS_X, PROCESS_M, PROCESS_Y, PROCESS_COVARIATES),
@@ -654,7 +654,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         confirmations=(MEDIATORS_A_PRIORI, CROSS_SECTIONAL, PROCESS_ASSUMPTIONS),
         runner=_process_runner("4")),
     MethodSpec(
-        "moderation", "moderation", "models", "Moderation (PROCESS-equivalent Model 1)",
+        "moderation", "moderation", "models", "Moderation (structure of PROCESS Model 1)",
         "X × W → Y: the interaction, simple slopes at W = mean ± 1 SD and the 16th/50th/84th "
         "percentiles, and Johnson–Neyman values of W.",
         (PROCESS_X, PROCESS_W, PROCESS_Y, PROCESS_COVARIATES),
@@ -663,7 +663,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         runner=_process_runner("1")),
     MethodSpec(
         "conditional_process", "conditional_process", "models",
-        "Conditional process (PROCESS-equivalent Model 7 or 14)",
+        "Conditional process (structure of PROCESS Model 7 or 14)",
         "Moderated mediation: you choose whether W moderates X → M (Model 7) or M → Y "
         "(Model 14); conditional indirect effects and the index of moderated mediation with "
         "bootstrap intervals.",

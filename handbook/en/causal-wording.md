@@ -3,7 +3,7 @@ title: Words that claim too much
 summary: Verbs that promise a cause, and what to write when the design cannot prove one.
 keywords: causality, correlation is not causation, wording, influence, effect, impact, association, language, conclusion
 ---
-Readers take the verb seriously. *Stress reduces engagement* says that less stress would bring more engagement. A survey cannot show that.
+Readers take the verb seriously. *Stress reduces engagement* says that less stress would bring more engagement. A survey cannot show that [@rohrer2018].
 
 | If the design is a survey, avoid | Write instead |
 |---|---|

@@ -14,7 +14,7 @@ keywords: pamācība, projekts, hipotēze, atskaite, Word, docx, eksports, darba
 2. Nospiediet *Pievienot hipotēzi jautājumam Q1* un rakstiet: *Tiešsaistes studentiem otrā eksāmena vidējais vērtējums ir zemāks nekā klātienes studentiem.*
 3. Atstājiet to kā primāro hipotēzi ar α = .05 un nospiediet *Saglabāt plāna versiju*.
 
-Jūs to uzrakstījāt, pirms bija kāds rezultāts, un programma to pieraksta.
+Jūs to uzrakstījāt, pirms bija kāds rezultāts, un programma to pieraksta. Tas ir pieraksts ar datumu jūsu pašu projektā, nevis priekšreģistrācija; skat. [Apstiprinošs un izpētes darbs](confirmatory-exploratory.md).
 
 ## 3. Pārbaudiet to
 

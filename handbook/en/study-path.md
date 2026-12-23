@@ -15,10 +15,12 @@ A study is easier to defend when each step rests on the one before it. The progr
 | Result | What does the estimate say, and how surely? | Every number, with the sample size behind it |
 | Report | What do I write? | The text, tables and figures you chose |
 
+Every row is something a reader will ask for. Reporting standards and the rules for reproducible work name the same steps [@appelbaum2018; @sandve2013].
+
 ## Quick analysis or project?
 
 - **Quick analysis.** Open a file, confirm the variables you need and run one method. Nothing else is required.
-- **Project.** Create a project when the work will take days, tests hypotheses or ends in a thesis. A project saves itself. It records when a hypothesis was added and what changed after a result was seen.
+- **Project.** Create a project when the work will take days, tests hypotheses or ends in a thesis. A project saves itself. It records when a hypothesis was added and what changed after a result was seen. This is a record of your own, not a preregistration.
 
 > [!TIP]
 > Write the question down before you open the data. One sentence is enough. It protects you from testing everything and explaining it afterwards; see [Confirmatory and exploratory work](confirmatory-exploratory.md).

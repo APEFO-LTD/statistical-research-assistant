@@ -3,6 +3,8 @@ title: Меню SPSS и где найти то же здесь
 summary: Частые команды меню SPSS и их место в этой программе, включая то, чего нет.
 keywords: меню SPSS, Analyze, Transform, Data, Graphs, соответствие, где найти, crosstabs, frequencies, recode, compute, select cases, SPSS menu
 ---
+В левом столбце — команды английского меню SPSS [@spssdocs].
+
 | В SPSS | Здесь |
 |---|---|
 | Variable View: Measure | *Данные → Переменные*, уровень измерения |

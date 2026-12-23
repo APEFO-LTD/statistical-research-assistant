@@ -1750,12 +1750,12 @@ class ResultsPage:
         # with its numbers, as the report will have it. What is saved or
         # compared (the checks marked as reviewed) stays as the engine wrote it.
         words = self.app.session.words(entry)
+        # A test of a family has two p values here, each with its name (D41).
         estimates = [wc.stat(ui, words(row.parameter), words.cell(row.estimate),
-                             " · ".join(x for x in (
-                                 f"{ui.t('est.ci')} {words.cell(row.ci)}"
-                                 if row.ci != "Not calculated" else "",
-                                 f"p {words.cell(row.p)}" if row.p != "Not calculated" else "")
-                                 if x),
+                             " · ".join((
+                                 *([f"{ui.t('est.ci_one' if row.adjustment else 'est.ci')} "
+                                    f"{words.cell(row.ci)}"] if row.ci != "Not calculated" else []),
+                                 *(f"{words(name)} {words.cell(p)}" for name, p in row.p_values))),
                              col={"xs": 12, "sm": 6, "lg": 4})
                      for row in rows[:6]]
         answer = words(run.interpretation or run.summary)
@@ -1957,11 +1957,15 @@ class ResultsPage:
             def dash(value):
                 return "—" if value == "Not calculated" else words.cell(value)
 
-            columns = tuple(map(words, ("Parameter", "Estimate", "95% CI", "p")))
-            values = tuple((words(r.parameter), words.cell(r.estimate), dash(r.ci),
-                            dash(r.p.removeprefix("= ")))
-                           for r in rows)
-            note = ui.t("results.sig_note") + " " + ui.t("results.dash_note")
+            from interpretation_wizard import evidence_table
+
+            heads, cells = evidence_table(rows)
+            columns = tuple(map(words, heads))
+            values = tuple((words(r[0]), words.cell(r[1]), dash(r[2]),
+                            *(dash(p.removeprefix("= ")) for p in r[3:]))
+                           for r in cells)
+            note = " ".join((ui.t("results.sig_note"), ui.t("results.dash_note"),
+                             *([ui.t("results.family_note")] if len(heads) > 4 else [])))
             title = ui.t("results.verified", title=words(run.title))
             if len(rows) > self.LONG_ESTIMATES and run.tables and not self.app.expert:
                 # SAI Phase 3 (D16): a long list of verified estimates (282

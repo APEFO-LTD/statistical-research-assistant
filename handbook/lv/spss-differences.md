@@ -3,7 +3,7 @@ title: Kāpēc skaitlis var atšķirties no SPSS
 summary: Divpadsmit vietas, kur pareizas programmas dod dažādus skaitļus, un ar kuru SPSS rindu salīdzināt.
 keywords: SPSS atšķirība, cits rezultāts, nesakrīt, kvartiles, procentiles, equal variances not assumed, Bonferroni, eksakts, asimptotisks, SPSS difference
 ---
-Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīgas definīcijas vai noklusējumus. Salīdziniet vienādu ar vienādu:
+Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīgas definīcijas vai noklusējumus. Labā kolonna balstās uz SPSS dokumentāciju [@spssdocs]. Salīdziniet vienādu ar vienādu:
 
 | Analīze | Šajā programmā | Programmā SPSS salīdziniet ar |
 |---|---|---|
@@ -15,7 +15,7 @@ Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīga
 | Atkārtoti mērījumi | Grīnhausa–Geisera korekcija | Rinda *Greenhouse-Geisser* |
 | Spīrmena ρ | *p* ar permutācijām līdz 500 gadījumiem | SPSS lieto tuvinājumu; to piedāvā arī *Korelācijas: viens mainīgais ar vairākiem* |
 | 2 × 2 tabula | Pīrsona χ² bez korekcijas | *Pearson Chi-Square*, nevis *Continuity Correction* |
-| Kvartiles | Lineāra interpolācija (7. tips) | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |
+| Kvartiles | Lineāra interpolācija (7. tips) [@hyndman1996] | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |
 | Makdonalda ω | Maksimālā ticamība uz korelācijām | Cits novērtētājs; otrais cipars aiz komata var atšķirties |
 | EFA | Faktoru skaitu izvēlaties jūs | Iestatiet to pašu metodi, skaitu un rotāciju; zīmes var būt pretējas |
 | Butstrapa intervāli | Nemainīga sākumvērtība (*seed*) | Cita nejauša izloze; atšķiras pēdējie cipari |
