@@ -85,8 +85,7 @@ async function scrollCheck(url) {
 }
 
 // <read>'s first answer that is not empty, asked for again until it is there: a
-// slow runner can show the page before the scenario has done its part (CI run
-// of 27966be: no checkbox on the page yet).
+// computer under load can show the page before the scenario has done its part.
 async function awaited(page, read, wait = 60000) {
   const until = Date.now() + wait;
   let found = await read();

@@ -35,9 +35,9 @@ from flet.messaging.session import Session  # noqa: E402
 from flet.pubsub.pubsub_hub import PubSubHub  # noqa: E402
 import msgpack  # noqa: E402
 
+from synthetic_documents import numbered_items_pdf  # noqa: E402
 from user_settings import UserSettings, path_for  # noqa: E402
 import workspace_components as wc  # noqa: E402
-import workspace_scenarios  # noqa: E402
 from workspace_shell import ClassicBridge, WorkspaceApp  # noqa: E402
 import workspace_tokens as tk  # noqa: E402
 
@@ -94,11 +94,17 @@ class GivenWhileBusy:
 class ConfirmationTests(GivenWhileBusy, unittest.IsolatedAsyncioTestCase):
     """A page that is drawn again after each tick or choice."""
 
-    async def test_three_ticks_in_a_row_are_three_ticks(self):
-        await workspace_scenarios.apply(self.app, "import-psq")
-        review = self.app.pages["import"]
-        review.step = "confirm"
+    async def review(self):
+        """Step 4 of the import of a questionnaire (with a text layer: no OCR)."""
+        page = self.app.pages["import"]
+        self.app.navigate("import")
+        await page.open_bytes(numbered_items_pdf(12), "synthetic_12_items.pdf")
+        page.step = "confirm"
         self.app.render()
+        return page
+
+    async def test_three_ticks_in_a_row_are_three_ticks(self):
+        review = await self.review()
         boxes = [f"imp-check-{key}" for key in ("version", "rights", "items")]
         await asyncio.gather(*(self.give(box, True) for box in boxes))
         self.assertEqual({k: review.session.checks[k] for k in ("version", "rights", "items")},
@@ -106,10 +112,7 @@ class ConfirmationTests(GivenWhileBusy, unittest.IsolatedAsyncioTestCase):
         self.assertEqual([self.field(box).value for box in boxes], [True] * 3, "on the screen")
 
     async def test_the_last_word_counts(self):
-        await workspace_scenarios.apply(self.app, "import-psq")
-        review = self.app.pages["import"]
-        review.step = "confirm"
-        self.app.render()
+        review = await self.review()
         await asyncio.gather(self.give("imp-check-version", True), self.give("imp-check-items", True),
                              self.give("imp-check-items", False))
         self.assertTrue(review.session.checks["version"])

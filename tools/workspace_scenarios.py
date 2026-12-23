@@ -329,13 +329,14 @@ async def apply(app, name: str) -> None:
     if name == "import-busy":
         # Step 4 of a review, in a program that needs a second to keep each
         # change (a slow computer): the next ticks come before it is done.
+        # A document with a text layer: the browser job in CI has no OCR.
         import time
 
-        from synthetic_documents import psq_like_pdf
+        from synthetic_documents import numbered_items_pdf
 
         page = app.pages["import"]
         app.navigate("import")
-        await page.open_bytes(psq_like_pdf(), "synthetic_strain_questionnaire.pdf")
+        await page.open_bytes(numbered_items_pdf(12), "synthetic_12_items.pdf")
         page.step = "confirm"
         app.render()
         keep = page._autosave
