@@ -984,7 +984,7 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 - The CSV of the responses writes codes as `1`, not `1.0`, which a spreadsheet with a decimal comma takes for a text.
 - *Descriptive statistics of many variables* stands among the descriptive results of a report, not among the tests of hypotheses.
 
-**Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook).
+**Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook). On the packaged Windows program: the journey *several-answers*, which counts four questions itself from their files.
 
 **Not in this slice:** a crosstab of a whole question by groups and tests for it; weights; rules for *who was asked* on several columns; the order of mentions; more than 12 options in the builder; a file exchanged with IBM SPSS Statistics; a native review of the Latvian and Russian texts.
 
@@ -1009,7 +1009,7 @@ All four are as old as the research workspace (Stage 33). The first needs a slow
 - **Which questions are asked is one rule** (`survey_storage.questions_asked`), with the values as they are stored. The classic form and the workspace's form share the conversion.
 - **What only a window can show is tested in a window.** Two browser checks run in CI: a typed answer, and three ticks faster than the program. The Windows journey now compares the stored answers with those it gave.
 
-**Responses that were collected before.** An answer typed in the workspace's form with an earlier build is its first character only, unless the person saw it and typed again. The program cannot recognise or restore such answers: 3 may be a true answer. They have to be compared with their source or collected again. Ticked and chosen answers are stored as the screen showed them.
+**Responses that were collected before.** An answer typed in the workspace's form with an earlier build is its first character only, unless the person saw it and typed again. The program cannot recognise or restore such answers: 3 may be a true answer. They have to be compared with their source or collected again. Ticked and chosen answers are stored as the screen showed them. The owner said on 2026-12-23 that no real responses had been collected with it.
 
 **Pinned by** `tests/test_given_while_busy.py` (on Flet's own session, in the order in which its server takes the messages), `collect-types-an-answer` and `ticks-while-busy` in `tools/workspace_state_checks.py`, and the journey *responses*.
 

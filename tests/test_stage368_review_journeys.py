@@ -73,9 +73,11 @@ def notes_value(ws) -> str:
 
 # The Stage 37 journeys after the 18 of the release candidate, in the order of
 # the integration merges (0b, export, the library, then the UX branch's three;
-# tests/test_stage37_shell_journeys.py, tests/test_stage37_variable_panel.py).
+# tests/test_stage37_shell_journeys.py, tests/test_stage37_variable_panel.py);
+# then D42's (tests/test_several_answers_journey.py).
 STAGE37_JOURNEYS = ["stage37-hypothesis", "export-data", "research-library",
-                    "startup-workspace", "settings-language", "variable-picker"]
+                    "startup-workspace", "settings-language", "variable-picker",
+                    "several-answers"]
 
 
 class JourneyOrderTests(unittest.TestCase):

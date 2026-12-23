@@ -5683,6 +5683,238 @@ def journey_variable_picker(gui: Gui, work: Path, journey: Journey) -> None:
     scales_register_steps(gui, journey, offered)
 
 
+# ================================= D42: questions with several answers
+# tests/test_several_answers_journey.py runs this journey on the harness.
+ANSWERS_PROJECT = "Fictional several answers study"
+IMPROVE = "What should we improve?"
+SERVICES = "Which of our services have you used?"
+ANSWERS_CONFIRM = ("I compared the columns, the answers and their codes with the question: "
+                   "they are the answers to one question")
+ANSWER_COLUMNS = ["Answer", "n", "% of responses", "% of respondents", "Individual 95% CI"]
+
+
+def answers_files(work: Path) -> tuple[Path, Path]:
+    """The synthetic students (with the codebook beside them, which holds
+    their two questions) and customers of examples/, in a folder of their own."""
+    folder = work / "several-answers"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("sample_students.csv", "sample_students_codebook.json", "sample_customers.csv"):
+        shutil.copy(ROOT / "examples" / name, folder / name)
+    return folder / "sample_students.csv", folder / "sample_customers.csv"
+
+
+def answer_rows(path: Path) -> list[dict]:
+    from csv import DictReader
+
+    return list(DictReader(path.read_text(encoding="utf-8-sig").splitlines()))
+
+
+def cell_answers(cell: str) -> list[str]:
+    """The answers of one cell: "Shop, Delivery (courier, parcel locker)" are
+    two, because a comma in brackets belongs to the answer."""
+    return [part.strip() for part in re.split(r",(?![^(]*\))", cell) if part.strip()]
+
+
+def count_answers_here(ticks: list[dict | None], answers: list[str], *, rows: int) -> dict:
+    """A question counted by this driver, not by the program. ``ticks`` has
+    for each person who was asked whether each answer was selected (None: no
+    answer to the question)."""
+    given = [person for person in ticks if person is not None]
+    n = {answer: sum(person[answer] for person in given) for answer in answers}
+    return {"n": n, "responses": sum(n.values()),
+            "people": {"rows": rows, "asked": len(ticks), "incomplete": 0,
+                       "no_answer": len(ticks) - len(given), "answered": len(given),
+                       "nothing": sum(not any(person.values()) for person in given)}}
+
+
+def student_questions(path: Path) -> dict[str, dict]:
+    """The students' two questions, counted here from the CSV; which column
+    is which answer is read from the codebook beside it. Whoever selected
+    only "None of these" selected nothing."""
+    book = json.loads(path.with_name(path.stem + "_codebook.json").read_text(encoding="utf-8"))
+    rows, found = answer_rows(path), {}
+    for question in book["response_sets"]:
+        columns = {a["column"]: a["label"] for a in question["answers"]
+                   if a["code"] != question["none_answer"]}
+        asked, ticks = question["asked"], []
+        for row in rows:
+            if asked and row[asked["column"]] != asked["value"]:
+                continue
+            codes = [row[c] for c in question["columns"]]
+            expect(all(codes) or not any(codes), f"an incomplete row in {path.name}: {codes}")
+            ticks.append({label: row[c] == "1" for c, label in columns.items()}
+                         if any(codes) else None)
+        found[question["label"]] = count_answers_here(ticks, list(columns.values()),
+                                                      rows=len(rows))
+    return found
+
+
+def customer_questions(path: Path) -> dict[str, dict]:
+    """The customers' two questions: a column for each thing to improve,
+    empty where it was not ticked (every customer saw the question, so an
+    empty row is a customer who ticks nothing), and all services in one cell."""
+    rows = answer_rows(path)
+    ticked = {c: c[len(IMPROVE) + 2:-1] for c in rows[0] if c.startswith(IMPROVE + " [")}
+    services = sorted({a for row in rows for a in cell_answers(row[SERVICES])})
+    return {
+        IMPROVE: {**count_answers_here(
+            [{label: bool(row[c]) for c, label in ticked.items()} for row in rows],
+            list(ticked.values()), rows=len(rows)),
+            "columns": list(ticked), "blank": sum(not any(row[c] for c in ticked) for row in rows)},
+        SERVICES: count_answers_here(
+            [dict.fromkeys(services, False) | dict.fromkeys(cell_answers(row[SERVICES]), True)
+             if row[SERVICES] else None for row in rows], services, rows=len(rows))}
+
+
+def wilson_here(k: int, n: int) -> str:
+    """Wilson's 95% interval (1927) for ``k`` of ``n``, in percent."""
+    z = 1.959963984540054
+    p, d = k / n, 1 + z * z / n
+    middle = (p + z * z / (2 * n)) / d
+    half = z / d * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5
+    return f"[{100 * (middle - half):.1f}, {100 * (middle + half):.1f}]"
+
+
+def expected_answers(count: dict) -> list[list[str]]:
+    """The rows of the table of the answers, made from this driver's count."""
+    people, responses = count["people"]["answered"], count["responses"]
+    rows = [[answer, str(k), f"{100 * k / responses:.1f}", f"{100 * k / people:.1f}",
+             wilson_here(k, people)] for answer, k in count["n"].items()]
+    rows.append(["Total", str(responses), "100.0", f"{100 * responses / people:.1f}", "—"])
+    nothing = count["people"]["nothing"]
+    if nothing:
+        rows.append(["Nothing selected", str(nothing), "—", f"{100 * nothing / people:.1f}",
+                     wilson_here(nothing, people)])
+    return rows
+
+
+def answers_title(question: str) -> str:
+    return f"Answers to “{question}”"
+
+
+def answers_state(count: dict) -> str:
+    return T("answers.state.counted", answered=count["people"]["answered"],
+             responses=count["responses"])
+
+
+def check_stored_answers(gui: Gui, questions: dict[str, dict]) -> dict:
+    """What the project's database holds is what this driver counted."""
+    stored = {title: json.loads(tables)[0] for title, tables in project_query(
+        gui, ANSWERS_PROJECT, "SELECT title, tables FROM runs WHERE method = 'multiple_response'")}
+    for question, count in questions.items():
+        table = stored.get(answers_title(question))
+        expect(table is not None, f"no stored result of {question!r}: {sorted(stored)}")
+        expect(table["columns"] == ANSWER_COLUMNS and table["rows"] == expected_answers(count),
+               f"stored for {question!r}: {table['rows']}; counted here: {expected_answers(count)}")
+    return {q: c["n"] for q, c in questions.items()}
+
+
+def check_answers_report(path: Path, questions: dict[str, dict]) -> None:
+    """The Word file has the table of each question, with the driver's numbers."""
+    tables = [t[1:] for t in docx_tables(path) if t and t[0] == ANSWER_COLUMNS]
+    wanted = [expected_answers(count) for count in questions.values()]
+    expect(tables == wanted, f"{path.name} has {tables}; counted here: {wanted}")
+
+
+def confirm_answers(gui: Gui, count: dict) -> None:
+    """In the open editor: the way from the rows to the base as counted here,
+    then the researcher's confirmation, at the editor's end. The question's
+    state and *Close* are above the whole form, at the top of the page. With
+    the editor closed the questions stand one below the other, so the
+    ``index``-th button of a name belongs to the ``index``-th question."""
+    gui.wait_text(T("answers.preview", **count["people"]))
+    gui.check(ANSWERS_CONFIRM)
+    to_top(gui, "nav.data")
+    gui.wait_text(T("answers.state.ready", answered=count["people"]["answered"],
+                    asked=count["people"]["asked"]))
+    # *Close* of the page, not of the window: only inside the page.
+    with gui.within(gui.content_box()):
+        gui.click(T("scales.close"), control_type="Button")
+
+
+def count_all_answers(gui: Gui, journey: Journey, questions: dict[str, dict]) -> None:
+    with journey.step(f"count the answers of {len(questions)} questions"):
+        gui.click(T("answers.count_all", count=len(questions)), control_type="Button")
+        gui.wait_text(T("answers.counted", count=len(questions)), timeout=60)
+        for count in questions.values():
+            gui.wait_text(answers_state(count))
+        journey.facts.setdefault("counted_here", {}).update(check_stored_answers(gui, questions))
+
+
+def journey_several_answers(gui: Gui, work: Path, journey: Journey) -> None:
+    """D42 on the packaged program: questions that allow several answers.
+    The students' two questions come with their codebook, are compared and
+    confirmed, counted, opened on Results and exported to Word. The
+    customers' columns are taken as one question, with what an empty row
+    means chosen by the researcher, and a cell with several answers becomes
+    columns. Each number on the page, in the project's database and in the
+    Word file is compared with a count that this driver makes from the CSV
+    itself; after a restart the questions and their results are back."""
+    students, customers = answers_files(work)
+    create_project(gui, journey, ANSWERS_PROJECT)
+    open_data(gui, journey, students)
+    questions = student_questions(students)
+    with journey.step("the codebook's two questions wait for the researcher"):
+        nav(gui, "nav.data")
+        data_view(gui, "answers")
+        for question in questions:
+            gui.wait_text(question)
+        gui.wait_text(T("answers.source.codebook"))
+        gui.wait_text(T("answers.state.confirm"))
+    for index, (question, count) in enumerate(questions.items()):
+        with journey.step(f"compare and confirm “{question}”"):
+            gui.click(T("scales.edit"), control_type="Button", index=index)
+            confirm_answers(gui, count)
+    count_all_answers(gui, journey, questions)
+    for index, (question, count) in enumerate(questions.items()):
+        with journey.step(f"Results: “{question}”, into the report"):
+            nav(gui, "nav.data")
+            gui.click(T("scales.open_result"), control_type="Button", index=index)
+            gui.wait_text(answers_title(question), timeout=30)
+            most = max(count["n"], key=count["n"].get)
+            share = f"{most} ({100 * count['n'][most] / count['people']['answered']:.1f}%)"
+            element, _ = find_text(gui, share, timeout=30)
+            shot_at(gui, element, f"the answers to {question}")
+            find_text(gui, T("results.add_report"), exact=True, first="up")
+            gui.click(T("results.add_report"), control_type="Button")
+            gui.find(T("results.in_report"), control_type="Button", timeout=20)
+    nav(gui, "nav.reports")
+    report = work / "several_answers.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), report, kind="docx",
+                    contains=tuple(answers_title(q) for q in questions))
+    with journey.step("the Word report has the numbers counted here"):
+        check_answers_report(report, questions)
+    nav(gui, "nav.data")
+    open_data(gui, journey, customers)
+    asked = customer_questions(customers)
+    with journey.step("columns that look like one question: the researcher says what they are"):
+        improve = asked[IMPROVE]
+        data_view(gui, "answers")
+        gui.click(T("answers.suggest_row", first=improve["columns"][0],
+                    last=improve["columns"][-1], count=len(improve["columns"])),
+                  control_type="Button")
+        meanings = [T("answers.means.none"), T("answers.means.missing")]
+        gui.choose(T("answers.empty", count=improve["blank"]), meanings[0], options=meanings,
+                   current=meanings[1])
+        confirm_answers(gui, improve)
+    with journey.step("several answers in one cell become columns"):
+        services = asked[SERVICES]
+        gui.click(T("answers.split_use"), control_type="Button")
+        gui.wait_text(T("answers.split_done", count=len(services["n"]), name=SERVICES), timeout=30)
+        confirm_answers(gui, services)
+    count_all_answers(gui, journey, asked)
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, ANSWERS_PROJECT)
+    with journey.step("after the restart: the questions, confirmed and counted, are back"):
+        nav(gui, "nav.data")
+        data_view(gui, "answers")
+        for count in asked.values():
+            gui.wait_text(answers_state(count), timeout=60)
+        check_stored_answers(gui, {**questions, **asked})
+
+
 # Journeys that prepare the machine and start the program themselves.
 STARTS_ITSELF = {"legacy-migration", "installed-reopen", "update-a-to-b"}
 
@@ -5736,6 +5968,9 @@ JOURNEYS = {
     # Stage 37 (Issue #68, review UX-3): the variable panel and repeating an
     # analysis as a new task, after the journeys above.
     "variable-picker": journey_variable_picker,
+    # D42: questions with several answers, after the journeys above, which
+    # run unchanged.
+    "several-answers": journey_several_answers,
 }
 
 

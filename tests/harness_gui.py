@@ -1,0 +1,263 @@
+"""The Windows driver on the workspace harness: a journey's own code runs in a
+test, instead of a copy of its steps.
+
+:class:`HarnessGui` is the driver's window class (``windows_gui_e2e.Gui``)
+with everything Windows gives it replaced: the list of controls, the mouse,
+the keyboard, the file dialogs, screenshots. The search by name and kind, the
+waits and the checks are the driver's own.
+
+The window has a height, as on Windows: a control must be on screen to be
+clicked, the wheel scrolls the page and each look takes time, so a journey
+that looks in the wrong direction runs out of its timeout here too. The
+places are rough (a line for each control, or for what a row holds), and the
+program has always answered before the driver looks again: a lost click or a
+slow page shows only on Windows. A journey that uses the keyboard focus or
+opens a folded section does not run here.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+from workspace_harness import Workspace          # puts tools/ on the path
+
+import flet as ft
+
+from ux_inventory import _children
+import windows_gui_e2e as e2e
+
+# The numbers are those of the Windows runner (evidence of CI run 51411793588).
+WIDTH, HEIGHT = 1920, 1032      # the maximized window
+TOP, BOTTOM = 115, 987          # the page: between the context bar and the status line
+LINE = 30                       # a control of the page, with the space below it
+LONG = 130                      # a text of more characters takes another line
+NEAR = 250                      # how far from the visible part controls are listed
+NOTCH = 100                     # what one notch of the wheel scrolls
+LOOK = 0.5                      # seconds for one look at the controls
+
+
+class Clock:
+    """The driver's time, without waiting for it."""
+
+    def __init__(self):
+        self.now = 0.0
+
+    def monotonic(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.now += seconds
+
+
+class Rect(SimpleNamespace):
+    def width(self):
+        return self.right - self.left
+
+    def height(self):
+        return self.bottom - self.top
+
+
+class Shown:
+    """One control as UI Automation lists it (its ``element_info`` too)."""
+
+    automation_id = ""
+
+    def __init__(self, gui, control, kind: str, name: str, box: tuple, scrolls=False):
+        self.gui, self.control, self.box, self.scrolls = gui, control, box, scrolls
+        self.control_type, self.name = kind, name
+        self.element_info = self
+
+    @property
+    def rectangle(self) -> Rect:
+        left, top, right, bottom = self.box
+        up = self.gui.offset if self.scrolls else 0
+        return Rect(left=left, top=top - up, right=right, bottom=bottom - up)
+
+    def click_input(self, coords=None):
+        assert self.gui.on_screen(self), f"a click on {self.name!r}, which is not on screen"
+        self.gui.pressed = self
+
+    def get_toggle_state(self):
+        self.gui.settle()
+        return self.gui.ws.find(self.control.data, ft.Checkbox).value
+
+    def get_value(self):
+        return self.control.value
+
+
+def inside(control) -> list:
+    """What a control holds on screen: not the rows of a closed section."""
+    closed = {id(c) for c in control.controls} \
+        if isinstance(control, ft.ExpansionTile) and not control.expanded else set()
+    return [c for c in _children(control) if id(c) not in closed]
+
+
+def words(control) -> list[str]:
+    own = [control.value] if isinstance(control, ft.Text) and control.value else []
+    return own + [word for child in inside(control) for word in words(child)]
+
+
+KINDS = {ft.Text: ("Text", "value"), ft.Checkbox: ("CheckBox", "label"),
+         ft.Dropdown: ("ComboBox", "label"), ft.TextField: ("Edit", "label")}
+
+
+def listed(control, line: int = 0) -> tuple[list[tuple], int]:
+    """([(line, control, kind, name)] of what a screen reader finds in
+    ``control``, the next free line). What a row holds shares its line."""
+    if getattr(control, "visible", True) is False:
+        return [], line
+    if isinstance(control, (ft.Button, ft.TextButton)) or getattr(control, "on_click", None):
+        tooltip = control.tooltip if isinstance(control.tooltip, str) else ""
+        content = getattr(control, "content", None)              # an icon has none
+        name = content if isinstance(content, str) else "\n".join(words(control))
+        # Windows lists a tooltip as an element over the button.
+        over = [(line, control, "Group", tooltip)] if name and tooltip else []
+        return [(line, control, "Button", name or tooltip), *over], line + 1
+    found, end = [], line
+    for of, (kind, name) in KINDS.items():
+        if isinstance(control, of) and getattr(control, name):
+            found.append((line, control, kind, getattr(control, name)))
+            end = line + 1 + len(getattr(control, name)) // LONG
+    beside = isinstance(control, (ft.Row, ft.ResponsiveRow))
+    for child in inside(control):
+        more, after = listed(child, line if beside else end)
+        found, end = found + more, max(end, after)
+    return found, end
+
+
+class HarnessGui(e2e.Gui):
+    """``near``: Windows lists the whole of some pages (6,869 px down on the
+    import review) and of others only what is near the visible part, so a
+    journey has to work either way."""
+
+    def __init__(self, root: Path, *, near: int = NEAR):
+        super().__init__(Path("harness"), root, root / "evidence")
+        self.near, self.clock = near, Clock()
+        self.start()
+
+    # ------------------------------------------------------- the program
+    def start(self, *args, **kwargs):
+        self.ws = Workspace(root=self.data_dir)
+        self.pressed = self.page_key = None
+        self.offset = self.length = self.requests = 0
+        self.bottom = BOTTOM
+
+    def stop(self, **kwargs):
+        self.settle()
+        self.ws.close()
+
+    def settle(self, path: Path | None = None, *, save: bool = False) -> None:
+        """Carry out the last click. It is kept until the driver's next step,
+        because a click that asks for a file ends with the file's name."""
+        pressed, self.pressed = self.pressed, None
+        asked = []
+
+        async def save_dialog(title, file_name, extension):
+            asked.append("save")
+            return str(path) if path is not None else None
+
+        self.ws.app.save_dialog = save_dialog
+        control = pressed.control if pressed is not None else None
+        if isinstance(control, ft.Checkbox):
+            self._set(control, not control.value, control.on_change)
+        elif isinstance(getattr(control, "action", None), ft.PickFiles):
+            asked.append("open")
+            if path is not None:
+                file = SimpleNamespace(name=path.name, path=str(path), bytes=None)
+                self.ws.run(control.action.file_picker.on_result(SimpleNamespace(files=[file])))
+        elif pressed is not None:
+            assert control is not None, "the window's own Close button was pressed"
+            handler = getattr(control, "on_click", None)
+            assert handler and not control.disabled, f"{pressed.name!r} cannot be pressed"
+            self.ws.dispatch(handler, SimpleNamespace(control=control, data=None))
+        expected = [] if path is None else ["save" if save else "open"]
+        assert asked == expected, f"file dialogs opened: {asked}, the journey fills in {expected}"
+        assert self.ws.page.dialog is None, "the program asks something the journey does not answer"
+
+    def _set(self, control, value, handler) -> None:
+        self.ws.client_sets(control, value=value)
+        self.ws.dispatch(handler, SimpleNamespace(control=control, data=value))
+
+    # -------------------------------------------------------- the window
+    def window_box(self):
+        return 0, 0, WIDTH, HEIGHT
+
+    def elements(self) -> list[Shown]:
+        self.settle()
+        self.clock.sleep(LOOK)
+        app = self.ws.app
+        # The title bar has a button named "Close" too.
+        found = [Shown(self, None, "Button", "Close", (WIDTH - 50, 0, WIDTH, 22))]
+        for line, *item in listed(app.sidebar_host)[0]:
+            found.append(Shown(self, *item, (10, 80 + 42 * line, 221, 120 + 42 * line)))
+        for bar, top in ((app.context_host, 40), (app.status_bar, HEIGHT - 35)):
+            for at, (_, *item) in enumerate(listed(bar)[0]):
+                found.append(Shown(self, *item, (300 + 90 * at, top, 380 + 90 * at, top + 30)))
+        self.bottom = BOTTOM                       # the page ends above its sticky footer
+        for footer in reversed(app._page_stack.controls[1:]):
+            items, lines = listed(footer)
+            self.bottom -= LINE * lines
+            for at, (line, *item) in enumerate(items):
+                top, left = self.bottom + LINE * line, 300 + 90 * at
+                found.append(Shown(self, *item, (left, top, left + 80, top + LINE - 6)))
+        # Another page starts at its top, and so does a view the program
+        # scrolls to the top; the page on screen keeps its place.
+        requests, self.requests = self.ws.page.tasks[self.requests:], len(self.ws.page.tasks)
+        if app.page_control.key != self.page_key or any(
+                task.__name__ == "scroll_to" and how.get("offset") == 0
+                for task, _, how in requests):
+            self.page_key, self.offset = app.page_control.key, 0
+        items, lines = listed(app.page_control)
+        self.length, controls = LINE * lines, []
+        for line, control, kind, name in items:
+            if not controls or controls[-1] is not control:      # a tooltip: over its button
+                controls.append(control)
+            left, top = 300 + 10 * (len(controls) % 100), TOP + LINE * line
+            box = (left, top, left + 400, top + LINE - 6)
+            found.append(Shown(self, control, kind, name, box, scrolls=True))
+        self.wheel(0)
+        return [e for e in found if not e.scrolls
+                or TOP - self.near < e.rectangle.top < BOTTOM + self.near]
+
+    def wheel(self, clicks: int, at=None) -> None:
+        self.offset = min(max(0, self.offset - clicks * NOTCH),
+                          max(0, self.length - (self.bottom - TOP - LINE)))
+        self.clock.sleep(0.35 if clicks else 0)
+
+    def keep_in_front(self, point=None, *, why: str) -> None:
+        pass
+
+    def shot(self, name: str):
+        self.settle()
+
+    dump = log_screen = shot
+
+    # ----------------------------------------- the keyboard and the dialogs
+    def type_into(self, label, text, *, clear=True, index=0, regex=None):
+        field = self.find(None if regex else label, regex=regex, control_type="Edit",
+                          index=index).control
+        self._set(field, text if clear else (field.value or "") + text, field.on_change)
+
+    def choose(self, label, option, *, index=0, options=None, current=None):
+        """Also what the driver knows about the list, because on Windows it
+        may have to count the entries from the current one."""
+        control = self.find(label, control_type="ComboBox", index=index).control
+        entries = {entry.text: entry.key for entry in control.options}
+        e2e.expect(options is None or list(entries) == list(options),
+                   f"{label!r} lists {list(entries)}, not {options}")
+        e2e.expect(current is None or entries[current] == control.value,
+                   f"{label!r} shows {control.value!r}, not {current!r}")
+        self._set(control, entries[option], control.on_select)
+
+    def file_dialog(self, path, *, save, timeout=30):
+        self.settle(Path(path), save=save)
+
+
+def run_journey(name: str, gui: HarnessGui, work: Path) -> e2e.Journey:
+    """The journey ``name`` as the driver runs it; a step that fails raises."""
+    journey = e2e.Journey(name, gui)
+    with mock.patch.object(e2e, "time", gui.clock):
+        e2e.JOURNEYS[name](gui, work, journey)
+    return journey

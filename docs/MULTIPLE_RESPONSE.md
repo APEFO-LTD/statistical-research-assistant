@@ -112,6 +112,8 @@ From a file: *Data* → sample *Customers* → *Several answers* → take the su
 
 `tests/test_answers_journey.py` does both in the program, in Latvian and English, and `test_the_workbook_has_what_is_needed_to_count_the_same_again` counts everything again from an exported workbook alone.
 
+The Windows journey *several-answers* (`tools/windows_gui_e2e.py`) takes both questions of the students, with their codebook, and both of the customers through the packaged program: confirm, count, *Results*, Word report, restart. It counts the four questions itself from the CSV and compares the page, the project's database and the Word file (the students' questions) with that.
+
 ## 8. Limits
 
 - Description only: no crosstab of a whole question by groups, no test between answers.
