@@ -14,7 +14,8 @@ places are rough (a line for each control, or for what a row holds), and the
 program has always answered before the driver looks again: a lost click or a
 slow page shows only on Windows. Over an open dialog nothing else is listed.
 A journey that uses the keyboard focus or opens a folded section does not run
-here.
+here. Of the keys, those of :data:`KEYS` reach the program; it is followed when
+it scrolls to a control (``scroll_to_key``, ``reveal``).
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ LONG = 130                      # a text of more characters takes another line
 NEAR = 250                      # how far from the visible part controls are listed
 NOTCH = 100                     # what one notch of the wheel scrolls
 LOOK = 0.5                      # seconds for one look at the controls
+KEYS = {"%{DOWN}": ("Arrow Down", True), "%{UP}": ("Arrow Up", True)}   # (key, with Alt)
 
 
 class Clock:
@@ -170,6 +172,19 @@ def listed(control, line: int = 0, parts: dict | None = None) -> tuple[list[tupl
     return found, end
 
 
+def line_of(control, key: str) -> int | None:
+    """The line on which the part of ``control`` with the scroll key begins."""
+    def keyed(one):
+        if getattr(getattr(one, "key", None), "value", None) == key:
+            return one
+        return next((found for child in inside(one) if (found := keyed(child))), None)
+
+    target = keyed(control)
+    return None if target is None else next(
+        (line for line, shown, *_ in listed(control)[0]
+         if shown is target or holds(target, shown)), None)
+
+
 class HarnessGui(e2e.Gui):
     """``near``: Windows lists the whole of some pages (6,869 px down on the
     import review) and of others only what is near the visible part, so a
@@ -276,10 +291,13 @@ class HarnessGui(e2e.Gui):
             line = next(line for line, control, *_ in fixed if control is part.control)
             items, lines = listed(part.control)
             part.top, part.length = TOP + LINE * line, LINE * lines
-            for task, _, how in requests:
+            for task, asked, how in requests:
                 if task.__name__ == "scroll_to" and "offset" in how and \
                         getattr(getattr(task, "__self__", None), "key", None) == part.key:
                     part.offset = how["offset"]
+                elif task.__name__ == "_scroll_to_key" and part.control is app.scroll_control \
+                        and (row := line_of(part.control, *asked)) is not None:
+                    part.offset = LINE * row
             place(items, part.top, part)
         place([item for item in fixed if item[2] != "part"], TOP)
         self.wheel(0)
@@ -325,6 +343,13 @@ class HarnessGui(e2e.Gui):
     dump = log_screen = shot
 
     # ----------------------------------------- the keyboard and the dialogs
+    def keys(self, keys):
+        self.settle()
+        key, alt = KEYS[keys]
+        self.ws.dispatch(self.ws.page.on_keyboard_event, SimpleNamespace(
+            key=key, alt=alt, ctrl=False, shift=False, meta=False))
+        self.clock.sleep(LOOK)
+
     def type_into(self, label, text, *, clear=True, index=0, regex=None):
         field = self.find(None if regex else label, regex=regex, control_type="Edit",
                           index=index).control

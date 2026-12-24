@@ -1207,11 +1207,12 @@ After D50 a line that the program had wrongly taken for an item could be removed
 
 **Decisions, the page** (`dropped_items.py`)
 
-- **One click: "Not an item",** at the top of the open item, in sight. The next item opens with the same button at the same place, for several lines one after another.
+- **One click: "Not an item",** at the top of the open item, in sight. The next item opens under the line that was left out. For several lines one after another the button stays where it is from the second one on.
 - **The line stays in the list where it stood,** marked, and can be put back as it was: wording, scale, reverse key, place in the source. The last step says how many lines were left out.
 - **Its number is not called missing.** The researcher has looked at it. Where the source prints numbers, the others keep theirs, and an item with that number can be added. Where the program counted the rows itself, those after it move up by one, and so do the numbers in its notes.
 - **Reverse items stay right.** What the researcher confirmed goes with its items; what only the source says counts the items as they are now.
 - **It is part of the saved review.** A program from before this decision does not know the entry and opens the document as it reads it, which it says.
+- **The open item is in sight.** Pressing the buttons in a browser showed an older fault, there since stage 36.5: the page scrolled to a row before the window had laid out the change, and so to where the row had stood before the item above it was closed. Of 60 moves down a list with Alt+Down 23 ended 527 px too far, with the text of the item out of sight; an item that was put back missed as well. The page waits for the window's answer and then for one frame now (`WorkspaceApp.scroll_to_key`): 0 of 60. This holds for every page that scrolls to a row or a section.
 
 **How well it works.** 3,000 questionnaires were put together at random from invented blocks (questions about the respondent, statements, questions with answers, tables among them, steps, headings of five kinds, three languages), other ones than those used while the reader was written. Of their 50,013 items the former reader lost 17,759 without a word, in 2,229 questionnaires; the new one loses 41, in 25, and names 169 more as lines in no form. 18 invented questionnaires were made in Word and turned into PDF: of the 36 files the former reader read none whole, the new one 33; the other three have a PDF table without item numbers. The 79 forms of D50 are read as before, and five of them better.
 
@@ -1222,4 +1223,4 @@ After D50 a line that the program had wrongly taken for an item could be removed
 - Items that are numbered in two levels ("2.1.") are named, not read.
 - A short list of statements without answers or an explanation beside a longer form can be taken for steps. It is named then.
 
-**Pinned by** `tests/test_form_parts.py`, `tests/test_dropped_items.py` and the Windows journey *import-parts*.
+**Pinned by** `tests/test_form_parts.py`, `tests/test_dropped_items.py`, `tests/test_scroll_to_row.py` and the Windows journey *import-parts*.

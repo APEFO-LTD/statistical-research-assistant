@@ -65,6 +65,9 @@ SAMPLES = (
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
 # SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
 PRESENTATION_KEYS = ("Alt+1", "Alt+2", "Alt+3")
+# The window lays out what was changed with its next frame, 1/60 s at most after
+# it has taken the change in. The rest is for a slow computer (docs D51).
+NEXT_FRAME = 0.05
 # Pages with a sidebar name (the last page offered on Home is named by it).
 _NAV_KEYS = {f"nav.{key}" for key in AREAS + ("project", "settings", "help")}
 _ACTIVE: "weakref.ReferenceType[WorkspaceApp] | None" = None
@@ -200,6 +203,7 @@ class WorkspaceApp:
         self._place_written = None
         self._focus_target: str | None = None
         self._hosted_ids: set[int] = set()      # hosted controls on screen (Issue #80)
+        self._scrolls = 0              # how often a control was scrolled to; the last one counts
         self._page_epoch = 0
         self.pages: dict[str, object] = {}
         self.root: ft.Control | None = None
@@ -502,27 +506,41 @@ class WorkspaceApp:
                 except Exception:    # no event loop (tests): the section is still marked
                     pass
 
-    def scroll_to_key(self, key: str) -> None:
+    def scroll_to_key(self, key: str, duration: int = 250) -> None:
         """Ask the client to scroll the page on screen to the control keyed
         ``key`` (an ``ft.ScrollKey``) without a navigation, such as the
         dictionary's next page back to its first row (D21)."""
         if self.page is None:
             return
         try:
-            self.page.run_task(self._scroll_to_key, key)
+            self.page.run_task(self._scroll_to_key, key, duration=duration)
         except Exception:    # no event loop
             pass
 
-    async def _scroll_to_key(self, key: str):
-        await self._scroll_to_section(key)
+    async def _scroll_to_key(self, key: str, duration: int = 250):
+        await self._scroll_to_section(key, duration)
 
-    async def _scroll_to_section(self, key: str):
-        control = self.scroll_control
-        if control is not None:
-            try:
-                await control.scroll_to(scroll_key=key, duration=250)
-            except Exception:
-                pass
+    async def _scroll_to_section(self, key: str, duration: int = 250):
+        """Scroll to a control once the window has laid out what was changed
+        just before. The window takes a change in at once and lays it out with
+        its next frame. A scroll that came in between went by the old layout:
+        to where a row had stood before the open item above it was closed, one
+        time in three when moving down a list (docs D51). So the window is
+        asked for an answer first, which comes after it has taken the change
+        in, and is then given the time of a frame."""
+        self._scrolls += 1
+        this, route = self._scrolls, self.route
+        try:
+            await self.scroll_control.scroll_to(delta=0)
+        except Exception:    # nothing that scrolls by itself: the key still finds its place
+            pass
+        await asyncio.sleep(NEXT_FRAME)
+        if (this, route) != (self._scrolls, self.route):
+            return           # something else was asked for since, or another page opened
+        try:
+            await self.scroll_control.scroll_to(scroll_key=key, duration=duration)
+        except Exception:
+            pass
 
     @property
     def page_control(self) -> ft.Control | None:
@@ -928,15 +946,9 @@ class WorkspaceApp:
             pass
 
     def reveal(self, key: str) -> None:
-        """Scroll the page on screen to the control with ``ft.ScrollKey(key)``
-        (an item reached with the keyboard, or restored after a restart)."""
-        column = self.scroll_control
-        if column is None:
-            return
-        try:
-            self.page.run_task(column.scroll_to, scroll_key=key, duration=150)
-        except Exception:  # pragma: no cover - no page on screen
-            pass
+        """Scroll to a row of a list (see ``scroll_to_key``): an item reached
+        with the keyboard, put back, or restored after a restart."""
+        self.scroll_to_key(key, duration=150)
 
     def _render_chrome(self):
         self.sidebar_host.content = self._sidebar()

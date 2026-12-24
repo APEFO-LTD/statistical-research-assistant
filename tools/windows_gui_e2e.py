@@ -49,7 +49,8 @@ Journeys (synthetic data only; see JOURNEYS):
                  and the draft holds all 28 in the order of the source
 * import-parts   (D51) questions about the respondent, then a form numbered
                  from 1 again and a line of thanks numbered 21: two forms, the
-                 line left out, put back and left out, the draft without it
+                 next item in sight with Alt+Down nine times, the line left out,
+                 put back and left out, the draft without it
 * blocked-design a quantitative group variable refused in words
 * psychometrics  (Stage 36.8, spec F) the scale check of an item-level
                  scale: α, ω and the α-if-item-deleted table on screen,
@@ -2169,11 +2170,23 @@ def journey_import_gap(gui: Gui, work: Path, journey: Journey) -> None:
         expect(prompts == statements, f"the draft differs from the source: {prompts}")
 
 
+def in_sight(gui: Gui, text: str, timeout: float = 5) -> bool:
+    """``text`` comes to stand in the visible part, without being looked for."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if any(text in shown and gui.on_screen(element) for element, shown in screen_texts(gui)):
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.3)
+
+
 def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
     """D51 on the packaged program: three questions about the respondent,
     then a form that is numbered from 1 again, and a numbered line of thanks
-    under it. Both lists are read as forms; the line is no item, it is left
-    out, put back and left out again, and the draft holds the 20 statements."""
+    under it. Both lists are read as forms; an item reached with the keyboard
+    opens in sight; the line is no item, it is left out, put back and left out
+    again, and the draft holds the 20 statements."""
     from synthetic_documents import (
         ABOUT_THE_RESPONDENT, THANKS, numbered_items_pdf, strain_statements,
     )
@@ -2185,8 +2198,22 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the questions about the respondent are a form of their own"):
         gui.wait_text(T("imp.state.found_detail", items=24, forms=2, sizes="3, 21"))
         review_form(gui, title, index=1, then=T("imp.status.form_of", number=2, total=2))
-    with journey.step("the line of thanks is no item: left out, and named in the list"):
+    with journey.step("Alt+Down opens the next item in sight, nine times"):
+        # The page went on scrolling to where the row had stood before the item
+        # above it was closed, one time in three.
         wizard_step(gui, 3)
+        row, _ = find_text(gui, regex=r"(?:^|\n)1\. ")
+        row.click_input()
+        reached = []
+        for number in range(2, 11):
+            gui.keys("%{DOWN}")
+            if in_sight(gui, f"{number}. {T('q.editor')}"):
+                reached.append(number)
+            elif number == 4 and not reached:
+                break                           # the keys do not reach the program here
+        journey.facts["items reached with Alt+Down"] = reached
+        expect(len(reached) in (0, 9), f"of the items 2 to 10 only {reached} opened in sight")
+    with journey.step("the line of thanks is no item: left out, and named in the list"):
         row, _ = find_text(gui, regex=r"(?:^|\n)21\. ")
         row.click_input()
         gui.click(T("imp.drop"), control_type="Button")
@@ -2195,6 +2222,7 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("put back, and left out again"):
         gui.click(T("imp.drop.undo"), control_type="Button")
         gui.wait_text(T("imp.drop.undone", number=21), scroll=False)
+        expect(in_sight(gui, f"21. {T('q.editor')}"), "the item that was put back is out of sight")
         gui.click(T("imp.drop"), control_type="Button")
         gui.wait_text(T("imp.drop.done", number=21), scroll=False)
     with journey.step("the document's own count is met"):
