@@ -1093,3 +1093,19 @@ The owner asked on 2026-12-24 for questionnaires that can be given to another in
 **Proposed and not done:** a form for respondents as one offline HTML file, and the response file that it and a web survey would share. It is feasible for desktop browsers. The document says what speaks against doing it now: a response file is readable text, phones have to be tried first, and the rules would exist twice. Recommendation: together with the web survey.
 
 **Pinned by** `tests/test_questionnaire_file.py` (academic, social and marketing questionnaires in English, Latvian and Russian there and back, 300 random ones, questionnaires from before versions, spoilt and hostile files, the page from one program to another; the document's tables against the code) and the Windows journey *portable-questionnaire*, which reads the file and the storage itself. The journey's code ran on the stand-in window of the tests; on Windows it runs in CI.
+
+## D47. The program describes itself, and the website is compared with it (owner)
+
+The owner asked on 2026-12-24 for product information that the website can read, for a way to notice that the two have drifted apart, and for an update that is safe and reviewed.
+
+**Decisions**
+
+- **One file of facts at a commit** (`tools/product_facts.py`, `docs/product/PRODUCT_FACTS.md`). What the code has in a registry is read from it: methods with their roles and options, languages, question types, formats, Handbook articles, names on screen, scenes, journeys. The file refuses to describe changes that are not committed.
+- **A registry for what code cannot say** (`docs/product/capabilities.json`): 44 capabilities and all 25 methods, each with one of six statuses (*verified, implemented, partial, experimental, planned, absent*), its limits and its evidence. A test checks that the evidence is there. *Verified* means that something independent agrees or that the packaged Windows program was walked through; a document alone is not enough.
+- **What no person has checked stands in the same file**: Windows by hand, a screen reader, native speakers, a methodologist, files of IBM SPSS Statistics, desktop Word.
+- **The comparison and the update belong to the website's repository** (`docs/SYNC.md` there): a snapshot, a report of differences, claims held to the statuses, pictures compared scene by scene, an update from a commit that a person names and whose checks passed. It prepares files for a person and publishes nothing.
+- **No automation across the repositories.** Nothing runs on GitHub for this, and no token was made. The website's document says exactly what a workflow would need.
+
+**What the registry found when it was written.** The tests of the chi-square test and of the comparison of two groups held numbers, but nothing independent stood behind them. Both are calculated again from their definitions now (`tests/test_groups_and_tables_truth.py`: Welch's *t* with its interval and Hedges' *g*, the Mann–Whitney test by ranks and by all splits of small groups, χ² from the margins, Fisher's exact *p* from all tables). The engine agrees everywhere; no formula was changed.
+
+**Pinned by** `tests/test_product_facts.py` here and `tests/test_drift.py` in the website's repository.
