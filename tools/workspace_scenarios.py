@@ -32,6 +32,7 @@ SCENARIOS = (
     "data-master", "project-plan", "help-about", "results-checks", "data-export",
     "project-trace", "review", "handbook", "handbook-search", "handbook-article",
     "handbook-beside", "import-busy", "collect-form",
+    "questionnaire-start", "questionnaire-logic", "questionnaire-responses",
 )
 
 
@@ -288,9 +289,25 @@ async def apply(app, name: str) -> None:
         builder.preview_width = "phone" if name == "phone-preview" else "desktop"
         builder.template = "psychology"
         builder._load_template()
-        builder.title = "Fictional wellbeing pilot"
+        builder._set_title("Fictional wellbeing pilot")
         builder.selected = 1
+        builder.mode = "preview" if name == "phone-preview" else "build"
         app.navigate("questionnaires")
+        return
+    if name in {"questionnaire-start", "questionnaire-logic", "questionnaire-responses"}:
+        # A questionnaire with a rule, published once, and the draft after it.
+        builder = app.pages["questionnaires"]
+        builder.template = "students"
+        builder._load_template()
+        builder._set_title("Fictional study habits")
+        builder._publish()
+        builder._set_title("Fictional study habits, second wave")
+        builder.mode, builder.feedback = name.removeprefix("questionnaire-"), None
+        if name == "questionnaire-start":
+            builder.mode = "build"
+        app.navigate("questionnaires")
+        if name == "questionnaire-start":
+            builder.close()
         return
     if name == "questionnaire-120":
         builder = app.pages["questionnaires"]

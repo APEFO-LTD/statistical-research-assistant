@@ -210,6 +210,7 @@ class WorkspaceApp:
         # applies (a single `content` field is always replaced wholesale).
         self._page_stack = ft.Column(expand=True, spacing=0)
         self.content_host = ft.Container(self._page_stack, expand=True)
+        self._page_frame = ft.Container(self.content_host, expand=True)
         self.sidebar_host = ft.Container()
         self.context_host = ft.Container()
         # SAI (D29): the Research Handbook beside the page, when it is open.
@@ -225,7 +226,8 @@ class WorkspaceApp:
         from workspace_charts import ChartStudioPage
         from workspace_library import LibraryPage
         from workspace_projects import ProjectHub, ProjectPage
-        from workspace_questionnaires import ImportPage, QuestionnairesPage
+        from workspace_builder import QuestionnairesPage
+        from workspace_questionnaires import ImportPage
         from workspace_review import ReviewPage
         from workspace_settings import SettingsPage
 
@@ -284,9 +286,15 @@ class WorkspaceApp:
     def compact(self) -> bool:
         return self.free_width < tk.BREAKPOINT_COMPACT
 
-    def constrained(self, content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> ft.Control:
-        return ft.Row([ft.Container(content, width=min(max_width, self.content_width))],
-                      alignment=ft.MainAxisAlignment.CENTER)
+    def constrained(self, content: ft.Control, max_width: int | None = None, *,
+                    wide: bool = False) -> ft.Control:
+        """A page at the width its kind of work needs (docs D45): text and
+        forms at a width that reads well, ``wide`` for tables, results and
+        lists, which use the window. Every page starts at the same left edge,
+        so that its title does not jump from page to page."""
+        limit = tk.WIDE_MAX_WIDTH if wide else max_width or tk.CONTENT_MAX_WIDTH
+        return ft.Row([ft.Container(content, width=min(limit, self.content_width))],
+                      alignment=ft.MainAxisAlignment.START)
 
     # ------------------------------------------------------------- pickers
     def close_project_for_update(self) -> None:
@@ -493,7 +501,7 @@ class WorkspaceApp:
         await self._scroll_to_section(key)
 
     async def _scroll_to_section(self, key: str):
-        control = self.page_control
+        control = self.scroll_control
         if control is not None:
             try:
                 await control.scroll_to(scroll_key=key, duration=250)
@@ -504,6 +512,13 @@ class WorkspaceApp:
     def page_control(self) -> ft.Control | None:
         """The page currently on screen (its scroll container)."""
         return self._page_stack.controls[0] if self._page_stack.controls else None
+
+    @property
+    def scroll_control(self) -> ft.Control | None:
+        """What scrolls on screen: the page, or the part of it that a page
+        which fills the window has for it (docs D45)."""
+        page = self.pages.get(self.route)
+        return getattr(page, "scroll_area", None) or self.page_control
 
     # Pages of a project that the next start offers to continue on (a page
     # that needs a choice made on screen continues on the page it belongs to).
@@ -810,9 +825,17 @@ class WorkspaceApp:
             retained = []
         self._hosted_ids = {id(c) for c in hosted}
         key = f"workspace-page-{self.route}"
+        # A page that fills the window scrolls its own parts (docs D45): its
+        # title and its main actions stay in sight. The others scroll whole.
+        fills = bool(getattr(page, "fills", False))
+        self._page_frame.padding = ft.Padding.symmetric(
+            horizontal=tk.SPACE_6, vertical=tk.SPACE_3 if fills else tk.SPACE_5)
         controls: list[ft.Control] = [ft.Column(
-            [body], scroll=ft.ScrollMode.AUTO, expand=True, data=key,
-            key=key if not self._page_epoch else f"{key}#{self._page_epoch}",
+            [body], scroll=None if fills else ft.ScrollMode.AUTO, expand=True, data=key,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH if fills
+            else ft.CrossAxisAlignment.START,
+            key=(f"{key}-fills" if fills else key) + (f"#{self._page_epoch}" if self._page_epoch
+                                                      else ""),
         )]
         # A page may keep its main actions on screen below the scrolling
         # content (the import review's sticky footer).
@@ -866,7 +889,7 @@ class WorkspaceApp:
 
     def scroll_page(self, delta: float) -> None:
         """Scroll the page on screen by ``delta`` pixels (negative: up)."""
-        column = self.page_control
+        column = self.scroll_control
         if column is None or not delta:
             return
         try:
@@ -879,7 +902,7 @@ class WorkspaceApp:
         on the same route (an analysis form opened from the catalog) must
         not open at the scroll position of the view before it (SAI Phase 1,
         audit N11). The page keeps its key, so its scroll position is kept."""
-        column = self.page_control
+        column = self.scroll_control
         if column is None or self.page is None:
             return
         try:
@@ -890,7 +913,7 @@ class WorkspaceApp:
     def reveal(self, key: str) -> None:
         """Scroll the page on screen to the control with ``ft.ScrollKey(key)``
         (an item reached with the keyboard, or restored after a restart)."""
-        column = self.page_control
+        column = self.scroll_control
         if column is None:
             return
         try:
@@ -975,9 +998,7 @@ class WorkspaceApp:
         )
         main = ft.Column(
             [self.context_host,
-             ft.Container(self.content_host, expand=True,
-                          padding=ft.Padding.symmetric(horizontal=tk.SPACE_6,
-                                                       vertical=tk.SPACE_5)),
+             self._page_frame,
              status_bar],
             spacing=0, expand=True,
         )
@@ -1433,7 +1454,7 @@ class WorkspaceApp:
             self.toggle_theme()
         elif e.ctrl and key == "ENTER" and self.route == "analyze":
             await self.pages["analyze"].run_current()
-        elif self.route == "import" and self.pages["import"].shortcut(e):
+        elif self.route in ("import", "questionnaires") and self.pages[self.route].shortcut(e):
             pass        # items step: F8 / Shift+F8, F9, Alt+↓ / Alt+↑ (never text keys)
         elif key == "F1":
             self.navigate("help")

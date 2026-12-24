@@ -1,19 +1,16 @@
-"""Questionnaire builder (list / editor / respondent preview) and the
-scientific import workspace (source / review / preview).
+"""The scientific import workspace (source beside what was read from it), and
+a question as a respondent sees it.
 
-Storage and validation are the classic ``survey_storage`` functions:
-drafts are validated with ``validate_questions`` before publishing, a
-published questionnaire is immutable, and responses are written only
-through ``submit_response``. The import workspace drives
-``import_session.ImportSession`` — the classic importer pipeline — and
-keeps each document's review on this computer (``import_review``).
+The import workspace drives ``import_session.ImportSession`` — the classic
+importer pipeline — and keeps each document's review on this computer
+(``import_review``). What it creates is a draft in the questionnaire
+workspace (``workspace_builder``, docs D45).
 """
 
 from __future__ import annotations
 
 import asyncio
 import contextlib
-import copy
 from dataclasses import dataclass, field
 from pathlib import Path
 import shutil
@@ -28,7 +25,7 @@ from import_review import (
     ocr_language_used, scanned_pages, sessions_folder, source_sha256,
 )
 from import_session import ImportSession
-from workspace_text import count_text, source_name
+from workspace_text import count_text
 
 IMPORT_SUFFIXES = (".pdf", ".docx", ".doc")
 
@@ -50,12 +47,11 @@ def pages_text(language: str, pages) -> str:
         return f"page {numbers[0]}"
     return f"pages {', '.join(numbers[:-1])} and {numbers[-1]}"
 
+
 KINDS = ("single_choice", "multiple_choice", "likert5", "likert7", "rating_scale",
          "yes_no", "number", "short_text", "long_text", "date", "consent")
 CHOICE_KINDS = {"single_choice", "multiple_choice"}
 SCALE_KINDS = {"likert5", "likert7", "rating_scale"}
-CONDITION_PARENTS = {"single_choice", "yes_no", "likert5", "likert7", "rating_scale", "number"}
-OPERATORS = ("equals", "not_equals", "greater", "less")     # labels: q.operator.*
 TEMPLATES = ("psychology", "demographics", "students", "hr", "marketing")  # labels: q.template.*
 
 
@@ -106,14 +102,32 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
     controls: list[ft.Control] = [wc.text(ui, title, tk.TYPE_BODY_L, weight=ft.FontWeight.W_500)]
     key = question.get("key", "")
 
+    def long(text: str) -> bool:
+        """Flet keeps the label of a box or a circle on one line, cut at the
+        edge: one that is wider than the form stands beside it as a text."""
+        return width is not None and len(text) * 0.55 * ui.size(14) > width - 56
+
+    def words(text: str) -> ft.Text:
+        return ft.Text(text, size=ui.size(14), color=ui.p.text)
+
+    def box(text: str, *args, **more) -> ft.Checkbox:
+        made = wc.checkbox(ui, text, *args, **more)
+        if long(text):
+            made.label, made.semantics_label = ft.Container(words(text), width=width - 56), text
+        return made
+
+    def circle(value: str, text: str) -> ft.Control:
+        if long(text):
+            return ft.ListTile(leading=ft.Radio(value=value), title=words(text), toggle_inputs=True,
+                               content_padding=0, horizontal_spacing=0, dense=True)
+        return ft.Radio(value=value, label=text,
+                        label_style=ft.TextStyle(size=ui.size(14), color=ui.p.text))
+
     def radio(options: list[tuple[str, str]]):
         return ft.RadioGroup(
             value=None if value is None else str(value),
             on_change=wc.given(ui, lambda e: on_change(key, e.control.value)),
-            content=ft.Column([ft.Radio(value=v, label=label,
-                                        label_style=ft.TextStyle(size=ui.size(14),
-                                                                 color=ui.p.text))
-                               for v, label in options], spacing=0),
+            content=ft.Column([circle(v, text) for v, text in options], spacing=0),
             data=f"answer-{key}")
 
     if kind in CHOICE_KINDS and kind == "single_choice":
@@ -123,17 +137,17 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
         boxes: dict[str, ft.Checkbox] = {}
 
         def ticked(option: str, tick: bool) -> None:
-            answer = choose_answer(question, [o for o, box in boxes.items() if box.value],
+            answer = choose_answer(question, [o for o, made in boxes.items() if made.value],
                                    option, tick)
             if stays:
-                for other, box in boxes.items():
-                    if bool(box.value) != (other in answer):
-                        box.value = other in answer
+                for other, made in boxes.items():
+                    if bool(made.value) != (other in answer):
+                        made.value = other in answer
             on_change(key, answer)
 
         for option in question.get("options", []):
-            boxes[option] = wc.checkbox(
-                ui, option, option in chosen,
+            boxes[option] = box(
+                option, option in chosen,
                 on_change=lambda e, o=option: ticked(o, bool(e.control.value)),
                 data=f"answer-{key}-{option}")
         controls.append(ft.Column(list(boxes.values()), spacing=0))
@@ -147,9 +161,9 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
     elif kind == "yes_no":
         controls.append(radio([("Yes", ui.t("common.yes")), ("No", ui.t("common.no"))]))
     elif kind == "consent":
-        controls.append(wc.checkbox(ui, question.get("prompt", ""), value is True,
-                                    on_change=lambda e: on_change(key, bool(e.control.value)),
-                                    data=f"answer-{key}"))
+        controls.append(box(question.get("prompt", ""), value is True,
+                            on_change=lambda e: on_change(key, bool(e.control.value)),
+                            data=f"answer-{key}"))
     else:
         field = wc.text_field(ui, ui.t("q.your_answer"), "" if value is None else str(value),
                               multiline=kind == "long_text", width=width,
@@ -164,688 +178,6 @@ def respondent_question(ui: wc.Ui, question: dict, value, on_change, *, number: 
                         data=f"preview-{key}")
 
 
-class QuestionnairesPage:
-    def __init__(self, app):
-        self.app = app
-        self.title = ""
-        self.description = ""
-        self.draft: list[dict] = []
-        self.origin = ""
-        self.selected: int | None = None
-        self.pane = "edit"           # compact layouts: "list" | "edit" | "preview"
-        self.preview_width = "desktop"
-        self.preview_answers: dict = {}
-        self.editor_error = ""
-        self.feedback: tuple[str, str] | None = None
-        self.template = "psychology"
-        self.scale_choice: str | None = None
-
-    # ------------------------------------------------------------- build
-    def build(self) -> ft.Control:
-        app, ui = self.app, self.app.ui
-        header = wc.page_header(ui, ui.t("q.title"), ui.t("q.subtitle"),
-                                badge=workspace_handbook.link(app), actions=[
-            wc.button(ui, ui.t("q.import"), action=app.open_document_action,
-                      icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, data="q-import"),
-            wc.button(ui, ui.t("q.publish"), self._ask_publish, kind="primary",
-                      icon=ft.Icons.PUBLISH, disabled=not self.draft,
-                      tooltip=None if self.draft else ui.t("disabled.no_questions"),
-                      data="q-publish"),
-        ])
-        meta = ft.Row([
-            wc.text_field(ui, ui.t("q.survey_title"), self.title, width=420,
-                          on_change=lambda e: setattr(self, "title", e.control.value or ""),
-                          data="q-title"),
-            wc.text_field(ui, ui.t("q.instructions"), self.description, expand=True,
-                          on_change=lambda e: setattr(self, "description", e.control.value or ""),
-                          data="q-description"),
-        ], spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.START)
-        status = [wc.chip(ui, ui.t("q.unsaved"), "warning", icon=ft.Icons.EDIT_NOTE)] \
-            if self.draft else []
-        if self.origin:
-            status.append(wc.chip(ui, self.origin, "info", icon=ft.Icons.SOURCE_OUTLINED))
-        width = app.content_width
-        list_pane = self._list_pane()
-        editor = self._editor_pane()
-        preview = self._preview_pane()
-        if width >= tk.BREAKPOINT_COMPACT - tk.SIDEBAR_EXPANDED:
-            panes = ft.Row([
-                ft.Container(list_pane, width=tk.PANE_LIST_WIDTH),
-                ft.Container(editor, expand=True),
-                ft.Container(preview, width=tk.PANE_PREVIEW_WIDTH),
-            ], vertical_alignment=ft.CrossAxisAlignment.START, spacing=tk.SPACE_4)
-        else:
-            switch = wc.segmented(ui, [("list", ui.t("q.questions")), ("edit", ui.t("q.editor")),
-                                       ("preview", ui.t("q.preview"))], self.pane,
-                                  self._set_pane, data="q-pane")
-            current = {"list": list_pane, "edit": editor, "preview": preview}[self.pane]
-            panes = ft.Column([switch, current], spacing=tk.SPACE_3)
-        body = [header, *self._resume_notice(),
-                meta, ft.Row(status, spacing=tk.SPACE_2, wrap=True), panes]
-        if self.feedback:
-            body.append(wc.notice(ui, self.feedback[0], self.feedback[1], data="q-feedback"))
-        body.append(self._published())
-        return app.constrained(ft.Column(body, spacing=tk.SPACE_4,
-                                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-                               tk.CONTENT_MAX_WIDTH + 280)
-
-    def _resume_notice(self) -> list[ft.Control]:
-        """An unfinished import review (kept on this computer) can be
-        continued from here, where imports start, also after a restart."""
-        importer = self.app.pages.get("import")
-        offers = importer.resume_offers(include_open=True) if importer is not None else []
-        if not offers:
-            return []
-        ui = self.app.ui
-        actions = [wc.button(ui, importer.resume_label(record),
-                             wc.handler(importer.resume_review, record.sha256),
-                             kind="primary" if number == 0 else "secondary",
-                             icon=ft.Icons.HISTORY, tooltip=record.path,
-                             data=f"q-resume-{number}")
-                   for number, record in enumerate(offers[:3])]
-        return [wc.notice(ui, ui.t("imp.resume_note"), "info", title=ui.t("imp.resume_title"),
-                          actions=actions, data="q-resume")]
-
-    def _set_pane(self, pane: str):
-        self.pane = pane
-        self.app.render()
-
-    # -------------------------------------------------------------- list
-    def _list_pane(self) -> ft.Control:
-        ui = self.app.ui
-        items = []
-        for index, q in enumerate(self.draft):
-            selected = index == self.selected
-            flags = []
-            if q.get("required"):
-                flags.append(ft.Icon(ft.Icons.EMERGENCY, size=14, color=ui.p.text_muted,
-                                     tooltip=ui.t("q.required")))
-            if q.get("condition"):
-                flags.append(ft.Icon(ft.Icons.CALL_SPLIT, size=14, color=ui.p.text_muted,
-                                     tooltip=ui.t("q.condition")))
-            items.append(ft.Container(
-                content=ft.Row([
-                    wc.text(ui, str(index + 1), tk.TYPE_LABEL, color=ui.p.text_muted),
-                    ft.Column([wc.text(ui, q.get("prompt", ""), tk.TYPE_BODY, max_lines=2),
-                               ft.Row([wc.caption(ui, ui.t(f"kind.{q.get('kind')}")), *flags],
-                                      spacing=tk.SPACE_1)], spacing=2, expand=True),
-                ], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.START),
-                bgcolor=ui.p.accent_subtle if selected else ui.p.surface,
-                border=ft.Border.all(1, ui.p.accent if selected else ui.p.border),
-                border_radius=ui.radius("card"), padding=tk.SPACE_3, ink=True,
-                on_click=lambda e, i=index: self._select(i), key=f"q-{index}-{q.get('key')}",
-                data=f"q-item-{index}",
-            ))
-        listing: ft.Control
-        if items:
-            listing = ft.ReorderableListView(
-                controls=items, on_reorder=self._reorder, spacing=tk.SPACE_2,
-                height=min(560, 72 * len(items) + 16), data="q-list",
-                show_default_drag_handles=True)
-        else:
-            listing = wc.caption(ui, ui.t("q.empty"))
-        templates = wc.dropdown(ui, ui.t("q.template"),
-                                [(k, ui.t(f"q.template.{k}")) for k in TEMPLATES],
-                                self.template,
-                                on_select=lambda e: setattr(self, "template", e.control.value),
-                                width=None, data="q-template")
-        return wc.card(ui, [
-            ft.Row([wc.button(ui, ui.t("q.add"), self._add, kind="primary", icon=ft.Icons.ADD,
-                              data="q-add")], wrap=True),
-            listing,
-            wc.caption(ui, ui.t("q.drag_hint")),
-            wc.divider(ui),
-            templates,
-            wc.button(ui, ui.t("q.template.use"), self._load_template, kind="quiet",
-                      icon=ft.Icons.AUTO_AWESOME_MOSAIC_OUTLINED, data="q-template-load"),
-        ], title=ui.t("q.questions"), padding=tk.SPACE_4, data="q-list-pane")
-
-    def _select(self, index: int):
-        self.selected = index
-        self.editor_error = ""
-        self.pane = "edit"
-        self.app.render()
-
-    def _reorder(self, e):
-        from survey_storage import reorder_questions
-
-        old, new = e.old_index, e.new_index
-        if old is None or new is None or old == new:
-            return
-        if new > old:
-            new -= 1
-        try:
-            self.draft = reorder_questions(self.draft, old, new)
-        except ValueError as error:
-            self.feedback = (str(error), "warning")
-        self.selected = new
-        self.app.render()
-
-    def _move(self, step: int):
-        if self.selected is None:
-            return
-        old, new = self.selected, self.selected + step
-        if 0 <= new < len(self.draft):
-            draft = list(self.draft)
-            draft.insert(new, draft.pop(old))
-            self.draft, self.selected = draft, new
-            self.app.render()
-
-    def _unique_key(self, base: str = "q") -> str:
-        keys = {q.get("key") for q in self.draft}
-        number = len(self.draft) + 1
-        while f"{base}{number}" in keys:
-            number += 1
-        return f"{base}{number}"
-
-    def _add(self, e=None):
-        page = self.draft[-1].get("page", 1) if self.draft else 1
-        self.draft.append({"key": self._unique_key(), "prompt": "New question",
-                           "kind": "likert5", "required": False, "page": page,
-                           "value_labels": {}})
-        self.selected = len(self.draft) - 1
-        self.app.render()
-
-    def _load_template(self, e=None):
-        from survey_ui import _template_questions
-
-        questions = copy.deepcopy(_template_questions(self.template))
-
-        def replace():
-            self.load_draft(questions)
-            self.feedback = None
-            self.app.render()
-
-        self.confirm_replace(self.template, len(questions), replace)
-
-    def confirm_replace(self, incoming: str, count: int, replace) -> None:
-        """Run ``replace`` at once when the builder is empty; otherwise ask
-        first, so an unsaved draft is never silently replaced or mixed with
-        imported questions."""
-        if not self.draft:
-            replace()
-            return
-        app, ui = self.app, self.app.ui
-
-        def confirm(e=None):
-            app.page.pop_dialog()
-            replace()
-
-        app.page.show_dialog(ft.AlertDialog(
-            modal=True,
-            title=wc.heading(ui, ui.t("q.replace_title"), tk.TYPE_TITLE_S),
-            content=ft.Container(wc.text(ui, ui.t(
-                "q.replace_body", current=self.title.strip() or ui.t("q.untitled"),
-                current_count=len(self.draft), incoming=incoming, count=count), tk.TYPE_BODY),
-                width=500),
-            actions=[wc.button(ui, ui.t("common.cancel"), lambda e: app.page.pop_dialog(),
-                               kind="quiet", data="q-replace-cancel", autofocus=True),
-                     wc.button(ui, ui.t("q.replace_confirm"), confirm, kind="primary",
-                               data="q-replace-confirm")],
-        ))
-
-    def load_draft(self, questions: list[dict], *, title: str = "", origin: str = ""):
-        """Start a new draft from ``questions`` (an import or a template).
-
-        The previous draft, its title and instructions are replaced as a
-        whole: questions of two questionnaires are never mixed."""
-        self.draft = copy.deepcopy(questions)
-        self.selected = 0 if questions else None
-        self.title = title
-        self.description = ""
-        self.origin = origin
-        self.preview_answers = {}
-        self.editor_error = ""
-
-    # ------------------------------------------------------------ editor
-    def _editor_pane(self) -> ft.Control:
-        ui = self.app.ui
-        if self.selected is None or self.selected >= len(self.draft):
-            return wc.empty_state(ui, ft.Icons.EDIT_NOTE, ui.t("q.editor"), ui.t("q.empty"),
-                                  actions=[wc.button(ui, ui.t("q.add"), self._add, kind="primary")])
-        q = self.draft[self.selected]
-        kind = q.get("kind")
-        fields: list[ft.Control] = [
-            wc.text_field(ui, ui.t("q.prompt"), q.get("prompt", ""), multiline=True,
-                          on_change=lambda e: self._set("prompt", e.control.value),
-                          data="editor-prompt"),
-            ft.Row([
-                wc.text_field(ui, ui.t("q.key"), q.get("key", ""), width=220,
-                              on_change=lambda e: self._set("key", e.control.value),
-                              data="editor-key"),
-                wc.dropdown(ui, ui.t("q.kind"), [(k, ui.t(f"kind.{k}")) for k in KINDS], kind,
-                            on_select=lambda e: self._set_kind(e.control.value), width=260,
-                            data="editor-kind"),
-            ], wrap=True, spacing=tk.SPACE_3),
-        ]
-        if kind in CHOICE_KINDS:
-            fields.append(wc.text_field(
-                ui, ui.t("q.options"), "\n".join(self._choices(q)), multiline=True,
-                on_change=lambda e: self._set_choices(lines=(e.control.value or "").splitlines()),
-                data="editor-options"))
-        if kind == "multiple_choice":
-            fields += [wc.text_field(ui, ui.t("q.none_option"), q.get("none_option", ""),
-                                     on_change=lambda e: self._set_choices(none=e.control.value),
-                                     data="editor-none", hint=ui.t("q.none_hint")),
-                       wc.caption(ui, ui.t("q.none_body"))]
-        if kind in SCALE_KINDS:
-            library = scale_library(ui.language, self.draft)
-            labels = q.get("value_labels") or {}
-            fields += [
-                wc.section_label(ui, ui.t("q.scales_library")),
-                ft.Row([
-                    wc.dropdown(ui, ui.t("q.scale"), [(i, label) for i, label, _ in library],
-                                self.scale_choice, on_select=lambda e: setattr(
-                                    self, "scale_choice", e.control.value), width=340,
-                                data="editor-scale"),
-                    wc.button(ui, ui.t("q.apply"), lambda e: self._apply_scale(False),
-                              data="editor-scale-apply"),
-                    wc.button(ui, ui.t("q.apply_scale_all"), lambda e: self._apply_scale(True),
-                              kind="quiet", data="editor-scale-all"),
-                ], wrap=True, spacing=tk.SPACE_2,
-                    vertical_alignment=ft.CrossAxisAlignment.CENTER),
-                ft.Row([wc.chip(ui, f"{code} = {label}", "neutral", icon=ft.Icons.CIRCLE_OUTLINED)
-                        for code, label in labels.items()], wrap=True, spacing=tk.SPACE_1),
-            ]
-        fields += [
-            ft.Row([
-                wc.text_field(ui, ui.t("q.section"), q.get("section", ""), width=260,
-                              on_change=lambda e: self._set("section", e.control.value)),
-                wc.checkbox(ui, ui.t("q.required"), bool(q.get("required")),
-                            on_change=lambda e: self._set("required", bool(e.control.value)),
-                            data="editor-required"),
-            ], wrap=True, spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            *self._condition_editor(q),
-        ]
-        if self.editor_error:
-            fields.append(wc.notice(ui, ui.t("q.invalid", error=self.editor_error), "danger",
-                                    data="editor-error"))
-        fields.append(ft.Row([
-            wc.button(ui, ui.t("q.apply"), self._apply, kind="primary", icon=ft.Icons.CHECK,
-                      data="editor-apply"),
-            wc.icon_button(ui, ft.Icons.ARROW_UPWARD, ui.t("reports.move_up"),
-                           lambda e: self._move(-1), disabled=self.selected == 0),
-            wc.icon_button(ui, ft.Icons.ARROW_DOWNWARD, ui.t("reports.move_down"),
-                           lambda e: self._move(1), disabled=self.selected == len(self.draft) - 1),
-            wc.icon_button(ui, ft.Icons.CONTENT_COPY, ui.t("q.duplicate"), self._duplicate),
-            wc.icon_button(ui, ft.Icons.DELETE_OUTLINE, ui.t("q.delete"), self._delete,
-                           data="editor-delete"),
-        ], spacing=tk.SPACE_2, wrap=True))
-        return wc.card(ui, fields, title=f"{ui.t('q.editor')} · {self.selected + 1}",
-                       padding=tk.SPACE_4, data="q-editor-pane")
-
-    def _condition_editor(self, q: dict) -> list[ft.Control]:
-        ui = self.app.ui
-        earlier = [p for p in self.draft[:self.selected] if p.get("kind") in CONDITION_PARENTS]
-        condition = q.get("condition") or {}
-        options = [("", ui.t("q.condition_always"))] + [
-            (p["key"], f"{p['key']} · {p.get('prompt', '')[:40]}") for p in earlier]
-        controls = [wc.dropdown(ui, ui.t("q.condition"), options, condition.get("question", ""),
-                                on_select=lambda e: self._set_condition("question",
-                                                                        e.control.value),
-                                width=340, data="editor-condition")]
-        if condition.get("question"):
-            controls += [
-                wc.dropdown(ui, ui.t("q.condition_operator"),
-                            [(k, ui.t(f"q.operator.{k}")) for k in OPERATORS],
-                            condition.get("operator", "equals"),
-                            on_select=lambda e: self._set_condition("operator", e.control.value),
-                            width=200),
-                wc.text_field(ui, ui.t("q.condition_value"), str(condition.get("value", "")),
-                              width=200, on_change=lambda e: self._set_condition(
-                                  "value", e.control.value)),
-            ]
-        return [ft.Row(controls, wrap=True, spacing=tk.SPACE_3)]
-
-    def _set(self, name: str, value):
-        self.draft[self.selected][name] = value
-
-    @staticmethod
-    def _choices(q: dict) -> list[str]:
-        """The choices without "None of these", which has a field of its own."""
-        return [option for option in q.get("options", []) if option != q.get("none_option")]
-
-    def _set_choices(self, lines=None, none=None):
-        """The choices as typed; "None of these" is the last of them (D42)."""
-        q = self.draft[self.selected]
-        lines = [x.strip() for x in lines if x.strip()] if lines is not None else self._choices(q)
-        none = (q.get("none_option") or "") if none is None else none.strip()
-        q["options"] = [*(line for line in lines if line != none), *([none] if none else [])]
-        if none:
-            q["none_option"] = none
-        else:
-            q.pop("none_option", None)
-
-    def _set_kind(self, kind: str):
-        q = self.draft[self.selected]
-        q["kind"] = kind
-        if kind != "multiple_choice":
-            q.pop("none_option", None)
-        if kind not in CHOICE_KINDS:
-            q.pop("options", None)
-        else:
-            q.setdefault("options", ["Option 1", "Option 2"])
-        if kind not in SCALE_KINDS:
-            for name in ("value_labels", "scale_id", "missing_options"):
-                q.pop(name, None)
-            q["reverse_scored"] = False
-        if kind == "consent":
-            q["required"] = True
-        self.app.render()
-
-    def _set_condition(self, name: str, value):
-        q = self.draft[self.selected]
-        if name == "question" and not value:
-            q.pop("condition", None)
-        else:
-            condition = dict(q.get("condition") or {"operator": "equals", "value": ""})
-            condition[name] = value
-            q["condition"] = condition
-        self.app.render()
-
-    def _apply_scale(self, all_in_section: bool):
-        library = {i: spec for i, _, spec in scale_library(self.app.ui.language, self.draft)}
-        spec = library.get(self.scale_choice or "")
-        if spec is None:
-            return
-        target = self.draft[self.selected]
-        section = target.get("section", "")
-        for q in self.draft if all_in_section else [target]:
-            if all_in_section and (q.get("kind") not in SCALE_KINDS
-                                   or q.get("section", "") != section):
-                continue
-            q["kind"] = spec["kind"]
-            q["value_labels"] = dict(spec["value_labels"])
-        self.app.render()
-
-    def _apply(self, e=None):
-        from survey_storage import validate_questions
-
-        try:
-            validate_questions(self._for_validation())
-            self.editor_error = ""
-            self.app.status(self.app.t("run.done"), "success")
-        except ValueError as error:
-            self.editor_error = str(error)
-        self.app.render()
-
-    def _for_validation(self) -> list[dict]:
-        cleaned = []
-        for q in copy.deepcopy(self.draft):
-            condition = q.get("condition")
-            if condition and not condition.get("question"):
-                q.pop("condition", None)
-            cleaned.append(q)
-        return cleaned
-
-    def _duplicate(self, e=None):
-        q = copy.deepcopy(self.draft[self.selected])
-        q["key"] = self._unique_key(q.get("key", "q") + "_copy")
-        q.pop("condition", None)
-        self.draft.insert(self.selected + 1, q)
-        self.selected += 1
-        self.app.render()
-
-    def _delete(self, e=None):
-        removed = self.draft.pop(self.selected)
-        for q in self.draft:  # a dependent condition must not point to a removed question
-            if (q.get("condition") or {}).get("question") == removed.get("key"):
-                q.pop("condition", None)
-        self.selected = min(self.selected, len(self.draft) - 1) if self.draft else None
-        self.app.render()
-
-    # ----------------------------------------------------------- preview
-    def _preview_pane(self) -> ft.Control:
-        ui = self.app.ui
-        from survey_storage import question_is_visible
-
-        switch = wc.segmented(ui, [("desktop", ui.t("q.preview_desktop")),
-                                   ("phone", ui.t("q.preview_phone"))], self.preview_width,
-                              self._set_preview_width, data="q-preview-width")
-        width = 340 if self.preview_width == "phone" else None
-        controls: list[ft.Control] = [switch]
-        if self.title:
-            controls.append(wc.heading(ui, self.title, tk.TYPE_TITLE_S))
-        page_title = None
-        for index, q in enumerate(self.draft):
-            try:
-                visible = question_is_visible(q, self.preview_answers) if q.get("condition") \
-                    else True
-            except Exception:
-                visible = True
-            if not visible:
-                continue
-            if q.get("page_title") and q.get("page_title") != page_title:
-                page_title = q.get("page_title")
-                controls.append(wc.section_label(ui, page_title))
-            controls.append(respondent_question(ui, q, self.preview_answers.get(q.get("key")),
-                                                self._preview_answer, number=index + 1,
-                                                width=width))
-        if not self.draft:
-            controls.append(wc.caption(ui, ui.t("q.empty")))
-        frame = ft.Container(ft.Column(controls, spacing=tk.SPACE_2, scroll=ft.ScrollMode.AUTO,
-                                       height=880), width=width,
-                             bgcolor=ui.p.surface, padding=tk.SPACE_4,
-                             border=ft.Border.all(1, ui.p.border), border_radius=ui.radius("card"))
-        return ft.Column([wc.heading(ui, ui.t("q.preview"), tk.TYPE_TITLE_S),
-                          ft.Row([frame], alignment=ft.MainAxisAlignment.CENTER)],
-                         spacing=tk.SPACE_3, data="q-preview-pane")
-
-    def _set_preview_width(self, value: str):
-        self.preview_width = value
-        self.app.render()
-
-    def _preview_answer(self, key: str, value):
-        self.preview_answers[key] = int(value) if isinstance(value, str) and value.lstrip(
-            "-").isdigit() else value
-        self.app.render()
-
-    # ---------------------------------------------------------- publish
-    def _ask_publish(self, e=None):
-        ui = self.app.ui
-        dialog = ft.AlertDialog(
-            modal=True,
-            title=wc.heading(ui, ui.t("q.publish").rstrip("…"), tk.TYPE_TITLE_S),
-            content=ft.Container(wc.text(ui, ui.t("q.publish_confirm"), tk.TYPE_BODY_L), width=480),
-            actions=[wc.button(ui, ui.t("common.cancel"), lambda e: self.app.page.pop_dialog(),
-                               kind="quiet"),
-                     wc.button(ui, ui.t("q.publish").rstrip("…"), self._publish, kind="primary",
-                               data="q-publish-confirm", autofocus=True)],
-        )
-        self.app.page.show_dialog(dialog)
-
-    def _publish(self, e=None):
-        from survey_storage import create_survey, validate_questions
-
-        try:
-            self.app.page.pop_dialog()
-        except Exception:
-            pass
-        title = (self.title or "").strip() or "Untitled questionnaire"
-        try:
-            questions = validate_questions(self._for_validation())
-            survey = create_survey(self.app.survey_root, title, self.description, questions)
-        except (ValueError, OSError) as error:
-            self.feedback = (self.app.t("q.invalid", error=error), "danger")
-            self.app.render()
-            return None
-        # Published while a project is open: the form belongs to that project.
-        try:
-            self.app.projects.link_questionnaire(survey.survey_id, survey.title, "published")
-        except Exception:
-            pass   # the questionnaire itself is saved; linking is a convenience
-        self.feedback = (self.app.t("q.publish_ok", title=survey.title), "success")
-        self.app.render()
-        return survey
-
-    # --------------------------------------------------------- published
-    def _published(self) -> ft.Control:
-        ui = self.app.ui
-        try:
-            from survey_storage import list_surveys, response_count
-
-            surveys = list_surveys(self.app.survey_root)
-        except Exception:
-            surveys = []
-        linked = self.app.projects.questionnaire_ids()
-        if self.app.projects.active:
-            # This project's questionnaires first, the others under their own label.
-            surveys.sort(key=lambda s: s.survey_id not in linked)
-        rows = []
-        label_other = self.app.projects.active
-        for index, survey in enumerate(surveys[:12]):
-            if self.app.projects.active and index == 0 and survey.survey_id in linked:
-                rows.append(wc.section_label(ui, ui.t("q.in_project")))
-            if label_other and survey.survey_id not in linked:
-                rows.append(wc.section_label(ui, ui.t("q.other_surveys")))
-                label_other = False
-            count = response_count(self.app.survey_root, survey.survey_id)
-            rows.append(ft.Row([
-                ft.Icon(ft.Icons.ASSIGNMENT_TURNED_IN_OUTLINED, size=18, color=ui.p.text_secondary),
-                ft.Column([wc.text(ui, survey.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
-                           wc.caption(ui, f"{count_text(ui.language, len(survey.questions), 'questions')}"
-                                          f" · {ui.t('q.collected', count=count)}")],
-                          spacing=2, expand=True),
-                wc.button(ui, ui.t("q.collect"), lambda e, s=survey: self._collect(s),
-                          kind="quiet", icon=ft.Icons.EDIT_NOTE, data=f"collect-{survey.survey_id}"),
-                wc.button(ui, ui.t("q.export_responses"), wc.handler(self._export, survey),
-                          kind="quiet", icon=ft.Icons.FILE_DOWNLOAD_OUTLINED,
-                          disabled=count == 0, data=f"export-responses-{survey.survey_id}"),
-                wc.button(ui, ui.t("q.analyze_responses"), lambda e, s=survey: self._analyze(s),
-                          icon=ft.Icons.QUERY_STATS, disabled=count == 0,
-                          tooltip=None if count else ui.t("q.no_responses_yet"),
-                          data=f"analyze-{survey.survey_id}"),
-            ], vertical_alignment=ft.CrossAxisAlignment.CENTER))
-        return wc.card(ui, rows or [wc.caption(ui, ui.t("home.saved_none"))],
-                       title=ui.t("q.saved_list"), data="q-published")
-
-    def _collect(self, survey):
-        """The form in which a response is given. Every field is made once
-        and stays: a person who types keeps the caret, and one who answers
-        quickly keeps every answer. (It used to make all fields again after
-        each letter and each tick: of a typed answer only the first letter
-        was kept.)"""
-        from survey_storage import questions_asked
-
-        ui = self.app.ui
-        answers: dict = {}
-        message = ft.Text("", size=ui.size(13), color=ui.p.danger)
-
-        def change(key, value):
-            answers[key] = value
-            show()
-            self.app.page.update()
-
-        def show():
-            asked = questions_asked(survey.questions, answers)
-            for name, field in fields.items():
-                if field.visible != (name in asked):
-                    field.visible = name in asked
-
-        fields = {q["key"]: respondent_question(ui, q, None, change, number=i + 1, stays=True)
-                  for i, q in enumerate(survey.questions)}
-
-        def submit(e=None):
-            from survey_storage import submit_response
-
-            try:
-                submit_response(self.app.survey_root, survey.survey_id, answers)
-            except ValueError as error:
-                wc.set_text(message, str(error))
-                self.app.page.update()
-                return
-            self.app.page.pop_dialog()
-            self.feedback = (ui.t("run.done"), "success")
-            self.app.render()
-
-        show()
-        holder = ft.Column(list(fields.values()), scroll=ft.ScrollMode.AUTO, height=460, width=560,
-                           spacing=tk.SPACE_2)
-        self.app.page.show_dialog(ft.AlertDialog(
-            title=wc.heading(ui, survey.title, tk.TYPE_TITLE_S),
-            content=ft.Column([holder, message], tight=True),
-            actions=[wc.button(ui, ui.t("common.cancel"), lambda e: self.app.page.pop_dialog(),
-                               kind="quiet"),
-                     wc.button(ui, ui.t("q.collect"), submit, kind="primary",
-                               data="collect-submit")],
-        ))
-        self._collect_state = (answers, submit)
-
-    async def _export(self, survey):
-        from survey_storage import export_survey_responses
-
-        app = self.app
-
-        def codebook(csv_path: Path) -> Path:
-            return csv_path.with_name(csv_path.stem + "_codebook.json")
-
-        def write(csv_path: Path) -> Path:
-            return export_survey_responses(app.survey_root, survey.survey_id, csv_path)[0]
-
-        outcome = await app.save_file(
-            app.t("q.export_responses"), f"{survey.survey_id}_responses.csv", "csv", write,
-            announce=lambda path: app.t("q.exported", path=path, codebook=codebook(path).name))
-        self.feedback = (outcome.message, outcome.tone)
-        app.render()
-
-    def _analyze(self, survey):
-        """Analyze collected responses as their own, explicitly named dataset.
-
-        The dataset in use is never replaced without asking: in a project it
-        stays among the project's data sources; without one, the researcher
-        is told that it will be closed."""
-        from survey_storage import response_table
-
-        app, s = self.app, self.app.session
-        try:
-            table = response_table(app.survey_root, survey.survey_id,
-                                   selected=app.t("answers.value.selected"),
-                                   unselected=app.t("answers.value.unselected"))
-        except (OSError, ValueError) as error:
-            self.feedback = (app.t("data.load_failed", error=error), "danger")
-            app.render()
-            return
-        name = app.t("responses.name", title=survey.title)
-        same = s.dataset_origin == "survey" and s.dataset_survey_id == survey.survey_id
-        if not s.has_data or same:
-            self._use_responses(survey, table, name)
-            return
-        ui = app.ui
-
-        def use(e=None):
-            app.page.pop_dialog()
-            self._use_responses(survey, table, name)
-
-        body = ui.t("responses.body_project" if app.projects.active else "responses.body_alone",
-                    name=name, current=source_name(ui.language, s.source_name),
-                    count=len(table.frame))
-        app.page.show_dialog(ft.AlertDialog(
-            modal=True,
-            title=wc.heading(ui, ui.t("responses.title", title=survey.title), tk.TYPE_TITLE_S),
-            content=ft.Container(wc.text(ui, body, tk.TYPE_BODY), width=500),
-            actions=[wc.button(ui, ui.t("common.cancel"), lambda e: app.page.pop_dialog(),
-                               kind="quiet", data="responses-cancel"),
-                     wc.button(ui, ui.t("responses.use"), use, kind="primary",
-                               icon=ft.Icons.QUERY_STATS, data="responses-use")],
-        ))
-
-    def _use_responses(self, survey, table, name: str):
-        """The responses as the dataset, with the questions as its labels and
-        the questions with several answers as the questionnaire defines them."""
-        app, s = self.app, self.app.session
-        s.set_dataset(table.frame, name, origin="survey", survey_id=survey.survey_id)
-        s.set_metadata(table.metadata)
-        s.offer_sets(table.response_sets)
-        for made in table.response_sets:        # their columns hold codes by definition
-            for column in made.columns:
-                if s.variables[column].confirmed == "unknown":
-                    s.confirm_level(column, "nominal", "answers")
-        app.pages["analyze"].reset()
-        app.status(app.t("responses.loaded", name=name, count=len(table.frame)), "success")
-        app.navigate("data")
-
-
-# ================================================================== import
 def ocr_language_options(language: str, installed=None) -> list[tuple[str, str]]:
     """(code, label) of the OCR languages offered, e.g. ("lav", "Latvian");
     only those whose language data is installed, when that is known."""

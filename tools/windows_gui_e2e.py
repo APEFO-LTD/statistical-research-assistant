@@ -1773,6 +1773,15 @@ def journey_project_b(gui: Gui, work: Path, journey: Journey) -> None:
         expect(gui.has_text(T("project.no_results")), "project B shows A's results")
 
 
+def questionnaires(gui: Gui) -> None:
+    """The start of the Questionnaires page, also when a draft is open there:
+    the last one opens again with the program (D45)."""
+    nav(gui, "nav.questionnaires")
+    if gui.query(T("q.all"), control_type="Button"):
+        gui.click(T("q.all"), control_type="Button")
+        gui.wait_text(T("q.start.title"))
+
+
 def import_document(gui: Gui, journey: Journey, pdf: Path, *, expected_items: int = 0,
                     instruments: int = 1, shows: str | None = None) -> None:
     """Questionnaires → Import PDF / Word… → the document in the Windows Open
@@ -1780,7 +1789,7 @@ def import_document(gui: Gui, journey: Journey, pdf: Path, *, expected_items: in
     candidate items from …") or, for a scan waiting for its OCR language,
     until ``shows`` is on screen."""
     with journey.step(f"import {pdf.name} in the Windows Open dialog"):
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         gui.click(T("q.import"), control_type=("Button", "Text"))
         gui.file_dialog(pdf, save=False)
         # Reading (and local OCR of image pages) runs with a progress line.
@@ -1808,9 +1817,8 @@ def finish_import(gui: Gui, journey: Journey) -> None:
         gui.wait_text(T("imp.ready"))
     with journey.step("create the editable draft from the footer"):
         gui.click(T("imp.create_draft"), control_type="Button")
-        with contextlib.suppress(StepFailure):
-            gui.click(T("q.replace_confirm"), control_type="Button", timeout=4)
         gui.wait_text(T("q.survey_title"))
+        gui.wait_text(T("q.state.saved"))
 
 
 def journey_import_30(gui: Gui, work: Path, journey: Journey) -> None:
@@ -1825,6 +1833,8 @@ def journey_import_30(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text("local OCR")
     finish_import(gui, journey)
     with journey.step("the builder holds exactly the 30 items"):
+        gui.wait_text(T("q.position", number=1, count=30))
+        gui.click(T("q.mode.preview"), control_type="Button")
         gui.wait_text("30. ")
         expect(not gui.has_text("31. "), "a 31st question was created")
 
@@ -2131,6 +2141,8 @@ def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
         expect(len(scales) == 1, f"{len(scales)} scales offered instead of one")
     finish_import(gui, journey)
     with journey.step("the draft holds the 52 items"):
+        gui.wait_text(T("q.position", number=1, count=52), timeout=30)
+        gui.click(T("q.mode.preview"), control_type="Button")
         gui.wait_text("52. ", timeout=30)
         expect(not gui.has_text("53. "), "a 53rd question was created")
 
@@ -2180,15 +2192,11 @@ def open_project_a(gui: Gui, journey: Journey) -> None:
 def journey_responses(gui: Gui, work: Path, journey: Journey) -> None:
     open_project_a(gui, journey)
     with journey.step("start a small questionnaire from a template"):
-        nav(gui, "nav.questionnaires")
-        # Narrow windows show one pane at a time: the list holds the templates.
-        if gui.query(T("q.questions"), control_type="Button"):
-            gui.click(T("q.questions"), control_type="Button")
+        questionnaires(gui)
         # The template button (named "Continue" before SAI Phase 1, audit N10).
         gui.click(T("q.template.use"), control_type=("Button", "Text"))
-        with contextlib.suppress(StepFailure):
-            gui.click(T("q.replace_confirm"), control_type="Button", timeout=5)
         gui.type_into(T("q.survey_title"), "Fictional wellbeing pilot")
+        gui.wait_text(T("q.state.saved"))
     with journey.step("publish it in the project"):
         gui.click(T("q.publish"), control_type="Button")
         gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
@@ -3507,7 +3515,7 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         gui.stop()
         gui.start()
     with journey.step("after the restart the unfinished review is offered"):
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         element, _ = find_text(gui, texts["offer"])
         shot_at(gui, element, "unfinished review offered")
     with journey.step("the same PDF opened again: the saved review comes back"):
@@ -3542,7 +3550,7 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         # status line and its Discard are found as the restored text was.
         gui.stop()
         gui.start()
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         find_text(gui, texts["offer"])
         gui.click(texts["offer"], control_type=("Button", "Text"))
         gui.wait_text(texts["read"], timeout=600, scroll=False)

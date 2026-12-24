@@ -119,7 +119,8 @@ class HypothesisPanel:
         views = self._views if views is None else views
         draft = app.pages["project"].plan.facts_draft()
         facts = rw.project_facts(app.session, self.project, views=views, draft=draft,
-                                 questionnaire_draft=bool(app.pages["questionnaires"].draft),
+                                 questionnaire_draft=bool(
+                                     app.pages["questionnaires"].project_drafts()),
                                  has_datasets=bool(datasets), exported=self.exported())
         return rw.next_action(facts)
 

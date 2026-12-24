@@ -40,6 +40,13 @@ def _near(value) -> bool:
     return value is not None and abs(value) <= TOLERANCE
 
 
+def _wording_to_type() -> list[str]:
+    from workspace_text import t
+
+    return ["Cik labi jūs atpūšaties? Как вы отдыхаете? How well do you rest?",
+            t("en", "q.prompt"), "I agree"]
+
+
 def _import_120_args() -> list[str]:
     """Item 60 of the synthetic 120-item import, its wording field, item 1."""
     sys.path.insert(0, str(ROOT / "tests"))
@@ -149,6 +156,9 @@ CHECKS = (
      lambda r: r["kept_everything"]),
     ("questionnaire-120-item-60", "questionnaire-120", "list", "Fictional statement 60.",
      lambda r: _near(r["moved_by"]) and r["kept_typing"]),
+    # Typed as fast as the keyboard sends it, with a word put in the middle.
+    ("questionnaire-rapid-typing", "questionnaires", "rapid", _wording_to_type,
+     lambda r: r["kept_everything"]),
     # SAI Phase 3: the checks to tick are the result's Checks view.
     ("results-section-stays-open", "results-checks", "expand", "Interpretation",
      lambda r: r["still_open"]),

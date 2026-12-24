@@ -600,6 +600,13 @@ def checkbox(ui: Ui, label: str, value: bool = False, on_change=None, *,
     )
 
 
+def readable(control: ft.Control) -> ft.Row:
+    """A long text among wide content: its lines stay short enough to read
+    (docs D45)."""
+    return ft.Row([ft.Container(control, expand=True, expand_loose=True,
+                                max_width=tk.LINE_MAX_WIDTH)])
+
+
 def section_label(ui: Ui, value: str) -> ft.Text:
     return text(ui, value, tk.TYPE_LABEL, color=ui.p.text_secondary,
                 weight=ft.FontWeight.W_600)
@@ -607,15 +614,6 @@ def section_label(ui: Ui, value: str) -> ft.Text:
 
 def divider(ui: Ui) -> ft.Divider:
     return ft.Divider(height=1, thickness=1, color=ui.p.border)
-
-
-def constrained(content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> ft.Row:
-    """Centre content with a maximum width (long lines stay readable)."""
-    return ft.Row(
-        [ft.Container(content, width=None, expand=True,
-                      constraints=ft.BoxConstraints(max_width=max_width))],
-        alignment=ft.MainAxisAlignment.CENTER,
-    )
 
 
 def expansion_handler(opened: set, key: str, on_open: Callable[[], None] | None = None):

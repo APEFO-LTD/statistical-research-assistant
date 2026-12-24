@@ -127,6 +127,52 @@ async function typeCheck(url, text, label = '') {
   }
 }
 
+// rapid: types <text> into the field without any pause, then a word in the
+//   middle of it: every letter must be there and the caret where it was; the
+//   text must still be there after another question was looked at.
+async function rapidCheck(url, text, label, other) {
+  const { browser, page } = await openPage(url);
+  try {
+    const locate = () => page.evaluate((wanted) => {
+      const e = Array.from(document.querySelectorAll('input, textarea'))
+        .find((n) => n.getAttribute('aria-label') === wanted);
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return { x: r.x + Math.min(r.width / 2, 200), y: r.y + Math.min(r.height / 2, 20) };
+    }, label);
+    const [field] = await awaited(page, async () => {
+      const found = await locate();
+      return found ? [found] : [];
+    });
+    if (!field) throw new Error(`no text field ${label}`);
+    await page.mouse.click(field.x, field.y);
+    await page.waitForTimeout(800);
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(text);
+    for (let i = 0; i < 9; i += 1) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type(' (middle)');
+    await page.waitForTimeout(1500);
+    const shown = () => page.evaluate(() => (document.activeElement || {}).value || null);
+    const typed = await shown();
+    const wanted = `${text.slice(0, -9)} (middle)${text.slice(-9)}`;
+    // Another question, and back to this one: it is found by its new wording.
+    const elsewhere = await nodeByLabel(page, other);
+    await page.mouse.click(elsewhere.x, elsewhere.y);
+    await page.waitForTimeout(1500);
+    const back = await nodeByLabel(page, wanted.slice(0, 20));
+    if (!back) throw new Error('the list does not show the new wording');
+    await page.mouse.click(back.x, back.y);
+    await page.waitForTimeout(1500);
+    const again = await locate();
+    await page.mouse.click(again.x, again.y);
+    await page.waitForTimeout(600);
+    const later = await shown();
+    return { wanted, typed, later, kept_everything: typed === wanted && later === wanted };
+  } finally {
+    await browser.close();
+  }
+}
+
 // ticks: ticks every box on the page, one after another, and reports what the
 //   boxes show when the program has handled them all.
 async function ticksCheck(url, pause = 500) {
@@ -574,6 +620,7 @@ async function affordanceCheck(url, targets) {
   }
   const result = mode === 'scroll' ? await scrollCheck(url)
     : mode === 'ticks' ? await ticksCheck(url)
+    : mode === 'rapid' ? await rapidCheck(url, text, fieldLabel, anchor)
     : mode === 'list' ? await listCheck(url, text, ' (edited)', fieldLabel || undefined,
                                          anchor || undefined)
       : await typeCheck(url, text, fieldLabel);

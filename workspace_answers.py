@@ -24,6 +24,7 @@ from dataclasses import replace
 
 import flet as ft
 
+from questionnaire_logic import SIGNS
 import response_sets as rs
 import workspace_components as wc
 import workspace_tokens as tk
@@ -34,7 +35,6 @@ METHOD = "multiple_response"
 LOOKED_AT = 5000                # rows read to suggest a question; the count reads all
 SHOWN_CODES = 12
 MANY = 0.2                      # this share of rows without an answer: were all asked?
-OPERATORS = {"equals": "=", "not_equals": "≠", "greater": ">", "less": "<"}
 
 
 def roles_of(definition: rs.ResponseSet, group: str | None = None) -> dict:
@@ -80,7 +80,7 @@ def definition_rows(ui, text: str) -> list[tuple[str, str]]:
     if d.asked:
         value = d.asked["value"]
         value = ", ".join(map(str, value)) if isinstance(value, (list, tuple)) else value
-        sign = OPERATORS.get(d.asked["operator"], "=")
+        sign = SIGNS.get(d.asked["operator"], "=")
         found.append((ui.t("answers.asked"), f"{d.asked['column']} {sign} {value}"))
     return found
 
@@ -733,6 +733,6 @@ class AnswersCard:
                 data=f"answers-asked-{code}") for code in codes], wrap=True, spacing=tk.SPACE_4,
                 run_spacing=0))
         elif rule:
-            found.append(wc.caption(ui, f"{rule['column']} {OPERATORS.get(rule['operator'], '')} "
+            found.append(wc.caption(ui, f"{rule['column']} {SIGNS.get(rule['operator'], '')} "
                                         f"{rule['value']}", data="answers-asked-rule"))
         return found

@@ -201,6 +201,7 @@ class JourneyTests(Case):
         self.assertEqual(ws.find("editor-none").value, "None of these")
         self.assertNotIn("None of these", ws.find("editor-options").value)
         # The preview behaves as the published form.
+        ws.segment("q-mode", "preview")
         for option in ("AI assistant", "None of these"):
             ws.check(f"answer-sources-{option}")
         self.assertFalse(ws.find("answer-sources-AI assistant").value)

@@ -6,8 +6,9 @@ No networking or automatic upload is performed by this module.
 """
 
 from contextlib import closing
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -33,6 +34,18 @@ class SurveyDefinition:
     title: str
     description: str
     questions: tuple[dict[str, Any], ...]
+    # Its version and where it comes from (docs D45); empty for a questionnaire
+    # that was published before versions were kept.
+    about: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def version(self) -> int:
+        return int(self.about.get("version") or 1)
+
+    @property
+    def family(self) -> str:
+        """The first version of the same questionnaire."""
+        return str(self.about.get("family") or self.survey_id)
 
 
 def _check_condition(condition, earlier: dict[str, dict]) -> dict | None:
@@ -354,10 +367,26 @@ def _database(root: Path, survey_id: str) -> Path:
     return root / f"survey_{survey_id}.sqlite3"
 
 
+def fingerprint(title: str, description: str, questions: list[dict[str, Any]]) -> str:
+    """The same for the same content, whoever published it and when."""
+    content = {"title": str(title).strip(), "description": str(description).strip(),
+               "questions": validate_questions(list(questions))}
+    text = json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def next_version(root: str | Path, family: str) -> int:
+    """The number of the version that would be published after the others."""
+    return 1 + max((s.version for s in list_surveys(root) if s.family == family), default=0)
+
+
 def create_survey(
     root: str | Path, title: str, description: str,
-    questions: list[dict[str, Any]],
+    questions: list[dict[str, Any]], *, about: dict[str, Any] | None = None,
 ) -> SurveyDefinition:
+    """Publish a questionnaire on this computer. It never changes after this.
+    ``about``: its ``family`` and ``version`` when it follows a published one,
+    and what is known of its source."""
     title = str(title).strip()
     description = str(description).strip()
     if not 3 <= len(title) <= 120 or len(description) > 2000:
@@ -366,7 +395,10 @@ def create_survey(
     directory = Path(root).expanduser().resolve()
     directory.mkdir(parents=True, exist_ok=True)
     survey_id = uuid.uuid4().hex
-    definition = SurveyDefinition(survey_id, title, description, tuple(items))
+    about = {"family": survey_id, "version": 1, **(about or {}),
+             "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "fingerprint": fingerprint(title, description, items)}
+    definition = SurveyDefinition(survey_id, title, description, tuple(items), about)
     path = _database(directory, survey_id)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute(
@@ -381,6 +413,11 @@ def create_survey(
             "INSERT INTO survey VALUES (?, ?, ?, ?)",
             (survey_id, title, description, json.dumps(items, ensure_ascii=False)),
         )
+        # A table of its own: a program from before reads the others as ever.
+        db.execute("CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        db.executemany("INSERT INTO about VALUES (?, ?)",
+                       [(key, json.dumps(value, ensure_ascii=False))
+                        for key, value in about.items()])
     return definition
 
 
@@ -392,11 +429,16 @@ def get_survey(root: str | Path, survey_id: str) -> SurveyDefinition:
         row = db.execute(
             "SELECT id, title, description, questions_json FROM survey"
         ).fetchone()
+        try:
+            about = {key: json.loads(value)
+                     for key, value in db.execute("SELECT key, value FROM about")}
+        except (sqlite3.OperationalError, ValueError):
+            about = {}                      # published before versions were kept
     if not row or row[0] != survey_id:
         raise ValueError("Survey definition is missing or inconsistent.")
     return SurveyDefinition(
         row[0], row[1], row[2],
-        tuple(validate_questions(json.loads(row[3]))),
+        tuple(validate_questions(json.loads(row[3]))), about,
     )
 
 

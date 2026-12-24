@@ -256,6 +256,7 @@ class ProjectHub:
         for name in ("analyze", "results", "reports"):
             self.app.pages[name].reset()
         self.app.pages["project"].hypotheses.reset()
+        self.app.pages["questionnaires"].project_changed()
         # The previous project's export outcome (review integration F3), and
         # what else the Data page said about its data.
         self.app.pages["data"].forget_messages()
@@ -646,21 +647,27 @@ class ProjectPage:
         app.render()
 
     # ------------------------------------------------------- questionnaires
+    def _continue_draft(self, draft_id: str) -> None:
+        self.app.pages["questionnaires"].open_draft(draft_id)
+        self.app.navigate("questionnaires")
+
     def _questionnaires(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        builder = app.pages["questionnaires"]
+        page = app.pages["questionnaires"]
         rows: list[ft.Control] = []
-        if builder.draft:
+        for number, draft in enumerate(page.project_drafts()[:5]):
             rows.append(ft.Row([
                 ft.Icon(ft.Icons.EDIT_NOTE, size=18, color=ui.p.text_secondary),
-                ft.Column([wc.text(ui, builder.title or ui.t("q.untitled"), tk.TYPE_BODY,
+                ft.Column([wc.text(ui, draft.title or ui.t("q.untitled"), tk.TYPE_BODY,
                                    weight=ft.FontWeight.W_600),
-                           wc.caption(ui, count_text(ui.language, len(builder.draft), "questions"))],
+                           wc.caption(ui, count_text(ui.language, len(draft.questions),
+                                                     "questions"))],
                           spacing=2, expand=True),
-                wc.chip(ui, ui.t("q.unsaved"), "warning", icon=ft.Icons.EDIT_NOTE),
-                wc.button(ui, ui.t("next.continue_draft"), lambda e: app.navigate("questionnaires"),
-                          kind="quiet", data="project-draft-open"),
-            ], vertical_alignment=ft.CrossAxisAlignment.CENTER, data="project-draft"))
+                wc.chip(ui, ui.t("q.draft_badge"), "warning", icon=ft.Icons.EDIT_NOTE),
+                wc.button(ui, ui.t("next.continue_draft"),
+                          lambda e, i=draft.id: self._continue_draft(i),
+                          kind="quiet", data=f"project-draft-open-{number}"),
+            ], vertical_alignment=ft.CrossAxisAlignment.CENTER, data=f"project-draft-{number}"))
         try:
             from survey_storage import list_surveys, response_count
 
@@ -668,7 +675,6 @@ class ProjectPage:
             surveys = [s for s in list_surveys(app.survey_root) if s.survey_id in linked]
         except Exception:
             surveys = []
-        page = app.pages["questionnaires"]
         for survey in surveys:
             count = response_count(app.survey_root, survey.survey_id)
             details = ft.Row([

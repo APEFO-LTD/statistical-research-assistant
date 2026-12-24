@@ -143,6 +143,7 @@ class PdfQuestionnaireToAnalysisJourney(unittest.TestCase):
         builder = ws.app.pages["questionnaires"]
         self.assertEqual(len(builder.draft), 20)
         self.assertTrue(all(q["kind"] == "rating_scale" for q in builder.draft))
+        ws.segment("q-mode", "preview")
         radios = [c for c in ws.controls() if isinstance(c, ft.RadioGroup)]
         self.assertEqual(len(radios), 20)
         self.assertFalse(ws.has_text("Your answer"))
