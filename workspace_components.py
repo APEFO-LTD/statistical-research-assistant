@@ -400,13 +400,16 @@ def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None,
 
 def facts(ui: Ui, pairs: Iterable[tuple[str, str, str | None]], *, data=None) -> ft.Container:
     """What a page is about, on one line: (label, value, data of the value).
-    A long value is cut with an ellipsis and is whole in its tooltip."""
+    Of a long value the beginning and the end are shown; the tooltip has it
+    whole. (Flutter cuts selectable text without an ellipsis.)"""
+    def short(value: str) -> str:
+        return value if len(value) <= 44 else f"{value[:28]}…{value[-15:]}"
+
     return ft.Container(
         ft.Row([ft.Row([caption(ui, label),
-                        ft.Container(text(ui, value, tk.TYPE_BODY, weight=ft.FontWeight.W_600,
-                                          max_lines=1, data=name),
-                                     tooltip=value if len(value) > 40 else None,
-                                     width=min(380, ui.size(8 * len(value) + 8)))],
+                        ft.Container(text(ui, short(value), tk.TYPE_BODY, selectable=True,
+                                          weight=ft.FontWeight.W_600, data=name),
+                                     tooltip=value if short(value) != value else None)],
                        spacing=tk.SPACE_2, tight=True) for label, value, name in pairs],
                wrap=True, spacing=tk.SPACE_5, run_spacing=tk.SPACE_1),
         bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"), data=data,
