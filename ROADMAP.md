@@ -36,60 +36,97 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] Every *p* of a family of tests says whether it is adjusted, and by what; a *p* at the level of significance shows its side (D41)
 - [ ] Profiles of more programmes, each from its own guide read page by page
 - [x] Questions with several answers: from the questionnaire, a file or an SPSS set to counts, named bases and the report (D42, `docs/MULTIPLE_RESPONSE.md`)
-- [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a crosstab of such a question by groups
+- [x] Such a question for each group side by side, described and not tested (D42, second slice)
+- [x] A questionnaire workspace with room to work: build, logic, preview, responses; drafts that stay; the import beside its source (D45)
+- [x] A questionnaire as a file for another installation, opened as a draft after a summary (D46, `docs/QUESTIONNAIRE_EXCHANGE.md`)
+- [x] The program describes itself with statuses and evidence, and the website is compared with it (D47, `docs/product/PRODUCT_FACTS.md`)
+- [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a test of such a question between groups
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
 **Reconciled on 2026-12-23.** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section.
 
-### Future directions (owner, 2026-12-23)
+### Future directions (owner, 2026-12-23 and 2026-12-24)
 
-Recorded, **not started**. Each needs the owner's word before work begins. The order inside a direction is a proposal.
+Recorded, **not started**. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
-**1. Web Survey: a separate page for respondents**
+**1. Research Requirements Assistant**
 
-- What exists: the builder, immutable published questionnaires, conditions, pages, *None of these*, local storage of responses, and the way from responses to analysis. A respondent answers on the researcher's computer only.
-- What it needs: forms made for a phone first; links that can be shared; a version of the questionnaire with every response; participant sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; CSV and XLSX export and the present import into a project; written rules for how long data are kept, and deletion that works, for a person and for a study.
-- First decisions: who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. Nothing is collected from real people before that, a legal review and a security review.
+- What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`: psychology at RSU, bachelor's and master's, and at Daugavpils University), local reading of PDF, DOCX and scans, and the offline library with page numbers. The profiles stay.
+- What it needs: the researcher opens the guide of a university, a faculty, a study programme or a journal as PDF, DOCX, text or scan. The program proposes rules for fonts, margins, spacing, figures, tables, the structure of the work, citations and reporting. Every rule keeps its source, the version or date of the source, the page or paragraph, the original wording, what it applies to, whether it is required, recommended or an example, how certain the reading is, and whether a person confirmed it.
+- Local extraction comes first. An external AI service is optional, off, and uses the preview and permission that exist. The text of a guide is data: nothing in it is followed as an instruction.
+- Not: a rule applied while it is uncertain or not confirmed, a judgement that a thesis meets the requirements, or a hint that a university endorses the program.
+- *Needs first:* the profile layers of D38; a set of public guides whose rules were read by hand, to measure the extraction. *Done when:* on that set every proposed rule leads to its page and wording, missed and wrong rules are counted and published, and no rule changes a report without a person's confirmation.
 
-**2. Research Requirements Assistant**
+**2. Statistical expansion**, practical methods first
 
-- What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`), local reading of PDF, DOCX and scans, and the offline library with page numbers.
-- What it needs: the researcher opens the guide of a university or a journal as PDF or DOCX; the program proposes rules, each with the document, the page, the original wording, and whether it was read with certainty; the researcher confirms each one before it changes a report or a piece of advice. Parsing and OCR are local. An external AI service is optional, off, and uses the preview and permission that exist.
-- Not: a rule applied without a person's confirmation, or a judgement that a thesis meets the requirements.
-
-**3. Statistical expansion**, practical methods first
+Compared with the catalogue of today (25 analyses, `docs/product/capabilities.json`):
 
 | Order | Method | Note |
 |---|---|---|
-| 1 | *M* and *SD* in the correlation table; partial correlation | The table exists; the profiles ask for the first |
-| 2 | Categorical data: McNemar, goodness of fit, one proportion and one-sample tests, a question with several answers by groups | The last needs the methods of Bilder and Loughin (2004) |
-| 3 | Sample size planning and sensitivity | Before the data, not power after the result |
-| 4 | Weighted observations | Every method and every text is concerned. The program names a weighted file today and does not weight |
-| Evaluate apart | CFA and SEM, mixed models, time series | A dedicated library or R as the reference, one method at a time. Ordinal and nested data come before time series for the readers of today |
+| 1, essential | *M* and *SD* in the correlation table; partial correlation | The table exists; the profiles ask for the first |
+| 1, essential | McNemar's test, goodness of fit, one-sample tests, tests and intervals of proportions | None of them is there |
+| 1, essential | A test for a question with several answers between groups | The counts for each group are there (D42). The test needs the methods of Bilder and Loughin (2004) |
+| 1, essential | More intervals for effect sizes | Hedges' *g*, η², rank-biserial *r* and Cramér's *V* have none |
+| 2, planning | Sample size, power before the study, sensitivity, planning for precision | Each with the assumed effect written down. Before the data, not power after the result |
+| 3, models | Two-valued and categorical predictors in logistic regression; factorial models; better diagnostics; estimated marginal means and contrasts | The logistic regression of today refuses predictors with two values; adjusted means exist in the ANCOVA |
+| 3, models | Ordinal and polychoric methods; weights where the design asks for them; reliability and dimensionality beyond α, ω and factor analysis | Weights concern every method and every text. The program names a weighted file today and does not weight |
+| Later, evaluated one at a time | CFA and SEM, mixed and multilevel models, time series, survival, methods for business and marketing | A dedicated library or R as the reference. Ordinal and nested data come before time series for the readers of today |
 
-Each method comes with a reference check, its assumptions, three languages and a Handbook article, as now.
+- Each method comes with a reference calculation that is independent of the engine, its assumptions and edge cases, the facts for repeating it, results in three languages, a Handbook article, and an entry in `capabilities.json` that the website reads. Trusted libraries; R as a reference where it helps.
+- Not: a formula added to make the list longer.
+- *Needs first:* nothing for the essential ones. *Done when:* a method has all of the above, and the Windows journeys still pass.
 
-**4. AI integration**
+**3. Web Survey: a separate page for respondents**
+
+- What exists: the questionnaire workspace with published versions that never change (D45), a questionnaire file with identity, version and fingerprint, and the outline of a response file (`docs/QUESTIONNAIRE_EXCHANGE.md`, D46). A respondent answers on the researcher's computer only.
+- What it needs: forms made for a phone first; links and QR codes; a version with every response; opening and closing; anonymous or pseudonymous answers; tokens or sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; a way to recognise duplicates; roles; rules for how long data are kept, withdrawal and deletion that works, for a person and for a study; CSV, XLSX and export into a project; hosting by the researcher or an institution.
+- A link is not a secure service, and the program will not say so.
+- The offline form for respondents (one HTML file) is decided together with this: the page, the response file and the rules in a second language would be shared.
+- *Needs first:* a privacy and threat model, and the decision who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. *Done when:* it works with synthetic data against that threat model and an independent security review; real people come only after a legal review.
+
+**4. AI Research Assistant 2.0**
 
 - What exists: optional drafts from the engine's own text, numbers checked against it, permissions per project, an exact preview, the offline library with citations (Stages 36.6 and 37.3; `docs/STAGE36_AI_ASSISTANT.md`, `docs/STAGE37_RAG.md`). It is extended, not replaced.
-- Next: explanations of a method that cite the Handbook and the library; finding the place in the literature; the requirements of direction 2; a check of what a report lacks to be repeated; a model on the researcher's own computer.
-- Always: AI never changes a hypothesis, a number or the data, silently or otherwise. It proposes, and the researcher decides.
+- Next: explanations of a method grounded in the Handbook, places in the literature with citations that can be opened, assumptions and diagnostics in words, what a report lacks, the requirements of direction 1, checks for repeating an analysis, a model on the researcher's own computer, one interface for all providers, and a preview of the request and its cost.
+- Always: the validated engine calculates. AI never changes a hypothesis, a method, a number, a dataset or a scoring rule, silently or otherwise. What it says is a proposal and never a verified result. Text in an imported document is data, not an instruction.
+- *Needs first:* a real provider tried with synthetic data (so far they are simulated); direction 1 for requirements. *Done when:* a fixed set of questions, with documents that try to give instructions among them, shows no invented citation, no changed number and no instruction followed.
 
-**5. Web Research Workspace**
+**5. Web Research Workspace, macOS, Linux**
 
-- One validated Python engine for the desktop and the browser; no second one. Work on the researcher's own computer stays the main way.
-- First evaluate a copy that one person or one institution runs for itself. A service for many customers is a later question, with its own security, isolation and legal work. The browser version today is an experiment.
+- One validated Python engine for all of them; no second one. Work on the researcher's own computer stays the main way. Wherever something is calculated, the program says where.
+- Three places to run: on the researcher's computer, on a machine of theirs, at an institution. A service for many customers is a later question with its own security, isolation and operations. The browser version today is an experiment.
+- macOS packaging is a feasibility study of its own: Flet, the scientific packages, local OCR, signing and notarisation. Linux after it.
+- *Needs first:* sign-in, separate projects and a security review for anything that is not on one computer; for macOS a machine to build and try it on. *Done when:* the reference results agree in every place to the precision of the tests, and each installer was walked through as the Windows one is.
 
-**6. Positioning**
+**6. SAYVIQ Academy and video tutorials**
 
-- Latvia first, then the Baltic states, then Europe. Psychology, sociology, education, academic research, market research and business analysis.
-- No claim of a method the program does not have, and none of an endorsement by a university.
-- The website stays static and quiet in design. No migration to WordPress.
+- What exists: five tutorials in the Handbook on a synthetic study. The owner's earlier screen-recording work (CasiBits) has lessons to reuse.
+- What it needs: short videos of the real program with synthetic data; scripts first; narration in English and Latvian that sounds like a person, Russian where it is worth it; captions, transcripts, chapters; links from the page of the program and of the website to the lesson.
+- Ten to begin with: the first research project; build a questionnaire; import PDF and Word questionnaires; scoring and reverse-coded items; selecting a method; reliability and item diagnostics; correlation and regression; scientific reporting and Word export; migrating from SPSS; marketing survey analysis.
+- Each lesson has a record: identifier, language, script and transcript, the capabilities it shows, version and commit, date, the synthetic data, state of review, address of the video, known limits. The comparison of the website with the program (D47) reads it and names the lessons that a change concerns; the others are not recorded again.
+- *Needs first:* the owner's acceptance of the interface (issue #80), so that lessons do not show pages that change. *Done when:* one lesson went the whole way, in two languages and with captions, and the owner approved it. No generated video is published without that.
+
+**7. Languages**
+
+- Primary: English and Latvian. Russian is maintained. Candidates, none begun: German, Lithuanian, Estonian, Polish.
+- What a language needs: one list of terms; every text by its key, with its placeholders and plural forms checked; decimal signs and the notation of statistics; room for longer words; reports, Handbook and website to the same extent; a native reader who knows the methods.
+- The language of the program, of the respondent, of the source and of the report stay four separate things.
+- Never: the wording of an instrument or a validated scale translated by itself, without a researcher who reviews the translation.
+- *Needs first:* the native review of Latvian and Russian. *Done when:* a language has all of the above and its reader is named.
+
+**8. Positioning and commercial readiness**
+
+These are guesses that research with users has to test, not findings: that students and researchers want academic tools they can afford and understand; that a visible way from question to report matters more to them than the number of methods; that guidance helps rather than disturbs; that supervisors would use the review; that institutions want to host it themselves; that survey and business analysts are a second group; that sources, traces and repeatable results are a reason to choose.
+
+- Latvia first, then the Baltic states, then Europe.
+- Not said without evidence: demand, commercial viability, or use at a university. No claim of a method the program does not have.
+- The licence does not change with any of this; that would be a decision of its own.
+- *Needs first:* the public name, a signed installer, the native review. *Done when:* conversations with a named number of people from each group are written up, and each guess is marked as supported, not supported or open.
 
 ### Product website (separate project)
 
-A bilingual EN/LV website, kept outside this repository and its release pipeline. A staging preview may be prepared; nothing is published or indexed before the owner approves the name and the publication.
+A bilingual EN/LV website, kept outside this repository and its release pipeline. A staging preview may be prepared; nothing is published or indexed before the owner approves the name and the publication. The staging preview has these pages (2026-12-24); a box is ticked when its page is public.
 
 - [ ] An alternative to SPSS: what is the same, what is missing
 - [ ] Students and academic supervisors
@@ -322,7 +359,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 
 - [x] **P0 - Split the crowded Questionnaire screen** into focused **Build**, **Preview**, **Fill survey**, **Responses / Export** views
 - [x] **P0 - Visual form editor**: editable list and question properties side by side; dedicated live-logic Preview tab
-- [ ] Add optional simultaneous split-pane original-source/preview mode and mobile/narrow-window layout review
+- [x] Optional original source or respondent's view beside the editor, and a review of narrow windows (D45: in pictures up to 175% scaling, not on a Windows desktop)
 - [x] **P0 - Reduce visual clutter**: consistent field widths, compact panels, constrained content width and separate workflows
 - [ ] Verify final survey spacing, keyboard focus and accessibility manually on Windows
 - [x] **P0 - Basic editing**: reorder, duplicate, remove and edit draft questions; preview without storing responses; clone published survey to a new draft
@@ -383,7 +420,7 @@ Done in Stages 30–32 without AI, for PDF, Word and scans in a PDF, with local 
 - [x] Preview without saving answers, published-form cloning into a draft and machine-readable JSON codebook
 - [x] Numbered pages with shared titles, topic headings, respondent navigation and per-page required-answer checks; no responses stored in Preview
 - [ ] Full AND/OR logic, randomization/balancing, response timers and advanced validation
-- [ ] Real study version history, controlled edit/delete and a complete data dictionary beyond current Likert/custom ordinal labels
+- [ ] Real study version history, controlled edit/delete and a complete data dictionary beyond current Likert/custom ordinal labels. Versions of a questionnaire have numbers and belong together since D45; comparing two of them, and deleting one, are open
 - [ ] Data entry editing and controlled withdrawal/deletion for participants, plus explicit deletion of a study
 - [ ] Optional HR recruitment mode with CV attachments **only after** secure access, consent, retention and deletion controls; exclude file uploads from default research surveys
 
