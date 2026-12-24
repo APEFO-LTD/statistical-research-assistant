@@ -40,11 +40,18 @@ The sample dataset *Students* (`sample_students.csv`), the columns `sources_1` t
 
 *Why do you work?* (`work_reasons_1` to `work_reasons_4`) was asked only of the {{mr.work_asked}} students with a job; {{mr.work_answered}} of them answered, and they are the base.
 
+## Groups side by side
+
+*Also for each group of* adds a column for every group, here for every `programme`. Each group has its own base: the first row says how many of its people answered, and the percentages are of them. Every percentage has its interval. A group of fewer than ten people is named, because there one person changes a percentage by more than ten points.
+
+> The university library was used by {{mr.psychology_pct|local}}% of the psychology students (*n* = {{mr.psychology_n}}) and by {{mr.business_pct|local}}% of the business students (*n* = {{mr.business_n}}) who answered. The difference was not tested.
+
+The table describes the groups; it does not compare them. Two intervals side by side are not a test. To test a difference, take one answer: its column is a variable with two values. See [Two categorical variables](chi-square.md), and [Many tests at once](multiple-tests.md) if you test several answers. A test of the whole question needs other methods [@bilder2004], which the program does not have.
+
 ## What the numbers do not say
 
 - Each interval is for one percentage. It is Wilson’s score interval [@wilson1927], which does better than the textbook formula, above all in small samples [@brown2001].
 - One person gives several answers, so the answers are not independent. An ordinary chi-square test on the counts of the answers is not valid [@bilder2004], and the program does not offer it.
-- To compare groups, take one answer: its column is a variable with two values. See [Two categorical variables](chi-square.md), and [Many tests at once](multiple-tests.md) if you compare several answers.
 
 > [!WARNING]
 > An answer that only one or two people chose can reveal who they are. Join rare answers before you share the table.

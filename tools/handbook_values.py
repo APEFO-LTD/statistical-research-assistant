@@ -341,7 +341,7 @@ def compute() -> dict[str, list]:
     put("mod.p", crossed.p, "p")
     # ------------------------------------- a question with several answers (D42)
     from data_loader import load_dataset_with_report
-    from response_sets import analyze
+    from response_sets import analyze, group_counts
 
     students, report = load_dataset_with_report(STUDENTS)
     sources, reasons = (analyze(students, one) for one in report.response_sets)
@@ -360,6 +360,12 @@ def compute() -> dict[str, list]:
     put("mr.none_pct", number(sources, "nothing").value, "f1")
     put("mr.work_asked", reasons.sample["n_total"], "n")
     put("mr.work_answered", reasons.sample["n_used"], "n")
+    where = report.response_sets[0]
+    library = [a.label for a in where.answers].index("University library")
+    groups = {g.label: g for g in group_counts(students, where, "programme", "answered")[0]}
+    for key, name in (("psychology", "Psychology"), ("business", "Business")):
+        put(f"mr.{key}_n", groups[name].people, "n")
+        put(f"mr.{key}_pct", 100 * groups[name].counts[library] / groups[name].people, "f1")
     return dict(sorted(out.items()))
 
 

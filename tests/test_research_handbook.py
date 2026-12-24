@@ -422,6 +422,9 @@ class ScientificWordingTests(unittest.TestCase):
         ("several-answers", "The table cannot tell you which", "a 0 is a missing answer"),
         ("several-answers", "Say in words who is in the base", ""),
         ("several-answers", "An ordinary chi-square test on the counts of the answers is not valid", ""),
+        ("several-answers", "The table describes the groups; it does not compare them", ""),
+        ("build-questionnaire", "They were *not asked*, and that is not a missing answer", ""),
+        ("build-questionnaire", "Permission to use an instrument is not permission to pass it on", ""),
         ("about-handbook", "No independent methodologist has reviewed the text yet", "Every worked example uses one"),
     )
 

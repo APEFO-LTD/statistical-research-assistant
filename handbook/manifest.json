@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "1.2",
- "date": "2026-12-23",
+ "version": "1.3",
+ "date": "2026-12-24",
  "parts": [
   {
    "id": "start",
@@ -143,6 +143,7 @@
    },
    "articles": [
     "choose-questionnaire",
+    "build-questionnaire",
     "scale-scoring",
     "reliability",
     "item-analysis",
@@ -483,7 +484,7 @@
   "data/preview": "prepare-file",
   "data/prepare": "missing-data",
   "data/export": "spss-files",
-  "questionnaires": "choose-questionnaire",
+  "questionnaires": "build-questionnaire",
   "import": "choose-questionnaire",
   "analyze": "choose-method",
   "results": "confidence-intervals",

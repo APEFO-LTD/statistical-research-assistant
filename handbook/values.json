@@ -734,6 +734,14 @@
    140,
    "n"
   ],
+  "mr.business_n": [
+   35,
+   "n"
+  ],
+  "mr.business_pct": [
+   20.0,
+   "f1"
+  ],
   "mr.course_high": [
    70.879078,
    "f1"
@@ -756,6 +764,14 @@
   ],
   "mr.none_pct": [
    2.255639,
+   "f1"
+  ],
+  "mr.psychology_n": [
+   46,
+   "n"
+  ],
+  "mr.psychology_pct": [
+   65.217391,
    "f1"
   ],
   "mr.work_answered": [

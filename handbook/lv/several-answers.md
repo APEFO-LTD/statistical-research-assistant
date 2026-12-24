@@ -40,11 +40,18 @@ Parauga datu kopa *Studenti* (`sample_students.csv`), kolonnas `sources_1` līdz
 
 *Why do you work?* (`work_reasons_1` līdz `work_reasons_4`) jautāja tikai {{mr.work_asked}} studentiem, kas strādā; {{mr.work_answered}} no viņiem atbildēja, un viņi ir bāze.
 
+## Grupas līdzās
+
+*Arī katrai grupai pēc* pievieno kolonnu katrai grupai, šeit – katrai studiju programmai (`programme`). Katrai grupai ir sava bāze: pirmā rinda rāda, cik tās cilvēku atbildēja, un procenti ir no viņiem. Pie katras procentu vērtības ir intervāls. Grupa, kurā ir mazāk nekā desmit cilvēku, tiek nosaukta, jo tajā viens cilvēks maina procentus vairāk nekā par desmit punktiem.
+
+> Universitātes bibliotēku izmantoja {{mr.psychology_pct|local}}% psiholoģijas studentu (*n* = {{mr.psychology_n}}) un {{mr.business_pct|local}}% uzņēmējdarbības studentu (*n* = {{mr.business_n}}), kas atbildēja uz jautājumu. Atšķirība nav pārbaudīta ar testu.
+
+Tabula grupas apraksta, nevis salīdzina. Divi intervāli līdzās nav tests. Lai pārbaudītu atšķirību, ņemiet vienu atbildi: tās kolonna ir mainīgais ar divām vērtībām. Skatiet [Divi kategoriāli mainīgie](chi-square.md) un, ja pārbaudāt vairākas atbildes, [Daudzi testi uzreiz](multiple-tests.md). Visa jautājuma pārbaudei vajadzīgas citas metodes [@bilder2004], kuru programmā nav.
+
 ## Ko skaitļi nepasaka
 
 - Katrs intervāls ir par vienu procentu vērtību. Tas ir Vilsona intervāls [@wilson1927], kas ir labāks par mācību grāmatu formulu, īpaši nelielās izlasēs [@brown2001].
 - Viens cilvēks dod vairākas atbildes, tāpēc atbildes nav neatkarīgas. Parasts hī kvadrāta tests ar atbilžu skaitiem neder [@bilder2004], un programma to nepiedāvā.
-- Lai salīdzinātu grupas, ņemiet vienu atbildi: tās kolonna ir mainīgais ar divām vērtībām. Skatiet [Divi kategoriāli mainīgie](chi-square.md) un, ja salīdzināt vairākas atbildes, [Daudzi testi uzreiz](multiple-tests.md).
 
 > [!WARNING]
 > Atbilde, ko izvēlējās tikai viens vai divi cilvēki, var atklāt, kas viņi ir. Pirms dalāties ar tabulu, apvienojiet retās atbildes.

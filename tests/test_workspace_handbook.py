@@ -461,6 +461,10 @@ class TutorialTests(_Case):
             ("next.add_hypothesis_button", {"q": 1}), "plan.save",
             ("next.create_analysis_button", {"h": 1}), "results.view.checks",
             "results.add_report", "nav.reports", "reports.export_docx", "project.backup"),
+        "build-questionnaire": (
+            "nav.questionnaires", "q.mode.build", "q.mode.logic", "q.mode.preview",
+            "q.mode.responses", "q.find", "q.publish", "q.new_version", "qfile.save"),
+        "several-answers": ("answers.by_groups",),
     }
 
     @classmethod

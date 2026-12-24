@@ -20,7 +20,7 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 
 ### Milestones
 
-- [x] **Research Handbook** (D29, corrected and cited in D41): 57 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
+- [x] **Research Handbook** (D29, corrected and cited in D41): 58 articles in EN, LV and RU, offline search, the article beside the work, five tutorials on a synthetic study, three PDF manuals from the same source (`docs/HANDBOOK.md`)
 - [x] Inventory of the requirements of LU, RSU, RTU and DU, and the design of optional profiles (D31, `docs/ACADEMIC_REQUIREMENTS.md`)
 - [x] SPSS interoperability: what works, what is lost, what was not tested; a file weighted in SPSS says so (D30, `docs/SPSS_INTEROPERABILITY.md`)
 - [ ] The owner's manual acceptance on Windows (issue #80 stays open for it)
