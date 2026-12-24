@@ -1133,3 +1133,28 @@ GitHub reported CVE-2026-150312 in `pypdf` before 7.2.0 on 2026-12-22: a small P
 A scale read from a document stays a proposal: the researcher confirms its labels and codes before anything is imported, as before.
 
 **Pinned by** `SpacingRepairTests` in `tests/test_brief_cope_import.py`, `GeometryMatrixTests` in `tests/test_matrix_reconstruction.py`, `ScientificQuestionnaireTests` in `tests/test_scientific_survey_import.py`, `HostileFileTests` in `tests/test_library_hardening.py` and `LockFileTests` in `tests/test_build_lock.py`.
+
+## D49. The import page speaks the language of the interface (owner)
+
+The page itself was translated, but what the importer writes was not: its notes at a question ("Shared scale s1 (…) from header+matrix evidence on page 2 — proposed, not verified."), the warnings of a form, the problems of a scale, the reasons why a review or a file is refused. The owner asked for them after D48.
+
+**Decisions**
+
+- **The review keeps the English texts, and the page translates them when it shows them,** as the results do (D35). The classic interface shows them as they are, and the program looks for some of them by their words ("Edited manually", "not a shared scale"). A saved review stays readable in any language.
+- **One table, `import_wording.SENTENCES`:** 162 sentences, each beside its English original, recognised as a whole by `result_language.Wording`. Numbers and the words of the document go over as they are. A sentence that is not in the table stays in English as a whole.
+- **English has plain words too** where the importer's sentence names what only the program knows ("matrix pdf_text_layer-p1 row r1") or sends the reader to the classic interface ("Response scale review"). The three languages say the same thing.
+- **Nothing can be forgotten silently.** A test reads the source of the importer and fails when it finds a text without a translation; what never reaches this page is listed in the test with the reason. In the other direction, a sentence of the table that no module writes any more fails too.
+- **Why a file cannot be read** is said for a person: damaged, not a PDF, protected by a password, open in another program. The words of a library stand behind it in brackets.
+- **The titles and labels of the document are never translated,** only what the importer adds to a title ("— version unverified", "— part 2"). The section of a draft whose document names none is *Imported questions* in the language of the interface.
+
+**Defects found on the way, repaired as well**
+
+- **A gap in the item numbers was a dead end.** With item 14 missing between 1 and 28 the page asked for its three confirmations, said that everything was ready, and then refused the draft in English; only the classic interface could confirm the gap. The numbers are named now beside *Item count and order match the source*, and that confirmation stands for them. Without it the draft is refused as before.
+- A note went on saying that a scale is not verified after the researcher had confirmed it. It says who confirmed it now.
+- Only the first three warnings of a form were shown, without a word about the others. They are in a folded list below.
+- For a form with its answers after every item the page said *item_block*.
+- The confirmation of the right to use an instrument was cut off at the edge of its card, because a checkbox does not wrap its label. The label is shorter, and what counts as a right stands below it.
+
+**Not done:** an item that the source has and the importer missed cannot be added on this page, only later in the draft. No native speaker has read the texts (`DRAFT_TEXTS.md`).
+
+**Pinned by** `tests/test_import_wording.py`.

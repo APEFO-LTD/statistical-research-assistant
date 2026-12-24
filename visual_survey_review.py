@@ -276,9 +276,10 @@ def _word_font(size: int):
 
 
 def render_word_structure(
-    source: bytes, suffix: str, page_number: int = 1,
+    source: bytes, suffix: str, page_number: int = 1, *, words=str,
 ) -> bytes:
-    """Render a Word text segment as PNG, with honest pagination labeling."""
+    """Render a Word text segment as PNG, with honest pagination labeling
+    (``words`` puts the two lines this program adds in another language)."""
     lines = _visual_word_lines(source, suffix)
     segments = (len(lines) + WORD_LINES_PER_SEGMENT-1) // WORD_LINES_PER_SEGMENT
     if not 1 <= page_number <= segments:
@@ -289,8 +290,8 @@ def render_word_structure(
     font, hint = _word_font(19), _word_font(16)
     canvas.text(
         (50, 28),
-        f"WORD STRUCTURE · segment {page_number}/{segments} "
-        "— not original page layout",
+        words(f"WORD STRUCTURE · segment {page_number}/{segments} "
+              "— not original page layout"),
         fill="#915E2C", font=hint,
     )
     canvas.line([(50, 65), (1050, 65)], fill="#CFD5DD", width=2)
@@ -302,20 +303,20 @@ def render_word_structure(
         y += 32
     if segments > 1:
         canvas.text(
-            (54, height-45), "Use the segment selector for more source text.",
+            (54, height-45), words("Use the segment selector for more source text."),
             fill="#915E2C", font=hint,
         )
     return encode_png(image)
 
 
 def render_document_page(
-    source: bytes, filename: str, page_number: int, *, rotation: int = 0,
+    source: bytes, filename: str, page_number: int, *, rotation: int = 0, words=str,
 ) -> bytes:
     ext = Path(filename).suffix.lower()
     if ext == ".pdf":
         return render_pdf_page(source, page_number, rotation=rotation)
     if ext in {".docx", ".doc"}:
-        return render_word_structure(source, ext, page_number)
+        return render_word_structure(source, ext, page_number, words=words)
     raise ValueError("Document page unavailable.")
 
 

@@ -23,8 +23,8 @@ from tempfile import TemporaryDirectory
 
 from scientific_survey_import import (
     InstrumentCandidate, LegacyDocUnavailable, NoQuestionsFound,
-    ScientificDocumentReview, linked_questions, read_scientific_document,
-    reviewed_draft, scheme_banner,
+    ScientificDocumentReview, acknowledge_missing_items, linked_questions,
+    missing_items_banner, read_scientific_document, reviewed_draft, scheme_banner,
 )
 
 SUFFIXES = {".pdf", ".docx", ".doc"}
@@ -239,9 +239,9 @@ class ImportSession:
         except NoQuestionsFound:
             ocr = None
         except (RuntimeError, ValueError, OSError) as error:
-            detail = " ".join(str(error).split())[:240].rstrip(". ")
+            said = " ".join(str(error).split())
             self._note("ocr_failed", f"{image}; local OCR failed, so {its} questions could not "
-                       f"be read ({detail}).", pages=pages, detail=detail)
+                       f"be read ({said[:240].rstrip('. ')}).", pages=pages, detail=said)
             return review
         found = [row for x in (ocr.instruments if ocr else ()) for row in x.questions]
         known = sum(len(x.questions) for x in (review.instruments if review else ()))
@@ -315,15 +315,18 @@ class ImportSession:
         self.message = " ".join([head, *self.notes])
         return self.message
 
-    def render_page(self, number: int, rotation: int = 0, *, zoom: float = 1.0) -> bytes:
+    def render_page(self, number: int, rotation: int = 0, *, zoom: float = 1.0,
+                    words=str) -> bytes:
         """The page as PNG; ``zoom`` > 1 renders a PDF page with more pixels
-        (for the enlarged viewer) so small print stays sharp."""
+        (for the enlarged viewer) so small print stays sharp. ``words``: the
+        language of what this program writes on the picture of a Word document."""
         from visual_survey_review import render_document_page, render_pdf_page
 
         if zoom > 1.0 and self.filename.lower().endswith(".pdf"):
             return render_pdf_page(self.source, number, scale=min(3.0, 1.4 * zoom),
                                    max_width=int(1300 * zoom), rotation=rotation)
-        return render_document_page(self.source, self.filename, number, rotation=rotation)
+        return render_document_page(self.source, self.filename, number, rotation=rotation,
+                                    words=words)
 
     @property
     def evidence_source(self) -> str:
@@ -447,4 +450,10 @@ class ImportSession:
         problems = self.blockers()
         if problems:
             raise ValueError(" ".join(problems))
-        return reviewed_draft(self.instrument)
+        instrument = self.instrument
+        if missing_items_banner(instrument):
+            # Numbers are missing in the sequence, and the researcher has
+            # confirmed that item count and order match the source: the source
+            # leaves them out too. The page names them beside that question.
+            instrument = acknowledge_missing_items(instrument)
+        return reviewed_draft(instrument)

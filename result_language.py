@@ -363,7 +363,7 @@ class Wording:
         stands alone in it, and every word is a head or a name."""
         if any(_ALONE.fullmatch(part) for part in parts):
             return False
-        catalogue = _language(self.language).sentences
+        catalogue = self._sentence_catalogue()
         known = [part not in self.names and self._one(part, catalogue) is not None
                  for part in parts]
         return any(known) and all(found or part in self.names or same_everywhere(part)
@@ -401,13 +401,18 @@ class Wording:
         return text if found is None else found
 
     # ----------------------------------------------------------- sentences
+    def _sentence_catalogue(self) -> _Catalogue:
+        """The sentences that are recognised (the importer has others: import_wording)."""
+        return _language(self.language).sentences
+
     def _text(self, text: str) -> str | None:
         """``text`` when every sentence of it is recognised, else None."""
-        found = self._one(text, _language(self.language).sentences)
+        catalogue = self._sentence_catalogue()
+        found = self._one(text, catalogue)
         if found is not None:
             return found
         for end in reversed(list(_SENTENCE_END.finditer(text))):
-            head = self._one(text[:end.start()], _language(self.language).sentences)
+            head = self._one(text[:end.start()], catalogue)
             if head is not None:
                 rest = self._text(text[end.end():])
                 if rest is not None:

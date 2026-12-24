@@ -141,7 +141,9 @@ numbers. The importer handles this layout as follows:
   consecutive sequence (or named by a documented scoring rule but not
   found) are reported: "Item 14 is missing from the numbered sequence
   1–28. Check the source page, add the item(s) or confirm that the source
-  omits them before importing." The banner shows it, and the draft is
+  omits them before importing." In the workspace the numbers are named beside
+  the confirmation of item count and order, which stands for this one (D49).
+  In the classic interface the banner shows it, and the draft is
   refused until the item is added or **I checked the source: the missing
   item number(s) are not printed there** is ticked.
 * **Form fields are not items.** Lines such as *PARTICIPANT NAME · DATE ·

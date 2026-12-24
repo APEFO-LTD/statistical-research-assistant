@@ -27,6 +27,7 @@ from import_review import (
     ocr_language_used, scanned_pages, sessions_folder, source_sha256,
 )
 from import_session import ImportSession
+from import_wording import ImportWording, evidence_text, import_wording, message
 from workspace_text import count_text
 
 IMPORT_SUFFIXES = (".pdf", ".docx", ".doc")
@@ -206,15 +207,6 @@ def ocr_language_name(language: str, code: str | None) -> str:
     return " + ".join(names)
 
 
-def evidence_text(language: str, evidence: str) -> str:
-    """Where a form documents its answer options ("instruction before the
-    table"); the engine's evidence kinds may be joined ("header+matrix")."""
-    from workspace_text import T, t
-
-    return " + ".join(t(language, f"imp.evidence.{part}") if f"imp.evidence.{part}" in T
-                      else part for part in str(evidence or "").split("+") if part)
-
-
 @dataclass
 class FormProgress:
     """The researcher's review of one form while the document is open:
@@ -249,6 +241,7 @@ class ImportPage:
         self.scale_edits: dict = {}
         self.scale_errors: dict = {}
         self._page_cache: dict = {}
+        self._drawn_in = ""         # the language of the pictures in it
         self.zoom = "fit"           # enlarged page view: fit, 150 or 200 (%)
         # Review wizard (Issue #31): source → shared scale → items → confirm.
         self.step = "source"
@@ -283,6 +276,36 @@ class ImportPage:
         self.last_profile: dict | None = None
         self.store = ReviewStore(sessions_folder(app.survey_root))
 
+    # ------------------------------------------------------------- words
+    @property
+    def words(self) -> ImportWording:
+        """The importer's own texts in the language of the interface (docs D49)."""
+        return import_wording(self.app.ui.language)
+
+    def _title(self, form) -> str:
+        """The name of a form as the page shows it, and as its draft gets it."""
+        return self.words.title(form.title, self.session.filename)
+
+    def _form_notes(self, form) -> list[str]:
+        """The warnings of a form that hold now: that its scales are not
+        confirmed is said until they are."""
+        from scientific_survey_import import SHARED_SCALE_WARNING
+
+        waiting = any(not scheme.structure_confirmed for scheme in form.schemes)
+        return [self.words(note) for note in form.warnings
+                if waiting or note != SHARED_SCALE_WARNING]
+
+    def _item_notes(self, row, scheme) -> list[str]:
+        """What the importer noted about an item. That a scale is proposed for
+        it is true until the researcher has confirmed the scale."""
+        from scientific_survey_import import proposes_scheme
+
+        confirmed = scheme is not None and scheme.structure_confirmed
+        notes = [self.app.t("imp.scale_note.confirmed", labels=" / ".join(scheme.labels))
+                 if confirmed and proposes_scheme(note, scheme) else self.words(note)
+                 for note in row.notes]
+        return list(dict.fromkeys(notes))
+
     # ----------------------------------------------------------- reading
     async def open_files(self, files):
         picked = files[0]
@@ -295,7 +318,7 @@ class ImportPage:
                 binary = getattr(picked, "bytes", None)
             await self.open_bytes(binary, name, path=path)
         except Exception as error:
-            self._fail(self.app.t("imp.read_failed", name=name, error=error))
+            self._fail(self.app.t("imp.read_failed", name=name, error=self.words.unread(error)))
 
     def unreadable(self, name: str) -> str | None:
         """Why this document cannot be read here, with what to do instead
@@ -375,14 +398,15 @@ class ImportPage:
                 number = (fresh.instrument.first_page if fresh.instrument is not None else 1) or 1
                 with contextlib.suppress(Exception):
                     with profile.stage("page_rendering"):
-                        first_page = (number, await asyncio.to_thread(fresh.render_page, number))
+                        first_page = (number, await asyncio.to_thread(
+                            fresh.render_page, number, words=self.words))
         except Exception as error:
-            self.error = self.app.t("imp.read_failed", name=name, error=error)
+            self.error = self.app.t("imp.read_failed", name=name, error=self.words.unread(error))
         else:
             with profile.stage("review_model"):
                 self._adopt(fresh, sha=sha, path=path, language=language, manual=manual)
                 if first_page is not None and first_page[0] == self.page_number:
-                    self._page_cache[(self.page_number, 0)] = first_page[1]
+                    self._pictures()[(self.page_number, 0)] = first_page[1]
                 if record is not None:
                     restored = self._restore(record)
             # The OCR language the researcher chose is part of the review.
@@ -418,7 +442,7 @@ class ImportPage:
         try:
             count = await asyncio.to_thread(pdf_page_count, binary)
         except Exception as error:
-            self._fail(self.app.t("imp.read_failed", name=name, error=error))
+            self._fail(self.app.t("imp.read_failed", name=name, error=self.words.unread(error)))
             return
         preview = ImportSession(filename=name, source=binary, page_count=count,
                                 image_pages=tuple(pages))
@@ -898,7 +922,7 @@ class ImportPage:
             state, title, tone = "found", t("imp.state.found"), "info"
         else:
             status, keys = self._status(), self._blockers()
-            form = s.instrument.title
+            form = self._title(s.instrument)
             if keys:
                 lines += [("imp-status-detail", t("imp.state.review_detail", form=form,
                                                   total=status["total"],
@@ -1045,7 +1069,8 @@ class ImportPage:
         try:
             await asyncio.to_thread(s.ocr_pages, [page], language)
         except Exception as error:
-            self.error = self.app.t("imp.read_failed", name=s.filename, error=error)
+            self.error = self.app.t("imp.read_failed", name=s.filename,
+                                    error=self.words.unread(error))
         else:
             self._adopt(s, sha=self.sha, path=self.source_path, language=language,
                         manual=(page,))
@@ -1206,21 +1231,34 @@ class ImportPage:
         values = dict(values)
         if "pages" in values:
             values["pages"] = pages_text(self.app.ui.language, values["pages"])
+        if "detail" in values:                  # in brackets, before a full stop
+            values["detail"] = self.words.reason(values["detail"])[:300].rstrip(". ")
+        if "reason" in values:
+            values["reason"] = self.words.reason(values["reason"])
         text = self.app.t(f"impnote.{key}", **values)
         return text[:1].upper() + text[1:]
 
     # ------------------------------------------------------------ source
+    def _pictures(self) -> dict:
+        """The pages drawn so far. The picture of a Word document says in the
+        language of the interface that it is not the page itself."""
+        if self._drawn_in != self.app.ui.language:
+            if not self.session.filename.lower().endswith(".pdf"):
+                self._page_cache.clear()
+            self._drawn_in = self.app.ui.language
+        return self._page_cache
+
     def _source_png(self) -> bytes | None:
         """The page of the source on screen."""
-        s = self.session
+        s, pictures = self.session, self._pictures()
         self.page_number = max(1, min(self.page_number, max(1, s.page_count)))
         key = (self.page_number, 0)
-        if key not in self._page_cache:
+        if key not in pictures:
             try:
-                self._page_cache[key] = s.render_page(self.page_number)
+                pictures[key] = s.render_page(self.page_number, words=self.words)
             except Exception:
-                self._page_cache[key] = None
-        return self._page_cache[key]
+                pictures[key] = None
+        return pictures[key]
 
     def _places(self) -> list[tuple[float, float, float, float]]:
         """Where the selected item stands on the page that is shown: the
@@ -1361,13 +1399,14 @@ class ImportPage:
 
     def _page_image(self, zoom: str) -> bytes | None:
         key = (self.page_number, 0) if zoom == "fit" else (self.page_number, 0, zoom)
-        if key not in self._page_cache:
+        pictures = self._pictures()
+        if key not in pictures:
             try:
-                self._page_cache[key] = self.session.render_page(
-                    self.page_number, zoom=self.ZOOMS[zoom])
+                pictures[key] = self.session.render_page(
+                    self.page_number, zoom=self.ZOOMS[zoom], words=self.words)
             except Exception:
-                self._page_cache[key] = None
-        return self._page_cache[key]
+                pictures[key] = None
+        return pictures[key]
 
     def enlarge_page(self, e=None):
         """The source page in a large view with page turning and zoom, to
@@ -1470,7 +1509,16 @@ class ImportPage:
         forms += [self._form_card(i, form) for i, form in enumerate(s.instruments)]
         rows.append(ft.Column(forms, spacing=tk.SPACE_3, data="imp-instruments"))
         if self.chosen is not None:
-            rows += [wc.notice(ui, w, "warning") for w in instrument.warnings[:3]]
+            notes = self._form_notes(instrument)
+            rows += [wc.notice(ui, note, "warning", data=f"imp-note-{k}")
+                     for k, note in enumerate(notes[:3])]
+            if notes[3:]:
+                rows.append(wc.expansion(
+                    ui, wc.text(ui, ui.t("imp.more_notes", count=len(notes[3:])), tk.TYPE_LABEL,
+                                weight=ft.FontWeight.W_600),
+                    [ft.Container(ft.Column([wc.caption(ui, "• " + note) for note in notes[3:]],
+                                            spacing=2), padding=tk.SPACE_3)],
+                    key="imp-more-notes", opened=self.opened, data="imp-more-notes"))
         return wc.card(ui, rows, title=ui.t("imp.step.source"), data="imp-step-body")
 
     def _form_card(self, index: int, form) -> ft.Control:
@@ -1485,7 +1533,7 @@ class ImportPage:
         if pages:
             summary += " · " + pages_text(ui.language, pages)
         lines: list[ft.Control] = [
-            ft.Row([wc.heading(ui, form.title, tk.TYPE_TITLE_S),
+            ft.Row([wc.heading(ui, self._title(form), tk.TYPE_TITLE_S),
                     *([wc.chip(ui, t("imp.form.chosen"), "success", icon=ft.Icons.CHECK_CIRCLE,
                                data=f"imp-instrument-chosen-{index}")]
                       if chosen and several else [])],
@@ -1512,7 +1560,7 @@ class ImportPage:
                 wc.handler(self._use_form, index),
                 kind="primary" if self.chosen is None else "secondary",
                 icon=ft.Icons.ARROW_FORWARD if chosen else ft.Icons.FACT_CHECK_OUTLINED,
-                tooltip=t("imp.form.use_tip", title=form.title),
+                tooltip=t("imp.form.use_tip", title=self._title(form)),
                 data=f"imp-instrument-use-{index}")]))
         else:
             lines.append(wc.caption(ui, t("imp.form.only")))
@@ -1713,7 +1761,8 @@ class ImportPage:
         editor = wc.card(ui, [
             wc.section_label(ui, ui.t("imp.source_excerpt")),
             wc.text(ui, row.excerpt, tk.TYPE_BODY, color=ui.p.text_secondary, selectable=True),
-            *[wc.caption(ui, "• " + note) for note in row.notes],
+            *[wc.caption(ui, "• " + note, data=f"imp-item-note-{k}") for k, note in enumerate(
+                self._item_notes(row, schemes.get(row.scheme_id)))],
             ft.Row([wording]),
             *([wc.caption(ui, ui.t("imp.not_applied"), data="imp-not-applied")]
               if typed is not None and typed != prompt else []),
@@ -1830,9 +1879,12 @@ class ImportPage:
 
     def _step_confirm(self) -> ft.Control:
         """Step 4: the researcher's independent confirmations."""
+        from scientific_survey_import import missing_items_banner
+
         ui, s = self.app.ui, self.session
         status = self._status()
         count_fact = next((f for f in s.facts if f[0] in ("count_match", "count_mismatch")), None)
+        missing = missing_items_banner(s.instrument)
         controls: list[ft.Control] = [
             wc.checkbox(ui, ui.t("imp.check_version"), bool(s.checks.get("version")),
                         on_change=lambda e: self._check("version", e.control.value),
@@ -1840,6 +1892,9 @@ class ImportPage:
             wc.checkbox(ui, ui.t("imp.check_rights"), bool(s.checks.get("rights")),
                         on_change=lambda e: self._check("rights", e.control.value),
                         data="imp-check-rights"),
+            wc.caption(ui, ui.t("imp.check_rights_by")),
+            *([wc.notice(ui, self.words(missing), "warning", data="imp-missing-items")]
+              if missing else []),
             wc.checkbox(ui, ui.t("imp.check_items"), bool(s.checks.get("items")),
                         on_change=lambda e: self._check("items", e.control.value),
                         data="imp-check-items"),
@@ -1890,7 +1945,7 @@ class ImportPage:
         try:
             self.session.correct_wording(index, prompt or "")
         except Exception as error:
-            self.app.status(str(error), "danger")
+            self.app.status(self.words.reason(error), "danger")
             self.app.render()
             return
         self._typed.pop(index, None)
@@ -1922,7 +1977,8 @@ class ImportPage:
                               on_change=lambda e, i=k: edits["codes"].__setitem__(
                                   i, e.control.value or ""), data=f"scale-{scheme.id}-code-{k}"),
             ], spacing=tk.SPACE_2))
-        issues = [wc.caption(ui, "• " + issue) for issue in (*scheme.issues, *scheme.label_problems())]
+        issues = [wc.caption(ui, "• " + self.words(issue), data=f"scale-{scheme.id}-issue-{k}")
+                  for k, issue in enumerate((*scheme.issues, *scheme.label_problems()))]
         error = self.scale_errors.get(scheme.id)
         return wc.card(ui, [
             ft.Row([wc.chip(ui, ui.t("imp.scale_items", count=len(linked)), state,
@@ -1942,7 +1998,8 @@ class ImportPage:
             wc.checkbox(ui, ui.t("imp.confirm_reverse"), edits["reverse_ok"],
                         on_change=lambda e: edits.__setitem__("reverse_ok", bool(e.control.value)),
                         data=f"scale-{scheme.id}-reverse"),
-            *([wc.notice(ui, error, "danger", data=f"scale-{scheme.id}-error")] if error else []),
+            *([wc.notice(ui, self.words.reason(error), "danger",
+                         data=f"scale-{scheme.id}-error")] if error else []),
             ft.Row([
                 wc.button(ui, ui.t("imp.apply_scale"), lambda e: self._apply_scale(scheme.id),
                           kind="primary", data=f"scale-{scheme.id}-apply"),
@@ -1982,8 +2039,8 @@ class ImportPage:
             self.app.status(self.app.t("imp.scale_applied",
                                        count=len(self.session.linked(scheme_id))), "success")
         except (ValueError, KeyError) as error:
-            self.scale_errors[scheme_id] = str(error)
-            self.app.status(str(error), "danger")
+            self.scale_errors[scheme_id] = message(error)
+            self.app.status(self.words.reason(error), "danger")
         self.app.render()
 
     def _not_shared(self, scheme_id: str):
@@ -1994,8 +2051,8 @@ class ImportPage:
             self._log({"do": "not_shared", "scheme": scheme_id})
             self._changed(render=False)
         except (ValueError, KeyError) as error:
-            self.scale_errors[scheme_id] = str(error)
-            self.app.status(str(error), "danger")
+            self.scale_errors[scheme_id] = message(error)
+            self.app.status(self.words.reason(error), "danger")
         self.app.render()
 
     # --------------------------------------------------------- confirm
@@ -2019,11 +2076,15 @@ class ImportPage:
         """The questions as a draft that knows its source: the instrument, the
         document by its fingerprint, how it was read, and what the researcher
         confirmed (docs D45)."""
-        s = self.session
+        from scientific_survey_import import DEFAULT_SECTION
+
+        s, title = self.session, self._title(self.session.instrument)
+        section = self.words(DEFAULT_SECTION)
         self.app.pages["questionnaires"].load_draft(
-            questions, title=s.instrument.title, origin=f"{s.filename} · {s.instrument.title}",
+            [{**q, "section": section} if q.get("section") == DEFAULT_SECTION else q
+             for q in questions], title=title, origin=f"{s.filename} · {title}",
             about={"source": {
-                "instrument": s.instrument.title, "file": s.filename, "sha256": self.sha or "",
+                "instrument": title, "file": s.filename, "sha256": self.sha or "",
                 "pages": sorted({row.page for row in s.instrument.questions if row.page}),
                 "read": s.evidence_source,
                 "ocr_language": (self.ocr_language or "") if s.ocr_pages_used else "",
@@ -2039,7 +2100,7 @@ class ImportPage:
         try:
             questions = self.session.draft()
         except ValueError as error:
-            self.app.status(self.app.t("imp.blocked", reason=error), "danger")
+            self.app.status(self.app.t("imp.blocked", reason=self.words.reason(error)), "danger")
             self.app.render()
             return
 
@@ -2048,5 +2109,5 @@ class ImportPage:
             self.app.status(self.app.t("imp.draft_created", count=len(questions)), "success")
             self.app.navigate("questionnaires")
 
-        self.app.pages["questionnaires"].confirm_replace(self.session.instrument.title,
+        self.app.pages["questionnaires"].confirm_replace(self._title(self.session.instrument),
                                                          len(questions), replace)

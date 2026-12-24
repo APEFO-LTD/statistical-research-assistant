@@ -34,6 +34,7 @@ on:
       - "analysis_runs.py"
       - "analysis_selftest.py"
       - "import_session.py"
+      - "import_wording.py"
       - "workspace_*.py"
       - "questionnaire_*.py"
       - "requirements.txt"

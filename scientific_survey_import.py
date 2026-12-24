@@ -76,6 +76,8 @@ MULTIPLE = re.compile(
     r"выберите все|несколько вариантов|atzīmējiet visus", re.I
 )
 SECTION = re.compile(r"^Section\s+([A-Z])\s*[:.-]\s*(.+)", re.I)
+# The section of questions whose document names none.
+DEFAULT_SECTION = "Imported questions"
 STOP = re.compile(
     r"^(?:scoring|figuring your .* score|references|"
     r"abstracts of selected related articles|"
@@ -877,6 +879,13 @@ def _scheme_note(scheme: ResponseScheme) -> str:
             f"from {scheme.evidence} evidence on page {scheme.page} — proposed, not verified.")
 
 
+def proposes_scheme(note: str, scheme: ResponseScheme) -> bool:
+    """Whether a question's note says that this scale is proposed for it: true
+    until the researcher has confirmed the scale."""
+    return note.startswith(f"Shared scale {scheme.id} (") or note.endswith(
+        f"shared scale {scheme.id} proposed, not verified.")
+
+
 def renewed_scheme_notes(notes: tuple[str, ...], scheme: ResponseScheme) -> tuple[str, ...]:
     """A question's notes after its scale changed: the note about that scale
     names the labels the scale has now."""
@@ -1216,7 +1225,7 @@ def parse_scientific_lines(
         state = {
             "title": title, "page": page, "rows": [], "codes": dict(preamble["codes"]),
             "reverse": set(), "context": [], "pending": None,
-            "section": "Imported questions", "capture": not collection,
+            "section": DEFAULT_SECTION, "capture": not collection,
             "collection": collection, "warnings": list(notes),
             "binary": preamble["binary"], "hint": preamble["hint"],
             "legend": dict(preamble["legend"]), "formats": {},

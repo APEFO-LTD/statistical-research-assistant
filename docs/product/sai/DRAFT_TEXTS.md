@@ -750,3 +750,26 @@ The card *Several answers* on the Data page, the form of the analysis, and what 
 | `qfile.error.many` | it has {count} questions; at most {most} are read. | tajā ir {count} jautājumi; tiek lasīti ne vairāk kā {most}. | в нём вопросов: {count}; читается не больше {most}. |
 | `qfile.error.nothing_known` | none of its questions has a type that this version knows. | nevienam jautājumam nav šai versijai zināma veida. | ни у одного вопроса нет типа, известного этой версии. |
 | `qcheck.confirm` | Confirm what is asked about the file it came from. | Apstipriniet to, kas prasīts par failu, no kura tā nāk. | Подтвердите то, что спрашивается о файле, из которого она взята. |
+
+## The import page in the language of the interface (D49)
+
+What the importer writes at the questions, the scales and the forms of a document, and why it refuses something, stands in `import_wording.py`: 162 sentences and what it adds to four kinds of titles, each beside its English original. **No native speaker has read them.** As a workbook with a column for corrections:
+
+```
+python tools/locale_audit.py --texts texts.xlsx import_wording
+```
+
+What to look at first: the words for *shared scale* (kopīga skala, общая шкала), *label* (etiķete, подпись), *reverse-keyed item* (apgriezti vērtējams jautājums, обратный пункт), *legend* (leģenda, легенда), and the sentences that say what is **not** applied.
+
+The page's own new texts:
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `imp.evidence.item_block` | answers printed after every item | atbildes, kas iespiestas pēc katra jautājuma | ответы, напечатанные после каждого пункта |
+| `imp.scale_note.confirmed` | Shared scale: {labels}. You confirmed it in step 2. | Kopīgā skala: {labels}. Jūs to apstiprinājāt 2. solī. | Общая шкала: {labels}. Вы подтвердили её на шаге 2. |
+| `imp.check_rights_by` | By a licence, with the authors’ permission, or because it is in the public domain. | Ar licenci, ar autoru atļauju vai tāpēc, ka tas ir publiski pieejams. | По лицензии, с разрешения авторов или потому, что она в общественном достоянии. |
+| `imp.more_notes` | More notes about this form ({count}) | Citas piezīmes par šo formu ({count}) | Ещё примечания к этой форме ({count}) |
+| `imp.unread.gone` | the file is no longer there. | faila tur vairs nav. | файла там больше нет. |
+| `imp.unread.locked` | another program has the file open, or you may not read it. | failu atvērusi cita programma, vai arī jums nav atļauts to lasīt. | файл открыт в другой программе, или у вас нет права его читать. |
+| `imp.unread.failed` | the file could not be opened ({detail}). | failu neizdevās atvērt ({detail}). | файл не удалось открыть ({detail}). |
+| `imp.unread.damaged` | the file may be damaged ({detail}). | fails var būt bojāts ({detail}). | файл может быть повреждён ({detail}). |

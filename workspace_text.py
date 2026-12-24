@@ -1593,11 +1593,9 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.check_version": ("I verified the instrument version and wording against the source",
                           "Es pārbaudīju instrumenta versiju un formulējumus pēc avota",
                           "Я сверил(а) версию методики и формулировки с источником"),
-    "imp.check_rights": (
-        "I may use this instrument in this study (licence, the authors’ permission or public domain)",
-        "Es drīkstu izmantot šo instrumentu šajā pētījumā (licence, autoru atļauja vai publiski pieejams)",
-        "Я имею право использовать эту методику в исследовании (лицензия, разрешение авторов или общественное достояние)",
-    ),
+    "imp.check_rights": ("I may use this instrument in this study",
+                         "Es drīkstu izmantot šo instrumentu šajā pētījumā",
+                         "Я имею право использовать эту методику в исследовании"),
     # Review wizard (Stage 34.5, issue #31).
     "imp.step.source": ("Source and version", "Avots un versija", "Источник и версия"),
     "imp.step.scale": ("Shared response scale", "Kopīgā atbilžu skala", "Общая шкала ответов"),
@@ -2625,6 +2623,34 @@ _SAI_TEXTS = {
         "Keys: Alt+↑ / Alt+↓ previous / next question · Alt+Shift+↑ / ↓ move it",
         "Taustiņi: Alt+↑ / Alt+↓ iepriekšējais / nākamais jautājums · Alt+Shift+↑ / ↓ pārvietot to",
         "Клавиши: Alt+↑ / Alt+↓ предыдущий / следующий вопрос · Alt+Shift+↑ / ↓ переместить его"),
+    # D49: the import page in the language of the interface. The importer's own
+    # sentences are in import_wording.py.
+    "imp.evidence.item_block": ("answers printed after every item",
+                                "atbildes, kas iespiestas pēc katra jautājuma",
+                                "ответы, напечатанные после каждого пункта"),
+    "imp.scale_note.confirmed": ("Shared scale: {labels}. You confirmed it in step 2.",
+                                 "Kopīgā skala: {labels}. Jūs to apstiprinājāt 2. solī.",
+                                 "Общая шкала: {labels}. Вы подтвердили её на шаге 2."),
+    # Beside its confirmation: a checkbox does not wrap a long label.
+    "imp.check_rights_by": (
+        "By a licence, with the authors’ permission, or because it is in the public domain.",
+        "Ar licenci, ar autoru atļauju vai tāpēc, ka tas ir publiski pieejams.",
+        "По лицензии, с разрешения авторов или потому, что она в общественном достоянии."),
+    "imp.more_notes": ("More notes about this form ({count})",
+                       "Citas piezīmes par šo formu ({count})",
+                       "Ещё примечания к этой форме ({count})"),
+    "imp.unread.gone": ("the file is no longer there.", "faila tur vairs nav.",
+                        "файла там больше нет."),
+    "imp.unread.locked": (
+        "another program has the file open, or you may not read it.",
+        "failu atvērusi cita programma, vai arī jums nav atļauts to lasīt.",
+        "файл открыт в другой программе, или у вас нет права его читать."),
+    "imp.unread.failed": ("the file could not be opened ({detail}).",
+                          "failu neizdevās atvērt ({detail}).",
+                          "файл не удалось открыть ({detail})."),
+    "imp.unread.damaged": ("the file may be damaged ({detail}).",
+                           "fails var būt bojāts ({detail}).",
+                           "файл может быть повреждён ({detail})."),
     # D46: a questionnaire as a file, for another SAYVIQ.
     "qfile.open": ("Open a questionnaire file…", "Atvērt anketas failu…", "Открыть файл анкеты…"),
     "qfile.save": ("Save as a questionnaire file…", "Saglabāt kā anketas failu…",

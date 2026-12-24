@@ -174,7 +174,8 @@ class TableSpec:
     (English: (lv, ru)), ``languages`` ({lang: {key: text}}), ``tuples``
     ({lang: (text, ...)}), ``plurals``, ``terms`` (statistical_guide.Term),
     ``columns`` ({table head: {English: (lv, ru)}}), ``words``
-    ({kind: ((en, lv, ru), ...)}), ``assumptions`` ({English: {lang: text}}), ``methods``
+    ({kind: ((en, lv, ru), ...)}), ``phrases`` ({English: (lv, ru)}, or (en, lv, ru) where
+    the English interface has other words), ``assumptions`` ({English: {lang: text}}), ``methods``
     (interpretation_i18n.METHOD_TEXT with the English of interpretation_wizard)
     and ``scales`` (survey_ui scale presets). ``static`` tables are read from
     the source without importing the module (``app`` starts the program).
@@ -224,6 +225,10 @@ TABLES: tuple[TableSpec, ...] = (
     TableSpec("result_phrases.STATUS", "result_phrases", "STATUS", "pairs", "engine"),
     TableSpec("result_phrases.COLUMNS", "result_phrases", "COLUMNS", "columns", "engine"),
     TableSpec("result_phrases.WORDS", "result_phrases", "WORDS", "words", "engine"),
+    # D49: what the importer writes in English only, for the import page.
+    TableSpec("import_wording.SENTENCES", "import_wording", "SENTENCES", "phrases"),
+    TableSpec("import_wording.TITLES", "import_wording", "TITLES", "pairs"),
+    TableSpec("import_wording.WORDS", "import_wording", "WORDS", "columns"),
 )
 
 
@@ -278,6 +283,10 @@ def entries_from(spec: TableSpec, value, *, location: str = "",
         for source, texts in value.items():
             texts = list(texts) + [None] * 2
             rows.append(Entry(name, source, source, _text(texts[0]), _text(texts[1]), location))
+    elif shape == "phrases":
+        for source, texts in value.items():
+            shown, latvian, russian = texts if len(texts) == 3 else (source, *texts)
+            rows.append(Entry(name, source, shown, latvian, russian, location))
     elif shape == "languages":
         keys = list(dict.fromkeys(k for lang in LANGS for k in value.get(lang, {})))
         for key in keys:
