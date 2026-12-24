@@ -635,6 +635,22 @@ def remove_question(evidence: SpatialEvidence, instrument: int, index: int) -> S
     return replace(evidence, **_moved(replace(evidence, **without), instrument, index, -1))
 
 
+def question_links(evidence: SpatialEvidence, instrument: int, index: int) -> tuple:
+    """The places of a question in the source, to be put back."""
+    ref = question_ref(instrument, index)
+    return tuple((name, regions) for name in ("links", "original_links")
+                 for key, regions in getattr(evidence, name) if key == ref)
+
+
+def put_question_back(evidence: SpatialEvidence, instrument: int, index: int,
+                      places: tuple) -> SpatialEvidence:
+    """The links after a question that was taken out is there again."""
+    moved, ref = _moved(evidence, instrument, index, 1), question_ref(instrument, index)
+    for name, regions in places:
+        moved[name] = tuple(sorted((*moved[name], (ref, regions)), key=_place))
+    return replace(evidence, **moved)
+
+
 class _OneQuestion:
     """A review with one question, for :func:`link_candidates`."""
 

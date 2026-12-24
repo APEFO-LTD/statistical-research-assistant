@@ -1182,8 +1182,44 @@ D49 left one case open: the source has an item, the program did not read it, and
 
 **Not done**
 
-- A line that the program took for an item although it is none can be removed only in the draft.
+- A line that the program took for an item although it is none can be removed only in the draft. *(Done in D51.)*
 - An unnumbered Word table is numbered by its rows; a row without answers that is an item after all cannot be put between them.
 - A list whose first item has one or two words is still not recognised as a form.
 
 **Pinned by** `tests/test_unread_items.py`, `tests/test_added_items.py` and the Windows journey *import-gap*.
+
+## D51. A line that is no item can be left out, and every numbered list is read in its place (owner)
+
+After D50 a line that the program had wrongly taken for an item could be removed only in the draft. The owner asked for it on the import page.
+
+**What was found first.** Where wrong items come from was tried on questionnaires as students write them. The reader followed one sequence of numbers through the whole document. "Your age, your year of study, do you work" are 1 to 3; the statements after them begin at 1 again, and statements 1 to 3 were lost without a word. The steps of an instruction were read as items, the first items were lost, and the page said "found 20 of 20". A table among the questions, numbered answers, the line "2. pielikums. Anketa" and the aims of a study did the same. So the reader came first again.
+
+**Decisions, the reader** (`form_parts.py`)
+
+- **The numbered lists are found before the items are read.** A number continues the list that waits for it. Where two wait for the same number, the lines decide by what they look like: answer cells at their end, a question mark, a place to write. The words of an item decide nothing, so it works alike in all languages.
+- **A list of its own is a form of its own.** The researcher chooses one, as before with forms under headings. A table that stands among the questions is moved after them, and the questions go on.
+- **Numbered answers go to their question**, also under short titles with sentences to choose from.
+- **A line that names a part is a heading:** "1. daļa. Par Jums", "II часть", "Part 2". It is the title of a form, or the section of the questions under it. "2. pielikums" and "1. tabula" are titles, not sections.
+- **A short list beside a form, with nothing to answer in it, is no form.** It is kept out. Where nothing tells the two apart, both are offered.
+- **Nothing is left out in silence.** Every line that looks like an item and is in no form is named on the first step, with a button that opens the form for adding it. That includes the rows of a PDF table without item numbers, which cannot be read yet.
+- **Rows of a Word table that name the rows under them are no items:** one cell across the table, the header printed again, a row of sums. They moved all numbers after them by one.
+- **What stands under a statement is told from its wrapped end** by the room on the line above: a word that had room there was not wrapped. A last single word in a narrow column is joined now, and a heading is not. Where it cannot be told, the item says so.
+
+**Decisions, the page** (`dropped_items.py`)
+
+- **One click: "Not an item",** at the top of the open item, in sight. The next item opens with the same button at the same place, for several lines one after another.
+- **The line stays in the list where it stood,** marked, and can be put back as it was: wording, scale, reverse key, place in the source. The last step says how many lines were left out.
+- **Its number is not called missing.** The researcher has looked at it. Where the source prints numbers, the others keep theirs, and an item with that number can be added. Where the program counted the rows itself, those after it move up by one, and so do the numbers in its notes.
+- **Reverse items stay right.** What the researcher confirmed goes with its items; what only the source says counts the items as they are now.
+- **It is part of the saved review.** A program from before this decision does not know the entry and opens the document as it reads it, which it says.
+
+**How well it works.** 3,000 questionnaires were put together at random from invented blocks (questions about the respondent, statements, questions with answers, tables among them, steps, headings of five kinds, three languages), other ones than those used while the reader was written. Of their 50,013 items the former reader lost 17,759 without a word, in 2,229 questionnaires; the new one loses 41, in 25, and names 169 more as lines in no form. 18 invented questionnaires were made in Word and turned into PDF: of the 36 files the former reader read none whole, the new one 33; the other three have a PDF table without item numbers. The 79 forms of D50 are read as before, and five of them better.
+
+**Not done**
+
+- Several parts cannot be taken into one draft; each form becomes a draft of its own, as before.
+- The rows of a PDF table without item numbers are named, not read. In Word they are read.
+- Items that are numbered in two levels ("2.1.") are named, not read.
+- A short list of statements without answers or an explanation beside a longer form can be taken for steps. It is named then.
+
+**Pinned by** `tests/test_form_parts.py`, `tests/test_dropped_items.py` and the Windows journey *import-parts*.

@@ -801,7 +801,17 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 
 ## Lines in no form, and a line that is no item (D51)
 
+The new sentences about it that the importer writes are in `import_wording.py`, with those of D49.
+
 | Key | English | Latviešu (draft) | Русский (draft) |
 |---|---|---|---|
 | `imp.asides` | Lines in no form ({count}) | Rindas ārpus formām ({count}) | Строки, не вошедшие в формы ({count}) |
 | `impnote.asides` | {count} line(s) that look like items are in no form ({pages}): steps of an instruction, for example, or rows of a table without numbers. Check that no item is among them. | Rindas, kas līdzinās jautājumiem, bet nav nevienā formā ({pages}): {count}. Tie var būt norādījumi vai tabulas rindas bez numuriem. Pārbaudiet, vai starp tām nav kāda jautājuma. | Строки, похожие на пункты, но не вошедшие ни в одну форму ({pages}): {count}. Это могут быть шаги инструкции или строки таблицы без номеров. Проверьте, нет ли среди них пункта. |
+| `imp.drop` | Not an item | Tas nav jautājums | Это не пункт |
+| `imp.drop.tip` | Leave this line out of the questionnaire. It stays in the list, and you can put it back. | Neiekļaut šo rindu anketā. Tā paliek sarakstā, un to var atjaunot. | Не брать эту строку в анкету. Она останется в списке, её можно вернуть. |
+| `imp.drop.done` | Line {number} is left out of the questionnaire. You can put it back in the list. | Rinda {number} nav iekļauta anketā. Sarakstā to var atjaunot. | Строка {number} не войдёт в анкету. Её можно вернуть в списке. |
+| `imp.drop.row` | Not an item: {text} | Nav jautājums: {text} | Не пункт: {text} |
+| `imp.drop.undo` | Put back | Atjaunot | Вернуть |
+| `imp.drop.undone` | Item {number} is in the questionnaire again. | Jautājums {number} atkal ir anketā. | Пункт {number} снова в анкете. |
+| `imp.drop.count` | Lines that you left out because they are no items: {count}. | Rindas, kuras neiekļāvāt, jo tās nav jautājumi: {count}. | Строк, которые Вы не взяли, потому что это не пункты: {count}. |
+| `imp.asides.add` | Add as an item… | Pievienot kā jautājumu… | Добавить как пункт… |

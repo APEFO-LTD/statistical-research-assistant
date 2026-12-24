@@ -38,6 +38,7 @@ on:
       - "item_numbers.py"
       - "added_items.py"
       - "form_parts.py"
+      - "dropped_items.py"
       - "workspace_*.py"
       - "questionnaire_*.py"
       - "requirements.txt"

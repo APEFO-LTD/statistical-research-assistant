@@ -821,17 +821,27 @@ def references_only_pdf(heading: str | None = "References", *, logo: bool = Fals
     return _pdf_pages(page)
 
 
+# Three questions about the respondent, before a form numbered from 1 again.
+ABOUT_THE_RESPONDENT = ("About You", "1. Your age in full years: ______",
+                        "2. Your year of study: ______", "3. Do you work beside your studies?")
+THANKS = "21. Thank you for your time and your patience."
+
+
 def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 30,
-                       unprinted=()) -> bytes:
+                       unprinted=(), above=(), note: str = "") -> bytes:
     """Text-layer form: ``count`` numbered items, ONE shared 4-point code
     legend on page 1, printed 1–4 codes on every row; optional references.
-    ``unprinted``: items that stand there without their number."""
+    ``unprinted``: items that stand there without their number; ``above``:
+    lines before the form; ``note``: a line under its last item."""
     statements = strain_statements(count)
     columns = (0.70, 0.77, 0.84, 0.91)
     pages = []
     for start in range(0, count, per_page):
         entries, y = [], 0.95
         if start == 0:
+            for line in above:
+                entries.append((0.08, y, line, 8))
+                y -= 0.024
             entries.append((0.08, y, "Synthetic Daily Strain Form", 12))
             y -= 0.03
             entries.append((0.08, y, f"This synthetic form consists of {count} items.", 8))
@@ -844,6 +854,8 @@ def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 
             entries.append((0.08, y, mark + statements[n], 8))
             entries += [(x, y, code, 8) for x, code in zip(columns, "1234")]
             y -= 0.028
+        if note and start + per_page >= count:
+            entries.append((0.08, y - 0.02, note, 8))
         pages.append(entries)
     if references:
         pages.append(_citation_entries(0.93, heading="References"))

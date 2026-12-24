@@ -14,6 +14,7 @@ import contextlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
+import re
 import shutil
 import struct
 
@@ -298,7 +299,10 @@ class ImportPage:
         said = {not_recognized(number) for number in form.evidence.missing_items}
         if all(scheme.structure_confirmed for scheme in form.schemes):
             said.add(SHARED_SCALE_WARNING)
-        return [self.words(note) for note in form.warnings if note not in said]
+        from dropped_items import said_now
+
+        notes = (said_now(form, note) for note in form.warnings if note not in said)
+        return [self.words(note) for note in notes if note is not None]
 
     def _item_notes(self, row, scheme) -> list[str]:
         """What the importer noted about an item. That a scale is proposed for
@@ -643,6 +647,10 @@ class ImportPage:
                     s.add_item(action["number"], action["prompt"])
                 elif action["do"] == "remove":
                     s.remove_item(action["index"])
+                elif action["do"] == "drop":
+                    s.drop_item(action["index"])
+                elif action["do"] == "put_back":
+                    s.put_back(action["place"])
             return True
         except Exception:
             s.review = before
@@ -1525,8 +1533,8 @@ class ImportPage:
         for name, lines in (("excluded", s.non_items), ("asides", s.asides)):
             if not lines:
                 continue
-            listing = [wc.caption(ui, f"{ui.t('handbook.page_ref', page=page)}: {line}")
-                       for page, line in lines[:60]]
+            listing = [self._line_kept_out(name, k, page, line)
+                       for k, (page, line) in enumerate(lines[:60])]
             rows.append(wc.expansion(
                 ui, wc.text(ui, ui.t(f"imp.{name}", count=len(lines)), tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),
@@ -1550,6 +1558,17 @@ class ImportPage:
                                             spacing=2), padding=tk.SPACE_3)],
                     key="imp-more-notes", opened=self.opened, data="imp-more-notes"))
         return wc.card(ui, rows, title=ui.t("imp.step.source"), data="imp-step-body")
+
+    def _line_kept_out(self, name: str, k: int, page: int, line: str) -> ft.Control:
+        """A line of the document that is in no form. One that looks like an
+        item can be added to the form that was chosen."""
+        ui = self.app.ui
+        said = wc.caption(ui, f"{ui.t('handbook.page_ref', page=page)}: {line}")
+        if name != "asides" or self.chosen is None:
+            return said
+        return ft.Row([ft.Container(said, expand=True), wc.button(
+            ui, ui.t("imp.asides.add"), lambda e: self.open_adding(line=line), kind="quiet",
+            dense=True, icon=ft.Icons.ADD, data=f"imp-aside-add-{k}")], spacing=tk.SPACE_2)
 
     def _form_card(self, index: int, form) -> ft.Control:
         """One form of the document: its title, items, documented answer
@@ -1682,9 +1701,9 @@ class ImportPage:
             self.filter, self._set_filter, data="imp-filter", compact=beside)
         window, page, pages = self._window(self._visible(attention))
         items: list[ft.Control] = []
-        gaps = self._gaps(window, page, pages)
+        between = self._between(window, page, pages)
         for index in window:
-            items += [control for number in gaps.get(index, ()) for control in self._gap(number)]
+            items += between.get(index, ())
             row = instrument.questions[index]
             selected = index == self.selected
             kind = row.question.get("kind")
@@ -1709,7 +1728,7 @@ class ImportPage:
                 key=ft.ScrollKey(f"imp-row-{index}"), data=f"imp-item-{index}"))
             if selected:
                 items.append(self._item_editor(index, low=index in flags))
-        items += [control for number in gaps.get(None, ()) for control in self._gap(number)]
+        items += between.get(None, ())
         if not items:
             items.append(wc.caption(ui, ui.t("imp.status.all_checked")))
         if page == pages - 1:
@@ -1742,20 +1761,47 @@ class ImportPage:
                 ft.Column(listing, spacing=tk.SPACE_3,
                           horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
-    # ------------------------------------------- an item the import missed
-    def _gaps(self, window: list[int], page: int, pages: int) -> dict[int | None, list[int]]:
-        """The missing numbers by the item of this page of the list that they
-        stand before (None: after its last one)."""
+    # ------------------- an item the import missed, and a line that is none
+    def _between(self, window: list[int], page: int,
+                 pages: int) -> dict[int | None, list[ft.Control]]:
+        """What stands between the items of this page of the list, by the item
+        that it stands before (None: after the last one): the numbers that
+        are missing, and the lines that were left out."""
         from added_items import missing_numbers, place_of
 
-        form, found = self.session.instrument, {}
+        form = self.session.instrument
+        rows = [(place_of(form, number), number, self._gap, number)
+                for number in missing_numbers(form)]
+        if self.filter != "attention":
+            rows += [(item.before, item.row.number, self._left_out, place)
+                     for place, item in enumerate(form.evidence.dropped)]
         first = window[0] if page else 0
         last = window[-1] if window and page < pages - 1 else len(form.questions)
-        for number in missing_numbers(form):
-            at = place_of(form, number)
+        found: dict[int | None, list[ft.Control]] = {}
+        for at, _, draw, what in sorted(rows, key=lambda row: row[:2]):
             if first <= at <= last:
-                found.setdefault(next((i for i in window if i >= at), None), []).append(number)
+                found.setdefault(next((i for i in window if i >= at), None), []).extend(draw(what))
         return found
+
+    def _left_out(self, place: int) -> list[ft.Control]:
+        """A line that the researcher left out, where it stood, and the way
+        to put it back."""
+        ui, row = self.app.ui, self.session.instrument.evidence.dropped[place].row
+        text = row.question.get("prompt", "")
+        if not self.session.instrument.evidence.by_order:
+            text = f"{row.number}. {text}"
+        said = wc.caption(ui, ui.t("imp.drop.row", text=text), max_lines=2)
+        return [ft.Container(
+            ft.Row([ft.Icon(ft.Icons.REMOVE_CIRCLE_OUTLINE, color=ui.p.text_muted, size=18),
+                    ft.Container(said, expand=True),
+                    wc.button(ui, ui.t("imp.drop.undo"), lambda e: self._put_back(place),
+                              kind="quiet", dense=self.fills, icon=ft.Icons.UNDO,
+                              data=f"imp-put-back-{place}")],
+                   spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            bgcolor=ui.p.surface_alt, border=ft.Border.all(1, ui.p.border),
+            border_radius=ui.radius("card"),
+            padding=ft.Padding.symmetric(horizontal=tk.SPACE_2 + 2),
+            key=ft.ScrollKey(f"imp-dropped-{place}"), data=f"imp-dropped-{place}")]
 
     def _gap(self, number: int) -> list[ft.Control]:
         """The place of a missing item in the list: what the source has there,
@@ -1790,9 +1836,10 @@ class ImportPage:
         return source_place(s.review, s.instrument_index,
                             next_number(s.instrument) if number is None else number)
 
-    def open_adding(self, number: int | None = None) -> None:
+    def open_adding(self, number: int | None = None, line: str = "") -> None:
         """The form for an item that the source has and the import missed: for
-        a number that is missing, or for one the researcher enters."""
+        a number that is missing, or for one the researcher enters; ``line``
+        is the line of the document that it is."""
         from added_items import next_number, offered
 
         if self._locked("items") or self.busy:
@@ -1802,6 +1849,10 @@ class ImportPage:
         known = offered(form, likely)
         self.adding = {"number": number, "value": str(likely), "text": known.text if known else "",
                        "known": known is not None, "error": None}
+        if line:
+            said = re.match(r"\W*(\d{1,3})\s*[.):]\s*(?=\S)", line)
+            self.adding.update(text=line[said.end():] if said else line,
+                               value=said[1] if said else str(likely))
         self.step, self.selected, self._show_place = "items", None, True
         self.page_number = self._source_place()[0] or self.page_number
         pages = self._window(self._visible())[2]
@@ -1889,6 +1940,50 @@ class ImportPage:
         self.app.status(self.app.t("imp.add.removed", number=number), "info")
         self._changed()
 
+    def _drop(self, index: int) -> None:
+        """This line is no item: it is left out, and the next item opens."""
+        rows = self.session.instrument.questions
+        try:
+            place = self.session.drop_item(index)
+        except ValueError as error:
+            self.app.status(self.words.reason(error), "danger")
+            self.app.render()
+            return
+        now = self.session.instrument
+        self._typed = {i - (i > index): text for i, text in self._typed.items() if i != index}
+        self._numbers_moved({row.number: now.questions[k - (k > index)].number
+                             for k, row in enumerate(rows) if k != index})
+        self._log({"do": "drop", "index": index})
+        self.app.status(self.app.t("imp.drop.done", number=rows[index].number), "info")
+        self._select(min(index, len(now.questions) - 1))
+        self.app.reveal(f"imp-dropped-{place}")
+
+    def _put_back(self, place: int) -> None:
+        """A line that was left out is an item again, as it was."""
+        rows = self.session.instrument.questions
+        try:
+            at = self.session.put_back(place)
+        except ValueError as error:
+            self.app.status(self.words.reason(error), "danger")
+            self.app.render()
+            return
+        now = self.session.instrument.questions
+        self._typed = {i + (i >= at): text for i, text in self._typed.items()}
+        self._numbers_moved({row.number: now[k + (k >= at)].number for k, row in enumerate(rows)})
+        self._log({"do": "put_back", "place": place})
+        self.app.status(self.app.t("imp.drop.undone", number=now[at].number), "success")
+        self._select(at, reveal=True)
+
+    def _numbers_moved(self, numbers: dict[int, int]) -> None:
+        """The reverse items that are typed on a scale go with their items."""
+        for scheme in self.session.instrument.schemes:
+            edits = self.scale_edits.get(scheme.id)
+            typed = [x.strip() for x in edits["reverse"].replace(";", ",").split(",")] if edits \
+                else [""]
+            if all(x.isdigit() for x in typed):
+                kept = [numbers[int(x)] for x in typed if int(x) in numbers]
+                edits["reverse"] = ", ".join(map(str, sorted({*kept, *scheme.reverse_items})))
+
     def _pager(self, window: list[int], page: int, pages: int, suffix: str, *,
                slim: bool = False) -> ft.Control:
         ui = self.app.ui
@@ -1945,8 +2040,16 @@ class ImportPage:
         answers = [label if label.startswith(f"{code} ") or code == label else f"{code} – {label}"
                    for code, label in (question.get("value_labels") or {}).items()] \
             or list(question.get("options") or [])
+        # At the top, in sight: a line that is no item needs nothing else here.
+        out = wc.button(ui, ui.t("imp.add.remove"), lambda e: self._take_out(index),
+                        kind="quiet", dense=True, icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                        data="imp-take-out") if is_added(row) else \
+            wc.button(ui, ui.t("imp.drop"), lambda e: self._drop(index), kind="quiet",
+                      dense=True, icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                      tooltip=ui.t("imp.drop.tip"), data="imp-drop")
         editor = wc.card(ui, [
-            wc.section_label(ui, ui.t("imp.source_excerpt")),
+            ft.Row([ft.Container(wc.section_label(ui, ui.t("imp.source_excerpt")), expand=True),
+                    out], vertical_alignment=ft.CrossAxisAlignment.CENTER),
             wc.text(ui, row.excerpt, tk.TYPE_BODY, color=ui.p.text_secondary, selectable=True),
             *[wc.caption(ui, "• " + note, data=f"imp-item-note-{k}") for k, note in enumerate(
                 self._item_notes(row, schemes.get(row.scheme_id)))],
@@ -1965,9 +2068,6 @@ class ImportPage:
                           kind="quiet", icon=ft.Icons.DONE, data="imp-check-next"),
                 wc.button(ui, ui.t("imp.next_flag"), self._next_flag, kind="quiet",
                           icon=ft.Icons.SKIP_NEXT, data="imp-next-flag"),
-                *([wc.button(ui, ui.t("imp.add.remove"), lambda e: self._take_out(index),
-                             kind="quiet", icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
-                             data="imp-take-out")] if is_added(row) else []),
             ], wrap=True, spacing=tk.SPACE_2),
             wc.expansion(ui, wc.text(ui, ui.t("q.preview"), tk.TYPE_BODY,
                                      weight=ft.FontWeight.W_600),
@@ -2093,6 +2193,8 @@ class ImportPage:
                         on_change=lambda e: self._check("items", e.control.value),
                         data="imp-check-items"),
             wc.caption(ui, self.fact_text(*count_fact) if count_fact else ui.t("imp.no_count")),
+            *([wc.caption(ui, ui.t("imp.drop.count", count=len(s.instrument.evidence.dropped)),
+                          data="imp-dropped-count")] if s.instrument.evidence.dropped else []),
         ]
         for done, label in ((status["scale"], self._step_label("scale", status)),
                             (status["items"], self._step_label("items", status))):
@@ -2171,8 +2273,11 @@ class ImportPage:
                               on_change=lambda e, i=k: edits["codes"].__setitem__(
                                   i, e.control.value or ""), data=f"scale-{scheme.id}-code-{k}"),
             ], spacing=tk.SPACE_2))
+        from dropped_items import said_now
+
+        known = [said_now(s.instrument, issue) for issue in scheme.issues]
         issues = [wc.caption(ui, "• " + self.words(issue), data=f"scale-{scheme.id}-issue-{k}")
-                  for k, issue in enumerate((*scheme.issues, *scheme.label_problems()))]
+                  for k, issue in enumerate((*filter(None, known), *scheme.label_problems()))]
         error = self.scale_errors.get(scheme.id)
         return wc.card(ui, [
             ft.Row([wc.chip(ui, ui.t("imp.scale_items", count=len(linked)), state,

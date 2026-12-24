@@ -2678,6 +2678,23 @@ _SAI_TEXTS = {
     "imp.add.remove": ("Take this item out", "Izņemt šo jautājumu", "Убрать этот пункт"),
     "imp.add.removed": ("Item {number} is taken out.", "Jautājums {number} izņemts.",
                         "Пункт {number} убран."),
+    # D51: a line that was read as an item and is none.
+    "imp.drop": ("Not an item", "Tas nav jautājums", "Это не пункт"),
+    "imp.drop.tip": (
+        "Leave this line out of the questionnaire. It stays in the list, and you can put it back.",
+        "Neiekļaut šo rindu anketā. Tā paliek sarakstā, un to var atjaunot.",
+        "Не брать эту строку в анкету. Она останется в списке, её можно вернуть."),
+    "imp.drop.done": ("Line {number} is left out of the questionnaire. You can put it back in the list.",
+                      "Rinda {number} nav iekļauta anketā. Sarakstā to var atjaunot.",
+                      "Строка {number} не войдёт в анкету. Её можно вернуть в списке."),
+    "imp.drop.row": ("Not an item: {text}", "Nav jautājums: {text}", "Не пункт: {text}"),
+    "imp.drop.undo": ("Put back", "Atjaunot", "Вернуть"),
+    "imp.drop.undone": ("Item {number} is in the questionnaire again.",
+                        "Jautājums {number} atkal ir anketā.", "Пункт {number} снова в анкете."),
+    "imp.drop.count": ("Lines that you left out because they are no items: {count}.",
+                       "Rindas, kuras neiekļāvāt, jo tās nav jautājumi: {count}.",
+                       "Строк, которые Вы не взяли, потому что это не пункты: {count}."),
+    "imp.asides.add": ("Add as an item…", "Pievienot kā jautājumu…", "Добавить как пункт…"),
     # Beside its confirmation: a checkbox does not wrap a long label.
     "imp.check_rights_by": (
         "By a licence, with the authors’ permission, or because it is in the public domain.",

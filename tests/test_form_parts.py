@@ -469,6 +469,19 @@ class NothingIsLostTests(unittest.TestCase):
         self.assertEqual([len(form) for form in found(review)], [3])
         self.assertEqual([t for _, t in review.asides], [" ".join(row.split()) for row in rows])
 
+    def test_the_header_of_such_a_table_is_not_for_the_questions_after_it(self):
+        questions = ListsInsideAListTests.QUESTIONS
+        rows = ["Statement Never Rarely Often Always", *(t + CELLS for t in STATEMENTS["en"])]
+        for lines in ([*numbered(questions[:4]), *rows, *numbered(questions[4:], 5)],
+                      [*numbered(ABOUT["en"]), "Part 2. Your rest", *rows, "Part 3. Your day",
+                       *numbered(questions)],
+                      [*rows, "Part 2. Your day", *numbered(questions)]):
+            with self.subTest(lines=lines[:4]):
+                review = read(lines)
+                self.assertEqual([form.schemes for form in review.instruments],
+                                 [()] * len(review.instruments))
+                self.assertEqual(len(review.asides), 8)
+
     def test_a_line_without_a_place_is_reported(self):
         lines = [*numbered(STATEMENTS["en"], 1, CELLS), "57. A lonely statement in a far place",
                  "2.1. Statements that are numbered in two levels", "2.2. Another of these statements"]

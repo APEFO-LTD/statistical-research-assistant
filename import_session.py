@@ -416,6 +416,25 @@ class ImportSession:
         self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
         self.count_again()
 
+    def drop_item(self, index: int) -> int:
+        """Take out a line that was read as an item and is none (docs D51);
+        its place among those that were taken out."""
+        from dropped_items import drop_item
+
+        self.review, place = drop_item(self.review, self.instrument_index, index)
+        self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
+        self.count_again()
+        return place
+
+    def put_back(self, place: int) -> int:
+        """Make a line that was taken out an item again; the place it has."""
+        from dropped_items import put_back
+
+        self.review, at = put_back(self.review, self.instrument_index, place)
+        self.reviewed = {i + (i >= at) for i in self.reviewed}
+        self.count_again()
+        return at
+
     def count_again(self) -> None:
         """What is said about the number of items, after it has changed."""
         if self.expected_count is None:

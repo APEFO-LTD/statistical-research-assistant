@@ -47,6 +47,9 @@ Journeys (synthetic data only; see JOURNEYS):
 * import-gap     (D50) a form in which two items have no number: each gap is
                  named with what the source has there, the items are added,
                  and the draft holds all 28 in the order of the source
+* import-parts   (D51) questions about the respondent, then a form numbered
+                 from 1 again and a line of thanks numbered 21: two forms, the
+                 line left out, put back and left out, the draft without it
 * blocked-design a quantitative group variable refused in words
 * psychometrics  (Stage 36.8, spec F) the scale check of an item-level
                  scale: α, ω and the α-if-item-deleted table on screen,
@@ -2163,6 +2166,45 @@ def journey_import_gap(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the draft has the statements of the source, in their order"):
         prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
         journey.facts["added"] = {n: prompts[n - 1] for n in UNPRINTED}
+        expect(prompts == statements, f"the draft differs from the source: {prompts}")
+
+
+def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
+    """D51 on the packaged program: three questions about the respondent,
+    then a form that is numbered from 1 again, and a numbered line of thanks
+    under it. Both lists are read as forms; the line is no item, it is left
+    out, put back and left out again, and the draft holds the 20 statements."""
+    from synthetic_documents import (
+        ABOUT_THE_RESPONDENT, THANKS, numbered_items_pdf, strain_statements,
+    )
+
+    statements, title = strain_statements(20), "Synthetic Daily Strain Form"
+    pdf = work / "synthetic_questionnaire_in_parts.pdf"
+    pdf.write_bytes(numbered_items_pdf(20, above=ABOUT_THE_RESPONDENT, note=THANKS))
+    import_document(gui, journey, pdf, expected_items=24, instruments=2)
+    with journey.step("the questions about the respondent are a form of their own"):
+        gui.wait_text(T("imp.state.found_detail", items=24, forms=2, sizes="3, 21"))
+        review_form(gui, title, index=1, then=T("imp.status.form_of", number=2, total=2))
+    with journey.step("the line of thanks is no item: left out, and named in the list"):
+        wizard_step(gui, 3)
+        row, _ = find_text(gui, regex=r"(?:^|\n)21\. ")
+        row.click_input()
+        gui.click(T("imp.drop"), control_type="Button")
+        gui.wait_text(T("imp.drop.done", number=21), scroll=False)
+        gui.wait_text(T("imp.drop.row", text=THANKS))
+    with journey.step("put back, and left out again"):
+        gui.click(T("imp.drop.undo"), control_type="Button")
+        gui.wait_text(T("imp.drop.undone", number=21), scroll=False)
+        gui.click(T("imp.drop"), control_type="Button")
+        gui.wait_text(T("imp.drop.done", number=21), scroll=False)
+    with journey.step("the document's own count is met"):
+        wizard_step(gui, 1)
+        gui.wait_text(T("impnote.count_match", found=20, expected=20))
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 20, statements[-1])
+    with journey.step("the draft has the statements of the form, in their order"):
+        prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
+        journey.facts["draft"] = {"questions": len(prompts), "last": prompts[-1]}
         expect(prompts == statements, f"the draft differs from the source: {prompts}")
 
 
@@ -6215,6 +6257,8 @@ JOURNEYS = {
     "portable-questionnaire": journey_portable_questionnaire,
     # D50: items that the import missed, after the journeys above.
     "import-gap": journey_import_gap,
+    # D51: a questionnaire in parts, and a line that is no item.
+    "import-parts": journey_import_parts,
 }
 
 

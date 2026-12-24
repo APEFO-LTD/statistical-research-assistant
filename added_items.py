@@ -15,11 +15,12 @@ taken out again. An item that was read from the document cannot.
 from __future__ import annotations
 
 from dataclasses import replace
+import re
 
 from item_numbers import UnreadItem
 from scientific_survey_import import (
     LATE_START, MAX_QUESTIONS, Candidate, InstrumentCandidate, ScientificDocumentReview,
-    missing_warning, not_recognized, proposed_scheme_question, sequence_gaps,
+    missing_warning, not_recognized, numbered_by_order, proposed_scheme_question, sequence_gaps,
 )
 from survey_storage import validate_questions
 
@@ -138,8 +139,10 @@ def add_item(review: ScientificDocumentReview, form_index: int, number: int,
             rows[at] = replace(rows[at], page=found[0].page, excerpt=line.text[:300])
     schemes = tuple(replace(x, items=tuple(sorted({*x.items, number}))) if x is scheme else x
                     for x in form.schemes)
-    evidence = replace(form.evidence, missing_items=tuple(
-        n for n in form.evidence.missing_items if n != number))
+    evidence = replace(
+        form.evidence, missing_items=tuple(n for n in form.evidence.missing_items if n != number),
+        dropped=tuple(replace(x, before=x.before + (x.before > at or (
+            x.before == at and x.row.number >= number))) for x in form.evidence.dropped))
     return _stored(review, form_index, replace(
         form, questions=tuple(rows), schemes=schemes, evidence=evidence), spatial), at
 
@@ -162,7 +165,10 @@ def remove_item(review: ScientificDocumentReview, form_index: int,
     missing = {*form.evidence.missing_items, *sequence_gaps([row.number for row in rows])}
     if number < max((row.number for row in rows), default=0):
         missing.add(number)
-    evidence = replace(form.evidence, missing_items=tuple(sorted(missing)))
+    evidence = replace(
+        form.evidence, missing_items=tuple(sorted(missing)),
+        dropped=tuple(replace(x, before=x.before - (x.before > index))
+                      for x in form.evidence.dropped))
     return _stored(review, form_index, replace(
         form, questions=tuple(rows), schemes=schemes, evidence=evidence), spatial)
 
@@ -180,12 +186,19 @@ def _stored(review: ScientificDocumentReview, form_index: int, form: InstrumentC
     return replace(review, instruments=tuple(forms), spatial=spatial)
 
 
+def _counted_anew(warning: str, count: int) -> str:
+    """How many rows of a table have the number of their place."""
+    table = re.match(r"Word table (\d+) prints no item numbers: ", warning)
+    return numbered_by_order(int(table[1]), count) if table else warning
+
+
 def _warnings(form: InstrumentCandidate) -> tuple[str, ...]:
-    """The warnings of a form, those about its numbers as they are now."""
-    numbers = [row.number for row in form.questions]
+    """The warnings of a form, those about its numbers as they are now. The
+    number of a line that was taken out is not missing: it was looked at."""
+    numbers = [row.number for row in (*form.questions, *(x.row for x in form.evidence.dropped))]
     about = {not_recognized(n) for n in range(1, HIGHEST_NUMBER + 1)} | {LATE_START}
-    others = [w for w in form.warnings
-              if w not in about and not w.startswith("Item number(s) ")]
+    others = [_counted_anew(w, len(form.questions)) if form.evidence.by_order else w
+              for w in form.warnings if w not in about and not w.startswith("Item number(s) ")]
     at = next((k for k, w in enumerate(form.warnings)
                if w in about or w.startswith("Item number(s) ")), len(others))
     now = [LATE_START] if numbers and min(numbers) > 1 else []

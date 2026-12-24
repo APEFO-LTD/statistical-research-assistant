@@ -77,7 +77,8 @@ def notes_value(ws) -> str:
 # then D42's (tests/test_several_answers_journey.py).
 STAGE37_JOURNEYS = ["stage37-hypothesis", "export-data", "research-library",
                     "startup-workspace", "settings-language", "variable-picker",
-                    "several-answers", "portable-questionnaire", "import-gap"]
+                    "several-answers", "portable-questionnaire", "import-gap",
+                    "import-parts"]
 
 
 class JourneyOrderTests(unittest.TestCase):

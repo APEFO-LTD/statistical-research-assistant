@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections import Counter
 import copy
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 import re
 import shutil
@@ -390,10 +391,15 @@ def _heading_like(line: str) -> bool:
 
 
 def _scale_or_legend_line(line: str, legend: dict | None = None) -> bool:
-    return bool(
-        match_scale_header(line, legend) or parse_legend(line)
-        or parse_code_legend(line) or match_header(line)
-    )
+    return bool(match_scale_header(line, legend)) or _explains_answers(str(line)) \
+        if legend else _explains_answers(str(line))
+
+
+@lru_cache(maxsize=4096)
+def _explains_answers(line: str) -> bool:
+    """The same line is asked about several times while a document is read."""
+    return bool(match_scale_header(line) or parse_legend(line)
+                or parse_code_legend(line) or match_header(line))
 
 
 def _title_line(line: str) -> bool:
@@ -468,6 +474,13 @@ def _has_cells(line: str) -> bool:
 # A numbered line with a text of its own: "7. I feel rested", "2.1. Your age".
 _NUMBERED_TEXT = re.compile(
     r"^[\s_]*\*?\s*(?:\d{1,3}(?:\.\d{1,3})*\s*[.):]|\d{1,3}(?:\.\d{1,3})+)\s*(?P<text>\S.*)$")
+
+
+def _row_without_number(line: str) -> bool:
+    """A row of a table that prints no item numbers: the header above it is
+    that of the table, and not of the questions after it."""
+    return bool(_NUMBERED_TEXT.match(line) is None and starts_anew(line)
+                and split_row_tokens(line)[1])
 
 
 def _left_over(lines, instruments, cited) -> list[tuple[int, str]]:
@@ -888,15 +901,16 @@ def _table_row_lines(row) -> list[str]:
     return [v for value in values if value for v in _cell_lines(value)]
 
 
+def numbered_by_order(table: int, count: int) -> str:
+    """The note of a Word table without item numbers."""
+    return (f"Word table {table} prints no item numbers: its {count} statement rows "
+            f"were numbered 1–{count} in table order (the header row is not an item). "
+            "Check the order against the source.")
+
+
 def _form_lines(block, form) -> list[str]:
     """Rows of an unnumbered questionnaire table as structured items."""
-    count = len(form.rows)
-    notes = (
-        f"Word table {form.table_number} prints no item numbers: its {count} statement rows "
-        f"were numbered 1–{count} in table order (the header row is not an item). "
-        "Check the order against the source.",
-        *form.issues,
-    )
+    notes = (numbered_by_order(form.table_number, len(form.rows)), *form.issues)
     items = {row.table_row: row for row in form.rows}
     out = []
     for k, raw in enumerate(block.rows, 1):
@@ -1339,7 +1353,8 @@ def _review_evidence(current: dict, rows, evidence_for) -> ReviewEvidence:
         for number, values in sorted(flags.items()) if values
     )
     return ReviewEvidence(groups, statements, tuple(sorted(missing)), item_flags, issues,
-                          unread=tuple(x for x in current["unread"] if x.number not in numbers))
+                          unread=tuple(x for x in current["unread"] if x.number not in numbers),
+                          by_order=bool(rows) and current["by_order"] == len(rows))
 
 
 def parse_scientific_lines(
@@ -1434,6 +1449,7 @@ def parse_scientific_lines(
             # Item numbers that could not be read, what the source has there,
             # and the lines between two items while that is found out.
             "skipped": set(), "unread": [], "left_out": [], "before": [],
+            "by_order": 0,          # items that have the number of their place
         }
         preamble.update(copy.deepcopy(nothing))
         return state
@@ -1471,7 +1487,7 @@ def parse_scientific_lines(
         header = scale["header"] if scale else None
         if header is not None:
             size = len(header.printed)
-            fits = not tokens or len(tokens) == size and (
+            fits = not tokens and not scale.get("taken") or len(tokens) == size and (
                 markers or [t.casefold() for t in tokens] == [p.casefold() for p in header.printed]
                 or all(re.fullmatch(r"-?\d{1,2}", t) for t in tokens)
             )
@@ -1783,6 +1799,7 @@ def parse_scientific_lines(
             current["scale"]["fresh"] = False
         if raw.flags:
             current["flags"].setdefault(raw.number, []).extend(raw.flags)
+        current["by_order"] += raw.number_source == "row_order"
         current["pending"] = {
             "number": raw.number, "prompt": raw.prompt[:300], "page": page,
             "excerpt": raw.excerpt[:300], "confidence": "review",
@@ -1953,6 +1970,8 @@ def parse_scientific_lines(
                 leave_unread([expected])
         if not detected:
             current["evidence_lines"].append((page, line))
+            if scale is not None and _row_without_number(line):
+                scale["taken"] = True
         if detected:
             finish_question()
             n, prompt, starred = detected
@@ -2219,6 +2238,8 @@ def parse_scientific_lines(
             if _NUMBERED_ENTRY.match(numbered_text) and _reference_like(numbered_text):
                 non_item(page, line)  # a citation never opens a candidate
                 continue
+            if preamble["scale"] is not None and _row_without_number(line):
+                preamble["scale"]["taken"] = True
             preamble["lines"].append(raw if isinstance(raw, PartHeading) else line)
             if not isinstance(raw, (AsideLine, PartHeading)) and re.match(
                     r"^\s*(?:\d{1,3}[.):]\s*.+|\d{1,3}\s{2,}.+)" if isinstance(raw, SureItem) else
@@ -2324,6 +2345,7 @@ def parse_scientific_lines(
             "Select ONE instrument/version; never merge them automatically."
         )
     asides = _left_over(lines, instruments, non_items)
+    _explains_answers.cache_clear()                 # nothing of the document is kept
     if asides:
         pages = ", ".join(str(p) for p in sorted({p for p, _ in asides}))
         document_notes.append(f"{len(asides)} line(s) that look like items are in no form (page(s) "

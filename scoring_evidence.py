@@ -93,6 +93,17 @@ class ScoringStatement:
 
 
 @dataclass(frozen=True)
+class DroppedItem:
+    """A line that was read as an item, and that the researcher took out
+    because it is none (docs D51). It can be put back as it was."""
+    row: object                     # the item (scientific_survey_import.Candidate)
+    before: int                     # how many items of the form stand before it now
+    scheme: object | None = None    # its scale as it was then
+    alone: bool = False             # no other item was on that scale
+    links: tuple = ()               # its places in the source
+
+
+@dataclass(frozen=True)
 class ReviewEvidence:
     """Stage 33 review interface of one instrument candidate.
 
@@ -103,6 +114,9 @@ class ReviewEvidence:
     * ``item_flags`` — ``(item number, flags)`` that need a look on the source.
     * ``unread`` — what the source has where an item number cannot be read
       (:class:`item_numbers.UnreadItem`): text for an item the researcher adds.
+    * ``dropped`` — lines that the researcher took out of the items.
+    * ``by_order`` — the source prints no item numbers; the items have those of
+      their places.
     """
     scoring_groups: tuple[ScoringGroup, ...] = ()
     scoring_statements: tuple[ScoringStatement, ...] = ()
@@ -111,6 +125,8 @@ class ReviewEvidence:
     issues: tuple[str, ...] = ()
     missing_acknowledged: bool = False
     unread: tuple[UnreadItem, ...] = ()
+    dropped: tuple[DroppedItem, ...] = ()
+    by_order: bool = False
 
     @property
     def has_scoring(self) -> bool:

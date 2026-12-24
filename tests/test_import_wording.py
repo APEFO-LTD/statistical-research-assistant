@@ -37,7 +37,8 @@ FIELD = "\0"
 # most texts are of the classic interface: only the named functions are read.
 SOURCES: dict[str, tuple[str, ...]] = {
     "scientific_survey_import": (), "shared_scales": (), "repeated_choices": (),
-    "table_forms": (), "form_parts": (), "ocr_table_rows": (), "scoring_evidence": (), "added_items": (),
+    "table_forms": (), "form_parts": (), "ocr_table_rows": (), "scoring_evidence": (),
+    "added_items": (), "dropped_items": (),
     "visual_survey_review": (
         "pdf_page_count", "render_pdf_page", "_render_pdf_page", "_word_text",
         "_visual_word_lines", "render_word_structure", "_check_ocr_input", "_run_ocr",

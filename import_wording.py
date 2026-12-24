@@ -509,6 +509,20 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Item {n} is in the list already.",
         "Jautājums {n} sarakstā jau ir.",
         "Пункт {n} в списке уже есть."),
+    "Only an item that was read can be left out like this.": (
+        "Only an item that was read from the document can be left out like this.",
+        "Tā var neiekļaut tikai jautājumu, kas nolasīts no dokumenta.",
+        "Так можно убрать только пункт, прочитанный из документа."),
+    "Only an item that was taken out can be put back.": (
+        "This line is in the questionnaire already.",
+        "Šī rinda jau ir anketā.", "Эта строка уже в анкете."),
+    "A form keeps at least one item.": (
+        "This is the last item of the form. If it is no questionnaire, choose another form or "
+        "discard the review.",
+        "Šis ir formas pēdējais jautājums. Ja tā nav anketa, izvēlieties citu formu vai atmetiet "
+        "šo pārbaudi.",
+        "Это последний пункт формы. Если это не анкета, выберите другую форму или удалите эту "
+        "проверку."),
     "Only an item that you added can be taken out.": (
         "Izņemt var tikai jautājumu, ko pievienojāt jūs.",
         "Убрать можно только пункт, который добавили вы."),

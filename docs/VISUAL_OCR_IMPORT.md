@@ -155,6 +155,17 @@ numbers. The importer handles this layout as follows:
   row), the numbers after them show that the form goes on. The lines that
   stand there are kept in `evidence.unread` and never made an item by
   themselves, nor joined to the item before.
+* **Every numbered list in its place** (`form_parts`, D51). A document often
+  has more than one: questions about the respondent and then a form from 1
+  again, a table among the questions, numbered answers, the steps of an
+  instruction. The lists are told apart by their numbers and by what their
+  lines look like before the items are read. A list of its own is a form of
+  its own; one that stands inside another is moved after it; answers go to
+  their question; steps beside a form are kept out.
+* **Lines in no form** (`review.asides`). Numbered lines, and rows of a table
+  without item numbers, that became no item are named with their page.
+* **A line that is no item** is left out with one click (`dropped_items`,
+  D51). It stays in the list and can be put back as it was.
 * **Form fields are not items.** Lines such as *PARTICIPANT NAME · DATE ·
   RATER* or a link to an online version are never items and never
   become the instrument title.
@@ -258,6 +269,8 @@ applied to questions, codes or exports — not even after approval.
 | `scoring_groups: tuple[ScoringGroup, ...]` | documented groups: `id`, `name`, `items`, `aggregation` (`mean`/`sum`/`unspecified`), `stated_count`, `value_range`, `page`, `source_line`, `evidence` (`pdf_text_layer`/`docx`/`doc`/`text`/`ocr`), `issues` (unknown items, count mismatch, OCR only), `approved`, `ocr_only` |
 | `scoring_statements: tuple[ScoringStatement, ...]` | other scoring sentences (`page`, `text`, `evidence`) |
 | `missing_items: tuple[int, ...]` | numbers missing from the item sequence |
+| `dropped: tuple[DroppedItem, ...]` | lines that the researcher left out: `row` (the item as it was), `before` (items that stand before it), its scale and its places in the source |
+| `by_order: bool` | the source prints no item numbers; the items have those of their places |
 | `unread: tuple[UnreadItem, ...]` | what the source has where a number is missing: `number`, `page`, `text` (without its mark and answer cells), `printed` (its first line) |
 | `item_flags: tuple[(number, flags), ...]`, `flags_for(n)` | per-item flags: `item number inferred from order`, `answer choices differ from the common scale`, `prompt joined from N lines`, `spacing repaired`, `read by OCR` |
 | `issues` | instrument-level notes (items in several groups, review-only reminder) |
