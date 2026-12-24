@@ -482,15 +482,17 @@ def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjus
 
 
 def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered",
-                          order: str = "listed", confirmed: bool = False) -> AnalysisRun:
+                          order: str = "listed", group: str | None = None,
+                          labels: dict | None = None, confirmed: bool = False) -> AnalysisRun:
     """The answers to a question that allows several (docs D42): ``definition``
-    is a ``response_sets.ResponseSet`` that the researcher has confirmed."""
+    is a ``response_sets.ResponseSet`` that the researcher has confirmed.
+    ``group``: a column whose codes (named by ``labels``) divide the people."""
     from response_charts import make_response_chart
     from response_sets import analyze, interpretation
 
     if not confirmed:
         raise ValueError("Confirm that these columns are the answers to one question first.")
-    result = analyze(df, definition, base=base, order=order)
+    result = analyze(df, definition, base=base, order=order, group=group, labels=labels)
     png, draw = _drawn(make_response_chart, result)
 
     def write() -> AnalysisRun:
@@ -506,7 +508,8 @@ def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered
             guide="\n".join(result.warnings), warnings=tuple(result.warnings),
             tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in result.tables),
             inputs={"question": definition.label, "columns": list(definition.columns),
-                    "base": base, "order": order}, draw=draw)
+                    "base": base, "order": order, **({"group": group} if group else {})},
+            draw=draw)
 
     return _written(write)
 

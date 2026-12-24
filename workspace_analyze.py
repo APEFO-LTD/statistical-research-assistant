@@ -1387,7 +1387,9 @@ class AnalyzePage:
         self.shown_method = self.method
         question = spec.key == "multiple_response"
         roles: list[ft.Control] = [self._question_picker()] if question else []
-        for role in () if question else spec.roles:
+        # A question brings its columns and who was asked (D42); the groups
+        # are chosen for it like any variable.
+        for role in spec.roles[2:] if question else spec.roles:
             options = _variable_options(ui, s)
             if role.multiple:
                 # Stage 37 (Issue #68, D7): the same panel as the guided step:
@@ -1529,7 +1531,7 @@ class AnalyzePage:
         from workspace_answers import roles_of
 
         chosen = ResponseSet.from_json(definition)
-        self.form_roles = roles_of(chosen)
+        self.form_roles = roles_of(chosen, self.form_roles.get("group"))
         self.form_options = {**self.form_options, ANSWERS_SET: definition}
         if any(d.to_json() == definition for d in self.app.pages["data"].answers.ready()):
             for confirmation in METHODS[self.method].confirmations:

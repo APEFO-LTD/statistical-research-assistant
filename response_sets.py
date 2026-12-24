@@ -36,6 +36,10 @@ The result (:func:`analyze`) has for each answer the number of people who chose
 it, its share of all selected answers (*% of responses*, together 100%) and its
 share of the people in the base (*% of respondents*, together more than 100%
 when people choose several). The base is chosen and always named.
+
+With a variable that divides the people into groups (:func:`group_counts`) the
+same is described for each group, side by side: its own respondents are the
+base of its percentages. Nothing is tested.
 """
 
 from __future__ import annotations
@@ -60,6 +64,11 @@ MAX_COLUMNS = 60
 MAX_ANSWERS = 60
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,62}")
 Z95 = 1.959963984540054         # scipy.stats.norm.ppf(0.975)
+MAX_GROUPS = 12                 # more groups are not read beside one another
+IN_COLUMNS = 6                  # so many stand side by side in a table and the figure
+FEW = 10                        # below it one person is more than 10 percentage points
+GROUPS_DESCRIBED = ("The groups are described side by side; differences between them were not "
+                    "tested.")
 
 # The groups of :func:`tally`: everyone is in one of them.
 NOT_ASKED, NO_ANSWER, INCOMPLETE, NOTHING, SELECTING = range(5)
@@ -446,6 +455,49 @@ def tally(df: pd.DataFrame, definition: ResponseSet) -> Tally:
                  tuple(int(n) for n in picked.sum(axis=0)), **notes)
 
 
+# The people of each base (:meth:`Tally.base`).
+IN_BASE = {"answered": (NOTHING, SELECTING), "selecting": (SELECTING,),
+           "asked": (NO_ANSWER, INCOMPLETE, NOTHING, SELECTING)}
+
+
+@dataclass(frozen=True)
+class GroupCount:
+    """The people of one group that are in the base, and what they selected."""
+
+    label: str
+    people: int
+    nothing: int                    # answered, and nothing was selected
+    counts: tuple[int, ...]         # people per answer, in the order of the answers
+
+
+def group_labels(column: pd.Series, labels: dict | None = None) -> dict[str, str]:
+    """The name of each code of a grouping variable, in the order of the
+    codes: its label, with the code where two codes have the same label."""
+    labels = labels or {}
+    codes = sorted((code for code in counted(column) if code), key=_code_order)
+    names = {code: str(labels.get(code) or code).strip() for code in codes}
+    shared = {name for name in names.values() if list(names.values()).count(name) > 1}
+    return {code: f"{name} ({code})" if name in shared else name for code, name in names.items()}
+
+
+def group_counts(df: pd.DataFrame, definition: ResponseSet, group: str, base: str,
+                 labels: dict | None = None) -> tuple[list[GroupCount], int]:
+    """(every group of the column ``group``, how many people of the base have
+    no group). A group without anyone in the base is there with 0 people."""
+    names = group_labels(df[group], labels)
+    if len(names) > MAX_GROUPS:
+        raise ValueError(f"“{group}” has {len(names)} different values; at most {MAX_GROUPS} "
+                         "groups can stand side by side.")
+    picked, state, _ = indicators(df, definition)
+    inside = np.isin(state, IN_BASE[base])
+    codes = codes_of(df[group]).to_numpy(dtype=object)
+    found = [GroupCount(name, int((here := inside & (codes == code)).sum()),
+                        int((here & (state == NOTHING)).sum()),
+                        tuple(int(n) for n in picked[here].sum(axis=0)))
+             for code, name in names.items()]
+    return found, int((inside & (codes == "")).sum())
+
+
 def wilson(count: int, n: int, z: float = Z95) -> tuple[float, float]:
     """Wilson's (1927) score interval of a proportion: unlike the one of the
     textbook, it stays between 0 and 1 and holds for small numbers too."""
@@ -729,9 +781,10 @@ def register_from_json(stored: dict | None) -> list[ResponseSet]:
 
 # ----------------------------------------------------------------- the analysis
 def analyze(df: pd.DataFrame, definition: ResponseSet, *, base: str = "answered",
-            order: str = "listed"):
+            order: str = "listed", group: str | None = None, labels: dict | None = None):
     """The frequencies of a question with several answers as a
-    :class:`stat_results.StructuredResult`."""
+    :class:`stat_results.StructuredResult`; for each group of the column
+    ``group`` too, named by ``labels`` (its codes' labels)."""
     from stat_results import Quantity, StructuredResult, Table, _provenance
 
     if base not in BASES or order not in ORDERS:
@@ -784,14 +837,76 @@ def analyze(df: pd.DataFrame, definition: ResponseSet, *, base: str = "answered"
                             "Individual 95% CI"), tuple(rows)),
               Table("Who is counted", ("Respondents", "n"),
                     tuple((label, str(n)) for _, label, n in counted_rows)))
+    inputs = {"set": definition.name, "question": definition.label,
+              "columns": list(definition.columns), "definition": definition.to_json(),
+              "base": base, "order": order}
+    notes = _notes(found, definition, base)
+    if group:
+        by_group = _by_group(df, definition, group, base, labels, answers, found)
+        title = f"Answers to “{definition.label}”, by “{group}”"
+        tables, more = (*tables, *by_group["tables"]), more + by_group["quantities"]
+        notes[-1:] = [*by_group["notes"], notes[-1]]
+        inputs |= {"group": group, "groups": by_group["groups"]}
     return StructuredResult(
         "multiple_response", title,
         # Of those who were asked: nobody else could have answered.
-        {"n_total": found.asked, "n_used": found.answered, "rows": found.rows},
-        {"set": definition.name, "question": definition.label, "columns": list(definition.columns),
-         "definition": definition.to_json(), "base": base, "order": order},
-        tuple(quantities), diagnostics=tuple(more),
-        warnings=tuple(_notes(found, definition, base)), tables=tables, provenance=_provenance())
+        {"n_total": found.asked, "n_used": found.answered, "rows": found.rows}, inputs,
+        tuple(quantities), diagnostics=tuple(more), warnings=tuple(notes), tables=tables,
+        provenance=_provenance())
+
+
+def _by_group(df, definition, group: str, base: str, labels, answers, found: Tally) -> dict:
+    """The same description for each group: percentages side by side, every
+    number with its interval in a table of its own, and what to know of them.
+    ``answers``: (answer, number of people) of all, in the order shown."""
+    from stat_results import Quantity, Table
+
+    every, without = group_counts(df, definition, group, base, labels)
+    groups, people = [g for g in every if g.people], found.base(base)
+    if not groups:
+        raise ValueError(f"Nobody in the base has a value of “{group}”.")
+    place = {a.code: at for at, a in enumerate(definition.counted_answers())}
+    lines = [(a.label, a.code, [g.counts[place[a.code]] for g in groups], total)
+             for a, total in answers]
+    if found.nothing and base != "selecting":
+        lines.append(("Nothing selected", "nothing", [g.nothing for g in groups], found.nothing))
+    quantities = [Quantity(f"by:{number}", f"{g.label}, respondents in the base", g.people,
+                           integer=True) for number, g in enumerate(groups)]
+    side, each = [], []
+    for label, code, counts, total in lines:
+        cells = []
+        for number, (g, count) in enumerate(zip(groups, counts)):
+            low, high = (100 * end for end in wilson(count, g.people))
+            percent = 100 * count / g.people
+            quantities += [
+                Quantity(f"by:{number}:{code}", f"{label}, {g.label}, % of respondents", percent,
+                         ci_low=low, ci_high=high, ci_level=0.95,
+                         ci_method="Wilson score interval", digits=1),
+                Quantity(f"by:{number}:{code}:n", f"{label}, {g.label}, n", count, integer=True)]
+            cells.append(f"{percent:.1f}")
+            each.append((label, g.label, str(count), f"{percent:.1f}", f"[{low:.1f}, {high:.1f}]"))
+        side.append((label, *cells, f"{100 * total / people:.1f}"))
+    tables = [Table(f"Answers by “{group}”: numbers and intervals",
+                    ("Answer", "Group", "n", "% of respondents", "Individual 95% CI"),
+                    tuple(each))]
+    if len(groups) <= IN_COLUMNS:
+        size = ("Respondents, n", *(str(g.people) for g in groups), str(people))
+        tables.insert(0, Table(f"Answers by “{group}”, % of respondents",
+                               ("Answer", *(g.label for g in groups), "All"), (size, *side)))
+    notes = [f"Groups of “{group}”: {len(groups)}. The percentages of a group are of its own "
+             f"respondents. {GROUPS_DESCRIBED}"]
+    if without:
+        notes.append(f"No group in “{group}”: n = {without}. They are counted among all, not in a "
+                     "group.")
+    few = [f"{g.label} (n = {g.people})" for g in groups if g.people < FEW]
+    if few:
+        notes.append(f"Fewer than {FEW} respondents in: {', '.join(few)}. One person changes a "
+                     f"percentage there by more than {100 // FEW} points.")
+    empty = [g.label for g in every if not g.people]
+    if empty:
+        notes.append(f"Nobody in the base, left out: {', '.join(empty)}.")
+    return {"tables": tables, "quantities": quantities, "notes": notes,
+            "groups": [g.label for g in groups]}
 
 
 def interpretation(result) -> list[str]:
@@ -807,6 +922,8 @@ def interpretation(result) -> list[str]:
     found.append(f"A respondent selected {result.quantity('mean').value:.2f} answers on average.")
     found.append("The numbers describe the people in this table. They do not say why an answer was "
                  "selected, and differences between answers were not tested.")
+    if result.inputs.get("group"):
+        found.append(GROUPS_DESCRIBED)
     return found
 
 

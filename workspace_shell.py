@@ -1841,7 +1841,7 @@ class DataPage:
         self._view_dataset, self.view = dataset, "variables"
         self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
         self.dictionary_filter, self.dictionary_pending = "all", []
-        self.answers.editing = None
+        self.answers.editing, self.answers.group = None, ""
         self.forget_messages()
 
     def forget_messages(self) -> None:

@@ -987,7 +987,9 @@ Opening a file turns each text column that holds numbers into numbers (`data_loa
 
 **Pinned by** `tests/test_response_sets.py` (definitions, 300 random tables against a count by hand, bases, Wilson's interval against statsmodels, SPSS files, codebooks, projects) and `tests/test_answers_journey.py` (the questionnaire, both ways to the Word report in the program, the form, the workbook). On the packaged Windows program: the journey *several-answers*, which counts four questions itself from their files.
 
-**Not in this slice:** a crosstab of a whole question by groups and tests for it; weights; rules for *who was asked* on several columns; the order of mentions; more than 12 options in the builder; a file exchanged with IBM SPSS Statistics; a native review of the Latvian and Russian texts.
+**Second slice, 2026-12-24 (owner: *"Start with groups - ok"*).** The same question for each group, side by side: the percentage of each group's own respondents with its interval, and what has to be known of small groups and of people without a group. It is chosen on the card (*Also for each group of*) or in the method's form. It describes and does not test: the owner's brief of the same day asks for no new statistical methods in this session and puts *appropriate group comparisons for multiple-response questions* on the roadmap (`docs/MULTIPLE_RESPONSE.md`, section 3).
+
+**Not in these slices:** tests of a whole question between groups; weights; rules for *who was asked* on several columns; the order of mentions; more than 12 options in the builder; a file exchanged with IBM SPSS Statistics; a native review of the Latvian and Russian texts.
 
 ## D43. An answer that was given is kept
 

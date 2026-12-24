@@ -2786,6 +2786,49 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Answers to “{question:own}”": (
         "Atbildes uz jautājumu “{question}”", "Ответы на вопрос «{question}»"),
     "Who is counted": ("Kas ir ieskaitīts", "Кто учтён"),
+    "Answers to “{question:own}”, by “{group:own}”": (
+        "Atbildes uz jautājumu “{question}” pa grupām “{group}”",
+        "Ответы на вопрос «{question}» по группам «{group}»"),
+    "Answers by “{group:own}”, % of respondents": (
+        "Atbildes pa grupām “{group}”, % no respondentiem",
+        "Ответы по группам «{group}», % от респондентов"),
+    "Answers by “{group:own}”: numbers and intervals": (
+        "Atbildes pa grupām “{group}”: skaits un intervāli",
+        "Ответы по группам «{group}»: числа и интервалы"),
+    "All": ("Visi", "Все"),
+    "Nothing selected, {group:own}, % of respondents": (
+        "Nekas nav izvēlēts, {group}, % no respondentiem",
+        "Ничего не выбрано, {group}, % от респондентов"),
+    "Nothing selected, {group:own}, n": (
+        "Nekas nav izvēlēts, {group}, n", "Ничего не выбрано, {group}, n"),
+    "{group:own}, respondents in the base": (
+        "{group}, respondenti bāzē", "{group}, респондентов в базе"),
+    "Groups of “{group:own}”: {k:n}.": ("Grupas “{group}”: {k}.", "Групп «{group}»: {k}."),
+    "The percentages of a group are of its own respondents.": (
+        "Grupas procenti ir no tās pašas respondentiem.",
+        "Проценты группы считаются от её собственных респондентов."),
+    "The groups are described side by side; differences between them were not tested.": (
+        "Grupas ir aprakstītas līdzās; atšķirības starp tām nav pārbaudītas.",
+        "Группы описаны рядом; различия между ними не проверялись."),
+    "No group in “{group:own}”: n = {n:n}.": (
+        "Nav grupas “{group}”: n = {n}.", "Нет группы в «{group}»: n = {n}."),
+    "They are counted among all, not in a group.": (
+        "Tie ir ieskaitīti starp visiem, bet ne grupā.", "Они учтены среди всех, но не в группе."),
+    "Fewer than {n:n} respondents in: {groups:own}.": (
+        "Mazāk par {n} respondentiem: {groups}.", "Меньше {n} респондентов: {groups}."),
+    "One person changes a percentage there by more than {n:n} points.": (
+        "Viens cilvēks tur maina procentus par vairāk nekā {n} punktiem.",
+        "Один человек меняет там процент больше чем на {n} пунктов."),
+    "Nobody in the base, left out: {groups:own}.": (
+        "Bāzē nav neviena, izlaists: {groups}.", "В базе никого нет, исключено: {groups}."),
+    "% of respondents in the group": (
+        "% no grupas respondentiem", "% от респондентов группы"),
+    "Points are percentages of the respondents of each group; lines are individual 95% intervals "
+    "(Wilson).": (
+        "Punkti rāda procentus no katras grupas respondentiem, līnijas – individuālus 95% "
+        "intervālus (Vilsona).",
+        "Точки — проценты от респондентов каждой группы, линии — индивидуальные 95% интервалы "
+        "(Уилсона)."),
     "Selected most often, as a percentage of respondents: {answers:own}.": (
         "Visbiežāk izvēlētās atbildes, procentos no respondentiem: {answers}.",
         "Чаще всего выбирали, в процентах от респондентов: {answers}."),
@@ -3566,7 +3609,8 @@ STATUS: dict[str, tuple[str, str]] = {
 COLUMNS: dict[str, dict[str, tuple[str, str]]] = {
     "Sig.": {"Yes": ("Jā", "Да"), "No": ("Nē", "Нет")},
     "Answer": {"Total": ("Kopā", "Всего"),
-               "Nothing selected": ("Nekas nav izvēlēts", "Ничего не выбрано")},
+               "Nothing selected": ("Nekas nav izvēlēts", "Ничего не выбрано"),
+               "Respondents, n": ("Respondenti, n", "Респонденты, n")},
     "Respondents": {
         "Rows in the data": ("Rindas datos", "Строк в данных"),
         "Not asked": ("Nav jautāts", "Вопрос не задавали"),

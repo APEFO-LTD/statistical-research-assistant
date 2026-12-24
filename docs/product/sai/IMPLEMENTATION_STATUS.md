@@ -192,7 +192,8 @@ This is the single continuation document for the SAI work. Decisions are recorde
   - *Verified against another program, not against SPSS:* the multiple response sets of `.sav` files, read and written, with PSPP 2.0.0 and pyreadstat 1.3.7.
   - *On the packaged program:* the Windows journey *several-answers* takes four questions from their files to the Word report and compares every number with its own count.
   - *Not verified:* a file exchanged with IBM SPSS Statistics; the new pages by a person on a Windows desktop, and with Narrator; the Latvian and Russian texts by native speakers.
-  - *Planned, not started:* a crosstab of such a question by groups; weights.
+  - *Implemented and verified by automated tests, 2026-12-24:* the same question for each group, side by side, in the tables, the figure, the report and in three languages. It describes; no difference is tested.
+  - *Planned, not started:* tests of such a question between groups; weights.
   - Changed on the way: responses bring the questionnaire's wording and value labels into the dataset; their CSV writes `1`, not `1.0`.
 - **An answer that was given is kept** (D43): four faults found after a failed CI journey, all as old as the workspace.
   - In the form of a response only the first character of a typed answer was kept, quick answers were lost, and a question that depends on a scale was never asked.

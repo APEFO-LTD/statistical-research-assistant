@@ -37,10 +37,12 @@ MANY = 0.2                      # this share of rows without an answer: were all
 OPERATORS = {"equals": "=", "not_equals": "≠", "greater": ">", "less": "<"}
 
 
-def roles_of(definition: rs.ResponseSet) -> dict:
-    """The columns of a question as the roles of its analysis."""
+def roles_of(definition: rs.ResponseSet, group: str | None = None) -> dict:
+    """The columns of a question as the roles of its analysis; for each group
+    of ``group`` too, unless the question itself is about that column."""
     asked = {"asked": definition.asked["column"]} if definition.asked else {}
-    return {"items": list(definition.columns), **asked}
+    by = {"group": group} if group and group not in definition.used_columns() else {}
+    return {"items": list(definition.columns), **asked, **by}
 
 
 def options_of(definition: rs.ResponseSet, options: dict | None = None) -> dict:
@@ -91,6 +93,7 @@ class AnswersCard:
         self.filters: dict[str, str] = {}
         self.messages: list[tuple[str, str]] = []
         self.running = False
+        self.group = ""                  # also count for each group of this variable
         self._facts: dict = {}           # what the table says about a definition
         self._offers: tuple | None = None
         self._shown: tuple = ()          # what the last render showed beside the fields
@@ -344,7 +347,7 @@ class AnswersCard:
             out = []
             for d in ready:
                 try:
-                    out.append((d, run_method(METHOD, s, roles_of(d), options_of(d), confirms),
+                    out.append((d, run_method(METHOD, s, self.roles(d), options_of(d), confirms),
                                 None))
                 except Exception as error:      # one question's failure does not stop the others
                     out.append((d, None, error))
@@ -365,7 +368,7 @@ class AnswersCard:
                                        error=error), "danger"))
                 continue
             s.add_result(run, [c.label for c in spec.confirmations], method=METHOD,
-                         roles=roles_of(d), options=options_of(d), confirms=dict(confirms))
+                         roles=self.roles(d), options=options_of(d), confirms=dict(confirms))
         counted = len(done) - len(messages)
         if counted:
             messages.insert(0, (app.t("answers.counted", count=counted), "success"))
@@ -374,15 +377,47 @@ class AnswersCard:
         app.render()
 
     def latest_result(self, d: rs.ResponseSet):
-        """The newest result of exactly this definition on the table on screen."""
+        """The newest result of exactly this definition, for the groups chosen,
+        on the table on screen."""
         from workspace_methods import ANSWERS_SET
 
-        s, text = self.app.session, d.to_json()
+        s, text, group = self.app.session, d.to_json(), self.roles(d).get("group")
         for entry in reversed(s.results):
             if entry.method == METHOD and (entry.options or {}).get(ANSWERS_SET) == text and \
+                    ((entry.roles or {}).get("group") or None) == group and \
                     (entry.provenance or {}).get("dataset_sha256") == s.dataset_sha256():
                 return entry
         return None
+
+    # ----------------------------------------------------------- for each group
+    def groupings(self) -> list[str]:
+        """The variables that can divide the people: a confirmed level of
+        categories, few enough groups, and no column of a question."""
+        from workspace_methods import CATEGORICAL
+
+        s = self.app.session
+        taken = {column for d in self.definitions for column in d.columns}
+        return [name for name, info in s.variables.items()
+                if info.confirmed in CATEGORICAL and 1 < info.distinct <= rs.MAX_GROUPS
+                and name not in taken]
+
+    def roles(self, d: rs.ResponseSet) -> dict:
+        return roles_of(d, self.group if self.group in self.groupings() else None)
+
+    def _by_group(self, name: str) -> None:
+        self.group = name
+        self.app.render()
+
+    def _group_choice(self) -> ft.Control:
+        ui, names = self.app.ui, self.groupings()
+        if not names:
+            return wc.caption(ui, ui.t("answers.by_groups.hint"), data="answers-by-groups-hint")
+        return wc.dropdown(
+            ui, ui.t("answers.by_groups"),
+            [("-", ui.t("answers.by_groups.none")), *((name, name) for name in names)],
+            self.group if self.group in names else "-",
+            on_select=lambda e: self._by_group("" if e.control.value == "-" else e.control.value),
+            width=300, data="answers-by-groups")
 
     def _open_result(self, entry_id: int) -> None:
         self.app.session.selected_result = entry_id
@@ -403,6 +438,8 @@ class AnswersCard:
         if self.editing is None:
             content += self._offered()
         waiting = [d for d in self.ready() if self.latest_result(d) is None]
+        if self.ready():
+            content.append(self._group_choice())
         actions = [wc.button(ui, ui.t("answers.add"), wc.handler(self._add), icon=ft.Icons.ADD,
                              data="answers-add")]
         if self.definitions:

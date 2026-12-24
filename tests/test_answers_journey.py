@@ -449,6 +449,63 @@ class JourneyTests(Case):
         self.assertTrue(ws.find_all("answers-stale"))
         self.assertTrue(ws.find("answers-count").disabled)
 
+    def test_the_same_questions_for_each_group(self):
+        """A grouping variable with a confirmed level, on the card; changed, the
+        questions wait to be counted again."""
+        ws = self.workspace()
+        ws.run(ws.app.load_sample("sample_students.csv"))
+        self.confirm_all(ws)
+        self.assertTrue(ws.find_all("answers-by-groups-hint"), "no level is confirmed yet")
+        s, card = ws.app.session, ws.app.pages["data"].answers
+        for name in ("programme", "works", "response_id"):
+            s.confirm_level(name, "nominal", "test")
+        ws.app.render()
+        self.assertEqual([o.key for o in ws.find("answers-by-groups").options],
+                         ["-", "programme", "works"], "140 identifiers are no groups")
+        ws.click("answers-count")
+        self.assertTrue(ws.find("answers-count").disabled)
+        ws.choose("answers-by-groups", "programme")
+        self.assertFalse(ws.find("answers-count").disabled, "for the groups it was not counted yet")
+        ws.click("answers-count")
+        self.assertEqual([e.roles.get("group") for e in s.results],
+                         [None, None, "programme", "programme"])
+        self.assertEqual(s.results[2].run.result.inputs["groups"],
+                         ["Business", "Education", "Psychology", "Sociology"])
+        ws.choose("answers-by-groups", "works")
+        ws.click("answers-count")
+        self.assertEqual([e.roles.get("group") for e in s.results[4:]], ["works"],
+                         "the second question was asked only of those who work: no groups")
+        card_text, table_cells = self.report(ws)
+        self.assertIn(["Respondents, n", "35", "32", "46", "20", "133"], table_cells)
+        self.assertIn("differences between them were not tested", card_text)
+        ws.run(ws.app.load_sample("sample_customers.csv"))
+        self.answers_view(ws)
+        self.assertEqual(card.group, "")
+
+    def test_the_form_offers_groups_and_says_what_is_missing(self):
+        ws = self.workspace()
+        ws.run(ws.app.load_sample("sample_students.csv"))
+        self.confirm_all(ws)
+        s, page = ws.app.session, ws.app.pages["analyze"]
+        ws.app.navigate("analyze")
+        ws.segment("analyze-mode", "all")
+        ws.click("method-multiple_response")
+        ws.choose("form-question", "0")
+        ws.choose("form-group", "programme")
+        self.assertTrue(ws.find_all("form-level-programme"), "its level is not confirmed")
+        ws.choose("form-level-programme", "nominal")
+        ws.choose("form-question", "1")
+        self.assertEqual(page.form_roles["group"], "programme", "another question, the same groups")
+        ws.click("form-run")
+        self.assertEqual(s.results[-1].roles["group"], "programme")
+        s.confirm_level("response_id", "nominal", "test")
+        from workspace_methods import METHODS, role_problems
+
+        s.df["many"] = [str(i % 13) for i in range(len(s.df))]
+        problems = role_problems(METHODS["multiple_response"],
+                                 {**s.results[-1].roles, "group": "many"}, s)
+        self.assertIn("answers.need.groups", [key for key, _ in problems])
+
     def test_a_message_is_about_the_dataset_it_was_made_for(self):
         """Seen in the recording of the Windows journey: another file was open,
         and the page still said what had been counted in the one before."""

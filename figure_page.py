@@ -35,6 +35,7 @@ DPI = 300
 WIDTH = 6.0                     # inches; what a figure takes of a page that has more
 GAP = 0.2                       # between two panels, and under a row of them
 EDGE = 0.03                     # around the whole figure
+MARK = 0.12                     # a mark among several on one line, with its interval
 FEW = 12                        # points that stand for a group or an estimate each
 NOTE, SMALLEST = "Note", "Smallest letters"          # what the file says of itself
 
@@ -551,7 +552,9 @@ class Sheet:
         if panel.listed:
             count = len(panel.y_names)
             roomy = 0.16 if count < 5 else 0.1
-            row = panel.lines * self.line
+            # Several marks one below the other on a line (groups, D42) need
+            # their room too.
+            row = max(panel.lines * self.line, MARK * getattr(panel.axes, "marks_on_a_line", 1))
             return count * (row + roomy), count * (row + 0.005)
         if panel.drawing:
             tall = self._drawing_height(panel)

@@ -530,6 +530,8 @@ def task_title(language: str, method: str, roles: dict | None,
 
         try:
             question = ResponseSet.from_json(options["set"]).label
+            if roles.get("group"):
+                return t(language, "task.title_answers_by", label=question, group=roles["group"])
             return t(language, "task.title_answers", label=question)
         except (KeyError, TypeError, ValueError):
             pass

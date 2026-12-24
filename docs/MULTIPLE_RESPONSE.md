@@ -62,6 +62,17 @@ No answers are compared with each other and no *p* is calculated: the answers of
 
 **SPSS counts otherwise by default.** `MULT RESPONSE` treats a person without any counted value in a dichotomy group as missing, and a person with some empty cells as answered. To get the same numbers choose *Everyone who selected at least one answer (as SPSS)* and let the empty cells mean *not selected*.
 
+### For each group, side by side
+
+With a variable that divides the people (its level confirmed as nominal or ordinal, at most 12 groups) the same is described for each group:
+
+- **Its own respondents are the base** of a group's percentages. The first row of the table has their number, and the last column has everyone, as in the first table.
+- **Percentages side by side** for up to 6 groups; a second table has every number with its interval, for any number of groups. The figure has a point with its interval for each group, told apart by its mark and not by colour alone.
+- **What has to be known is said:** how many people have no group (they are counted among all), groups with fewer than 10 respondents, where one person is more than 10 percentage points, and groups without anyone in the base.
+- **Nothing is tested.** The answers of one person are not independent, so an ordinary chi-square test over the whole question is not valid. Tests for it are a later milestone (`ROADMAP.md`). One answer can be compared as a variable with two values.
+
+A result without groups is what it was before, number for number. Each group is checked against a count of its rows alone, on 60 random tables and for every base (`tests/test_response_sets.py`), and on Windows against the driver's own count.
+
 ## 4. From where a question comes
 
 | Source | What the researcher does |
@@ -116,7 +127,7 @@ The Windows journey *several-answers* (`tools/windows_gui_e2e.py`) takes both qu
 
 ## 8. Limits
 
-- Description only: no crosstab of a whole question by groups, no test between answers.
+- Description only: no test between answers or between groups.
 - No weights, as everywhere in the program.
 - A question can have at most 60 columns and answers; one made in the builder at most 12 options.
 - *Who was asked* takes one column. A rule on several columns needs a prepared column first.

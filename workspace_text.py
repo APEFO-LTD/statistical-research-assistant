@@ -2613,7 +2613,25 @@ _SAI_TEXTS = {
         "Коды, которых вопрос не знает: {codes}. Укажите, что они значат, или исправьте данные."),
     "role.answer_columns": ("Columns of the question", "Jautājuma kolonnas", "Столбцы вопроса"),
     "role.asked": ("Who was asked", "Kam jautāts", "Кому задавали вопрос"),
+    "role.by_groups": ("Also for each group of (optional)", "Arī katrai grupai pēc (pēc izvēles)",
+                       "Также для каждой группы по (по желанию)"),
+    "answers.by_groups": ("Also for each group of", "Arī katrai grupai pēc",
+                          "Также для каждой группы по"),
+    "answers.by_groups.none": ("(no groups)", "(bez grupām)", "(без групп)"),
+    "answers.by_groups.hint": (
+        "To describe groups side by side, confirm the level of a grouping variable on Variables.",
+        "Lai aprakstītu grupas līdzās, skatā Mainīgie apstipriniet grupu mainīgā mērījumu līmeni.",
+        "Чтобы описать группы рядом, подтвердите уровень группирующей переменной на вкладке "
+        "«Переменные»."),
+    "answers.need.groups": (
+        "“{name}” has {count} different values. Choose a variable with at most {most} groups.",
+        "Mainīgajam “{name}” ir dažādas vērtības: {count}. Izvēlieties mainīgo, kurā grupu nav "
+        "vairāk par {most}.",
+        "У «{name}» разных значений: {count}. Выберите переменную, в которой групп не больше "
+        "{most}."),
     "task.title_answers": ("Answers: {label}", "Atbildes: {label}", "Ответы: {label}"),
+    "task.title_answers_by": ("Answers: {label} · by {group}", "Atbildes: {label} · pēc {group}",
+                              "Ответы: {label} · по {group}"),
     "export.change.sets_left_out": (
         "Questions with several answers that an SPSS file cannot hold as a set, or that you have "
         "not confirmed: {names}. Their columns are in the file.",
@@ -6230,11 +6248,11 @@ LABELS: dict[str, tuple[str, str]] = {
         "Качество шкалы: α, ω и диагностика пунктов"),
     "Questions with several answers": ("Jautājumi ar vairākām atbildēm", "Вопросы с несколькими ответами"),
     "How many people selected each answer of a question that allows several: counts, percentages "
-    "of respondents and of responses, and who is counted.": (
+    "of respondents and of responses, and who is counted; also for each group.": (
         "Cik cilvēku izvēlējās katru atbildi jautājumā, kurā drīkst izvēlēties vairākas: skaits, "
-        "procenti no respondentiem un no atbildēm un tas, kas ir ieskaitīts.",
+        "procenti no respondentiem un no atbildēm un tas, kas ir ieskaitīts; arī katrai grupai.",
         "Сколько человек выбрали каждый ответ на вопрос, где можно выбрать несколько: число, "
-        "проценты от респондентов и от ответов и кто учтён."),
+        "проценты от респондентов и от ответов и кто учтён; также для каждой группы."),
     "Percentages of respondents are of": ("Procentus no respondentiem rēķina no", "Проценты от респондентов считаются от"),
     "Everyone who answered the question": ("Visiem, kas atbildēja uz jautājumu", "Всех, кто ответил на вопрос"),
     "Everyone who selected at least one answer (as SPSS)": (

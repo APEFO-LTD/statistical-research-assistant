@@ -95,6 +95,11 @@ JOBS = (
         "applies", "What applies to you?", columns=("works", "passed_first_try"),
         answers=(Answer("1", "I work", "works"), Answer("2", "I passed", "passed_first_try")),
     ).to_json()}),
+    ("multiple_response", {"items": ["works", "passed_first_try"], "group": "faculty"},
+     {"set": ResponseSet(
+         "applies", "What applies to you?", columns=("works", "passed_first_try"),
+         answers=(Answer("1", "I work", "works"), Answer("2", "I passed", "passed_first_try")),
+     ).to_json()}),
 )
 
 

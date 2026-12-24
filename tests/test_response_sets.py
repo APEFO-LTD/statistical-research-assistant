@@ -425,6 +425,80 @@ class ResultTests(unittest.TestCase):
         self.assertAlmostEqual(shown.ci_high, 100 * high)
         self.assertEqual(shown.ci_method, "Wilson score interval")
 
+    def test_each_group_is_counted_as_if_the_others_were_not_there(self):
+        """A second way to the same numbers: the rows of one group alone,
+        without groups. On 60 random tables, for every base."""
+        chance = random.Random(42)
+        for _ in range(60):
+            n = chance.randint(1, 40)
+            df = pd.DataFrame({name: [chance.choice([1, 0, 0, NONE]) for _ in range(n)]
+                               for name in ("tv", "radio", "web")})
+            df["town"] = [chance.choice(["Riga", "Liepaja", "Cesis", None]) for _ in range(n)]
+            for base in rs.BASES:
+                alone = {}
+                for town in ("Cesis", "Liepaja", "Riga"):
+                    rows = df[df["town"] == town]
+                    if len(rows) and rs.tally(rows, MEDIA).base(base):
+                        alone[town] = self.result(rows, base=base)
+                if not alone:
+                    continue
+                found = self.result(df, base=base, group="town")
+                self.assertEqual(found.inputs["groups"], list(alone))
+                self.assertEqual(found.tables[:2], self.result(df, base=base).tables,
+                                 "the first tables are about everyone, as before")
+                rows = {(r[0], r[1]): r[2:] for r in found.tables[-1].rows}
+                side = found.tables[2]
+                self.assertEqual(side.columns, ("Answer", *alone, "All"))
+                self.assertEqual(side.rows[0], ("Respondents, n", *(
+                    str(one.quantity("respondents").value) for one in alone.values()),
+                    str(found.quantity("respondents").value)))
+                for number, (town, one) in enumerate(alone.items()):
+                    self.assertEqual(found.quantity(f"by:{number}").value,
+                                     one.quantity("respondents").value)
+                    for row in one.tables[0].rows:
+                        if row[0] != "Total":
+                            self.assertEqual(rows[row[0], town], (row[1], row[3], row[4]))
+                            self.assertEqual(dict((r[0], r[1 + number]) for r in side.rows)[row[0]],
+                                             row[3])
+                everyone = {r[0]: r[3] for r in found.tables[0].rows}
+                for row in side.rows[1:]:
+                    self.assertEqual(row[-1], everyone[row[0]])
+
+    def test_what_has_to_be_known_of_the_groups_is_said(self):
+        df = PEOPLE.assign(town=["Riga"] * 4 + ["Cesis"] + ["Liepaja"] + ["Riga"] * 2 + [None] * 2)
+        found = self.result(df, group="town")
+        said = " ".join(found.warnings)
+        self.assertIn("Groups of “town”: 2. The percentages of a group are of its own", said)
+        self.assertIn("No group in “town”: n = 2. They are counted among all", said)
+        self.assertIn("Fewer than 10 respondents in: Cesis (n = 1), Riga (n = 4).", said)
+        self.assertIn("Nobody in the base, left out: Liepaja.", said)
+        self.assertIn("differences between them were not tested", " ".join(rs.interpretation(found)))
+        self.assertEqual(found.title, "Answers to “Which media do you use?”, by “town”")
+        without = self.result()
+        self.assertNotIn("group", without.inputs, "a result without groups is what it was")
+        with self.assertRaisesRegex(ValueError, "Nobody in the base has a value of “empty”"):
+            self.result(PEOPLE.assign(empty=[NONE] * 10), group="empty")
+        with self.assertRaisesRegex(ValueError, "has 13 different values; at most 12"):
+            self.result(pd.concat([PEOPLE] * 2).assign(
+                many=[str(i % 13) for i in range(20)]), group="many")
+
+    def test_groups_have_the_labels_of_their_codes(self):
+        df = PEOPLE.assign(g=[10, 2, 1] * 3 + [2])
+        labels = {"1": "City", "2": "Town", "10": "Town"}
+        self.assertEqual(self.result(df, group="g", labels=labels).inputs["groups"],
+                         ["City", "Town (2)", "Town (10)"], "in the order of the codes")
+        run = analysis_runs.run_multiple_response(df, MEDIA, group="g", labels=labels,
+                                                  confirmed=True)
+        self.assertIn("Town (10)", run.report)
+        self.assertNotEqual(run.png, analysis_runs.run_multiple_response(
+            df, MEDIA, confirmed=True).png, "the figure shows the groups")
+
+    def test_many_groups_are_a_table_and_no_crowd(self):
+        df = pd.concat([PEOPLE] * 4).assign(g=[i % 8 for i in range(40)])
+        found = self.result(df, group="g")
+        self.assertEqual([t.title for t in found.tables[2:]],
+                         ["Answers by “g”: numbers and intervals"])
+
     def test_nobody_selected_anything(self):
         df = pd.DataFrame({"tv": [0, 0, 0], "radio": [0, 0, 0], "web": [0, 0, 0]})
         found = self.result(df)

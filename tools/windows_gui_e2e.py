@@ -5727,12 +5727,13 @@ def count_answers_here(ticks: list[dict | None], answers: list[str], *, rows: in
                        "nothing": sum(not any(person.values()) for person in given)}}
 
 
-def student_questions(path: Path) -> dict[str, dict]:
-    """The students' two questions, counted here from the CSV; which column
-    is which answer is read from the codebook beside it. Whoever selected
-    only "None of these" selected nothing."""
+def student_questions(path: Path, programme: str | None = None) -> dict[str, dict]:
+    """The students' two questions, counted here from the CSV (of one
+    programme only); which column is which answer is read from the codebook
+    beside it. Whoever selected only "None of these" selected nothing."""
     book = json.loads(path.with_name(path.stem + "_codebook.json").read_text(encoding="utf-8"))
-    rows, found = answer_rows(path), {}
+    rows = [r for r in answer_rows(path) if programme in (None, r["programme"])]
+    found = {}
     for question in book["response_sets"]:
         columns = {a["column"]: a["label"] for a in question["answers"]
                    if a["code"] != question["none_answer"]}
@@ -5786,6 +5787,34 @@ def expected_answers(count: dict) -> list[list[str]]:
         rows.append(["Nothing selected", str(nothing), "—", f"{100 * nothing / people:.1f}",
                      wilson_here(nothing, people)])
     return rows
+
+
+def expected_by_programme(path: Path, question: str) -> list[list[str]]:
+    """The table with every number of every programme: each programme counted
+    here as if the others were not in the file."""
+    everyone = student_questions(path)[question]
+    names = sorted({row["programme"] for row in answer_rows(path)})
+    counts = {name: student_questions(path, name)[question] for name in names}
+    lines = [*everyone["n"], *(["Nothing selected"] if everyone["people"]["nothing"] else [])]
+    table = []
+    for line in lines:
+        for name, count in counts.items():
+            k, n = count["n"].get(line, count["people"]["nothing"]), count["people"]["answered"]
+            table.append([line, name, str(k), f"{100 * k / n:.1f}", wilson_here(k, n)])
+    return table
+
+
+def check_stored_programmes(gui: Gui, path: Path, questions) -> dict:
+    """The project's results for each programme are what this driver counted."""
+    stored = {title: json.loads(tables)[-1] for title, tables in project_query(
+        gui, ANSWERS_PROJECT, "SELECT title, tables FROM runs WHERE method = 'multiple_response'")}
+    for question in questions:
+        table, wanted = stored.get(f"{answers_title(question)}, by “programme”"), \
+            expected_by_programme(path, question)
+        expect(table is not None, f"no result by programme of {question!r}: {sorted(stored)}")
+        expect(table["rows"] == wanted, f"stored by programme for {question!r}: {table['rows']}; "
+                                        f"counted here: {wanted}")
+    return {question: len(expected_by_programme(path, question)) for question in questions}
 
 
 def answers_title(question: str) -> str:
@@ -5844,7 +5873,8 @@ def count_all_answers(gui: Gui, journey: Journey, questions: dict[str, dict]) ->
 def journey_several_answers(gui: Gui, work: Path, journey: Journey) -> None:
     """D42 on the packaged program: questions that allow several answers.
     The students' two questions come with their codebook, are compared and
-    confirmed, counted, opened on Results and exported to Word. The
+    confirmed, counted, opened on Results, exported to Word and counted again
+    for each programme. The
     customers' columns are taken as one question, with what an empty row
     means chosen by the researcher, and a cell with several answers becomes
     columns. Each number on the page, in the project's database and in the
@@ -5885,6 +5915,16 @@ def journey_several_answers(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the Word report has the numbers counted here"):
         check_answers_report(report, questions)
     nav(gui, "nav.data")
+    data_view(gui, "variables")              # the page keeps the view chosen last
+    accept_levels(gui, journey)
+    with journey.step("the same questions for each programme, side by side"):
+        data_view(gui, "answers")
+        none = T("answers.by_groups.none")
+        gui.choose(T("answers.by_groups"), "programme", options=[none, "programme", "works"],
+                   current=none)
+        gui.click(T("answers.count_all", count=len(questions)), control_type="Button")
+        gui.wait_text(T("answers.counted", count=len(questions)), timeout=60)
+        journey.facts["numbers_by_programme"] = check_stored_programmes(gui, students, questions)
     open_data(gui, journey, customers)
     asked = customer_questions(customers)
     with journey.step("columns that look like one question: the researcher says what they are"):

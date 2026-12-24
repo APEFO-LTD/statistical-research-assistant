@@ -204,8 +204,11 @@ def _run_multiple_response(df, roles, options, confirms, session):
     definition = ResponseSet.from_json(options[ANSWERS_SET])
     if list(roles.get("items") or []) != list(definition.columns):
         raise ValueError("The chosen columns are not those of the question.")
-    return runs.run_multiple_response(df, definition, base=options["base"], order=options["order"],
-                                      confirmed=confirms.get("one_question", False))
+    group = roles.get("group") or None
+    return runs.run_multiple_response(
+        df, definition, base=options["base"], order=options["order"], group=group,
+        labels=session.variables[group].value_label_map if group else None,
+        confirmed=confirms.get("one_question", False))
 
 
 def _run_correlation_table(df, roles, options, confirms, session):
@@ -478,9 +481,10 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
     MethodSpec(
         "multiple_response", "multiple_response", "describe", "Questions with several answers",
         "How many people selected each answer of a question that allows several: counts, "
-        "percentages of respondents and of responses, and who is counted.",
+        "percentages of respondents and of responses, and who is counted; also for each group.",
         (Role("items", "role.answer_columns", ANY, multiple=True, minimum=2, maximum=60),
-         Role("asked", "role.asked", ANY, optional=True, coded=True)),
+         Role("asked", "role.asked", ANY, optional=True, coded=True),
+         Role("group", "role.by_groups", CATEGORICAL, optional=True)),
         options=(Option("base", "Percentages of respondents are of",
                         (("answered", "Everyone who answered the question"),
                          ("selecting", "Everyone who selected at least one answer (as SPSS)"),
@@ -832,6 +836,14 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
         problems.append(("block.same_variable", {}))
     if spec.key == "omnibus" and roles.get("group") and session.has_data:
         problems += group_count_problems(roles["group"], session)
+    if spec.key == "multiple_response" and roles.get("group") and session.has_data:
+        from response_sets import MAX_GROUPS, group_labels
+
+        if roles["group"] in session.df.columns:
+            count = len(group_labels(session.df[roles["group"]]))
+            if count > MAX_GROUPS:
+                problems.append(("answers.need.groups", {
+                    "name": roles["group"], "count": count, "most": MAX_GROUPS}))
     if spec.key in PROCESS_METHODS:
         problems += process_problems(roles, session)
     if spec.key == "linear_model":
