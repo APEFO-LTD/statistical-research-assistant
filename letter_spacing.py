@@ -24,12 +24,15 @@ Without geometry (PDFium unavailable, or text that cannot be aligned with the
 glyphs) a text-only rule handles lines in which an extractor separated every
 glyph: single spaces join glyphs, runs of two or more spaces separate words.
 
-No network access, OCR or wording changes beyond whitespace happen here.
+No network access, OCR or wording changes beyond whitespace happen here;
+joined letters ("ﬁ") are read as the letters they join.
 """
 
 from __future__ import annotations
 
+from ctypes import c_double
 from dataclasses import dataclass
+from math import atan2, pi
 from statistics import median
 import re
 import unicodedata
@@ -47,6 +50,10 @@ WIDE_RATIO = 0.3
 #: Text of another line that begins this far (in line heights) to the left of
 #: where the text before it ended is the next line, not a cell beside it.
 RETURN_RATIO = 0.15
+#: Joined letters as their letters (U+FB00-FB06): fonts of LaTeX, Google Docs
+#: and publishers print "satisﬁed" with one sign that no search finds, and
+#: PDFium's glyphs, which a line is compared with, are the letters.
+LIGATURES = {code: unicodedata.normalize("NFKC", chr(code)) for code in range(0xFB00, 0xFB07)}
 
 
 @dataclass(frozen=True)
@@ -63,7 +70,9 @@ class SpacingRepair:
 @dataclass(frozen=True)
 class Glyph:
     char: str
-    box: tuple[float, float, float, float]  # loose (left, bottom, right, top), PDF units
+    # Loose (left, bottom, right, top) in PDF units, as the reader of the text
+    # sees them: sideways text (a table's column labels) is turned upright.
+    box: tuple[float, float, float, float]
     before: str = ""      # whitespace before it on the same line: "" | "generated" | "real"
     index: int = -1       # PDFium character index
     spaces: tuple[int, ...] = ()  # PDFium indices of the whitespace before it
@@ -120,11 +129,45 @@ def _charbox(textpage, index: int):
         return textpage.get_charbox(index)
 
 
+def _turned(x: float, y: float, quarter: int) -> tuple[float, float]:
+    """A point as the reader of text sees it that runs to the right (0), up
+    the page (1), to the left (2) or down the page (3)."""
+    return ((x, y), (y, -x), (-x, -y), (-y, x))[quarter]
+
+
+def _advance_box(textpage, index: int) -> tuple[int, tuple[float, float, float, float]]:
+    """The direction of a glyph's text and its advance box in that direction.
+
+    A type without an italic of its own is slanted by the program that wrote
+    the PDF. PDFium's box holds the slanted corners, so that the gap between
+    two words looked like the gap between two letters: the slant is taken off.
+    """
+    import pypdfium2.raw as pdfium_c
+
+    left, bottom, right, top = _charbox(textpage, index)
+    matrix = pdfium_c.FS_MATRIX()
+    if not pdfium_c.FPDFText_GetMatrix(textpage.raw, index, matrix):
+        return 0, (left, bottom, right, top)
+    quarter = round(atan2(matrix.b, matrix.a) / (pi / 2)) % 4
+    if quarter:
+        (x0, y0), (x1, y1) = _turned(left, bottom, quarter), _turned(right, top, quarter)
+        left, bottom, right, top = min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)
+    across, up = _turned(matrix.c, matrix.d, quarter)
+    x, y = c_double(), c_double()
+    if up > 0 and across / up > 0.05 and pdfium_c.FPDFText_GetCharOrigin(
+            textpage.raw, index, x, y):
+        baseline = _turned(x.value, y.value, quarter)[1]
+        left += across / up * (baseline - bottom)
+        right -= across / up * (top - baseline)
+    return quarter, (left, bottom, right, top)
+
+
 def pdfium_glyph_lines(textpage, *, max_chars: int = MAX_CHARS) -> list[list[Glyph]]:
     """Glyphs of one PDFium text page grouped into text lines.
 
     A new line starts at a line break reported by PDFium or when the next
-    glyph clearly moves back to the left or to another baseline.
+    glyph clearly moves back to the left or to another baseline, or its text
+    runs in another direction.
     """
     import pypdfium2.raw as pdfium_c
 
@@ -132,10 +175,16 @@ def pdfium_glyph_lines(textpage, *, max_chars: int = MAX_CHARS) -> list[list[Gly
     count = min(textpage.count_chars(), max_chars)
     lines: list[list[Glyph]] = []
     current: list[Glyph] = []
-    pending, spaces = "", []
+    pending, spaces, direction = "", [], 0
     for index in range(count):
         char = chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, index) or 32)
         if char in "\r\n":
+            if direction and generated is not None and generated(textpage.raw, index):
+                # PDFium ends a line between the letters of sideways text;
+                # there only their boxes tell where a line really ends.
+                pending = pending or "generated"
+                spaces.append(index)
+                continue
             if current:
                 lines.append(current)
             current, pending, spaces = [], "", []
@@ -145,9 +194,13 @@ def pdfium_glyph_lines(textpage, *, max_chars: int = MAX_CHARS) -> list[list[Gly
             pending = "real" if real or pending == "real" else "generated"
             spaces.append(index)
             continue
-        left, bottom, right, top = _charbox(textpage, index)
+        quarter, (left, bottom, right, top) = _advance_box(textpage, index)
         if right < left or top < bottom:
             continue
+        if current and quarter != direction:
+            lines.append(current)
+            current, pending, spaces = [], "", []
+        direction = quarter
         if current:
             last = current[-1].box
             height = max(top - bottom, last[3] - last[1], 0.1)
@@ -447,13 +500,14 @@ def repair_page_lines(
         # beside a prompt): "invented" + "garden" became "inventedgarden" in
         # pypdf 6.21 and "invented garden" since 7.0. PDFium's glyphs show
         # where the baseline really changes. Text that goes back to the left
-        # there, or was glued across the change, is another physical line;
-        # then every line change of that line is restored. On a letter-spaced
-        # page a single space is only a letter gap, so it counts as "glued".
-        breaks = [k for k in range(1, len(chars)) if classes[k] in ("break", "return")]
-        merged = any(classes[k] == "return" or runs[k] == 0 or (spaced_page and runs[k] == 1)
-                     for k in breaks)
-        cuts = breaks if merged else []
+        # there is another physical line; then every line change of that line
+        # is restored. A raised or lowered sign goes on without a space
+        # ("kg/m" + "2"): no line change. On a letter-spaced page a single
+        # space is only a letter gap, so it says nothing against a merge.
+        changes = [k for k in range(1, len(chars))
+                   if classes[k] == "return" or (classes[k] == "break" and runs[k])]
+        merged = any(classes[k] == "return" or (spaced_page and runs[k] == 1) for k in changes)
+        cuts = changes if merged else []
         bounds = [0, *cuts, len(chars)]
         pieces = [_repair_piece(chars[a:b], runs[a:b], classes[a:b], spaced_page)
                   for a, b in zip(bounds, bounds[1:])]
@@ -498,6 +552,11 @@ def _repair_piece(chars: str, runs: list[int], classes: list[str],
     if spaced_page:
         text = " ".join(text.split())
     return text, joins, splits
+
+
+def pdf_page_lines(page) -> list[str]:
+    """The text layer of a pypdf page in lines, joined letters as letters."""
+    return (page.extract_text() or "").translate(LIGATURES).splitlines()
 
 
 def repair_pdf_text(source, pages: list[tuple[int, list[str]]]) -> tuple[
@@ -551,7 +610,7 @@ def repair_summary(repairs) -> str:
 
 __all__ = [
     "SpacingRepair", "Glyph", "GlyphLine", "classify_lines", "letter_spaced_line",
-    "letter_spaced_page", "pdf_page_glyph_lines", "pdfium_glyph_lines",
+    "letter_spaced_page", "pdf_page_glyph_lines", "pdf_page_lines", "pdfium_glyph_lines",
     "repair_letter_spaced_line", "repair_page_lines", "repair_pdf_text",
     "repair_summary", "spurious_space_indices",
 ]

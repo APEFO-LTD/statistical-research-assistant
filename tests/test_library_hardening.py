@@ -39,6 +39,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import library_fixtures as fx  # noqa: E402
 from project_store import ProjectStore, sha256_bytes  # noqa: E402
 import research_library as rl  # noqa: E402
+from synthetic_documents import pdf_file  # noqa: E402
 
 NOTES = (b"Synthetic lab notes\n\nThe pilot session starts on Tuesday in room 214. "
          b"Double-sided printing saves paper.\n")
@@ -342,20 +343,6 @@ def deflated(size: int, byte: bytes = b" ") -> bytes:
     parts.append(packer.compress(byte * (size % len(chunk))))
     parts.append(packer.flush())
     return b"".join(parts)
-
-
-def pdf_file(objects: list[bytes]) -> bytes:
-    """A PDF of these objects, in their order; the first is the catalog."""
-    out, offsets = [b"%PDF-1.4\n"], []
-    for number, body in enumerate(objects, start=1):
-        offsets.append(sum(len(part) for part in out))
-        out.append(b"%d 0 obj\n" % number + body + b"\nendobj\n")
-    start = sum(len(part) for part in out)
-    out.append(b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1))
-    out += [b"%010d 00000 n \n" % offset for offset in offsets]
-    out.append(b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
-               % (len(objects) + 1, start))
-    return b"".join(out)
 
 
 def raw_pdf(stream: bytes, pages: int = 1, *, deflate: bool = True) -> bytes:

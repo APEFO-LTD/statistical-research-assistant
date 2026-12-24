@@ -6,7 +6,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 |---|---|
 | Branch | `claude/sai-continuation` |
 | Baseline | `fb00e61` (PR #79, 14/14 CI green) + `f84a677` (Neon package, PR #81) + `95900da` (`main`: MIT `LICENSE`) |
-| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); the Phase 6 milestone, in seven slices (D20–D24, D26, D28); D25: *SAI* is a temporary internal codename, and the product's name is written in one place; **the Research Handbook milestone (D29–D33), the numbers (D34) and the results (D35) of a report in its own language, the results on the screen in the interface's (D36), the layout of the Word files (D37), the requirements of a programme, first for psychology (D38), the figures of the files drawn for the page (D39), two decimals in every result of the report (D40), the Handbook corrected and cited (D41), questions with several answers (D42), a workspace for questionnaires (D45), a questionnaire as a file (D46) and the program's description of itself for the website (D47), done** |
+| Current milestone | Phases 1–3 done; the first slices of Phase 4 (D17) and Phase 5 (D18, D19); the Phase 6 milestone, in seven slices (D20–D24, D26, D28); D25: *SAI* is a temporary internal codename, and the product's name is written in one place; **the Research Handbook milestone (D29–D33), the numbers (D34) and the results (D35) of a report in its own language, the results on the screen in the interface's (D36), the layout of the Word files (D37), the requirements of a programme, first for psychology (D38), the figures of the files drawn for the page (D39), two decimals in every result of the report (D40), the Handbook corrected and cited (D41), questions with several answers (D42), a workspace for questionnaires (D45), a questionnaire as a file (D46), the program's description of itself for the website (D47) and the current PDF library with a new check of the import (D48), done** |
 
 ## Done
 
@@ -210,6 +210,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 - **The program describes itself** (D47, `docs/product/PRODUCT_FACTS.md`): methods, question types, formats, languages, articles and names from its own registries, and a status with evidence and limits for each capability (`docs/product/capabilities.json`). The website, in its own repository, is compared with it and updated from a commit that a person chooses. Nothing runs by itself, and nothing is published. On the way the chi-square test and the comparison of two groups got what they had lacked: a second calculation from the definitions. No number changed.
 - **The Handbook, version 1.3:** *Building a questionnaire* is new, and *Questions with several answers* explains the table for each group: 58 articles.
 - **The roadmap has eight future directions** with what each needs first and how its end is recognised, from the owner's brief of 2026-12-24. None is started.
+- **The PDF library is current** (D48): `pypdf` 7.4.2, without CVE-2026-150312, and the import checked again with 187 PDFs and 789 questions whose text is known. The import tells lines apart by where they stand on the page. Older defects found on the way are repaired: labels printed sideways, turned pages, slanted type, raised signs, divided words, joined letters. *Implemented and verified by automated tests.*
 
 ## Remaining (in order)
 
@@ -377,7 +378,8 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - Typed answers collected in the workspace's form of a response before D43 are their first character only; the program cannot tell which (D43).
 - A draft of a questionnaire is a file of this computer and not part of a project's backup; a questionnaire file carries it (D45, D46). If two windows edit one draft, the last one saved stays.
 - What no person has checked is listed once, in `docs/product/capabilities.json` (*not_verified*).
-- GitHub names two libraries with a known weakness (Dependabot, read on 2026-12-24): `pypdf` before 7.2.0 can use very much memory on a PDF made for it (here 6.21.4; the program reads PDFs the researcher opens), and Pillow up to 13.0.0 has one without a repair yet, in a function the program does not call (`ImageMath`). A new major version of `pypdf` can read text and spaces differently, so the import has to be checked with it. A step of its own; not started.
+- Pillow up to 13.0.0 has a known weakness without a repair yet (CVE-2026-137940, medium), in a function the program does not call (`ImageMath`). The one in `pypdf` is repaired here (D48); GitHub's alert is about the default branch and closes when this work reaches it.
+- What the import of a digital PDF still leaves to the review: column labels of several lines, codes that stay at the end of a table's statements, statements in narrow columns (`docs/VISUAL_OCR_IMPORT.md`).
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
 ## Next action

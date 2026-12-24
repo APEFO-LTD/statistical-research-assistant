@@ -173,13 +173,24 @@ whitespace, conservatively, from PDFium character boxes:
   characters; a gap of ≥ 0.45 advance widths is never closed, nor is a
   line or column change. This holds whether PDFium or another extractor
   put the space there (their space thresholds differ);
-* when an extractor glues text across a real line change without any
-  whitespace (pypdf 6.21 groups text at nearby baselines into one line:
-  `inventedgarden`, `1NOT ATALL`), the line is cut at PDFium's line
-  changes. On `/Rotate` pages PDFium lists the lines in another order, so
-  the line is matched piece by piece; a piece that runs on into another
-  line and stops inside it is cut back to that line change, because
-  wording repeated on every item would otherwise match a neighbouring item;
+* an extractor keeps text of nearby baselines on one line, and so merges
+  wrapped lines and answer cells (pypdf 6.21 without a space:
+  `inventedgarden`; pypdf 7 with one: `invented garden`). Where the text goes
+  back to the left on another baseline, the line is cut at PDFium's line
+  changes. What stands to the right on another baseline (an item's number
+  beside its prompt) stays on its line, and so does a raised or lowered sign
+  (`kg/m²`). A line is looked for among the whole lines of the page first,
+  because a form repeats its wording (`up travel` also stands in `made-up` +
+  `travel plans`). On `/Rotate` pages PDFium lists the lines in another
+  order, so the line is matched piece by piece; a piece that runs on into
+  another line and stops inside it is cut back to that line change;
+* the boxes are read in the direction of the text. The label of a narrow
+  column that runs up or down the page is one line, and a page whose text is
+  turned and turned back by `/Rotate` is read like an upright one. The slant
+  of a type that the writing program made italic itself is taken off, or its
+  words would run together;
+* joined letters (`ﬁ`, `ﬀ`, `ﬂ`) are read as the letters they join, before
+  anything else;
 * for an extractor line with a space between every glyph, single spaces
   join and runs of two spaces separate words, but a wide gap in the glyph
   geometry (an item number before its prompt, form-field columns) always
@@ -192,6 +203,12 @@ whitespace, conservatively, from PDFium character boxes:
   `ScientificDocumentReview.spacing_repairs`; affected items get the flag
   `spacing repaired` and a note, and a document warning summarises the
   repair. Ordinary text layers are left unchanged.
+
+What this does not solve: column labels that take several lines in a digital
+table are read by their last line, and the codes printed in its cells stay at
+the end of the statement; a statement in a narrow column that goes on without
+an end mark is cut at its first line; words divided at the end of a line keep
+their hyphen. The review shows the source page beside every item.
 
 #### Documented scoring — review-only evidence
 

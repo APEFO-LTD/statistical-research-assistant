@@ -63,6 +63,8 @@ import unicodedata
 import zipfile
 import zlib
 
+from letter_spacing import LIGATURES
+
 SCHEMA_VERSION = 1
 FOLDER = "library"
 DB_NAME = "library.sqlite3"
@@ -350,16 +352,13 @@ def detect_language(text: str) -> str:
 
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
-# Latin ligatures (U+FB00-FB06) as their letters: pypdf gives them for a PDF
-# whose fonts name ligature glyphs without a ToUnicode map (LaTeX), and no
-# tokenizer folds them, so "significant" was not found (retrieval R2).
-_LIGATURES = {code: unicodedata.normalize("NFKC", chr(code)) for code in range(0xFB00, 0xFB07)}
 
 
 def clean_text(text: str) -> str:
-    """NFC (a decomposed ā would split a word), ligatures as letters, no
+    """NFC (a decomposed ā would split a word), ligatures as letters (no
+    tokenizer folds them, so "significant" was not found: retrieval R2), no
     control characters (the snippet marks), no carriage returns."""
-    text = unicodedata.normalize("NFC", str(text or "")).translate(_LIGATURES)
+    text = unicodedata.normalize("NFC", str(text or "")).translate(LIGATURES)
     text = text.replace("\r\n", "\n").replace("\r", "\n").replace("\t", " ")
     return _CONTROL.sub("", text)
 

@@ -1109,3 +1109,22 @@ The owner asked on 2026-12-24 for product information that the website can read,
 **What the registry found when it was written.** The tests of the chi-square test and of the comparison of two groups held numbers, but nothing independent stood behind them. Both are calculated again from their definitions now (`tests/test_groups_and_tables_truth.py`: Welch's *t* with its interval and Hedges' *g*, the Mann–Whitney test by ranks and by all splits of small groups, χ² from the margins, Fisher's exact *p* from all tables). The engine agrees everywhere; no formula was changed.
 
 **Pinned by** `tests/test_product_facts.py` here and `tests/test_drift.py` in the website's repository.
+
+## D48. The PDF library is current, and lines are told apart by where they stand (owner)
+
+GitHub reported CVE-2026-150312 in `pypdf` before 7.2.0 on 2026-12-22: a small PDF made for it takes very much memory. The program reads PDFs that the researcher opens (questionnaires, the research library). It was reproduced here: a file of 57 KB took 2.8 GiB and 11 seconds with 6.21.4, and takes 0.2 GiB and 1.3 seconds now. The owner chose the update as a step of its own, with a new check of the import.
+
+**Decisions**
+
+- **7.4.2, the newest release, and nothing else.** 7.2.0 repaired this weakness; four later releases repair others of the same kind (font tables, ASCII85, images kept in memory). The lock moves this one package (`docs/STAGE368_BUILD_LOCK.md`). A test refuses a lock below 7.2.0.
+- **A line change is where the text goes back to the left on another baseline.** pypdf 7 writes a space where 6.21 glued two lines together, and the import had taken the missing space for the sign of a merge. Without a change it read 10 of 28 items of a form with labelled answer cells. The page's geometry says the same with any version.
+- **A line is looked for among the whole lines of the page first.** A form repeats its wording; the missing space had hidden wrong matches by accident.
+- **The library names a page it could not read.** pypdf refuses a page that asks for more than its limits; such a page was stored empty without a word. Documents read by the former version are offered for reading again (chunker `passages-3`); nothing is read again by itself.
+
+**The check of the import.** 187 PDFs: 70 synthetic questionnaires (matplotlib, LibreOffice, Chromium; English, Latvian, Russian), the three Handbooks, and 114 public samples of the pypdf project, read by both versions through the program's own functions, and the changes of every file looked at. Of 789 questions whose text is known, 530 were read word for word before, 410 with the new library and the former program, and 544 now. pypdf 7 alone repairs words and lines ("troublem akers", "01/31/2009", the lines of Google Docs) and takes about a quarter less time. In the text of the research library about 6,500 places changed, nearly all only in their spaces ("zumR2" is "zum R2"); one synthetic form with widened gaps between letters got divided words there, which the import of questionnaires repairs.
+
+**Older defects the check found, repaired as well:** the label of a narrow column that runs up or down the page was read letter by letter; a page whose text is turned gave no question at all; type slanted by the writing program lost its spaces ("предложениянамбылодостаточно"); a line was cut at a raised sign (`m²`) and at the hyphen of a divided word; joined letters ("satisﬁed") stayed in the question, where a search does not find the word.
+
+**Not in this decision:** column labels of several lines in a digital table, the codes that stay at the end of its statements, and statements in narrow columns (`docs/VISUAL_OCR_IMPORT.md`). They were so before, and the review shows the source beside every item.
+
+**Pinned by** `SpacingRepairTests` in `tests/test_brief_cope_import.py`, `HostileFileTests` in `tests/test_library_hardening.py` and `LockFileTests` in `tests/test_build_lock.py`.

@@ -36,7 +36,7 @@ from survey_storage import (
 from synthetic_documents import (
     COPING_LABELS, COPING_LABELS_LV, COPING_LABELS_RU, COPING_STYLES, COPING_TITLE,
     connectedness_text_pdf, coping_docx, coping_scan_pdf, coping_statements,
-    coping_text_lines, coping_text_pdf, text_pdf,
+    coping_text_lines, coping_text_pdf, drawn_pdf, text_pdf,
 )
 from visual_survey_review import (
     attach_docx_matrices, attach_text_layer_geometry, ocr_scientific_pdf,
@@ -264,6 +264,56 @@ class SpacingRepairTests(unittest.TestCase):
         for order in (["up travel", "travel plans."], ["not on this page -", "up travel"],
                       ["2. I keep listing made-", "up travel"]):
             self.assertEqual(repair_page_lines(1, order, geometry), (order, []))
+
+    def test_sideways_slanted_and_raised_text_keeps_its_words(self):
+        """The label of a narrow column runs up or down the page (it was read
+        letter by letter), a type without an italic is slanted by the program
+        that wrote the PDF (its words ran together), and a raised sign goes on
+        with its line (the line was cut there)."""
+        def words(text: str) -> str:        # placed one by one, without space characters
+            return "[" + " -278 ".join(f"({word})" for word in text.split()) + "] TJ ET"
+
+        data = drawn_pdf("\n".join([
+            "BT /F1 12 Tf 1 0 0 1 72 760 Tm " + words("1. I plan my week before it starts."),
+            "BT /F1 12 Tf 1 0 .333 1 72 730 Tm " + words("2. The offer was enough for our work."),
+            "BT /F1 12 Tf 72 700 Td (3. Is your index above 25 kg/m) Tj ET",
+            "BT /F1 7 Tf 235.4 705 Td (2) Tj ET BT /F1 12 Tf 239.3 700 Td (, or not?) Tj ET",
+            "BT /F1 12 Tf 0 1 -1 0 330 500 Tm " + words("Neither agree nor disagree"),
+            "BT /F1 12 Tf 0 -1 1 0 360 640 Tm " + words("Strongly agree"),
+        ]))
+        (instrument,) = read(data, "labels.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions],
+                         ["I plan my week before it starts.", "The offer was enough for our work.",
+                          "Is your index above 25 kg/m2, or not?"])
+        from pypdf import PdfReader
+
+        lines = PdfReader(BytesIO(data)).pages[0].extract_text().splitlines()
+        ((_, fixed),), _ = repair_pdf_text(data, [(1, lines)])
+        self.assertEqual(fixed[-2:], ["Neither agree nor disagree", "Strongly agree"])
+
+    def test_a_page_whose_text_is_turned_is_read_like_the_upright_one(self):
+        """Some printer drivers write a page with its text turned and let
+        /Rotate turn it upright; every letter was a line of its own, and no
+        question was found."""
+        prompts = ["I plan my week before it starts.", "My colleagues help me with my tasks.",
+                   "I sleep well before an exam."]
+        content = "\n".join(f"BT /F1 12 Tf 0 1 -1 0 {80 + 30 * n} 72 Tm ({n}. {prompt}) Tj ET"
+                            for n, prompt in enumerate(prompts, 1))
+        data = drawn_pdf(content, size=(595, 842), rotate=90)
+        (instrument,) = read(data, "turned.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions], prompts)
+
+    def test_joined_letters_are_read_as_letters(self):
+        """LaTeX, Google Docs and publishers print "satisﬁed" with one sign
+        for two letters; a search for the word did not find the question."""
+        data = text_pdf([[(0.1, 0.90, "1. How satis\ufb01ed are you with the o\ufb03ce?"),
+                          (0.1, 0.86, "2. I am \ufb02exible at work.")]])
+        from pypdf import PdfReader
+
+        self.assertIn("\ufb01", PdfReader(BytesIO(data)).pages[0].extract_text())
+        (instrument,) = read(data, "joined.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions],
+                         ["How satisfied are you with the office?", "I am flexible at work."])
 
     def test_ordinary_text_layers_are_not_changed(self):
         data = connectedness_text_pdf()

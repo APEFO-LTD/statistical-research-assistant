@@ -19,7 +19,7 @@ from typing import Callable
 
 from PIL import Image, ImageDraw, ImageFont
 
-from letter_spacing import repair_pdf_text, spurious_space_indices
+from letter_spacing import pdf_page_lines, repair_pdf_text, spurious_space_indices
 from ocr_layout import (
     OCRPage, PSYCHOMETRIC_NOTICE, aggregate_confidence, link_candidates,
     page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv,
@@ -669,10 +669,10 @@ def ocr_scientific_pdf(
                 progress(done, len(pages))
         else:
             with stage("pdf_loading"):
-                extracted = reader.pages[n-1].extract_text() or ""
-                page_lines.append((n, extracted.splitlines()))
-                if extracted.strip():
-                    text_pages.append((n, extracted.splitlines()))
+                extracted = pdf_page_lines(reader.pages[n-1])
+                page_lines.append((n, extracted))
+                if any(line.strip() for line in extracted):
+                    text_pages.append((n, extracted))
                     try:
                         geometry.append(pdf_text_layer_page(source, n))
                     except (ValueError, RuntimeError):

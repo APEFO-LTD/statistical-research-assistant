@@ -122,6 +122,33 @@ def text_pdf(pages) -> bytes:
     return stream.getvalue()
 
 
+def pdf_file(objects: list[bytes]) -> bytes:
+    """A PDF of these objects, in their order; the first is the catalog."""
+    out, offsets = [b"%PDF-1.4\n"], []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(sum(len(part) for part in out))
+        out.append(b"%d 0 obj\n" % number + body + b"\nendobj\n")
+    start = sum(len(part) for part in out)
+    out.append(b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1))
+    out += [b"%010d 00000 n \n" % offset for offset in offsets]
+    out.append(b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
+               % (len(objects) + 1, start))
+    return b"".join(out)
+
+
+def drawn_pdf(content: str, *, size=(595, 842), rotate: int = 0) -> bytes:
+    """One page with these drawing commands; its font /F1 is Helvetica."""
+    data = content.encode("latin-1")
+    return pdf_file([
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Rotate %d /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>" % (*size, rotate),
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(data), data),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ])
+
+
 def matrix_text_pdf(items=LIKERT_ITEMS, labels=FREQUENCY_LABELS,
                     codes=("0", "1", "2", "3", "4"), *, split_after=None,
                     spacing: float = 0.09, label_size: float = 8,

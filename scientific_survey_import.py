@@ -19,7 +19,7 @@ from binary_responses import (
     BinaryScale, expand_with_legend, legend_labels, match_header,
     match_instruction, split_row, strip_noisy_row_pair,
 )
-from letter_spacing import SpacingRepair, repair_pdf_text, repair_summary
+from letter_spacing import SpacingRepair, pdf_page_lines, repair_pdf_text, repair_summary
 from repeated_choices import (
     BlockItemLine, ChoiceBlock, printed_label, segment_repeated_choices,
 )
@@ -658,8 +658,7 @@ def _read_pdf_pages(path: Path):
     pages = []
     image_pages = []
     for i, page in enumerate(reader.pages, 1):
-        text = page.extract_text() or ""
-        pages.append((i, text.splitlines()))
+        pages.append((i, pdf_page_lines(page)))
         # An image-backed page with no question text may hide its scale table
         # even when it has a readable footer/bibliography.
         try:
