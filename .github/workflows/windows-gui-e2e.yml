@@ -29,6 +29,7 @@ on:
       - "import_session.py"
       - "import_review.py"
       - "import_wording.py"
+      - "item_numbers.py"
       - "scientific_survey_import.py"
       - "visual_survey_review.py"
       - "ocr_*.py"

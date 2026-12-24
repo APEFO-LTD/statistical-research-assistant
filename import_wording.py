@@ -130,6 +130,11 @@ SENTENCES: dict[str, tuple[str, ...]] = {
     "Prompt joined from {n:n} wrapped source lines.": (
         "Formulējums salikts no vairākām avota rindām: {n}.",
         "Формулировка собрана из нескольких строк источника: {n}."),
+    "The item number was read as “{read:own}”; it was taken as {n:n} because it continues the "
+    "numbered sequence.": (
+        "Jautājuma numurs nolasīts kā “{read}”; pieņemts numurs {n}, jo tas turpina numerāciju.",
+        "Номер пункта прочитан как «{read}»; принят номер {n}, потому что он продолжает "
+        "нумерацию."),
     "OCR read the item number as “{read:own}”; it was taken as {n:n} because it continues the "
     "numbered sequence.": (
         "Jautājuma numuru OCR nolasīja kā “{read}”; pieņemts numurs {n}, jo tas turpina "

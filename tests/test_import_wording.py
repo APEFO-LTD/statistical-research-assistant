@@ -95,7 +95,7 @@ ELSEWHERE: dict[str, tuple[str, ...]] = {
         "items; compare the list with the source before importing",
         "questions use an unverified", "Review and confirm the response scale before importing",
         "item number inferred from order", "answer choices differ from the common scale",
-        "prompt joined from", "check this number: OCR read",
+        "prompt joined from", "check this number", "check this number: OCR read",
         "check this number: no readable number", "answer-area marks left out of the wording",
         "linked questions (items", "reverse scoring confirmed"),
     "refused before the page asks for it, or by another page": (

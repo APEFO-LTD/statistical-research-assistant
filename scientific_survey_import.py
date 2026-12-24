@@ -19,6 +19,7 @@ from binary_responses import (
     BinaryScale, expand_with_legend, legend_labels, match_header,
     match_instruction, split_row, strip_noisy_row_pair,
 )
+from item_numbers import MAX_UNREAD, RenumberedLine, restore_numbers, starts_anew, unread_items
 from letter_spacing import SpacingRepair, pdf_page_lines, repair_pdf_text, repair_summary
 from repeated_choices import (
     BlockItemLine, ChoiceBlock, printed_label, segment_repeated_choices,
@@ -1150,7 +1151,7 @@ def _review_evidence(current: dict, rows, evidence_for) -> ReviewEvidence:
         current["evidence_lines"], numbers, evidence_for=evidence_for,
     )
     top = max(numbers) if numbers else 0
-    missing = set(sequence_gaps(numbers)) | {
+    missing = set(sequence_gaps(numbers)) | (current["skipped"] - set(numbers)) | {
         n for n in referenced_missing(groups, numbers) if n <= top + 5
     }
     flags: dict[int, list[str]] = {n: list(v) for n, v in current["flags"].items()}
@@ -1161,7 +1162,8 @@ def _review_evidence(current: dict, rows, evidence_for) -> ReviewEvidence:
         (number, tuple(dict.fromkeys(values)))
         for number, values in sorted(flags.items()) if values
     )
-    return ReviewEvidence(groups, statements, tuple(sorted(missing)), item_flags, issues)
+    return ReviewEvidence(groups, statements, tuple(sorted(missing)), item_flags, issues,
+                          unread=tuple(x for x in current["unread"] if x.number not in numbers))
 
 
 def parse_scientific_lines(
@@ -1198,6 +1200,12 @@ def parse_scientific_lines(
     # Answer choices repeated after every item (coping-inventory layouts):
     # each item becomes ONE line carrying its parsed block of choices.
     lines, choice_layout = segment_repeated_choices(list(lines), fuzzy_pages=ocr_pages)
+    stated = expected_item_count(_count_evidence(lines))
+    # Numbers a font or a scan has spoiled, and where the numbers go on (D50).
+    lines, goes_on = restore_numbers(lines, is_reference=_reference_like, stated=stated)
+    # What stands under many items is an answer or a heading, not a statement.
+    times = Counter(_clean(line) for _, line in lines)
+    recurring = {line for line, count in times.items() if count >= 3}
     if choice_layout is not None:
         document_notes.append(
             f"Answer choices printed after every item were recognized "
@@ -1232,6 +1240,9 @@ def parse_scientific_lines(
             "scale": preamble["scale"], "scale_legend": dict(preamble["scale_legend"]),
             "buffer": [], "links": [], "scale_groups": {},
             "evidence_lines": [], "flags": {}, "group": group,
+            # Item numbers that could not be read, what the source has there,
+            # and the lines between two items while that is found out.
+            "skipped": set(), "unread": [], "left_out": [], "before": [],
         }
         preamble.update({"binary": None, "hint": None, "legend": {}, "scale": None,
                          "scale_legend": {}, "lines": [], "codes": {}})
@@ -1526,6 +1537,21 @@ def parse_scientific_lines(
                     numbered_text = stripped
         return numbered_text, row_scale, tokens
 
+    def leave_unread(numbers):
+        """Items whose number could not be read, before the one just found:
+        reported, with what the source has in their place."""
+        for number in numbers:
+            current["warnings"].append(
+                f"Item {number} was not recognized; check the source page."
+            )
+        current["skipped"].update(numbers)
+        keep_unread(numbers)
+
+    def keep_unread(numbers):
+        current["unread"] += unread_items(
+            numbers, current["left_out"], lambda line: item_text(line)[0])
+        current["left_out"] = []
+
     def expected_number():
         return (
             current["pending"]["number"] + 1 if current["pending"] else
@@ -1575,8 +1601,12 @@ def parse_scientific_lines(
         }
         finish_question()  # wrapped lines were already joined from the structure
 
-    def handle(page, raw):
-        """Process one non-title line inside the current instrument."""
+    def handle(page, raw, ahead=None, unread=()):
+        """Process one non-title line inside the current instrument.
+
+        ``ahead``: the number of an item before which others are missing, when
+        the numbers after it go on. ``unread``: the line stands before such an
+        item, where these numbers are missing."""
         if isinstance(raw, BlockItemLine):
             handle_block_item(page, raw)
             return
@@ -1706,14 +1736,21 @@ def parse_scientific_lines(
 
         expected = expected_number()
         detected = _numbered(numbered_text, expected)
-        if detected is None and (current["rows"] or (expected == 1 and current["pending"] is None)):
+        if detected is None and ahead is not None:
+            detected = _numbered(numbered_text, ahead)
+            if detected is not None:
+                leave_unread(range(expected, ahead))
+        elif detected is None and (
+            current["rows"] or (expected == 1 and current["pending"] is None)
+        ):
             # One unreadable item must not hide every following item.
             skipped = _numbered(numbered_text, expected + 1)
             if skipped is not None and len(skipped[1].split()) >= 3:
                 detected = skipped
-                current["warnings"].append(
-                    f"Item {expected} was not recognized; check the source page."
-                )
+                if expected == 1:
+                    current["left_out"] = [(page, line) for line in current["before"]
+                                           if not _title_line(line)]
+                leave_unread([expected])
         if not detected:
             current["evidence_lines"].append((page, line))
         if detected:
@@ -1723,10 +1760,18 @@ def parse_scientific_lines(
                 current["reverse"].add(n)
             if current["scale"] is not None:
                 current["scale"]["fresh"] = False
+            notes = []
+            if isinstance(raw, RenumberedLine):
+                line = _clean(raw.printed)
+                notes.append(
+                    f"The item number was read as “{raw.mark}”; it was taken as {n} because it "
+                    "continues the numbered sequence. Check this number on the source page."
+                )
+                current["flags"].setdefault(n, []).append(f"check this number: “{raw.mark}”")
             current["pending"] = {
                 "number": n, "prompt": prompt, "page": page,
                 "excerpt": line[:300], "confidence": "review",
-                "options": [], "notes": [], "binary": row_scale, "lines": 0,
+                "options": [], "notes": notes, "binary": row_scale, "lines": 0,
                 "row_tokens": row_tokens,
             }
             # Inline checkbox on antiword table row.
@@ -1736,6 +1781,15 @@ def parse_scientific_lines(
                     x.strip() for x in labels if x.strip()
                 )
             return
+        if unread:
+            # Numbers are missing before the next item: a line that begins
+            # like a statement is one of theirs, not the end of this one. The
+            # answers under it are not part of its text.
+            answer = bool(CHOICE.match(line)) or (line in recurring and starts_anew(line))
+            if current["left_out"] or (starts_anew(line) and not answer):
+                if not answer:
+                    current["left_out"].append((page, line))
+                return
         if current["pending"] is None:
             return
         current["pending"]["lines"] += 1
@@ -1776,10 +1830,12 @@ def parse_scientific_lines(
                     "Possible wrapped text omitted: question exceeded limit."
                 )
 
-    def flush():
+    def flush(unread=()):
+        """Read the lines since the last item; ``unread``: the numbers that
+        are missing before the item that follows them."""
         while current is not None and current["buffer"]:
             page_, raw_ = current["buffer"].pop(0)
-            handle(page_, raw_)
+            handle(page_, raw_, unread=unread)
 
     def restart_split(page):
         """Index where a NEW instrument version starts in the buffer, or None.
@@ -1808,11 +1864,21 @@ def parse_scientific_lines(
             return moved[0] if moved else len(buffer)
         return None
 
+    def before_row(number):
+        """The lines before a row that arrives with its number: where numbers
+        are missing between two rows, they are kept for them."""
+        unread = range(expected_number(), number)
+        if not 0 < len(unread) <= MAX_UNREAD:
+            flush()
+            return
+        flush(unread)
+        keep_unread(unread)
+
     def structured_row(page, raw: StructuredItemLine):
         """Rows of one table form are one instrument; a new table starts another."""
         nonlocal current
         if current is not None and current["group"] == raw.group:
-            flush()
+            before_row(raw.number)
             handle(page, raw)
             return
         after = []
@@ -1836,7 +1902,7 @@ def parse_scientific_lines(
             handle(page_, raw_)
         handle(page, raw)
 
-    for page, raw in lines:
+    for position, (page, raw) in enumerate(lines):
         line = _clean(raw)
         if not line:
             continue
@@ -1912,15 +1978,19 @@ def parse_scientific_lines(
                 continue
             preamble["lines"].append(line)
             if re.match(r"^\s*(?:\d{1,3}[.):]\s+.+|\d{1,3}\s{2,}.+)", numbered_text):
+                before = preamble["lines"][-2:-1]
                 current = begin(
                     _stem_title(source_name, preamble["lines"]), page,
                 )
+                current["before"] = before
                 handle(page, raw)
             continue
         if not (current["rows"] or current["pending"]):
             handle(page, raw)
+            if not (current["rows"] or current["pending"]):
+                current["before"] = [line]
             continue
-        expected = expected_number()
+        expected, ahead = expected_number(), None
         if block:
             # Items with printed choices continue the instrument (gaps are
             # reported); numbering restarting at 1 starts another version.
@@ -1929,6 +1999,9 @@ def parse_scientific_lines(
             continues = _numbered(numbered_text, expected) or (
                 _numbered(numbered_text, expected + 1)
             )
+            if expected < goes_on.get(position, 0) <= expected + MAX_UNREAD:
+                ahead = goes_on[position]
+                continues = _numbered(numbered_text, ahead)
         restart = None
         if block and not continues:
             restart = restart_split(page)
@@ -1953,14 +2026,26 @@ def parse_scientific_lines(
             handle(page, raw)
             continue
         if continues:
-            flush()
-            handle(page, raw)
+            if block:
+                before_row(raw.item.number)
+            else:
+                flush(range(expected, continues[0]))
+            handle(page, raw, ahead=ahead)
         else:
             current["buffer"].append((page, raw))
+    if stated and not instruments and current is not None and (
+        current["rows"] or current["pending"]
+    ):
+        # The document says how many items there are, and the last ones are not
+        # among them: what follows may be theirs.
+        last = range(expected_number(), stated + 1)
+        if 0 < len(last) <= MAX_UNREAD:
+            flush(last)
+            keep_unread(last)
     flush()
     finish_instrument()
 
-    expected = expected_item_count(_count_evidence(lines))
+    expected = stated
     language = _ocr_language_hint(text for _, text in lines)
     if non_items:
         pages = ", ".join(str(p) for p in sorted({p for p, _ in non_items}))

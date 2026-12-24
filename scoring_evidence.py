@@ -25,6 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 import re
 
+from item_numbers import UnreadItem
+
 MAX_GROUPS = 40
 MAX_STATEMENTS = 8
 
@@ -99,6 +101,8 @@ class ReviewEvidence:
     * ``missing_items`` — numbers absent from an otherwise consecutive item
       sequence (they block the draft until acknowledged or added).
     * ``item_flags`` — ``(item number, flags)`` that need a look on the source.
+    * ``unread`` — what the source has where an item number cannot be read
+      (:class:`item_numbers.UnreadItem`): text for an item the researcher adds.
     """
     scoring_groups: tuple[ScoringGroup, ...] = ()
     scoring_statements: tuple[ScoringStatement, ...] = ()
@@ -106,6 +110,7 @@ class ReviewEvidence:
     item_flags: tuple[tuple[int, tuple[str, ...]], ...] = ()
     issues: tuple[str, ...] = ()
     missing_acknowledged: bool = False
+    unread: tuple[UnreadItem, ...] = ()
 
     @property
     def has_scoring(self) -> bool:
