@@ -2632,6 +2632,13 @@ _SAI_TEXTS = {
                                  "Kopīgā skala: {labels}. Jūs to apstiprinājāt 2. solī.",
                                  "Общая шкала: {labels}. Вы подтвердили её на шаге 2."),
     # D50: an item that the source has and the import missed.
+    "imp.asides": ("Lines in no form ({count})", "Rindas ārpus formām ({count})",
+                   "Строки, не вошедшие в формы ({count})"),
+    "impnote.asides": (
+        "{count} line(s) that look like items are in no form ({pages}): steps of an instruction, for example, or rows of a table without numbers. Check that no item is among them.",
+        "Rindas, kas līdzinās jautājumiem, bet nav nevienā formā ({pages}): {count}. Tie var būt norādījumi vai tabulas rindas bez numuriem. Pārbaudiet, vai starp tām nav kāda jautājuma.",
+        "Строки, похожие на пункты, но не вошедшие ни в одну форму ({pages}): {count}. Это могут быть шаги инструкции или строки таблицы без номеров. Проверьте, нет ли среди них пункта.",
+    ),
     "imp.gap": ("Item {number} is missing", "Trūkst jautājuma {number}", "Нет пункта {number}"),
     "imp.gap.found": ("The source has there: “{text}”", "Avotā šajā vietā ir: “{text}”",
                       "В источнике на этом месте: «{text}»"),

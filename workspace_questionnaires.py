@@ -1501,7 +1501,8 @@ class ImportPage:
         ui, s = self.app.ui, self.session
         instrument = s.instrument
         rows: list[ft.Control] = []
-        tones = {"count_match": "success", "references": "info", "ocr_read": "info"}
+        tones = {"count_match": "success", "references": "info", "asides": "info",
+                 "ocr_read": "info"}
         for key, values in s.facts:
             fewer = key == "count_mismatch" and values["found"] < values["expected"]
             rows.append(wc.notice(ui, self.fact_text(key, values), tones.get(key, "warning"),
@@ -1521,14 +1522,16 @@ class ImportPage:
             return wc.card(ui, rows, title=ui.t("imp.step.source"), data="imp-step-body")
         if s.expected_count is None:
             rows.append(wc.caption(ui, ui.t("imp.no_count"), data="imp-no-count"))
-        if s.non_items:
+        for name, lines in (("excluded", s.non_items), ("asides", s.asides)):
+            if not lines:
+                continue
             listing = [wc.caption(ui, f"{ui.t('handbook.page_ref', page=page)}: {line}")
-                       for page, line in s.non_items[:60]]
+                       for page, line in lines[:60]]
             rows.append(wc.expansion(
-                ui, wc.text(ui, ui.t("imp.excluded", count=len(s.non_items)), tk.TYPE_LABEL,
+                ui, wc.text(ui, ui.t(f"imp.{name}", count=len(lines)), tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),
                 [ft.Container(ft.Column(listing, spacing=2), padding=tk.SPACE_3)],
-                key="imp-excluded", opened=self.opened, data="imp-excluded"))
+                key=f"imp-{name}", opened=self.opened, data=f"imp-{name}"))
         forms: list[ft.Control] = []
         if len(s.instruments) > 1:
             forms += [wc.heading(ui, ui.t("imp.forms_title"), tk.TYPE_TITLE_S),

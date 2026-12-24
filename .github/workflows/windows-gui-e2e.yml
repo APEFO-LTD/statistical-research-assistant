@@ -31,6 +31,7 @@ on:
       - "import_wording.py"
       - "item_numbers.py"
       - "added_items.py"
+      - "form_parts.py"
       - "scientific_survey_import.py"
       - "visual_survey_review.py"
       - "ocr_*.py"

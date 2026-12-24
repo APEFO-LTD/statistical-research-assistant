@@ -37,7 +37,7 @@ FIELD = "\0"
 # most texts are of the classic interface: only the named functions are read.
 SOURCES: dict[str, tuple[str, ...]] = {
     "scientific_survey_import": (), "shared_scales": (), "repeated_choices": (),
-    "table_forms": (), "ocr_table_rows": (), "scoring_evidence": (), "added_items": (),
+    "table_forms": (), "form_parts": (), "ocr_table_rows": (), "scoring_evidence": (), "added_items": (),
     "visual_survey_review": (
         "pdf_page_count", "render_pdf_page", "_render_pdf_page", "_word_text",
         "_visual_word_lines", "render_word_structure", "_check_ocr_input", "_run_ocr",
@@ -57,7 +57,8 @@ ELSEWHERE: dict[str, tuple[str, ...]] = {
         "choices each); item numbers were joined with their prompts",
         "Verify against the source", "Non-item material", "numbered line(s) on page(s",
         "look like bibliography references, not questions, and were not imported",
-        "different candidate instruments",
+        "different candidate instruments", "line(s) that look like items are in no form (page(s",
+        "check them against the source",
         "Select ONE instrument/version; never merge them automatically",
         "Local OCR text may contain substitutions, missing rows or incorrect item boundaries",
         "Compare EVERY question to the rendered source before approving version, scoring or "

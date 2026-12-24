@@ -103,6 +103,14 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "atstātas, kā iespiestas; kodi nav piešķirti.",
         "Два ответа {kind} ({labels}) взяты из заголовка «{header}» на странице {page}. Подписи "
         "оставлены как напечатаны; коды не назначены."),
+    "The line “{line:own}” under this item was not taken for its text; compare the wording with "
+    "the source page.": (
+        "The line “{line}” stands under this item and was not taken for its text. Compare the "
+        "wording with the source.",
+        "Rinda “{line}” ir zem šī jautājuma un nav iekļauta tā tekstā. Salīdziniet formulējumu ar "
+        "avotu.",
+        "Строка «{line}» стоит под этим пунктом и не взята в его текст. Сверьте формулировку с "
+        "источником."),
     "Possible wrapped text omitted: question exceeded limit.": (
         "A part of the text may be missing: the question is longer than 300 characters.",
         "Var trūkt daļas teksta: jautājums ir garāks par 300 rakstzīmēm.",
@@ -271,6 +279,16 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Row {k} of the table has no answers; it was not counted as an item.",
         "Tabulas rindā {k} atbilžu nav; tā nav skaitīta kā jautājums.",
         "В строке {k} таблицы нет ответов; она не считается пунктом."),
+    "The table prints no answers in this row; those of the other rows were taken. Check the "
+    "source page.": (
+        "The table has no answers in this row. It got those of the other rows; check the source.",
+        "Tabulā šajā rindā atbilžu nav. Tai pievienotas pārējo rindu atbildes; pārbaudiet avotā.",
+        "В этой строке таблицы нет ответов. Пункт получил ответы других строк; проверьте по "
+        "источнику."),
+    "Table row {k:n} names the rows under it (“{cells:own}”); it was not counted as an item.": (
+        "Row {k} of the table is a heading (“{cells}”) and not an item.",
+        "Tabulas rinda {k} ir virsraksts (“{cells}”), nevis jautājums.",
+        "Строка {k} таблицы – заголовок («{cells}»), а не пункт."),
     "Table row {k:n} prints different answer cells ({cells:own}).": (
         "Row {k} of the table has other answers ({cells}).",
         "Tabulas rindā {k} ir citas atbildes ({cells}).",

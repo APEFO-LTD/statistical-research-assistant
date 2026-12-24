@@ -119,13 +119,15 @@ class ScientificQuestionnaireTests(unittest.TestCase):
             "I plan my week before it starts."])
 
     def test_a_single_word_after_a_question_is_not_taken_for_its_end(self):
+        """An answer is not; the word that had no room on a full line is (D51)."""
         review = parse_scientific_lines(numbered([
             "Study and rest", "1. How often do you travel by", "bus", "never", "Often",
-            "2. How do you rest after", "work?",
+            "2. How do you rest after", "work?", "3. Do you sleep", "well", "badly",
         ]), "list.pdf")
         (instrument,) = review.instruments
         self.assertEqual([row.question["prompt"] for row in instrument.questions],
-                         ["How often do you travel by", "How do you rest after work?"])
+                         ["How often do you travel by bus", "How do you rest after work?",
+                          "Do you sleep"])
 
     def test_collection_isolates_versions_and_does_not_merge_items(self):
         lines = []

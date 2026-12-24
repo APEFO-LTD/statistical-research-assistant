@@ -798,3 +798,10 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.add.done` | Item {number} is added. Compare it with the source. | Jautājums {number} pievienots. Salīdziniet to ar avotu. | Пункт {number} добавлен. Сверьте его с источником. |
 | `imp.add.remove` | Take this item out | Izņemt šo jautājumu | Убрать этот пункт |
 | `imp.add.removed` | Item {number} is taken out. | Jautājums {number} izņemts. | Пункт {number} убран. |
+
+## Lines in no form, and a line that is no item (D51)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `imp.asides` | Lines in no form ({count}) | Rindas ārpus formām ({count}) | Строки, не вошедшие в формы ({count}) |
+| `impnote.asides` | {count} line(s) that look like items are in no form ({pages}): steps of an instruction, for example, or rows of a table without numbers. Check that no item is among them. | Rindas, kas līdzinās jautājumiem, bet nav nevienā formā ({pages}): {count}. Tie var būt norādījumi vai tabulas rindas bez numuriem. Pārbaudiet, vai starp tām nav kāda jautājuma. | Строки, похожие на пункты, но не вошедшие ни в одну форму ({pages}): {count}. Это могут быть шаги инструкции или строки таблицы без номеров. Проверьте, нет ли среди них пункта. |

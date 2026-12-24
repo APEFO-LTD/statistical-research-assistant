@@ -67,9 +67,10 @@ class ImportSession:
     expected_count: int | None = None                  # item count the text states
     image_pages: tuple[int, ...] = ()                  # pages drawing a large image
     non_items: tuple[tuple[int, str], ...] = ()        # (page, line) kept out as references
+    asides: tuple[tuple[int, str], ...] = ()           # like items, but in no form
     # The same facts as (key, values) for a translated interface: the keys
     # are "ocr_read", "ocr_unavailable", "ocr_cancelled", "ocr_failed",
-    # "ocr_nothing", "ocr_limit", "references", "count_match",
+    # "ocr_nothing", "ocr_limit", "references", "asides", "count_match",
     # "count_mismatch" and "unreadable".
     facts: list[tuple[str, dict]] = field(default_factory=list)
 
@@ -104,7 +105,7 @@ class ImportSession:
         self.reviewed = set()
         self.notes, self.ocr_pages_used, self.image_pages = [], (), ()
         self.facts = []
-        self.expected_count, self.non_items = None, ()
+        self.expected_count, self.non_items, self.asides = None, (), ()
         try:
             with stage("pdf_loading"):
                 self.page_count = (pdf_page_count(binary) if suffix == ".pdf"
@@ -281,6 +282,7 @@ class ImportSession:
     def _take_evidence(self, review, failure) -> None:
         self.non_items = tuple(getattr(review, "non_items", ())
                                or getattr(failure, "non_items", ()))
+        self.asides = tuple(getattr(review, "asides", ()))
         self.expected_count = getattr(review, "expected_count", None)
         if self.expected_count is None:
             self.expected_count = getattr(failure, "expected_count", None)
@@ -304,6 +306,15 @@ class ImportSession:
                 "not questions; they were not imported." if count > 1 else
                 f"The numbered line on {where} looks like a reference (a bibliography entry), "
                 "not a question; it was not imported.", count=count, pages=pages)
+        if self.asides:
+            count = len(self.asides)
+            pages = sorted({page for page, _ in self.asides})
+            where = _pages_phrase(pages)[0].lower()
+            self._note(
+                "asides", f"{count} line{'s' if count > 1 else ''} on {where} that look"
+                f"{'' if count > 1 else 's'} like {'items are' if count > 1 else 'an item is'} "
+                "in no form; check that no item is among them.",
+                count=count, pages=pages)
         if self.expected_count is not None:
             found, expected = self._found_count(), self.expected_count
             if found == expected:

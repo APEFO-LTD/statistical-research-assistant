@@ -38,6 +38,7 @@ import unicodedata
 
 MAX_CATEGORIES = 11
 MAX_LABEL_LINES = 4
+MAX_LABEL_WORDS = 8
 MAX_PROMPT_LINES = 6
 MIN_REPEATS = 3
 
@@ -112,7 +113,7 @@ def _noise(line: str) -> bool:
 def _label_like(line: str) -> bool:
     text = line.strip()
     return (
-        bool(text) and len(text) <= 60 and len(text.split()) <= 8
+        bool(text) and len(text) <= 60 and len(text.split()) <= MAX_LABEL_WORDS
         and bool(re.search(r"[^\W\d_]", text)) and not text.endswith("?")
         and code_of(text) is None
     )
@@ -360,6 +361,8 @@ def _read_block(reader: _Reader, i: int, template: ChoiceBlock, fuzzy: bool):
             parts += reader.text[j:j + best]
             j += best
         labels.append(_join_label(parts))
+    if _is_another_list(labels, template):
+        return None
     block = ChoiceBlock(tuple(template.codes[:len(labels)]), tuple(labels), reader.pages[i], i, j)
     deviations = []
     if len(labels) < template.size:
@@ -375,6 +378,16 @@ def _read_block(reader: _Reader, i: int, template: ChoiceBlock, fuzzy: bool):
         else:
             deviations.append(f"choice {code} reads “{label or '(no label)'}” instead of “{target}”")
     return block, tuple(deviations)
+
+
+def _is_another_list(labels: list[str], template: ChoiceBlock) -> bool:
+    """Numbered lines that are no copy of the answer choices, but questions
+    or steps of an instruction: none reads like the choice of its number, and
+    they are sentences ("1. How many hours do you sleep?")."""
+    if any(_similar(label, target) >= 0.5 for label, target in zip(labels, template.labels)
+           if label or target):
+        return False
+    return any(label.endswith("?") or len(label.split()) > MAX_LABEL_WORDS for label in labels)
 
 
 def segment_repeated_choices(

@@ -9,6 +9,7 @@ scoring key that requires explicit researcher approval before draft use.
 from __future__ import annotations
 
 from collections import Counter
+import copy
 from dataclasses import dataclass, replace
 from pathlib import Path
 import re
@@ -19,7 +20,13 @@ from binary_responses import (
     BinaryScale, expand_with_legend, legend_labels, match_header,
     match_instruction, split_row, strip_noisy_row_pair,
 )
-from item_numbers import MAX_UNREAD, RenumberedLine, restore_numbers, starts_anew, unread_items
+from form_parts import (
+    AsideLine, PartHeading, PartStart, Reading, SureItem, TableLine, arrange, is_part_heading,
+)
+from item_numbers import (
+    MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
+    unread_items,
+)
 from letter_spacing import SpacingRepair, pdf_page_lines, repair_pdf_text, repair_summary
 from repeated_choices import (
     BlockItemLine, ChoiceBlock, printed_label, segment_repeated_choices,
@@ -279,6 +286,9 @@ class ScientificDocumentReview:
     non_items: tuple[tuple[int, str], ...] = ()
     expected_count: int | None = None
     ocr_language: str = ""
+    # Numbered lines that are in no form ((page, text)): the steps of an
+    # instruction, and what the reader found no place for.
+    asides: tuple[tuple[int, str], ...] = ()
     # Whitespace repairs of a letter-spaced PDF text layer (original text kept).
     spacing_repairs: tuple[SpacingRepair, ...] = ()
     # repeated_choices.ChoiceLayout when answer choices follow every item:
@@ -297,18 +307,21 @@ def _clean(line: str) -> str:
     return " ".join(str(line).replace("\x00", " ").split()).strip()
 
 
-def _numbered(line: str, expected: int | None) -> tuple[int, str, bool] | None:
+def _numbered(line: str, expected: int | None, *,
+              sure: bool = False) -> tuple[int, str, bool] | None:
     """(number, item text, starred) of a numbered item line, or None.
 
     A numbered bibliography entry is never an item, wherever it appears.
+    ``sure``: the line begins a list, so its text may be short.
     """
-    found = _numbered_line(line, expected)
+    found = _numbered_line(line, expected, sure)
     if found is not None and _reference_like(found[1]):
         return None
     return found
 
 
-def _numbered_line(line: str, expected: int | None) -> tuple[int, str, bool] | None:
+def _numbered_line(line: str, expected: int | None,
+                   sure: bool = False) -> tuple[int, str, bool] | None:
     # Table cells from antiword: |14 | Question? | [ ] Yes |
     if line.lstrip().startswith("|"):
         cells = [c.strip() for c in line.strip("|").split("|")]
@@ -347,7 +360,7 @@ def _numbered_line(line: str, expected: int | None) -> tuple[int, str, bool] | N
     # Avoid references, page numbers, scale-option keys (1- Never). Inside a
     # running sequence (item 2 onwards) short items such as "Divorce" are kept.
     label = match.group(4).strip()
-    in_sequence = expected is not None and expected >= 2 and n == expected
+    in_sequence = expected is not None and (expected >= 2 or sure) and n == expected
     if not in_sequence and (len(label) < 5 or (
         len(label.split()) < 3 and not label.endswith("?")
     )):
@@ -421,6 +434,10 @@ _AUTHOR_LIST = re.compile(
 )
 # A numbered entry as printed in a list: "1.", "1)", "1:", "[1]" or "1   ".
 _NUMBERED_ENTRY = re.compile(r"^\s*(?:\[\d{1,3}\]|\d{1,3}\s*[.):]|\d{1,3}(?=\s{2,}))\s*\S")
+_FIRST_LETTER = re.compile(r"[^\W\d_]")
+_WAITS_FOR_ANSWER = re.compile(r"[?:]\s*$|_{3,}|\.{5,}")
+_TO_FILL_IN = re.compile(r"(?:_{3,}|\.{5,}|…)\s*$")   # "Your age: ______"
+_TICK_CELLS = re.compile(r"(?:[□☐◯○●◻▢]\s*){2,}$")
 _REFERENCES_HEADING = re.compile(
     r"(?:(?:list\s+of|cited|notes\s+and)\s+)?(?:references?|bibliography|literature|sources)"
     r"(?:\s+(?:cited|list|and\s+notes))?|works\s+cited"
@@ -435,6 +452,126 @@ _REFERENCES_HEADING = re.compile(
 def _reference_like(line: str) -> bool:
     """True for a bibliography-shaped line (citation, not a question)."""
     return bool(_REFERENCE_SHAPES.search(line) or _AUTHOR_LIST.search(line))
+
+
+def _no_item(line: str) -> bool:
+    """Its number is not one of an item: a citation, or the name of a part."""
+    return isinstance(line, (AsideLine, PartHeading, PartStart)) or _reference_like(line) \
+        or is_part_heading(line)
+
+
+def _has_cells(line: str) -> bool:
+    """Printed answer cells stand at the end of the line."""
+    return bool(split_row(line)[1] or split_row_tokens(line)[1] or _TICK_CELLS.search(line))
+
+
+# A numbered line with a text of its own: "7. I feel rested", "2.1. Your age".
+_NUMBERED_TEXT = re.compile(
+    r"^[\s_]*\*?\s*(?:\d{1,3}(?:\.\d{1,3})*\s*[.):]|\d{1,3}(?:\.\d{1,3})+)\s*(?P<text>\S.*)$")
+
+
+def _left_over(lines, instruments, cited) -> list[tuple[int, str]]:
+    """Lines that look like items and are none: numbered lines for which the
+    reader found no place, and rows of a table without item numbers."""
+    known = {(row.page, row.excerpt) for form in instruments for row in form.questions}
+    known.update(cited)
+    found, rows = [], []
+    above, answered = [], False         # the lines of a row, and whether an item has its cells
+    for order, (page, raw) in enumerate(lines):
+        line = _clean(getattr(raw, "printed", raw))
+        if isinstance(raw, (PartHeading, PartStart, StructuredItemLine, BlockItemLine)) or \
+                _scale_or_legend_line(line):
+            above, answered = [], True
+            continue
+        match = _NUMBERED_TEXT.match(line)
+        if match is not None:
+            above, answered = [], _has_cells(line)
+            words = re.findall(r"[^\W\d_]{2,}", match["text"])
+            if not ((page, line[:300]) in known or (page, line[:240]) in known
+                    or len(NUMBER_LABEL.findall(line)) >= 2 or _reference_like(line)) and (
+                    len(words) >= 2 or words and _WAITS_FOR_ANSWER.search(line)):
+                found.append((order, page, line[:240]))
+        elif _ONLY_CELLS.fullmatch(line) or split_row_tokens(line)[1]:
+            row = " ".join([*above, line]) if not starts_anew(line) else line
+            if (answered or starts_anew(line)) and len(re.findall(r"[^\W\d_]{2,}", row)) >= 2:
+                rows.append((order, page, row[:240]))
+            above, answered = [], True
+        elif starts_anew(line) or not above:
+            above = [line] if _FIRST_LETTER.search(line) else []
+        else:
+            above.append(line)
+    if len(rows) >= 3:
+        found += rows
+    return [(page, line) for _, page, line in sorted(found)][:MAX_NON_ITEMS]
+
+
+@dataclass
+class _Lines:
+    """How the statements of a form are printed: those with answer cells
+    stand in a column of a table, the others across the page."""
+    column: bool = False
+    longest: int = 0            # characters of a statement on one line
+    count: int = 0
+    wrapped: int = 0            # those that go on under it in small letters
+
+
+_ONLY_CELLS = re.compile(r"(?:\d{1,2}|[○◯□☐●])(?:\s+(?:\d{1,2}|[○◯□☐●])){2,10}")
+
+
+def _item_lines(lines) -> list[_Lines]:
+    """For every line of the document the statements like the one it is in."""
+    starts = [k for k, (_, raw) in enumerate(lines)
+              if isinstance(raw, PartStart) or not isinstance(raw, (AsideLine, PartHeading))
+              and _NUMBERED_TEXT.match(_clean(raw))]
+    found = [_Lines()] * len(lines)
+    across, column = _Lines(), _Lines(column=True)
+    for start, end in zip(starts, [*starts[1:], len(lines)]):
+        if isinstance(lines[start][1], PartStart):
+            across, column = _Lines(), _Lines(column=True)
+            continue
+        texts = [_clean(raw) for _, raw in lines[start:min(end, start + 6)]]
+        text = _TICK_CELLS.sub("", split_row_tokens(split_row(texts[0])[0])[0]).strip()
+        form = column if text != texts[0] or any(map(_ONLY_CELLS.fullmatch, texts[1:])) else across
+        form.longest, form.count = max(form.longest, len(text)), form.count + 1
+        letter = _FIRST_LETTER.search(texts[1]) if len(texts) > 1 else None
+        form.wrapped += letter is not None and letter.group().islower()
+        found[start:end] = [form] * (end - start)
+    return found
+
+
+# Words that have a capital letter inside a sentence too.
+_CAPITAL_ANYWHERE = re.compile(r"(?:I|I['’]\w+|Jūs\w*|Jums|Вы|Вас|Вам\w*|Ваш\w*)\W*")
+
+
+def _begins_something(line: str, above: str, form: _Lines, others) -> bool | None:
+    """Whether a line under a statement is not its wrapped end; None: that
+    cannot be told. It begins with a capital letter, and its first word had
+    room on the line above, or no statement of the form is wrapped, or it is
+    written in another way than ``others``, the statements before."""
+    letter = _FIRST_LETTER.search(line)
+    if letter is None or not letter.group().isupper():
+        return False
+    others = [text for text in others if not _WAITS_FOR_ANSWER.search(text)]
+    if (_had_room(line, above, form)
+            or form.count >= 5 and not form.wrapped and len(above) < form.longest
+            or line.endswith((".", "!", "?", ":")) and len(others) >= 3
+            and not any(text.endswith((".", "!")) for text in others)
+            or line.upper() == line and above.upper() != above and len(line) > 3):
+        return True
+    if _CAPITAL_ANYWHERE.fullmatch(line.split()[0]) or form.wrapped < 2:
+        return False
+    return None
+
+
+def _had_room(line: str, above: str, form: _Lines) -> bool:
+    """The first word of a line had room at the end of the one above it."""
+    return len(above) + 1 + len(line.split()[0]) <= 0.85 * form.longest
+
+
+def _closes(line: str) -> bool:
+    """A heading after which no items follow: scoring notes, references."""
+    return bool(STOP.match(line) or _references_heading(line) or _title_line(line) and re.search(
+        r"referenc|bibliograph|studies using", line, re.I))
 
 
 def is_reference_line(line: str) -> bool:
@@ -598,12 +735,13 @@ def _form_field_line(line: str) -> bool:
     return bool(words) and sum(w in FORM_FIELD_WORDS for w in words) >= max(2, round(0.6 * len(words)))
 
 
-def _stem_title(source_name: str, preamble_lines: list[str]) -> str:
-    """A heading printed just before the items, else the file name stem."""
+def _stem_title(source_name: str, preamble_lines: list[str], otherwise: str = "") -> str:
+    """A heading printed just before the items, else ``otherwise`` or the
+    file name stem."""
     for line in reversed(preamble_lines[-6:]):
-        if _title_line(line) and not _form_field_line(line):
+        if isinstance(line, PartHeading) or _title_line(line) and not _form_field_line(line):
             return line[:75]
-    return Path(source_name).stem[:75]
+    return otherwise or Path(source_name).stem[:75]
 
 
 def _scoring_from_lines(
@@ -703,12 +841,29 @@ def _read_docx(path: Path):
         elif block.index in unnumbered:
             lines.extend((1, line) for line in _form_lines(block, unnumbered[block.index]))
         else:
-            lines.extend((1, line) for row in block.rows for line in _table_row_lines(row))
+            lines.extend(
+                (1, line if isinstance(line, PartHeading) else
+                 TableLine(line, table=block.index, answered=_answered_row(row)))
+                for row in block.rows for line in _table_row_lines(row))
     return lines, 1, (), forms
+
+
+def _answered_row(row) -> bool:
+    """The row has columns for the answers beside its statement."""
+    number = bool(re.fullmatch(r"\d{1,3}\s*[.)]?", str(row[0]).strip()))
+    return len(row) - number >= 3
 
 
 def _table_row_lines(row) -> list[str]:
     """One Word table row as text lines (the established flattening)."""
+    from table_forms import one_cell
+
+    heading = one_cell(row)
+    if heading:
+        # One cell across the table names the rows under it, unless it is a
+        # sentence that explains them.
+        return [heading if len(heading) > 80 or heading.endswith((".", "?", "!", ":", ";"))
+                else PartHeading(heading)]
     values = [str(text).strip() for text in row]
     nonempty = [v for v in values if v]
     # Native table structure: a header row "No. | Statement | T | F" or an
@@ -723,8 +878,9 @@ def _table_row_lines(row) -> list[str]:
         else:
             out = list(head)
         return [*out, " ".join(nonempty[-2:])]
-    if len(values) >= 2 and re.fullmatch(r"\d{1,3}", values[0]):
-        out = [f"{values[0]}. {values[1]}"]
+    number = re.fullmatch(r"(\d{1,3})\s*[.)]?", values[0]) if len(values) >= 2 else None
+    if number and (values[1] or values[0].isdigit()):
+        out = [f"{number[1]}. {values[1]}"]
         for value in values[2:]:
             if value:
                 out.extend(_cell_lines(value))
@@ -867,6 +1023,8 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
     return replace(review, instruments=tuple(instruments))
 
 
+NO_ANSWERS_IN_ROW = ("The table prints no answers in this row; those of the other rows were taken. "
+                     "Check the source page.")
 SHARED_SCALE_WARNING = (
     "Shared response scale(s) detected and proposed for the linked questions — NOT "
     "verified. Confirm each scale in Response scale review before importing; numeric "
@@ -900,6 +1058,9 @@ def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedSca
     eligible = [k for k in indices
                 if instrument.questions[k].scheme_id is None
                 and instrument.questions[k].question.get("kind") == "short_text"]
+    shared = {instrument.questions[k].scheme_id for k in indices} - {None}
+    if eligible and len(shared) == 1:
+        return _on_scale_of_the_table(instrument, shared.pop(), eligible)
     if len(eligible) < 2:
         return instrument
     taken = {scheme.id for scheme in instrument.schemes}
@@ -925,6 +1086,21 @@ def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedSca
         warnings = (*warnings, SHARED_SCALE_WARNING)
     return replace(instrument, questions=tuple(questions),
                    schemes=(*instrument.schemes, scheme), warnings=warnings)
+
+
+def _on_scale_of_the_table(instrument: InstrumentCandidate, scheme_id: str,
+                           indices) -> InstrumentCandidate:
+    """The rows of a table whose answer cells are empty, on its scale."""
+    scheme = next(s for s in instrument.schemes if s.id == scheme_id)
+    questions = list(instrument.questions)
+    for k in indices:
+        row = questions[k]
+        questions[k] = replace(
+            row, scheme_id=scheme.id, question=proposed_scheme_question(row.question, scheme),
+            notes=(*row.notes, NO_ANSWERS_IN_ROW, _scheme_note(scheme)))
+    items = tuple(sorted({*scheme.items, *(questions[k].number for k in indices)}))
+    schemes = tuple(replace(s, items=items) if s is scheme else s for s in instrument.schemes)
+    return replace(instrument, questions=tuple(questions), schemes=schemes)
 
 
 def with_spacing_repairs(
@@ -1201,8 +1377,13 @@ def parse_scientific_lines(
     # each item becomes ONE line carrying its parsed block of choices.
     lines, choice_layout = segment_repeated_choices(list(lines), fuzzy_pages=ocr_pages)
     stated = expected_item_count(_count_evidence(lines))
-    # Numbers a font or a scan has spoiled, and where the numbers go on (D50).
-    lines, goes_on = restore_numbers(lines, is_reference=_reference_like, stated=stated)
+    # Numbers a font or a scan has spoiled (D50), every numbered list in its
+    # place (D51), and where the numbers of a list go on.
+    lines = arrange(
+        restore_numbers(lines, is_reference=_no_item, stated=stated),
+        Reading(_reference_like, _has_cells, _title_line, _scale_or_legend_line, _closes), stated)
+    goes_on = running_on(item_positions(lines, is_reference=_no_item), stated)
+    printed = _item_lines(lines)
     # What stands under many items is an answer or a heading, not a statement.
     times = Counter(_clean(line) for _, line in lines)
     recurring = {line for line, count in times.items() if count >= 3}
@@ -1220,9 +1401,13 @@ def parse_scientific_lines(
     non_items: list[tuple[int, str]] = []
     # Binary answer evidence seen before the first numbered item (headers,
     # instructions and legends usually precede the items).
-    preamble = {"binary": None, "hint": None, "legend": {}, "scale": None,
-                "scale_legend": {}, "lines": [], "codes": {}}
+    # "title" is that of a part whose own lines give none; "taken_over" says
+    # that its answers are explained before the part that it follows.
+    nothing = {"binary": None, "hint": None, "legend": {}, "scale": None,
+               "scale_legend": {}, "lines": [], "codes": {}, "title": "", "taken_over": False}
+    preamble = copy.deepcopy(nothing)
     parts = 1
+    place = {"item": 0}         # the line of the item that is read
 
     def non_item(page: int, line: str) -> None:
         if len(non_items) < MAX_NON_ITEMS:
@@ -1230,8 +1415,14 @@ def parse_scientific_lines(
 
     def begin(title: str, page: int, collection=False, group: str | None = None,
               notes=()):
+        names = [x for x in preamble["lines"] if isinstance(x, PartHeading) and x.is_section]
         state = {
             "title": title, "page": page, "rows": [], "codes": dict(preamble["codes"]),
+            # The name of its first part, and the title of a form of several.
+            "part": names[-1][:80] if names else "",
+            "whole": _stem_title(source_name, [x for x in preamble["lines"]
+                                               if not isinstance(x, PartHeading)],
+                                 preamble["title"]),
             "reverse": set(), "context": [], "pending": None,
             "section": DEFAULT_SECTION, "capture": not collection,
             "collection": collection, "warnings": list(notes),
@@ -1244,8 +1435,7 @@ def parse_scientific_lines(
             # and the lines between two items while that is found out.
             "skipped": set(), "unread": [], "left_out": [], "before": [],
         }
-        preamble.update({"binary": None, "hint": None, "legend": {}, "scale": None,
-                         "scale_legend": {}, "lines": [], "codes": {}})
+        preamble.update(copy.deepcopy(nothing))
         return state
 
     # A differing block printed identically after two or more items is a
@@ -1490,6 +1680,14 @@ def parse_scientific_lines(
                 current["warnings"].append(
                     f"Candidates must be edited before publishing: {error}"
                 )
+            sections = {row.question["section"] for row in rows}
+            if len(sections) > 1 and current["part"]:
+                # A form of several parts: the first one has its name too, and
+                # the form the title of the document.
+                for row in rows:
+                    if row.question["section"] == DEFAULT_SECTION:
+                        row.question["section"] = current["part"]
+                current["title"] = current["whole"]
             evidence = _review_evidence(current, rows, evidence_for)
             if evidence.missing_items:
                 current["warnings"].append(
@@ -1518,7 +1716,9 @@ def parse_scientific_lines(
                 if removed:  # tolerant copy of the header letters (OCR noise)
                     return stripped, row_scale, tuple(header.printed)
             rest, tokens = split_row_tokens(numbered_text)
-            if tokens and size and len(tokens) > size:
+            digits = [int(t) for t in tokens if t.isdigit()]
+            if size and len(tokens) > size and digits and digits != list(
+                    range(min(1, digits[0]), len(digits) + min(1, digits[0]))):
                 # "… number 2 1 2 3 4": the item's own number is text, not a code.
                 rest = rest + " " + " ".join(tokens[:-size])
                 tokens = tokens[-size:]
@@ -1624,6 +1824,16 @@ def parse_scientific_lines(
             finish_question()  # its wrapped lines must not join the last item
             non_item(page, line)
             return
+        if isinstance(raw, PartHeading):
+            finish_question()
+            if raw.is_section:
+                current["section"] = line[:80]
+            current["capture"] = True
+            return
+        if isinstance(raw, AsideLine):
+            finish_question()
+            current["evidence_lines"].append((page, line))
+            return
         if current["collection"] and (
             SCALE_START.match(line) or line.lower().startswith("instructions:")
         ):
@@ -1725,7 +1935,7 @@ def parse_scientific_lines(
             current["context"].append(line)
 
         expected = expected_number()
-        detected = _numbered(numbered_text, expected)
+        detected = _numbered(numbered_text, expected, sure=isinstance(raw, SureItem))
         if detected is None and ahead is not None:
             detected = _numbered(numbered_text, ahead)
             if detected is not None:
@@ -1760,6 +1970,7 @@ def parse_scientific_lines(
                 current["flags"].setdefault(n, []).append(f"check this number: “{raw.mark}”")
             current["pending"] = {
                 "number": n, "prompt": prompt, "page": page,
+                "above": numbered_text.strip(), "unsure": False, "printed": printed[place["item"]],
                 "excerpt": line[:300], "confidence": "review",
                 "options": [], "notes": notes, "binary": row_scale, "lines": 0,
                 "row_tokens": row_tokens,
@@ -1796,17 +2007,32 @@ def parse_scientific_lines(
             return
         # Conservative continuation: question is visibly wrapped and still
         # incomplete. Do not attach scoring instructions to the last item.
-        # One word goes on only when it ends the sentence ("week?").
+        # One word goes on when it ends the sentence ("week?"), or when the
+        # line above it is full.
+        above, room = current["pending"]["above"], current["pending"]["printed"]
         if (
             not current["pending"]["prompt"].endswith(("?", ".", "!"))
+            and not _TO_FILL_IN.search(current["pending"]["prompt"])
             and (len(line.split()) >= 2
-                 or (line[:1].islower() and line.endswith(("?", ".", "!"))))
+                 or line[:1].islower() and (line.endswith(("?", ".", "!")) or (
+                     (room.column or line not in recurring) and _FIRST_LETTER.search(line)
+                     and not _had_room(line, above, room))))
             and not line.lower().startswith((
                 "score", "instructions", "the following",
                 "scoring", "your score", "copyright",
             ))
             and not _reference_like(line)
         ):
+            begins = _begins_something(
+                line, above, room, [row.question["prompt"] for row in current["rows"][-20:]])
+            if begins is None and not current["pending"]["unsure"]:
+                current["pending"]["unsure"] = True
+                current["pending"]["notes"].append(
+                    f"The line “{line[:80]}” under this item was not taken for its text; compare "
+                    "the wording with the source page.")
+            if begins is not False or current["pending"]["unsure"]:
+                return
+            current["pending"]["above"] = line
             combined = current["pending"]["prompt"] + " " + line
             if current["pending"]["binary"] is None and not current["pending"]["row_tokens"]:
                 # The answers of a table row stand beside any line of a
@@ -1837,7 +2063,8 @@ def parse_scientific_lines(
         buffer = current["buffer"]
         last_page = current["rows"][-1].page if current["rows"] else (
             current["pending"]["page"] if current["pending"] else page)
-        headings = [i for i, (_, r) in enumerate(buffer) if _title_line(_clean(r))]
+        headings = [i for i, (_, r) in enumerate(buffer)
+                    if isinstance(r, PartHeading) or _title_line(_clean(r))]
         if any(STOP.match(_clean(buffer[i][1])) or _references_heading(buffer[i][1]) or re.search(
                 r"referenc|bibliograph|studies using", _clean(buffer[i][1]), re.I)
                for i in headings):
@@ -1886,14 +2113,38 @@ def parse_scientific_lines(
             if after and heading and _clean(after[0][1]) == heading:
                 after = after[1:]  # the heading titles the form
         references.update(page=None, title=None)  # a table row is questionnaire content
-        current = begin(raw.title[:75] if raw.title else _stem_title(source_name, preamble["lines"]),
-                        page, group=raw.group, notes=raw.group_notes)
+        current = begin(
+            raw.title[:75] or _stem_title(source_name, preamble["lines"], preamble["title"]),
+            page, group=raw.group, notes=raw.group_notes)
         for page_, raw_ in after:
             handle(page_, raw_)
         handle(page, raw)
 
+    def next_part(title: str) -> None:
+        """A form of its own begins. What explains the answers stands often
+        once, before a part that has none: it is taken over."""
+        nonlocal parts
+        said = current
+        flush()
+        if said is not None and (said["rows"] or said["pending"]):
+            parts += 1
+        finish_instrument()
+        if said is None or not (said["rows"] or preamble["lines"]):
+            return
+        references.update(page=None, title=None)
+        preamble.update(copy.deepcopy(nothing))
+        preamble["title"] = title or f"{Path(source_name).stem[:60]} — part {parts}"
+        kept = ["codes", "legend", "scale_legend"]
+        if not said["links"] and not said["formats"]:
+            kept += ["binary", "scale", "hint"]
+        preamble.update({name: copy.deepcopy(said[name]) for name in kept}, taken_over=True)
+
     for position, (page, raw) in enumerate(lines):
         line = _clean(raw)
+        place["item"] = position
+        if isinstance(raw, PartStart):
+            next_part(line)
+            continue
         if not line:
             continue
         if isinstance(raw, StructuredItemLine):
@@ -1944,6 +2195,8 @@ def parse_scientific_lines(
             anchors = dict(NUMBER_LABEL.findall(line)) if len(NUMBER_LABEL.findall(line)) >= 2 else {}
             anchors = anchors or parse_code_legend(line)
             single = re.fullmatch(r"([0-9]|10)\s*[-–]\s*([A-Za-z][A-Za-z ]{2,25})", line)
+            if (anchors or single) and preamble["taken_over"]:
+                preamble.update(codes={}, taken_over=False)     # the part has its own
             if anchors or single:
                 preamble["codes"].update(anchors or {single.group(1): single.group(2)})
                 continue
@@ -1966,11 +2219,13 @@ def parse_scientific_lines(
             if _NUMBERED_ENTRY.match(numbered_text) and _reference_like(numbered_text):
                 non_item(page, line)  # a citation never opens a candidate
                 continue
-            preamble["lines"].append(line)
-            if re.match(r"^\s*(?:\d{1,3}[.):]\s+.+|\d{1,3}\s{2,}.+)", numbered_text):
+            preamble["lines"].append(raw if isinstance(raw, PartHeading) else line)
+            if not isinstance(raw, (AsideLine, PartHeading)) and re.match(
+                    r"^\s*(?:\d{1,3}[.):]\s*.+|\d{1,3}\s{2,}.+)" if isinstance(raw, SureItem) else
+                    r"^\s*(?:\d{1,3}[.):]\s+.+|\d{1,3}\s{2,}.+)", numbered_text):
                 before = preamble["lines"][-2:-1]
                 current = begin(
-                    _stem_title(source_name, preamble["lines"]), page,
+                    _stem_title(source_name, preamble["lines"], preamble["title"]), page,
                 )
                 current["before"] = before
                 handle(page, raw)
@@ -1985,6 +2240,8 @@ def parse_scientific_lines(
             # Items with printed choices continue the instrument (gaps are
             # reported); numbering restarting at 1 starts another version.
             continues = raw.item.number != 1
+        elif isinstance(raw, (AsideLine, PartHeading)):
+            continues = None
         else:
             continues = _numbered(numbered_text, expected) or (
                 _numbered(numbered_text, expected + 1)
@@ -1997,7 +2254,7 @@ def parse_scientific_lines(
             restart = restart_split(page)
             if restart is None:
                 restart = len(current["buffer"])
-        elif not continues and expected > 3 and _numbered(numbered_text, 1) and not _reference_like(line):
+        elif not continues and not isinstance(raw, AsideLine) and expected > 3 and _numbered(numbered_text, 1) and not _reference_like(line):
             restart = restart_split(page)
         if restart is not None:
             buffer = current["buffer"]
@@ -2066,10 +2323,16 @@ def parse_scientific_lines(
             f"Found {len(instruments)} different candidate instruments. "
             "Select ONE instrument/version; never merge them automatically."
         )
+    asides = _left_over(lines, instruments, non_items)
+    if asides:
+        pages = ", ".join(str(p) for p in sorted({p for p, _ in asides}))
+        document_notes.append(f"{len(asides)} line(s) that look like items are in no form (page(s) "
+                              f"{pages}); check them against the source.")
     document_notes.append(count_statement(instruments, expected))
     return ScientificDocumentReview(
         source_name, tuple(instruments), tuple(document_notes),
         page_count, image_pages, non_items=tuple(non_items),
+        asides=tuple(asides),
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
     )
 

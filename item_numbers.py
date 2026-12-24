@@ -96,10 +96,17 @@ def _printed_number(line, is_reference: Callable[[str], bool]) -> int | None:
     return int(match[1]) if match and not is_reference(line) else None
 
 
+def item_positions(lines: Iterable[tuple[int, str]], *,
+                   is_reference: Callable[[str], bool]) -> list[tuple[int, int]]:
+    """(position, number) of every numbered line."""
+    found = ((position, _printed_number(line, is_reference))
+             for position, (_, line) in enumerate(lines))
+    return [(position, number) for position, number in found if number is not None]
+
+
 def restore_numbers(lines: Iterable[tuple[int, str]], *, is_reference: Callable[[str], bool],
-                    stated: int | None = None) -> tuple[list[tuple[int, str]], dict[int, int]]:
-    """The lines with the numbers that can be told put in their place, and
-    ``{position: number}`` of the numbered lines after which the numbers go on.
+                    stated: int | None = None) -> list[tuple[int, str]]:
+    """The lines with the numbers that can be told put in their place.
 
     A spoiled mark is a number only when it is the next one and the one after
     it follows. At the end of a form, where nothing follows, it needs its full
@@ -115,19 +122,19 @@ def restore_numbers(lines: Iterable[tuple[int, str]], *, is_reference: Callable[
         mark = spoiled_number(line)
         if mark is not None and not is_reference(line):
             found.append((position, mark.value, mark))
-    numbers: list[tuple[int, int]] = []
+    before = None
     for k, (position, value, mark) in enumerate(found):
         if mark is not None:
             after = next((v for _, v, m in found[k + 1:k + 1 + _LOOK_AHEAD]
                           if m is None or v == value + 1), None)
             follows = after == value + 1 or after is None and (
                 mark.has_stop and mark.has_digit or stated == value)
-            if not numbers or numbers[-1][1] != value - 1 or not follows:
+            if before is None or before != value - 1 or not follows:
                 continue
             page, line = lines[position]
             lines[position] = (page, RenumberedLine(mark, str(line)))
-        numbers.append((position, value))
-    return lines, running_on(numbers, stated)
+        before = value
+    return lines
 
 
 def running_on(numbers: list[tuple[int, int]], stated: int | None = None) -> dict[int, int]:

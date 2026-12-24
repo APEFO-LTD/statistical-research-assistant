@@ -153,8 +153,8 @@ class SeveralUnreadNumbersTests(unittest.TestCase):
 class TableRowTests(unittest.TestCase):
     """Rows that arrive with their number: a Word table, answers after every item."""
 
-    def test_a_row_of_a_word_table_without_answers(self):
-        """Its cells are empty, so it is no item; its text is kept for item 5."""
+    def table(self, *, printed: bool):
+        """A Word table in which row 5 has empty cells, with or without its number."""
         import io
         import tempfile
 
@@ -170,14 +170,27 @@ class TableRowTests(unittest.TestCase):
             cell.text = text
         for number, text in enumerate(STATEMENTS[:12], 1):
             values = ("",) * 4 if number == 5 else ("1", "2", "3", "4")
-            for cell, value in zip(table.add_row().cells, (f"{number}.", text, *values)):
+            mark = "" if number == 5 and not printed else f"{number}."
+            for cell, value in zip(table.add_row().cells, (mark, text, *values)):
                 cell.text = value
         stream = io.BytesIO()
         document.save(stream)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder, "form.docx")
             path.write_bytes(stream.getvalue())
-            found = read_scientific_document(path).instruments[0]
+            return read_scientific_document(path).instruments[0]
+
+    def test_with_its_number_it_is_an_item(self):
+        found = self.table(printed=True)
+        self.assertEqual(items(found), dict(enumerate(STATEMENTS[:12], 1)))
+        self.assertEqual(found.evidence.missing_items, ())
+        self.assertEqual(found.questions[4].scheme_id, found.questions[3].scheme_id)
+        self.assertEqual(len(found.schemes[0].items), 12)
+        self.assertIn("The table prints no answers in this row; those of the other rows were "
+                      "taken. Check the source page.", found.questions[4].notes)
+
+    def test_without_its_number_its_text_is_kept(self):
+        found = self.table(printed=False)
         self.assertEqual(items(found), {n: s for n, s in enumerate(STATEMENTS[:12], 1) if n != 5})
         self.assertEqual(found.evidence.missing_items, (5,))
         self.assertEqual([(x.number, x.text) for x in found.evidence.unread], [(5, STATEMENTS[4])])
