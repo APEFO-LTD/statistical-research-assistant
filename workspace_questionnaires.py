@@ -499,7 +499,7 @@ class ImportPage:
             if profile is None:
                 self.app.render()
                 return
-            with profile.stage("ui_update"):
+            with profile.stage("ui_update", beside=True):     # the worker goes on reading
                 self.app.render()
             profile.renders += 1
 
