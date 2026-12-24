@@ -1032,7 +1032,7 @@ On 2026-12-23 the owner wrote that *SAYVIQ* is the current working public-facing
 
 On 2026-12-24 the owner looked at preview.155 and asked for a more practical questionnaire workspace: content was held in a narrow column on wide screens, three panes were always there, the respondent's preview was much taller than the editor, controls were spread over long pages, and the import review showed little of what it is about. The restrained design, the palette and the navigation stay.
 
-**What was measured before** (synthetic questionnaires, 1366x768 with the open sidebar): the field for the wording was about 300 pixels wide; 3 of 10 questions were in view; the page was 1,882 pixels long with 10 questions and 13,718 with 52; the respondent's preview was cut at its right edge; the import showed one of 120 items, and the source stood below the list. On 1920x1080 the page left 200 pixels empty on each side. A draft lived only in memory: closing the program lost it.
+**What was measured before** (synthetic questionnaires, 1366x768 with the open sidebar): the field for the wording was about 300 pixels wide; 3 of 11 questions were in view; the page was 1,882 pixels long with 11 questions and 13,718 with 52; the respondent's preview was cut at its right edge; the import showed one of 120 items, and the source stood below the list. On 1920x1080 Home and Data left 224 pixels empty on each side, and the field for the wording was still 300 wide. A draft lived only in memory: closing the program lost it.
 
 **Decisions**
 
@@ -1062,11 +1062,11 @@ On 2026-12-24 the owner looked at preview.155 and asked for a more practical que
 
 | In view at 1366x768 / 1920x1080 | Before | Now |
 |---|---|---|
-| Width of the wording field | 300 / 496 | 724 / 1,294 |
-| Questions of ten in the list | 3 / 5 | 9 / 10 |
+| Width of the wording field, pixels | 300 / 300 | 724 / 1,278 |
+| Questions of eleven in the list | 3 / 7 | 9 / 11 |
 | Items of an import of 120 | 1 / 7 | 6 / 16 |
 
-The number of clicks did not fall much, and it was not made to fall by leaving decisions out. What changed is that less is hidden and nothing is lost. A page of 52 questions is drawn in 44 ms (50 before), and a letter takes 18 ms with its saving to disk (25 before, without).
+These numbers were read from pictures of both versions, with the sidebar open. The number of clicks did not fall much, and it was not made to fall by leaving decisions out. What changed is that less is hidden and nothing is lost. A page of 52 questions is drawn in 44 ms (50 before), and a letter takes 18 ms with its saving to disk (25 before, without).
 
 **Looked at** in pictures at 1366x768, 1440x900 and 1920x1080, at 125, 150 and 175% of a 1366x768 screen, in English, Latvian and Russian, light and dark, with the sidebar open and closed. This was done on Linux in a browser, not on a Windows desktop, and not with a screen reader.
 
