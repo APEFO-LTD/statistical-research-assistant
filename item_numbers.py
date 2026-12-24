@@ -23,6 +23,7 @@ from typing import Callable, Iterable
 
 # How many numbers in a row may be unreadable before a form is given up.
 MAX_UNREAD = 10
+_LOOK_AHEAD = 40            # marks after a spoiled one, among which its follower stands
 
 _DIGIT = r"[0-9lI|OoSBZ]"
 _NUMBER = rf"{_DIGIT}(?:\s?{_DIGIT}){{0,2}}"
@@ -54,7 +55,7 @@ class UnreadItem:
     number: int             # the number that is missing there
     page: int
     text: str               # the statement, without its mark and answer cells
-    printed: str            # the line(s) as the document has them
+    printed: str            # its first line, as the document has it
 
 
 class RenumberedLine(str):
@@ -117,7 +118,8 @@ def restore_numbers(lines: Iterable[tuple[int, str]], *, is_reference: Callable[
     numbers: list[tuple[int, int]] = []
     for k, (position, value, mark) in enumerate(found):
         if mark is not None:
-            after = next((v for _, v, m in found[k + 1:] if m is None or v == value + 1), None)
+            after = next((v for _, v, m in found[k + 1:k + 1 + _LOOK_AHEAD]
+                          if m is None or v == value + 1), None)
             follows = after == value + 1 or after is None and (
                 mark.has_stop and mark.has_digit or stated == value)
             if not numbers or numbers[-1][1] != value - 1 or not follows:
@@ -163,6 +165,5 @@ def unread_items(numbers: Iterable[int], lines: list[tuple[int, str]],
         # The answer cells can stand beside any line of a wrapped statement.
         text = " ".join(_BOXES.sub("", statement(" ".join(texts))).split())
         if _WORD.search(text):
-            found.append(UnreadItem(number, part[0][0], text[:300],
-                                    " ".join(line for _, line in part)[:300]))
+            found.append(UnreadItem(number, part[0][0], text[:300], part[0][1][:300]))
     return found

@@ -1396,10 +1396,7 @@ def parse_scientific_lines(
                 raise ValueError("One instrument exceeds the 200-item limit.")
             # Reject bibliographic runs and numbering far from 1.
             if current["rows"][0].number != 1:
-                current["warnings"].append(
-                    "Candidate sequence does not begin at item 1. "
-                    "It may be incomplete; verify the source."
-                )
+                current["warnings"].append(LATE_START)
             scoring = _scoring_from_lines(
                 current["context"], current["codes"],
                 current["reverse"], set(), len(current["rows"]),
@@ -1495,12 +1492,8 @@ def parse_scientific_lines(
                 )
             evidence = _review_evidence(current, rows, evidence_for)
             if evidence.missing_items:
-                numbers = [r.number for r in rows]
                 current["warnings"].append(
-                    "Item number(s) " + ", ".join(map(str, evidence.missing_items))
-                    + f" missing from the numbered sequence {min(numbers)}–"
-                    f"{max([*numbers, *evidence.missing_items])}; check the source page."
-                )
+                    missing_warning([r.number for r in rows], evidence.missing_items))
             current["warnings"].extend(evidence.issues)
             instruments.append(InstrumentCandidate(
                 current["title"], tuple(rows), scoring,
@@ -1540,10 +1533,7 @@ def parse_scientific_lines(
     def leave_unread(numbers):
         """Items whose number could not be read, before the one just found:
         reported, with what the source has in their place."""
-        for number in numbers:
-            current["warnings"].append(
-                f"Item {number} was not recognized; check the source page."
-            )
+        current["warnings"] += map(not_recognized, numbers)
         current["skipped"].update(numbers)
         keep_unread(numbers)
 
@@ -2128,6 +2118,22 @@ def scheme_banner(candidate: InstrumentCandidate) -> str | None:
         labels = " / ".join(scheme.labels) if not scheme.label_problems() else "labels missing"
         parts.append(f"{count} questions use an unverified {scheme.size}-choice scale ({labels})")
     return "; ".join(parts) + ". Review and confirm the response scale before importing."
+
+
+LATE_START = ("Candidate sequence does not begin at item 1. "
+              "It may be incomplete; verify the source.")
+
+
+def not_recognized(number: int) -> str:
+    """The warning about one item whose number could not be read."""
+    return f"Item {number} was not recognized; check the source page."
+
+
+def missing_warning(numbers, missing) -> str:
+    """The warning that names every number missing from the sequence."""
+    return ("Item number(s) " + ", ".join(map(str, missing))
+            + f" missing from the numbered sequence {min(numbers)}–"
+            f"{max([*numbers, *missing])}; check the source page.")
 
 
 def missing_items_banner(candidate: InstrumentCandidate) -> str | None:

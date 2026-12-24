@@ -37,7 +37,7 @@ FIELD = "\0"
 # most texts are of the classic interface: only the named functions are read.
 SOURCES: dict[str, tuple[str, ...]] = {
     "scientific_survey_import": (), "shared_scales": (), "repeated_choices": (),
-    "table_forms": (), "ocr_table_rows": (), "scoring_evidence": (),
+    "table_forms": (), "ocr_table_rows": (), "scoring_evidence": (), "added_items": (),
     "visual_survey_review": (
         "pdf_page_count", "render_pdf_page", "_render_pdf_page", "_word_text",
         "_visual_word_lines", "render_word_structure", "_check_ocr_input", "_run_ocr",
@@ -526,8 +526,8 @@ class GapTests(Page):
         ws.click("imp-step-confirm")
         self.assertEqual(
             shown_in(ws, "imp-missing-items"),
-            "В нумерации 1–28 нет пункта 14. Проверьте страницу источника; число пунктов "
-            "подтверждайте, только если его нет и в источнике.")
+            "В нумерации 1–28 нет пункта 14. Сверьтесь с источником: если пункт там есть, "
+            "добавьте его; если нет, подтвердите число пунктов.")
         self.assertTrue(ws.find("imp-create-draft").disabled)
         with self.assertRaises(ValueError):
             page.session.draft()

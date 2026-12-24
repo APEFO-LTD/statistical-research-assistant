@@ -44,7 +44,7 @@ SESSION_VERSION = 1
 FOLDER = "import_sessions"
 STEPS = ("source", "scale", "items", "confirm")
 CONFIRMATIONS = ("version", "rights", "items")
-ACTIONS = ("wording", "scale", "not_shared")
+ACTIONS = ("wording", "scale", "not_shared", "add", "remove")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _LANGUAGE = re.compile(r"^[a-z]{3}(\+[a-z]{3}){0,3}$")
 
@@ -88,6 +88,12 @@ def _clean_action(action) -> dict | None:
         if not _int(action.get("index")) or not isinstance(action.get("prompt"), str):
             return None
         return {"do": kind, "index": action["index"], "prompt": action["prompt"]}
+    if kind == "add":
+        if not _int(action.get("number")) or not isinstance(action.get("prompt"), str):
+            return None
+        return {"do": kind, "number": action["number"], "prompt": action["prompt"]}
+    if kind == "remove":
+        return {"do": kind, "index": action["index"]} if _int(action.get("index")) else None
     if not isinstance(action.get("scheme"), str):
         return None
     if kind == "not_shared":
@@ -112,7 +118,14 @@ class FormReview:
     count: int = 0
     reviewed: tuple[int, ...] = ()            # item indices compared with the source
     checks: dict = field(default_factory=dict)  # version / rights / items
-    actions: tuple[dict, ...] = ()            # wording and scale reviews, in order
+    # Wordings, scales, and items that were added or taken out again, in order.
+    actions: tuple[dict, ...] = ()
+
+    @property
+    def read(self) -> int:
+        """How many items were read; ``count`` has those that were added too."""
+        steps = {"add": 1, "remove": -1}
+        return self.count - sum(steps.get(action["do"], 0) for action in self.actions)
 
     def to_json(self) -> dict:
         return {"fingerprint": self.fingerprint, "title": self.title, "count": self.count,

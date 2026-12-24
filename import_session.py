@@ -387,6 +387,34 @@ class ImportSession:
             required=bool(row.question.get("required", False)),
         ))
 
+    def add_item(self, number: int, prompt: str) -> int:
+        """Put in an item that the source has and the import missed (docs
+        D50); the place it has now. What was compared stays compared."""
+        from added_items import add_item
+
+        self.review, at = add_item(self.review, self.instrument_index, number, prompt)
+        self.reviewed = {i + (i >= at) for i in self.reviewed}
+        self.count_again()
+        return at
+
+    def remove_item(self, index: int) -> None:
+        """Take out an item that the researcher had added."""
+        from added_items import remove_item
+
+        self.review = remove_item(self.review, self.instrument_index, index)
+        self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
+        self.count_again()
+
+    def count_again(self) -> None:
+        """What is said about the number of items, after it has changed."""
+        if self.expected_count is None:
+            return
+        found, expected = self._found_count(), self.expected_count
+        fact = ("count_match" if found == expected else "count_mismatch",
+                {"found": found, "expected": expected})
+        self.facts = [fact if key in ("count_match", "count_mismatch") else (key, values)
+                      for key, values in self.facts]
+
     # ------------------------------------------------------------ gating
     def flags(self) -> list[tuple[int, str]]:
         """(question index, note) for items the researcher should look at."""

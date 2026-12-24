@@ -36,6 +36,7 @@ on:
       - "import_session.py"
       - "import_wording.py"
       - "item_numbers.py"
+      - "added_items.py"
       - "workspace_*.py"
       - "questionnaire_*.py"
       - "requirements.txt"

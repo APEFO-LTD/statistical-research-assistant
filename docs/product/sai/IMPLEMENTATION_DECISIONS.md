@@ -1158,3 +1158,32 @@ The page itself was translated, but what the importer writes was not: its notes 
 **Not done:** an item that the source has and the importer missed cannot be added on this page, only later in the draft. No native speaker has read the texts (`DRAFT_TEXTS.md`).
 
 **Pinned by** `tests/test_import_wording.py`.
+
+## D50. An item that the import missed can be added, and fewer are missed (owner)
+
+D49 left one case open: the source has an item, the program did not read it, and the researcher could only confirm that the item count matches, which was not true. The owner asked for a way to add it.
+
+**What was found first.** Why items are missed was tried on forms with spoiled numbers, and the reader itself turned out to be the larger problem. It went on after one unreadable number and gave up after two in a row: 13 of 28 items were left, or the item before held all the others in its wording, and nothing was said. One missing number was reported, but its statement was often joined to the item before it.
+
+**Decisions, the reader** (`item_numbers.py`)
+
+- **A number that can be told is taken.** `l4.`, `1 4.`, or `14` without its full stop is item 14 when 13 stands before it and 15 after it. The item says so in a note and waits for a look at the source. "14 days before today" inside item 13 is no item, because the real 14 follows; `B) now and then` is none either.
+- **A form goes on when its numbers do.** Up to ten numbers in a row may be unreadable; the numbers after them have to follow in small steps. Each missing number is reported.
+- **What stands there is kept, not guessed at.** The lines between the two items are kept for the missing numbers, without the answers. They are not joined to the item before any more, and they do not become items by themselves.
+
+**Decisions, the page** (`added_items.py`)
+
+- **The gap is shown where it is:** in the list, between its neighbours, with the text that the source has there. *Add item 14…* opens the form with that text in it and marks its line in the source. The last step and the note about the document's own item count lead to the same form, and one at the end of the list takes any number.
+- **An added item is answered like the items beside it:** on their shared scale, with its codes if they are confirmed, or with their own options when both have the same. Where they differ nothing is guessed: it is a text question until the draft.
+- **It stays a proposal,** with the note that the researcher added it, among the items that need attention. It can be taken out again; an item that was read from the document cannot.
+- **It is part of the saved review** and comes back with it. A program from before this decision does not know the entry, finds another number of items and opens the document as it reads it, which it says.
+
+**How well it works.** 79 synthetic forms of three producers are read as before, except three, which are read better. With 6 to 30% of the numbers spoiled at random (705 of 6,470), the old reader lost 804 items without a word, and the new one 12: the last ones of their forms, where nothing follows. 182 are reported as missing, all of them with their text: 164 word for word as in the undamaged form, 16 but for spaces, 2 more complete than there. 844 texts that are no questionnaires, mostly licences and manuals, give what they gave before, except 19, most of which now also report that item 1 is missing.
+
+**Not done**
+
+- A line that the program took for an item although it is none can be removed only in the draft.
+- An unnumbered Word table is numbered by its rows; a row without answers that is an item after all cannot be put between them.
+- A list whose first item has one or two words is still not recognised as a form.
+
+**Pinned by** `tests/test_unread_items.py`, `tests/test_added_items.py` and the Windows journey *import-gap*.

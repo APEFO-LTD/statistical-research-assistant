@@ -75,6 +75,10 @@ SENTENCES: dict[str, tuple[str, ...]] = {
     "Edited manually; verify against source.": (
         "Labots ar roku; salīdziniet ar avotu.",
         "Исправлено вручную; сверьте с источником."),
+    "Added by the researcher; compare with the source.": (
+        "You added this item; compare it with the source.",
+        "Jūs pievienojāt šo jautājumu; salīdziniet to ar avotu.",
+        "Вы добавили этот пункт; сверьте его с источником."),
     "Letter-spacing of the PDF text layer was repaired in {n:n} source line(s) of this item "
     "(whitespace only); the original text is kept in the import review.": (
         "Spaces between letters of the PDF were repaired in the lines of this item ({n}). "
@@ -479,6 +483,17 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Впишите обратные пункты, указанные в источнике."),
     "This scale has no linked questions.": (
         "Šai skalai nav saistītu jautājumu.", "С этой шкалой не связан ни один пункт."),
+    "The number of an item is 1 to 999.": (
+        "Enter the number of the item: a whole number from 1 to 999.",
+        "Ierakstiet jautājuma numuru: veselu skaitli no 1 līdz 999.",
+        "Впишите номер пункта: целое число от 1 до 999."),
+    "Item {n:n} is there already.": (
+        "Item {n} is in the list already.",
+        "Jautājums {n} sarakstā jau ir.",
+        "Пункт {n} в списке уже есть."),
+    "Only an item that you added can be taken out.": (
+        "Izņemt var tikai jautājumu, ko pievienojāt jūs.",
+        "Убрать можно только пункт, который добавили вы."),
     # --------------------------------------------- what the questionnaire refuses
     "Question {key:own} needs a prompt of 2–300 characters.": (
         "The wording needs 2 to 300 characters.",
@@ -513,20 +528,20 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Anketā ir no 1 līdz 200 jautājumiem.", "В анкете от 1 до 200 вопросов."),
     "Item {items:l} is missing from the numbered sequence {first:n}–{last:n}. Check the source "
     "page, add the item(s) or confirm that the source omits them before importing.": (
-        "Item {items} is missing in the numbering {first}–{last}. Check the source page; confirm "
-        "the item count only if the source leaves it out too.",
-        "Numerācijā {first}–{last} trūkst jautājuma {items}. Pārbaudiet avota lappusi; jautājumu "
-        "skaitu apstipriniet tikai tad, ja tā nav arī avotā.",
-        "В нумерации {first}–{last} нет пункта {items}. Проверьте страницу источника; число "
-        "пунктов подтверждайте, только если его нет и в источнике."),
+        "Item {items} is missing in the numbering {first}–{last}. Check the source: if the item "
+        "is there, add it; if not, confirm the item count.",
+        "Numerācijā {first}–{last} trūkst jautājuma {items}. Pārbaudiet avotu: ja jautājums tur "
+        "ir, pievienojiet to; ja nav, apstipriniet jautājumu skaitu.",
+        "В нумерации {first}–{last} нет пункта {items}. Сверьтесь с источником: если пункт там "
+        "есть, добавьте его; если нет, подтвердите число пунктов."),
     "Item {items:l} are missing from the numbered sequence {first:n}–{last:n}. Check the source "
     "page, add the item(s) or confirm that the source omits them before importing.": (
-        "Items {items} are missing in the numbering {first}–{last}. Check the source page; confirm "
-        "the item count only if the source leaves them out too.",
-        "Numerācijā {first}–{last} trūkst jautājumu {items}. Pārbaudiet avota lappusi; jautājumu "
-        "skaitu apstipriniet tikai tad, ja to nav arī avotā.",
-        "В нумерации {first}–{last} нет пунктов {items}. Проверьте страницу источника; число "
-        "пунктов подтверждайте, только если их нет и в источнике."),
+        "Items {items} are missing in the numbering {first}–{last}. Check the source: if the items "
+        "are there, add them; if not, confirm the item count.",
+        "Numerācijā {first}–{last} trūkst jautājumu {items}. Pārbaudiet avotu: ja jautājumi tur "
+        "ir, pievienojiet tos; ja nav, apstipriniet jautājumu skaitu.",
+        "В нумерации {first}–{last} нет пунктов {items}. Сверьтесь с источником: если пункты там "
+        "есть, добавьте их; если нет, подтвердите число пунктов."),
     # --------------------------------------------------- why a file is not read
     "Failed to load document (PDFium: Data format error).": (
         "the file is damaged or is not a PDF.",

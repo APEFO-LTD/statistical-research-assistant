@@ -821,9 +821,11 @@ def references_only_pdf(heading: str | None = "References", *, logo: bool = Fals
     return _pdf_pages(page)
 
 
-def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 30) -> bytes:
+def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 30,
+                       unprinted=()) -> bytes:
     """Text-layer form: ``count`` numbered items, ONE shared 4-point code
-    legend on page 1, printed 1–4 codes on every row; optional references."""
+    legend on page 1, printed 1–4 codes on every row; optional references.
+    ``unprinted``: items that stand there without their number."""
     statements = strain_statements(count)
     columns = (0.70, 0.77, 0.84, 0.91)
     pages = []
@@ -838,7 +840,8 @@ def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 
                                                 in zip("1234", STRAIN_LABELS)), 8))
             y -= 0.03
         for n in range(start, min(start + per_page, count)):
-            entries.append((0.08, y, f"{n + 1}. {statements[n]}", 8))
+            mark = "" if n + 1 in unprinted else f"{n + 1}. "
+            entries.append((0.08, y, mark + statements[n], 8))
             entries += [(x, y, code, 8) for x, code in zip(columns, "1234")]
             y -= 0.028
         pages.append(entries)

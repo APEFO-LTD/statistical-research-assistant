@@ -44,6 +44,9 @@ Journeys (synthetic data only; see JOURNEYS):
                  reliability coefficient from totals (D5)
 * import-damaged a damaged PDF while a document is under review: refused
                  with its reason, the review kept
+* import-gap     (D50) a form in which two items have no number: each gap is
+                 named with what the source has there, the items are added,
+                 and the draft holds all 28 in the order of the source
 * blocked-design a quantitative group variable refused in words
 * psychometrics  (Stage 36.8, spec F) the scale check of an item-level
                  scale: α, ω and the α-if-item-deleted table on screen,
@@ -2126,6 +2129,41 @@ def latest_profile(gui: Gui, after: set | None = None) -> dict | None:
         if data["total_seconds"] else None,
         "items": data["facts"].get("items"),
     }
+
+
+UNPRINTED = (9, 21)          # items of the form that stand there without a number
+
+
+def journey_import_gap(gui: Gui, work: Path, journey: Journey) -> None:
+    """D50 on the packaged program: a form of 28 items, two of them without
+    their number. Both gaps are named with what the source has there; the
+    items are added from it, and the draft holds the 28 statements in the
+    order of the source."""
+    from synthetic_documents import numbered_items_pdf, strain_statements
+
+    statements = strain_statements(28)
+    pdf = work / "synthetic_unnumbered_items.pdf"
+    pdf.write_bytes(numbered_items_pdf(28, unprinted=UNPRINTED))
+    import_document(gui, journey, pdf, expected_items=26)
+    with journey.step("the document says 28 items, and two are missing"):
+        gui.wait_text(T("impnote.count_mismatch", found=26, expected=28))
+        wizard_step(gui, 3)
+    for number in UNPRINTED:
+        with journey.step(f"item {number} is named with its text in the source, and added"):
+            gui.wait_text(T("imp.gap.found", text=statements[number - 1]))
+            gui.click(T("imp.gap.add_number", number=number), control_type="Button")
+            gui.wait_text(T("imp.add.title", number=number))
+            gui.click(T("imp.add.do"), control_type="Button")
+            gui.wait_text(T("imp.add.done", number=number), scroll=False)
+    with journey.step("the document's own count is met"):
+        wizard_step(gui, 1)
+        gui.wait_text(T("impnote.count_match", found=28, expected=28))
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 28, statements[-1])
+    with journey.step("the draft has the statements of the source, in their order"):
+        prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
+        journey.facts["added"] = {n: prompts[n - 1] for n in UNPRINTED}
+        expect(prompts == statements, f"the draft differs from the source: {prompts}")
 
 
 def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
@@ -6175,6 +6213,8 @@ JOURNEYS = {
     # D45, D46: the questionnaire workspace and its file, after the journeys
     # above, which keep their order.
     "portable-questionnaire": journey_portable_questionnaire,
+    # D50: items that the import missed, after the journeys above.
+    "import-gap": journey_import_gap,
 }
 
 

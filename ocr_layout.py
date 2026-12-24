@@ -595,6 +595,70 @@ def link_candidates(review, pages: Iterable[OCRPage]) -> SpatialEvidence:
     return SpatialEvidence(page_list, frozen, frozen, counter)
 
 
+def insert_question(evidence: SpatialEvidence, instrument: int, index: int, candidate,
+                    pages: Iterable[int] = ()) -> SpatialEvidence:
+    """The links after ``candidate`` was put in at ``index`` of an instrument:
+    the questions after it are one further, and the new one is linked to a
+    line that no question has, on its page or one of ``pages``."""
+    regions: tuple[Region, ...] = ()
+    for number in dict.fromkeys((candidate.page, *pages)):
+        free = evidence.unlinked_lines(number)
+        page = evidence.page(number)
+        if page is None or not free:
+            continue
+        alone = replace(page, blocks=(OCRBlock("free", free, union_box(x.box for x in free)),))
+        row = replace(candidate, page=number,
+                      excerpt=candidate.excerpt or candidate.question.get("prompt", ""))
+        found = link_candidates(_OneQuestion(row), (alone,))
+        regions = tuple(replace(region, id=f"r{evidence.next_region}", origin="detected")
+                        for region in found.regions(question_ref(0, 0)))
+        if regions:
+            break
+    moved = _moved(evidence, instrument, index, 1)
+    ref = question_ref(instrument, index)
+    return replace(evidence, next_region=evidence.next_region + len(regions), **{
+        name: tuple(sorted((*links, (ref, regions)), key=_place)) for name, links in moved.items()})
+
+
+def free_line_like(evidence: SpatialEvidence, page: int, text: str) -> OCRLine | None:
+    """The line of a page that no question has and that reads like ``text``."""
+    best = max(evidence.unlinked_lines(page), key=lambda line: _similar(line.text, text),
+               default=None)
+    return best if best is not None and _similar(best.text, text) >= LINK_THRESHOLD else None
+
+
+def remove_question(evidence: SpatialEvidence, instrument: int, index: int) -> SpatialEvidence:
+    """The links after a question was taken out again."""
+    ref = question_ref(instrument, index)
+    without = {name: tuple(link for link in getattr(evidence, name) if link[0] != ref)
+               for name in ("links", "original_links")}
+    return replace(evidence, **_moved(replace(evidence, **without), instrument, index, -1))
+
+
+class _OneQuestion:
+    """A review with one question, for :func:`link_candidates`."""
+
+    def __init__(self, candidate):
+        self.instruments = (self,)
+        self.questions = (candidate,)
+
+
+def _place(link: tuple[str, tuple]) -> tuple[int, int]:
+    instrument, index = link[0].split(":")
+    return int(instrument), int(index)
+
+
+def _moved(evidence: SpatialEvidence, instrument: int, index: int, step: int) -> dict[str, tuple]:
+    """Both sets of links with the questions from ``index`` on moved by ``step``."""
+    def moved(link):
+        form, place = _place(link)
+        further = form == instrument and place >= index
+        return (question_ref(form, place + step), link[1]) if further else link
+
+    return {name: tuple(map(moved, getattr(evidence, name)))
+            for name in ("links", "original_links")}
+
+
 def _replace_regions(evidence: SpatialEvidence, ref: str,
                      regions: tuple[Region, ...], *, consumed: int = 0) -> SpatialEvidence:
     if ref not in dict(evidence.links):

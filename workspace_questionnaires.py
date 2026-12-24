@@ -271,6 +271,9 @@ class ImportPage:
         self.restored: tuple[int, int] | None = None
         self.restore_partial = False
         self._typed: dict[int, str] = {}          # wording typed, not applied yet
+        # The form for an item that the import missed (docs D50): its number
+        # (None: the researcher enters it), and what is typed into it.
+        self.adding: dict | None = None
         self._ocr_runtime: tuple[bool, tuple[str, ...]] | None = None
         self._profile = None                # ocr_profile.Profile while reading
         self.last_profile: dict | None = None
@@ -289,11 +292,13 @@ class ImportPage:
     def _form_notes(self, form) -> list[str]:
         """The warnings of a form that hold now: that its scales are not
         confirmed is said until they are."""
-        from scientific_survey_import import SHARED_SCALE_WARNING
+        from scientific_survey_import import SHARED_SCALE_WARNING, not_recognized
 
-        waiting = any(not scheme.structure_confirmed for scheme in form.schemes)
-        return [self.words(note) for note in form.warnings
-                if waiting or note != SHARED_SCALE_WARNING]
+        # Numbers that are missing are named once, all together.
+        said = {not_recognized(number) for number in form.evidence.missing_items}
+        if all(scheme.structure_confirmed for scheme in form.schemes):
+            said.add(SHARED_SCALE_WARNING)
+        return [self.words(note) for note in form.warnings if note not in said]
 
     def _item_notes(self, row, scheme) -> list[str]:
         """What the importer noted about an item. That a scale is proposed for
@@ -482,7 +487,7 @@ class ImportPage:
         self.forms_progress = {}
         self.step, self.filter, self.selected, self.list_page = "source", "all", None, 0
         self.page_number, self.scale_edits, self.scale_errors = 1, {}, {}
-        self._page_cache, self._typed = {}, {}
+        self._page_cache, self._typed, self.adding = {}, {}, None
         self.ocr_shown, self._source_top = None, True
         self.scan, self.restored, self.restore_partial, self.error = (), None, False, None
         if session.instrument is not None:
@@ -594,7 +599,7 @@ class ImportPage:
         restored = []
         for index, form in sorted(record.forms.items()):
             if (index >= len(s.instruments) or form.fingerprint != self.fingerprints.get(index)
-                    or form.count != len(s.instruments[index].questions)
+                    or form.read != len(s.instruments[index].questions)
                     or not self._replay(index, form.actions)):
                 self.restore_partial = True
                 continue
@@ -634,6 +639,10 @@ class ImportPage:
                                    reverse=action["reverse"])
                 elif action["do"] == "not_shared":
                     s.not_shared(action["scheme"])
+                elif action["do"] == "add":
+                    s.add_item(action["number"], action["prompt"])
+                elif action["do"] == "remove":
+                    s.remove_item(action["index"])
             return True
         except Exception:
             s.review = before
@@ -712,12 +721,13 @@ class ImportPage:
         s = self.session
         if self.original is not None:
             s.review = self.original
+            s.count_again()             # the items that were added are gone
         s.instrument_index, s.checks, s.reviewed = 0, fresh_checks(), set()
         self.chosen = 0 if len(s.instruments) == 1 else None
         self.forms_progress = {}
         self.step, self.filter, self.selected, self.list_page = "source", "all", None, 0
         self.scale_edits, self.scale_errors, self._typed = {}, {}, {}
-        self.restored, self.restore_partial = None, False
+        self.adding, self.restored, self.restore_partial = None, None, False
         self.app.status(self.app.t("imp.discarded", file=s.filename), "info")
         self.app.render()
 
@@ -1097,9 +1107,14 @@ class ImportPage:
 
     def _status(self) -> dict:
         """What is still open in each step (counts for the stepper and footer)."""
+        from added_items import missing_numbers
+
         s = self.session
         instrument = s.instrument
         keys = dict(self._blockers())
+        # Neither added, nor confirmed to be missing in the source as well.
+        missing = len(missing_numbers(instrument)) if instrument and not s.checks.get(
+            "items") else 0
         schemes = instrument.schemes if instrument else ()
         confirmed = sum(1 for x in schemes if x.structure_confirmed)
         attention = len({i for i, _ in s.flags()} - s.reviewed)
@@ -1108,8 +1123,8 @@ class ImportPage:
             "source": instrument is not None and self.chosen is not None,
             "scale": "scale" not in keys and "choose_form" not in keys,
             "schemes": len(schemes), "confirmed": confirmed,
-            "items": "unreviewed" not in keys and "choose_form" not in keys,
-            "attention": attention,
+            "items": "unreviewed" not in keys and "choose_form" not in keys and not missing,
+            "attention": attention, "missing": missing,
             "total": len(instrument.questions) if instrument else 0,
             "checked": len(s.reviewed),
             "confirm": checks == 3 and "choose_form" not in keys, "checks": checks,
@@ -1133,8 +1148,10 @@ class ImportPage:
             detail = (ui.t("imp.status.scales", done=status["confirmed"], total=status["schemes"])
                       if status["schemes"] else ui.t("imp.status.no_scales"))
         elif key == "items":
-            detail = (ui.t("imp.status.attention", count=status["attention"])
-                      if status["attention"] else ui.t("imp.status.all_checked"))
+            detail = " · ".join([
+                *([ui.t("imp.status.missing", count=status["missing"])] if status["missing"] else []),
+                *([ui.t("imp.status.attention", count=status["attention"])]
+                  if status["attention"] else [])]) or ui.t("imp.status.all_checked")
         else:
             detail = ui.t("imp.status.confirmations", done=status["checks"], total=3)
         return f"{number}. {title} · {detail}"
@@ -1264,6 +1281,9 @@ class ImportPage:
         """Where the selected item stands on the page that is shown: the
         regions it was read from, as shares of the page's width and height."""
         spatial = getattr(self.session.review, "spatial", None)
+        if self.step == "items" and self.adding is not None:
+            page, box = self._source_place()
+            return [box] if box and page == self.page_number else []
         if self.step != "items" or self.selected is None or spatial is None:
             return []
         from ocr_layout import question_ref
@@ -1476,13 +1496,20 @@ class ImportPage:
     def _step_source(self) -> ft.Control:
         """Step 1: what was read from which pages, what was kept out, how
         many items the document says it has, and every form found in it."""
+        from added_items import missing_numbers
+
         ui, s = self.app.ui, self.session
         instrument = s.instrument
         rows: list[ft.Control] = []
         tones = {"count_match": "success", "references": "info", "ocr_read": "info"}
         for key, values in s.facts:
+            fewer = key == "count_mismatch" and values["found"] < values["expected"]
             rows.append(wc.notice(ui, self.fact_text(key, values), tones.get(key, "warning"),
-                                  data=f"imp-fact-{key}"))
+                                  data=f"imp-fact-{key}", actions=[wc.button(
+                                      ui, ui.t("imp.add"), lambda e: self.open_adding(
+                                          next(iter(missing_numbers(instrument)), None)),
+                                      icon=ft.Icons.ADD, data="imp-fact-add")]
+                                  if fewer and self.chosen is not None else ()))
         if instrument is None:
             pages, reason = self._unread_pages()
             if pages and reason is None:
@@ -1587,6 +1614,7 @@ class ImportPage:
             self.chosen = index
             self.selected, self.list_page, self.filter = None, 0, "all"
             self.scale_edits, self.scale_errors, self._typed = {}, {}, {}
+            self.adding = None
             self.page_number = s.instrument.first_page or 1
         self.step = "scale"
         self._changed()
@@ -1651,7 +1679,9 @@ class ImportPage:
             self.filter, self._set_filter, data="imp-filter", compact=beside)
         window, page, pages = self._window(self._visible(attention))
         items: list[ft.Control] = []
+        gaps = self._gaps(window, page, pages)
         for index in window:
+            items += [control for number in gaps.get(index, ()) for control in self._gap(number)]
             row = instrument.questions[index]
             selected = index == self.selected
             kind = row.question.get("kind")
@@ -1676,8 +1706,14 @@ class ImportPage:
                 key=ft.ScrollKey(f"imp-row-{index}"), data=f"imp-item-{index}"))
             if selected:
                 items.append(self._item_editor(index, low=index in flags))
+        items += [control for number in gaps.get(None, ()) for control in self._gap(number)]
         if not items:
             items.append(wc.caption(ui, ui.t("imp.status.all_checked")))
+        if page == pages - 1:
+            items.append(self._adding_form() if self.adding and self.adding["number"] is None
+                         else ft.Row([wc.button(ui, ui.t("imp.add"), lambda e: self.open_adding(),
+                                                kind="quiet", icon=ft.Icons.ADD, dense=beside,
+                                                data="imp-add")]))
         listing = [ft.Column(items, spacing=tk.SPACE_1, data="imp-items")]
         if pages > 1:
             listing.append(self._pager(window, page, pages, "-end"))
@@ -1702,6 +1738,153 @@ class ImportPage:
         return (ft.Column(controls, spacing=tk.SPACE_1 if beside else tk.SPACE_3),
                 ft.Column(listing, spacing=tk.SPACE_3,
                           horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+
+    # ------------------------------------------- an item the import missed
+    def _gaps(self, window: list[int], page: int, pages: int) -> dict[int | None, list[int]]:
+        """The missing numbers by the item of this page of the list that they
+        stand before (None: after its last one)."""
+        from added_items import missing_numbers, place_of
+
+        form, found = self.session.instrument, {}
+        first = window[0] if page else 0
+        last = window[-1] if window and page < pages - 1 else len(form.questions)
+        for number in missing_numbers(form):
+            at = place_of(form, number)
+            if first <= at <= last:
+                found.setdefault(next((i for i in window if i >= at), None), []).append(number)
+        return found
+
+    def _gap(self, number: int) -> list[ft.Control]:
+        """The place of a missing item in the list: what the source has there,
+        and the way to add it. Its form opens right under it."""
+        from added_items import offered
+
+        ui = self.app.ui
+        known = offered(self.session.instrument, number)
+        opened = self.adding is not None and self.adding["number"] == number
+        said = ft.Column([
+            wc.text(ui, ui.t("imp.gap", number=number), tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+            wc.caption(ui, ui.t("imp.gap.found", text=known.text) if known else
+                       ui.t("imp.gap.unknown"), max_lines=2)], spacing=2, expand=True)
+        row = ft.Container(
+            ft.Row([ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ui.p.warning, size=18), said,
+                    *([] if opened else [wc.button(
+                        ui, ui.t("imp.gap.add_number", number=number),
+                        lambda e: self.open_adding(number), dense=self.fills,
+                        icon=ft.Icons.ADD, data=f"imp-gap-add-{number}")])],
+                   spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            bgcolor=ui.p.warning_subtle, border=ft.Border.all(1, ui.p.warning),
+            border_radius=ui.radius("card"),
+            padding=ft.Padding.symmetric(horizontal=tk.SPACE_2 + 2, vertical=tk.SPACE_2 - 2),
+            key=ft.ScrollKey(f"imp-gap-{number}"), data=f"imp-gap-{number}")
+        return [row, *([self._adding_form()] if opened else [])]
+
+    def _source_place(self):
+        """(page, box) in the source of the item that is being added."""
+        from added_items import next_number, source_place
+
+        s, number = self.session, self.adding["number"]
+        return source_place(s.review, s.instrument_index,
+                            next_number(s.instrument) if number is None else number)
+
+    def open_adding(self, number: int | None = None) -> None:
+        """The form for an item that the source has and the import missed: for
+        a number that is missing, or for one the researcher enters."""
+        from added_items import next_number, offered
+
+        if self._locked("items") or self.busy:
+            return
+        form = self.session.instrument
+        likely = next_number(form) if number is None else number
+        known = offered(form, likely)
+        self.adding = {"number": number, "value": str(likely), "text": known.text if known else "",
+                       "known": known is not None, "error": None}
+        self.step, self.selected, self._show_place = "items", None, True
+        self.page_number = self._source_place()[0] or self.page_number
+        pages = self._window(self._visible())[2]
+        if number is None:
+            self.list_page = pages - 1
+        elif pages > 1:
+            from added_items import place_of
+
+            self.list_page = min(place_of(form, number) // self.PAGE_SIZE, pages - 1)
+        self.app.render()
+        self.app.reveal("imp-adding" if number is None else f"imp-gap-{number}")
+
+    def _close_adding(self, e=None) -> None:
+        self.adding = None
+        self.app.render()
+
+    def _adding_form(self) -> ft.Control:
+        """The number and the wording of a missed item, and its answers."""
+        from added_items import answers_like
+
+        ui, form, adding = self.app.ui, self.session.instrument, self.adding
+        number = adding["number"]
+        fields: list[ft.Control] = []
+        if number is None:
+            fields.append(wc.text_field(
+                ui, ui.t("imp.add.number"), adding["value"], width=180, data="imp-add-number",
+                on_change=lambda e: adding.__setitem__("value", e.control.value or "")))
+        wording = wc.text_field(ui, ui.t("imp.add.wording"), adding["text"], multiline=True,
+                                expand=True, data="imp-add-wording",
+                                on_change=lambda e: adding.__setitem__("text",
+                                                                       e.control.value or ""))
+        wording.min_lines = 2                   # its button stays in sight
+        like = answers_like(form, int(adding["value"]) if adding["value"].isdigit() else 0)
+        answers = list((like.question.get("value_labels") or {}).values()
+                       or like.question.get("options") or ()) if like is not None else []
+        said = (ui.t("imp.add.no_answers") if like is None else
+                ui.t("imp.add.answers", answers=" · ".join(answers)) if answers else "")
+        card = wc.card(ui, [
+            wc.caption(ui, ui.t("imp.add.from_source" if adding["known"] else "imp.add.by_hand"),
+                       data="imp-add-hint"),
+            *fields, ft.Row([wording]),
+            *([wc.caption(ui, said, data="imp-add-answers")] if said else []),
+            *([wc.notice(ui, self.words.reason(adding["error"]), "danger", data="imp-add-error")]
+              if adding["error"] else []),
+            ft.Row([wc.button(ui, ui.t("imp.add.do"), lambda e: self._add(), kind="primary",
+                              icon=ft.Icons.ADD, data="imp-add-do"),
+                    wc.button(ui, ui.t("common.cancel"), self._close_adding, kind="quiet",
+                              data="imp-add-cancel")], wrap=True, spacing=tk.SPACE_2),
+        ], title=ui.t("imp.add.title_any") if number is None else
+            ui.t("imp.add.title", number=number),
+            padding=tk.SPACE_4, border=ui.p.accent, data="imp-adding")
+        card.key = ft.ScrollKey("imp-adding")
+        return card
+
+    def _add(self) -> None:
+        """Put the item in, open it, and keep that for the next start."""
+        adding = self.adding
+        try:
+            value = adding["value"].strip()
+            number = int(value) if value.isdigit() else 0
+            at = self.session.add_item(number, adding["text"])
+        except ValueError as error:
+            adding["error"] = message(error)
+            self.app.status(self.words.reason(error), "danger")
+            self.app.render()
+            return
+        self.adding = None
+        self._typed = {i + (i >= at): text for i, text in self._typed.items()}
+        self._log({"do": "add", "number": number, "prompt": adding["text"]})
+        self.app.status(self.app.t("imp.add.done", number=number), "success")
+        self._select(at, reveal=True)
+
+    def _take_out(self, index: int) -> None:
+        """An added item is taken out again; one that was read cannot be."""
+        number = self.session.instrument.questions[index].number
+        try:
+            self.session.remove_item(index)
+        except ValueError as error:
+            self.app.status(self.words.reason(error), "danger")
+            self.app.render()
+            return
+        self._typed = {i - (i > index): text for i, text in self._typed.items() if i != index}
+        self.selected = None
+        self._log({"do": "remove", "index": index})
+        self.app.status(self.app.t("imp.add.removed", number=number), "info")
+        self._changed()
 
     def _pager(self, window: list[int], page: int, pages: int, suffix: str, *,
                slim: bool = False) -> ft.Control:
@@ -1742,6 +1925,7 @@ class ImportPage:
     def _item_editor(self, index: int, *, low: bool) -> ft.Control:
         """The selected item: what the source says, the wording to correct, and
         the respondent's view of it on request."""
+        from added_items import is_added
         from scientific_survey_import import proposed_scheme_question
 
         ui, s = self.app.ui, self.session
@@ -1778,6 +1962,9 @@ class ImportPage:
                           kind="quiet", icon=ft.Icons.DONE, data="imp-check-next"),
                 wc.button(ui, ui.t("imp.next_flag"), self._next_flag, kind="quiet",
                           icon=ft.Icons.SKIP_NEXT, data="imp-next-flag"),
+                *([wc.button(ui, ui.t("imp.add.remove"), lambda e: self._take_out(index),
+                             kind="quiet", icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                             data="imp-take-out")] if is_added(row) else []),
             ], wrap=True, spacing=tk.SPACE_2),
             wc.expansion(ui, wc.text(ui, ui.t("q.preview"), tk.TYPE_BODY,
                                      weight=ft.FontWeight.W_600),
@@ -1879,6 +2066,7 @@ class ImportPage:
 
     def _step_confirm(self) -> ft.Control:
         """Step 4: the researcher's independent confirmations."""
+        from added_items import missing_numbers
         from scientific_survey_import import missing_items_banner
 
         ui, s = self.app.ui, self.session
@@ -1893,8 +2081,11 @@ class ImportPage:
                         on_change=lambda e: self._check("rights", e.control.value),
                         data="imp-check-rights"),
             wc.caption(ui, ui.t("imp.check_rights_by")),
-            *([wc.notice(ui, self.words(missing), "warning", data="imp-missing-items")]
-              if missing else []),
+            *([wc.notice(ui, self.words(missing), "warning", data="imp-missing-items", actions=[
+                wc.button(ui, ui.t("imp.gap.add_number", number=number),
+                          lambda e, n=number: self.open_adding(n), icon=ft.Icons.ADD,
+                          data=f"imp-missing-add-{number}")
+                for number in missing_numbers(s.instrument)[:3]])] if missing else []),
             wc.checkbox(ui, ui.t("imp.check_items"), bool(s.checks.get("items")),
                         on_change=lambda e: self._check("items", e.control.value),
                         data="imp-check-items"),
@@ -1921,7 +2112,7 @@ class ImportPage:
         editor's height (without this the row jumped up by ~560 px). Keys and
         "next item" bring the item into view instead."""
         previous, was_items = self.selected, self.step == "items"
-        self.selected = index
+        self.selected, self.adding = index, None
         self.step = "items"
         row = self.session.instrument.questions[index]
         self.page_number = row.page or self.page_number   # the source follows the item

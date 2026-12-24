@@ -141,11 +141,20 @@ numbers. The importer handles this layout as follows:
   consecutive sequence (or named by a documented scoring rule but not
   found) are reported: "Item 14 is missing from the numbered sequence
   1–28. Check the source page, add the item(s) or confirm that the source
-  omits them before importing." In the workspace the numbers are named beside
-  the confirmation of item count and order, which stands for this one (D49).
+  omits them before importing." In the workspace each missing number stands in
+  the list where it is missing, with what the source has there, and can be
+  added (D50); the confirmation of item count and order, beside which the
+  numbers are named again, stands for the others (D49).
   In the classic interface the banner shows it, and the draft is
   refused until the item is added or **I checked the source: the missing
   item number(s) are not printed there** is ticked.
+* **Numbers that cannot be read** (`item_numbers`, D50). A mark such as
+  `l4.`, `1 4.` or `14` without its full stop is taken for the item number
+  when it is the next one of the sequence and the one after it follows; the
+  item says so in a note. When numbers cannot be read at all (up to ten in a
+  row), the numbers after them show that the form goes on. The lines that
+  stand there are kept in `evidence.unread` and never made an item by
+  themselves, nor joined to the item before.
 * **Form fields are not items.** Lines such as *PARTICIPANT NAME · DATE ·
   RATER* or a link to an online version are never items and never
   become the instrument title.
@@ -249,6 +258,7 @@ applied to questions, codes or exports — not even after approval.
 | `scoring_groups: tuple[ScoringGroup, ...]` | documented groups: `id`, `name`, `items`, `aggregation` (`mean`/`sum`/`unspecified`), `stated_count`, `value_range`, `page`, `source_line`, `evidence` (`pdf_text_layer`/`docx`/`doc`/`text`/`ocr`), `issues` (unknown items, count mismatch, OCR only), `approved`, `ocr_only` |
 | `scoring_statements: tuple[ScoringStatement, ...]` | other scoring sentences (`page`, `text`, `evidence`) |
 | `missing_items: tuple[int, ...]` | numbers missing from the item sequence |
+| `unread: tuple[UnreadItem, ...]` | what the source has where a number is missing: `number`, `page`, `text` (without its mark and answer cells), `printed` (its first line) |
 | `item_flags: tuple[(number, flags), ...]`, `flags_for(n)` | per-item flags: `item number inferred from order`, `answer choices differ from the common scale`, `prompt joined from N lines`, `spacing repaired`, `read by OCR` |
 | `issues` | instrument-level notes (items in several groups, review-only reminder) |
 | `missing_acknowledged`, `has_scoring`, `ocr_only`, `scoring_approved`, `unassigned_items(numbers)` | state and helpers |

@@ -773,3 +773,28 @@ The page's own new texts:
 | `imp.unread.locked` | another program has the file open, or you may not read it. | failu atvērusi cita programma, vai arī jums nav atļauts to lasīt. | файл открыт в другой программе, или у вас нет права его читать. |
 | `imp.unread.failed` | the file could not be opened ({detail}). | failu neizdevās atvērt ({detail}). | файл не удалось открыть ({detail}). |
 | `imp.unread.damaged` | the file may be damaged ({detail}). | fails var būt bojāts ({detail}). | файл может быть повреждён ({detail}). |
+
+## An item that the import missed (D50)
+
+The new sentences about it that the importer writes are in `import_wording.py`, with those of D49.
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `imp.gap` | Item {number} is missing | Trūkst jautājuma {number} | Нет пункта {number} |
+| `imp.gap.found` | The source has there: “{text}” | Avotā šajā vietā ir: “{text}” | В источнике на этом месте: «{text}» |
+| `imp.gap.unknown` | Its number could not be read, or the source leaves it out. | Tā numuru neizdevās nolasīt, vai arī avotā tā nav. | Его номер не удалось прочитать, или его нет и в источнике. |
+| `imp.status.missing` | missing: {count} | trūkst: {count} | не хватает: {count} |
+| `imp.gap.add_number` | Add item {number}… | Pievienot jautājumu {number}… | Добавить пункт {number}… |
+| `imp.add` | Add an item… | Pievienot jautājumu… | Добавить пункт… |
+| `imp.add.title` | Add item {number} | Pievienot jautājumu {number} | Добавить пункт {number} |
+| `imp.add.title_any` | Add an item | Pievienot jautājumu | Добавить пункт |
+| `imp.add.number` | Number in the source | Numurs avotā | Номер в источнике |
+| `imp.add.wording` | Wording, as the source has it | Formulējums, kā avotā | Формулировка, как в источнике |
+| `imp.add.from_source` | This text stands there in the source. Compare it, and correct it if needed. | Šis teksts avotā ir šajā vietā. Salīdziniet to un, ja vajag, izlabojiet. | Этот текст стоит в источнике на этом месте. Сверьте его и, если нужно, исправьте. |
+| `imp.add.by_hand` | Find the item in the source, and write it as it stands there. | Atrodiet jautājumu avotā un ierakstiet to, kā tur ir. | Найдите пункт в источнике и впишите его так, как там. |
+| `imp.add.answers` | Answers, as at the items beside it: {answers} | Atbildes, kā blakus jautājumiem: {answers} | Ответы, как у соседних пунктов: {answers} |
+| `imp.add.no_answers` | The items beside it are answered in different ways. Set the answers of this one in the draft. | Blakus jautājumiem ir dažādas atbildes. Šī jautājuma atbildes iestatiet melnrakstā. | У соседних пунктов ответы разные. Ответы этого пункта задайте в черновике. |
+| `imp.add.do` | Add the item | Pievienot jautājumu | Добавить пункт |
+| `imp.add.done` | Item {number} is added. Compare it with the source. | Jautājums {number} pievienots. Salīdziniet to ar avotu. | Пункт {number} добавлен. Сверьте его с источником. |
+| `imp.add.remove` | Take this item out | Izņemt šo jautājumu | Убрать этот пункт |
+| `imp.add.removed` | Item {number} is taken out. | Jautājums {number} izņemts. | Пункт {number} убран. |
