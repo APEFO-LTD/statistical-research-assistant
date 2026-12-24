@@ -32,6 +32,7 @@ on:
       - "visual_survey_review.py"
       - "ocr_*.py"
       - "survey_*.py"
+      - "questionnaire_*.py"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/actions/pinned-windows-toolchain/**"

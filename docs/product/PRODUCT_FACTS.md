@@ -22,7 +22,8 @@ It refuses to write while changes are not committed, because the file names the 
 | `methods` | `workspace_methods.METHODS` (roles, options, titles), with status, limits and evidence from the registry |
 | `questionnaires` | `survey_storage.ALLOWED_TYPES`, the templates, the rules, `questionnaire_file.py` |
 | `formats` | the lists behind the Open and Save dialogs |
-| `handbook` | the articles of the Handbook in each language, with a digest of each |
+| `handbook` | the articles of the Handbook in each language, the tutorials among them, with a digest of each |
+| `documents` | the documents of this repository that the registry names as evidence, with their titles |
 | `names` | names shown on screen that a website would repeat: pages, views, question types |
 | `scenes` | `tools/workspace_scenarios.py` |
 | `journeys` | the journeys through the packaged Windows program (`tools/windows_gui_e2e.py`) |

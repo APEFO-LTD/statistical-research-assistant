@@ -153,6 +153,18 @@ def names() -> dict:
                 next(n for n in NAMES if key.startswith(n)))}
 
 
+def documents(data: dict) -> list[dict]:
+    """The documents that the registry names as evidence, with their titles."""
+    named = [e for item in (*data["capabilities"], *(m for key, m in data["methods"].items()
+                                                     if key != "_")) for e in item["evidence"]]
+    made = []
+    for path in sorted({e for e in named if e.startswith("docs/") and e.endswith(".md")}):
+        first = next(line for line in (ROOT / path).read_text(encoding="utf-8").splitlines()
+                     if line.startswith("# "))
+        made.append({"path": path, "title": first[2:].strip()})
+    return made
+
+
 def facts(*, source: dict | None = None) -> dict:
     import app_identity
     import user_settings as us
@@ -175,7 +187,7 @@ def facts(*, source: dict | None = None) -> dict:
         "statuses": data["statuses"],
         "capabilities": data["capabilities"], "not_verified": data["not_verified"],
         "methods": methods(data), "questionnaires": questionnaires(), "formats": formats(),
-        "handbook": handbook(), "names": names(),
+        "handbook": handbook(), "documents": documents(data), "names": names(),
         "scenes": [name for name in SCENARIOS if not name.startswith("classic")],
         "journeys": journeys(),
     }

@@ -35,6 +35,7 @@ on:
       - "analysis_selftest.py"
       - "import_session.py"
       - "workspace_*.py"
+      - "questionnaire_*.py"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/actions/pinned-windows-toolchain/**"

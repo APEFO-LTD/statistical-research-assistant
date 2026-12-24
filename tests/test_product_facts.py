@@ -68,6 +68,11 @@ class FactsTests(unittest.TestCase):
         self.assertEqual(self.facts["languages"]["interface"], ["en", "lv", "ru"])
         for method in self.facts["methods"]:
             self.assertTrue(all(method["title"][lang] for lang in ("en", "lv", "ru")))
+        self.assertIn({"path": "docs/QUESTIONNAIRE_EXCHANGE.md", "title": (
+            ROOT / "docs" / "QUESTIONNAIRE_EXCHANGE.md").read_text(encoding="utf-8")
+            .splitlines()[0][2:]}, self.facts["documents"])
+        self.assertEqual({a["part"] for a in self.facts["handbook"]["en"]["articles"]
+                          if a["id"].startswith("tutorial-")}, {"tutorials"})
 
     def test_an_article_that_changed_has_another_digest(self):
         import dataclasses

@@ -19,7 +19,13 @@ Which method answers a question, what the numbers mean, how to report them, how 
 
 ## Questions with several answers
 
-*Tick all that apply*: *Data → Several answers* turns the columns of such a question into one question, and *Count the answers* gives numbers, percentages of responses and of respondents with a named base, individual intervals and a figure for the report. The definition comes from a questionnaire made here, from an SPSS multiple response set, from a codebook, or from the researcher, who confirms it. An answer that was not selected is never counted as a missing answer; what an empty row means is asked. Try it with the samples *Students*, *Volunteering* and *Customers*. Definitions, SPSS exchange and limits: [`docs/MULTIPLE_RESPONSE.md`](docs/MULTIPLE_RESPONSE.md).
+*Tick all that apply*: *Data → Several answers* turns the columns of such a question into one question, and *Count the answers* gives numbers, percentages of responses and of respondents with a named base, individual intervals and a figure for the report, for everyone and for each group side by side. The definition comes from a questionnaire made here, from an SPSS multiple response set, from a codebook, or from the researcher, who confirms it. An answer that was not selected is never counted as a missing answer; what an empty row means is asked. Try it with the samples *Students*, *Volunteering* and *Customers*. Definitions, SPSS exchange and limits: [`docs/MULTIPLE_RESPONSE.md`](docs/MULTIPLE_RESPONSE.md).
+
+## Questionnaires
+
+One questionnaire in four views: *Build*, *Logic* (who is asked what), *Preview* (as on a computer or a phone, nothing is saved) and *Responses*. A draft is saved while it is written. A published version never changes; a correction becomes the next version, and its responses are kept apart. Questionnaires in Word and PDF files are read beside their source page and confirmed item by item.
+
+*Save as a questionnaire file* writes the definition alone, without responses, for a colleague or another computer. There it opens as a draft, and its new user confirms the wording and codes, the scoring and the right to use it: [`docs/QUESTIONNAIRE_EXCHANGE.md`](docs/QUESTIONNAIRE_EXCHANGE.md). Responses are entered on this computer; the program has no online survey.
 
 ## Stage 37 — the research workspace is the normal start; one Settings hub
 
@@ -33,7 +39,7 @@ The **research workspace** runs next to the unchanged classic interface (since S
 * **Analyze** in two modes: *Guided* (goal → variables → design check → recommended method with reasons and alternatives; never chosen by a normality p value) and *All methods* (all 15 classic analysis areas with their options and confirmations).
 * **One variable dictionary** with researcher-confirmed measurement levels used by every analysis.
 * **Results log**: summary, verified estimates, APA-style tables without "Sig." columns, figure, assumption review, conservative interpretation, provenance and TXT/PNG/Word exports through save dialogs. **Reports** collects results (session only — project saving is not implemented).
-* **Questionnaires**: list / editor / live respondent preview (desktop and phone width), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a source / review / preview workspace with a blocking checklist.
+* **Questionnaires**: a list of questions and their editor (in four views today, see *Questionnaires* above), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a workspace with the source beside the items and a blocking checklist.
 * Light and dark themes from WCAG-checked tokens, keyboard shortcuts (Ctrl+1…6, Ctrl+B, Ctrl+O, Ctrl+Enter, F1), 125/150 % scaling.
 
 Design rationale, audit, concepts, tokens, components and the web-respondent proposal: [docs/UX_STAGE33_SPEC.md](docs/UX_STAGE33_SPEC.md). Parity is enforced by `tests/test_analysis_runs.py` (identical engine results) and the route-map tests.
