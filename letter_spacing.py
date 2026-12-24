@@ -44,6 +44,9 @@ SPLIT_FRACTION_OF_WORD_GAP = 0.7
 JOIN_CEILING = 0.45
 #: A gap at least this ratio is a word / column gap that is never closed.
 WIDE_RATIO = 0.3
+#: Text of another line that begins this far (in line heights) to the left of
+#: where the text before it ended is the next line, not a cell beside it.
+RETURN_RATIO = 0.15
 
 
 @dataclass(frozen=True)
@@ -99,11 +102,13 @@ class GlyphLine:
 
 
 def _norm_char(char: str) -> str:
-    """One-to-one comparison form (circled digits → digits, quote variants)."""
+    """One-to-one comparison form (circled digits → digits, quote and hyphen
+    variants; PDFium gives U+0002 for a hyphen at the end of a line)."""
     folded = unicodedata.normalize("NFKC", char)
     if len(folded) != 1:
         folded = char
-    return {"’": "'", "ʼ": "'", "‘": "'", "`": "'", "“": '"', "”": '"'}.get(folded, folded)
+    return {"’": "'", "ʼ": "'", "‘": "'", "`": "'", "“": '"', "”": '"',
+            "\x02": "-", "‐": "-"}.get(folded, folded)
 
 
 # --------------------------------------------------------------- PDFium side
@@ -306,22 +311,32 @@ class _PageGeometry:
     """Classified glyphs of a page, searchable by their non-space characters."""
 
     def __init__(self, glyph_lines: list[GlyphLine]):
-        chars, classes = [], []
+        chars, classes, boxes = [], [], []
+        self.lines: dict[str, list[int]] = {}   # where each physical line begins
         for line in glyph_lines:
+            start = len(chars)
             for k, (glyph, kind) in enumerate(zip(line.glyphs, line.classes)):
                 chars.append(_norm_char(glyph.char))
                 classes.append("break" if k == 0 else kind)
+                boxes.append(glyph.box)
+            self.lines.setdefault("".join(chars[start:]), []).append(start)
         self.text = "".join(chars)
         self.classes = classes
+        self.boxes = boxes
         self.cursor = 0
 
     def align(self, needle: str) -> int | None:
+        """Where the needle stands on the page, in reading order. A physical
+        line with exactly this text comes first: a form repeats its wording,
+        and "up travel" also stands in "made-up" + "travel plans"."""
         if len(needle) < 2:
             return None
         key = "".join(_norm_char(c) for c in needle)
-        found = self.text.find(key, self.cursor)
-        if found < 0:
-            found = self.text.find(key)
+        whole = self.lines.get(key)
+        if whole:
+            found = next((start for start in whole if start >= self.cursor), whole[0])
+        else:
+            found = self._find(key)
         if found < 0:
             return None
         self.cursor = found + len(key)
@@ -331,8 +346,30 @@ class _PageGeometry:
         found = self.text.find(key, self.cursor)
         return found if found >= 0 else self.text.find(key)
 
+    def _returns(self, before: int, after: int) -> bool:
+        """Glyph ``after`` begins to the left of the end of glyph ``before``."""
+        a, b = self.boxes[before], self.boxes[after]
+        height = max(a[3] - a[1], b[3] - b[1], 0.1)
+        return b[0] < a[2] - RETURN_RATIO * height
+
     def classes_for(self, needle: str) -> list[str] | None:
         """Geometry class of every character of an extractor line, or None.
+
+        A change of the line is ``return`` where the text goes back to the
+        left (the next physical line) and ``break`` where it goes on to the
+        right (a label or a cell beside it, on another baseline).
+        """
+        places = self._places(needle)
+        if places is None:
+            return None
+        classes = [self.classes[place] for place in places]
+        for k in range(1, len(places)):
+            if places[k] != places[k - 1] + 1 or classes[k] == "break":
+                classes[k] = "return" if self._returns(places[k - 1], places[k]) else "break"
+        return classes
+
+    def _places(self, needle: str) -> list[int] | None:
+        """The page's glyph of every character of an extractor line, or None.
 
         Normally the line is one contiguous run of the page's glyph order.
         When an extractor merged physical lines in a different order (e.g.
@@ -341,12 +378,13 @@ class _PageGeometry:
         """
         start = self.align(needle)
         if start is not None:
-            return list(self.classes[start:start + len(needle)])
+            return list(range(start, start + len(needle)))
         if len(needle) < 2:
             return None
         key = "".join(_norm_char(c) for c in needle)
-        classes: list[str] = []
+        places: list[int] = []
         offset = runs = 0
+        cursor = self.cursor
         while offset < len(key):
             low, high, best = 1, len(key) - offset, None
             while low <= high:  # longest prefix of the remainder on this page
@@ -358,6 +396,7 @@ class _PageGeometry:
                     high = middle - 1
             runs += 1
             if best is None or runs > 40:  # not this page's text: leave it alone
+                self.cursor = cursor
                 return None
             length, found = best
             end = found + length
@@ -370,13 +409,10 @@ class _PageGeometry:
                 starts = [i for i in range(1, length) if self.classes[found + i] == "break"]
                 if starts:
                     length = starts[-1]
-            run = list(self.classes[found:found + length])
-            if classes:
-                run[0] = "break"
-            classes += run
+            places += range(found, found + length)
             offset += length
             self.cursor = found + length
-        return classes
+        return places
 
 
 def repair_page_lines(
@@ -406,16 +442,18 @@ def repair_page_lines(
                     continue
             repaired.append(line)
             continue
-        # Some extractor versions merge physically separate lines (wrapped
-        # prompt lines, answer cells beside a prompt) without ANY whitespace,
-        # e.g. "invented" + "garden" -> "inventedgarden". PDFium's glyph lines
-        # show where the baseline really changes; when the extractor glued
-        # text across such a change, restore every line change of that line.
-        # On a letter-spaced page a single space is only a letter gap, so it
-        # counts as "no word gap" there as well.
-        breaks = [k for k in range(1, len(chars)) if classes[k] == "break"]
-        glued = any(runs[k] == 0 or (spaced_page and runs[k] == 1) for k in breaks)
-        cuts = breaks if glued else []
+        # An extractor keeps text of nearby baselines on one line, and so
+        # merges physically separate lines (wrapped prompt lines, answer cells
+        # beside a prompt): "invented" + "garden" became "inventedgarden" in
+        # pypdf 6.21 and "invented garden" since 7.0. PDFium's glyphs show
+        # where the baseline really changes. Text that goes back to the left
+        # there, or was glued across the change, is another physical line;
+        # then every line change of that line is restored. On a letter-spaced
+        # page a single space is only a letter gap, so it counts as "glued".
+        breaks = [k for k in range(1, len(chars)) if classes[k] in ("break", "return")]
+        merged = any(classes[k] == "return" or runs[k] == 0 or (spaced_page and runs[k] == 1)
+                     for k in breaks)
+        cuts = breaks if merged else []
         bounds = [0, *cuts, len(chars)]
         pieces = [_repair_piece(chars[a:b], runs[a:b], classes[a:b], spaced_page)
                   for a, b in zip(bounds, bounds[1:])]

@@ -26,6 +26,7 @@ Issue #62, P0 "reproducible runtime and secure release". This document lists exa
   - These are **the same 49 versions** that the green CI runs of 2026-11-09 installed (compared line by line), so no version was changed to make the lock.
   - **Stage 37 (#67):** `pyreadstat>=1.3,<2` was added to `requirements.in` and the lock regenerated with the same command and `--exclude-newer` time. It now pins **50** packages: pyreadstat 1.3.7 (its dependencies narwhals 2.28.0 and numpy 2.5.4 were already pinned). No other pin or hash changed; `requirements-dev.txt` regenerates byte-identical. The lock holds the hash of `pyreadstat-1.3.7-cp312-cp312-win_amd64.whl` (`7b65bd28…4609`). Details: `docs/STAGE37_EXPORT.md`.
   - **Stage 37 integration (`claude/stage37-integration`, `docs/STAGE37_INTEGRATION.md`):** the methods branch moves pingouin to the development lock (§5.3) and the export branch adds pyreadstat. `requirements.in` is the union of both, and both locks were regenerated once with the header's command and `--exclude-newer 2026-11-09T19:00:00Z`. The runtime lock pins **42** packages: the methods lock (41) plus pyreadstat 1.3.7 with the same hashes as on the export branch. No other pin, marker or hash changed. `requirements-dev.txt` (82 packages) is byte-identical to the methods branch's.
+  - **pypdf 7.4.2 (2026-12-24, D48 in `docs/product/sai/IMPLEMENTATION_DECISIONS.md`):** `requirements.in` asks for `pypdf>=7.2,<8`, because 7.2.0 is the first release without CVE-2026-150312. That release is newer than the lock's `--exclude-newer` time, so the lock was regenerated with the same command and `--exclude-newer-package pypdf=2026-12-20T00:00:00Z`: only pypdf may be newer. No other pin, marker or hash changed, and `requirements-dev.txt` regenerates byte-identical. `cryptography` asks for 43 or later now, which pypdf 7 needs (the lock has 50.0.2).
 - `flet build windows` installs this file in pip's hash-checking mode. flet-cli 1.1.2 supports it: "A file with hashes is only checked".
 
 | Package | Version | | Package | Version |
@@ -34,7 +35,7 @@ Issue #62, P0 "reproducible runtime and secure release". This document lists exa
 | pandas | 3.1.1 | | scipy | 1.18.1 |
 | statsmodels | 0.15.0 | | matplotlib | 3.11.2 |
 | python-docx | 1.2.0 | | openpyxl | 3.1.5 |
-| pypdf | 6.21.4 | | pypdfium2 (PDFium) | 5.15.2 |
+| pypdf | 7.4.2 | | pypdfium2 (PDFium) | 5.15.2 |
 | Pillow | 12.3.0 | | pyreadstat | 1.3.7 |
 | cryptography | 50.0.2 | | lxml | 6.1.3 |
 | threadpoolctl | 3.8.0 | | | |
@@ -95,6 +96,7 @@ The remaining 27 of the 42 are transitive dependencies; all of them are in `requ
 2. Regenerate:
    - `uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes --exclude-newer <UTC time> -o requirements.txt`
    - then `uv pip compile requirements-dev.in -c requirements.txt …`, with the same options, into `requirements-dev.txt`.
+   - To move one package alone, keep the `--exclude-newer` time of the header and add `--exclude-newer-package <name>=<UTC time>`.
 3. A new flet release changes flet, flet-cli and flet-web together. It also changes the template URL and its SHA-256, the Flutter version, archive SHA-256 and revision, the python-build manifest, and `packaging/flutter/pubspec.lock`, which is taken from the first build's `diagnostics/flutter-pubspec.lock` after review.
 4. Review the diff: versions, licences (`diagnostics/licenses.md`), size report. Then run the full CI, including the reproducibility workflow.
 

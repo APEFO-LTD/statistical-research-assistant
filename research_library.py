@@ -69,7 +69,9 @@ DB_NAME = "library.sqlite3"
 SOURCES = "sources"
 # Parser and chunker version: a document indexed by another one is listed by
 # ``outdated()`` and read again by ``reindex``.
-CHUNKER = "passages-2"      # 2: PDF ligatures folded, equal DOCX table cells kept
+# 2: PDF ligatures folded, equal DOCX table cells kept. 3: pypdf 7 (words and
+# lines of a PDF: "troublem akers" is "troublemakers" now).
+CHUNKER = "passages-3"
 SUFFIX_TYPES = {".pdf": "pdf", ".docx": "docx", ".txt": "txt", ".md": "md", ".markdown": "md"}
 TYPES = ("pdf", "docx", "txt", "md")
 LANGUAGES = ("en", "lv", "ru", "other")
@@ -743,6 +745,11 @@ def _docx_blocks(data: bytes, cancel=None) -> tuple[list[tuple[str, int]], str]:
     return blocks, title
 
 
+def _over_limit(error: Exception) -> bool:
+    """pypdf refused a part that asks for more memory or work than its limits."""
+    return type(error).__name__ == "LimitReachedError"
+
+
 def _decoded_size(stream, limit: int) -> int:
     """How many bytes a PDF stream decodes to, counted up to ``limit`` + 1
     without holding them (Flate) or with pypdf's own output limits."""
@@ -766,7 +773,7 @@ def _decoded_size(stream, limit: int) -> int:
             return total
         return len(stream.get_data())
     except Exception as error:
-        return limit + 1 if type(error).__name__ == "LimitReachedError" else 0
+        return limit + 1 if _over_limit(error) else 0
 
 
 def _page_content_size(page, limit: int = MAX_PAGE_CONTENT, cache: dict | None = None) -> int:
@@ -1023,11 +1030,16 @@ def _read_pdf_pages(data: bytes, *, ocr: bool, ocr_language: str, progress,
             pass
         try:
             pages.append(_pdf_lines(page))
-        except Exception:
-            try:
-                pages.append([(line, 0.0) for line in (page.extract_text() or "").split("\n")])
-            except Exception:
+        except Exception as error:
+            if _over_limit(error):              # named in the notes, not tried again
+                too_large.append(number)
                 pages.append([])
+            else:
+                try:
+                    pages.append([(line, 0.0)
+                                  for line in (page.extract_text() or "").split("\n")])
+                except Exception:
+                    pages.append([])
         if progress is not None:
             progress("read", number, count)
     _check(cancel)
