@@ -1092,7 +1092,7 @@ The owner asked on 2026-12-24 for questionnaires that can be given to another in
 
 **Proposed and not done:** a form for respondents as one offline HTML file, and the response file that it and a web survey would share. It is feasible for desktop browsers. The document says what speaks against doing it now: a response file is readable text, phones have to be tried first, and the rules would exist twice. Recommendation: together with the web survey.
 
-**Pinned by** `tests/test_questionnaire_file.py` (academic, social and marketing questionnaires in English, Latvian and Russian there and back, 300 random ones, questionnaires from before versions, spoilt and hostile files, the page from one program to another; the document's tables against the code) and the Windows journey *portable-questionnaire*, which reads the file and the storage itself. The journey's code ran on the stand-in window of the tests; on Windows it runs in CI.
+**Pinned by** `tests/test_questionnaire_file.py` (academic, social and marketing questionnaires in English, Latvian and Russian there and back, 300 random ones, questionnaires from before versions, spoilt and hostile files, the page from one program to another; the document's tables against the code) and the Windows journey *portable-questionnaire*, which reads the file and the storage itself. The journey passed on the packaged and on the installed program (CI of `2112118`). Before that it had passed on the stand-in window and stopped on Windows, because the stand-in listed icons and the page's first row in another way; it follows Windows now.
 
 ## D47. The program describes itself, and the website is compared with it (owner)
 
