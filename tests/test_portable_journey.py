@@ -1,9 +1,10 @@
-"""D46: the packaged-program journey `portable-questionnaire`, on the harness.
+"""D45 and D46: the packaged-program journeys of the questionnaires, on the
+harness.
 
-The journey's own code (`tools/windows_gui_e2e.py`) runs on the stand-in
-window (`harness_gui`): each text it waits for and each control it presses
-are there, in a page that scrolls in parts and under dialogs, and what it
-reads from the file and the storage is what it expects. Synthetic data only.
+The journeys' own code (`tools/windows_gui_e2e.py`) runs on the stand-in
+window (`harness_gui`): each text they wait for and each control they press
+are there, in a page that scrolls in parts and under dialogs, and what they
+read from files and the storage is what they expect. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -23,6 +24,44 @@ for _path in (ROOT, ROOT / "tests", ROOT / "tools"):
 from harness_gui import HarnessGui, run_journey  # noqa: E402
 import questionnaire_file as qf  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+
+
+class QuestionnairePageJourneysTests(unittest.TestCase):
+    """The journeys that begin on *Questionnaires*, one after another in one
+    program, as on Windows: each finds the draft of the one before open there.
+    In CI run 51595448410 (3cdc6f1) five of them stopped at that, because the
+    stand-in window had listed an icon by its own name and Windows does not."""
+
+    def test_each_finds_its_way_from_the_draft_of_the_one_before(self):
+        with tempfile.TemporaryDirectory() as folder:
+            gui = HarnessGui(Path(folder))
+            self.addCleanup(lambda: gui.ws.close())
+            work = Path(folder) / "work"
+            work.mkdir()
+            walked = {name: run_journey(name, gui, work) for name in (
+                "project-a", "import-30", "responses", "import-cope-docx",
+                "portable-questionnaire", "import-damaged")}
+        for name, journey in walked.items():
+            self.assertEqual([s["step"] for s in journey.steps if not s["ok"]], [], name)
+        self.assertEqual(walked["responses"].facts["stored_answers"],
+                         [("30", "A", "2"), ("31", "B", "4"), ("32", "A", "3")])
+        self.assertEqual(walked["import-30"].facts["saved_draft"]["questions"], 30)
+        self.assertEqual(walked["import-cope-docx"].facts["saved_draft"]["questions"], 60)
+
+    def test_an_icon_is_listed_as_windows_lists_it(self):
+        """A group with the tooltip's text, and a button without a name."""
+        with tempfile.TemporaryDirectory() as folder:
+            gui = HarnessGui(Path(folder))
+            self.addCleanup(lambda: gui.ws.close())
+            gui.ws.app.pages["questionnaires"].load_draft([], title="Fictional")
+            gui.ws.app.navigate("questionnaires")
+            back = e2e.T("q.all")
+            self.assertEqual(gui.query(back, control_type="Button"), [])
+            group, = gui.query(back, control_type="Group")
+            self.assertTrue([e for e in gui.query("", control_type="Button")
+                             if e.control is group.control])
+            e2e.questionnaires(gui)
+            self.assertTrue(gui.has_text(e2e.T("q.start.title")))
 
 
 class PortableQuestionnaireJourneyTests(unittest.TestCase):

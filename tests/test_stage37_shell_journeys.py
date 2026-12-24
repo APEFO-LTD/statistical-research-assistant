@@ -513,6 +513,58 @@ class DriverGeometryTests(unittest.TestCase):
         under = _Element("Button", "Run", (700, 60, 800, 100))
         self.assertFalse(self.gui(MAXIMIZED, [under]).clickable(under))
 
+    def test_the_first_row_of_a_page_that_fills_the_window_is_reachable(self):
+        """CI run 51595448410 (3cdc6f1): the title of a questionnaire was
+        listed at this place, in full view, and the driver took it for
+        something under the context bar."""
+        title = _Element("Edit", "Questionnaire title", (312, 99, 932, 144))
+        gui = self.gui(MAXIMIZED, [title])
+        self.assertIs(gui.find("Questionnaire title", control_type="Edit", timeout=0.3), title)
+
+    def test_a_list_that_lost_its_place_is_looked_for_again_and_never_pressed(self):
+        """The same run: a tooltip opened under the resting pointer, the list
+        *Layout of the Word file* lost its place, and the click on it went to
+        the corner of the screen. The window's system menu opened there, and
+        the keys meant for the list restored the window from it."""
+        class Gone(_Element):
+            def click_input(self, **_):
+                raise AssertionError("a click on something without a place")
+
+        gone = Gone("Button", "Layout of the Word file", (0, 0, 0, 0))
+        there = _Element("Button", "Layout of the Word file", (264, 423, 764, 476))
+        entry = _Element("Button", "Thesis", (270, 520, 760, 560))
+        entry.element_info.automation_id = ""
+        gui = self.gui(MAXIMIZED, [gone])
+        looks = []
+
+        def query(name=None, **_):
+            looks.append(name)
+            if name == "Thesis":
+                return [entry] if there.clicks else []
+            return [gone] if looks.count(name) == 1 else [there]
+
+        gui.query = query
+        with mock.patch.dict(sys.modules, {"pywinauto": SimpleNamespace(keyboard=None)}), \
+                mock.patch.object(e2e, "time", _Clock()):
+            gui.choose("Layout of the Word file", "Thesis")
+            self.assertEqual((there.clicks, entry.clicks), (1, 1))
+            gui.query = lambda name=None, **_: [gone]
+            with self.assertRaisesRegex(e2e.StepFailure, "no place on screen"):
+                gui.choose("Layout of the Word file", "Thesis")
+
+    def test_the_pointer_does_not_rest_on_the_page_after_the_wheel(self):
+        """Over an icon its tooltip would open, and while it is open Windows
+        lists nothing of the page."""
+        done = []
+        gui = e2e.Gui(Path("program.exe"), Path("."), Path("."))
+        gui.win = _Window(MAXIMIZED, [])
+        mouse = SimpleNamespace(scroll=lambda coords, wheel_dist: done.append((coords, wheel_dist)))
+        with mock.patch.dict(sys.modules, {"pywinauto": SimpleNamespace(mouse=mouse)}), \
+                mock.patch.object(e2e, "time", _Clock()), \
+                mock.patch.object(gui, "rest_pointer", lambda: done.append("rests")):
+            gui.wheel(-2)
+        self.assertEqual(done, [((1080, 546), -2), "rests"])
+
 
 PROGRAM = {"hwnd": 100, "pid": 7, "class": e2e.FLUTTER_WINDOW_CLASS,
            "title": app_identity.DISPLAY_NAME}

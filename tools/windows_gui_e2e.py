@@ -913,12 +913,19 @@ class Gui:
         left, top, right, bottom = self.content_box()
         x, y = at or ((left + right) // 2, (top + bottom) // 2)
         mouse.scroll(coords=(x, y), wheel_dist=clicks)
-        time.sleep(0.35)
+        # Not left on the page: over an icon its tooltip opens, and while it is
+        # open UI Automation lists nothing of the page (run 51595448410).
+        time.sleep(0.06)
+        self.rest_pointer()
+        time.sleep(0.3)
 
     # The bottom of the content can be covered by the status line and, in the
     # import review, by its sticky footer: a click there lands on them.
     STATUS_LINE = 45
-    CONTEXT_BAR = 115
+    # The context bar ends 95 px below the window's upper edge, which is 8 px
+    # above the screen when it is maximized. A page that fills the window has
+    # its first row 107 px below it (D45).
+    CONTEXT_BAR = 100
     WINDOW_FRAME = 8
     TITLE_BAR = 30
     _footer_cache = (0.0, None)
@@ -969,8 +976,8 @@ class Gui:
         footer = self.footer_top()
         if footer is not None:
             limit = min(limit, footer)
-        # Content scrolled under the title bar and the context bar (to y ~105)
-        # is reported on screen, but a click there lands on the bar.
+        # Content scrolled under the title bar and the context bar is reported
+        # on screen, but a click there lands on the bar.
         _, top, _, _ = self.window_box()
         return rect.bottom <= limit and rect.top >= top + self.CONTEXT_BAR
 
@@ -980,10 +987,21 @@ class Gui:
 
         return {update_ui.t("en", key) for key in ("whats_new", "update_now", "later")}
 
+    @staticmethod
+    def placed(element) -> bool:
+        """Whether the element still has a place. One that was listed before
+        the page was laid out anew has an empty rectangle, and a click on it
+        goes to the corner of the screen, where it opens the window's system
+        menu (runs 51370210888 and 51595448410)."""
+        with contextlib.suppress(Exception):
+            rect = element.element_info.rectangle
+            return rect.width() > 0 and rect.height() > 0
+        return False
+
     def scroll_into_view(self, element, attempts: int = 30):
         at = None
         for _ in range(attempts):
-            if self.clickable(element):
+            if self.clickable(element) or not self.placed(element):
                 return element
             rect = element.element_info.rectangle
             left, top, right, bottom = self.content_box()
@@ -1049,6 +1067,9 @@ class Gui:
             element.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
         else:
             element.click_input()
+            if info.control_type == "Group":    # an icon: not left under its tooltip
+                time.sleep(0.06)
+                self.rest_pointer()
         time.sleep(settle)
         return element
 
@@ -1166,15 +1187,19 @@ class Gui:
 
         kinds_menu = ("MenuItem", "ListItem", "Button", "Text", "Custom", "Group")
         self.close_menus()
-        field = None
-        for kinds in (("ComboBox",), ("Edit",), ("Button", "Group", "Custom", "Pane", "Text")):
-            found = self.query(label, control_type=kinds)
-            if len(found) > index:
-                field = found[index]
+        for _ in range(3):
+            field = None
+            for kinds in (("ComboBox",), ("Edit",),
+                          ("Button", "Group", "Custom", "Pane", "Text")):
+                found = self.query(label, control_type=kinds)
+                if len(found) > index:
+                    field = found[index]
+                    break
+            if field is None:
+                field = self.find(label, index=index)
+            if self.placed(self.scroll_into_view(field)):
                 break
-        if field is None:
-            field = self.find(label, index=index)
-        self.scroll_into_view(field)
+        expect(self.placed(field), f"the dropdown {label!r} has no place on screen")
         before = {self.element_id(e) for e in self.query(option)}
         everything_before = {self.element_id(e) for e in self.elements()}
 
@@ -1778,13 +1803,22 @@ def journey_project_b(gui: Gui, work: Path, journey: Journey) -> None:
         expect(gui.has_text(T("project.no_results")), "project B shows A's results")
 
 
+# A button that is an icon with a tooltip. Windows lists a group with the
+# tooltip's text and, in it, a button without a name (run 51595448410).
+ICON = ("Button", "Group")
+
+
 def questionnaires(gui: Gui) -> None:
     """The start of the Questionnaires page, also when a draft is open there:
     the last one opens again with the program (D45)."""
     nav(gui, "nav.questionnaires")
-    if gui.query(T("q.all"), control_type="Button"):
-        gui.click(T("q.all"), control_type="Button")
-        gui.wait_text(T("q.start.title"))
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline and not gui.has_text(T("q.start.title")):
+        if gui.query(T("q.all"), control_type=ICON):
+            gui.click(T("q.all"), control_type=ICON)
+            break
+        time.sleep(0.5)                 # the page is not drawn yet
+    gui.wait_text(T("q.start.title"))
 
 
 def import_document(gui: Gui, journey: Journey, pdf: Path, *, expected_items: int = 0,
@@ -6022,7 +6056,7 @@ def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> No
         gui.type_into(T("q.survey_title"), PORTABLE)
         gui.wait_text(T("q.position", number=1, count=8))
         for _ in range(5):
-            gui.click(T("q.next"), control_type="Button")
+            gui.click(T("q.next"), control_type=ICON)
         gui.wait_text(T("q.position", number=6, count=8))
         gui.type_into(T("q.prompt"), PORTABLE_ITEM)
         gui.wait_text(T("q.state.saved"))
@@ -6045,7 +6079,7 @@ def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> No
         expect(first.questions[5]["prompt"] == PORTABLE_ITEM,
                f"question 6 was published as {first.questions[5]['prompt']!r}")
     with journey.step("save it as a file: whether it may be passed on is asked"):
-        gui.click(T("qfile.save"), control_type="Button")
+        gui.click(T("qfile.save"), control_type=ICON)
         gui.wait_text(T("qfile.rights_warning"))
         gui.click(T("qfile.rights.own"), control_type="RadioButton")
         gui.click(T("qfile.save"), control_type="Button")

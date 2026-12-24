@@ -30,9 +30,11 @@ import flet as ft
 from ux_inventory import _children
 import windows_gui_e2e as e2e
 
-# The numbers are those of the Windows runner (evidence of CI run 51411793588).
-WIDTH, HEIGHT = 1920, 1032      # the maximized window
-TOP, BOTTOM = 115, 987          # the page: between the context bar and the status line
+# The numbers are those of the Windows runner (evidence of the CI runs 51411793588
+# and 51595448410).
+WIDTH, HEIGHT = 1920, 1032      # the screen above the taskbar
+WINDOW = (-8, -8, 1928, 1040)   # the maximized window: its edges are outside the screen
+TOP, BOTTOM = 99, 987           # the page: between the context bar and the status line
 LINE = 30                       # a control of the page, with the space below it
 LONG = 130                      # a text of more characters takes another line
 NEAR = 250                      # how far from the visible part controls are listed
@@ -98,6 +100,10 @@ def inside(control) -> list:
     return [c for c in _children(control) if id(c) not in closed]
 
 
+def holds(control, one) -> bool:
+    return any(child is one or holds(child, one) for child in _children(control))
+
+
 def words(control) -> list[str]:
     own = [control.value] if isinstance(control, ft.Text) and control.value else []
     return own + [word for child in inside(control) for word in words(child)]
@@ -145,9 +151,11 @@ def listed(control, line: int = 0, parts: dict | None = None) -> tuple[list[tupl
         tooltip = control.tooltip if isinstance(control.tooltip, str) else ""
         content = getattr(control, "content", None)              # an icon has none
         name = content if isinstance(content, str) else "\n".join(words(control))
-        # Windows lists a tooltip as an element over the button.
-        over = [(line, control, "Group", tooltip)] if name and tooltip else []
-        return [(line, control, "Button", name or tooltip), *over], line + 1
+        # Windows lists a tooltip as an element over the button. An icon has no
+        # other name: its button is listed without one.
+        over = [(line, control, "Group", tooltip)] if tooltip else []
+        return [*over, (line, control, "Button", name)] if not name else \
+            [(line, control, "Button", name), *over], line + 1
     found, end = [], line
     for of, (kind, name) in KINDS.items():
         if isinstance(control, of) and (said := getattr(control, name)):
@@ -197,8 +205,8 @@ class HarnessGui(e2e.Gui):
         if isinstance(control, ft.Checkbox):
             self._set(control, not control.value, control.on_change)
         elif isinstance(control, ft.Radio):
-            group = next(c for c in self.ws.controls() if isinstance(c, ft.RadioGroup)
-                         and control in self.ws.controls(c))
+            group = next(c for c in self.ws.controls()
+                         if isinstance(c, ft.RadioGroup) and holds(c, control))
             self._set(group, control.value, group.on_change)
         elif isinstance(getattr(control, "action", None), ft.PickFiles):
             asked.append("open")
@@ -219,7 +227,7 @@ class HarnessGui(e2e.Gui):
 
     # -------------------------------------------------------- the window
     def window_box(self):
-        return 0, 0, WIDTH, HEIGHT
+        return WINDOW
 
     def elements(self) -> list[Shown]:
         self.settle()
@@ -228,11 +236,7 @@ class HarnessGui(e2e.Gui):
         # The title bar has a button named "Close" too.
         found = [Shown(self, None, "Button", "Close", (WIDTH - 50, 0, WIDTH, 22))]
         if self.ws.page.dialog is not None:        # what is behind it is not listed
-            self.bottom, self.parts = BOTTOM, []
-            found.append(Shown(self, None, "Group", "Alert", (600, TOP, 1300, BOTTOM)))
-            return found + [Shown(self, *item, (620, TOP + LINE * line, 1280,
-                                                TOP + LINE * line + LINE - 6))
-                            for line, *item in listed(self.ws.page.dialog)[0]]
+            return found + self.in_dialog(self.ws.page.dialog)
         for line, *item in listed(app.sidebar_host)[0]:
             found.append(Shown(self, *item, (10, 80 + 42 * line, 221, 120 + 42 * line)))
         for bar, top in ((app.context_host, 40), (app.status_bar, HEIGHT - 35)):
@@ -248,8 +252,15 @@ class HarnessGui(e2e.Gui):
         # What enters the page starts at its top, and so does a part that the
         # program scrolls there; the others keep their place (by their keys).
         requests, self.requests = self.ws.page.tasks[self.requests:], len(self.ws.page.tasks)
-        places = {part.key: part.offset for part in self.parts}
+        # A part stays the same one, so that what was listed before moves with
+        # it when the wheel turns after another look.
+        former = {part.key: part for part in self.parts if part.key is not None}
         self.parts = scrolling(app.page_control, 300, WIDTH - 10)
+        for at, part in enumerate(self.parts):
+            if part.key in former:
+                same = former[part.key]
+                same.control, same.left, same.right = part.control, part.left, part.right
+                self.parts[at] = same
         fixed, _ = listed(app.page_control, parts={id(p.control): p for p in self.parts})
         controls: list = []
 
@@ -265,7 +276,6 @@ class HarnessGui(e2e.Gui):
             line = next(line for line, control, *_ in fixed if control is part.control)
             items, lines = listed(part.control)
             part.top, part.length = TOP + LINE * line, LINE * lines
-            part.offset = places.get(part.key, 0)
             for task, _, how in requests:
                 if task.__name__ == "scroll_to" and "offset" in how and \
                         getattr(getattr(task, "__self__", None), "key", None) == part.key:
@@ -275,6 +285,25 @@ class HarnessGui(e2e.Gui):
         self.wheel(0)
         return [e for e in found if e.part is None
                 or e.part.top - self.near < e.rectangle.top < BOTTOM + self.near]
+
+    def in_dialog(self, dialog) -> list[Shown]:
+        """A dialog: its title, its content, which scrolls, and its buttons in
+        a row below that."""
+        title, lines = listed(dialog.title) if dialog.title is not None else ([], 0)
+        top, self.bottom = TOP + LINE * lines, BOTTOM - 2 * LINE
+        items, length = listed(dialog.content) if dialog.content is not None else ([], 0)
+        same = [p for p in self.parts if p.key == "dialog"]
+        part = same[0] if same else Part(key="dialog", left=600, right=1300, offset=0)
+        part.top, part.length, self.parts = top, LINE * length, [part]
+        found = [Shown(self, None, "Group", "Alert", (600, TOP, 1300, BOTTOM))]
+        for shown, at, of in ((title, TOP, None), (items, top, part)):
+            found += [Shown(self, *item, (620, at + LINE * line, 1280, at + LINE * line + LINE - 6),
+                            of) for line, *item in shown]
+        self.wheel(0)
+        for at, action in enumerate(dialog.actions):
+            found += [Shown(self, *item, (620 + 160 * at, BOTTOM - 40, 770 + 160 * at, BOTTOM - 10))
+                      for _, *item in listed(action)[0]]
+        return found
 
     def wheel(self, clicks: int, at=None) -> None:
         """Scrolls the part of the page under the pointer: in the middle, as
