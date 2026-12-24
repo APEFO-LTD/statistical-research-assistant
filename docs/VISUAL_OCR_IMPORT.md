@@ -204,11 +204,27 @@ whitespace, conservatively, from PDFium character boxes:
   `spacing repaired` and a note, and a document warning summarises the
   repair. Ordinary text layers are left unchanged.
 
-What this does not solve: column labels that take several lines in a digital
-table are read by their last line, and the codes printed in its cells stay at
-the end of the statement; a statement in a narrow column that goes on without
-an end mark is cut at its first line; words divided at the end of a line keep
-their hyphen. The review shows the source page beside every item.
+What this does not solve: words divided at the end of a line keep their
+hyphen, and a form whose letters stand as far apart as its words keeps the
+wrong spaces. The review shows the source page beside every item.
+
+#### Tables of a digital PDF
+
+* The header is read upwards from the first row as long as its lines follow
+  each other: a label of two lines beside centred labels of one line gives
+  four of them, and only the last three were read (`disagree` for *Strongly
+  disagree*).
+* When the header shows as many columns as the rows do, the texts that stand
+  below each other are one label, whatever the width of the columns. A code
+  printed under every label (`Agree` / `4`) is its code and not a part of it.
+  In any other case the label of a column is made of the words above it, and
+  what lies over several columns is flagged, as before.
+* A label that runs up or down the page is one label, its lines in their
+  order. The page is read in the direction that is upright as it is shown,
+  or, when hardly any of its text is upright, in the direction of the most.
+* A statement of several lines ends with its last word, also when that stands
+  alone on its line (`week?`: small first letter, end mark), and the codes or
+  marks of its row are taken off whichever line they stand beside.
 
 #### Documented scoring — review-only evidence
 
@@ -377,7 +393,7 @@ If no text is detected in a scanned PDF, the original source is still displayed.
 - Answer choices repeated after every item are recognized only as an ascending run of codes starting at 0 or 1 that repeats after at least three items; descending blocks (`4 … 1`), choices printed inline on the item's own line (`… 1 NOT AT ALL 2 …`) and blocks without codes are not reconstructed. On scans, at least three rows must print the codes in aligned columns.
 - OCR renders PDF pages at a bounded resolution: very small answer labels (about 4 pt) and small or circled item numbers may be unreadable (circled digits are often read as `@`). Then the labels must be entered and unreadable numbers are inferred from the order (flagged); a whole row missed by OCR shifts inferred numbers until the next readable one. Prefer the text layer when the PDF has one.
 - Letter-spacing repair only changes whitespace and never guesses words: a space the text layer does not encode at all (a word gap no wider than the letter tracking) cannot be restored from geometry, and widely tracked title lines may keep extra spaces. Text drawn rotated inside an upright page is not repaired; whole pages with a `/Rotate` entry are supported.
-- Matrix reconstruction is conservative: printed codes/markers or clear header labels are required to find columns; transposed grids (items as columns), rotated header text and hand-drawn tables are not reconstructed and must be entered manually. Ticked answers on filled-in forms are not interpreted.
+- Matrix reconstruction is conservative: printed codes/markers or clear header labels are required to find columns; transposed grids (items as columns), the sideways labels of a scan and hand-drawn tables are not reconstructed and must be entered manually. Ticked answers on filled-in forms are not interpreted.
 - Matrix rows become ordinary questions sharing one scale (rating scale or single choice); a dedicated respondent-facing grid control is not part of this stage.
 - OCR quality depends on scan resolution, skew, image contrast and language packs; full fidelity is not guaranteed. Small skew is handled by Tesseract; larger skew is not corrected automatically. Some multi-page questionnaires need all relevant pages OCRed in sequence.
 - Word previews have no positional overlay (they are reconstructions); Word tables use the matrix editor instead.

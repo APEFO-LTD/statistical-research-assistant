@@ -19,10 +19,13 @@ from typing import Callable
 
 from PIL import Image, ImageDraw, ImageFont
 
-from letter_spacing import pdf_page_lines, repair_pdf_text, spurious_space_indices
+from letter_spacing import (
+    classify_lines, page_direction, pdf_page_lines, pdfium_glyph_lines, repair_pdf_text,
+    sideways_labels, spurious_space_indices, turned_box,
+)
 from ocr_layout import (
     OCRPage, PSYCHOMETRIC_NOTICE, aggregate_confidence, link_candidates,
-    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv,
+    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv, union_box,
 )
 from matrix_reconstruction import (
     choice_cell_grid, choice_grid_lines, docx_matrices, geometric_matrices,
@@ -417,7 +420,9 @@ def pdf_text_layer_page(
 ) -> OCRPage:
     """Selectable-text geometry from PDFium in rendered-page coordinates.
 
-    Text-layer words have no OCR score (``confidence is None``).
+    Text-layer words have no OCR score (``confidence is None``). Words and
+    lines are formed in the direction the page is read in; a label printed
+    across it, of one line or more, is one word.
     """
     import pypdfium2.raw as pdfium_c
 
@@ -439,12 +444,16 @@ def pdf_text_layer_page(
             textpage = page.get_textpage()
             try:
                 count = min(textpage.count_chars(), MAX_TEXT_LAYER_CHARS)
+                try:
+                    glyph_lines = classify_lines(pdfium_glyph_lines(textpage, max_chars=count))
+                except Exception:
+                    glyph_lines = []
                 # Whitespace that splits a word spuriously ("sched ule" in a
                 # letter-spaced text layer) does not end the word.
-                try:
-                    spurious = spurious_space_indices(textpage, max_chars=count)
-                except Exception:
-                    spurious = set()
+                spurious = spurious_space_indices(glyph_lines)
+                direction = page_direction(glyph_lines, page_rotation // 90 % 4)
+                labels = sideways_labels(glyph_lines, direction)
+                sideways = {index for _, indices in labels for index in indices}
                 words: list[tuple[str, tuple]] = []
                 current, box = [], None
                 previous_right = previous_loose_right = None
@@ -457,7 +466,21 @@ def pdf_text_layer_page(
                         words.append(("".join(current), box))
                     current, box = [], None
 
+                def reading_box(char_box):
+                    """A box as fractions of the page in its reading direction."""
+                    left, bottom, right, top = char_box
+                    return _rotate_box((left / width, 1 - top / height,
+                                        right / width, 1 - bottom / height), 90 * direction)
+
+                for text, indices in labels:
+                    words.append((text, union_box(
+                        reading_box(textpage.get_charbox(index)) for index in indices)))
                 for index in range(count):
+                    if index in sideways:
+                        flush()
+                        previous_right = None
+                        word_height = 0.0
+                        continue
                     char = chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, index) or 32)
                     if char.isspace() or char == "\x00":
                         if index in spurious and current:
@@ -467,14 +490,16 @@ def pdf_text_layer_page(
                         previous_right = None
                         word_height = 0.0
                         continue
-                    left, bottom, right, top = textpage.get_charbox(index)
+                    ink = textpage.get_charbox(index)
+                    left, bottom, right, top = turned_box(ink, direction)
                     if right <= left or top <= bottom:
                         continue
                     # Advance ("loose") boxes measure the gap between glyph
                     # positions; ink boxes of narrow glyphs (', i, l) leave
                     # wide gaps inside a word.
                     try:
-                        loose_left, _, loose_right, _ = textpage.get_charbox(index, loose=True)
+                        loose_left, _, loose_right, _ = turned_box(
+                            textpage.get_charbox(index, loose=True), direction)
                     except TypeError:
                         loose_left, loose_right = left, right
                     if previous_right is not None and not rejoined and (
@@ -485,10 +510,9 @@ def pdf_text_layer_page(
                         word_height = 0.0
                     rejoined = False
                     previous_loose_right = loose_right
-                    # Unrotated page fractions: lines are grouped in reading
-                    # orientation first and rotated into the view afterwards.
-                    char_box = (left / width, 1 - top / height,
-                                right / width, 1 - bottom / height)
+                    # Lines are grouped in reading orientation first and
+                    # rotated into the view afterwards.
+                    char_box = reading_box(ink)
                     box = char_box if box is None else (
                         min(box[0], char_box[0]), min(box[1], char_box[1]),
                         max(box[2], char_box[2]), max(box[3], char_box[3]),
@@ -516,7 +540,8 @@ def pdf_text_layer_page(
         page_number, safe, pixel_width=int(shown[0]), pixel_height=int(shown[1]),
         rotation=rotation,
     )
-    return _rotated_layer(layer, view) if view else layer
+    turn = (view - 90 * direction) % 360
+    return _rotated_layer(layer, turn) if turn else layer
 
 
 def _rotate_box(box, view: int):

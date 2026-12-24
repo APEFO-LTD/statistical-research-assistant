@@ -30,6 +30,7 @@ joined letters ("ﬁ") are read as the letters they join.
 
 from __future__ import annotations
 
+from collections import Counter
 from ctypes import c_double
 from dataclasses import dataclass
 from math import atan2, pi
@@ -50,6 +51,12 @@ WIDE_RATIO = 0.3
 #: Text of another line that begins this far (in line heights) to the left of
 #: where the text before it ended is the next line, not a cell beside it.
 RETURN_RATIO = 0.15
+#: Lines of one sideways label are at most this far apart (in line heights);
+#: the label of the next column stands farther away.
+LABEL_PITCH = 1.35
+#: A page with less upright text than this lies on its side (the number of a
+#: page stays upright beside a table that is printed across it).
+MIN_UPRIGHT_SHARE = 0.2
 #: Joined letters as their letters (U+FB00-FB06): fonts of LaTeX, Google Docs
 #: and publishers print "satisﬁed" with one sign that no search finds, and
 #: PDFium's glyphs, which a line is compared with, are the letters.
@@ -76,6 +83,7 @@ class Glyph:
     before: str = ""      # whitespace before it on the same line: "" | "generated" | "real"
     index: int = -1       # PDFium character index
     spaces: tuple[int, ...] = ()  # PDFium indices of the whitespace before it
+    direction: int = 0    # quarter turns of its text, see turned_box
 
 
 # Boundary classes (between a glyph and its predecessor on the same line):
@@ -135,6 +143,12 @@ def _turned(x: float, y: float, quarter: int) -> tuple[float, float]:
     return ((x, y), (y, -x), (-x, -y), (-y, x))[quarter]
 
 
+def turned_box(box, quarter: int) -> tuple[float, float, float, float]:
+    """A box (left, bottom, right, top) as the reader of such text sees it."""
+    (x0, y0), (x1, y1) = _turned(*box[:2], quarter), _turned(*box[2:], quarter)
+    return min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)
+
+
 def _advance_box(textpage, index: int) -> tuple[int, tuple[float, float, float, float]]:
     """The direction of a glyph's text and its advance box in that direction.
 
@@ -144,14 +158,12 @@ def _advance_box(textpage, index: int) -> tuple[int, tuple[float, float, float, 
     """
     import pypdfium2.raw as pdfium_c
 
-    left, bottom, right, top = _charbox(textpage, index)
+    box = _charbox(textpage, index)
     matrix = pdfium_c.FS_MATRIX()
     if not pdfium_c.FPDFText_GetMatrix(textpage.raw, index, matrix):
-        return 0, (left, bottom, right, top)
+        return 0, box
     quarter = round(atan2(matrix.b, matrix.a) / (pi / 2)) % 4
-    if quarter:
-        (x0, y0), (x1, y1) = _turned(left, bottom, quarter), _turned(right, top, quarter)
-        left, bottom, right, top = min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)
+    left, bottom, right, top = turned_box(box, quarter)
     across, up = _turned(matrix.c, matrix.d, quarter)
     x, y = c_double(), c_double()
     if up > 0 and across / up > 0.05 and pdfium_c.FPDFText_GetCharOrigin(
@@ -211,7 +223,7 @@ def pdfium_glyph_lines(textpage, *, max_chars: int = MAX_CHARS) -> list[list[Gly
                 lines.append(current)
                 current, pending, spaces = [], "", []
         current.append(Glyph(char, (left, bottom, right, top),
-                             pending if current else "", index, tuple(spaces)))
+                             pending if current else "", index, tuple(spaces), quarter))
         pending, spaces = "", []
     if current:
         lines.append(current)
@@ -286,18 +298,51 @@ def pdf_page_glyph_lines(pdf, page_number: int) -> list[GlyphLine]:
         page.close()
 
 
-def spurious_space_indices(textpage, *, max_chars: int = MAX_CHARS) -> set[int]:
+def spurious_space_indices(lines: list[GlyphLine]) -> set[int]:
     """PDFium indices of whitespace characters that split a word spuriously.
 
     The positioned-word builder skips them, so ``sched ule`` becomes one
     word with one box.
     """
-    found: set[int] = set()
-    for line in classify_lines(pdfium_glyph_lines(textpage, max_chars=max_chars)):
-        for glyph, kind in zip(line.glyphs, line.classes):
-            if kind == "split":
-                found.update(glyph.spaces)
-    return found
+    return {index for line in lines for glyph, kind in zip(line.glyphs, line.classes)
+            if kind == "split" for index in glyph.spaces}
+
+
+def page_direction(lines: list[GlyphLine], shown: int = 0) -> int:
+    """The direction a page is read in (quarters, see turned_box): the one that
+    is upright as the page is shown (``shown``: its /Rotate in quarters), or,
+    for a page that lies on its side, the one of most of its text."""
+    counts = Counter(glyph.direction for line in lines for glyph in line.glyphs)
+    if counts[shown] >= MIN_UPRIGHT_SHARE * sum(counts.values()):
+        return shown
+    return max(counts, key=counts.get)
+
+
+def sideways_labels(lines: list[GlyphLine], direction: int) -> list[tuple[str, tuple[int, ...]]]:
+    """What runs across the page's own direction, a table's column labels:
+    each text with the PDFium indices of its characters. The lines of one
+    label stand close below each other and are joined from the first to the
+    last, whatever their order in the file."""
+    found = []
+    for line in lines:
+        turn, boxes = line.glyphs[0].direction, [glyph.box for glyph in line.glyphs]
+        if turn != direction:
+            found.append((turn, (min(b[0] for b in boxes), min(b[1] for b in boxes),
+                                 max(b[2] for b in boxes), max(b[3] for b in boxes)), line))
+    labels: list[list] = []
+    for turn, box, line in sorted(found, key=lambda item: -item[1][3]):
+        height = box[3] - box[1]
+        for label in labels:
+            last_turn, last, _ = label[-1]
+            if (last_turn == turn and 0.5 * height < last[1] - box[1] <= LABEL_PITCH * height
+                    and min(last[2], box[2]) > max(last[0], box[0])):
+                label.append((turn, box, line))
+                break
+        else:
+            labels.append([(turn, box, line)])
+    return [(" ".join(line.text for *_, line in label),
+             tuple(glyph.index for *_, line in label for glyph in line.glyphs))
+            for label in labels]
 
 
 # ------------------------------------------------------------ text-only rule
@@ -610,7 +655,8 @@ def repair_summary(repairs) -> str:
 
 __all__ = [
     "SpacingRepair", "Glyph", "GlyphLine", "classify_lines", "letter_spaced_line",
-    "letter_spaced_page", "pdf_page_glyph_lines", "pdf_page_lines", "pdfium_glyph_lines",
-    "repair_letter_spaced_line", "repair_page_lines", "repair_pdf_text",
-    "repair_summary", "spurious_space_indices",
+    "letter_spaced_page", "page_direction", "pdf_page_glyph_lines", "pdf_page_lines",
+    "pdfium_glyph_lines", "repair_letter_spaced_line", "repair_page_lines",
+    "repair_pdf_text", "repair_summary", "sideways_labels", "spurious_space_indices",
+    "turned_box",
 ]

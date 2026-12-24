@@ -1735,9 +1735,11 @@ def parse_scientific_lines(
             return
         # Conservative continuation: question is visibly wrapped and still
         # incomplete. Do not attach scoring instructions to the last item.
+        # One word goes on only when it ends the sentence ("week?").
         if (
             not current["pending"]["prompt"].endswith(("?", ".", "!"))
-            and len(line.split()) >= 2
+            and (len(line.split()) >= 2
+                 or (line[:1].islower() and line.endswith(("?", ".", "!"))))
             and not line.lower().startswith((
                 "score", "instructions", "the following",
                 "scoring", "your score", "copyright",
@@ -1745,6 +1747,11 @@ def parse_scientific_lines(
             and not _reference_like(line)
         ):
             combined = current["pending"]["prompt"] + " " + line
+            if current["pending"]["binary"] is None and not current["pending"]["row_tokens"]:
+                # The answers of a table row stand beside any line of a
+                # wrapped statement, often after its last one.
+                (combined, current["pending"]["binary"],
+                 current["pending"]["row_tokens"]) = item_text(combined)
             if len(combined) <= 300:
                 current["pending"]["prompt"] = combined
             else:

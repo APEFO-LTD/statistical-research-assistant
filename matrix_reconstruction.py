@@ -27,6 +27,7 @@ from survey_storage import validate_questions
 MAX_MATRIX_ROWS = 200
 MAX_MATRIX_COLUMNS = 11
 MIN_MATRIX_COLUMNS = 2
+MAX_HEADER_LINES = 9      # labels of up to five lines beside centred shorter ones
 MARKERS = set("○◯◦●□☐■▢◻◽⬜❍OoQ0DXx✓✔·•[]()")
 ITEM_NUMBER = re.compile(r"^(\d{1,3})(?:[.):,]|\*)?$")
 GLUED_NUMBER = re.compile(r"^(\d{1,3})[.):,](\S.*)$")
@@ -494,13 +495,50 @@ def _header_columns(lines, first_row_top: float, prompt_left: float, unit: float
     from binary_responses import match_header
 
     above = [l for l in lines if l.box[3] <= first_row_top + unit * 0.2]
+
     # Header lines start in the response area ("Never Rarely …", "T F") or
     # are a binary header row ("Statement  True  False"). A left-aligned
     # instruction sentence is never a column header.
-    return [
-        l for l in above[-3:]
-        if l.box[0] > prompt_left + 0.25 or match_header(l.text) is not None
-    ]
+    def is_header(line) -> bool:
+        return line.box[0] > prompt_left + 0.25 or match_header(line.text) is not None
+
+    header = [line for line in above[-3:] if is_header(line)]
+    # Labels of several lines beside centred shorter ones give more lines:
+    # they go on upwards as long as each follows the next one closely.
+    for line in reversed(above[-MAX_HEADER_LINES:-3]):
+        if not header or not is_header(line) or header[0].box[1] - line.box[3] > unit:
+            break
+        header.insert(0, line)
+    return header
+
+
+def _own_columns(header_lines, centers: list[float], unit: float) -> dict[str, int] | None:
+    """The column of every header word, when the header itself shows as many
+    columns as the rows do: the texts of one cell stand below each other, and
+    those of two cells never do. None for any other header (a group heading
+    over several columns, labels set too close to each other)."""
+    phrases: list[tuple[list[float], list[OCRWord]]] = []
+    for line in header_lines:
+        for k, word in enumerate(line.words):
+            if k and word.box[0] - line.words[k - 1].box[2] <= unit:
+                phrases[-1][0][1] = max(phrases[-1][0][1], word.box[2])
+                phrases[-1][1].append(word)
+            else:
+                phrases.append(([word.box[0], word.box[2]], [word]))
+    cells: list[tuple[list[float], list[OCRWord]]] = []
+    for (left, right), words in sorted(phrases, key=lambda phrase: phrase[0][0]):
+        if cells and left < cells[-1][0][1]:
+            cells[-1][0][1] = max(cells[-1][0][1], right)
+            cells[-1][1].extend(words)
+        else:
+            cells.append(([left, right], list(words)))
+    if len(cells) != len(centers) or len(centers) < 2:
+        return None
+    reach = min(b - a for a, b in zip(centers, centers[1:])) / 2
+    if any(not left - reach <= center <= right + reach
+           for center, ((left, right), _) in zip(centers, cells)):
+        return None
+    return {word.id: k for k, (_, words) in enumerate(cells) for word in words}
 
 
 def _assign_header(header_lines, centers: list[float], bounds: list[tuple[float, float]], unit):
@@ -509,6 +547,25 @@ def _assign_header(header_lines, centers: list[float], bounds: list[tuple[float,
     codes: list[str | None] = [None] * len(centers)
     ambiguous = [False] * len(centers)
     issues = []
+    home = _own_columns(header_lines, centers, unit)
+    if home is not None:
+        # A code printed under every label ("Agree" / "4") is not a part of
+        # it, also where its line holds words of longer labels.
+        parts: list[list[list[str]]] = [[] for _ in centers]
+        for line in header_lines:
+            for k, cell in enumerate(parts):
+                words = [w.text for w in line.words if home[w.id] == k]
+                if words:
+                    cell.append(words)
+        numbers = [[words[0] for words in cell if len(words) == 1 and INTEGER.fullmatch(words[0])]
+                   for cell in parts]
+        coded = all(len(n) == 1 for n in numbers) and len({n[0] for n in numbers}) == len(centers)
+        for k, cell in enumerate(parts):
+            if coded:
+                codes[k] = numbers[k][0]
+                cell = [words for words in cell if words != numbers[k]]
+            labels[k] = " ".join(" ".join(words) for words in cell)
+        header_lines = []
     for line in header_lines:
         words = [w for w in line.words if w.box[2] > bounds[0][0]]
         if words and all(INTEGER.fullmatch(w.text) for w in words):

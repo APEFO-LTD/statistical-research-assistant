@@ -210,7 +210,7 @@ This is the single continuation document for the SAI work. Decisions are recorde
 - **The program describes itself** (D47, `docs/product/PRODUCT_FACTS.md`): methods, question types, formats, languages, articles and names from its own registries, and a status with evidence and limits for each capability (`docs/product/capabilities.json`). The website, in its own repository, is compared with it and updated from a commit that a person chooses. Nothing runs by itself, and nothing is published. On the way the chi-square test and the comparison of two groups got what they had lacked: a second calculation from the definitions. No number changed.
 - **The Handbook, version 1.3:** *Building a questionnaire* is new, and *Questions with several answers* explains the table for each group: 58 articles.
 - **The roadmap has eight future directions** with what each needs first and how its end is recognised, from the owner's brief of 2026-12-24. None is started.
-- **The PDF library is current** (D48): `pypdf` 7.4.2, without CVE-2026-150312, and the import checked again with 187 PDFs and 789 questions whose text is known. The import tells lines apart by where they stand on the page. Older defects found on the way are repaired: labels printed sideways, turned pages, slanted type, raised signs, divided words, joined letters. *Implemented and verified by automated tests.*
+- **The PDF library is current** (D48): `pypdf` 7.4.2, without CVE-2026-150312, and the import checked again with 187 PDFs and 789 questions whose text is known. The import tells lines apart by where they stand on the page. Older defects found on the way are repaired: labels of several lines or printed sideways, turned pages, slanted type, joined letters, statements that lost their last word or kept the codes of their row. Of the 789 questions 746 are read word for word, 530 were before. *Implemented and verified by automated tests.*
 
 ## Remaining (in order)
 
@@ -379,7 +379,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - A draft of a questionnaire is a file of this computer and not part of a project's backup; a questionnaire file carries it (D45, D46). If two windows edit one draft, the last one saved stays.
 - What no person has checked is listed once, in `docs/product/capabilities.json` (*not_verified*).
 - Pillow up to 13.0.0 has a known weakness without a repair yet (CVE-2026-137940, medium), in a function the program does not call (`ImageMath`). The one in `pypdf` is repaired here (D48); GitHub's alert is about the default branch and closes when this work reaches it.
-- What the import of a digital PDF still leaves to the review: column labels of several lines, codes that stay at the end of a table's statements, statements in narrow columns (`docs/VISUAL_OCR_IMPORT.md`).
+- What the import of a digital PDF still leaves to the review: words divided at the end of a line, and forms whose letters stand as far apart as their words (`docs/VISUAL_OCR_IMPORT.md`).
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
 
 ## Next action
