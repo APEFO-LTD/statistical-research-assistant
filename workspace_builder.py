@@ -338,7 +338,8 @@ class QuestionnairesPage:
         going = self._drafts_card(expand=wide)
         both = ft.Row([begin, going], spacing=tk.SPACE_4,
                       vertical_alignment=ft.CrossAxisAlignment.START) if wide else \
-            ft.Column([begin, going], spacing=tk.SPACE_4)
+            ft.Column([begin, going], spacing=tk.SPACE_4,
+                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
         body = [wc.page_header(ui, ui.t("q.title"), ui.t("q.subtitle"),
                                badge=workspace_handbook.link(app)),
                 *self._resume_notice(), both]
@@ -451,6 +452,10 @@ class QuestionnairesPage:
             wc.icon_button(ui, ft.Icons.ARROW_BACK, ui.t("q.all"), self.close, data="q-all"),
             ft.Container(ft.Row([ft.Container(title, expand=True, expand_loose=True,
                                               max_width=620)]), expand=True),
+            # In a small window "saved" is an icon: the title needs the room.
+            ft.Container(ft.Icon(ft.Icons.CLOUD_DONE_OUTLINED, size=20, color=ui.p.success,
+                                 semantics_label=state), tooltip=state, data="q-state")
+            if tone == "success" and self.app.content_width < NARROW else
             wc.chip(ui, state, tone, data="q-state",
                     icon=ft.Icons.CLOUD_DONE_OUTLINED if tone == "success" else None),
             wc.button(ui, ui.t("q.publish"), self._ask_publish, kind="primary",
@@ -538,8 +543,15 @@ class QuestionnairesPage:
     def _outline(self, found) -> ft.Control:
         ui = self.app.ui
         wrong = {p.index for p in found}
-        head = [ft.Row([wc.button(ui, ui.t("q.add"), self._add, kind="primary",
-                                  icon=ft.Icons.ADD, data="q-add")])]
+        head = [ft.Row([
+            wc.button(ui, ui.t("q.add"), self._add, kind="primary", icon=ft.Icons.ADD,
+                      data="q-add"),
+            ft.PopupMenuButton(
+                icon=ft.Icons.ARROW_DROP_DOWN, tooltip=ui.t("q.add_kind"), data="q-add-kind",
+                menu_position=ft.PopupMenuPosition.UNDER, padding=0,
+                items=[ft.PopupMenuItem(content=ui.t(f"kind.{kind}"), data=f"q-add-{kind}",
+                                        on_click=lambda e, k=kind: self._add(kind=k))
+                       for kind in KINDS])], spacing=tk.SPACE_1)]
         words = self.find.casefold().split()
         narrowed = bool(words) or self.only_problems
         if len(self.draft) >= FIND_FROM or narrowed:
@@ -679,7 +691,8 @@ class QuestionnairesPage:
             pass
 
     def shortcut(self, e) -> bool:
-        """Alt+arrows: another question; with Shift: this one moves."""
+        """Alt+arrows: another question; with Shift: this one moves. (No key adds
+        a question: letters typed before the program answers would be lost.)"""
         by = {"ARROW UP": -1, "ARROW DOWN": 1}.get(str(getattr(e, "key", "")).upper())
         if not (self.open and self.mode == "build" and by and e.alt and not e.ctrl):
             return False
@@ -701,12 +714,13 @@ class QuestionnairesPage:
             number += 1
         return f"{stem}{number}"
 
-    def _add(self, e=None) -> None:
+    def _add(self, e=None, *, kind: str | None = None) -> None:
         """A question after the one on the page. After a rating it is another
-        item of the same scale, with the same answers."""
+        item of the same scale, with the same answers, unless its kind is
+        chosen."""
         before = self.draft[self.selected] if self.selected is not None and self.draft else \
             self.draft[-1] if self.draft else {}
-        rating = before.get("kind") in SCALE_KINDS
+        rating = before.get("kind") in SCALE_KINDS and kind in (None, before.get("kind"))
         item = rating and before.get("scale_id")
         made = {"key": self._unique_key(before["key"] if item else "q"),
                 "prompt": "", "kind": before["kind"] if rating else "likert5", "required": False,
@@ -716,6 +730,9 @@ class QuestionnairesPage:
             made["scale_id"] = before["scale_id"]
         place = len(self.draft) if self.selected is None else self.selected + 1
         self.draft.insert(place, made)
+        if kind and kind != made["kind"]:
+            self.selected = place
+            self._put_kind(kind)
         self.find, self.only_problems = "", False
         self.app.request_focus("editor-prompt")
         self._changed()
@@ -938,6 +955,10 @@ class QuestionnairesPage:
             q.pop("none_option", None)
 
     def _set_kind(self, kind: str) -> None:
+        self._put_kind(kind)
+        self._done()
+
+    def _put_kind(self, kind: str) -> None:
         q = self.draft[self.selected]
         before, labels = q.get("kind"), dict(q.get("value_labels") or {})
         q["kind"], self.codes = kind, None
@@ -958,7 +979,6 @@ class QuestionnairesPage:
         if kind == "consent":
             q["required"] = True
             q.pop("condition", None)
-        self._done()
 
     # ----------------------------------------------------- codes and labels
     def _scale_editor(self, q: dict, kind: str) -> list[ft.Control]:

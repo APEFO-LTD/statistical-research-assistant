@@ -1727,7 +1727,7 @@ class ResultsPage:
         return app.constrained(ft.Column(
             [body, self.export.build(),
              wc.caption(self.app.ui, session_note(app), data="results-note")],
-            spacing=tk.SPACE_3), tk.CONTENT_MAX_WIDTH + 200)
+            spacing=tk.SPACE_3), wide=True)
 
     def footer(self) -> ft.Control | None:
         """Stage 37.0b: the next action, below the page (design §7.9)."""
@@ -2223,7 +2223,7 @@ class ResultsPage:
     def _wide_detail(self) -> bool:
         """Room for the summary and the figure next to each other (≥ 1000 px)."""
         app = self.app
-        width = min(tk.CONTENT_MAX_WIDTH + 200, app.content_width)
+        width = min(tk.WIDE_MAX_WIDTH, app.content_width)
         if not app.compact:
             width -= tk.PANE_LIST_WIDTH + tk.SPACE_5
         return width >= 1000

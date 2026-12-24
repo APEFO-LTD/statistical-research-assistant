@@ -357,24 +357,27 @@ def empty_state(ui: Ui, icon, title: str, body: str,
     )
 
 
+TILE_ICON = 32
+
+
 def action_tile(ui: Ui, icon, title: str, body: str, button_label: str, *,
                 on_click=None, action=None, primary: bool = False, data=None,
                 col=None) -> ft.Container:
     return ft.Container(
         content=ft.Column(
-            [ft.Container(ft.Icon(icon, size=24, color=ui.p.accent),
-                          bgcolor=ui.p.accent_subtle, border_radius=ui.radius("control"),
-                          padding=tk.SPACE_2, width=40, height=40,
-                          alignment=ft.Alignment.CENTER),
-             heading(ui, title, tk.TYPE_TITLE_S),
+            [ft.Row([ft.Container(ft.Icon(icon, size=20, color=ui.p.accent),
+                                  bgcolor=ui.p.accent_subtle, border_radius=ui.radius("control"),
+                                  width=TILE_ICON, height=TILE_ICON,
+                                  alignment=ft.Alignment.CENTER),
+                     ft.Container(heading(ui, title, tk.TYPE_TITLE_S), expand=True)],
+                    spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
              text(ui, body, tk.TYPE_BODY, color=ui.p.text_secondary),
-             ft.Container(height=tk.SPACE_1),
              button(ui, button_label, on_click, action=action,
                     kind="primary" if primary else "secondary", data=data)],
-            spacing=tk.SPACE_3, tight=True,
+            spacing=tk.SPACE_2, tight=True,
         ),
         bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
-        border_radius=ui.radius("card"), padding=tk.SPACE_5, col=col,
+        border_radius=ui.radius("card"), padding=tk.SPACE_4, col=col,
         data=f"{data}-tile" if data else None,
     )
 
@@ -393,6 +396,21 @@ def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None,
         padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_3),
         col=col, tooltip=value if max_lines else None,
     )
+
+
+def facts(ui: Ui, pairs: Iterable[tuple[str, str, str | None]], *, data=None) -> ft.Container:
+    """What a page is about, on one line: (label, value, data of the value).
+    A long value is cut with an ellipsis and is whole in its tooltip."""
+    return ft.Container(
+        ft.Row([ft.Row([caption(ui, label),
+                        ft.Container(text(ui, value, tk.TYPE_BODY, weight=ft.FontWeight.W_600,
+                                          max_lines=1, data=name),
+                                     tooltip=value if len(value) > 40 else None,
+                                     width=min(380, ui.size(8 * len(value) + 8)))],
+                       spacing=tk.SPACE_2, tight=True) for label, value, name in pairs],
+               wrap=True, spacing=tk.SPACE_5, run_spacing=tk.SPACE_1),
+        bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"), data=data,
+        padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2))
 
 
 def labeled(ui: Ui, label: str, value: str) -> ft.Row:

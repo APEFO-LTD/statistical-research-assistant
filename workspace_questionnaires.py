@@ -1176,16 +1176,25 @@ class ImportPage:
         actions.append(wc.button(ui, ui.t("imp.create_draft"), self._create_draft,
                                  kind="primary", icon=ft.Icons.CHECK,
                                  disabled=bool(keys), tooltip=reason, data="imp-create-draft"))
+        name = wc.text(ui, summary, tk.TYPE_LABEL, weight=ft.FontWeight.W_600)
         said = [wc.caption(ui, counts, data="imp-counts" if self.fills else None)]
         if reason:
             said.append(wc.caption(ui, reason))
-        return ft.Container(ft.Row([
-            ft.Column([wc.text(ui, summary, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
-                       ft.Row(said, wrap=True, spacing=tk.SPACE_3, run_spacing=0,
-                              data="imp-footer-status")],
-                      spacing=2, expand=True),
-            *actions,
-        ], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        if self.app.content_width < 860:
+            # A small window: the words above the buttons, on a line each, and
+            # the counts in the page (beside the buttons they grew to ten lines).
+            line = ft.Row([name, ft.Container(wc.caption(ui, reason or counts, max_lines=1),
+                                              tooltip=reason or counts, expand=True)],
+                          spacing=tk.SPACE_3, data="imp-footer-status")
+            content = ft.Column([line, ft.Row(actions, spacing=tk.SPACE_2, wrap=True)],
+                                spacing=tk.SPACE_1)
+        else:
+            content = ft.Row([
+                ft.Column([name, ft.Row(said, wrap=True, spacing=tk.SPACE_3, run_spacing=0,
+                                        data="imp-footer-status")], spacing=2, expand=True),
+                *actions], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        return ft.Container(
+            content,
             bgcolor=ui.p.surface, border=ft.Border(top=ft.BorderSide(1, ui.p.border)),
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_2),
             data="imp-footer")

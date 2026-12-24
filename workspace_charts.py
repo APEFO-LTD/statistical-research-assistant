@@ -143,7 +143,7 @@ class ChartStudioPage:
             body = [wc.notice(ui, ui.t(key, **params), "warning", actions=actions,
                               data="chart-unavailable")]
             return app.constrained(ft.Column([header, top, *body], spacing=tk.SPACE_4),
-                                   tk.CONTENT_MAX_WIDTH + 200)
+                                   wide=True)
         controls = [header, top, self._views(entry, state), self._kinds(state),
                     self._editor(entry, state)]
         if self.error:
@@ -155,7 +155,7 @@ class ChartStudioPage:
                                    else ui.t("chart.not_saved"), data="chart-saved-note"))
         return app.constrained(ft.Column(controls, spacing=tk.SPACE_4,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-                               tk.CONTENT_MAX_WIDTH + 200)
+                               wide=True)
 
     def _views(self, entry, state) -> ft.Control:
         ui = self.app.ui

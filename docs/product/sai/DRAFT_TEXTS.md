@@ -563,3 +563,132 @@ The card *Several answers* on the Data page, the form of the analysis, and what 
 | `task.title_answers` | Answers: {label} | Atbildes: {label} | Ответы: {label} |
 | `export.change.sets_left_out` | Questions with several answers that an SPSS file cannot hold as a set, or that you have not confirmed: {names}. Their columns are in the file. | Jautājumi ar vairākām atbildēm, ko SPSS fails nevar glabāt kā kopu vai ko neesat apstiprinājis: {names}. To kolonnas failā ir. | Вопросы с несколькими ответами, которые файл SPSS не может хранить как набор или которые вы не подтвердили: {names}. Их столбцы в файле есть. |
 | `export.change.set_rules` | Of a question with several answers ({names}) an SPSS file holds the columns, the question and the code for “selected”. What an empty row means and who was asked is only in the codebook. | No jautājuma ar vairākām atbildēm ({names}) SPSS fails glabā kolonnas, jautājumu un kodu “izvēlēta”. Ko nozīmē tukša rinda un kam jautāts, ir tikai kodu grāmatā. | О вопросе с несколькими ответами ({names}) файл SPSS хранит столбцы, вопрос и код «выбран». Что значит пустая строка и кому задавали вопрос, есть только в кодовой книге. |
+| `role.by_groups` | Also for each group of (optional) | Arī katrai grupai pēc (pēc izvēles) | Также для каждой группы по (по желанию) |
+| `answers.by_groups` | Also for each group of | Arī katrai grupai pēc | Также для каждой группы по |
+| `answers.by_groups.none` | (no groups) | (bez grupām) | (без групп) |
+| `answers.by_groups.hint` | To describe groups side by side, confirm the level of a grouping variable on Variables. | Lai aprakstītu grupas līdzās, skatā Mainīgie apstipriniet grupu mainīgā mērījumu līmeni. | Чтобы описать группы рядом, подтвердите уровень группирующей переменной на вкладке «Переменные». |
+| `answers.need.groups` | “{name}” has {count} different values. Choose a variable with at most {most} groups. | Mainīgajam “{name}” ir dažādas vērtības: {count}. Izvēlieties mainīgo, kurā grupu nav vairāk par {most}. | У «{name}» разных значений: {count}. Выберите переменную, в которой групп не больше {most}. |
+| `task.title_answers_by` | Answers: {label} · by {group} | Atbildes: {label} · pēc {group} | Ответы: {label} · по {group} |
+
+## The questionnaire workspace (D45)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `q.start.title` | Start a questionnaire | Sākt anketu | Начать анкету |
+| `q.start.blank` | Empty questionnaire | Tukša anketa | Пустая анкета |
+| `q.drafts` | Continue a draft | Turpināt melnrakstu | Продолжить черновик |
+| `q.drafts.none` | No drafts yet. What you write is saved here by itself. | Melnrakstu vēl nav. Tas, ko rakstāt, šeit saglabājas pats. | Черновиков пока нет. То, что вы пишете, сохраняется здесь само. |
+| `q.drafts.unread` | Draft files that could not be read (they were left as they are): {names} | Melnrakstu faili, ko neizdevās nolasīt (tie atstāti neskarti): {names} | Файлы черновиков, которые не удалось прочитать (они не тронуты): {names} |
+| `q.drafts.continue` | Continue | Turpināt | Продолжить |
+| `q.drafts.saved` | saved {when} | saglabāts {when} | сохранён {when} |
+| `q.drafts.delete` | Delete the draft | Dzēst melnrakstu | Удалить черновик |
+| `q.drafts.delete_body` | The draft “{title}” ({questions}) will be deleted. Published questionnaires and their responses stay. | Melnraksts “{title}” ({questions}) tiks dzēsts. Publicētās anketas un to atbildes paliek. | Черновик «{title}» ({questions}) будет удалён. Опубликованные анкеты и их ответы останутся. |
+| `q.all` | All questionnaires | Visas anketas | Все анкеты |
+| `q.state.saved` | Saved on this computer | Saglabāta šajā datorā | Сохранена на этом компьютере |
+| `q.state.new` | New: nothing to save yet | Jauna: vēl nav ko saglabāt | Новая: сохранять пока нечего |
+| `q.state.unsaved` | Not saved: {error} | Nav saglabāta: {error} | Не сохранена: {error} |
+| `q.state.published` | Published as version {version}; a change starts version {next} | Publicēta kā {version}. versija; izmaiņas sāk {next}. versiju | Опубликована как версия {version}; изменение начнёт версию {next} |
+| `q.mode.build` | Build | Veidot | Составить |
+| `q.mode.logic` | Logic | Nosacījumi | Условия |
+| `q.mode.preview` | Preview | Priekšskatīt | Просмотр |
+| `q.mode.responses` | Responses | Atbildes | Ответы |
+| `q.to_correct` | To correct: {count} | Jāizlabo: {count} | Исправить: {count} |
+| `q.to_correct_tip` | Go to the first one | Iet uz pirmo | Перейти к первому |
+| `q.start_item` | Title and information | Nosaukums un informācija | Название и информация |
+| `q.start_body` | The participants read this before the first question: who asks, what for, how long it takes, what happens with the answers. | Dalībnieki to izlasa pirms pirmā jautājuma: kas jautā, kādam nolūkam, cik ilgi tas aizņem un kas notiek ar atbildēm. | Участники читают это перед первым вопросом: кто спрашивает, зачем, сколько времени это займёт и что будет с ответами. |
+| `q.find` | Find | Atrast | Найти |
+| `q.only_problems` | Only those to correct | Tikai labojamie | Только с ошибками |
+| `q.no_match` | No question matches. | Neviens jautājums neatbilst. | Ни один вопрос не подходит. |
+| `q.position` | Question {number} of {count} | {number}. jautājums no {count} | Вопрос {number} из {count} |
+| `q.previous` | Previous | Iepriekšējais | Предыдущий |
+| `q.next` | Next | Nākamais | Следующий |
+| `q.add_kind` | Add a question of this type | Pievienot šāda veida jautājumu | Добавить вопрос такого типа |
+| `q.add_here` | Add a question after this one | Pievienot jautājumu aiz šī | Добавить вопрос после этого |
+| `q.deleted` | Deleted: “{prompt}”. | Dzēsts: “{prompt}”. | Удалён: «{prompt}». |
+| `q.deleted_rules` | Questions that had a rule about it and are shown to everyone now: {numbers}. | Jautājumi, kuru nosacījums bija par to un kurus tagad rāda visiem: {numbers}. | Вопросы, условие которых было о нём и которые теперь видят все: {numbers}. |
+| `q.undo` | Undo | Atsaukt | Отменить |
+| `q.codes` | Codes and labels | Kodi un etiķetes | Коды и подписи |
+| `q.codes.body` | The code goes into the data; the respondent reads the label. | Kods nonāk datos; respondents lasa etiķeti. | Код попадает в данные; респондент читает подпись. |
+| `q.code` | Code | Kods | Код |
+| `q.code.label` | Label of {code} | Etiķete: {code} | Подпись для {code} |
+| `q.code.add` | Add a code | Pievienot kodu | Добавить код |
+| `q.code.remove` | Remove the code {code} | Noņemt kodu {code} | Убрать код {code} |
+| `q.code.twice` | Two answers have the code {code}. The scale is saved when every code is there once. | Divām atbildēm ir kods {code}. Skala tiks saglabāta, kad katrs kods būs vienreiz. | У двух ответов код {code}. Шкала сохранится, когда каждый код будет один раз. |
+| `q.scale.here` | Use for this question | Lietot šim jautājumam | Для этого вопроса |
+| `q.scale.section` | Use in the whole section | Lietot visā sadaļā | Во всём разделе |
+| `q.more` | More settings | Citi iestatījumi | Другие настройки |
+| `q.more.body` | Variable name, section, page, scoring | Mainīgā nosaukums, sadaļa, lapa, punktu skaitīšana | Имя переменной, раздел, страница, подсчёт баллов |
+| `q.new_section` | Start a section here | Sākt sadaļu šeit | Начать раздел здесь |
+| `q.new_section_name` | New section | Jauna sadaļa | Новый раздел |
+| `q.new_page` | Start a page here | Sākt lapu šeit | Начать страницу здесь |
+| `q.join_page` | Join with the page before | Apvienot ar iepriekšējo lapu | Объединить с предыдущей страницей |
+| `q.page` | Page {number} | {number}. lapa | Страница {number} |
+| `q.page_title` | Title of page {number} | {number}. lapas virsraksts | Заголовок страницы {number} |
+| `q.scale_id` | Belongs to the scale | Pieder skalai | Относится к шкале |
+| `q.scale_id_hint` | A short name, e.g. calm | Īss nosaukums, piem., calm | Короткое имя, напр. calm |
+| `q.reverse` | Reverse-keyed: a high answer means less of what the scale measures | Apgrieztais: augsta atbilde nozīmē mazāk no tā, ko skala mēra | Обратный пункт: высокий ответ значит меньше того, что измеряет шкала |
+| `q.missing.DK` | Offer “I do not know”, with this label | Piedāvāt “Nezinu” ar šo etiķeti | Предлагать «Не знаю» с этой подписью |
+| `q.missing.PNA` | Offer “I prefer not to answer”, with this label | Piedāvāt “Nevēlos atbildēt” ar šo etiķeti | Предлагать «Не хочу отвечать» с этой подписью |
+| `q.anchor.min` | Label of the lowest answer | Zemākās atbildes etiķete | Подпись самого низкого ответа |
+| `q.anchor.max` | Label of the highest answer | Augstākās atbildes etiķete | Подпись самого высокого ответа |
+| `q.beside` | Respondent’s view beside | Respondenta skats līdzās | Вид респондента рядом |
+| `q.keys` | Keys: Alt+↑ / Alt+↓ previous / next question · Alt+Shift+↑ / ↓ move it | Taustiņi: Alt+↑ / Alt+↓ iepriekšējais / nākamais jautājums · Alt+Shift+↑ / ↓ pārvietot to | Клавиши: Alt+↑ / Alt+↓ предыдущий / следующий вопрос · Alt+Shift+↑ / ↓ переместить его |
+| `q.logic.title` | Who sees which question | Kas redz kuru jautājumu | Кто видит какой вопрос |
+| `q.logic.body` | A question without a rule is shown to everyone. A rule looks at the answer to one earlier question; a question that is not shown has no answer. | Jautājumu bez nosacījuma rāda visiem. Nosacījums skatās uz atbildi vienā agrākā jautājumā; jautājumam, ko nerāda, nav atbildes. | Вопрос без условия видят все. Условие смотрит на ответ на один более ранний вопрос; у вопроса, который не показан, нет ответа. |
+| `q.logic.none` | Every question is shown to everyone. | Visus jautājumus rāda visiem. | Все вопросы видят все. |
+| `q.logic.shown_if` | is shown only if | rāda tikai, ja | показывается, только если |
+| `q.logic.add` | Add a rule for | Pievienot nosacījumu jautājumam | Добавить условие для вопроса |
+| `q.logic.open` | Open question {number} | Atvērt {number}. jautājumu | Открыть вопрос {number} |
+| `q.logic.change` | Change the rule | Mainīt nosacījumu | Изменить условие |
+| `q.logic.done` | Done | Gatavs | Готово |
+| `q.logic.never` | No answer fulfils this rule: nobody would see the question. | Neviena atbilde neizpilda šo nosacījumu: jautājumu neviens neredzētu. | Ни один ответ не выполняет это условие: вопрос никто не увидит. |
+| `q.logic.never_after` | Question {number}, on which it depends, is never shown. | {number}. jautājumu, no kura tas atkarīgs, nekad nerāda. | Вопрос {number}, от которого он зависит, никогда не показывается. |
+| `q.preview.again` | Start again | Sākt no jauna | Начать заново |
+| `q.preview.note` | A trial: nothing that is answered here is saved. | Izmēģinājums: nekas, kas šeit atbildēts, netiek saglabāts. | Проба: ничего из того, что здесь отвечено, не сохраняется. |
+| `q.preview.end` | The questionnaire ends here. | Anketa šeit beidzas. | Здесь анкета заканчивается. |
+| `q.responses.body` | Publishing fixes a questionnaire as a version on this computer; responses are collected here. Nothing is online: this program has no online survey. | Publicēšana nostiprina anketu kā versiju šajā datorā; atbildes vāc šeit. Nekas nav tiešsaistē: šai programmai nav tiešsaistes aptaujas. | Публикация закрепляет анкету как версию на этом компьютере; ответы собираются здесь. В интернете ничего нет: онлайн-опроса в программе нет. |
+| `q.version` | Version {number} | {number}. versija | Версия {number} |
+| `q.version_of` | Versions of this questionnaire | Šīs anketas versijas | Версии этой анкеты |
+| `q.version_none` | This questionnaire is not published yet. Publish it to collect responses. | Šī anketa vēl nav publicēta. Publicējiet to, lai vāktu atbildes. | Эта анкета ещё не опубликована. Опубликуйте её, чтобы собирать ответы. |
+| `q.published_on` | published {date} | publicēta {date} | опубликована {date} |
+| `q.new_version` | Make a new version | Veidot jaunu versiju | Создать новую версию |
+| `q.new_version_tip` | Opens a draft with the same questions. The published version and its responses stay as they are. | Atver melnrakstu ar tiem pašiem jautājumiem. Publicētā versija un tās atbildes paliek, kādas ir. | Открывает черновик с теми же вопросами. Опубликованная версия и её ответы останутся как есть. |
+| `qcheck.title_short` | The title needs at least {least} characters. | Nosaukumā jābūt vismaz {least} rakstzīmēm. | В названии должно быть не меньше {least} знаков. |
+| `qcheck.title_long` | The title has {count} characters; at most {most} are possible. | Nosaukumā rakstzīmju: {count}; iespējams ne vairāk kā {most}. | В названии знаков: {count}; возможно не больше {most}. |
+| `qcheck.description_long` | The information has {count} characters; at most {most} are possible. | Informācijā rakstzīmju: {count}; iespējams ne vairāk kā {most}. | В информации знаков: {count}; возможно не больше {most}. |
+| `qcheck.none` | There is no question yet. | Jautājumu vēl nav. | Вопросов пока нет. |
+| `qcheck.many` | There are {count} questions; at most {most} are possible. | Jautājumu: {count}; iespējams ne vairāk kā {most}. | Вопросов: {count}; возможно не больше {most}. |
+| `qcheck.page_order` | The pages must follow one another, from page 1. | Lapām jāseko citai pēc citas, sākot ar 1. | Страницы должны идти подряд, начиная с первой. |
+| `qcheck.key` | The variable name “{key}” cannot be used: begin with a letter A–Z, then letters, digits and _. | Mainīgā nosaukumu “{key}” nevar lietot: sāciet ar burtu A–Z, tad burti, cipari un _. | Имя переменной «{key}» не подходит: начните с буквы A–Z, дальше буквы, цифры и _. |
+| `qcheck.key_taken` | Another question has the variable name “{key}” already. | Mainīgā nosaukums “{key}” jau ir citam jautājumam. | Имя переменной «{key}» уже есть у другого вопроса. |
+| `qcheck.prompt_short` | Write the question. | Ierakstiet jautājumu. | Напишите вопрос. |
+| `qcheck.prompt_long` | The question has {count} characters; at most {most} are possible. | Jautājumā rakstzīmju: {count}; iespējams ne vairāk kā {most}. | В вопросе знаков: {count}; возможно не больше {most}. |
+| `qcheck.kind` | Choose the answer type (now: {kind}). | Izvēlieties atbildes veidu (tagad: {kind}). | Выберите тип ответа (сейчас: {kind}). |
+| `qcheck.options_count` | A question has {least} to {most} choices; here there are {count}. | Jautājumam ir no {least} līdz {most} izvēlēm; šeit to ir {count}. | У вопроса от {least} до {most} вариантов; здесь их {count}. |
+| `qcheck.option_empty` | One choice is empty. | Viena izvēle ir tukša. | Один вариант пустой. |
+| `qcheck.option_long` | The choice “{option}…” is longer than {most} characters. | Izvēle “{option}…” ir garāka par {most} rakstzīmēm. | Вариант «{option}…» длиннее {most} знаков. |
+| `qcheck.option_twice` | The choice “{option}” is there twice. | Izvēle “{option}” ir divreiz. | Вариант «{option}» повторяется. |
+| `qcheck.options_extra` | This answer type has no choices. | Šim atbildes veidam nav izvēļu. | У этого типа ответа нет вариантов. |
+| `qcheck.none_option` | “{option}” must be one of the choices. | “{option}” jābūt starp izvēlēm. | «{option}» должно быть среди вариантов. |
+| `qcheck.consent_required` | A consent must be required. | Piekrišanai jābūt obligātai. | Согласие должно быть обязательным. |
+| `qcheck.consent_rule` | A consent is asked of everyone; it cannot have a rule. | Piekrišanu jautā visiem; tai nevar būt nosacījuma. | Согласие спрашивают у всех; условия у него быть не может. |
+| `qcheck.section_long` | The name of the section is longer than {most} characters. | Sadaļas nosaukums ir garāks par {most} rakstzīmēm. | Название раздела длиннее {most} знаков. |
+| `qcheck.page_title_long` | The title of the page is longer than {most} characters. | Lapas virsraksts ir garāks par {most} rakstzīmēm. | Заголовок страницы длиннее {most} знаков. |
+| `qcheck.page_title_differs` | Page {page} has the title “{title}” already. | {page}. lapai jau ir virsraksts “{title}”. | У страницы {page} уже есть заголовок «{title}». |
+| `qcheck.scale_id` | The scale name “{name}” cannot be used: begin with a letter A–Z, then letters, digits and _. | Skalas nosaukumu “{name}” nevar lietot: sāciet ar burtu A–Z, tad burti, cipari un _. | Имя шкалы «{name}» не подходит: начните с буквы A–Z, дальше буквы, цифры и _. |
+| `qcheck.reverse_kind` | Only a rating can be reverse-keyed. | Apgriezts var būt tikai vērtējums. | Обратным может быть только вопрос с оценкой. |
+| `qcheck.reverse_scale` | Say to which scale the reverse-keyed item belongs. | Norādiet, kurai skalai apgrieztais jautājums pieder. | Укажите, к какой шкале относится обратный пункт. |
+| `qcheck.labels_extra` | This answer type has no codes with labels. | Šim atbildes veidam nav kodu ar etiķetēm. | У этого типа ответа нет кодов с подписями. |
+| `qcheck.codes_count` | A scale of your own has {least} to {most} codes; here there are {count}. | Savai skalai ir no {least} līdz {most} kodiem; šeit to ir {count}. | У своей шкалы от {least} до {most} кодов; здесь их {count}. |
+| `qcheck.code` | The code “{code}” must be a whole number from −100 to 100. | Kodam “{code}” jābūt veselam skaitlim no −100 līdz 100. | Код «{code}» должен быть целым числом от −100 до 100. |
+| `qcheck.labels_missing` | Give each of the {count} answers a label, or none of them. | Dodiet etiķeti katrai no {count} atbildēm vai nevienai. | Дайте подпись каждому из {count} ответов или ни одному. |
+| `qcheck.label` | The answer {code} needs a label of 1 to {most} characters. | Atbildei {code} vajag etiķeti ar 1–{most} rakstzīmēm. | Ответу {code} нужна подпись от 1 до {most} знаков. |
+| `qcheck.labels_same` | Two answers have the label “{label}”. | Divām atbildēm ir etiķete “{label}”. | У двух ответов подпись «{label}». |
+| `qcheck.missing_options` | “I do not know” and “I prefer not to answer” need labels that differ, up to 100 characters. | “Nezinu” un “Nevēlos atbildēt” vajag dažādas etiķetes, ne garākas par 100 rakstzīmēm. | Для «Не знаю» и «Не хочу отвечать» нужны разные подписи, не длиннее 100 знаков. |
+| `qcheck.missing_key` | Rename the question “{key}”: the program needs this name itself. | Pārdēvējiet jautājumu “{key}”: šis nosaukums vajadzīgs programmai. | Переименуйте вопрос «{key}»: это имя нужно самой программе. |
+| `qcheck.anchor_long` | The label of the lowest or the highest answer is longer than {most} characters. | Zemākās vai augstākās atbildes etiķete ir garāka par {most} rakstzīmēm. | Подпись самого низкого или самого высокого ответа длиннее {most} знаков. |
+| `qcheck.rule` | The rule cannot be read. Set it again. | Nosacījumu nevar nolasīt. Iestatiet to vēlreiz. | Условие не читается. Задайте его заново. |
+| `qcheck.rule_parent` | The rule is about “{question}”, which is not among the questions before this one. | Nosacījums ir par “{question}”, kura nav starp jautājumiem pirms šī. | Условие — о «{question}», которого нет среди вопросов перед этим. |
+| `qcheck.rule_kind` | A rule needs a question with a choice or a number; “{question}” has none. | Nosacījumam vajag jautājumu ar izvēli vai skaitli; “{question}” tāds nav. | Условию нужен вопрос с выбором или числом; «{question}» не такой. |
+| `qcheck.rule_operator` | For a choice only = and ≠ are possible. | Izvēlei iespējams tikai = un ≠. | Для выбора возможны только = и ≠. |
+| `qcheck.rule_value` | The rule needs an answer that the question has (now: “{value}”). | Nosacījumam vajag atbildi, kāda jautājumam ir (tagad: “{value}”). | Условию нужен ответ, который есть у вопроса (сейчас: «{value}»). |

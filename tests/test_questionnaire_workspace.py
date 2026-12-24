@@ -181,6 +181,22 @@ class BuildTests(Base):
         self.assertEqual((page.selected, page.draft[1]["kind"], page.draft[1].get("scale_id")),
                          (1, "likert5", None))
 
+    def test_a_question_is_added_with_its_type(self):
+        ws, page = self.opened()
+        ws.click("q-item-4")
+        ws.click("q-add-multiple_choice")
+        made = page.draft[5]
+        self.assertEqual((made["kind"], made["options"], page.selected),
+                         ("multiple_choice", [], 5))
+        self.assertNotIn("scale_id", made)
+        self.assertFalse(made.get("value_labels"))
+        # Of the kind there already is, it is another item of the same scale.
+        ws.click("q-item-4")
+        ws.click("q-add-rating_scale")
+        self.assertEqual((page.draft[5]["key"], page.draft[5]["value_labels"]), ("calm_4", AGREE))
+        ws.key("Enter", ctrl=True)
+        self.assertEqual(len(page.draft), 7, "no key adds a question")
+
     def test_a_copy_has_a_name_of_its_own(self):
         ws, page = self.opened()
         ws.click("q-item-2")

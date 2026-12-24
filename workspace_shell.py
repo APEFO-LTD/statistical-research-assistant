@@ -1495,6 +1495,8 @@ class HomePage:
                            on_click=self._sample, col=cols, data="home-sample"),
         ], spacing=tk.SPACE_4, run_spacing=tk.SPACE_4)
         self._equalize(tiles)
+        # What can be continued: only what there is (docs D45). A new user had
+        # two cards that said "none yet".
         continue_cards: list[ft.Control] = []
         if s.has_data:
             pending = s.pending_levels()
@@ -1516,27 +1518,37 @@ class HomePage:
                 await app.load_path(path)
             return open_recent
 
-        recent_rows: list[ft.Control] = [
-            wc.button(ui, Path(path).name, opener(path), kind="quiet", icon=ft.Icons.HISTORY,
-                      tooltip=path)
-            for path in recent
-        ] or [wc.caption(ui, ui.t("home.recent_none"))]
-        continue_cards.append(wc.card(
-            ui, recent_rows + [wc.caption(ui, ui.t("home.recent_note"))],
-            title=ui.t("home.recent"), col={"xs": 12, "md": 6, "lg": 4}, data="home-recent"))
-        surveys = self._saved_surveys()
-        survey_rows: list[ft.Control] = [
-            ft.Row([ft.Icon(ft.Icons.ASSIGNMENT_OUTLINED, size=18, color=ui.p.text_secondary),
-                    wc.text(ui, title, max_lines=1),
-                    wc.caption(ui, count_text(ui.language, count, "responses"))],
-                   spacing=tk.SPACE_2)
-            for title, count in surveys[:5]
-        ] or [wc.caption(ui, ui.t("home.saved_none"))]
-        continue_cards.append(wc.card(
-            ui, survey_rows, title=ui.t("home.saved"), col={"xs": 12, "md": 6, "lg": 4},
-            actions=[wc.button(ui, ui.t("nav.questionnaires"),
-                               lambda e: app.navigate("questionnaires"), kind="quiet")],
-            data="home-saved"))
+        if recent:
+            continue_cards.append(wc.card(
+                ui, [*(wc.button(ui, Path(path).name, opener(path), kind="quiet",
+                                 icon=ft.Icons.HISTORY, tooltip=path) for path in recent),
+                     wc.caption(ui, ui.t("home.recent_note"))],
+                title=ui.t("home.recent"), col={"xs": 12, "md": 6, "lg": 4}, data="home-recent"))
+        drafts, surveys = self._drafts(), self._saved_surveys()
+        if drafts or surveys:
+            rows = [ft.Row([
+                ft.Icon(ft.Icons.EDIT_NOTE, size=18, color=ui.p.text_secondary),
+                ft.Container(wc.text(ui, draft.title or ui.t("q.untitled"), max_lines=1),
+                             expand=True),
+                wc.button(ui, ui.t("next.continue_draft"),
+                          lambda e, i=draft.id: self._continue_draft(i), kind="quiet",
+                          data=f"home-draft-{number}")], spacing=tk.SPACE_2)
+                for number, draft in enumerate(drafts[:3])]
+            rows += [ft.Row([
+                ft.Icon(ft.Icons.ASSIGNMENT_OUTLINED, size=18, color=ui.p.text_secondary),
+                ft.Container(wc.text(ui, title, max_lines=1), expand=True),
+                wc.caption(ui, count_text(ui.language, count, "responses"))],
+                spacing=tk.SPACE_2) for title, count in surveys[:5]]
+            continue_cards.append(wc.card(
+                ui, rows, title=ui.t("home.saved"), col={"xs": 12, "md": 6, "lg": 4},
+                actions=[wc.button(ui, ui.t("nav.questionnaires"),
+                                   lambda e: app.navigate("questionnaires"), kind="quiet")],
+                data="home-saved"))
+        going = [wc.heading(ui, ui.t("home.continue"), tk.TYPE_TITLE_M),
+                 ft.ResponsiveRow(continue_cards, spacing=tk.SPACE_4, run_spacing=tk.SPACE_4)] \
+            if continue_cards else []
+        if not recent:
+            going.append(wc.caption(ui, ui.t("home.recent_none"), data="home-recent"))
         how = []
         if not self.hide_onboarding:
             steps = ft.ResponsiveRow([
@@ -1566,12 +1578,23 @@ class HomePage:
                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
             wc.heading(ui, ui.t("home.start"), tk.TYPE_TITLE_M, data="home-start"),
             tiles,
-            *how,
-            wc.heading(ui, ui.t("home.continue"), tk.TYPE_TITLE_M),
-            ft.ResponsiveRow(continue_cards, spacing=tk.SPACE_4, run_spacing=tk.SPACE_4),
+            *how, *going,
             wc.notice(ui, ui.t("home.privacy"), "neutral", data="home-privacy"),
-        ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-        return app.constrained(body)
+        ], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        return app.constrained(body, wide=True)
+
+    def _drafts(self) -> list:
+        """The questionnaires that are being written, of the open project or,
+        without one, all of them."""
+        from questionnaire_drafts import list_drafts
+
+        if self.app.projects.active:
+            return self.app.pages["questionnaires"].project_drafts()
+        return list_drafts(self.app.survey_root)[0]
+
+    def _continue_draft(self, draft_id: str) -> None:
+        self.app.pages["questionnaires"].open_draft(draft_id)
+        self.app.navigate("questionnaires")
 
     def _continue(self) -> list[ft.Control]:
         """Stage 37 (#68): back to the project and page of the last session,
@@ -1602,18 +1625,19 @@ class HomePage:
         columns = 4 if page_width >= 1200 else 2 if page_width >= 768 else 1
         if columns == 1:
             return
-        width = (self.app.content_width - tk.SPACE_4 * (columns - 1)) / columns
-        per_line = max(18, (width - 2 * tk.SPACE_5) / (7.6 * self.app.text_scale / 100))
+        width = (min(tk.WIDE_MAX_WIDTH, self.app.content_width)
+                 - tk.SPACE_4 * (columns - 1)) / columns
+        scale = self.app.text_scale / 100
+        per_line = max(18, (width - 2 * tk.SPACE_4) / (7.2 * scale))
+        title_line = max(12, (width - 2 * tk.SPACE_4 - wc.TILE_ICON - tk.SPACE_2) / (9.2 * scale))
         longest = 0
         for tile in tiles.controls:
-            texts = [c for c in tile.content.controls if isinstance(c, ft.Text)]
-            body = len(texts[-1].value) if texts else 0
-            title = len(texts[0].value) if texts else 0
-            lines = math.ceil(body / per_line) + 24 * (math.ceil(title * 1.25 / per_line) - 1) / 20
-            longest = max(longest, lines)
-        line = 20 * self.app.text_scale / 100
-        height = (2 * tk.SPACE_5 + 40 + 24 * self.app.text_scale / 100 + tk.CONTROL_HEIGHT
-                  + 4 * tk.SPACE_3 + tk.SPACE_1 + line * longest + 4)
+            head, body = tile.content.controls[:2]
+            title = head.controls[1].content.value
+            lines = math.ceil(len(body.value) / per_line)
+            higher = max(0, 24 * scale * math.ceil(len(title) / title_line) - wc.TILE_ICON)
+            longest = max(longest, 20 * scale * lines + higher)
+        height = 2 * tk.SPACE_4 + wc.TILE_ICON + tk.CONTROL_HEIGHT + 2 * tk.SPACE_2 + longest + 4
         for tile in tiles.controls:
             tile.height = int(height)
 
@@ -1704,6 +1728,7 @@ class DataPage:
     # SAI Phase 6 (D21): more variables than this are shown a page at a time
     # (adaptive UX specification §3.5, "50 rows/page" with a search).
     DICTIONARY_PAGE = 50
+    ONE_ROW = 1000                   # from here a search and its filters share a row (D45)
     # SAI Phase 6 (D22): the dictionary's filters (§3.5, "filter chips"):
     # facts of the file and what is still to confirm. None of them is a
     # measurement level, which the researcher confirms (the specification's
@@ -1827,14 +1852,19 @@ class DataPage:
                  ui.t("data.dict.range_found", first=first, last=last, found=found,
                       total=len(names)) if narrowed else
                  ui.t("data.dict.range", first=first, last=last, total=len(names)))
+        hint = wc.caption(ui, search_hint(ui, names, "data.dict.search_hint"))
+        said = wc.text(ui, shown, tk.TYPE_LABEL, color=ui.p.text_secondary,
+                       data="data-dictionary-range")
+        if self.app.content_width >= self.ONE_ROW:
+            return ft.Column([
+                ft.Row([field, ft.Container(self._dictionary_filters(), expand=True)],
+                       spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.END),
+                ft.Row([said, ft.Container(hint, expand=True)], spacing=tk.SPACE_4,
+                       vertical_alignment=ft.CrossAxisAlignment.CENTER)], spacing=tk.SPACE_2)
         return ft.Column([
-            ft.Row([field, ft.Container(wc.caption(ui, search_hint(
-                ui, names, "data.dict.search_hint")), expand=True)],
-                   spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            self._dictionary_filters(),
-            wc.text(ui, shown, tk.TYPE_LABEL, color=ui.p.text_secondary,
-                    data="data-dictionary-range"),
-        ], spacing=tk.SPACE_2)
+            ft.Row([field, ft.Container(hint, expand=True)], spacing=tk.SPACE_3,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            self._dictionary_filters(), said], spacing=tk.SPACE_2)
 
     def _dictionary_pages(self, page: int, found: int) -> ft.Control:
         """Below the rows, where a page read to its end leaves the eye: the
@@ -1904,15 +1934,11 @@ class DataPage:
                     app.projects.dataset_id,
                     on_select=self._on_source, width=300,
                     data="data-source"))
-        stats = ft.ResponsiveRow([
-            wc.stat(ui, ui.t("data.source"), source_name(ui.language, s.source_name),
-                    col={"xs": 12, "md": 6, "lg": 3}, max_lines=1, data="data-source-name"),
-            wc.stat(ui, ui.t("data.rows"), str(len(df)), col={"xs": 6, "md": 3, "lg": 3}),
-            wc.stat(ui, ui.t("data.variables"), str(len(df.columns)),
-                    col={"xs": 6, "md": 3, "lg": 3}),
-            wc.stat(ui, ui.t("data.missing"), str(s.missing_cells()),
-                    col={"xs": 12, "md": 6, "lg": 3}),
-        ], spacing=tk.SPACE_3, run_spacing=tk.SPACE_3)
+        stats = wc.facts(ui, [
+            (ui.t("data.source"), source_name(ui.language, s.source_name), "data-source-name"),
+            (ui.t("data.rows"), str(len(df)), None),
+            (ui.t("data.variables"), str(len(df.columns)), None),
+            (ui.t("data.missing"), str(s.missing_cells()), None)], data="data-facts")
         # SAI Phase 1 (audit N5): what the researcher must do first, the
         # variable dictionary, comes right after the summary. SAI Phase 3
         # (D14): each part of the work is a view of the page; the dataset's
@@ -1957,7 +1983,7 @@ class DataPage:
                         data=f"data-view-{name}-panel")
               for name, controls in views.items()),
             self._sample_picker(),
-        ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+        ], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH), wide=True)
 
     def handbook_article(self) -> str | None:
         """The article about the view on screen (D29)."""
@@ -2095,19 +2121,25 @@ class DataPage:
         # A disabled button says why, and what to do instead.
         reason = (ui.t("data.accept_none_left") if not pending else
                   None if self.accept_checked else ui.t("data.accept_tick_first"))
-        return ft.Column([
-            *([] if pinned else [wc.caption(ui, ui.t("data.accept_explain"))]),
-            ft.Row([
-                wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
-                            on_change=self._accept_checked, data="data-accept-confirm"),
-                wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
-                          disabled=not (self.accept_checked and pending), tooltip=reason,
-                          data="data-accept"),
-            ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        controls = [
+            wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
+                        on_change=self._accept_checked, data="data-accept-confirm"),
+            wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
+                      disabled=not (self.accept_checked and pending), tooltip=reason,
+                      data="data-accept")]
+        notes = [
             *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
             *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
-              if len(s.variables) > self.DICTIONARY_PAGE else []),
-        ], spacing=tk.SPACE_1 if pinned else tk.SPACE_2)
+              if len(s.variables) > self.DICTIONARY_PAGE else [])]
+        if pinned and self.app.content_width >= self.ONE_ROW:
+            # The bar takes its height from the rows above it (docs D45).
+            return ft.Row([*controls, ft.Column(notes, spacing=0, expand=True)],
+                          spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        return ft.Column([
+            *([] if pinned else [wc.caption(ui, ui.t("data.accept_explain"))]),
+            ft.Row(controls, wrap=True, spacing=tk.SPACE_3,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            *notes], spacing=tk.SPACE_1 if pinned else tk.SPACE_2)
 
     def _accept_pinned(self) -> bool:
         """SAI Phase 6 (D23): whether the bulk confirmation is in the bar

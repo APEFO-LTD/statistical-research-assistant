@@ -237,7 +237,7 @@ class ClassicSurveyExportTests(unittest.TestCase):
         self.assertEqual(frame["comment"].tolist(), answers)
 
     def test_both_interfaces_export_with_the_helper(self):
-        for module in ("survey_ui.py", "workspace_questionnaires.py"):
+        for module in ("survey_ui.py", "workspace_builder.py"):
             source = (ROOT / module).read_text(encoding="utf-8")
             self.assertIn("export_survey_responses", source, module)
             self.assertNotIn("save_survey_codebook", source, module)

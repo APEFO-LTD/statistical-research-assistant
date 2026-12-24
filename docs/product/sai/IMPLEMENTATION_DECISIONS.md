@@ -1027,3 +1027,49 @@ On 2026-12-23 the owner wrote that *SAYVIQ* is the current working public-facing
 - **Open, for the owner:** the name as a trademark, a company name and a domain (Q5). The website's own note still calls it a working candidate, and nothing is published under it.
 
 **Pinned by** `tests/test_product_identity.py` (one place; a simulated rename reaches everything; neither name is written elsewhere; the marks) and `tests/test_sai_brand.py` (the names as shown).
+
+## D45. A questionnaire workspace with room to work, and drafts that stay (owner)
+
+On 2026-12-24 the owner looked at preview.155 and asked for a more practical questionnaire workspace: content was held in a narrow column on wide screens, three panes were always there, the respondent's preview was much taller than the editor, controls were spread over long pages, and the import review showed little of what it is about. The restrained design, the palette and the navigation stay.
+
+**What was measured before** (synthetic questionnaires, 1366x768 with the open sidebar): the field for the wording was about 300 pixels wide; 3 of 10 questions were in view; the page was 1,882 pixels long with 10 questions and 13,718 with 52; the respondent's preview was cut at its right edge; the import showed one of 120 items, and the source stood below the list. On 1920x1080 the page left 200 pixels empty on each side. A draft lived only in memory: closing the program lost it.
+
+**Decisions**
+
+- **One questionnaire is open at a time, in one of four views.** *Build*: a compact list of the questions beside a wide editor. *Logic*: every rule in words, with the questions named, and what cannot hold. *Preview*: the respondent's view at desktop or phone width, on its own; it is a trial and saves nothing. *Responses*: the versions published on this computer, with collecting, export and analysis; the page says that nothing is online. The respondent's view beside the editor is a choice, offered where there is room.
+- **A page may fill the window.** The questionnaire workspace and an import under review scroll in parts; the title, the state, the views or steps and the main action stay in sight. All other pages scroll as a whole, and so does a window lower than 610 pixels.
+- **The width follows the work.** Text and forms keep 1,240 pixels; Home, Data, Results, Charts, questionnaires and imports use the window up to 1,760. Every page starts at the same left edge. Long sentences among wide content keep a line that reads well.
+- **What is written is a draft on disk at once.** Each draft is a file of its own beside the published questionnaires (`questionnaire_drafts.py`). The program opens the last one again, at its question and in its view. An import or a template opens beside it instead of replacing it; the question that was asked before replacing is asked only when a draft could not be saved. A draft belongs to the project it was written in.
+- **A published version never changes, and has a number.** A change after publishing starts the next version of the same questionnaire. The storage keeps the family, the number, the date and a fingerprint of the content in a table that older programs ignore (`survey_storage`); a questionnaire without it reads as version 1.
+- **What cannot be published is said where it is.** The checks are those of the validator, one message for each, at its question (`questionnaire_logic.problems`); a test holds the two together on 1,500 spoilt questionnaires. A rule that breaks when a question moves is named, not dropped. A question that no answer can lead to is named too; it may still be published.
+- **The rules stay what they were:** one earlier question, *equals*, *not equal*, *greater*, *less*. The values are chosen from the answers of that question.
+- **The import marks the open item on its page.** The reader already kept the region of every item; the page of the source is scrolled to it. OCR controls, the respondent's view and the classic importer open on request. None of the four confirmations of an import changed.
+- **A draft made from an import knows its source:** the instrument, the document's name and fingerprint, the pages, how it was read, and what the researcher confirmed. Its published version keeps that.
+- **No key adds a question.** *Ctrl+Enter* was tried and taken out: letters typed before the program answers would be lost or land in the wrong question. Alt with the arrows moves between questions, and with Shift moves the question.
+
+**What it took and what it gives** (`CountingWorkspace` on both versions; clicks and choices, plus fields typed):
+
+| Work | Before | Now |
+|---|---|---|
+| A questionnaire of ten questions, five of them on one scale in a section | 25 + 19 | 23 + 15 |
+| Reword question 26 of 52 | 1 + 1, after about 1,500 pixels of scrolling | 1 + 2 with *Find*, no scrolling |
+| One answer scale for all 52 questions | 3 | 3 |
+| A rule, and a look at all rules | 3 + 1; there was no overview | 4 |
+| Preview at two widths | 2, cut at the edge | 3 |
+| Publish and collect a response (without the answers) | 4, the list at the end of the page | 4 |
+| Export and analyze the responses | 2 | 2 |
+| Restart and go on | the draft was lost | 1; opens at question 26 |
+
+| In view at 1366x768 / 1920x1080 | Before | Now |
+|---|---|---|
+| Width of the wording field | 300 / 496 | 724 / 1,294 |
+| Questions of ten in the list | 3 / 5 | 9 / 10 |
+| Items of an import of 120 | 1 / 7 | 6 / 16 |
+
+The number of clicks did not fall much, and it was not made to fall by leaving decisions out. What changed is that less is hidden and nothing is lost. A page of 52 questions is drawn in 44 ms (50 before), and a letter takes 18 ms with its saving to disk (25 before, without).
+
+**Looked at** in pictures at 1366x768, 1440x900 and 1920x1080, at 125, 150 and 175% of a 1366x768 screen, in English, Latvian and Russian, light and dark, with the sidebar open and closed. This was done on Linux in a browser, not on a Windows desktop, and not with a screen reader.
+
+**Not in this decision:** the Analyze and Reports pages keep their layout; the project page keeps its width; drafts are not part of a project's backup (a questionnaire file carries one, D46); a draft that two windows edit at once is not merged, the last one saved stays.
+
+**Pinned by** `tests/test_questionnaire_workspace.py`, `tests/test_questionnaire_drafts.py`, `tests/test_import_workspace.py`, the checks `questionnaire-rapid-typing` and `questionnaire-120-item-60` in `tools/workspace_state_checks.py`, and the Windows journeys of the imports and of the responses, which now read the saved draft.

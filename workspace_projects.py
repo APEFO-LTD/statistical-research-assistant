@@ -106,17 +106,26 @@ class ProjectHub:
             chips.append(wc.chip(ui, ui.t("project.needs_attention", count=stale), "warning",
                                  icon=ft.Icons.UPDATE, on_click=lambda e: app.navigate("results"),
                                  data="project-stale"))
-        return wc.card(ui, [
-            wc.heading(ui, info.title, tk.TYPE_TITLE_S, data="project-current-title"),
-            wc.caption(ui, self._counts(info.counts)),
-            ft.Row(chips, wrap=True, spacing=tk.SPACE_2),
-            wc.caption(ui, ui.t("project.backup_note"), data="project-backup-note"),
-        ], title=ui.t("project.current"), actions=[
+        about = ft.Column([
+            ft.Row([wc.caption(ui, ui.t("project.current")),
+                    wc.heading(ui, info.title, tk.TYPE_TITLE_S, data="project-current-title"),
+                    wc.caption(ui, self._counts(info.counts)), *chips],
+                   wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_1,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            wc.caption(ui, ui.t("project.backup_note"), data="project-backup-note")],
+            spacing=tk.SPACE_1, expand=not app.compact)
+        actions = ft.Row([
+            wc.button(ui, ui.t("project.open_page"), lambda e: app.navigate("project"),
+                      icon=ft.Icons.FOLDER_OPEN_OUTLINED, data="project-open-current"),
             wc.button(ui, ui.t("project.backup"), wc.handler(self.backup, info.id, info.title),
-                      icon=ft.Icons.SAVE_ALT, data="project-backup-current"),
+                      kind="quiet", icon=ft.Icons.SAVE_ALT, data="project-backup-current"),
             wc.button(ui, ui.t("project.close"), self.close, kind="quiet",
-                      icon=ft.Icons.CLOSE, data="project-close"),
-        ], data="project-current", border=ui.p.accent)
+                      icon=ft.Icons.CLOSE, data="project-close")],
+            spacing=tk.SPACE_1, wrap=app.compact)
+        return wc.card(ui, [
+            ft.Column([about, actions], spacing=tk.SPACE_2) if app.compact else
+            ft.Row([about, actions], vertical_alignment=ft.CrossAxisAlignment.CENTER)],
+            data="project-current", border=ui.p.accent, padding=tk.SPACE_4)
 
     def _projects(self) -> ft.Control:
         app, ui, binding = self.app, self.app.ui, self.app.projects
@@ -160,7 +169,9 @@ class ProjectHub:
                       kind="quiet", icon=ft.Icons.RATE_REVIEW_OUTLINED,
                       data="project-review-package"),
         ]
-        content.append(ft.Row(footer, wrap=True, spacing=tk.SPACE_3,
+        # A checkbox takes the whole of a wrapping row: beside the others it
+        # stands only where all of them fit.
+        content.append(ft.Row(footer, wrap=app.content_width < 820, spacing=tk.SPACE_3,
                               vertical_alignment=ft.CrossAxisAlignment.CENTER))
         if projects and not binding.active:
             content.append(wc.caption(ui, ui.t("project.backup_note")))
@@ -179,7 +190,7 @@ class ProjectHub:
                             tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
                 [ft.Container(ft.Column(rows, spacing=tk.SPACE_2), padding=tk.SPACE_3)],
                 key="project-deleted", opened=self.opened, data="project-deleted"))
-        return wc.card(ui, content, data="project-list")
+        return wc.card(ui, content, data="project-list", padding=tk.SPACE_4)
 
     @staticmethod
     def _deleted_date(deleted) -> str:
