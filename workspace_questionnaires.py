@@ -12,8 +12,10 @@ from __future__ import annotations
 import asyncio
 import contextlib
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 import shutil
+import struct
 
 import flet as ft
 
@@ -250,6 +252,12 @@ class ImportPage:
         self.zoom = "fit"           # enlarged page view: fit, 150 or 200 (%)
         # Review wizard (Issue #31): source → shared scale → items → confirm.
         self.step = "source"
+        self.scroll_area: ft.Control | None = None     # what was read, beside the source
+        self._source_area: ft.Control | None = None
+        self.source_large = False
+        self.ocr_shown: bool | None = None     # the OCR row; None: if OCR read the document
+        self._show_place = False    # scroll the source to the selected item
+        self._source_top = False    # another page of the source: from its top
         self.filter = "all"         # items step: "all" or "attention"
         self.progress: str | None = None   # what the reading is doing now
         self.progress_done: tuple[int, int] | None = None  # OCR pages read, of how many
@@ -451,6 +459,7 @@ class ImportPage:
         self.step, self.filter, self.selected, self.list_page = "source", "all", None, 0
         self.page_number, self.scale_edits, self.scale_errors = 1, {}, {}
         self._page_cache, self._typed = {}, {}
+        self.ocr_shown, self._source_top = None, True
         self.scan, self.restored, self.restore_partial, self.error = (), None, False, None
         if session.instrument is not None:
             self.page_number = session.instrument.first_page or 1
@@ -724,7 +733,60 @@ class ImportPage:
                         data="imp-resume")]
 
     # ------------------------------------------------------------- build
+    SIDE_BY_SIDE = 900           # from here the source stands beside the items
+
+    @property
+    def fills(self) -> bool:
+        """A document under review fills the window: the source and what was
+        read from it scroll side by side, and the step, what is still open and
+        the main action stay in sight (docs D45). A small window scrolls as a
+        whole, with the source below."""
+        return (self.session.source is not None and not self.app.low
+                and self.app.content_width >= self.SIDE_BY_SIDE)
+
     def build(self) -> ft.Control:
+        self.scroll_area = None
+        return self._workspace() if self.fills else self._page_view()
+
+    def _workspace(self) -> ft.Control:
+        app, ui, s = self.app, self.app.ui, self.session
+        if self._locked(self.step):
+            self.step = "source"
+        bar = [wc.icon_button(ui, ft.Icons.ARROW_BACK, ui.t("nav.questionnaires"),
+                              lambda e: app.navigate("questionnaires"), data="imp-leave"),
+               ft.Container(wc.text(ui, f"{ui.t('imp.title')} · {s.filename}", tk.TYPE_TITLE_S,
+                                    max_lines=1), expand=True)]
+        if app.content_width >= 1000 and (link := workspace_handbook.link(app)):
+            bar.append(link)
+        bar.append(wc.button(ui, ui.t("imp.choose"), action=app.open_document_action,
+                             icon=ft.Icons.UPLOAD_FILE, disabled=self.busy, dense=True,
+                             data="imp-choose"))
+        body: list[ft.Control] = [ft.Row(bar, spacing=tk.SPACE_2,
+                                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                                         data="imp-toolbar")]
+        if s.instrument is not None:
+            body.append(self._stepper(dense=True))
+        if (status := self._status_line(slim=True)) is not None:
+            body.append(status)
+        head, content = self._items() if self.step == "items" else (None, {
+            "source": self._step_source, "scale": self._step_scale,
+            "confirm": self._step_confirm}[self.step]())
+        self.scroll_area = ft.Column([content], scroll=ft.ScrollMode.AUTO, expand=True,
+                                     horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                                     key=f"imp-area-{self.step}")
+        share = 0.62 if self.source_large else 0.42
+        width = int(app.content_width * share)
+        body.append(ft.Row([
+            ft.Container(self._source_beside(width - 2 * tk.SPACE_3 - 2), width=width,
+                         bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
+                         border_radius=ui.radius("card"), padding=tk.SPACE_3, data="imp-source"),
+            ft.Column([*([head] if head else []), self.scroll_area], spacing=tk.SPACE_2,
+                      expand=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)],
+            expand=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.STRETCH))
+        return ft.Column(body, spacing=tk.SPACE_2, expand=True,
+                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH, data="imp-workspace")
+
+    def _page_view(self) -> ft.Control:
         app, ui = self.app, self.app.ui
         header = wc.page_header(ui, ui.t("imp.title"), ui.t("imp.subtitle"),
                                 badge=workspace_handbook.link(app), actions=[
@@ -751,20 +813,12 @@ class ImportPage:
                  "items": self._step_items, "confirm": self._step_confirm}
         if self._locked(self.step):
             self.step = "source"
-        content = steps[self.step]()
-        source = self._source_pane()
-        if app.content_width >= 1100:
-            panes = ft.Row([ft.Container(source, width=int(app.content_width * 0.38)),
-                            ft.Container(content, expand=True)],
-                           vertical_alignment=ft.CrossAxisAlignment.START, spacing=tk.SPACE_4)
-        else:
-            panes = ft.Column([content, source], spacing=tk.SPACE_4)
         if self.session.instrument is not None:
             body.append(self._stepper())
-        body.append(panes)
+        body += [steps[self.step](), self._source_pane()]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-                               tk.CONTENT_MAX_WIDTH + 400)
+                               wide=True)
 
     # ------------------------------------------------- processing status
     def _unread_pages(self) -> tuple[list[int], str | None]:
@@ -872,9 +926,10 @@ class ImportPage:
                                      icon=ft.Icons.DELETE_OUTLINE, data="imp-discard"))
         return state, title, lines, tone, actions
 
-    def _status_line(self) -> ft.Control | None:
+    def _status_line(self, *, slim: bool = False) -> ft.Control | None:
         """One status line for reading, OCR, review and errors; announced to
-        screen readers when it changes."""
+        screen readers when it changes. ``slim``: a review says it in one or
+        two rows, above the work."""
         ui = self.app.ui
         found = self.processing_state()
         if found is None:
@@ -883,21 +938,31 @@ class ImportPage:
         bg, fg, icon = wc.TONES[tone]
         leading = (self._reading_indicator() if self.busy
                    else ft.Icon(icon, color=getattr(ui.p, fg), size=20))
-        texts: list[ft.Control] = [wc.text(ui, title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600,
-                                           data="imp-status-title")]
-        texts += [wc.text(ui, line, tk.TYPE_BODY, selectable=True, data=data)
-                  for data, line in lines]
-        column: list[ft.Control] = [ft.Row([leading, ft.Column(texts, spacing=2, expand=True)],
+        name = wc.text(ui, title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600,
+                       data="imp-status-title")
+        texts = [wc.text(ui, line, tk.TYPE_BODY, selectable=True, data=data)
+                 for data, line in lines]
+        slim = slim and state in ("found", "review", "ready")
+        if slim:
+            rows = [ft.Row(row, wrap=True, spacing=tk.SPACE_4, run_spacing=0)
+                    for row in ([name, *texts[:1]], texts[1:]) if row]
+        else:
+            rows = [name, *texts]
+        column: list[ft.Control] = [ft.Row([leading, ft.Column(rows, spacing=2, expand=True),
+                                            *(actions if slim else [])],
                                            spacing=tk.SPACE_3,
-                                           vertical_alignment=ft.CrossAxisAlignment.START)]
-        if actions:
+                                           vertical_alignment=ft.CrossAxisAlignment.CENTER if slim
+                                           else ft.CrossAxisAlignment.START)]
+        if actions and not slim:
             column.append(ft.Container(ft.Row(actions, wrap=True, spacing=tk.SPACE_2,
                                               vertical_alignment=ft.CrossAxisAlignment.CENTER),
                                        padding=ft.Padding.only(left=20 + tk.SPACE_3)))
         return ft.Semantics(live_region=True, content=ft.Container(
             ft.Column(column, spacing=tk.SPACE_2), bgcolor=getattr(ui.p, bg),
             border_radius=ui.radius("card"), padding=ft.Padding.symmetric(
-                horizontal=tk.SPACE_4, vertical=tk.SPACE_3), data="imp-status", key="imp-status"))
+                horizontal=tk.SPACE_3 if slim else tk.SPACE_4,
+                vertical=tk.SPACE_1 if slim else tk.SPACE_3),
+            data="imp-status", key="imp-status"))
 
     def _reading_indicator(self) -> ft.Control:
         """How far a reading is, without an endless animation.
@@ -1049,7 +1114,7 @@ class ImportPage:
             detail = ui.t("imp.status.confirmations", done=status["checks"], total=3)
         return f"{number}. {title} · {detail}"
 
-    def _stepper(self) -> ft.Control:
+    def _stepper(self, *, dense: bool = False) -> ft.Control:
         ui = self.app.ui
         status = self._status()
         steps, locked_any = [], False
@@ -1058,15 +1123,16 @@ class ImportPage:
                 # Not a disabled button: UI Automation on Windows would report
                 # it as enabled (wc.locked_step, Stage 36.8).
                 locked_any = True
-                steps.append(wc.locked_step(ui, self._step_label(key, status),
+                steps.append(wc.locked_step(ui, self._step_label(key, status), dense=dense,
                                             data=f"imp-step-{key}"))
                 continue
             steps.append(wc.button(
                 ui, self._step_label(key, status), lambda e, k=key: self._go(k),
                 kind="primary" if key == self.step else "secondary",
                 icon=ft.Icons.CHECK_CIRCLE if status[key] else ft.Icons.RADIO_BUTTON_UNCHECKED,
-                data=f"imp-step-{key}"))
-        row = ft.Row(steps, wrap=True, spacing=tk.SPACE_2, data="imp-steps")
+                dense=dense, data=f"imp-step-{key}"))
+        gap = tk.SPACE_1 if dense else tk.SPACE_2
+        row = ft.Row(steps, wrap=True, spacing=gap, run_spacing=gap, data="imp-steps")
         if not locked_any:
             return row
         return ft.Column([row, wc.caption(ui, ui.t("imp.choose_form_first"),
@@ -1074,7 +1140,7 @@ class ImportPage:
 
     def _go(self, step: str):
         if step in self.STEPS and not self._locked(step):
-            self.step = step
+            self.step, self._show_place = step, True
             self._changed()
 
     def footer(self) -> ft.Control | None:
@@ -1110,10 +1176,13 @@ class ImportPage:
         actions.append(wc.button(ui, ui.t("imp.create_draft"), self._create_draft,
                                  kind="primary", icon=ft.Icons.CHECK,
                                  disabled=bool(keys), tooltip=reason, data="imp-create-draft"))
+        said = [wc.caption(ui, counts, data="imp-counts" if self.fills else None)]
+        if reason:
+            said.append(wc.caption(ui, reason))
         return ft.Container(ft.Row([
             ft.Column([wc.text(ui, summary, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
-                       wc.caption(ui, counts + (" · " + reason if reason else ""),
-                                  data="imp-footer-status")],
+                       ft.Row(said, wrap=True, spacing=tk.SPACE_3, run_spacing=0,
+                              data="imp-footer-status")],
                       spacing=2, expand=True),
             *actions,
         ], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
@@ -1132,25 +1201,99 @@ class ImportPage:
         return text[:1].upper() + text[1:]
 
     # ------------------------------------------------------------ source
-    def _source_pane(self) -> ft.Control:
-        ui, s = self.app.ui, self.session
-        count = max(1, s.page_count)
-        self.page_number = max(1, min(self.page_number, count))
+    def _source_png(self) -> bytes | None:
+        """The page of the source on screen."""
+        s = self.session
+        self.page_number = max(1, min(self.page_number, max(1, s.page_count)))
         key = (self.page_number, 0)
         if key not in self._page_cache:
             try:
                 self._page_cache[key] = s.render_page(self.page_number)
             except Exception:
                 self._page_cache[key] = None
-        png = self._page_cache[key]
+        return self._page_cache[key]
+
+    def _places(self) -> list[tuple[float, float, float, float]]:
+        """Where the selected item stands on the page that is shown: the
+        regions it was read from, as shares of the page's width and height."""
+        spatial = getattr(self.session.review, "spatial", None)
+        if self.step != "items" or self.selected is None or spatial is None:
+            return []
+        from ocr_layout import question_ref
+
+        return [region.box for region in spatial.regions(
+            question_ref(self.session.instrument_index, self.selected))
+            if region.page == self.page_number]
+
+    def _source_beside(self, width: int) -> ft.Control:
+        """The source beside the review, with its own scrolling. The place of
+        the selected item is marked, and the page is scrolled to it."""
+        ui, png = self.app.ui, self._source_png()
+        tools, ocr = self._source_tools(png), self._ocr_row()
+        shown = bool(self.session.ocr_pages_used) if self.ocr_shown is None else self.ocr_shown
+        tools.controls[4:4] = [wc.icon_button(
+            ui, ft.Icons.WIDTH_NORMAL if self.source_large else ft.Icons.WIDTH_WIDE,
+            ui.t("imp.source_smaller" if self.source_large else "imp.source_larger"),
+            self._resize_source, data="imp-source-size"),
+            *([wc.icon_button(ui, ft.Icons.DOCUMENT_SCANNER_OUTLINED, ui.t("imp.ocr_tools"),
+                              lambda e: self._show_ocr(not shown), selected=shown,
+                              data="imp-ocr-tools")] if ocr else [])]
+        if png:
+            across, down = struct.unpack(">II", png[16:24])       # the size in the PNG's header
+            height = round(width * down / max(across, 1))
+            places = self._places()
+            page = ft.Stack([ft.Image(src=png, width=width, height=height, fit=ft.BoxFit.FILL,
+                                      semantics_label=self.session.filename)] + [
+                ft.Container(left=left * width - 4, top=top * height - 4,
+                             width=(right - left) * width + 8, height=(bottom - top) * height + 8,
+                             border=ft.Border.all(2, "#1D4ED8"), border_radius=4,
+                             bgcolor=ft.Colors.with_opacity(0.10, "#1D4ED8"),
+                             data="imp-source-mark")
+                for left, top, right, bottom in places], width=width, height=height)
+            if self._show_place and places:
+                self._scroll_source(max(0, places[0][1] * height - 90))
+        else:
+            page = wc.caption(ui, ui.t("common.not_available"))
+        self._show_place = False
+        self._source_area = ft.Column(
+            [ft.Container(page, bgcolor="#FFFFFF", data="imp-source-image"),
+             *self._classic_importer()], scroll=ft.ScrollMode.AUTO, expand=True,
+            spacing=tk.SPACE_3, key="imp-source-area")
+        if self._source_top:
+            self._source_top = False
+            self._scroll_source(0)
+        return ft.Column([tools, *(ocr if shown else []), self._source_area], spacing=tk.SPACE_1,
+                         expand=True)
+
+    def _show_ocr(self, shown: bool) -> None:
+        self.ocr_shown = shown
+        self.app.render()
+
+    def _scroll_source(self, offset: float) -> None:
+        """Asked for while the page is built: it runs once that is on screen."""
+        async def go(self=self):
+            with contextlib.suppress(Exception):
+                await self._source_area.scroll_to(offset=offset, duration=0)
+
+        with contextlib.suppress(Exception):
+            self.app.page.run_task(go)
+
+    def _resize_source(self, e=None) -> None:
+        self.source_large, self._show_place = not self.source_large, True
+        self.app.render()
+
+    def _source_tools(self, png) -> ft.Row:
+        """The page of the source, and how it was read."""
+        ui, s = self.app.ui, self.session
+        count = max(1, s.page_count)
         evidence = s.evidence_source
         chips = []
         if evidence == "pdf_text_layer":
-            chips.append(wc.chip(ui, ui.t("imp.text_layer"), "info", icon=ft.Icons.TEXT_FIELDS))
+            chips.append(wc.chip(ui, ui.t("imp.text_layer_short"), "info",
+                                 icon=ft.Icons.TEXT_FIELDS, tooltip=ui.t("imp.text_layer")))
         elif evidence == "tesseract_tsv":
             chips.append(wc.chip(ui, "OCR", "warning", icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED))
-        controls = [
-            ft.Row([
+        return ft.Row([
                 wc.icon_button(ui, ft.Icons.CHEVRON_LEFT, ui.t("imp.prev_page"),
                                lambda e: self._page(-1), disabled=self.page_number <= 1),
                 wc.text(ui, ui.t("imp.page", page=self.page_number, count=count), tk.TYPE_LABEL,
@@ -1160,35 +1303,48 @@ class ImportPage:
                 wc.icon_button(ui, ft.Icons.OPEN_IN_FULL, ui.t("imp.enlarge"),
                                self.enlarge_page, disabled=png is None, data="imp-enlarge"),
                 *chips,
-            ], wrap=True, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            ], wrap=True, spacing=tk.SPACE_1, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+    def _source_pane(self) -> ft.Control:
+        """The source below the review, in a small window."""
+        ui, s, png = self.app.ui, self.session, self._source_png()
+        return wc.card(ui, [
+            self._source_tools(png),
             ft.Container(
                 ft.Image(src=png, fit=ft.BoxFit.CONTAIN, semantics_label=s.filename)
                 if png else wc.caption(ui, ui.t("common.not_available")),
                 bgcolor="#FFFFFF", border=ft.Border.all(1, ui.p.border),
                 border_radius=ui.radius("card"), padding=tk.SPACE_1, data="imp-source-image"),
-        ]
-        # OCR for this document; while it waits for its first OCR the
-        # status line above offers it instead.
-        if Path(s.filename).suffix.lower() == ".pdf" and not self._unread_pages()[0]:
-            ocr = [self._ocr_dropdown(),
-                   wc.button(ui, ui.t("imp.ocr_page"), self._ocr_page,
-                             icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, disabled=self.busy,
-                             data="imp-ocr")]
-            if s.ocr_pages_used and not self.ocr_manual:
-                ocr.append(wc.button(ui, ui.t("imp.ocr_again"), self._ask_ocr_again,
-                                     kind="quiet", icon=ft.Icons.REFRESH, disabled=self.busy,
-                                     data="imp-ocr-run"))
-            controls.append(ft.Row(ocr, wrap=True, spacing=tk.SPACE_2,
-                                   vertical_alignment=ft.CrossAxisAlignment.CENTER))
-        if self.app.bridge.open_classic is not None:
-            controls.append(wc.button(ui, ui.t("imp.advanced"),
-                                      lambda e: self.app.bridge.open_classic("survey"),
-                                      kind="quiet", icon=ft.Icons.OPEN_IN_NEW))
-        return wc.card(ui, controls, title=f"{ui.t('imp.source')} · {s.filename}",
-                       padding=tk.SPACE_4, data="imp-source")
+            *self._ocr_row(), *self._classic_importer()],
+            title=f"{ui.t('imp.source')} · {s.filename}", padding=tk.SPACE_4, data="imp-source")
+
+    def _ocr_row(self) -> list[ft.Control]:
+        """OCR for this document; while it waits for its first OCR the status
+        line above offers it instead."""
+        ui, s = self.app.ui, self.session
+        if Path(s.filename).suffix.lower() != ".pdf" or self._unread_pages()[0]:
+            return []
+        ocr = [self._ocr_dropdown(),
+               wc.button(ui, ui.t("imp.ocr_page"), self._ocr_page,
+                         icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, disabled=self.busy,
+                         data="imp-ocr")]
+        if s.ocr_pages_used and not self.ocr_manual:
+            ocr.append(wc.button(ui, ui.t("imp.ocr_again"), self._ask_ocr_again,
+                                 kind="quiet", icon=ft.Icons.REFRESH, disabled=self.busy,
+                                 data="imp-ocr-run"))
+        return [ft.Row(ocr, wrap=True, spacing=tk.SPACE_2,
+                       vertical_alignment=ft.CrossAxisAlignment.CENTER)]
+
+    def _classic_importer(self) -> list[ft.Control]:
+        if self.app.bridge.open_classic is None:
+            return []
+        return [wc.button(self.app.ui, self.app.t("imp.advanced"),
+                          lambda e: self.app.bridge.open_classic("survey"),
+                          kind="quiet", icon=ft.Icons.OPEN_IN_NEW)]
 
     def _page(self, step: int):
         self.page_number += step
+        self._source_top = True
         self.app.render()
 
     # --------------------------------------------------- enlarged viewer
@@ -1420,9 +1576,13 @@ class ImportPage:
         return visible.index(index) // self.PAGE_SIZE
 
     def _step_items(self) -> ft.Control:
-        """Step 3: every item with status counts; the selected one opens
+        head, items = self._items()
+        return ft.Column([head, items], spacing=tk.SPACE_3, data="imp-step-body")
+
+    def _items(self) -> tuple[ft.Control, ft.Control]:
+        """Step 3: what is still open, and every item; the selected one opens
         right under itself, so the list never jumps to an editor far away."""
-        ui, s = self.app.ui, self.session
+        ui, s, beside = self.app.ui, self.session, self.fills
         instrument = s.instrument
         flags = {i for i, _ in s.flags()}
         attention = flags - s.reviewed
@@ -1430,29 +1590,27 @@ class ImportPage:
         selector = wc.segmented(ui, [
             ("all", ui.t("imp.filter.all", count=status["total"])),
             ("attention", ui.t("imp.filter.attention", count=len(attention)))],
-            self.filter, self._set_filter, data="imp-filter")
+            self.filter, self._set_filter, data="imp-filter", compact=beside)
         window, page, pages = self._window(self._visible(attention))
         items: list[ft.Control] = []
         for index in window:
             row = instrument.questions[index]
             selected = index == self.selected
             kind = row.question.get("kind")
+            facts = [wc.caption(ui, f"p. {row.page} · {ui.t('kind.' + kind)}"),
+                     *([wc.chip(ui, ui.t("imp.reviewed"), "success")] if index in s.reviewed else
+                       [wc.chip(ui, ui.t("imp.flags"), "warning")] if index in flags else [])]
+            wording = wc.text(ui, f"{row.number}. {row.question.get('prompt', '')}", tk.TYPE_BODY,
+                              max_lines=2)
             items.append(ft.Container(
-                content=ft.Row([
-                    wc.text(ui, str(row.number), tk.TYPE_LABEL, color=ui.p.text_muted),
-                    ft.Column([
-                        wc.text(ui, f"{row.number}. {row.question.get('prompt', '')}",
-                                tk.TYPE_BODY, max_lines=2),
-                        ft.Row([wc.caption(ui, f"p. {row.page} · {ui.t('kind.' + kind)}"),
-                                *([wc.chip(ui, ui.t("imp.reviewed"), "success")]
-                                  if index in s.reviewed else
-                                  [wc.chip(ui, ui.t("imp.flags"), "warning")]
-                                  if index in flags else [])], spacing=tk.SPACE_2),
-                    ], spacing=2, expand=True),
-                ], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.START),
+                content=ft.Row([ft.Container(wording, expand=True), *facts], spacing=tk.SPACE_2,
+                               vertical_alignment=ft.CrossAxisAlignment.CENTER) if beside else
+                ft.Column([wording, ft.Row(facts, spacing=tk.SPACE_2)], spacing=2),
                 bgcolor=ui.p.accent_subtle if selected else ui.p.surface,
                 border=ft.Border.all(1, ui.p.accent if selected else ui.p.border),
-                border_radius=ui.radius("card"), padding=tk.SPACE_2 + 2, ink=True,
+                border_radius=ui.radius("card"), ink=True,
+                padding=ft.Padding.symmetric(horizontal=tk.SPACE_2 + 2,
+                                             vertical=tk.SPACE_2 - 2 if beside else tk.SPACE_2 + 2),
                 on_click=lambda e, i=index: self._select(i, keep_in_place=True),
                 # A scroll key: the page can bring the row into view (keyboard,
                 # restore) and Flet reconciles rows by it across re-renders.
@@ -1461,25 +1619,46 @@ class ImportPage:
                 items.append(self._item_editor(index, low=index in flags))
         if not items:
             items.append(wc.caption(ui, ui.t("imp.status.all_checked")))
+        listing = [ft.Column(items, spacing=tk.SPACE_1, data="imp-items")]
+        if pages > 1:
+            listing.append(self._pager(window, page, pages, "-end"))
+        # Beside the source the footer, always in sight, has the counts.
+        counts = [] if beside else [wc.caption(
+            ui, ui.t("imp.counts", total=status["total"], attention=status["attention"],
+                     checked=status["checked"]), data="imp-counts")]
+        first: list[ft.Control] = [selector]
+        if attention:
+            first.append(wc.button(ui, ui.t("imp.next_flag"), self._next_flag, dense=beside,
+                                   icon=ft.Icons.SKIP_NEXT, data="imp-next-open"))
+        if pages > 1 and beside:
+            first.append(self._pager(window, page, pages, "", slim=True))
+        elif not beside:
+            first.insert(0, wc.heading(ui, ui.t("imp.step.items"), tk.TYPE_TITLE_S))
         controls: list[ft.Control] = [
-            ft.Row([wc.heading(ui, ui.t("imp.step.items"), tk.TYPE_TITLE_S), selector],
-                   wrap=True, spacing=tk.SPACE_3,
+            ft.Row(first, wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_1,
                    vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            wc.caption(ui, ui.t("imp.counts", total=status["total"],
-                                attention=status["attention"], checked=status["checked"]),
-                       data="imp-counts"),
-            wc.caption(ui, ui.t("imp.keys"), data="imp-keys"),
-        ]
-        if pages > 1:
+            *counts, wc.caption(ui, ui.t("imp.keys"), data="imp-keys")]
+        if pages > 1 and not beside:
             controls.append(self._pager(window, page, pages, ""))
-        controls.append(ft.Column(items, spacing=tk.SPACE_1, data="imp-items"))
-        if pages > 1:
-            controls.append(self._pager(window, page, pages, "-end"))
-        return ft.Column(controls, spacing=tk.SPACE_3, data="imp-step-body")
+        return (ft.Column(controls, spacing=tk.SPACE_1 if beside else tk.SPACE_3),
+                ft.Column(listing, spacing=tk.SPACE_3,
+                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
-    def _pager(self, window: list[int], page: int, pages: int, suffix: str) -> ft.Control:
+    def _pager(self, window: list[int], page: int, pages: int, suffix: str, *,
+               slim: bool = False) -> ft.Control:
         ui = self.app.ui
         questions = self.session.instrument.questions
+        if slim:
+            return ft.Row([
+                wc.icon_button(ui, ft.Icons.CHEVRON_LEFT, ui.t("imp.list_prev"),
+                               lambda e: self._list_page(page - 1), disabled=page <= 0,
+                               data=f"imp-list-prev{suffix}"),
+                wc.text(ui, ui.t("imp.list_page", first=questions[window[0]].number,
+                                 last=questions[window[-1]].number, page=page + 1, pages=pages),
+                        tk.TYPE_LABEL, data=f"imp-list-page{suffix}"),
+                wc.icon_button(ui, ft.Icons.CHEVRON_RIGHT, ui.t("imp.list_next"),
+                               lambda e: self._list_page(page + 1), disabled=page >= pages - 1,
+                               data=f"imp-list-next{suffix}")], spacing=0, tight=True)
         return ft.Row([
             wc.button(ui, ui.t("imp.list_prev"), lambda e: self._list_page(page - 1),
                       kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
@@ -1502,8 +1681,8 @@ class ImportPage:
             self._reveal(window[0])
 
     def _item_editor(self, index: int, *, low: bool) -> ft.Control:
-        """The selected item: its source excerpt, a one-question preview and
-        the wording correction."""
+        """The selected item: what the source says, the wording to correct, and
+        the respondent's view of it on request."""
         from scientific_survey_import import proposed_scheme_question
 
         ui, s = self.app.ui, self.session
@@ -1511,22 +1690,27 @@ class ImportPage:
         prompt = row.question.get("prompt", "")
         typed = self._typed.get(index)
         wording = wc.text_field(ui, ui.t("imp.edit_wording"), prompt if typed is None else typed,
-                                multiline=True, data="imp-wording",
+                                multiline=True, expand=True, data="imp-wording",
                                 on_change=lambda e, i=index: self._typing(i, e.control.value))
         question = dict(row.question)
         schemes = {x.id: x for x in s.instrument.schemes}
         if row.scheme_id in schemes:
             question = proposed_scheme_question(question, schemes[row.scheme_id])
+        answers = [label if label.startswith(f"{code} ") or code == label else f"{code} – {label}"
+                   for code, label in (question.get("value_labels") or {}).items()] \
+            or list(question.get("options") or [])
         editor = wc.card(ui, [
             wc.section_label(ui, ui.t("imp.source_excerpt")),
             wc.text(ui, row.excerpt, tk.TYPE_BODY, color=ui.p.text_secondary, selectable=True),
             *[wc.caption(ui, "• " + note) for note in row.notes],
+            ft.Row([wording]),
+            *([wc.caption(ui, ui.t("imp.not_applied"), data="imp-not-applied")]
+              if typed is not None and typed != prompt else []),
+            *([wc.caption(ui, ui.t("imp.answers", answers=" · ".join(answers)),
+                          data="imp-answers")] if answers else []),
             wc.checkbox(ui, ui.t("imp.item_reviewed"), index in s.reviewed,
                         on_change=lambda e, i=index: self._reviewed(i, e.control.value),
                         data="imp-item-reviewed"),
-            wording,
-            *([wc.caption(ui, ui.t("imp.not_applied"), data="imp-not-applied")]
-              if typed is not None and typed != prompt else []),
             ft.Row([
                 wc.button(ui, ui.t("q.apply"), lambda e: self._wording(wording.value),
                           data="imp-wording-apply"),
@@ -1535,8 +1719,12 @@ class ImportPage:
                 wc.button(ui, ui.t("imp.next_flag"), self._next_flag, kind="quiet",
                           icon=ft.Icons.SKIP_NEXT, data="imp-next-flag"),
             ], wrap=True, spacing=tk.SPACE_2),
-            wc.section_label(ui, ui.t("q.preview")),
-            respondent_question(ui, question, None, lambda k, v: None, number=row.number),
+            wc.expansion(ui, wc.text(ui, ui.t("q.preview"), tk.TYPE_BODY,
+                                     weight=ft.FontWeight.W_600),
+                         key="imp-preview", opened=self.opened, data="imp-preview",
+                         on_open=self.app.render, build=lambda: [ft.Container(
+                             respondent_question(ui, question, None, lambda k, v: None,
+                                                 number=row.number), padding=tk.SPACE_3)]),
         ], title=f"{row.number}. {ui.t('q.editor')}", padding=tk.SPACE_4,
             border=ui.p.accent, data="imp-editor")
         # A stable key: the editor moves with the selection, keeping its
@@ -1671,6 +1859,7 @@ class ImportPage:
         self.step = "items"
         row = self.session.instrument.questions[index]
         self.page_number = row.page or self.page_number   # the source follows the item
+        self._show_place = True
         self.list_page = self._page_of(index)
         self._changed()
         if reveal:
@@ -1812,11 +2001,24 @@ class ImportPage:
         if self.chosen is None:
             raise ValueError(self.blocker_text("choose_form", {}))
         questions = self.session.draft()
-        builder = self.app.pages["questionnaires"]
-        builder.load_draft(questions, title=self.session.instrument.title,
-                           origin=f"{self.session.filename} · {self.session.instrument.title}")
-        self._finished()
+        self._open_draft(questions)
         return questions
+
+    def _open_draft(self, questions: list[dict]) -> None:
+        """The questions as a draft that knows its source: the instrument, the
+        document by its fingerprint, how it was read, and what the researcher
+        confirmed (docs D45)."""
+        s = self.session
+        self.app.pages["questionnaires"].load_draft(
+            questions, title=s.instrument.title, origin=f"{s.filename} · {s.instrument.title}",
+            about={"source": {
+                "instrument": s.instrument.title, "file": s.filename, "sha256": self.sha or "",
+                "pages": sorted({row.page for row in s.instrument.questions if row.page}),
+                "read": s.evidence_source,
+                "ocr_language": (self.ocr_language or "") if s.ocr_pages_used else "",
+                "confirmed": sorted(key for key, done in s.checks.items() if done),
+                "confirmed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}})
+        self._finished()
 
     def _create_draft(self, e=None):
         if self.chosen is None:
@@ -1829,14 +2031,11 @@ class ImportPage:
             self.app.status(self.app.t("imp.blocked", reason=error), "danger")
             self.app.render()
             return
-        instrument, filename = self.session.instrument, self.session.filename
-        builder = self.app.pages["questionnaires"]
 
         def replace():
-            builder.load_draft(questions, title=instrument.title,
-                               origin=f"{filename} · {instrument.title}")
-            self._finished()
+            self._open_draft(questions)
             self.app.status(self.app.t("imp.draft_created", count=len(questions)), "success")
             self.app.navigate("questionnaires")
 
-        builder.confirm_replace(instrument.title, len(questions), replace)
+        self.app.pages["questionnaires"].confirm_replace(self.session.instrument.title,
+                                                         len(questions), replace)

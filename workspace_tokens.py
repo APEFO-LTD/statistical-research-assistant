@@ -37,11 +37,13 @@ SIDEBAR_EXPANDED = 232
 SIDEBAR_COLLAPSED = 64
 CONTEXT_BAR_HEIGHT = 56
 CONTROL_HEIGHT = 40          # minimum interactive height (pointer + touch)
+DENSE_HEIGHT = 32            # steps above the work, where the height is needed below
 CONTENT_MAX_WIDTH = 1240     # forms, cards and reading pages
 WIDE_MAX_WIDTH = 1760        # tables, results and lists: what the window has (docs D45)
 READING_MAX_WIDTH = 760      # long prose (~72 characters per line)
 LINE_MAX_WIDTH = 880         # a long sentence among wide content (docs D45)
 PANE_LIST_WIDTH = 300        # a list beside what is chosen in it
+LOW_WINDOW = 610             # a lower window scrolls whole pages, not parts of them
 BREAKPOINT_COMPACT = 1280    # 1024–1279: compact laptop
 BREAKPOINT_NARROW = 1024     # < 1024: narrow window / tablet
 

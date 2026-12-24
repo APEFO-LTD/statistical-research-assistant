@@ -32,7 +32,7 @@ SCENARIOS = (
     "data-master", "project-plan", "help-about", "results-checks", "data-export",
     "project-trace", "review", "handbook", "handbook-search", "handbook-article",
     "handbook-beside", "import-busy", "collect-form",
-    "questionnaire-start", "questionnaire-logic", "questionnaire-responses",
+    "questionnaire-start", "questionnaire-logic", "questionnaire-responses", "import-item",
 )
 
 
@@ -378,13 +378,15 @@ async def apply(app, name: str) -> None:
         app.navigate("questionnaires")
         app.pages["questionnaires"]._collect(survey)
         return
-    if name == "import-120":
+    if name in {"import-120", "import-item"}:
         from synthetic_documents import numbered_items_pdf
 
         page = app.pages["import"]
         app.navigate("import")
         await page.open_bytes(numbered_items_pdf(120), "synthetic_120_items.pdf")
         page._go("items")
+        if name == "import-item":        # one item open, its place marked in the source
+            page._select(46, reveal=True)
         return
     raise ValueError(f"Unknown scenario: {name}")
 

@@ -63,6 +63,7 @@ MATRIX = (
     ("import_wizard_source", "import-psq", 1600, 1100, 1, "en", "light"),
     ("import_wizard_source_ru_125", "import-psq", 1440, 1100, 1.25, "ru", "light"),
     ("import_wizard_items_120", "import-120", 1600, 1000, 1, "en", "light"),
+    ("import_wizard_item_open", "import-item", 1440, 820, 1, "en", "light"),
     ("import_wizard_items_lv_dark", "import-120", 1100, 1000, 1, "lv", "dark"),
     # SAI (D29): the Research Handbook: contents, article, search, beside the work.
     ("handbook_contents", "handbook", 1440, 1700, 1, "en", "light"),

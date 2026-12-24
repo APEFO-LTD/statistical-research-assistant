@@ -217,7 +217,7 @@ class WorkspaceApp:
         self.pane_host = ft.Container(visible=False)
         self._classic_seen = None      # id() of the classic dataframe last exchanged
         self._handed_over = None       # id() of the workspace dataframe last handed over
-        self._rendered_width = None
+        self._rendered_width, self._rendered_low = None, False
         self._pane_state = None        # what the Handbook beside the page was built from
         self.last_folder: str | None = None   # the next save dialog opens here
         self.question_draft = ""      # research question without a project
@@ -281,6 +281,11 @@ class WorkspaceApp:
     def content_width(self) -> int:
         sidebar = tk.SIDEBAR_EXPANDED if self.sidebar_expanded else tk.SIDEBAR_COLLAPSED
         return max(360, self.free_width - sidebar - 2 * tk.SPACE_6)
+
+    @property
+    def low(self) -> bool:
+        """Too low a window for a page to scroll in parts (docs D45)."""
+        return int(getattr(self.page, "height", None) or 900) < tk.LOW_WINDOW
 
     @property
     def compact(self) -> bool:
@@ -854,6 +859,7 @@ class WorkspaceApp:
         self.content_host.bgcolor = self.ui.p.canvas
         self.root.bgcolor = self.ui.p.canvas
         self._rendered_width = int(getattr(self.page, "width", None) or 1280)
+        self._rendered_low = self.low
         if retained:
             # What the page's build changed in hosted controls that stay on
             # screen (see above): sent first, to the controls the client
@@ -1026,13 +1032,14 @@ class WorkspaceApp:
         self.render()
 
     def _on_resize(self, e=None):
-        """Re-layout only when the width changes enough to matter."""
+        """Re-layout only when the size changes enough to matter."""
         width = int(getattr(self.page, "width", None) or 1280)
+        lower = self.low != self._rendered_low
         last = self._rendered_width or 0
         crossed = any((last < b) != (width < b) for b in
                       (tk.BREAKPOINT_NARROW, tk.BREAKPOINT_COMPACT, 1600))
         pane = self.pages["handbook"].pane_shown() != (self._pane_state is not None)
-        if crossed or pane or abs(width - last) >= 96:
+        if crossed or pane or lower or abs(width - last) >= 96:
             self.render()
 
     def _nav_item(self, key: str, icon, label: str, *, selected: bool, on_click,

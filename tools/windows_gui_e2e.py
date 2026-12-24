@@ -981,12 +981,17 @@ class Gui:
         return {update_ui.t("en", key) for key in ("whats_new", "update_now", "later")}
 
     def scroll_into_view(self, element, attempts: int = 30):
+        at = None
         for _ in range(attempts):
             if self.clickable(element):
                 return element
             rect = element.element_info.rectangle
-            _, top, _, bottom = self.content_box()
-            self.wheel(2 if rect.top < top else -2)
+            left, top, right, bottom = self.content_box()
+            self.wheel(2 if rect.top < top else -2, at=at)
+            if at is None and element.element_info.rectangle.top == rect.top:
+                # The wheel in the middle does not move it: it stands in
+                # another part of the page, which scrolls by itself (D45).
+                at = min(max(rect.left + 20, left + 20), right - 20), (top + bottom) // 2
         return element
 
     def find(self, name=None, *, regex=None, control_type=None, timeout: float = 15,
@@ -1803,6 +1808,32 @@ def wizard_step(gui: Gui, number: int) -> None:
     gui.click(regex=rf"^{number}\. [^\n]* · ", control_type="Button")
 
 
+def saved_drafts(gui: Gui) -> list[dict]:
+    """The drafts of questionnaires on disk, the one saved last first (D45)."""
+    found = []
+    for path in (data_folder(gui) / "surveys" / "drafts").glob("*.json"):
+        with contextlib.suppress(OSError, ValueError):
+            found.append(json.loads(path.read_text(encoding="utf-8")))
+    return sorted(found, key=lambda draft: draft["saved_at"], reverse=True)
+
+
+def builder_holds(gui: Gui, journey: Journey, count: int, last: str = "") -> None:
+    """The builder shows ``count`` questions, and so many are in the saved
+    draft; the wording of the last one begins with ``last``."""
+    with journey.step(f"the builder holds exactly the {count} items, saved as a draft"):
+        gui.wait_text(T("q.position", number=1, count=count), timeout=30)
+        gui.wait_text(T("q.state.saved"))
+        drafts = saved_drafts(gui)
+        expect(drafts, "no draft was saved")
+        questions = drafts[0]["questions"]
+        journey.facts["saved_draft"] = {"questions": len(questions),
+                                        "last": questions[-1]["prompt"][:60],
+                                        "source": drafts[0]["about"].get("source", {}).get("file")}
+        expect(len(questions) == count, f"{len(questions)} questions are in the saved draft")
+        expect(questions[-1]["prompt"].startswith(last),
+               f"the last question is {questions[-1]['prompt']!r}, not {last!r}")
+
+
 def finish_import(gui: Gui, journey: Journey) -> None:
     with journey.step("step 2: confirm the shared scale"):
         wizard_step(gui, 2)
@@ -1832,11 +1863,7 @@ def journey_import_30(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text("look like references")
         gui.wait_text("local OCR")
     finish_import(gui, journey)
-    with journey.step("the builder holds exactly the 30 items"):
-        gui.wait_text(T("q.position", number=1, count=30))
-        gui.click(T("q.mode.preview"), control_type="Button")
-        gui.wait_text("30. ")
-        expect(not gui.has_text("31. "), "a 31st question was created")
+    builder_holds(gui, journey, 30)
 
 
 def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
@@ -1883,8 +1910,7 @@ def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
         journey.facts["edited_value_end"] = value[-30:]
         expect(value.endswith(" (checked)"), f"typed text lost: {value[-40:]!r}")
     finish_import(gui, journey)
-    with journey.step("the builder holds the 120 items"):
-        gui.wait_text("120. ", timeout=30)
+    builder_holds(gui, journey, 120, statements[-1][:30])
 
 
 # ------------------------------------------- Stage 36.5 scientific import review
@@ -1961,9 +1987,8 @@ def journey_import_cope_docx(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text("In this invented situational case 1 I would")
         expect(not gui.has_text("In this invented general case"), "items of the other form")
     finish_import(gui, journey)
-    with journey.step("the builder holds the 60 items of the chosen form"):
-        gui.wait_text("60. ", timeout=30)
-        expect(not gui.has_text("61. "), "a 61st question was created")
+    builder_holds(gui, journey, 60, "In this invented situational case")
+    with journey.step("the draft names the chosen form"):
         gui.wait_text(COPE_SITUATIONAL)
 
 
@@ -2140,11 +2165,7 @@ def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
         journey.facts["documented_scales"] = len(scales)
         expect(len(scales) == 1, f"{len(scales)} scales offered instead of one")
     finish_import(gui, journey)
-    with journey.step("the draft holds the 52 items"):
-        gui.wait_text(T("q.position", number=1, count=52), timeout=30)
-        gui.click(T("q.mode.preview"), control_type="Button")
-        gui.wait_text("52. ", timeout=30)
-        expect(not gui.has_text("53. "), "a 53rd question was created")
+    builder_holds(gui, journey, 52)
 
 
 def answer_form(gui: Gui, group: str, stress: str, age: int) -> None:

@@ -168,10 +168,11 @@ def _states(default: str, hovered: str, disabled: str) -> dict:
             ft.ControlState.DISABLED: disabled}
 
 
-def _button_style(ui: Ui, *, kind: str) -> ft.ButtonStyle:
+def _button_style(ui: Ui, *, kind: str, dense: bool = False) -> ft.ButtonStyle:
     shape = ft.RoundedRectangleBorder(radius=ui.radius("control"))
-    padding = ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2)
-    text_style = ft.TextStyle(size=ui.size(14), weight=ft.FontWeight.W_500)
+    padding = ft.Padding.symmetric(horizontal=tk.SPACE_3 - 2 if dense else tk.SPACE_4,
+                                   vertical=tk.SPACE_1 if dense else tk.SPACE_2)
+    text_style = ft.TextStyle(size=ui.size(13 if dense else 14), weight=ft.FontWeight.W_500)
     if kind == "primary":
         return ft.ButtonStyle(
             bgcolor=_states(ui.p.accent, ui.p.accent_hover, ui.p.surface_hover),
@@ -195,15 +196,17 @@ def _button_style(ui: Ui, *, kind: str) -> ft.ButtonStyle:
 
 def button(ui: Ui, label: str, on_click=None, *, kind: str = "secondary",
            icon=None, tooltip: str | None = None, disabled: bool = False,
-           action=None, data=None, key=None, autofocus: bool = False) -> ft.Control:
-    """``autofocus``: the button has the keyboard focus when it first appears
+           action=None, data=None, key=None, autofocus: bool = False,
+           dense: bool = False) -> ft.Control:
+    """``dense``: a lower button for a row that stays above the work (steps).
+    ``autofocus``: the button has the keyboard focus when it first appears
     (the safe or main answer of a dialog, Stage 37 U11). ``action`` is a
     Flet client action (open a link, copy text, pick files) that runs inside
     the click; an ``on_click`` given with it still runs afterwards (before
     SAI Phase 2 it was dropped, so "Report copied" never showed)."""
-    kwargs = dict(content=label, icon=icon, style=_button_style(ui, kind=kind),
-                  tooltip=tooltip, disabled=disabled, height=tk.CONTROL_HEIGHT,
-                  data=data)
+    kwargs = dict(content=label, icon=icon, style=_button_style(ui, kind=kind, dense=dense),
+                  tooltip=tooltip, disabled=disabled,
+                  height=tk.DENSE_HEIGHT if dense else tk.CONTROL_HEIGHT, data=data)
     if autofocus:
         kwargs["autofocus"] = True
     if key is not None:
@@ -217,7 +220,7 @@ def button(ui: Ui, label: str, on_click=None, *, kind: str = "secondary",
     return ft.Button(**kwargs)
 
 
-def locked_step(ui: Ui, label: str, *, data=None) -> ft.Container:
+def locked_step(ui: Ui, label: str, *, data=None, dense: bool = False) -> ft.Container:
     """A step that cannot be opened yet: text with a lock, not a button.
 
     Stage 36.8 (issue #62): Flutter's Windows accessibility bridge reports
@@ -234,9 +237,10 @@ def locked_step(ui: Ui, label: str, *, data=None) -> ft.Container:
             spacing=tk.SPACE_1, tight=True,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         ),
-        height=tk.CONTROL_HEIGHT, border_radius=ui.radius("control"),
-        border=ft.Border.all(1, ui.p.border),
-        padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2),
+        height=tk.DENSE_HEIGHT if dense else tk.CONTROL_HEIGHT,
+        border_radius=ui.radius("control"), border=ft.Border.all(1, ui.p.border),
+        padding=ft.Padding.symmetric(horizontal=tk.SPACE_3 - 2 if dense else tk.SPACE_4,
+                                     vertical=tk.SPACE_1 if dense else tk.SPACE_2),
         data=data,
     )
 
