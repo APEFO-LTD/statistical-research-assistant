@@ -7,12 +7,14 @@ the keyboard, the file dialogs, screenshots. The search by name and kind, the
 waits and the checks are the driver's own.
 
 The window has a height, as on Windows: a control must be on screen to be
-clicked, the wheel scrolls the page and each look takes time, so a journey
-that looks in the wrong direction runs out of its timeout here too. The
+clicked, the wheel scrolls the page, or the part of a page under the pointer
+that scrolls by itself (D45), and each look takes time, so a journey that
+looks in the wrong direction or place runs out of its timeout here too. The
 places are rough (a line for each control, or for what a row holds), and the
 program has always answered before the driver looks again: a lost click or a
-slow page shows only on Windows. A journey that uses the keyboard focus or
-opens a folded section does not run here.
+slow page shows only on Windows. Over an open dialog nothing else is listed.
+A journey that uses the keyboard focus or opens a folded section does not run
+here.
 """
 
 from __future__ import annotations
@@ -64,19 +66,21 @@ class Shown:
 
     automation_id = ""
 
-    def __init__(self, gui, control, kind: str, name: str, box: tuple, scrolls=False):
-        self.gui, self.control, self.box, self.scrolls = gui, control, box, scrolls
+    def __init__(self, gui, control, kind: str, name: str, box: tuple, part=None):
+        self.gui, self.control, self.box, self.part = gui, control, box, part
         self.control_type, self.name = kind, name
         self.element_info = self
 
     @property
     def rectangle(self) -> Rect:
         left, top, right, bottom = self.box
-        up = self.gui.offset if self.scrolls else 0
+        up = self.part.offset if self.part is not None else 0
         return Rect(left=left, top=top - up, right=right, bottom=bottom - up)
 
     def click_input(self, coords=None):
         assert self.gui.on_screen(self), f"a click on {self.name!r}, which is not on screen"
+        assert self.part is None or self.rectangle.top >= self.part.top, \
+            f"a click on {self.name!r}, which is hidden by what stands above its part of the page"
         self.gui.pressed = self
 
     def get_toggle_state(self):
@@ -100,14 +104,43 @@ def words(control) -> list[str]:
 
 
 KINDS = {ft.Text: ("Text", "value"), ft.Checkbox: ("CheckBox", "label"),
+         ft.Radio: ("RadioButton", "label"),
          ft.Dropdown: ("ComboBox", "label"), ft.TextField: ("Edit", "label")}
 
 
-def listed(control, line: int = 0) -> tuple[list[tuple], int]:
+class Part(SimpleNamespace):
+    """What scrolls by itself: the page, or a list or an editor in a page that
+    fills the window. ``offset``: how far it is scrolled."""
+
+
+def scrolling(control, left: float, right: float) -> list[Part]:
+    """The parts of ``control`` that scroll by themselves, with their edges."""
+    if getattr(control, "visible", True) is False:
+        return []
+    if isinstance(control, (ft.ListView, ft.ReorderableListView)) or \
+            isinstance(control, ft.Column) and control.scroll is not None:
+        return [Part(control=control, key=control.key, left=left, right=right, offset=0, top=0,
+                     length=0)]
+    if not isinstance(control, ft.Row) or control.wrap:
+        return [part for child in inside(control) for part in scrolling(child, left, right)]
+    widths = [child.width if isinstance(getattr(child, "width", None), (int, float)) else None
+              for child in control.controls]
+    free = (right - left - sum(w or 0 for w in widths)) / max(1, widths.count(None))
+    found = []
+    for child, width in zip(control.controls, widths):
+        found += scrolling(child, left, left + (free if width is None else width))
+        left += free if width is None else width
+    return found
+
+
+def listed(control, line: int = 0, parts: dict | None = None) -> tuple[list[tuple], int]:
     """([(line, control, kind, name)] of what a screen reader finds in
-    ``control``, the next free line). What a row holds shares its line."""
+    ``control``, the next free line). What a row holds shares its line. For
+    one of ``parts`` its place alone is listed."""
     if getattr(control, "visible", True) is False:
         return [], line
+    if parts and id(control) in parts:
+        return [(line, control, "part", "")], line + 1
     if isinstance(control, (ft.Button, ft.TextButton)) or getattr(control, "on_click", None):
         tooltip = control.tooltip if isinstance(control.tooltip, str) else ""
         content = getattr(control, "content", None)              # an icon has none
@@ -117,12 +150,14 @@ def listed(control, line: int = 0) -> tuple[list[tuple], int]:
         return [(line, control, "Button", name or tooltip), *over], line + 1
     found, end = [], line
     for of, (kind, name) in KINDS.items():
-        if isinstance(control, of) and getattr(control, name):
-            found.append((line, control, kind, getattr(control, name)))
-            end = line + 1 + len(getattr(control, name)) // LONG
+        if isinstance(control, of) and (said := getattr(control, name)):
+            if not isinstance(said, str):        # a long label is a text of its own
+                said = "\n".join(words(said))
+            found.append((line, control, kind, said))
+            end = line + 1 + len(said) // LONG
     beside = isinstance(control, (ft.Row, ft.ResponsiveRow))
     for child in inside(control):
-        more, after = listed(child, line if beside else end)
+        more, after = listed(child, line if beside else end, parts)
         found, end = found + more, max(end, after)
     return found, end
 
@@ -140,8 +175,7 @@ class HarnessGui(e2e.Gui):
     # ------------------------------------------------------- the program
     def start(self, *args, **kwargs):
         self.ws = Workspace(root=self.data_dir)
-        self.pressed = self.page_key = None
-        self.offset = self.length = self.requests = 0
+        self.pressed, self.parts, self.requests = None, [], 0
         self.bottom = BOTTOM
 
     def stop(self, **kwargs):
@@ -162,6 +196,10 @@ class HarnessGui(e2e.Gui):
         control = pressed.control if pressed is not None else None
         if isinstance(control, ft.Checkbox):
             self._set(control, not control.value, control.on_change)
+        elif isinstance(control, ft.Radio):
+            group = next(c for c in self.ws.controls() if isinstance(c, ft.RadioGroup)
+                         and control in self.ws.controls(c))
+            self._set(group, control.value, group.on_change)
         elif isinstance(getattr(control, "action", None), ft.PickFiles):
             asked.append("open")
             if path is not None:
@@ -174,7 +212,6 @@ class HarnessGui(e2e.Gui):
             self.ws.dispatch(handler, SimpleNamespace(control=control, data=None))
         expected = [] if path is None else ["save" if save else "open"]
         assert asked == expected, f"file dialogs opened: {asked}, the journey fills in {expected}"
-        assert self.ws.page.dialog is None, "the program asks something the journey does not answer"
 
     def _set(self, control, value, handler) -> None:
         self.ws.client_sets(control, value=value)
@@ -190,6 +227,12 @@ class HarnessGui(e2e.Gui):
         app = self.ws.app
         # The title bar has a button named "Close" too.
         found = [Shown(self, None, "Button", "Close", (WIDTH - 50, 0, WIDTH, 22))]
+        if self.ws.page.dialog is not None:        # what is behind it is not listed
+            self.bottom, self.parts = BOTTOM, []
+            found.append(Shown(self, None, "Group", "Alert", (600, TOP, 1300, BOTTOM)))
+            return found + [Shown(self, *item, (620, TOP + LINE * line, 1280,
+                                                TOP + LINE * line + LINE - 6))
+                            for line, *item in listed(self.ws.page.dialog)[0]]
         for line, *item in listed(app.sidebar_host)[0]:
             found.append(Shown(self, *item, (10, 80 + 42 * line, 221, 120 + 42 * line)))
         for bar, top in ((app.context_host, 40), (app.status_bar, HEIGHT - 35)):
@@ -202,28 +245,46 @@ class HarnessGui(e2e.Gui):
             for at, (line, *item) in enumerate(items):
                 top, left = self.bottom + LINE * line, 300 + 90 * at
                 found.append(Shown(self, *item, (left, top, left + 80, top + LINE - 6)))
-        # Another page starts at its top, and so does a view the program
-        # scrolls to the top; the page on screen keeps its place.
+        # What enters the page starts at its top, and so does a part that the
+        # program scrolls there; the others keep their place (by their keys).
         requests, self.requests = self.ws.page.tasks[self.requests:], len(self.ws.page.tasks)
-        if app.page_control.key != self.page_key or any(
-                task.__name__ == "scroll_to" and how.get("offset") == 0
-                for task, _, how in requests):
-            self.page_key, self.offset = app.page_control.key, 0
-        items, lines = listed(app.page_control)
-        self.length, controls = LINE * lines, []
-        for line, control, kind, name in items:
-            if not controls or controls[-1] is not control:      # a tooltip: over its button
-                controls.append(control)
-            left, top = 300 + 10 * (len(controls) % 100), TOP + LINE * line
-            box = (left, top, left + 400, top + LINE - 6)
-            found.append(Shown(self, control, kind, name, box, scrolls=True))
+        places = {part.key: part.offset for part in self.parts}
+        self.parts = scrolling(app.page_control, 300, WIDTH - 10)
+        fixed, _ = listed(app.page_control, parts={id(p.control): p for p in self.parts})
+        controls: list = []
+
+        def place(items, top, part=None):
+            for line, control, kind, name in items:
+                if not controls or controls[-1] is not control:  # a tooltip: over its button
+                    controls.append(control)
+                left = (part.left if part else 300) + 10 * (len(controls) % 20)
+                box = (left, top + LINE * line, left + 90, top + LINE * line + LINE - 6)
+                found.append(Shown(self, control, kind, name, box, part))
+
+        for part in self.parts:
+            line = next(line for line, control, *_ in fixed if control is part.control)
+            items, lines = listed(part.control)
+            part.top, part.length = TOP + LINE * line, LINE * lines
+            part.offset = places.get(part.key, 0)
+            for task, _, how in requests:
+                if task.__name__ == "scroll_to" and "offset" in how and \
+                        getattr(getattr(task, "__self__", None), "key", None) == part.key:
+                    part.offset = how["offset"]
+            place(items, part.top, part)
+        place([item for item in fixed if item[2] != "part"], TOP)
         self.wheel(0)
-        return [e for e in found if not e.scrolls
-                or TOP - self.near < e.rectangle.top < BOTTOM + self.near]
+        return [e for e in found if e.part is None
+                or e.part.top - self.near < e.rectangle.top < BOTTOM + self.near]
 
     def wheel(self, clicks: int, at=None) -> None:
-        self.offset = min(max(0, self.offset - clicks * NOTCH),
-                          max(0, self.length - (self.bottom - TOP - LINE)))
+        """Scrolls the part of the page under the pointer: in the middle, as
+        the driver's own wheel, if ``at`` does not say where."""
+        left, _, right, _ = self.content_box()
+        x = at[0] if at else (left + right) // 2
+        for part in self.parts:
+            turned = clicks if part.left <= x <= part.right else 0
+            part.offset = min(max(0, part.offset - turned * NOTCH),
+                              max(0, part.length - (self.bottom - part.top - LINE)))
         self.clock.sleep(0.35 if clicks else 0)
 
     def keep_in_front(self, point=None, *, why: str) -> None:

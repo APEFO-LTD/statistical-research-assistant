@@ -5998,6 +5998,102 @@ INSTALLED_JOURNEYS = {
 }
 
 
+PORTABLE = "Fictional stress study"
+PORTABLE_ITEM = "How tense were you yesterday (fictional)?"
+
+
+def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> None:
+    """D45 and D46 on the packaged program: a questionnaire with a rule, three
+    pages and a scale with a reverse-scored item is built, looked at in its
+    four views, published and saved as a file. After a restart the file is
+    opened as a draft, the program waits for the researcher's own
+    confirmations, and publishing makes the second version. The driver reads
+    the file and the storage itself: the first version did not change."""
+    import questionnaire_file as qf
+    from survey_storage import list_surveys
+
+    root = data_folder(gui) / "surveys"
+    before = {s.survey_id for s in list_surveys(root)}
+    path = work / "stress.questionnaire.json"
+    path.unlink(missing_ok=True)
+    with journey.step("Build: a template, its title, the wording of question 6"):
+        questionnaires(gui)
+        gui.click(T("q.template.use"), control_type=("Button", "Text"))
+        gui.type_into(T("q.survey_title"), PORTABLE)
+        gui.wait_text(T("q.position", number=1, count=8))
+        for _ in range(5):
+            gui.click(T("q.next"), control_type="Button")
+        gui.wait_text(T("q.position", number=6, count=8))
+        gui.type_into(T("q.prompt"), PORTABLE_ITEM)
+        gui.wait_text(T("q.state.saved"))
+    with journey.step("Logic: the rule in words, with the names of its questions"):
+        gui.click(T("q.mode.logic"), control_type="Button")
+        gui.wait_text(T("q.logic.title"))
+        gui.wait_text("5. Years in current employment")
+        gui.wait_text("4. Are you currently employed?")
+    with journey.step("Preview at the width of a phone: a trial that saves nothing"):
+        gui.click(T("q.mode.preview"), control_type="Button")
+        gui.click(T("q.preview_phone"), control_type="Button")
+        gui.wait_text(T("q.preview.note"))
+        gui.wait_text(PORTABLE_ITEM)
+    with journey.step("publish it"):
+        gui.click(T("q.publish"), control_type="Button")
+        gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
+        gui.wait_text(T("q.publish_ok", title=PORTABLE))
+        first, = [s for s in list_surveys(root) if s.survey_id not in before]
+        expect((first.version, len(first.questions)) == (1, 8), f"published: {first.about}")
+        expect(first.questions[5]["prompt"] == PORTABLE_ITEM,
+               f"question 6 was published as {first.questions[5]['prompt']!r}")
+    with journey.step("save it as a file: whether it may be passed on is asked"):
+        gui.click(T("qfile.save"), control_type="Button")
+        gui.wait_text(T("qfile.rights_warning"))
+        gui.click(T("qfile.rights.own"), control_type="RadioButton")
+        gui.click(T("qfile.save"), control_type="Button")
+        gui.file_dialog(path, save=True)
+        gui.wait_text(path.name, timeout=40)
+        text = path.read_text(encoding="utf-8")
+        data, reading = json.loads(text), qf.read(path)
+        journey.facts["file"] = {"bytes": path.stat().st_size, **data["questionnaire"],
+                                 "rights": data["rights"], "questions": len(data["questions"])}
+        expect(reading.intact is True and not reading.left_out and not reading.problems(),
+               f"the file: intact {reading.intact}, {reading.left_out}, {reading.problems()}")
+        expect(data["questions"][6].get("reverse_scored") is True
+               and data["questions"][4].get("condition", {}).get("question") == "employed",
+               "the reverse-scored item or the rule is not in the file")
+        expect("\\" not in text and str(path.parent) not in text, "a path is in the file")
+    with journey.step("restart the program"):
+        gui.stop()
+        gui.start()
+    with journey.step("open the file: what it holds and what is here already"):
+        questionnaires(gui)
+        gui.click(T("qfile.open"), control_type=("Button", "Text"))
+        gui.file_dialog(path, save=False)
+        gui.wait_text(T("qfile.read_title"))
+        gui.wait_text(T("qfile.intact.yes"))
+        gui.wait_text(T("qfile.standing.same", version=1))
+        gui.click(T("qfile.read_open"), control_type="Button")
+        gui.wait_text(T("qfile.confirm_title"))
+    with journey.step("publishing waits for the researcher's own confirmations"):
+        gui.type_into(T("q.survey_title"), PORTABLE + ", second wave")
+        gui.click(T("q.publish"), control_type="Button")
+        gui.wait_text(T("qcheck.confirm"))
+        expect(not gui.has_text(T("q.publish_confirm")), "it could be published at once")
+        for key in ("version", "scoring", "rights"):
+            gui.check(T(f"qfile.confirm.{key}"))
+        gui.click(T("q.publish"), control_type="Button")
+        gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
+        gui.wait_text(T("q.publish_ok", title=PORTABLE + ", second wave"))
+    with journey.step("the second version stands beside the first, which did not change"):
+        found = {s.version: s for s in list_surveys(root) if s.family == first.family}
+        journey.facts["versions"] = {n: s.title for n, s in found.items()}
+        expect(sorted(found) == [1, 2], f"versions of the questionnaire: {sorted(found)}")
+        expect(found[1] == first, "the first version changed")
+        expect(found[2].questions == first.questions, "the questions differ after the exchange")
+        confirmed = sorted(found[2].about.get("imported", {}).get("confirmed", []))
+        journey.facts["confirmed"] = confirmed
+        expect(confirmed == ["rights", "scoring", "version"], f"confirmed: {confirmed}")
+
+
 JOURNEYS = {
     "stage36-tasks": journey_stage36_tasks,
     "stage36-charts": journey_stage36_charts,
@@ -6042,6 +6138,9 @@ JOURNEYS = {
     # D42: questions with several answers, after the journeys above, which
     # run unchanged.
     "several-answers": journey_several_answers,
+    # D45, D46: the questionnaire workspace and its file, after the journeys
+    # above, which keep their order.
+    "portable-questionnaire": journey_portable_questionnaire,
 }
 
 

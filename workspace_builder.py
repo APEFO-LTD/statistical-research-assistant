@@ -23,6 +23,7 @@ import flet as ft
 import questionnaire_drafts as drafts
 import questionnaire_logic as logic
 import workspace_components as wc
+from workspace_exchange import QuestionnaireFiles
 import workspace_handbook
 import workspace_tokens as tk
 from workspace_questionnaires import (
@@ -36,6 +37,7 @@ NARROW = 860                 # below it the list and the editor take turns
 LINKED = 1000                # from here the link to the Handbook fits beside the views
 BESIDE = 1240                # from here the respondent's view fits beside the editor
 FIND_FROM = 12               # so many questions have a search field
+KEPT = ("source", "based_on", "imported", "language")     # what a version knows of its draft
 ROW, HEAD = 36, 26           # heights in the list: a question, a page or section above it
 PHONE, DESKTOP = 390, 760    # the widths of the preview
 
@@ -118,6 +120,7 @@ class QuestionnairesPage:
         self._tops: list[int] = []           # where each question starts in the list
         self._reopened: set = set()          # the projects whose last draft was opened
         self.reveal = False                  # the list has to show the chosen question
+        self.files = QuestionnaireFiles(self)
 
     # ------------------------------------------------- a questionnaire opens
     @property
@@ -289,7 +292,10 @@ class QuestionnairesPage:
         self.app.render()
 
     def problems(self) -> list[logic.Problem]:
-        return logic.problems(self.draft, self.title, self.description)
+        found = logic.problems(self.draft, self.title, self.description)
+        if self.about.get("to_confirm"):            # it came from a file (docs D46)
+            found.insert(0, logic.Problem(None, "confirm", {}))
+        return found
 
     # ----------------------------------------------------------------- build
     def build(self) -> ft.Control:
@@ -324,7 +330,9 @@ class QuestionnairesPage:
             ft.Row([wc.button(ui, ui.t("q.start.blank"), self._new, kind="primary",
                               icon=ft.Icons.ADD, data="q-new"),
                     wc.button(ui, ui.t("q.import"), action=app.open_document_action,
-                              icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, data="q-import")],
+                              icon=ft.Icons.DOCUMENT_SCANNER_OUTLINED, data="q-import"),
+                    wc.button(ui, ui.t("qfile.open"), action=app.open_questionnaire_action,
+                              icon=ft.Icons.FILE_OPEN_OUTLINED, data="q-open-file")],
                    wrap=True, spacing=tk.SPACE_2),
             ft.Row([wc.dropdown(ui, ui.t("q.template"),
                                 [(k, ui.t(f"q.template.{k}")) for k in TEMPLATES], self.template,
@@ -458,6 +466,8 @@ class QuestionnairesPage:
             if tone == "success" and self.app.content_width < NARROW else
             wc.chip(ui, state, tone, data="q-state",
                     icon=ft.Icons.CLOUD_DONE_OUTLINED if tone == "success" else None),
+            wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("qfile.save"), self.files.ask_save,
+                           disabled=not self.draft, data="q-save-file"),
             wc.button(ui, ui.t("q.publish"), self._ask_publish, kind="primary",
                       icon=ft.Icons.PUBLISH, disabled=not self.draft,
                       tooltip=None if self.draft else ui.t("disabled.no_questions"),
@@ -858,7 +868,8 @@ class QuestionnairesPage:
                                     expand=True, data="q-description",
                                     on_change=lambda e: self._describe(e.control.value))
         information.key, information.on_blur = "q-description", self._left
-        found = [wc.caption(ui, ui.t("q.start_body")), ft.Row([information])]
+        found = [*self.files.confirmations(), wc.caption(ui, ui.t("q.start_body")),
+                 ft.Row([information])]
         if self.origin:
             found.append(wc.chip(ui, self.origin, "info", icon=ft.Icons.SOURCE_OUTLINED,
                                  data="q-origin"))
@@ -1425,8 +1436,7 @@ class QuestionnairesPage:
         except Exception:
             pass
         root, family = self.app.survey_root, self.about.get("family")
-        about = {name: self.about[name] for name in ("source", "based_on", "imported")
-                 if self.about.get(name)}
+        about = {name: self.about[name] for name in KEPT if self.about.get(name)}
         if family:
             about |= {"family": family, "version": next_version(root, family)}
         try:
@@ -1453,7 +1463,7 @@ class QuestionnairesPage:
     def _new_version(self, survey) -> None:
         """A draft with the questions of a published version, which stays."""
         self.load_draft(list(survey.questions), title=survey.title, description=survey.description,
-                        about={**{name: survey.about[name] for name in ("source", "imported")
+                        about={**{name: survey.about[name] for name in KEPT
                                   if survey.about.get(name)},
                                "family": survey.family, "based_on": survey.survey_id})
         self.app.render()
@@ -1512,7 +1522,10 @@ class QuestionnairesPage:
                       data=f"analyze-{name}"),
             wc.button(ui, ui.t("q.new_version"), lambda e: self._new_version(survey), kind="quiet",
                       icon=ft.Icons.CONTENT_COPY, tooltip=ui.t("q.new_version_tip"),
-                      data=f"new-version-{name}")], wrap=True, spacing=tk.SPACE_1)
+                      data=f"new-version-{name}"),
+            wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("qfile.save"),
+                           lambda e: self.files.ask_save(survey=survey),
+                           data=f"save-file-{name}")], wrap=True, spacing=tk.SPACE_1)
         body = ft.Row([text, buttons], vertical_alignment=ft.CrossAxisAlignment.CENTER) \
             if self.app.content_width >= NARROW else ft.Column([text, buttons], spacing=0)
         return ft.Container(body, data=f"survey-{name}", key=f"survey-{name}")

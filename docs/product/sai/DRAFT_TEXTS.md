@@ -692,3 +692,61 @@ The card *Several answers* on the Data page, the form of the analysis, and what 
 | `qcheck.rule_kind` | A rule needs a question with a choice or a number; “{question}” has none. | Nosacījumam vajag jautājumu ar izvēli vai skaitli; “{question}” tāds nav. | Условию нужен вопрос с выбором или числом; «{question}» не такой. |
 | `qcheck.rule_operator` | For a choice only = and ≠ are possible. | Izvēlei iespējams tikai = un ≠. | Для выбора возможны только = и ≠. |
 | `qcheck.rule_value` | The rule needs an answer that the question has (now: “{value}”). | Nosacījumam vajag atbildi, kāda jautājumam ir (tagad: “{value}”). | Условию нужен ответ, который есть у вопроса (сейчас: «{value}»). |
+
+## A questionnaire as a file (D46)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `qfile.open` | Open a questionnaire file… | Atvērt anketas failu… | Открыть файл анкеты… |
+| `qfile.save` | Save as a questionnaire file… | Saglabāt kā anketas failu… | Сохранить как файл анкеты… |
+| `qfile.save_body` | The file holds the questions, their codes and rules, sections, scoring marks and what is known of the source. It holds no responses, no data, no names of files or people. | Failā ir jautājumi, to kodi un nosacījumi, sadaļas, punktu skaitīšanas atzīmes un zināmais par avotu. Tajā nav ne atbilžu, ne datu, ne failu vai personu vārdu. | В файле вопросы, их коды и условия, разделы, отметки подсчёта и сведения об источнике. В нём нет ни ответов, ни данных, ни имён файлов и людей. |
+| `qfile.rights_warning` | The wording of many instruments is protected. Being allowed to use one does not mean being allowed to pass it on. The program cannot check this. | Daudzu instrumentu formulējumi ir aizsargāti. Atļauja instrumentu lietot nav atļauja to nodot tālāk. Programma to nevar pārbaudīt. | Формулировки многих методик защищены. Право пользоваться методикой не означает права передавать её. Программа это проверить не может. |
+| `qfile.rights` | May it be passed on? | Vai to drīkst nodot tālāk? | Можно ли её передавать? |
+| `qfile.rights.own` | I wrote these questions myself | Šos jautājumus rakstīju es | Эти вопросы написаны мной |
+| `qfile.rights.permission` | I have permission or a licence to pass them on | Man ir atļauja vai licence tos nodot tālāk | Есть разрешение или лицензия на передачу |
+| `qfile.rights.personal` | Only for my own other computer; not to be passed on | Tikai manam otram datoram; tālāk nenodot | Только для моего другого компьютера, без передачи |
+| `qfile.rights_note` | Whose permission, or which licence | Kā atļauja vai kāda licence | Чьё разрешение или какая лицензия |
+| `qfile.language` | Language of the questions | Jautājumu valoda | Язык вопросов |
+| `qfile.language.none` | Not stated | Nav norādīta | Не указан |
+| `qfile.saved` | Saved the questionnaire to {path} | Anketa saglabāta: {path} | Анкета сохранена: {path} |
+| `qfile.read_title` | Open this questionnaire as a draft? | Atvērt šo anketu kā melnrakstu? | Открыть эту анкету как черновик? |
+| `qfile.read_open` | Open as a draft | Atvērt kā melnrakstu | Открыть как черновик |
+| `qfile.read_then` | It opens as a draft beside your others. Published questionnaires and responses on this computer do not change. Before you publish it, you confirm the wording and codes, the scoring and the right to use it yourself. | Tā atveras kā melnraksts blakus pārējiem. Šajā datorā publicētās anketas un atbildes nemainās. Pirms publicēšanas jūs pats apstiprināt formulējumus un kodus, punktu skaitīšanu un tiesības to lietot. | Она откроется как черновик рядом с другими. Опубликованные анкеты и ответы на этом компьютере не изменятся. Перед публикацией вы сами подтвердите формулировки и коды, подсчёт и право на использование. |
+| `qfile.what.published` | Version {version}, published {date} | {version}. versija, publicēta {date} | Версия {version}, опубликована {date} |
+| `qfile.what.draft` | A draft, not published | Melnraksts, nav publicēts | Черновик, не опубликован |
+| `qfile.what.parts` | {questions} · rules: {rules} · pages: {pages} · sections: {sections} · scales: {scales} · reverse-scored items: {reverse} | {questions} · nosacījumi: {rules} · lapas: {pages} · sadaļas: {sections} · skalas: {scales} · apgriezti vērtējamie: {reverse} | {questions} · условия: {rules} · страницы: {pages} · разделы: {sections} · шкалы: {scales} · обратные пункты: {reverse} |
+| `qfile.what.source` | Source, as the sender states it: {name} | Avots, kā norāda sūtītājs: {name} | Источник, со слов отправителя: {name} |
+| `qfile.what.made` | Saved with {program} | Saglabāts ar {program} | Сохранено в {program} |
+| `qfile.intact.yes` | The content is as it was saved. | Saturs ir tāds, kāds tika saglabāts. | Содержимое такое же, как при сохранении. |
+| `qfile.intact.no` | The file was changed after it was saved, or damaged. Compare every question with its source. | Fails pēc saglabāšanas ir mainīts vai bojāts. Salīdziniet katru jautājumu ar avotu. | Файл изменён после сохранения или повреждён. Сравните каждый вопрос с источником. |
+| `qfile.intact.unknown` | The file does not say whether its content was changed. | Failā nav norādīts, vai saturs ir mainīts. | В файле не указано, менялось ли содержимое. |
+| `qfile.rights_said` | The sender states: {statement} | Sūtītājs norāda: {statement} | Отправитель указывает: {statement} |
+| `qfile.rights_unsaid` | The file does not say whether it may be passed on. | Failā nav norādīts, vai to drīkst nodot tālāk. | В файле не указано, можно ли её передавать. |
+| `qfile.standing.same` | Version {version} on this computer has the same content. | Šī datora {version}. versijai ir tāds pats saturs. | Версия {version} на этом компьютере имеет то же содержимое. |
+| `qfile.standing.other` | On this computer version {version} of this questionnaire has other content. It stays as it is; if you publish this draft, it becomes version {next}. | Šajā datorā šīs anketas {version}. versijai ir cits saturs. Tā paliek, kāda ir; ja publicēsiet šo melnrakstu, tas kļūs par {next}. versiju. | На этом компьютере у версии {version} этой анкеты другое содержимое. Она останется как есть; если опубликовать этот черновик, он станет версией {next}. |
+| `qfile.standing.family` | Other versions of this questionnaire are on this computer: {versions}. They stay as they are; if you publish this draft, it becomes version {next}. | Šajā datorā ir citas šīs anketas versijas: {versions}. Tās paliek, kādas ir; ja publicēsiet šo melnrakstu, tas kļūs par {next}. versiju. | На этом компьютере есть другие версии этой анкеты: {versions}. Они останутся как есть; если опубликовать этот черновик, он станет версией {next}. |
+| `qfile.left_title` | This version of the program does not keep: | Šī programmas versija nesaglabā: | Эта версия программы не сохранит: |
+| `qfile.left.field` | the field “{name}” | lauku “{name}” | поле «{name}» |
+| `qfile.left.field_of` | question {number}: the field “{name}” | {number}. jautājums: lauku “{name}” | вопрос {number}: поле «{name}» |
+| `qfile.left.question` | question {number} of the file: its type “{name}” is not known here | faila {number}. jautājumu: tā veids “{name}” šeit nav zināms | вопрос {number} из файла: тип «{name}» здесь неизвестен |
+| `qfile.left.rule` | question {number}: a part of its rule | {number}. jautājums: daļu no tā nosacījuma | вопрос {number}: часть его условия |
+| `qfile.left_more` | and {count} more | un vēl {count} | и ещё {count} |
+| `qfile.problems_title` | To correct before publishing: | Jāizlabo pirms publicēšanas: | Исправить перед публикацией: |
+| `qfile.problem` | question {number}: {text} | {number}. jautājums: {text} | вопрос {number}: {text} |
+| `qfile.opened` | Opened “{title}” as a draft. | “{title}” atvērta kā melnraksts. | Анкета «{title}» открыта как черновик. |
+| `qfile.confirm_title` | This questionnaire came from a file. Confirm before publishing: | Šī anketa ir no faila. Pirms publicēšanas apstipriniet: | Эта анкета из файла. Перед публикацией подтвердите: |
+| `qfile.confirm.version` | I compared the wording, the answers and their codes with the instrument | Es salīdzināju formulējumus, atbildes un to kodus ar instrumentu | Формулировки, ответы и их коды сверены с методикой |
+| `qfile.confirm.scoring` | I checked which items belong to which scale and which are reverse-scored | Es pārbaudīju, kuri jautājumi pieder kurai skalai un kurus vērtē apgriezti | Проверено, какие пункты относятся к какой шкале и какие обратные |
+| `qfile.confirm.rights` | I may use this questionnaire in my study | Es drīkstu lietot šo anketu savā pētījumā | Мне можно использовать эту анкету в своём исследовании |
+| `qfile.error` | This file was not opened: {reason} | Fails netika atvērts: {reason} | Файл не открыт: {reason} |
+| `qfile.error.size` | it is larger than {most} MB. | tas ir lielāks par {most} MB. | он больше {most} МБ. |
+| `qfile.error.json` | it is not readable as text of this format ({detail}). | to nevar nolasīt kā šāda formāta tekstu ({detail}). | его нельзя прочитать как текст этого формата ({detail}). |
+| `qfile.error.twice` | the name “{name}” stands in it twice, so its meaning is not clear. | nosaukums “{name}” tajā ir divreiz, tāpēc nozīme nav skaidra. | имя «{name}» стоит в нём дважды, поэтому смысл неясен. |
+| `qfile.error.other` | it is not a questionnaire file of SAYVIQ. | tas nav SAYVIQ anketas fails. | это не файл анкеты SAYVIQ. |
+| `qfile.error.version_unknown` | its format version ({version}) is not a version. | tā formāta versija ({version}) nav versija. | версия его формата ({version}) не является версией. |
+| `qfile.error.version_newer` | it was saved in format {version} by a newer program ({program}); this one reads format {known}. Update the program, or ask for the file in the older format. | to {version}. formātā saglabājusi jaunāka programma ({program}); šī lasa {known}. formātu. Atjauniniet programmu vai lūdziet failu vecākajā formātā. | он сохранён в формате {version} более новой программой ({program}); эта читает формат {known}. Обновите программу или попросите файл в старом формате. |
+| `qfile.error.shape` | a part of it has another form than the format says ({part}). | kādai tā daļai ir cita forma, nekā paredz formāts ({part}). | часть его имеет не ту форму, что задана форматом ({part}). |
+| `qfile.error.empty` | it has no questions. | tajā nav jautājumu. | в нём нет вопросов. |
+| `qfile.error.many` | it has {count} questions; at most {most} are read. | tajā ir {count} jautājumi; tiek lasīti ne vairāk kā {most}. | в нём вопросов: {count}; читается не больше {most}. |
+| `qfile.error.nothing_known` | none of its questions has a type that this version knows. | nevienam jautājumam nav šai versijai zināma veida. | ни у одного вопроса нет типа, известного этой версии. |
+| `qcheck.confirm` | Confirm what is asked about the file it came from. | Apstipriniet to, kas prasīts par failu, no kura tā nāk. | Подтвердите то, что спрашивается о файле, из которого она взята. |

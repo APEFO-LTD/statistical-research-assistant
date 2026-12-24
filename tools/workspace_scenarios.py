@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import os
 from pathlib import Path
 import sys
@@ -33,6 +34,7 @@ SCENARIOS = (
     "project-trace", "review", "handbook", "handbook-search", "handbook-article",
     "handbook-beside", "import-busy", "collect-form",
     "questionnaire-start", "questionnaire-logic", "questionnaire-responses", "import-item",
+    "questionnaire-file-save", "questionnaire-file-open", "questionnaire-file-confirm",
 )
 
 
@@ -308,6 +310,28 @@ async def apply(app, name: str) -> None:
         app.navigate("questionnaires")
         if name == "questionnaire-start":
             builder.close()
+        return
+    if name.startswith("questionnaire-file-"):
+        # Saved as a file with its rights (D46); opened on the computer that
+        # has its first version; or open as a draft with what is to confirm.
+        import questionnaire_file as qf
+
+        builder = app.pages["questionnaires"]
+        builder.template = "psychology"
+        builder._load_template()
+        builder._set_title("Fictional stress study")
+        survey = builder._publish()
+        app.navigate("questionnaires")
+        data = qf.of_survey(survey, language="en", rights="permission", note="CC BY 4.0",
+                            program="SAYVIQ")
+        if name == "questionnaire-file-save":
+            builder.files.ask_save()
+            return
+        reading = qf.read(json.dumps(data).encode())
+        if name == "questionnaire-file-open":
+            builder.files._ask_open(reading, "stress.questionnaire.json")
+        else:
+            builder.files._open(reading, "stress.questionnaire.json")
         return
     if name == "questionnaire-120":
         builder = app.pages["questionnaires"]

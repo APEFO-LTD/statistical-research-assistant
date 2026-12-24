@@ -1073,3 +1073,23 @@ The number of clicks did not fall much, and it was not made to fall by leaving d
 **Not in this decision:** the Analyze and Reports pages keep their layout; the project page keeps its width; drafts are not part of a project's backup (a questionnaire file carries one, D46); a draft that two windows edit at once is not merged, the last one saved stays.
 
 **Pinned by** `tests/test_questionnaire_workspace.py`, `tests/test_questionnaire_drafts.py`, `tests/test_import_workspace.py`, the checks `questionnaire-rapid-typing` and `questionnaire-120-item-60` in `tools/workspace_state_checks.py`, and the Windows journeys of the imports and of the responses, which now read the saved draft.
+
+## D46. A questionnaire travels as a file of its own (owner)
+
+The owner asked on 2026-12-24 for questionnaires that can be given to another installation: the definition alone, safe to open, and never over what is there.
+
+**What was there.** A project's backup carries its questionnaires as databases with the responses in them. The codebook describes a dataset. A draft is the program's working file and names the project and the source document. None of them is a questionnaire that may be given away.
+
+**Decisions**
+
+- **One JSON file, `.questionnaire.json`, with a format version** (`docs/QUESTIONNAIRE_EXCHANGE.md`). The questions have the field names of the storage and the codebook, so there is one model and no second builder. It is text that a person can read and a later form or web survey can use.
+- **The definition and nothing else.** The writer copies named fields. Responses, data, projects, the name and path of the source document, people's names and keys are not among them; a test puts such values beside a questionnaire and looks for them in its file.
+- **Passing on is a statement of the researcher.** Saving asks whether the questions are the researcher's own, may be passed on by permission or licence (which one), or are only for another computer of the same person. Nothing is chosen in advance, and the program says that permission to use an instrument is not permission to share it.
+- **What is opened is somebody else's data.** It is measured, parsed strictly (a name twice, a wrong type or a newer format stops it with a reason) and shown in a summary first: what it holds, whether it was changed after saving, what the sender states, what this version cannot keep, what has to be corrected, and which versions of the same questionnaire are here.
+- **It becomes a draft.** Published versions and responses are not touched; publishing the draft makes the next version of the same questionnaire.
+- **The sender's confirmations are information.** The researcher who will use the questionnaire confirms the wording and codes, the scoring and the right to use it before publishing. A version keeps who sent what and when it was confirmed here.
+- **A fingerprint, not a signature.** It shows damage and changes. It does not prove an author, and the program does not say so.
+
+**Proposed and not done:** a form for respondents as one offline HTML file, and the response file that it and a web survey would share. It is feasible for desktop browsers. The document says what speaks against doing it now: a response file is readable text, phones have to be tried first, and the rules would exist twice. Recommendation: together with the web survey.
+
+**Pinned by** `tests/test_questionnaire_file.py` (academic, social and marketing questionnaires in English, Latvian and Russian there and back, 300 random ones, questionnaires from before versions, spoilt and hostile files, the page from one program to another; the document's tables against the code) and the Windows journey *portable-questionnaire*, which reads the file and the storage itself. The journey's code ran on the stand-in window of the tests; on Windows it runs in CI.

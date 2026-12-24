@@ -310,7 +310,9 @@ class WorkspaceApp:
         self.data_picker = ft.FilePicker(on_result=self._on_data_picked)
         self.document_picker = ft.FilePicker(on_result=self._on_document_picked)
         self.save_picker = ft.FilePicker()
-        for picker in (self.data_picker, self.document_picker, self.save_picker):
+        self.questionnaire_picker = ft.FilePicker(on_result=self._on_questionnaire_picked)
+        for picker in (self.data_picker, self.document_picker, self.questionnaire_picker,
+                       self.save_picker):
             self.page.services.append(picker)
         web = bool(getattr(self.page, "web", False))
         self.open_data_action = ft.PickFiles(
@@ -319,6 +321,15 @@ class WorkspaceApp:
         self.open_document_action = ft.PickFiles(
             self.document_picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
             allowed_extensions=DOCUMENT_EXTENSIONS, with_data=web)
+        self.open_questionnaire_action = ft.PickFiles(
+            self.questionnaire_picker, allow_multiple=False,
+            file_type=ft.FilePickerFileType.CUSTOM, allowed_extensions=["json"], with_data=web)
+
+    async def _on_questionnaire_picked(self, e):
+        files = getattr(e, "files", None)
+        if files:
+            self.navigate("questionnaires")
+            self.pages["questionnaires"].files.open_picked(files[0])
 
     async def _on_data_picked(self, e):
         await self.import_files(getattr(e, "files", None))
