@@ -872,8 +872,16 @@ SHARED_SCALE_WARNING = (
 
 
 def _scheme_note(scheme: ResponseScheme) -> str:
-    return (f"Shared scale {scheme.id} ({' / '.join(scheme.labels) or 'labels missing'}) "
+    shown = " / ".join(scheme.labels) if any(scheme.labels) else "labels missing"
+    return (f"Shared scale {scheme.id} ({shown}) "
             f"from {scheme.evidence} evidence on page {scheme.page} — proposed, not verified.")
+
+
+def renewed_scheme_notes(notes: tuple[str, ...], scheme: ResponseScheme) -> tuple[str, ...]:
+    """A question's notes after its scale changed: the note about that scale
+    names the labels the scale has now."""
+    return tuple(_scheme_note(scheme) if note.startswith(f"Shared scale {scheme.id} (") else note
+                 for note in notes)
 
 
 def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedScale,

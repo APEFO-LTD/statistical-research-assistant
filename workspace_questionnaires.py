@@ -1456,7 +1456,8 @@ class ImportPage:
         if s.expected_count is None:
             rows.append(wc.caption(ui, ui.t("imp.no_count"), data="imp-no-count"))
         if s.non_items:
-            listing = [wc.caption(ui, f"p. {page}: {line}") for page, line in s.non_items[:60]]
+            listing = [wc.caption(ui, f"{ui.t('handbook.page_ref', page=page)}: {line}")
+                       for page, line in s.non_items[:60]]
             rows.append(wc.expansion(
                 ui, wc.text(ui, ui.t("imp.excluded", count=len(s.non_items)), tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),
@@ -1606,7 +1607,8 @@ class ImportPage:
             row = instrument.questions[index]
             selected = index == self.selected
             kind = row.question.get("kind")
-            facts = [wc.caption(ui, f"p. {row.page} · {ui.t('kind.' + kind)}"),
+            facts = [wc.caption(ui, f"{ui.t('handbook.page_ref', page=row.page)} · "
+                                    f"{ui.t('kind.' + kind)}"),
                      *([wc.chip(ui, ui.t("imp.reviewed"), "success")] if index in s.reviewed else
                        [wc.chip(ui, ui.t("imp.flags"), "warning")] if index in flags else [])]
             wording = wc.text(ui, f"{row.number}. {row.question.get('prompt', '')}", tk.TYPE_BODY,

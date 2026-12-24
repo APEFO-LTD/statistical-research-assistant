@@ -21,7 +21,7 @@ import re
 
 from scientific_survey_import import (
     Candidate, InstrumentCandidate, ResponseScheme, ScientificDocumentReview,
-    linked_questions, proposed_scheme_question,
+    linked_questions, proposed_scheme_question, renewed_scheme_notes,
 )
 from repeated_choices import printed_label
 from survey_storage import validate_questions
@@ -191,6 +191,7 @@ def _merge_matrix(instrument: InstrumentCandidate, matrix, pairs) -> InstrumentC
         if question.scheme_id == target.id:
             questions[index] = replace(
                 question, question=proposed_scheme_question(question.question, target),
+                notes=renewed_scheme_notes(question.notes, target),
             )
     numbers = tuple(q.number for q in questions if q.scheme_id == target.id)
     if not numbers:

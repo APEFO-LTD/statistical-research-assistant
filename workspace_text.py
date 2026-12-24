@@ -1577,7 +1577,7 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.items": ("Extracted items", "Atpazītie jautājumi", "Распознанные вопросы"),
     "imp.scales": ("Shared response scales", "Kopīgās atbilžu skalas", "Общие шкалы ответов"),
     "imp.scale_labels": ("Labels as printed", "Iespiestās etiķetes", "Подписи как в источнике"),
-    "imp.scale_codes": ("Printed codes", "Iespiestie kodi", "Напечатанные коды"),
+    "imp.scale_codes": ("Printed code", "Iespiestais kods", "Код в источнике"),
     "imp.scale_items": ("{count} linked items", "Saistītie jautājumi: {count}", "Связанных вопросов: {count}"),
     "imp.confirm_structure": ("Confirm structure and labels", "Apstiprināt struktūru un etiķetes",
                               "Подтвердить структуру и подписи"),
