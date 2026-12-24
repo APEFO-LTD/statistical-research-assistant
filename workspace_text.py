@@ -5938,11 +5938,14 @@ T.update({
                         "Перечитать все документы"),
     "library.outdated": (
         "{documents} were read by an earlier version of the program. “Read every document "
-        "again” renews their passages; their citations stay the same.",
+        "again” renews their passages. A citation keeps its page, but in rare cases another "
+        "passage of that page stands behind it: compare the citations you have used.",
         "{documents} nolasīti ar agrāku programmas versiju. “Nolasīt visus dokumentus vēlreiz” "
-        "atjauno to fragmentus; atsauces paliek tās pašas.",
+        "atjauno to fragmentus. Atsauces lappuse paliek tā pati, bet retos gadījumos aiz tās "
+        "ir cits šīs lappuses fragments: salīdziniet atsauces, ko jau izmantojāt.",
         "{documents} прочитаны более ранней версией программы. «Перечитать все документы» "
-        "обновит их фрагменты; ссылки останутся прежними."),
+        "обновит их фрагменты. Страница у ссылки останется прежней, но изредка за ней окажется "
+        "другой фрагмент этой страницы: сверьте ссылки, которые уже использовали."),
     "library.backup": ("Include the library in backups and project copies",
                        "Iekļaut bibliotēku rezerves kopijās un projekta kopijās",
                        "Включать библиотеку в резервные копии и копии проекта"),
