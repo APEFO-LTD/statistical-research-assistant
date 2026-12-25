@@ -2171,10 +2171,12 @@ def journey_import_gap(gui: Gui, work: Path, journey: Journey) -> None:
 
 
 def in_sight(gui: Gui, text: str, timeout: float = 5) -> bool:
-    """``text`` comes to stand in the visible part, without being looked for."""
+    """The line ``text`` comes to stand in the visible part, without being
+    looked for."""
     deadline = time.monotonic() + timeout
     while True:
-        if any(text in shown and gui.on_screen(element) for element, shown in screen_texts(gui)):
+        if any(text in shown.split("\n") and gui.on_screen(element)
+               for element, shown in screen_texts(gui)):
             return True
         if time.monotonic() > deadline:
             return False
@@ -2202,17 +2204,13 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
         # The page went on scrolling to where the row had stood before the item
         # above it was closed, one time in three.
         wizard_step(gui, 3)
-        row, _ = find_text(gui, regex=r"(?:^|\n)1\. ")
+        row, _ = find_text(gui, f"1. {statements[0]}")
         row.click_input()
-        reached = []
+        expect(in_sight(gui, f"1. {T('q.editor')}"), "item 1 did not open in sight")
         for number in range(2, 11):
             gui.keys("%{DOWN}")
-            if in_sight(gui, f"{number}. {T('q.editor')}"):
-                reached.append(number)
-            elif number == 4 and not reached:
-                break                           # the keys do not reach the program here
-        journey.facts["items reached with Alt+Down"] = reached
-        expect(len(reached) in (0, 9), f"of the items 2 to 10 only {reached} opened in sight")
+            expect(in_sight(gui, f"{number}. {T('q.editor')}"),
+                   f"item {number} did not open in sight after Alt+Down")
     with journey.step("the line of thanks is no item: left out, and named in the list"):
         row, _ = find_text(gui, regex=r"(?:^|\n)21\. ")
         row.click_input()

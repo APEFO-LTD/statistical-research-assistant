@@ -287,6 +287,10 @@ class HarnessGui(e2e.Gui):
                 box = (left, top + LINE * line, left + 90, top + LINE * line + LINE - 6)
                 found.append(Shown(self, control, kind, name, box, part))
 
+        # As on Windows: what stands above and beside the parts comes first, so
+        # a journey that looks for "1. " finds the first step before item 1
+        # (run 51683067054).
+        place([item for item in fixed if item[2] != "part"], TOP)
         for part in self.parts:
             line = next(line for line, control, *_ in fixed if control is part.control)
             items, lines = listed(part.control)
@@ -299,7 +303,6 @@ class HarnessGui(e2e.Gui):
                         and (row := line_of(part.control, *asked)) is not None:
                     part.offset = LINE * row
             place(items, part.top, part)
-        place([item for item in fixed if item[2] != "part"], TOP)
         self.wheel(0)
         return [e for e in found if e.part is None
                 or e.part.top - self.near < e.rectangle.top < BOTTOM + self.near]
