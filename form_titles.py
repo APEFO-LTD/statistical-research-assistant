@@ -46,6 +46,8 @@ _INSTITUTION = re.compile(
 _ONE_WORD = re.compile(
     r"anket|aptauj|jautāj|demogr|skala|test|инструмент|анкет|опрос|демогр|шкал|тест|"
     r"questionnaire|survey|inventory|scale|demographics", re.I)
+# "Aptauja par …", "Опрос о …": the whole document, and not a part of it.
+_WHOLE = re.compile(r"\banket|aptauj|pētījum|\bанкет|\bопрос|исследован|questionnaire|survey", re.I)
 _ENDS = (".", "?", "!", ":", ",", ";", "…")
 _CELLS = re.compile(r"(?:\s\d{1,2}){2,}\s*$")          # of a row that has no number
 _FINISHED = re.compile(r"[.?!:;…)»”\"]\s*$")
@@ -112,3 +114,24 @@ def document_title(lines: Iterable[str], is_title: Callable[[str], bool],
             return " ".join(str(line).split())[:LONGEST]
         above = str(line)
     return ""
+
+
+def title_of_the_whole(title: str, lines: Iterable[str], is_item: Callable[[str], bool],
+                       forms: Sequence[str]) -> str:
+    """``title``, or "" when it is only the heading of the first of ``forms``
+    (their titles). A document can begin with "About you". The line is the
+    title when it alone names a questionnaire, or when an introduction stands
+    between it and the items."""
+    if len(forms) < 2 or forms[0] != title:
+        return title
+    if _WHOLE.search(title) and not any(map(_WHOLE.search, forms[1:])):
+        return title
+    between = None
+    for line in islice(lines, _BEGINNING + 1):
+        if between is None:
+            between = 0 if " ".join(str(line).split())[:LONGEST] == title else None
+        elif is_item(line):
+            break
+        else:
+            between += 1
+    return title if between is not None and between > 1 else ""

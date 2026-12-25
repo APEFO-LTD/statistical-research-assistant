@@ -53,7 +53,8 @@ Merge 5 (`claude/stage37-ux`):
 Journey order: the 18 RC journeys, then `stage37-hypothesis`, `export-data`,
 `research-library`, `startup-workspace`, `settings-language`,
 `variable-picker` (24). Later milestones append theirs: `several-answers` (25, D42),
-`portable-questionnaire` (26, D46), `import-gap` (27, D50), `import-parts` (28, D51).
+`portable-questionnaire` (26, D46), `import-gap` (27, D50), `import-parts` (28, D51),
+`import-whole` (29, D52).
 
 Auto-merged files changed by more than one branch were reviewed as well:
 `project_session.py`, `project_store.py`, `research_workflow.py`,

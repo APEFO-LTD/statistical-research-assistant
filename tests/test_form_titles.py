@@ -131,6 +131,24 @@ class DocumentTests(unittest.TestCase):
         scale = read(["Riga Technical University", "University Stress Scale", *rows("en")])
         self.assertEqual(scale.instruments[0].title, "University Stress Scale")
 
+    def test_the_heading_of_the_first_part_is_not_the_title(self):
+        """A document can begin with "About you". The parts taken together
+        have the name of the file then, and the first page its heading."""
+        for first, rest, title in (
+                ("Par Jums", "Jūsu atpūta", ""),
+                ("Stresa anketa", "Miega anketa", ""),              # each part is called so
+                ("Aptauja par studentu dienām", "Jūsu atpūta", "Aptauja par studentu dienām")):
+            with self.subTest(first=first):
+                review = read([first, *ABOUT["lv"], rest, LEGEND["lv"], *rows("lv")])
+                self.assertEqual([form.title for form in review.instruments], [first, rest])
+                self.assertEqual(review.title, title)
+        introduction = ["Cienījamie studenti! Šī ir izdomāta anketa.",
+                        "Atbildes ir anonīmas un paliek pie pētnieka."]
+        review = read(["Studentu atpūta", *introduction, *ABOUT["lv"], "Jūsu miegs",
+                       LEGEND["lv"], *rows("lv")])
+        self.assertEqual(review.title, "Studentu atpūta", "an introduction stands under it")
+        self.assertEqual(read(["Par Jums", *ABOUT["lv"]]).title, "Par Jums", "the only form")
+
     def test_without_a_heading_the_form_has_the_name_of_the_file(self):
         review = read([*ABOUT["lv"], LEGEND["lv"], *rows("lv")], "anketa.pdf")
         titles = [form.title for form in review.instruments]

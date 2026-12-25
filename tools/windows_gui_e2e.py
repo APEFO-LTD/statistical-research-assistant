@@ -51,6 +51,10 @@ Journeys (synthetic data only; see JOURNEYS):
                  from 1 again and a line of thanks numbered 21: two forms, the
                  next item in sight with Alt+Down nine times, the line left out,
                  put back and left out, the draft without it
+* import-whole   (D52) questions about the respondent, a scale and questions
+                 about the day, each numbered from 1: taken together, every
+                 question in sight with Alt+Down from the first part to the
+                 last, one draft of three pages with the headings of the parts
 * blocked-design a quantitative group variable refused in words
 * psychometrics  (Stage 36.8, spec F) the scale check of an item-level
                  scale: α, ω and the α-if-item-deleted table on screen,
@@ -2233,6 +2237,52 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
         prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
         journey.facts["draft"] = {"questions": len(prompts), "last": prompts[-1]}
         expect(prompts == statements, f"the draft differs from the source: {prompts}")
+
+
+def journey_import_whole(gui: Gui, work: Path, journey: Journey) -> None:
+    """D52 on the packaged program: a questionnaire of three parts, each
+    numbered from 1, is taken as one: the keyboard goes on from the last
+    question of a part to the first one of the next, the confirmations are
+    given once, and the draft has a page for each part with its heading."""
+    from synthetic_documents import (
+        ABOUT_THE_DAY, ABOUT_THE_RESPONDENT, numbered_items_pdf, strain_statements,
+    )
+
+    without_number = lambda line: line.partition(". ")[2]  # noqa: E731
+    parts = [(ABOUT_THE_RESPONDENT[0], list(map(without_number, ABOUT_THE_RESPONDENT[1:]))),
+             ("Synthetic Daily Strain Form", strain_statements(12)),
+             (ABOUT_THE_DAY[0], list(map(without_number, ABOUT_THE_DAY[1:])))]
+    pdf = work / "synthetic_questionnaire_of_three_parts.pdf"
+    pdf.write_bytes(numbered_items_pdf(12, above=ABOUT_THE_RESPONDENT, below=ABOUT_THE_DAY))
+    import_document(gui, journey, pdf, expected_items=17, instruments=3)
+    with journey.step("nothing is joined by itself; all parts are taken with one button"):
+        gui.wait_text(T("imp.state.found_detail", items=17, forms=3, sizes="3, 12, 2"))
+        gui.wait_text(T("imp.state.choose"))
+        gui.click(T("imp.parts.all"), control_type="Button")
+        gui.wait_text(T("imp.parts.taken", count=3, total=17), scroll=False)
+    with journey.step("Alt+Down goes through the questions of all parts, each in sight"):
+        wizard_step(gui, 3)
+        gui.wait_text(T("imp.filter.all", count=17))
+        for title, prompts in parts:
+            for number, prompt in enumerate(prompts, 1):
+                gui.keys("%{DOWN}")
+                expect(in_sight(gui, f"{number}. {T('q.editor')}")
+                       and in_sight(gui, f"{number}. {prompt}"),
+                       f"question {number} of {title!r} did not open in sight")
+    with journey.step("a part is opened by its heading"):
+        gui.click(regex=rf"^{re.escape(parts[0][0])}(?:\n|$)", control_type=("Button", "Group"))
+        gui.wait_text(f"1. {parts[0][1][0]}")
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 17, parts[-1][1][-1])
+    with journey.step("one draft: a page for each part, with its heading"):
+        questions = saved_drafts(gui)[0]["questions"]
+        pages = [(title, [q["prompt"] for q in questions if q["page"] == page])
+                 for page, title in dict.fromkeys((q["page"], q["page_title"]) for q in questions)]
+        journey.facts["draft"] = {"questions": len(questions),
+                                  "pages": [[title, len(prompts)] for title, prompts in pages],
+                                  "names": [questions[0]["key"], questions[-1]["key"]]}
+        expect(pages == parts, f"the draft differs from the source: {pages}")
+        expect(len({q["key"] for q in questions}) == 17, "two questions have the same name")
 
 
 def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
@@ -6286,6 +6336,7 @@ JOURNEYS = {
     "import-gap": journey_import_gap,
     # D51: a questionnaire in parts, and a line that is no item.
     "import-parts": journey_import_parts,
+    "import-whole": journey_import_whole,
 }
 
 

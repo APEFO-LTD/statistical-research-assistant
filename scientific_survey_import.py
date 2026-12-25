@@ -24,7 +24,7 @@ from binary_responses import (
 from form_parts import (
     AsideLine, PartHeading, PartStart, Reading, SureItem, TableLine, arrange, is_part_heading,
 )
-from form_titles import document_title, heading_above, is_column_head
+from form_titles import document_title, heading_above, is_column_head, title_of_the_whole
 from item_numbers import (
     MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
     unread_items,
@@ -1422,8 +1422,8 @@ def parse_scientific_lines(
     goes_on = running_on(item_positions(lines, is_reference=_no_item), stated)
     printed = _item_lines(lines)
     # The title of the document, and whether its forms have their own.
-    title_of_all = document_title((raw for _, raw in lines), is_title_line,
-                                  lambda line: _NUMBERED_TEXT.match(line) is not None)
+    numbered = lambda line: _NUMBERED_TEXT.match(line) is not None  # noqa: E731
+    title_of_all = document_title((raw for _, raw in lines), is_title_line, numbered)
     tables = {raw.group for _, raw in lines if isinstance(raw, StructuredItemLine)}
     several = len(tables) > 1 or any(isinstance(raw, PartStart) for _, raw in lines) or (
         bool(tables) and any(not isinstance(raw, StructuredItemLine) and _NUMBERED_TEXT.match(raw)
@@ -2401,7 +2401,8 @@ def parse_scientific_lines(
         asides=tuple((page, line) for page, line, _ in asides),
         asides_after=tuple(form for *_, form in asides),
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
-        title=title_of_all,
+        title=title_of_the_whole(title_of_all, (raw for _, raw in lines), numbered,
+                                 [form.title for form in instruments]),
     )
 
 
