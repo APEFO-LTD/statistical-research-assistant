@@ -1636,8 +1636,8 @@ class ImportPage:
             return said
 
         def add(e=None):
-            after = self.session.review.asides_after[k]     # the form that it stands in
-            self._switch(max((i for i in self.parts if i <= after), default=self.parts[0]))
+            stands_in = self.session.review.asides_after[k]
+            self._switch(max((i for i in self.parts if i <= stands_in), default=self.parts[0]))
             self.open_adding(line=line)
 
         return ft.Row([ft.Container(said, expand=True), wc.button(

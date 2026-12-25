@@ -75,15 +75,33 @@ def _own_words(form: InstrumentCandidate) -> list[frozenset]:
     return [text - common or text for text in texts]
 
 
+def _alike(one: list[frozenset], other: list[frozenset]) -> bool:
+    """Most statements of the shorter form stand in the other one too, with
+    most of their words."""
+    small, large = sorted((one, other), key=len)
+    if len(small) < 5 or len(large) > 1.5 * len(small):
+        return False
+    places: dict[str, list[int]] = {}
+    for k, words in enumerate(large):
+        for word in words:
+            places.setdefault(word, []).append(k)
+    others = 0
+    for words in small:
+        shared = Counter(k for word in words for k in places.get(word, ()))
+        if not any(count >= 0.6 * (len(words) + len(large[k]) - count)
+                   for k, count in shared.items()):
+            others += 1
+            if others > 0.4 * len(small):       # most forms are told apart early
+                return False
+    return True
+
+
 def are_versions(one: InstrumentCandidate, other: InstrumentCandidate) -> bool:
     """Two forms with mostly the same statements: "in general" and "in this
     situation", the original and the revised one. A study takes one of them."""
-    small, large = sorted(map(_own_words, (one, other)), key=len)
-    if len(small) < 5 or len(large) > 1.5 * len(small):
-        return False
-    alike = sum(any(len(x & y) >= 0.6 * len(x | y) for y in large) for x in small if x)
-    return alike >= 0.6 * len(small)
+    return _alike(_own_words(one), _own_words(other))
 
 
 def versions_among(forms: Sequence[InstrumentCandidate]) -> bool:
-    return any(are_versions(a, b) for i, a in enumerate(forms) for b in forms[i + 1:])
+    words = [_own_words(form) for form in forms]
+    return any(_alike(a, b) for i, a in enumerate(words) for b in words[i + 1:])
