@@ -149,6 +149,41 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual(review.title, "Studentu atpūta", "an introduction stands under it")
         self.assertEqual(read(["Par Jums", *ABOUT["lv"]]).title, "Par Jums", "the only form")
 
+    def test_a_file_that_is_called_questionnaire(self):
+        """A part without a heading has the name of the file: "anketa — part
+        2" does not say that the parts are questionnaires of their own."""
+        review = read(["Studentu anketa", *ABOUT["lv"], *rows("lv")], "anketa.docx")
+        self.assertEqual(([form.title for form in review.instruments], review.title),
+                         (["Studentu anketa", "anketa — part 2"], "Studentu anketa"))
+
+    def test_a_title_above_a_heading_that_begins_with_a_number(self):
+        review = read(["Studentu anketa", "1. bloks", *ABOUT["lv"], "2. bloks", LEGEND["lv"],
+                       *rows("lv")])
+        self.assertEqual(([form.title for form in review.instruments], review.title),
+                         (["1. bloks", "2. bloks"], "Studentu anketa"))
+
+    def test_a_heading_with_a_colon(self):
+        for language, (title, about, rest) in TITLES.items():
+            with self.subTest(language=language):
+                review = read([title, about + ":", *ABOUT[language], rest + ":", LEGEND[language],
+                               *rows(language)])
+                self.assertEqual([form.title for form in review.instruments], [about, rest])
+                self.assertEqual(review.title, title)
+
+    def test_what_else_has_a_colon(self):
+        """A field to fill in, what is said about the answers, and what to do
+        name no part. The beginning of the statements is worth a page title."""
+        for line, title in (("Jūsu dzimums:", ""), ("Ваш пол:", ""), ("Your age:", ""),
+                            ("Vērtējuma skala:", ""), ("Atbilžu varianti:", ""),
+                            ("Lūdzu, novērtējiet apgalvojumus:", ""), ("Vecums:", ""),
+                            ("Cik bieži pēdējā mēneša laikā:", "Cik bieži pēdējā mēneša laikā")):
+            with self.subTest(line=line):
+                review = read(["Par Jums", *ABOUT["lv"], line, LEGEND["lv"], *rows("lv")])
+                self.assertEqual(review.instruments[1].title, title or "file — part 2")
+        review = read(["Jūsu miegs", "Cik bieži pēdējā mēneša laikā:", *ABOUT["lv"], "Jūsu diena",
+                       LEGEND["lv"], *rows("lv")])
+        self.assertEqual(review.instruments[0].title, "Jūsu miegs", "the heading goes first")
+
     def test_without_a_heading_the_form_has_the_name_of_the_file(self):
         review = read([*ABOUT["lv"], LEGEND["lv"], *rows("lv")], "anketa.pdf")
         titles = [form.title for form in review.instruments]

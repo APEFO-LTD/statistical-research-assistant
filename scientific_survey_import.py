@@ -764,10 +764,11 @@ def _form_field_line(line: str) -> bool:
 
 
 def _stem_title(source_name: str, preamble_lines: list[str], otherwise: str = "",
-                several: bool = False, table: int | None = None) -> str:
+                several: bool = False, table: int | None = None, title: str = "") -> str:
     """A heading printed just before the items, else ``otherwise`` or the
-    file name stem. ``several``: the document has more than one form."""
-    return (heading_above(preamble_lines, is_title_line, nearest=several, table=table)
+    file name stem. ``several``: the document, whose title is ``title``, has
+    more than one form."""
+    return (heading_above(preamble_lines, is_title_line, nearest=several, table=table, title=title)
             or otherwise or Path(source_name).stem[:75])
 
 
@@ -1464,7 +1465,7 @@ def parse_scientific_lines(
         first form, or a name made of the file's."""
         lines, table = (preamble["lines"], preamble["table"]) if lines is None else (lines, table)
         return _stem_title(source_name, lines, preamble["title"] or (
-            "" if instruments else title_of_all), several, table)
+            "" if instruments else title_of_all), several, table, title_of_all)
 
     def begin(title: str, page: int, collection=False, group: str | None = None,
               notes=()):
@@ -2401,8 +2402,11 @@ def parse_scientific_lines(
         asides=tuple((page, line) for page, line, _ in asides),
         asides_after=tuple(form for *_, form in asides),
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
-        title=title_of_the_whole(title_of_all, (raw for _, raw in lines), numbered,
-                                 [form.title for form in instruments]),
+        title=title_of_the_whole(
+            title_of_all, (raw for _, raw in lines), numbered, instruments[0].title,
+            [form.title for form in instruments[1:]
+             if not named_by_its_file(form.title, source_name)]) if len(instruments) > 1 else
+        title_of_all,
     )
 
 
