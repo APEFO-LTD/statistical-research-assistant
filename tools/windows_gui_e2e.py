@@ -2270,7 +2270,8 @@ def journey_import_whole(gui: Gui, work: Path, journey: Journey) -> None:
                        and in_sight(gui, f"{number}. {prompt}"),
                        f"question {number} of {title!r} did not open in sight")
     with journey.step("a part is opened by its heading"):
-        gui.click(regex=rf"^{re.escape(parts[0][0])}(?:\n|$)", control_type=("Button", "Group"))
+        gui.click(regex=rf"^{re.escape(parts[0][0])}(?:\n|$)",
+                  control_type=("Button", "Group", "Custom", "Text"))
         gui.wait_text(f"1. {parts[0][1][0]}")
     finish_import(gui, journey)
     builder_holds(gui, journey, 17, parts[-1][1][-1])
