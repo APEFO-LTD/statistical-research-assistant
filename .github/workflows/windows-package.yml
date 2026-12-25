@@ -39,6 +39,7 @@ on:
       - "added_items.py"
       - "form_parts.py"
       - "form_titles.py"
+      - "joined_parts.py"
       - "dropped_items.py"
       - "workspace_*.py"
       - "questionnaire_*.py"

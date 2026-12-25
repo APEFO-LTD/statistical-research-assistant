@@ -170,17 +170,23 @@ class ReviewRecord:
     selected: int | None = None              # the last selected item
     forms: dict[int, FormReview] = field(default_factory=dict)
     saved_at: str = ""
+    # The forms taken into one questionnaire, when there are several (docs
+    # D52). A program from before that opens the one that was on screen.
+    together: tuple[int, ...] = ()
+
+    def _taken(self) -> list[FormReview]:
+        """The reviews of the forms that the draft will have."""
+        places = self.together if len(self.together) > 1 else (self.chosen,)
+        return [self.forms[i] for i in places if i in self.forms]
 
     @property
     def checked(self) -> int:
         """Items of the chosen form compared with the source."""
-        form = self.forms.get(self.chosen) if self.chosen is not None else None
-        return len(form.reviewed) if form else 0
+        return sum(len(form.reviewed) for form in self._taken())
 
     @property
     def total(self) -> int:
-        form = self.forms.get(self.chosen) if self.chosen is not None else None
-        return form.count if form else 0
+        return sum(form.count for form in self._taken())
 
     def to_json(self) -> dict:
         return {
@@ -188,6 +194,7 @@ class ReviewRecord:
             "path": self.path, "ocr_language": self.ocr_language,
             "ocr_pages": list(self.ocr_pages), "chosen": self.chosen, "step": self.step,
             "selected": self.selected, "saved_at": self.saved_at,
+            **({"together": list(self.together)} if len(self.together) > 1 else {}),
             "forms": {str(index): form.to_json() for index, form in sorted(self.forms.items())},
         }
 
@@ -205,6 +212,8 @@ class ReviewRecord:
         chosen = data.get("chosen") if _int(data.get("chosen")) else None
         selected = data.get("selected") if _int(data.get("selected")) else None
         step = data.get("step") if data.get("step") in STEPS else "source"
+        together = data.get("together") if isinstance(data.get("together"), list) else []
+        together = tuple(sorted({i for i in together if _int(i) and i in forms}))
         path = data.get("path") if isinstance(data.get("path"), str) and data["path"] else None
         language = data.get("ocr_language")
         pages = tuple(p for p in data.get("ocr_pages") or () if _int(p) and p > 0)
@@ -212,7 +221,8 @@ class ReviewRecord:
                    language if isinstance(language, str) and _LANGUAGE.match(language) else None,
                    pages,
                    chosen if chosen in forms else None, step, selected, forms,
-                   str(data.get("saved_at") or ""))
+                   str(data.get("saved_at") or ""),
+                   together if len(together) > 1 and chosen in together else ())
 
 
 _HASHES: dict[tuple, str] = {}

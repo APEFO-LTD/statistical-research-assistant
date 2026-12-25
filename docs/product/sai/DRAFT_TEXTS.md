@@ -815,3 +815,30 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.drop.undone` | Item {number} is in the questionnaire again. | Jautājums {number} atkal ir anketā. | Пункт {number} снова в анкете. |
 | `imp.drop.count` | Lines that you left out because they are no items: {count}. | Rindas, kuras neiekļāvāt, jo tās nav jautājumi: {count}. | Строк, которые Вы не взяли, потому что это не пункты: {count}. |
 | `imp.asides.add` | Add as an item… | Pievienot kā jautājumu… | Добавить как пункт… |
+
+## The parts of a document as one questionnaire (D52)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `imp.forms_hint` | Separate forms in this document: {count}. Take them together as one questionnaire, or choose one to review. | Atsevišķas formas šajā dokumentā: {count}. Ņemiet tās kopā kā vienu anketu vai izvēlieties vienu pārbaudei. | Отдельных форм в документе: {count}. Возьмите их вместе как одну анкету или выберите одну для проверки. |
+| `imp.status.forms` | {count} forms, choose | formas: {count}, izvēlieties | форм: {count}, выберите |
+| `imp.state.choose` | Below, take all parts together or choose one form; nothing is chosen for you. | Zemāk ņemiet visas daļas kopā vai izvēlieties vienu formu; nekas netiek izvēlēts jūsu vietā. | Ниже возьмите все части вместе или выберите одну форму; программа не выбирает за вас. |
+| `imp.choose_form_first` | Choose first what to review (step 1). | Vispirms izvēlieties, ko pārbaudīt (1. solis). | Сначала выберите, что проверять (шаг 1). |
+| `impblock.choose_form` | Choose what to review: one form or all parts together (step 1). | Izvēlieties, ko pārbaudīt: vienu formu vai visas daļas kopā (1. solis). | Выберите, что проверять: одну форму или все части вместе (шаг 1). |
+| `imp.counts_forms` | {forms} forms · {total} candidate items · choose what to review | formas: {forms} · kandidātjautājumi: {total} · izvēlieties, ko pārbaudīt | форм: {forms} · пунктов-кандидатов: {total} · выберите, что проверять |
+| `imp.parts.all` | Take all parts as one questionnaire | Ņemt visas daļas vienā anketā | Взять все части в одну анкету |
+| `imp.parts.versions` | Two of the forms have mostly the same statements, as two versions of one instrument do. A study usually takes one of them. | Divās formās apgalvojumi lielākoties sakrīt, kā viena instrumenta divās versijās. Pētījumā parasti ņem vienu no tām. | В двух формах утверждения в основном совпадают, как в двух редакциях одной методики. В исследование обычно берут одну из них. |
+| `imp.parts.taken` | Taken into one questionnaire: {count} parts, {total} questions. | Vienā anketā: daļas {count}, jautājumi {total}. | В одной анкете: частей {count}, вопросов {total}. |
+| `imp.parts.title` | Parts of the questionnaire | Anketas daļas | Части анкеты |
+| `imp.parts.pages` | Each part becomes a page with its heading. The names of its variables have the number of the page, such as import_p2_q001. | Katra daļa kļūst par lapu ar savu virsrakstu. Tās mainīgo nosaukumos ir lapas numurs, piemēram, import_p2_q001. | Каждая часть станет страницей со своим заголовком. В именах её переменных будет номер страницы, например import_p2_q001. |
+| `imp.status.parts` | {count} parts | daļas: {count} | частей: {count} |
+| `imp.part.in` | In the questionnaire | Anketā | В анкете |
+| `imp.part.add` | Add to the questionnaire | Pievienot anketai | Добавить в анкету |
+| `imp.part.out` | Leave out | Neņemt | Не брать |
+| `imp.part.continue` | Review this part | Pārbaudīt šo daļu | Проверить эту часть |
+| `imp.part.open` | Open | Atvērt | Открыть |
+| `imp.part.no_scale` | no shared scale | nav kopīgas skalas | общей шкалы нет |
+| `imp.part.scale_open` | scale not confirmed | skala nav apstiprināta | шкала не подтверждена |
+| `imp.part.scale_done` | scale confirmed | skala apstiprināta | шкала подтверждена |
+| `impblock.too_many` | Together the parts have {count} questions, and a questionnaire can have {most}. Leave a part out (step 1). | Kopā daļās ir {count} jautājumi, bet anketā var būt ne vairāk kā {most}. Kādu daļu neņemiet (1. solis). | Вместе в частях {count} вопросов, а в анкете может быть не больше {most}. Не берите какую-нибудь часть (шаг 1). |
+| `impblock.too_many_parts` | Parts taken: {count}. A questionnaire can have {most} pages, one for each part. Leave some out (step 1). | Paņemtas daļas: {count}. Anketā var būt ne vairāk kā {most} lapas, katrai daļai viena. Dažas neņemiet (1. solis). | Взято частей: {count}. В анкете может быть не больше {most} страниц, по одной на часть. Уберите лишние (шаг 1). |

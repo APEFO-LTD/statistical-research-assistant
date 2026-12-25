@@ -37,6 +37,49 @@ CONFIRMATIONS = ("version", "rights", "items")
 
 def fresh_checks() -> dict:
     return {key: False for key in CONFIRMATIONS}
+
+
+# ------------------------------------------------------- the review of a form
+def flags_of(form: InstrumentCandidate) -> list[tuple[int, str]]:
+    """(question index, note) for items the researcher should look at."""
+    found = []
+    for index, row in enumerate(form.questions):
+        if row.confidence == "low":
+            found.append((index, "low confidence"))
+        for note in row.notes:
+            # Scale-linkage notes are reviewed once per scale, not per item.
+            if not note.startswith("Shared scale"):
+                found.append((index, note))
+    return found
+
+
+def unsure_items(form: InstrumentCandidate) -> list[int]:
+    return [i for i, row in enumerate(form.questions) if row.confidence == "low"]
+
+
+def open_points(form: InstrumentCandidate, reviewed, checks) -> list[tuple[str, dict]]:
+    """What the researcher still has to do for this form, as (key, values)."""
+    problems = []
+    if scheme_banner(form):
+        problems.append(("scale", {}))
+    unreviewed = [i for i in unsure_items(form) if i not in reviewed]
+    if unreviewed:
+        numbers = ", ".join(str(form.questions[i].number) for i in unreviewed[:12])
+        problems.append(("unreviewed", {
+            "count": len(unreviewed), "items": numbers + ("…" if len(unreviewed) > 12 else "")}))
+    return problems + [(key, {}) for key in CONFIRMATIONS if not checks.get(key)]
+
+
+def reviewed_questions(form: InstrumentCandidate) -> list[dict]:
+    """The questions of a form without open points."""
+    if missing_items_banner(form):
+        # Numbers are missing in the sequence, and the researcher has
+        # confirmed that item count and order match the source: the source
+        # leaves them out too. The page names them beside that question.
+        form = acknowledge_missing_items(form)
+    return reviewed_draft(form)
+
+
 # Automatic OCR reads pages whose placed images cover at least this share
 # of the page (a scan or an item table), not pages with a logo or a stamp.
 AUTO_OCR_MIN_IMAGE_SHARE = 0.08
@@ -58,6 +101,8 @@ class ImportSession:
     review: ScientificDocumentReview | None = None
     instrument_index: int = 0
     message: str = ""
+    # The forms that the researcher takes into one questionnaire (docs D52).
+    together: tuple[int, ...] = ()
     checks: dict = field(default_factory=fresh_checks)
     # Low-confidence items the researcher compared with the source (indices).
     reviewed: set = field(default_factory=set)
@@ -100,7 +145,7 @@ class ImportSession:
         if not isinstance(binary, bytes) or not 0 < len(binary) <= MAX_BYTES:
             raise ValueError("No readable file bytes or file over 20 MB.")
         self.filename, self.source = filename, binary
-        self.review, self.instrument_index = None, 0
+        self.review, self.instrument_index, self.together = None, 0, ()
         self.checks = fresh_checks()
         self.reviewed = set()
         self.notes, self.ocr_pages_used, self.image_pages = [], (), ()
@@ -164,7 +209,7 @@ class ImportSession:
             raise ValueError("Offline OCR is available for PDF sources.")
         self.review = ocr_scientific_pdf(self.source, self.filename, pages, language,
                                          rotation=rotation, cancel=cancel)
-        self.instrument_index = 0
+        self.instrument_index, self.together = 0, ()
         self.checks = fresh_checks()
         self.reviewed = set()
         self.notes, self.ocr_pages_used = [], tuple(sorted(set(pages)))
@@ -288,9 +333,11 @@ class ImportSession:
             self.expected_count = getattr(failure, "expected_count", None)
 
     def _found_count(self) -> int:
-        """Questions of the instrument the stated count describes (or the largest)."""
-        counts = [len(x.questions) for x in self.instruments]
-        if self.expected_count in counts:
+        """Questions of the instrument the stated count describes, or of all of
+        them, or of the largest."""
+        counts = [len(x.questions) for i, x in enumerate(self.instruments)
+                  if i in self.together or len(self.together) < 2]
+        if self.expected_count in (*counts, sum(counts)):
             return self.expected_count
         return max(counts, default=0)
 
@@ -448,19 +495,10 @@ class ImportSession:
     # ------------------------------------------------------------ gating
     def flags(self) -> list[tuple[int, str]]:
         """(question index, note) for items the researcher should look at."""
-        found = []
-        for index, row in enumerate(self.instrument.questions if self.instrument else ()):
-            if row.confidence == "low":
-                found.append((index, "low confidence"))
-            for note in row.notes:
-                # Scale-linkage notes are reviewed once per scale, not per item.
-                if not note.startswith("Shared scale"):
-                    found.append((index, note))
-        return found
+        return flags_of(self.instrument) if self.instrument else []
 
     def low_confidence(self) -> list[int]:
-        return [i for i, row in enumerate(self.instrument.questions if self.instrument else ())
-                if row.confidence == "low"]
+        return unsure_items(self.instrument) if self.instrument else []
 
     def mark_reviewed(self, index: int, value: bool = True) -> None:
         """The researcher compared a low-confidence item with the source."""
@@ -470,18 +508,7 @@ class ImportSession:
         """Why a draft cannot be created yet, as (key, values) for the UI."""
         if self.instrument is None:
             return [("no_instrument", {})]
-        problems = []
-        if scheme_banner(self.instrument):
-            problems.append(("scale", {}))
-        unreviewed = [i for i in self.low_confidence() if i not in self.reviewed]
-        if unreviewed:
-            numbers = ", ".join(str(self.instrument.questions[i].number) for i in unreviewed[:12])
-            problems.append(("unreviewed", {
-                "count": len(unreviewed), "items": numbers + ("…" if len(unreviewed) > 12 else "")}))
-        for key in CONFIRMATIONS:
-            if not self.checks.get(key):
-                problems.append((key, {}))
-        return problems
+        return open_points(self.instrument, self.reviewed, self.checks)
 
     def blockers(self) -> list[str]:
         if self.instrument is None:
@@ -508,10 +535,13 @@ class ImportSession:
         problems = self.blockers()
         if problems:
             raise ValueError(" ".join(problems))
-        instrument = self.instrument
-        if missing_items_banner(instrument):
-            # Numbers are missing in the sequence, and the researcher has
-            # confirmed that item count and order match the source: the source
-            # leaves them out too. The page names them beside that question.
-            instrument = acknowledge_missing_items(instrument)
-        return reviewed_draft(instrument)
+        return reviewed_questions(self.instrument)
+
+    def joined_draft(self) -> list[dict]:
+        """One questionnaire of the forms that were taken together (docs D52).
+        The page has checked that nothing is open in any of them."""
+        from joined_parts import heading_of, join
+
+        forms = [self.instruments[i] for i in self.together]
+        return join([(heading_of(form, self.filename, self.review.title), reviewed_questions(form))
+                     for form in forms])

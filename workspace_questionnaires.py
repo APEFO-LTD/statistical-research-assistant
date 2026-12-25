@@ -27,7 +27,7 @@ from import_review import (
     DEFAULT_OCR, OCR_CHOICES, FormReview, ReviewRecord, ReviewStore, form_fingerprint,
     ocr_language_used, read_the_same, scanned_pages, sessions_folder, source_sha256,
 )
-from import_session import ImportSession
+from import_session import CONFIRMATIONS, ImportSession, flags_of, fresh_checks, open_points
 from import_wording import ImportWording, evidence_text, import_wording, message
 from workspace_text import count_text
 
@@ -57,6 +57,12 @@ KINDS = ("single_choice", "multiple_choice", "likert5", "likert7", "rating_scale
 CHOICE_KINDS = {"single_choice", "multiple_choice"}
 SCALE_KINDS = {"likert5", "likert7", "rating_scale"}
 TEMPLATES = ("psychology", "demographics", "students", "hr", "marketing")  # labels: q.template.*
+
+
+def scale_name(scheme) -> str:
+    """"Never / Rarely / Often"; the codes where the import read no words."""
+    codes = scheme.codes or [""] * scheme.size
+    return " / ".join(label or code or "…" for label, code in zip(scheme.labels, codes))
 
 
 def scale_library(language: str, draft: list[dict]) -> list[tuple[str, str, dict]]:
@@ -212,11 +218,15 @@ def ocr_language_name(language: str, code: str | None) -> str:
 class FormProgress:
     """The researcher's review of one form while the document is open:
     items compared with the source, the three confirmations, and the
-    wording and scale reviews in the order they were applied."""
+    wording and scale reviews in the order they were applied. What is typed
+    and not applied yet is kept while another form is on the page."""
 
     reviewed: set = field(default_factory=set)
     checks: dict = field(default_factory=dict)
     actions: list = field(default_factory=list)
+    typed: dict = field(default_factory=dict)
+    scale_edits: dict = field(default_factory=dict)
+    scale_errors: dict = field(default_factory=dict)
 
 
 class ImportPage:
@@ -258,8 +268,12 @@ class ImportPage:
         self._cancel = None         # threading.Event while reading
         self.opened: set[str] = set()
         self._editor_height = 0.0   # the open item editor, as laid out
-        # Stage 36.5 UI: the form under review is the researcher's choice.
+        # Stage 36.5 UI: the form under review is the researcher's choice. Of
+        # several that are taken into one questionnaire (docs D52, ``parts``,
+        # in the order of the document) it is the one on the page.
         self.chosen: int | None = None
+        self.parts: list[int] = []
+        self._alike: bool | None = None     # two forms are versions of one instrument
         self.forms_progress: dict[int, FormProgress] = {}
         self.fingerprints: dict[int, str] = {}
         self.list_page = 0
@@ -488,6 +502,7 @@ class ImportPage:
         self.fingerprints = {i: form_fingerprint(x) for i, x in enumerate(session.instruments)}
         # One form is the form; between two or more the researcher chooses.
         self.chosen = 0 if len(session.instruments) == 1 else None
+        self.parts, self._alike = [] if self.chosen is None else [0], None
         self.forms_progress = {}
         self.step, self.filter, self.selected, self.list_page = "source", "all", None, 0
         self.page_number, self.scale_edits, self.scale_errors = 1, {}, {}
@@ -554,6 +569,22 @@ class ImportPage:
         if progress is not None:
             progress.reviewed = set(self.session.reviewed)
             progress.checks = dict(self.session.checks)
+            progress.typed, progress.scale_edits, progress.scale_errors = (
+                self._typed, self.scale_edits, self.scale_errors)
+
+    def _review_of(self, index: int) -> tuple:
+        """(form, items compared with the source, what was confirmed) of one
+        of the forms, on the page or not."""
+        s = self.session
+        if index == self.chosen:
+            return s.instrument, s.reviewed, s.checks
+        kept = self.forms_progress.get(index) or FormProgress()
+        return s.instruments[index], kept.reviewed, kept.checks
+
+    def _confirmed(self, key: str) -> bool:
+        """The researcher confirmed it for everything that is taken."""
+        return all(self._review_of(i)[2].get(key)
+                   for i in self.parts or [self.session.instrument_index])
 
     def _log(self, action: dict) -> None:
         progress = self._progress()
@@ -582,7 +613,8 @@ class ImportPage:
         return ReviewRecord(self.sha or "", s.filename, self.source_path, self.ocr_language,
                             tuple(self.ocr_manual),
                             self.chosen if self.chosen in forms else None, self.step,
-                            self.selected, forms)
+                            self.selected, forms,
+                            together=tuple(self.parts) if len(self.parts) > 1 else ())
 
     def _autosave(self) -> None:
         """Keep the review on this computer after every change."""
@@ -611,21 +643,26 @@ class ImportPage:
             self.forms_progress[index] = FormProgress(set(form.reviewed), dict(form.checks),
                                                       list(form.actions))
             restored.append(index)
-        if record.chosen not in restored:
+        # A part that reads differently now is still taken: everything in it
+        # is open again.
+        parts = [i for i in record.together if i < len(s.instruments)]
+        chosen = record.chosen if record.chosen in restored else next(
+            (i for i in parts if i in restored), None)
+        if chosen is None:
             return False
-        from import_session import fresh_checks
-
-        self.chosen = record.chosen
-        s.instrument_index = record.chosen
-        progress = self.forms_progress[record.chosen]
+        self.chosen = s.instrument_index = chosen
+        self._take(parts or [chosen])
+        progress = self.forms_progress[chosen]
         s.reviewed, s.checks = set(progress.reviewed), {**fresh_checks(), **progress.checks}
         count = len(s.instrument.questions)
-        if record.selected is not None and 0 <= record.selected < count:
+        if (chosen == record.chosen and record.selected is not None
+                and 0 <= record.selected < count):
             self.selected = record.selected
             self.page_number = s.instrument.questions[record.selected].page or self.page_number
         self.step = record.step
         self.list_page = self._page_of(self.selected) if self.selected is not None else 0
-        self.restored = (len(s.reviewed), count)
+        status = self._status()
+        self.restored = (status["checked"], status["total"])
         return True
 
     def _replay(self, index: int, actions) -> bool:
@@ -723,16 +760,14 @@ class ImportPage:
     def _discard(self):
         """Discard the review of the open document: back to the reading as
         it came, nothing confirmed, the saved session removed."""
-        from import_session import fresh_checks
-
         if self.sha:
             self.store.remove(self.sha)
         s = self.session
         if self.original is not None:
             s.review = self.original
-            s.count_again()             # the items that were added are gone
         s.instrument_index, s.checks, s.reviewed = 0, fresh_checks(), set()
         self.chosen = 0 if len(s.instruments) == 1 else None
+        self._take([] if self.chosen is None else [0])      # and counts the items again
         self.forms_progress = {}
         self.step, self.filter, self.selected, self.list_page = "source", "all", None, 0
         self.scale_edits, self.scale_errors, self._typed = {}, {}, {}
@@ -941,7 +976,7 @@ class ImportPage:
             state, title, tone = "found", t("imp.state.found"), "info"
         else:
             status, keys = self._status(), self._blockers()
-            form = self._title(s.instrument)
+            form = self._name()
             if keys:
                 lines += [("imp-status-detail", t("imp.state.review_detail", form=form,
                                                   total=status["total"],
@@ -1109,35 +1144,59 @@ class ImportPage:
         """Steps after the first wait for a form chosen by the researcher."""
         return step != "source" and (self.session.instrument is None or self.chosen is None)
 
-    def _blockers(self) -> list[tuple[str, dict]]:
-        if self.session.instrument is not None and self.chosen is None:
-            return [("choose_form", {})]
-        return self.session.blocker_keys()
+    def _name(self) -> str:
+        """What the draft will be called: the form, or the document whose
+        parts are taken together."""
+        if len(self.parts) < 2:
+            return self._title(self.session.instrument)
+        return self.session.review.title or Path(self.session.filename).stem
 
-    def _status(self) -> dict:
-        """What is still open in each step (counts for the stepper and footer)."""
+    def _blockers(self) -> list[tuple[str, dict]]:
+        """What is still open. What concerns one of several parts names it."""
+        s = self.session
+        if s.instrument is not None and self.chosen is None:
+            return [("choose_form", {})]
+        if len(self.parts) < 2:
+            return s.blocker_keys()
+        from joined_parts import too_many
+
+        problem = too_many([len(s.instruments[i].questions) for i in self.parts])
+        return [*([problem] if problem else []),
+                *((key, {**values, "part": i}) for i in self.parts
+                  for key, values in open_points(*self._review_of(i)) if key not in CONFIRMATIONS),
+                *((key, {}) for key in CONFIRMATIONS if not self._confirmed(key))]
+
+    def _status_of(self, index: int) -> dict:
+        """What is still open in one form."""
         from added_items import missing_numbers
 
-        s = self.session
-        instrument = s.instrument
-        keys = dict(self._blockers())
+        form, reviewed, checks = self._review_of(index)
+        keys = dict(open_points(form, reviewed, checks))
         # Neither added, nor confirmed to be missing in the source as well.
-        missing = len(missing_numbers(instrument)) if instrument and not s.checks.get(
-            "items") else 0
-        schemes = instrument.schemes if instrument else ()
-        confirmed = sum(1 for x in schemes if x.structure_confirmed)
-        attention = len({i for i, _ in s.flags()} - s.reviewed)
-        checks = sum(1 for key in ("rights", "version", "items") if s.checks.get(key))
+        missing = 0 if checks.get("items") else len(missing_numbers(form))
         return {
-            "source": instrument is not None and self.chosen is not None,
-            "scale": "scale" not in keys and "choose_form" not in keys,
-            "schemes": len(schemes), "confirmed": confirmed,
-            "items": "unreviewed" not in keys and "choose_form" not in keys and not missing,
-            "attention": attention, "missing": missing,
-            "total": len(instrument.questions) if instrument else 0,
-            "checked": len(s.reviewed),
-            "confirm": checks == 3 and "choose_form" not in keys, "checks": checks,
-            "ready": not keys,
+            "scale": "scale" not in keys, "schemes": len(form.schemes),
+            "confirmed": sum(1 for x in form.schemes if x.structure_confirmed),
+            "items": "unreviewed" not in keys and not missing, "missing": missing,
+            "attention": len({i for i, _ in flags_of(form)} - reviewed),
+            "total": len(form.questions), "checked": len(reviewed),
+        }
+
+    def _status(self) -> dict:
+        """What is still open in each step (counts for the stepper and footer),
+        in everything that is taken."""
+        s, chosen = self.session, self.chosen is not None
+        places = self.parts or ([s.instrument_index] if s.instrument is not None else [])
+        each = [self._status_of(i) for i in places]
+        checks = sum(1 for key in CONFIRMATIONS if each and self._confirmed(key))
+        return {
+            **{name: sum(status[name] for status in each) for name in (
+                "schemes", "confirmed", "missing", "attention", "total", "checked")},
+            "source": s.instrument is not None and chosen,
+            "scale": chosen and all(status["scale"] for status in each),
+            "items": chosen and all(status["items"] for status in each),
+            "confirm": chosen and checks == len(CONFIRMATIONS), "checks": checks,
+            "ready": not self._blockers(),
         }
 
     def _step_label(self, key: str, status: dict) -> str:
@@ -1148,6 +1207,9 @@ class ImportPage:
             forms = len(s.instruments)
             if forms > 1 and self.chosen is None:
                 detail = ui.t("imp.status.forms", count=forms)
+            elif len(self.parts) > 1:
+                detail = (ui.t("imp.status.parts", count=len(self.parts)) + " · "
+                          + count_text(ui.language, status["total"], "questions"))
             elif forms > 1:
                 detail = (ui.t("imp.status.form_of", number=self.chosen + 1, total=forms) + " · "
                           + count_text(ui.language, status["total"], "questions"))
@@ -1191,6 +1253,9 @@ class ImportPage:
 
     def _go(self, step: str):
         if step in self.STEPS and not self._locked(step):
+            forward = self.STEPS.index(step) > self.STEPS.index(self.step)
+            if len(self.parts) > 1 and (step == "scale" or step == "items" and forward):
+                self._switch(self._part_for(step))
             self.step, self._show_place = step, True
             self._changed()
 
@@ -1251,7 +1316,10 @@ class ImportPage:
             data="imp-footer")
 
     def blocker_text(self, key: str, values: dict) -> str:
-        return self.app.t(f"impblock.{key}", **values)
+        text = self.app.t(f"impblock.{key}", **{n: v for n, v in values.items() if n != "part"})
+        if "part" not in values:
+            return text
+        return f"{self._title(self.session.instruments[values['part']])}: {text}"
 
     def fact_text(self, key: str, values: dict) -> str:
         values = dict(values)
@@ -1505,8 +1573,6 @@ class ImportPage:
     def _step_source(self) -> ft.Control:
         """Step 1: what was read from which pages, what was kept out, how
         many items the document says it has, and every form found in it."""
-        from added_items import missing_numbers
-
         ui, s = self.app.ui, self.session
         instrument = s.instrument
         rows: list[ft.Control] = []
@@ -1516,8 +1582,7 @@ class ImportPage:
             fewer = key == "count_mismatch" and values["found"] < values["expected"]
             rows.append(wc.notice(ui, self.fact_text(key, values), tones.get(key, "warning"),
                                   data=f"imp-fact-{key}", actions=[wc.button(
-                                      ui, ui.t("imp.add"), lambda e: self.open_adding(
-                                          next(iter(missing_numbers(instrument)), None)),
+                                      ui, ui.t("imp.add"), self._add_missing,
                                       icon=ft.Icons.ADD, data="imp-fact-add")]
                                   if fewer and self.chosen is not None else ()))
         if instrument is None:
@@ -1544,11 +1609,13 @@ class ImportPage:
         forms: list[ft.Control] = []
         if len(s.instruments) > 1:
             forms += [wc.heading(ui, ui.t("imp.forms_title"), tk.TYPE_TITLE_S),
-                      wc.caption(ui, ui.t("imp.forms_hint", count=len(s.instruments)))]
+                      *self._offer_together()]
         forms += [self._form_card(i, form) for i, form in enumerate(s.instruments)]
         rows.append(ft.Column(forms, spacing=tk.SPACE_3, data="imp-instruments"))
         if self.chosen is not None:
-            notes = self._form_notes(instrument)
+            several = len(self.parts) > 1
+            notes = [f"{self._title(s.instruments[i])}: {note}" if several else note
+                     for i in self.parts for note in self._form_notes(s.instruments[i])]
             rows += [wc.notice(ui, note, "warning", data=f"imp-note-{k}")
                      for k, note in enumerate(notes[:3])]
             if notes[3:]:
@@ -1567,9 +1634,53 @@ class ImportPage:
         said = wc.caption(ui, f"{ui.t('handbook.page_ref', page=page)}: {line}")
         if name != "asides" or self.chosen is None:
             return said
+
+        def add(e=None):
+            after = self.session.review.asides_after[k]     # the form that it stands in
+            self._switch(max((i for i in self.parts if i <= after), default=self.parts[0]))
+            self.open_adding(line=line)
+
         return ft.Row([ft.Container(said, expand=True), wc.button(
-            ui, ui.t("imp.asides.add"), lambda e: self.open_adding(line=line), kind="quiet",
+            ui, ui.t("imp.asides.add"), add, kind="quiet",
             dense=True, icon=ft.Icons.ADD, data=f"imp-aside-add-{k}")], spacing=tk.SPACE_2)
+
+    def _add_missing(self, e=None) -> None:
+        """Add an item that is missing in what is taken."""
+        from added_items import missing_numbers
+
+        for part in self.parts:
+            numbers = missing_numbers(self.session.instruments[part])
+            if numbers:
+                self._switch(part)
+                self.open_adding(numbers[0])
+                return
+        self.open_adding()
+
+    def _offer_together(self) -> list[ft.Control]:
+        """The forms of the document can be one questionnaire (docs D52). The
+        researcher says so; two versions of one instrument are pointed out."""
+        ui, forms = self.app.ui, self.session.instruments
+        versions = self._versions()
+        offer: list[ft.Control] = [wc.caption(ui, self._said_parts() if len(self.parts) > 1 else
+                                              ui.t("imp.forms_hint", count=len(forms)))]
+        if versions:
+            offer.append(wc.notice(ui, ui.t("imp.parts.versions"), "info",
+                                   data="imp-parts-versions"))
+        if len(self.parts) < len(forms):
+            offer.append(ft.Row([wc.button(
+                ui, ui.t("imp.parts.all"), lambda e: self._take_all(),
+                kind="primary" if self.chosen is None and not versions else "secondary",
+                icon=ft.Icons.LIBRARY_ADD_CHECK_OUTLINED, data="imp-parts-all")]))
+        return offer
+
+    def _versions(self) -> bool:
+        """Two of the forms are versions of one instrument, as they were read."""
+        if self._alike is None:
+            from joined_parts import versions_among
+
+            read = self.original or self.session.review
+            self._alike = versions_among(read.instruments)
+        return self._alike
 
     def _form_card(self, index: int, form) -> ft.Control:
         """One form of the document: its title, items, documented answer
@@ -1577,15 +1688,15 @@ class ImportPage:
         ui = self.app.ui
         t = ui.t
         several = len(self.session.instruments) > 1
-        chosen = self.chosen == index
+        chosen, together = index in self.parts, len(self.parts) > 1
         pages = sorted({row.page for row in form.questions if row.page})
         summary = count_text(ui.language, len(form.questions), "items")
         if pages:
             summary += " · " + pages_text(ui.language, pages)
         lines: list[ft.Control] = [
             ft.Row([wc.heading(ui, self._title(form), tk.TYPE_TITLE_S),
-                    *([wc.chip(ui, t("imp.form.chosen"), "success", icon=ft.Icons.CHECK_CIRCLE,
-                               data=f"imp-instrument-chosen-{index}")]
+                    *([wc.chip(ui, t("imp.part.in" if together else "imp.form.chosen"), "success",
+                               icon=ft.Icons.CHECK_CIRCLE, data=f"imp-instrument-chosen-{index}")]
                       if chosen and several else [])],
                    wrap=True, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             wc.caption(ui, summary, data=f"imp-instrument-summary-{index}"),
@@ -1593,7 +1704,7 @@ class ImportPage:
         for scheme in form.schemes:
             state = t("imp.form.confirmed") if scheme.structure_confirmed else t(
                 "imp.form.unconfirmed")
-            lines += [wc.text(ui, t("imp.form.options", labels=" / ".join(scheme.labels)),
+            lines += [wc.text(ui, t("imp.form.options", labels=scale_name(scheme)),
                               tk.TYPE_BODY, data=f"imp-instrument-options-{index}-{scheme.id}"),
                       wc.caption(ui, t("imp.form.evidence", evidence=evidence_text(
                           ui.language, scheme.evidence), page=scheme.page) + " · " + state)]
@@ -1605,13 +1716,24 @@ class ImportPage:
         if not form.schemes and not form.response_formats:
             lines.append(wc.caption(ui, t("imp.form.no_options")))
         if several:
-            lines.append(ft.Row([wc.button(
-                ui, t("imp.form.continue") if chosen else t("imp.form.use"),
-                wc.handler(self._use_form, index),
-                kind="primary" if self.chosen is None else "secondary",
+            first = self.chosen is None and self._versions()
+            actions = [wc.button(
+                ui, t(("imp.part.continue" if together else "imp.form.continue") if chosen
+                      else "imp.form.use"),
+                wc.handler(self._use_form, index), kind="primary" if first else "secondary",
                 icon=ft.Icons.ARROW_FORWARD if chosen else ft.Icons.FACT_CHECK_OUTLINED,
                 tooltip=t("imp.form.use_tip", title=self._title(form)),
-                data=f"imp-instrument-use-{index}")]))
+                data=f"imp-instrument-use-{index}")]
+            if together and chosen:
+                actions.append(wc.button(ui, t("imp.part.out"), lambda e: self._leave(index),
+                                         kind="quiet", icon=ft.Icons.REMOVE_CIRCLE_OUTLINE,
+                                         data=f"imp-part-out-{index}"))
+            elif self.chosen is not None and not chosen:
+                if together:
+                    actions.clear()             # among several, another one is added
+                actions.append(wc.button(ui, t("imp.part.add"), lambda e: self._take_also(index),
+                                         icon=ft.Icons.ADD, data=f"imp-part-add-{index}"))
+            lines.append(ft.Row(actions, wrap=True, spacing=tk.SPACE_2))
         else:
             lines.append(wc.caption(ui, t("imp.form.only")))
         card = wc.card(ui, lines, padding=tk.SPACE_4, data=f"imp-instrument-{index}",
@@ -1621,26 +1743,129 @@ class ImportPage:
         return card
 
     def _use_form(self, index: int):
-        """Review form ``index``: the later steps show only this form. Each
-        form keeps its own review when the researcher switches between them."""
-        from import_session import fresh_checks
-
-        s = self.session
-        if self.busy or not 0 <= index < len(s.instruments):
+        """Review form ``index``: the later steps show only this form, or this
+        part of what is taken together."""
+        if self.busy or not 0 <= index < len(self.session.instruments):
             return
-        if self.chosen != index:
-            self._stash_form()
-            s.select(index)
-            kept = self.forms_progress.get(index)
-            if kept is not None:
-                s.reviewed, s.checks = set(kept.reviewed), {**fresh_checks(), **kept.checks}
-            self.chosen = index
-            self.selected, self.list_page, self.filter = None, 0, "all"
-            self.scale_edits, self.scale_errors, self._typed = {}, {}, {}
-            self.adding = None
-            self.page_number = s.instrument.first_page or 1
-        self.step = "scale"
+        if index not in self.parts:
+            self._take([index])
+        self._switch(index)
+        self.step = "scale" if len(self.parts) < 2 or self.session.instrument.schemes else "items"
         self._changed()
+
+    def _switch(self, index: int) -> None:
+        """Put form ``index`` on the page. Each form keeps its own review, and
+        what is typed in it and not applied yet."""
+        s = self.session
+        if self.chosen == index:
+            return
+        self._stash_form()
+        s.select(index)
+        kept = self.forms_progress.setdefault(index, FormProgress())
+        s.reviewed, s.checks = set(kept.reviewed), {**fresh_checks(), **kept.checks}
+        self._typed, self.scale_edits, self.scale_errors = (
+            kept.typed, kept.scale_edits, kept.scale_errors)
+        self.chosen, self.adding = index, None
+        self.selected, self.list_page = None, 0
+        if len(self.parts) < 2 or not self._attention():
+            self.filter = "all"                 # else as it is set for all parts
+        self.page_number = s.instrument.first_page or 1
+
+    # -------------------------------- several forms, one questionnaire (D52)
+    def _take(self, parts) -> None:
+        """What the draft will have, in the order of the document."""
+        self.parts = sorted(set(parts))
+        for part in self.parts:                 # also one that was not opened yet
+            self.forms_progress.setdefault(part, FormProgress())
+        self.session.together = tuple(self.parts)
+        self.session.count_again()
+
+    def _take_all(self) -> None:
+        if self.busy:
+            return
+        self._take(range(len(self.session.instruments)))
+        self.step = "scale" if any(form.schemes for form in self.session.instruments) else "items"
+        self._switch(self._part_for(self.step))
+        self.app.status(self._said_parts(), "success")
+        self._changed()
+
+    def _take_also(self, index: int) -> None:
+        self._take([*self.parts, index])
+        self._told_parts()
+
+    def _leave(self, index: int) -> None:
+        """This part is not taken; its review is kept, if it is taken again."""
+        self._take([i for i in self.parts if i != index])
+        if self.chosen == index:
+            self._switch(self.parts[0])
+        self._told_parts()
+
+    def _told_parts(self) -> None:
+        self.app.status(self._said_parts(), "info")
+        self._changed()
+
+    def _said_parts(self) -> str:
+        return self.app.t("imp.parts.taken", count=len(self.parts), total=self._status()["total"])
+
+    def _part_for(self, step: str) -> int:
+        """The part a step begins with: where something is open in it, else
+        the first one that it has something for."""
+        each = {i: self._status_of(i) for i in self.parts}
+        if step == "scale":
+            found = ([i for i in self.parts if not each[i]["scale"]]
+                     or [i for i in self.parts if each[i]["schemes"]])
+        else:
+            found = [i for i in self.parts if not each[i]["items"] or each[i]["attention"]]
+        return (found or self.parts)[0]
+
+    def _open_part(self, index: int, step: str | None = None) -> None:
+        """The part under its heading in the list; the others are closed."""
+        self._switch(index)
+        self.step = step or self.step
+        self._changed()
+        self.app.reveal(f"imp-part-{index}")
+
+    def _with_parts(self, content: ft.Control) -> ft.Control:
+        """The step for the part on the page, between the headings of the
+        other parts, which open them."""
+        if len(self.parts) < 2:
+            return content
+        rows: list[ft.Control] = []
+        for part in self.parts:
+            rows += [self._part_heading(part), *([content] if part == self.chosen else [])]
+        return ft.Column(rows, spacing=tk.SPACE_1, data="imp-parts",
+                         horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def _part_heading(self, index: int) -> ft.Control:
+        ui, opened = self.app.ui, index == self.chosen
+        said, tone = self._part_state(index)
+        name = wc.text(ui, self._title(self.session.instruments[index]), tk.TYPE_BODY,
+                       weight=ft.FontWeight.W_600, max_lines=2)
+        count = count_text(ui.language, len(self.session.instruments[index].questions), "items")
+        return ft.Container(
+            ft.Row([ft.Icon(ft.Icons.EXPAND_MORE if opened else ft.Icons.CHEVRON_RIGHT, size=20,
+                            color=ui.p.text_secondary),
+                    ft.Container(name, expand=True), wc.caption(ui, count),
+                    wc.chip(ui, said, tone)], spacing=tk.SPACE_2,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"), ink=not opened,
+            padding=ft.Padding.symmetric(horizontal=tk.SPACE_2, vertical=tk.SPACE_1),
+            on_click=None if opened else lambda e: self._open_part(index),
+            key=ft.ScrollKey(f"imp-part-{index}"), data=f"imp-part-{index}")
+
+    def _part_state(self, index: int) -> tuple[str, str]:
+        """(what is still open in the part for this step, its tone)."""
+        ui, status = self.app.ui, self._status_of(index)
+        if self.step == "scale":
+            if not status["schemes"]:
+                return ui.t("imp.part.no_scale"), "neutral"
+            return ((ui.t("imp.part.scale_done"), "success") if status["scale"] else
+                    (ui.t("imp.part.scale_open"), "warning"))
+        if status["missing"]:
+            return ui.t("imp.status.missing", count=status["missing"]), "warning"
+        if status["attention"]:
+            return ui.t("imp.status.attention", count=status["attention"]), "warning"
+        return ui.t("imp.status.all_checked"), "success"
 
     def _instrument(self, index: int):
         """The form chooser by index (kept for scenarios and older callers)."""
@@ -1650,16 +1875,20 @@ class ImportPage:
         """Step 2: each shared response scale, confirmed on its own."""
         ui, instrument = self.app.ui, self.session.instrument
         if not instrument.schemes:
-            return wc.card(ui, [wc.text(ui, ui.t("imp.no_scales"), tk.TYPE_BODY)],
-                           title=ui.t("imp.step.scale"), data="imp-step-body")
-        return ft.Column([wc.heading(ui, ui.t("imp.step.scale"), tk.TYPE_TITLE_S),
-                          *[self._scale_card(scheme) for scheme in instrument.schemes]],
-                         spacing=tk.SPACE_3, data="imp-step-body")
+            return self._with_parts(wc.card(
+                ui, [wc.text(ui, ui.t("imp.no_scales"), tk.TYPE_BODY)],
+                title=ui.t("imp.step.scale"), data="imp-step-body"))
+        return self._with_parts(ft.Column(
+            [wc.heading(ui, ui.t("imp.step.scale"), tk.TYPE_TITLE_S),
+             *[self._scale_card(scheme) for scheme in instrument.schemes]],
+            spacing=tk.SPACE_3, data="imp-step-body"))
 
     # ------------------------------------------------------------- items
-    def _attention(self) -> list[int]:
-        s = self.session
-        return sorted({i for i, _ in s.flags()} - s.reviewed)
+    def _attention(self, part: int | None = None) -> list[int]:
+        """The items that the researcher has still to look at."""
+        form, reviewed, _ = self._review_of(self.session.instrument_index if part is None
+                                            else part)
+        return sorted({i for i, _ in flags_of(form)} - reviewed)
 
     def _visible(self, attention=None) -> list[int]:
         """The items the list shows (all, or those needing attention)."""
@@ -1695,10 +1924,10 @@ class ImportPage:
         instrument = s.instrument
         flags = {i for i, _ in s.flags()}
         attention = flags - s.reviewed
-        status = self._status()
+        status = self._status()                 # in all parts: each heading has its own
         selector = wc.segmented(ui, [
             ("all", ui.t("imp.filter.all", count=status["total"])),
-            ("attention", ui.t("imp.filter.attention", count=len(attention)))],
+            ("attention", ui.t("imp.filter.attention", count=status["attention"]))],
             self.filter, self._set_filter, data="imp-filter", compact=beside)
         window, page, pages = self._window(self._visible(attention))
         items: list[ft.Control] = []
@@ -1745,7 +1974,7 @@ class ImportPage:
             ui, ui.t("imp.counts", total=status["total"], attention=status["attention"],
                      checked=status["checked"]), data="imp-counts")]
         first: list[ft.Control] = [selector]
-        if attention:
+        if self._next_open() is not None:
             first.append(wc.button(ui, ui.t("imp.next_flag"), self._next_flag, dense=beside,
                                    icon=ft.Icons.SKIP_NEXT, data="imp-next-open"))
         if pages > 1 and beside:
@@ -1759,8 +1988,8 @@ class ImportPage:
         if pages > 1 and not beside:
             controls.append(self._pager(window, page, pages, ""))
         return (ft.Column(controls, spacing=tk.SPACE_1 if beside else tk.SPACE_3),
-                ft.Column(listing, spacing=tk.SPACE_3,
-                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+                self._with_parts(ft.Column(listing, spacing=tk.SPACE_3,
+                                           horizontal_alignment=ft.CrossAxisAlignment.STRETCH)))
 
     # ------------------- an item the import missed, and a line that is none
     def _between(self, window: list[int], page: int,
@@ -2100,20 +2329,34 @@ class ImportPage:
     def _next_flag(self, e=None):
         self.next_attention()
 
+    def _next_open(self, *, backwards: bool = False) -> tuple[int, int] | None:
+        """(form, item) that needs attention after (before) the open item, in
+        everything that is taken; after the last one the first again."""
+        found = [(part, i) for part in self.parts for i in self._attention(part)]
+        if not found:
+            return None
+        if backwards:
+            end = len(self.session.instrument.questions)
+            here = (self.chosen, end if self.selected is None else self.selected)
+            return ([spot for spot in found if spot < here] or found)[-1]
+        here = (self.chosen, -1 if self.selected is None else self.selected)
+        return ([spot for spot in found if spot > here] or found)[0]
+
     def next_attention(self, *, backwards: bool = False):
         """The next (or previous) item that needs attention, brought into view."""
-        attention = self._attention()
-        if not attention:
+        spot = self._next_open(backwards=backwards)
+        if spot is None:
             self.app.status(self.app.t("imp.all_checked"), "success")
             return
-        current = self.selected
-        if backwards:
-            before = [i for i in attention if current is None or i < current]
-            target = (before or attention)[-1]
-        else:
-            after = [i for i in attention if current is None or i > current]
-            target = (after or attention)[0]
-        self._select(target, reveal=True)
+        self._show_item(*spot)
+
+    def _show_item(self, part: int, index: int) -> None:
+        """An item of any part. The status line, which a screen reader reads
+        out, names a part that is entered."""
+        if part != self.chosen:
+            self._switch(part)
+            self.app.status(self._title(self.session.instrument), "info")
+        self._select(index, reveal=True)
 
     def check_and_next(self):
         """Mark the selected item as compared with the source, then go to
@@ -2121,12 +2364,10 @@ class ImportPage:
         if self.selected is None:
             self.next_attention()
             return
-        current = self.selected
-        self.session.mark_reviewed(current, True)
-        attention = self._attention()
-        after = [i for i in attention if i > current] or attention
-        if after:
-            self._select(after[0], reveal=True)
+        self.session.mark_reviewed(self.selected, True)
+        spot = self._next_open()
+        if spot is not None:
+            self._show_item(*spot)
         else:
             self.app.status(self.app.t("imp.all_checked"), "success")
             self._changed()
@@ -2139,11 +2380,22 @@ class ImportPage:
         if self.selected in visible:
             position = visible.index(self.selected) + delta
             if not 0 <= position < len(visible):
+                self._step_part(delta)
                 return
             target = visible[position]
         else:
             target = visible[0] if delta > 0 else visible[-1]
         self._select(target, reveal=True)
+
+    def _step_part(self, delta: int) -> None:
+        """Past the last item of a part: the first one of the next part."""
+        at = self.parts.index(self.chosen)
+        for part in self.parts[at + 1:] if delta > 0 else self.parts[:at][::-1]:
+            shown = (self._attention(part) if self.filter == "attention" else
+                     range(len(self.session.instruments[part].questions)))
+            if shown:
+                self._show_item(part, shown[0 if delta > 0 else -1])
+                return
 
     def shortcut(self, e) -> bool:
         """Keys of the items step, routed here by the shell (only while the
@@ -2166,36 +2418,34 @@ class ImportPage:
         return True
 
     def _reveal(self, index: int) -> None:
-        self.app.reveal(f"imp-row-{index}")
+        """Bring item ``index`` into sight, the first one of a part with the
+        heading of the part."""
+        begins = len(self.parts) > 1 and self._visible()[:1] == [index]
+        self.app.reveal(f"imp-part-{self.chosen}" if begins else f"imp-row-{index}")
 
     def _step_confirm(self) -> ft.Control:
-        """Step 4: the researcher's independent confirmations."""
-        from added_items import missing_numbers
-        from scientific_survey_import import missing_items_banner
-
+        """Step 4: the researcher's independent confirmations. For parts that
+        are taken together each is given once, for all of them."""
         ui, s = self.app.ui, self.session
         status = self._status()
         count_fact = next((f for f in s.facts if f[0] in ("count_match", "count_mismatch")), None)
-        missing = missing_items_banner(s.instrument)
+        dropped = sum(len(s.instruments[i].evidence.dropped) for i in self.parts)
         controls: list[ft.Control] = [
-            wc.checkbox(ui, ui.t("imp.check_version"), bool(s.checks.get("version")),
+            *(self._parts_taken() if len(self.parts) > 1 else []),
+            wc.checkbox(ui, ui.t("imp.check_version"), self._confirmed("version"),
                         on_change=lambda e: self._check("version", e.control.value),
                         data="imp-check-version"),
-            wc.checkbox(ui, ui.t("imp.check_rights"), bool(s.checks.get("rights")),
+            wc.checkbox(ui, ui.t("imp.check_rights"), self._confirmed("rights"),
                         on_change=lambda e: self._check("rights", e.control.value),
                         data="imp-check-rights"),
             wc.caption(ui, ui.t("imp.check_rights_by")),
-            *([wc.notice(ui, self.words(missing), "warning", data="imp-missing-items", actions=[
-                wc.button(ui, ui.t("imp.gap.add_number", number=number),
-                          lambda e, n=number: self.open_adding(n), icon=ft.Icons.ADD,
-                          data=f"imp-missing-add-{number}")
-                for number in missing_numbers(s.instrument)[:3]])] if missing else []),
-            wc.checkbox(ui, ui.t("imp.check_items"), bool(s.checks.get("items")),
+            *[notice for i in self.parts for notice in self._missing_notice(i)],
+            wc.checkbox(ui, ui.t("imp.check_items"), self._confirmed("items"),
                         on_change=lambda e: self._check("items", e.control.value),
                         data="imp-check-items"),
             wc.caption(ui, self.fact_text(*count_fact) if count_fact else ui.t("imp.no_count")),
-            *([wc.caption(ui, ui.t("imp.drop.count", count=len(s.instrument.evidence.dropped)),
-                          data="imp-dropped-count")] if s.instrument.evidence.dropped else []),
+            *([wc.caption(ui, ui.t("imp.drop.count", count=dropped),
+                          data="imp-dropped-count")] if dropped else []),
         ]
         for done, label in ((status["scale"], self._step_label("scale", status)),
                             (status["items"], self._step_label("items", status))):
@@ -2211,6 +2461,62 @@ class ImportPage:
         else:
             controls.append(wc.notice(ui, ui.t("imp.ready"), "success", data="imp-ready"))
         return wc.card(ui, controls, title=ui.t("imp.step.confirm"), data="imp-checklist")
+
+    def _missing_notice(self, part: int) -> list[ft.Control]:
+        """The numbers that are missing in a form, and the way to add them."""
+        from added_items import missing_numbers
+        from scientific_survey_import import missing_items_banner
+
+        ui, form = self.app.ui, self.session.instruments[part]
+        missing = missing_items_banner(form)
+        if not missing:
+            return []
+        several = len(self.parts) > 1
+
+        def add(number: int) -> None:
+            self._switch(part)
+            self.open_adding(number)
+
+        said = self.words(missing)
+        return [wc.notice(ui, f"{self._title(form)}: {said}" if several else said, "warning",
+                          data=f"imp-missing-items-{part}" if several else "imp-missing-items",
+                          actions=[wc.button(
+                              ui, ui.t("imp.gap.add_number", number=number),
+                              lambda e, n=number: add(n), icon=ft.Icons.ADD,
+                              data=f"imp-missing-add-{part}-{number}" if several
+                              else f"imp-missing-add-{number}")
+                              for number in missing_numbers(form)[:3]])]
+
+    def _parts_taken(self) -> list[ft.Control]:
+        """The parts that become one questionnaire, what is open in each, and
+        what the draft makes of them."""
+        ui, rows = self.app.ui, []
+        for page, index in enumerate(self.parts, 1):
+            status, form = self._status_of(index), self.session.instruments[index]
+            step = "scale" if not status["scale"] else "items"
+            done = status["scale"] and status["items"] and not status["attention"]
+            said = [count_text(ui.language, status["total"], "items")]
+            if not status["scale"]:
+                said.append(ui.t("imp.part.scale_open"))
+            if status["missing"]:
+                said.append(ui.t("imp.status.missing", count=status["missing"]))
+            if status["attention"]:
+                said.append(ui.t("imp.status.attention", count=status["attention"]))
+            rows.append(ft.Row([
+                ft.Icon(ft.Icons.CHECK_CIRCLE_OUTLINE if done else ft.Icons.PENDING_OUTLINED,
+                        color=ui.p.success if done else ui.p.warning, size=18),
+                ft.Container(wc.text(ui, f"{ui.t('q.page', number=page)} · {self._title(form)}",
+                                     max_lines=2), expand=True),
+                wc.caption(ui, " · ".join(said)),
+                *([] if done else [wc.button(
+                    ui, ui.t("imp.part.open"), lambda e, i=index, to=step: self._open_part(i, to),
+                    kind="quiet", dense=True, data=f"imp-part-open-{index}")])],
+                spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                data=f"imp-part-taken-{index}"))
+        return [ft.Column([wc.text(ui, ui.t("imp.parts.title"), tk.TYPE_LABEL,
+                                   weight=ft.FontWeight.W_600), *rows,
+                           wc.caption(ui, ui.t("imp.parts.pages"))],
+                          spacing=tk.SPACE_1, data="imp-parts-taken")]
 
     def _select(self, index: int, *, keep_in_place: bool = False, reveal: bool = False):
         """Open item ``index``. A row clicked below the open editor stays under
@@ -2306,7 +2612,7 @@ class ImportPage:
                 wc.button(ui, ui.t("imp.not_shared"), lambda e: self._not_shared(scheme.id),
                           kind="quiet"),
             ], wrap=True, spacing=tk.SPACE_2),
-        ], title=" / ".join(scheme.labels), padding=tk.SPACE_4, data=f"scale-{scheme.id}")
+        ], title=scale_name(scheme), padding=tk.SPACE_4, data=f"scale-{scheme.id}")
 
     def apply_scale(self, scheme_id: str, *, structure=True, numeric=False, reverse=False):
         """Programmatic equivalent of the scale card (used by tests)."""
@@ -2357,6 +2663,10 @@ class ImportPage:
 
     # --------------------------------------------------------- confirm
     def _check(self, key: str, value: bool):
+        """One confirmation, for everything that is taken."""
+        for part in self.parts:
+            if part != self.chosen:
+                self.forms_progress.setdefault(part, FormProgress()).checks[key] = bool(value)
         self.session.checks[key] = bool(value)
         self._changed()
 
@@ -2366,11 +2676,17 @@ class ImportPage:
             self.store.remove(self.sha)
 
     def create_draft(self) -> list[dict]:
-        if self.chosen is None:
-            raise ValueError(self.blocker_text("choose_form", {}))
-        questions = self.session.draft()
+        questions = self._draft_questions()
         self._open_draft(questions)
         return questions
+
+    def _draft_questions(self) -> list[dict]:
+        """The questions of what is taken; raises while something is open."""
+        if len(self.parts) < 2 and self.chosen is not None:
+            return self.session.draft()
+        if open_ones := self._blockers():
+            raise ValueError(self.blocker_text(*open_ones[0]))
+        return self.session.joined_draft()
 
     def _open_draft(self, questions: list[dict]) -> None:
         """The questions as a draft that knows its source: the instrument, the
@@ -2378,17 +2694,20 @@ class ImportPage:
         confirmed (docs D45)."""
         from scientific_survey_import import DEFAULT_SECTION
 
-        s, title = self.session, self._title(self.session.instrument)
+        s, title = self.session, self._name()
+        forms = [s.instruments[i] for i in self.parts]
         section = self.words(DEFAULT_SECTION)
         self.app.pages["questionnaires"].load_draft(
             [{**q, "section": section} if q.get("section") == DEFAULT_SECTION else q
              for q in questions], title=title, origin=f"{s.filename} · {title}",
             about={"source": {
                 "instrument": title, "file": s.filename, "sha256": self.sha or "",
-                "pages": sorted({row.page for row in s.instrument.questions if row.page}),
+                **({"parts": [self._title(form) for form in forms]} if len(forms) > 1 else {}),
+                "pages": sorted({row.page for form in forms for row in form.questions
+                                 if row.page}),
                 "read": s.evidence_source,
                 "ocr_language": (self.ocr_language or "") if s.ocr_pages_used else "",
-                "confirmed": sorted(key for key, done in s.checks.items() if done),
+                "confirmed": sorted(key for key in CONFIRMATIONS if self._confirmed(key)),
                 "confirmed_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}})
         self._finished()
 
@@ -2398,7 +2717,7 @@ class ImportPage:
             self.app.render()
             return
         try:
-            questions = self.session.draft()
+            questions = self._draft_questions()
         except ValueError as error:
             self.app.status(self.app.t("imp.blocked", reason=self.words.reason(error)), "danger")
             self.app.render()
@@ -2409,5 +2728,4 @@ class ImportPage:
             self.app.status(self.app.t("imp.draft_created", count=len(questions)), "success")
             self.app.navigate("questionnaires")
 
-        self.app.pages["questionnaires"].confirm_replace(self._title(self.session.instrument),
-                                                         len(questions), replace)
+        self.app.pages["questionnaires"].confirm_replace(self._name(), len(questions), replace)

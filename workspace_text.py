@@ -1826,9 +1826,6 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.state.found_detail": ("{items} candidate items in {forms} forms ({sizes}).",
                                "Kandidātjautājumu skaits: {items}; formas: {forms} ({sizes}).",
                                "Пунктов-кандидатов: {items}; форм: {forms} ({sizes})."),
-    "imp.state.choose": ("Choose the form to review below; none is chosen for you.",
-                         "Zemāk izvēlieties pārbaudāmo formu; neviena netiek izvēlēta jūsu vietā.",
-                         "Выберите ниже форму для проверки; программа не выбирает её за вас."),
     "imp.state.review_detail": (
         "{form} — {total} candidate items · {attention} need attention · {checked} compared with the source.",
         "{form} — kandidātjautājumi: {total} · jāpārbauda: {attention} · salīdzināti ar avotu: {checked}.",
@@ -1913,11 +1910,6 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.reread_confirm": ("Read again", "Nolasīt vēlreiz", "Прочитать заново"),
     # Source / version: each form of the document as its own card.
     "imp.forms_title": ("Forms in this document", "Formas šajā dokumentā", "Формы в этом документе"),
-    "imp.forms_hint": (
-        "Separate forms in this document: {count}. Choose the one to review; you can switch to another at any time.",
-        "Atsevišķas formas šajā dokumentā: {count}. Izvēlieties pārbaudāmo; jebkurā brīdī varat pārslēgties uz citu.",
-        "Отдельных форм в документе: {count}. Выберите форму для проверки; переключиться на другую можно в любой момент.",
-    ),
     "imp.form.only": ("The only form found in this document.", "Vienīgā šajā dokumentā atrastā forma.",
                       "Единственная форма, найденная в документе."),
     "imp.form.chosen": ("Chosen for review", "Izvēlēta pārbaudei", "Выбрана для проверки"),
@@ -1947,19 +1939,8 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.evidence.matrix": ("answer columns of the table", "tabulas atbilžu kolonnas",
                             "столбцы ответов таблицы"),
     "imp.evidence.codebook": ("codebook", "kodu grāmata", "кодовая книга"),
-    "imp.status.forms": ("{count} forms, choose one", "formas: {count}, izvēlieties vienu",
-                         "форм: {count}, выберите одну"),
     "imp.status.form_of": ("form {number} of {total}", "{number}. forma no {total}",
                            "форма {number} из {total}"),
-    "imp.choose_form_first": ("Choose the form to review first (step 1).",
-                              "Vispirms izvēlieties pārbaudāmo formu (1. solis).",
-                              "Сначала выберите форму для проверки (шаг 1)."),
-    "impblock.choose_form": ("Choose which form to review (step 1).",
-                             "Izvēlieties, kuru formu pārbaudīt (1. solis).",
-                             "Выберите, какую форму проверять (шаг 1)."),
-    "imp.counts_forms": ("{forms} forms · {total} candidate items · choose one to review",
-                         "formas: {forms} · kandidātjautājumi: {total} · izvēlieties vienu pārbaudei",
-                         "форм: {forms} · пунктов-кандидатов: {total} · выберите одну для проверки"),
     # Items step: keyboard, long lists, wording not yet applied.
     "imp.keys": (
         "Keys: F8 next item to check · Shift+F8 previous one · F9 mark checked and go on · Alt+↓ / Alt+↑ next / previous item",
@@ -2695,6 +2676,63 @@ _SAI_TEXTS = {
                        "Rindas, kuras neiekļāvāt, jo tās nav jautājumi: {count}.",
                        "Строк, которые Вы не взяли, потому что это не пункты: {count}."),
     "imp.asides.add": ("Add as an item…", "Pievienot kā jautājumu…", "Добавить как пункт…"),
+    # D52: the parts of a document as one questionnaire.
+    "imp.forms_hint": (
+        "Separate forms in this document: {count}. Take them together as one questionnaire, or choose one to review.",
+        "Atsevišķas formas šajā dokumentā: {count}. Ņemiet tās kopā kā vienu anketu vai izvēlieties vienu pārbaudei.",
+        "Отдельных форм в документе: {count}. Возьмите их вместе как одну анкету или выберите одну для проверки."),
+    "imp.status.forms": (
+        "{count} forms, choose",
+        "formas: {count}, izvēlieties",
+        "форм: {count}, выберите"),
+    "imp.state.choose": (
+        "Below, take all parts together or choose one form; nothing is chosen for you.",
+        "Zemāk ņemiet visas daļas kopā vai izvēlieties vienu formu; nekas netiek izvēlēts jūsu vietā.",
+        "Ниже возьмите все части вместе или выберите одну форму; программа не выбирает за вас."),
+    "imp.choose_form_first": (
+        "Choose first what to review (step 1).",
+        "Vispirms izvēlieties, ko pārbaudīt (1. solis).",
+        "Сначала выберите, что проверять (шаг 1)."),
+    "impblock.choose_form": (
+        "Choose what to review: one form or all parts together (step 1).",
+        "Izvēlieties, ko pārbaudīt: vienu formu vai visas daļas kopā (1. solis).",
+        "Выберите, что проверять: одну форму или все части вместе (шаг 1)."),
+    "imp.counts_forms": (
+        "{forms} forms · {total} candidate items · choose what to review",
+        "formas: {forms} · kandidātjautājumi: {total} · izvēlieties, ko pārbaudīt",
+        "форм: {forms} · пунктов-кандидатов: {total} · выберите, что проверять"),
+    "imp.parts.all": ("Take all parts as one questionnaire", "Ņemt visas daļas vienā anketā",
+                      "Взять все части в одну анкету"),
+    "imp.parts.versions": (
+        "Two of the forms have mostly the same statements, as two versions of one instrument do. A study usually takes one of them.",
+        "Divās formās apgalvojumi lielākoties sakrīt, kā viena instrumenta divās versijās. Pētījumā parasti ņem vienu no tām.",
+        "В двух формах утверждения в основном совпадают, как в двух редакциях одной методики. В исследование обычно берут одну из них."),
+    "imp.parts.taken": ("Taken into one questionnaire: {count} parts, {total} questions.",
+                        "Vienā anketā: daļas {count}, jautājumi {total}.",
+                        "В одной анкете: частей {count}, вопросов {total}."),
+    "imp.parts.title": ("Parts of the questionnaire", "Anketas daļas", "Части анкеты"),
+    "imp.parts.pages": (
+        "Each part becomes a page with its heading. The names of its variables have the number of the page, such as import_p2_q001.",
+        "Katra daļa kļūst par lapu ar savu virsrakstu. Tās mainīgo nosaukumos ir lapas numurs, piemēram, import_p2_q001.",
+        "Каждая часть станет страницей со своим заголовком. В именах её переменных будет номер страницы, например import_p2_q001."),
+    "imp.status.parts": ("{count} parts", "daļas: {count}", "частей: {count}"),
+    "imp.part.in": ("In the questionnaire", "Anketā", "В анкете"),
+    "imp.part.add": ("Add to the questionnaire", "Pievienot anketai", "Добавить в анкету"),
+    "imp.part.out": ("Leave out", "Neņemt", "Не брать"),
+    "imp.part.continue": ("Review this part", "Pārbaudīt šo daļu", "Проверить эту часть"),
+    "imp.part.open": ("Open", "Atvērt", "Открыть"),
+    "imp.part.no_scale": ("no shared scale", "nav kopīgas skalas", "общей шкалы нет"),
+    "imp.part.scale_open": ("scale not confirmed", "skala nav apstiprināta",
+                            "шкала не подтверждена"),
+    "imp.part.scale_done": ("scale confirmed", "skala apstiprināta", "шкала подтверждена"),
+    "impblock.too_many": (
+        "Together the parts have {count} questions, and a questionnaire can have {most}. Leave a part out (step 1).",
+        "Kopā daļās ir {count} jautājumi, bet anketā var būt ne vairāk kā {most}. Kādu daļu neņemiet (1. solis).",
+        "Вместе в частях {count} вопросов, а в анкете может быть не больше {most}. Не берите какую-нибудь часть (шаг 1)."),
+    "impblock.too_many_parts": (
+        "Parts taken: {count}. A questionnaire can have {most} pages, one for each part. Leave some out (step 1).",
+        "Paņemtas daļas: {count}. Anketā var būt ne vairāk kā {most} lapas, katrai daļai viena. Dažas neņemiet (1. solis).",
+        "Взято частей: {count}. В анкете может быть не больше {most} страниц, по одной на часть. Уберите лишние (шаг 1)."),
     # Beside its confirmation: a checkbox does not wrap a long label.
     "imp.check_rights_by": (
         "By a licence, with the authors’ permission, or because it is in the public domain.",
