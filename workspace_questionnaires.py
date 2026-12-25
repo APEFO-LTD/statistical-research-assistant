@@ -25,7 +25,7 @@ import workspace_handbook
 import workspace_tokens as tk
 from import_review import (
     DEFAULT_OCR, OCR_CHOICES, FormReview, ReviewRecord, ReviewStore, form_fingerprint,
-    ocr_language_used, scanned_pages, sessions_folder, source_sha256,
+    ocr_language_used, read_the_same, scanned_pages, sessions_folder, source_sha256,
 )
 from import_session import ImportSession
 from import_wording import ImportWording, evidence_text, import_wording, message
@@ -602,7 +602,8 @@ class ImportPage:
         s = self.session
         restored = []
         for index, form in sorted(record.forms.items()):
-            if (index >= len(s.instruments) or form.fingerprint != self.fingerprints.get(index)
+            if (index >= len(s.instruments)
+                    or not read_the_same(self.original.instruments[index], form)
                     or form.read != len(s.instruments[index].questions)
                     or not self._replay(index, form.actions)):
                 self.restore_partial = True

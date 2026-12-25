@@ -32,7 +32,7 @@ The import engine (``scientific_survey_import``, ``table_forms``,
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -77,6 +77,14 @@ def form_fingerprint(instrument) -> str:
     }
     text = json.dumps(data, ensure_ascii=False, sort_keys=True)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def read_the_same(instrument, saved: "FormReview") -> bool:
+    """The form is read as it was when it was reviewed. Its title alone may be
+    another one: a later version finds headings that this one had not
+    recognized (docs D52)."""
+    return saved.fingerprint in (form_fingerprint(instrument),
+                                 form_fingerprint(replace(instrument, title=saved.title)))
 
 
 def _clean_action(action) -> dict | None:

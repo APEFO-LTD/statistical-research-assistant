@@ -418,11 +418,17 @@ class _Lists:
         if not k:
             return 0
         before = self.entries[k - 1]
+        if self.list_of[k - 1] is not None and self.list_of[k - 1].heading:
+            return before.position                  # "2. Your work" is its heading
         lines = range(before.position + 1, end)
         titles = [i for i in lines if self._is_title(i)]
         if titles:
-            start = titles[-1]
-            while start - 1 in lines and self._is_title(start - 1):
+            # "Part 2", what to do, the head of the table and "At home": the
+            # part begins with the first of its headings.
+            named = [i for i in titles if isinstance(self.lines[i][1], PartHeading)]
+            start = named[0] if named else titles[-1]
+            while start - 1 in lines and (self._is_title(start - 1)
+                                          or self._other_table(start - 1, before.table)):
                 start -= 1
             return start
         notes = [i for i in lines if _SCORING.search(self._text(i))]
@@ -433,13 +439,19 @@ class _Lists:
             if before.table is not None and getattr(self.lines[i][1], "table", None) == before.table:
                 continue                            # the cells of the row before
             if self.reading.is_scale(text):
-                return i
+                return i if fresh is None else fresh
             if starts_anew(text):
                 fresh = i if fresh is None else fresh
-                if _COMPLETE.search(str(said)):
+                if (_COMPLETE.search(str(said)) or _ANSWER.match(str(said))
+                        or self.reading.has_cells(str(said))):
                     return i
             said = text or said
         return end if fresh is None else fresh
+
+    def _other_table(self, position: int, table: int | None) -> bool:
+        """The line is in a table, and not in ``table``."""
+        raw = self.lines[position][1]
+        return isinstance(raw, TableLine) and raw.table != table
 
     def _is_title(self, position: int) -> bool:
         if position not in self._titles:

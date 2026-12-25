@@ -24,6 +24,7 @@ from binary_responses import (
 from form_parts import (
     AsideLine, PartHeading, PartStart, Reading, SureItem, TableLine, arrange, is_part_heading,
 )
+from form_titles import document_title, heading_above, is_column_head
 from item_numbers import (
     MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
     unread_items,
@@ -295,6 +296,8 @@ class ScientificDocumentReview:
     # repeated_choices.ChoiceLayout when answer choices follow every item:
     # the common block and every item's own printed block (review evidence).
     choice_layout: object | None = None
+    # The title at the beginning of the document, or "".
+    title: str = ""
 
 
 def _title(line: str) -> str | None:
@@ -403,7 +406,8 @@ def _explains_answers(line: str) -> bool:
 
 
 def _title_line(line: str) -> bool:
-    return _heading_like(line) and not _scale_or_legend_line(line) and "=" not in line
+    return (_heading_like(line) and not _scale_or_legend_line(line) and "=" not in line
+            and not is_column_head(line))
 
 
 def is_title_line(line: str) -> bool:
@@ -748,13 +752,19 @@ def _form_field_line(line: str) -> bool:
     return bool(words) and sum(w in FORM_FIELD_WORDS for w in words) >= max(2, round(0.6 * len(words)))
 
 
-def _stem_title(source_name: str, preamble_lines: list[str], otherwise: str = "") -> str:
+def _stem_title(source_name: str, preamble_lines: list[str], otherwise: str = "",
+                several: bool = False, table: int | None = None) -> str:
     """A heading printed just before the items, else ``otherwise`` or the
-    file name stem."""
-    for line in reversed(preamble_lines[-6:]):
-        if isinstance(line, PartHeading) or _title_line(line) and not _form_field_line(line):
-            return line[:75]
-    return otherwise or Path(source_name).stem[:75]
+    file name stem. ``several``: the document has more than one form."""
+    return (heading_above(preamble_lines, is_title_line, nearest=several, table=table)
+            or otherwise or Path(source_name).stem[:75])
+
+
+def named_by_its_file(title: str, source_name: str) -> bool:
+    """The document has no heading for the form: its title is the file's name."""
+    stem = Path(source_name).stem
+    return title == stem[:75] or re.fullmatch(
+        re.escape(stem[:60]) + r" — part \d+", title) is not None
 
 
 def _scoring_from_lines(
@@ -1010,11 +1020,10 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
     The line parser keeps the items of a table whose cells carry numbers;
     the form's own documented answer options (header labels or the
     instruction before the table) are proposed — not confirmed — for those
-    of its items that found no answer options, and an instrument titled only
-    by the file name takes the heading of its table.
+    of its items that found no answer options, and an instrument that has only
+    the name of the file or of the document takes the heading of its table.
     """
     instruments = list(review.instruments)
-    stem = Path(review.source_name).stem
     for form in forms:
         if not form.numbered:
             continue
@@ -1028,8 +1037,10 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
             continue
         index, matched = best
         instrument = instruments[index]
-        if form.title and (instrument.title == stem[:75]
-                           or instrument.title.startswith(f"{stem[:60]} — part")):
+        whole = form.title[:75] == review.title         # it names the whole document
+        if form.title and not (index and whole) and (
+                instrument.title == review.title
+                or named_by_its_file(instrument.title, review.source_name)):
             instrument = replace(instrument, title=form.title[:75])
         if form.scale is not None:
             instrument = _with_documented_scale(instrument, form.scale, matched)
@@ -1399,6 +1410,13 @@ def parse_scientific_lines(
         Reading(_reference_like, _has_cells, _title_line, _scale_or_legend_line, _closes), stated)
     goes_on = running_on(item_positions(lines, is_reference=_no_item), stated)
     printed = _item_lines(lines)
+    # The title of the document, and whether its forms have their own.
+    title_of_all = document_title((raw for _, raw in lines), is_title_line,
+                                  lambda line: _NUMBERED_TEXT.match(line) is not None)
+    tables = {raw.group for _, raw in lines if isinstance(raw, StructuredItemLine)}
+    several = len(tables) > 1 or any(isinstance(raw, PartStart) for _, raw in lines) or (
+        bool(tables) and any(not isinstance(raw, StructuredItemLine) and _NUMBERED_TEXT.match(raw)
+                             for _, raw in lines))
     # What stands under many items is an answer or a heading, not a statement.
     times = Counter(_clean(line) for _, line in lines)
     recurring = {line for line, count in times.items() if count >= 3}
@@ -1417,9 +1435,11 @@ def parse_scientific_lines(
     # Binary answer evidence seen before the first numbered item (headers,
     # instructions and legends usually precede the items).
     # "title" is that of a part whose own lines give none; "taken_over" says
-    # that its answers are explained before the part that it follows.
+    # that its answers are explained before the part that it follows; "table":
+    # how many of the lines stand above the head of its table.
     nothing = {"binary": None, "hint": None, "legend": {}, "scale": None,
-               "scale_legend": {}, "lines": [], "codes": {}, "title": "", "taken_over": False}
+               "scale_legend": {}, "lines": [], "codes": {}, "title": "", "taken_over": False,
+               "table": None}
     preamble = copy.deepcopy(nothing)
     parts = 1
     place = {"item": 0}         # the line of the item that is read
@@ -1428,16 +1448,26 @@ def parse_scientific_lines(
         if len(non_items) < MAX_NON_ITEMS:
             non_items.append((page, line[:240]))
 
+    def name_of_the_form(lines=None, table=None) -> str:
+        """The heading above its first item, the title of the document for the
+        first form, or a name made of the file's."""
+        lines, table = (preamble["lines"], preamble["table"]) if lines is None else (lines, table)
+        return _stem_title(source_name, lines, preamble["title"] or (
+            "" if instruments else title_of_all), several, table)
+
     def begin(title: str, page: int, collection=False, group: str | None = None,
               notes=()):
         names = [x for x in preamble["lines"] if isinstance(x, PartHeading) and x.is_section]
+        if several and len(names) > 1:
+            whole = names[0][:75]           # "Part 2", and under it "At home"
+        else:
+            whole = ("" if several else title_of_all) or name_of_the_form(
+                [x for x in preamble["lines"][:preamble["table"]] if not isinstance(x, PartHeading)])
         state = {
             "title": title, "page": page, "rows": [], "codes": dict(preamble["codes"]),
             # The name of its first part, and the title of a form of several.
             "part": names[-1][:80] if names else "",
-            "whole": _stem_title(source_name, [x for x in preamble["lines"]
-                                               if not isinstance(x, PartHeading)],
-                                 preamble["title"]),
+            "whole": whole,
             "reverse": set(), "context": [], "pending": None,
             "section": DEFAULT_SECTION, "capture": not collection,
             "collection": collection, "warnings": list(notes),
@@ -2133,8 +2163,8 @@ def parse_scientific_lines(
                 after = after[1:]  # the heading titles the form
         references.update(page=None, title=None)  # a table row is questionnaire content
         current = begin(
-            raw.title[:75] or _stem_title(source_name, preamble["lines"], preamble["title"]),
-            page, group=raw.group, notes=raw.group_notes)
+            title if (title := raw.title[:75]) and not (instruments and title == title_of_all)
+            else name_of_the_form(), page, group=raw.group, notes=raw.group_notes)
         for page_, raw_ in after:
             handle(page_, raw_)
         handle(page, raw)
@@ -2184,7 +2214,7 @@ def parse_scientific_lines(
         block = isinstance(raw, BlockItemLine)
         numbered_text = str(raw) if block else item_text(raw)[0]
         if current is None and block:
-            current = begin(_stem_title(source_name, preamble["lines"]), page)
+            current = begin(name_of_the_form(), page)
             handle(page, raw)
             continue
         if current is None:
@@ -2207,6 +2237,7 @@ def parse_scientific_lines(
             header = match_header(line)
             if header is not None:
                 preamble["binary"] = {"scale": header, "page": page}
+                preamble["table"] = len(preamble["lines"])
                 continue
             legend = parse_legend(line)
             if legend:
@@ -2225,6 +2256,7 @@ def parse_scientific_lines(
             if scale_header is not None:
                 preamble["scale"] = {"header": scale_header, "page": page,
                                      "codes": None, "fresh": True}
+                preamble["table"] = len(preamble["lines"])
                 continue
             if preamble["scale"] is not None and preamble["scale"]["codes"] is None:
                 printed_codes = codes_line(line, len(preamble["scale"]["header"].printed))
@@ -2240,14 +2272,14 @@ def parse_scientific_lines(
                 continue
             if preamble["scale"] is not None and _row_without_number(line):
                 preamble["scale"]["taken"] = True
+            if isinstance(raw, TableLine) and preamble["table"] is None:
+                preamble["table"] = len(preamble["lines"])
             preamble["lines"].append(raw if isinstance(raw, PartHeading) else line)
             if not isinstance(raw, (AsideLine, PartHeading)) and re.match(
                     r"^\s*(?:\d{1,3}[.):]\s*.+|\d{1,3}\s{2,}.+)" if isinstance(raw, SureItem) else
                     r"^\s*(?:\d{1,3}[.):]\s+.+|\d{1,3}\s{2,}.+)", numbered_text):
                 before = preamble["lines"][-2:-1]
-                current = begin(
-                    _stem_title(source_name, preamble["lines"], preamble["title"]), page,
-                )
+                current = begin(name_of_the_form(), page)
                 current["before"] = before
                 handle(page, raw)
             continue
@@ -2356,6 +2388,7 @@ def parse_scientific_lines(
         page_count, image_pages, non_items=tuple(non_items),
         asides=tuple(asides),
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
+        title=title_of_all,
     )
 
 

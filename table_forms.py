@@ -35,6 +35,7 @@ import re
 
 from binary_responses import match_header
 from response_scales import code_label_pairs
+from form_titles import is_plain_heading
 from scientific_survey_import import DocumentedScale, is_title_line
 
 MIN_FORM_ROWS = 3
@@ -258,6 +259,11 @@ def _title_and_instruction(before) -> tuple[str, str]:
     if heading_at is None:
         heading_at = next((k for k in range(len(paragraphs) - 1, -1, -1)
                            if is_title_line(paragraphs[k].text)), None)
+    if heading_at is None:
+        # "Vispārīga informācija" without the style of a heading, near the table.
+        heading_at = next((k for k in range(len(paragraphs) - 1, max(-1, len(paragraphs) - 4), -1)
+                           if is_plain_heading(paragraphs[k].text,
+                                               paragraphs[k - 1].text if k else "")), None)
     title = _clean(paragraphs[heading_at].text)[:120] if heading_at is not None else ""
     after = paragraphs[heading_at + 1:] if heading_at is not None else paragraphs[-2:]
     instruction = next((_clean(b.text) for b in reversed(after) if code_label_pairs(b.text)), "")
