@@ -13,7 +13,7 @@ Synthetic data only (`tests/fixtures/stage36`). The harness runs on Linux and ca
 
 | Flow | Before (`2f9af71`, = 55f94b1 / 07c37f6) | After (Stage 37.0b) | AC-10 threshold | Met |
 |---|---|---|---|---|
-| Beginner: interactions | 22 | **21** | ≤ 20 | **no, one over** |
+| Beginner: interactions | 22 | **21** (SAI Phase 1: **20**) | ≤ 20 | **yes** (SAI Phase 1; 37.0b was one over) |
 | Beginner: typed fields | 10 | **5** | ≤ 5 | yes |
 | Beginner: page changes | 5 | **4** | ≤ 4 | yes |
 | Beginner: system dialogs | 2 | 2 | — | — |
@@ -23,14 +23,16 @@ Synthetic data only (`tests/fixtures/stage36`). The harness runs on Linux and ca
 | Stage 36 baselines (8, 2, 8, 8, 2, 1, 3) | unchanged | unchanged | unchanged | yes (`test_stage36_ux_baseline`) |
 | Today's flows re-measured at this branch | 22 · 10 · 5 and 14 · 0 · 6 | unchanged | — | `test_stage37_ux.test_the_stage_36_and_today_baselines_are_unchanged` |
 
-**Why 21, not 20.** The prototype's path (design Appendix B) counts the kind of Q1 as one click. The plan card keeps the 37.0a dropdown `plan-q{i}-type` (2 interactions) so that every existing data key and control type stays. Everything else of the prototype's path is met step for step. Ways to the 20th interaction, left to the owner: the kind as chips (one click; it changes the control type of `plan-q{i}-type`), or a kind preset from the guided goal already chosen.
+**SAI Phase 1: 20.** The kind of Q1 is now one of the kind buttons (`wc.choice_chips`, data `plan-q{i}-type`): one click instead of the dropdown's two. Every kind is still the researcher's choice (none is preselected); the data key, the stored value and the plan format are unchanged. `tests/test_stage37_ux.py` pins (20, 5, 4, 2) and asserts AC-10 (≤ 20).
+
+**Stage 37.0b: why 21, not 20.** The prototype's path (design Appendix B) counts the kind of Q1 as one click. The plan card keeps the 37.0a dropdown `plan-q{i}-type` (2 interactions) so that every existing data key and control type stays. Everything else of the prototype's path is met step for step. Ways to the 20th interaction, left to the owner: the kind as chips (one click; it changes the control type of `plan-q{i}-type`), or a kind preset from the guided goal already chosen.
 
 ## Beginner flow, Stage 37.0b
 
 | # | Segment | Inter. | Typed | Pages |
 |---|---|---:|---:|---:|
 | 1 | Project: title, *Create project* | 1 | 1 | 1 |
-| 2 | Q1, shown by itself: its text, its kind (dropdown) | 2 | 1 | 0 |
+| 2 | Q1, shown by itself: its text, its kind (dropdown; SAI Phase 1: one kind button, 1) | 2 | 1 | 0 |
 | 3 | H1: *Add a hypothesis to Q1* (bar), its text, *Save plan version* | 2 | 1 | 0 |
 | 4 | Data: *Open CSV / Excel…* on the bar (+ the Open dialog) | 1 | 0 | 1 |
 | 5 | Levels: tick, *Use suggestions…*; 0 corrections | 2 | 0 | 0 |
@@ -39,7 +41,7 @@ Synthetic data only (`tests/fixtures/stage36`). The harness runs on Linux and ca
 | 8 | In the task: 3 review ticks, the note, *Add to report* | 4 | 1 | 0 |
 | 9 | *Open the report* in the footer | 1 | 0 | 1 |
 | 10 | Study title, *Export Word report…* (+ the Save dialog) | 1 | 1 | 0 |
-| | **Total** | **21** | **5** | **4** (+2 dialogs) |
+| | **Total** | **21** (SAI Phase 1: **20**) | **5** | **4** (+2 dialogs) |
 
 Routes: project → data → analyze → reports.
 

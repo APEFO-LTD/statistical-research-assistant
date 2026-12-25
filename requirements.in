@@ -18,10 +18,14 @@ scipy>=1.16,<2
 statsmodels>=0.14,<1
 python-docx>=1.1,<2
 Pillow>=10,<13
-pypdf>=5,<7
+# 7.2.0 is the first release without CVE-2026-150312: a small PDF made for it
+# took gigabytes of memory. Text and spaces read differently since 7.0, so a
+# new major version is a decision with its own check of the import.
+pypdf>=7.2,<8
 pypdfium2>=4.30,<6
-# Verifies the Ed25519 signature of update manifests (Stage 35, #45).
-cryptography>=42,<60
+# Verifies the Ed25519 signature of update manifests (Stage 35, #45); pypdf 7
+# opens encrypted PDFs with it and needs 43 or later.
+cryptography>=43,<60
 threadpoolctl>=3,<5
 # Writes SPSS .sav files for the data export and reads them back to verify
 # the saved file (Stage 37, #67). pyreadstat is Apache-2.0; the ReadStat C

@@ -83,6 +83,7 @@ import asyncio
 from collections import Counter
 import contextlib
 import dataclasses
+import importlib
 import importlib.util
 import json
 import math
@@ -104,7 +105,8 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import flet as ft  # noqa: E402
 
 import stage36_fixtures as fx  # noqa: E402
-from test_stage36_ux_baseline import LEVELS as STAGE36_LEVELS, CountingWorkspace  # noqa: E402
+from test_stage36_ux_baseline import (  # noqa: E402
+    LEVELS as STAGE36_LEVELS, CountingWorkspace, hidden_ids)
 from workspace_harness import FakePage  # noqa: E402
 import workspace_tokens as tk  # noqa: E402
 
@@ -659,6 +661,8 @@ class Meter(CountingWorkspace):
     repeated variable selections, focus losses, re-renders and the scroll
     estimate. Interactions outside a task (set-up) are not recorded."""
 
+    strict_views = True        # only what is on screen (SAI Phase 3, D14)
+
     def __init__(self, root: Path, recorder: Recorder, *, width: int = 1440, height: int = 800):
         # The program's own start, not the harness's direct WorkspaceApp: the
         # same data folder at every start (a restart), settings beside it.
@@ -678,7 +682,8 @@ class Meter(CountingWorkspace):
         self.routes: list[str] = []
         self.saved: list[Path] = []
         self._patches = [
-            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": ""}),
+            mock.patch.dict(os.environ, {"SRA_DATA_DIR": str(self.root), "SRA_UI": "",
+                                         "SRA_LOG_DIR": str(self.root / "logs")}),
             mock.patch.object(app_preferences, "preferences_path",
                               lambda: self.root / "preferences.json"),
             mock.patch.object(workspace_shell, "workspace_settings_path",
@@ -699,17 +704,22 @@ class Meter(CountingWorkspace):
         self._renders = 0
         self._route = "classic"
         self._section = None
+        self._scrolls_seen = 0
         self._closed = False
 
     # ---------------------------------------------------------------- start
     def start(self) -> None:
-        """``research_app.main`` on the page, as the packaged program runs it
-        after its splash. If the classic interface opens, its *Open the
-        preview* button is the researcher's first click (counted)."""
-        import research_app
+        """The start interface's ``main`` on the page, as the packaged
+        program runs it after its splash (``app.start_module``: SAI Phase 6,
+        the research workspace without the classic interface, or
+        ``research_app`` when the classic interface is the start interface).
+        If the classic interface opens, its *Open the preview* button is the
+        researcher's first click (counted)."""
+        import app
         from workspace_shell import active_app
 
-        asyncio.run(research_app.main(self.page))
+        start = importlib.import_module(app.start_module(app._settings()))
+        asyncio.run(start.main(self.page))
         root = self.page.controls[0] if self.page.controls else None
         classic = getattr(root, "data", None) != "workspace-root"
         if classic:
@@ -763,7 +773,17 @@ class Meter(CountingWorkspace):
     @property
     def viewport(self) -> float:
         return float(self.page.height) - (tk.CONTEXT_BAR_HEIGHT + 8) - STATUS_BAR \
-            - 2 * tk.SPACE_5
+            - 2 * tk.SPACE_5 - self.pinned_height()
+
+    def pinned_height(self) -> float:
+        """The bars pinned below the page (``page.footer()``: the project's
+        next step; D23: the bulk confirmation of a dictionary in pages) take
+        their estimated height from the page's scrolling area. Before D23
+        the estimate left them out."""
+        stack = getattr(self.app, "_page_stack", None) if self.app is not None else None
+        pinned = list(getattr(stack, "controls", None) or [])[1:]
+        return sum(Layout(c, self.app.content_width, self.page.width).height
+                   for c in pinned if _visible(c))
 
     def layout(self) -> Layout | None:
         column = self.app.page_control if self.app is not None else None
@@ -786,13 +806,27 @@ class Meter(CountingWorkspace):
         if section and section != self._section:
             self._section = section
             key = app.SECTION_KEYS.get((app.route, section))
-            layout = self.layout()
-            if key and layout is not None:
-                target = self.find_where(lambda c: getattr(getattr(c, "key", None), "value",
-                                                           None) == key)
-                box = layout.boxes.get(id(target)) if target is not None else None
-                if box is not None and box[0] is None:
-                    self.scroll[app.route] = max(0.0, min(box[1], layout.height - self.viewport))
+            if key:
+                self._scrolled_to(key)
+        # D21: a scroll the program asks for without a navigation
+        # (WorkspaceApp.scroll_to_key), such as the dictionary's next page
+        # back to its first row. A navigation's own is the section's above.
+        tasks = getattr(self.page, "tasks", [])
+        for handler, args, _ in tasks[self._scrolls_seen:]:
+            if getattr(handler, "__name__", "") == "_scroll_to_key" and args:
+                self._scrolled_to(args[0])
+        self._scrolls_seen = len(tasks)
+
+    def _scrolled_to(self, key: str) -> None:
+        """The page scrolled by the program to the control keyed ``key``."""
+        layout = self.layout()
+        if layout is None:
+            return
+        target = self.find_where(lambda c: getattr(getattr(c, "key", None), "value",
+                                                   None) == key)
+        box = layout.boxes.get(id(target)) if target is not None else None
+        if box is not None and box[0] is None:
+            self.scroll[self.app.route] = max(0.0, min(box[1], layout.height - self.viewport))
 
     def _move(self, start: float, height: float, total: float, *, read: bool = False,
               key: str | None = None, view: float | None = None) -> None:
@@ -855,9 +889,11 @@ class Meter(CountingWorkspace):
         """Of the controls ``candidates`` (data keys) that do the same, the one
         on the page that needs the least scrolling, and that distance."""
         best, distance = None, math.inf
+        hidden = hidden_ids(self.page.controls[0])
         for data in candidates:
-            if self.find_where(lambda c, d=data: getattr(c, "data", None) == d) is None:
-                continue
+            control = self.find_where(lambda c, d=data: getattr(c, "data", None) == d)
+            if control is None or id(control) in hidden:
+                continue        # not on the page, or in a view that is not shown (D14)
             away = self.reach(data)
             if away < distance:
                 best, distance = data, away
@@ -917,6 +953,10 @@ class Meter(CountingWorkspace):
 
     def _observe(self, kind: str, control, label: str, run, *, value=None, field=False):
         """Run one interaction on ``control`` through ``run`` and observe it."""
+        if self.strict_views and self.page.controls:
+            if id(control) in hidden_ids(self.page.controls[0]):
+                raise AssertionError(f"{label} is in a part of the page that is not shown: "
+                                     "show its view first")
         segment = self.segment
         scrolled = segment.scroll_px if segment is not None else 0.0
         if segment is not None:
@@ -1133,12 +1173,21 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
             seg.facts["fixture"] = "Stage 37 master (180 × 98)"
             session = ws.app.session
             wanted = master_levels(session.df.columns)
-            # Corrected as the rows are met, reading from the top.
+            # Corrected as the rows are met, reading from the top: a page of
+            # 50 variables at a time since D21, its pages below its rows.
             fixes = [name for name, info in session.variables.items()
                      if info.suggested != wanted[name]]
-            for name in fixes:
-                ws.choose(f"level-{name}", wanted[name])
-            ws.read("data-dictionary")          # every suggestion is checked, to the last row
+            left = list(fixes)
+            while True:
+                for name in [n for n in left if present(ws, f"level-{n}")]:
+                    ws.choose(f"level-{name}", wanted[name])
+                    left.remove(name)
+                ws.read("data-dictionary")      # every suggestion is checked, to the last row
+                if not present(ws, "data-dictionary-next") or ws.find("data-dictionary-next").disabled:
+                    break
+                ws.click("data-dictionary-next")
+            ensure(not left, f"rows never met: {left}")
+            seg.facts["dictionary_pages"] = ws.app.pages["data"].dictionary_page + 1
             ws.check("data-accept-confirm")
             ws.click("data-accept")
             wrong = {n: session.level(n) for n in wanted if session.level(n) != wanted[n]}
@@ -1149,6 +1198,7 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
 
         with rec.task(ws, "T3") as seg:
             seg.facts["fixture"] = "Stage 37 master, SYN_LON_01–20"
+            ws.segment_click("data-view", "data-view-prepare")     # the Prepare view (D14)
             ws.click("data-prepare")
             prep = _preparation(ws)
             ws.choose_control(prep["method"], "Transformation", "scale")
@@ -1168,6 +1218,8 @@ def novice(rec: Recorder, root: Path, files: dict, *, width: int, height: int) -
             expected = session.df[list(LON_ITEMS)].mean(axis=1)
             ensure((session.df[LON_SCORE] - expected).abs().max() < 1e-9, "a wrong score")
             if session.level(LON_SCORE) != "scale":
+                if present(ws, "data-next-levels"):
+                    ws.click("data-next-levels")     # the Variables view, from the next step (D14)
                 ws.choose(f"level-{LON_SCORE}", "scale")
             ensure(session.level(LON_SCORE) == "scale", "the score's level is not confirmed")
             ws.click("nav-analyze")
@@ -1371,7 +1423,7 @@ def scales_student(rec: Recorder, root: Path, files: dict, *, width: int, height
         with rec.task(ws, "T9") as seg:
             seg.facts["fixture"] = "Stage 37 master: SYN_LON, SYN_SUP, SYN_WELL, SYN_COPE 1–7"
             before = len(session.results)
-            if present(ws, "scales-add"):
+            if exists(ws, "scales-add"):          # in the Scales view since D14
                 seg.facts["path"] = "scales register (Data page)"
                 _register_path(ws)
             else:
@@ -1398,6 +1450,7 @@ def scales_student(rec: Recorder, root: Path, files: dict, *, width: int, height
 
 
 def _register_path(ws: Meter) -> None:
+    ws.segment_click("data-view", "data-view-scales")          # the Scales view (D14)
     for name, items, method, minimum, by_range in FOUR_SCALES:
         ws.click("scales-add")
         ws.type("scales-name", name)
@@ -1417,6 +1470,7 @@ def _register_path(ws: Meter) -> None:
 
 def _single_scale_path(ws: Meter) -> None:
     session = ws.app.session
+    ws.segment_click("data-view", "data-view-prepare")         # the Prepare view (D14)
     ws.click("data-prepare")
     prep = _preparation(ws)
     ws.choose_control(prep["method"], "Transformation", "scale")
@@ -1445,6 +1499,8 @@ def _single_scale_path(ws: Meter) -> None:
         ws.click("data-accept")
     for name in scores:
         if session.level(name) != "scale":
+            if present(ws, "data-next-levels"):
+                ws.click("data-next-levels")     # the Variables view, from the next step (D14)
             ws.choose(f"level-{name}", "scale")
     for name, items, _, _, by_range in FOUR_SCALES:
         if ws.app.route != "analyze":
@@ -1490,16 +1546,28 @@ def scales_professor(rec: Recorder, root: Path, facts: dict, *, width: int,
                     elif ws.app.route != "results":
                         ws.click("nav-results")
                     if not ws.find_all(f"result-detail-{entry.id}"):
-                        ws.choose("results-picker", str(entry.id))
+                        # The Results list in a wide window, its picker in a narrow one.
+                        if present(ws, f"result-{entry.id}"):
+                            ws.click(f"result-{entry.id}")
+                        else:
+                            ws.choose("results-picker", str(entry.id))
                 ws.read(f"result-detail-{entry.id}")
             seg.facts["results"] = len(results)
     finally:
         ws.close()
 
 
-def present(ws: Meter, data: str) -> bool:
-    """Whether a control with exactly this data key is on screen."""
+def exists(ws: Meter, data: str) -> bool:
+    """Whether the program has a control with exactly this data key on this
+    page, in any of its views: what the program offers, not what is shown."""
     return ws.find_where(lambda c: getattr(c, "data", None) == data) is not None
+
+
+def present(ws: Meter, data: str) -> bool:
+    """Whether a control with exactly this data key is on screen: on the
+    page, and not in a view that is not shown (D14)."""
+    control = ws.find_where(lambda c: getattr(c, "data", None) == data)
+    return control is not None and id(control) not in hidden_ids(ws.page.controls[0])
 
 
 def item_choices(ws: Meter) -> int:

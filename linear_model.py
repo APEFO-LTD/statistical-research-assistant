@@ -484,6 +484,7 @@ def linear_tables(result: LinearModelResult) -> tuple[Table, ...]:
 
 def format_linear_report(result: LinearModelResult) -> str:
     from correlation_reporting import apa_p_value
+    from decimals import number, size
 
     spec = result.spec
     terms = [*spec.predictors, *(f"C({f}, reference {result.references[f]})"
@@ -493,7 +494,7 @@ def format_linear_report(result: LinearModelResult) -> str:
         "APA 7-style reporting (researcher review required)",
         f"Linear model: {spec.outcome} ~ " + " + ".join(terms),
         f"Complete cases: N = {result.n}/{result.n_total} (listwise).",
-        f"R² = {result.r_squared:.3f}, adjusted R² = {result.adj_r_squared:.3f}; "
+        f"R² = {size(result.r_squared)}, adjusted R² = {size(result.adj_r_squared)}; "
         f"F({result.df_model}, {result.df_resid}) = {result.f_value:.2f}, "
         f"{apa_p_value(result.f_p)}.",
         ("Coefficient inference uses HC3 robust standard errors (t-based 95% CI)."
@@ -503,7 +504,7 @@ def format_linear_report(result: LinearModelResult) -> str:
     ]
     if result.centering:
         lines.append("Mean-centred before forming products: " + ", ".join(
-            f"{name} (mean {value:.3f})" for name, value in result.centering.items()) + ".")
+            f"{name} (mean {number(value)})" for name, value in result.centering.items()) + ".")
     lines.append("")
     for table in linear_tables(result):
         lines += [table.title, " | ".join(table.columns)]

@@ -188,7 +188,8 @@ class PanelLogicTests(unittest.TestCase):
                                                   "task.copy_notice", "results.repeat",
                                                   "results.other", "catalog.recent",
                                                   "analyze.recent"))]
-        self.assertEqual(len(keys), 51)
+        # 51 of UX-3, plus the six Stage 37 role names of SAI Phase 1 (audit N1).
+        self.assertEqual(len(keys), 58)      # D42 added vars.role.asked
         for key in keys:
             self.assertEqual(len(TABLE[key]), 3, key)
             self.assertTrue(all(TABLE[key]), key)
@@ -605,6 +606,40 @@ class ScoreItemsTests(MasterFixture, unittest.TestCase):
         expected = session.df[list(LON)].mean(axis=1)
         self.assertLess(float((session.df["SYN_LON_MEAN"] - expected).abs().max()), 1e-9)
 
+    def test_a_second_scale_by_its_name_group_after_apply(self):
+        # Found in SAI Phase 3: Apply made the working copy's item list
+        # again with new boxes under the same keys, Flet 1.1 froze them, and
+        # the next name group raised "Frozen controls cannot be updated" (an
+        # Issue #80 kind of crash: a second scale could not be chosen).
+        ws = self.workspace()
+        ws.click("nav-data")
+        ws.click("data-prepare")
+        panel = ws.app.pages["data"]._preparation[0]
+        picker = ws.app.pages["data"].items_picker
+
+        def control(kind, label):
+            return next(c for c in ws.controls(panel) if isinstance(c, kind) and (
+                c.label == label if kind is not ft.Button else c.content == label))
+
+        method = control(ft.Dropdown, "Transformation")
+        ws.client_sets(method, value="scale")
+        ws.dispatch(method.on_select, SimpleNamespace(control=method, data="scale"))
+        sup = tuple(f"SYN_SUP_{n:02d}" for n in range(1, 13))
+        for group, items, name in (("SYN_LON_", LON, "SYN_LON_MEAN"),
+                                   ("SYN_SUP_", sup, "SYN_SUP_ITEM_MEAN")):
+            ws.click(f"prep-items:group:{group}")
+            self.assertEqual(picker.selected(), list(items), group)
+            ws.client_sets(control(ft.TextField, "New variable name"), value=name)
+            apply = control(ft.Button, "Apply transformation")
+            ws.dispatch(apply.on_click, SimpleNamespace(control=apply))
+            self.assertEqual(picker.selected(), [], "a new working copy: nothing ticked")
+        use = control(ft.Button, "Use working copy in analysis")
+        ws.dispatch(use.on_click, SimpleNamespace(control=use))
+        session = ws.app.session
+        for items, name in ((LON, "SYN_LON_MEAN"), (sup, "SYN_SUP_ITEM_MEAN")):
+            expected = session.df[list(items)].mean(axis=1)
+            self.assertLess(float((session.df[name] - expected).abs().max()), 1e-9, name)
+
     def test_the_prepare_items_search_and_unselect(self):
         ws = self.workspace()
         ws.click("nav-data")
@@ -783,6 +818,11 @@ class VariablePickerJourneyTests(MasterFixture, unittest.TestCase):
             # (the harness diffs every update as Flet 1.1 does, frozen
             # controls included), then the register saved in the project.
             ws.click("nav-data")
+            # The register is in the Scales view, which the Windows driver
+            # opens first (data_view(gui, "scales"), D14); since D21 the
+            # Variables view, with the dictionary's own search, is built
+            # only while it is shown.
+            ws.segment("data-view", "data-view-scales")
             self.assertEqual(label(ws, "scales-add"), T("scales.add"))
             ws.click("scales-add")
             field = ws.find("scales-name")

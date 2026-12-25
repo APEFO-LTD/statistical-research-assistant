@@ -24,6 +24,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 import numpy as np
@@ -61,6 +62,28 @@ class ProfileTests(unittest.TestCase):
         self.assertEqual(result["events"][0][1], "page 1: read")
         self.assertEqual(list(result["stages"]), list(ocr_profile.STAGES))
         self.assertEqual(len(ocr_profile.STAGES), 12)
+
+    def test_what_is_drawn_while_the_worker_reads_is_counted_once(self):
+        """2.2 s in all: 2.0 of reading with 0.4 of drawing in it, 0.1 of
+        drawing after it, and 0.1 that nothing accounts for."""
+        now = [0.0]
+        clock = SimpleNamespace(perf_counter=lambda: now[0], thread_time=lambda: 0.0,
+                                process_time=lambda: 0.0)
+        with mock.patch.object(ocr_profile, "time", clock):
+            profile = ocr_profile.Profile("test")
+            with profile.stage("ocr_execution"):
+                now[0] = 0.5
+                with profile.stage("ui_update", beside=True):
+                    now[0] = 0.9
+                now[0] = 2.0
+            with profile.stage("ui_update"):
+                now[0] = 2.1
+            now[0] = 2.2
+            result = profile.result()
+        self.assertEqual(result["total_seconds"], 2.2)
+        self.assertEqual(result["stages"]["ui_update"]["seconds"], 0.5)
+        self.assertEqual(result["beside_seconds"], 0.4)
+        self.assertEqual(result["unaccounted_seconds"], 0.1)
 
     def test_without_a_profile_nothing_is_recorded(self):
         self.assertIsNone(ocr_profile.current())
@@ -189,7 +212,11 @@ class ProfiledScanImportTests(unittest.TestCase):
                      "ui_update"):
             self.assertGreater(stages[name]["calls"], 0, name)
         self.assertEqual(len(profile["engine_runs"]), 2)
-        accounted = sum(v["seconds"] for v in stages.values())
+        # What the event loop draws while the worker reads is within the
+        # worker's time. Counted twice, it made more than the total on a slow
+        # runner (CI, 4db911b: 2.468 s of 2.398 s).
+        self.assertGreater(profile["beside_seconds"], 0)
+        accounted = sum(v["seconds"] for v in stages.values()) - profile["beside_seconds"]
         self.assertLessEqual(accounted, profile["total_seconds"] + 0.05)
         self.assertLess(profile["event_loop_max_stall_seconds"], 3.0,
                         "the window could not react for seconds while reading")

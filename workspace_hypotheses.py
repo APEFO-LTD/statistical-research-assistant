@@ -25,6 +25,7 @@ import research_workflow as rw
 import workspace_components as wc
 import workspace_tokens as tk
 from project_store import DEVIATION_WHAT, ProjectError
+from workspace_text import label as engine_label
 
 STEP_TONES = {"done": "success", "current": "info", "todo": "neutral", "attention": "warning",
               "skipped": "neutral"}
@@ -56,10 +57,12 @@ def alpha_text(value) -> str:
         return str(value)
 
 
-def hypothesis_line(ui: wc.Ui, number: int, priority: str, direction: str, alpha) -> str:
-    """``H1 · Primary · Less (one-sided) · α = 0.05``."""
+def hypothesis_line(ui: wc.Ui, number: int, priority: str, direction: str, alpha,
+                    written=str) -> str:
+    """``H1 · Primary · Less (one-sided) · α = 0.05``; ``written`` puts α in
+    the notation of the page (``ResearchSession.number``)."""
     return " · ".join((f"H{number}", ui.t(f"plan.priority.{priority}"),
-                       ui.t(f"plan.direction.{direction}"), f"α = {alpha_text(alpha)}"))
+                       ui.t(f"plan.direction.{direction}"), f"α = {written(alpha_text(alpha))}"))
 
 
 def step_row(ui: wc.Ui, steps, *, data: str) -> ft.Control:
@@ -116,7 +119,8 @@ class HypothesisPanel:
         views = self._views if views is None else views
         draft = app.pages["project"].plan.facts_draft()
         facts = rw.project_facts(app.session, self.project, views=views, draft=draft,
-                                 questionnaire_draft=bool(app.pages["questionnaires"].draft),
+                                 questionnaire_draft=bool(
+                                     app.pages["questionnaires"].project_drafts()),
                                  has_datasets=bool(datasets), exported=self.exported())
         return rw.next_action(facts)
 
@@ -245,7 +249,9 @@ class HypothesisPanel:
         """Do what the button of the next action names."""
         app = self.app
         plan = app.pages["project"].plan
-        if action in ("sample_data", "review_levels"):
+        if action == "review_levels":
+            app.navigate("data", section="variables")      # the Variables view (D14)
+        elif action == "sample_data":
             app.navigate("data")
         elif action in ("questionnaire", "continue_draft"):
             app.navigate("questionnaires")
@@ -379,7 +385,8 @@ class HypothesisPanel:
                     data=f"hyp-{n}-open"),
         ]
         header = ft.Row([
-            ft.Column([wc.text(ui, hypothesis_line(ui, n, f.priority, f.direction, f.alpha),
+            ft.Column([wc.text(ui, hypothesis_line(ui, n, f.priority, f.direction, f.alpha,
+                                                self.app.session.number),
                                tk.TYPE_LABEL, weight=ft.FontWeight.W_600, data=f"hyp-{n}-line"),
                        wc.text(ui, f.text, tk.TYPE_BODY, selectable=True)],
                       spacing=2, expand=True),
@@ -389,11 +396,81 @@ class HypothesisPanel:
                       data=f"hyp-{n}-toggle"),
         ], vertical_alignment=ft.CrossAxisAlignment.START)
         content: list[ft.Control] = [header, ft.Row(chips, wrap=True, spacing=tk.SPACE_2)]
+        content += self._traces(view)
         if opened:
             content += self._detail(view)
         return ft.Container(ft.Column(content, spacing=tk.SPACE_2),
                             border=ft.Border.all(1, ui.p.border), border_radius=ui.radius("card"),
                             padding=tk.SPACE_3, data=f"hyp-{n}")
+
+    TRACE_NAMES = 3          # variables named on a trace; the rest are counted
+
+    def _traces(self, view) -> list[ft.Control]:
+        """SAI Phase 5 (D18): the trace from the hypothesis to the report,
+        one line per research task that tests it: its variables, the
+        analysis, its latest result and whether that result is in the
+        report. Each step opens what it names; the trace changes nothing."""
+        app, ui, n = self.app, self.app.ui, view.facts.number
+        arrow = lambda: ft.Icon(ft.Icons.ARROW_FORWARD, size=14,  # noqa: E731
+                                color=ui.p.text_muted)
+        lines: list[ft.Control] = []
+        for index, analysis in enumerate(view.analyses):
+            data = f"hyp-{n}-trace-{index}"
+            latest = analysis.results[-1] if analysis.results else None
+            # The variables its latest result used; before a run, those chosen.
+            names = list(latest.names) if latest is not None and latest.names else [
+                name for value in (analysis.selection or {}).values()
+                for name in ([value] if isinstance(value, str) else list(value or ()))
+                if name]
+            shown = ", ".join(names[:self.TRACE_NAMES])
+            if len(names) > self.TRACE_NAMES:
+                shown += " " + ui.t("trace.more", count=len(names) - self.TRACE_NAMES)
+            nodes = [
+                wc.chip(ui, ui.t("trace.variables", names=shown) if names
+                        else ui.t("trace.no_variables"), "neutral" if names else "warning",
+                        icon=ft.Icons.TABLE_CHART_OUTLINED, tooltip=", ".join(names) or None,
+                        on_click=lambda e: app.navigate("data", section="variables"),
+                        data=f"{data}-variables"),
+                arrow(),
+                wc.chip(ui, ui.t("trace.analysis", title=self._analysis_name(analysis)), "neutral",
+                        icon=ft.Icons.QUERY_STATS,
+                        on_click=wc.handler(app.pages["analyze"].open_task_for,
+                                            analysis.task_id),
+                        data=f"{data}-analysis"),
+                arrow(),
+            ]
+            if latest is None:
+                nodes.append(wc.chip(ui, ui.t("trace.no_result"), "neutral",
+                                     icon=ft.Icons.INSIGHTS_OUTLINED, data=f"{data}-result"))
+            else:
+                nodes += [
+                    wc.chip(ui, ui.t("trace.result_stale" if latest.stale else "trace.result",
+                                     number=latest.key), "warning" if latest.stale else "info",
+                            icon=ft.Icons.INSIGHTS_OUTLINED,
+                            on_click=wc.handler(self.open_result, latest.key),
+                            data=f"{data}-result"),
+                    arrow(),
+                    wc.chip(ui, ui.t("trace.in_report" if latest.in_report
+                                     else "trace.not_in_report"),
+                            "success" if latest.in_report else "neutral",
+                            icon=ft.Icons.DESCRIPTION_OUTLINED,
+                            on_click=(lambda e: app.navigate("reports")) if latest.in_report
+                            else wc.handler(self.open_result, latest.key),
+                            data=f"{data}-report"),
+                ]
+            lines.append(ft.Semantics(
+                label=ui.t("trace.label", h=n), container=True,
+                content=ft.Row(nodes, wrap=True, spacing=tk.SPACE_1,
+                               vertical_alignment=ft.CrossAxisAlignment.CENTER, data=data)))
+        return lines
+
+    def _analysis_name(self, analysis) -> str:
+        """What the page calls the analysis of a task, in its language (D36)."""
+        task = self.app.session.task(analysis.task_id)
+        if task is not None and task.title:
+            return self.app.session.task_name(task)
+        return analysis.title or engine_label(self.app.ui.language, rw.method_title(
+            analysis.method, analysis.options))
 
     def _detail(self, view) -> list[ft.Control]:
         app, ui, f = self.app, self.app.ui, view.facts
@@ -415,7 +492,8 @@ class HypothesisPanel:
                 steps = view.steps if index == 0 else rw.task_steps(
                     rw.task_facts(task, app.session, plan_ids=plan_ids))
                 out.append(ft.Row([
-                    wc.text(ui, ui.t("hyp.analysis", title=task.title), tk.TYPE_LABEL,
+                    wc.text(ui, ui.t("hyp.analysis", title=app.session.task_name(task)),
+                            tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),
                     wc.button(ui, ui.t("next.open_task", h=n),
                               wc.handler(app.pages["analyze"].open_task_for, task.id),
@@ -460,9 +538,10 @@ class HypothesisPanel:
         lines: list[ft.Control] = []
         if check.task_id and len(view.tasks) > 1:
             task = app.session.task(check.task_id)
-            lines.append(wc.caption(ui, ui.t("hyp.analysis", title=task.title if task else "—")))
-        lines += [wc.text(ui, rw.check_message(check, ui.language), tk.TYPE_BODY,
-                          selectable=True, data=f"{data}-text"),
+            lines.append(wc.caption(ui, ui.t("hyp.analysis", title=app.session.task_name(task)
+                                             if task else "—")))
+        lines += [wc.text(ui, rw.check_message(check, ui.language, self.app.session.number),
+                          tk.TYPE_BODY, selectable=True, data=f"{data}-text"),
                   wc.caption(ui, status, data=f"{data}-state")]
         buttons = []
         if check.needs_decision:
@@ -623,7 +702,7 @@ class HypothesisPanel:
             task = self.app.session.task(record.get("task_id"))
             linked = detail.get("to") == record.get("hypothesis_id")
             return ui.t("hyp.record.link" if linked else "hyp.record.unlink", when=when,
-                        task=task.title if task is not None else "—")
+                        task=self.app.session.task_name(task) if task is not None else "—")
         if kind == "deviation":
             what = detail.get("what") if detail.get("what") in DEVIATION_WHAT else "other"
             return ui.t("hyp.record.deviation", when=when, what=ui.t(f"hyp.what.{what}"),

@@ -9,6 +9,7 @@ __pycache__/
 data/
 reports/
 *.sav
+!examples/sample_volunteering.sav
 
 # Bundled OCR runtime is generated from the pinned lock file in CI.
 bundled_ocr/

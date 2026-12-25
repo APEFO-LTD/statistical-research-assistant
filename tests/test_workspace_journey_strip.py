@@ -142,8 +142,10 @@ class ResearchQuestionTests(unittest.TestCase):
                 info = ws.app.projects.create("Fictional question study")
                 ws.app.navigate("project")
                 self.assertEqual(tone_of(ws, "question"), "info")
-                ws.type("project-question", "Does fictional training raise wellbeing?")
-                field = ws.find("project-question")
+                # SAI Phase 3 (D15): the question is written as the plan's
+                # Q1, kept in the project when the field is left.
+                ws.type("plan-q0-text", "Does fictional training raise wellbeing?")
+                field = ws.find("plan-q0-text")
                 ws.run(field.on_blur(SimpleNamespace(control=field)))
                 self.assertEqual(ws.app.projects.research_question(),
                                  "Does fictional training raise wellbeing?")
@@ -156,8 +158,9 @@ class ResearchQuestionTests(unittest.TestCase):
             try:
                 again.app.projects.open(info.id)
                 again.app.navigate("project")
-                self.assertEqual(again.find("project-question").value,
+                self.assertEqual(again.find("plan-q0-text").value,
                                  "Does fictional training raise wellbeing?")
+                self.assertFalse(again.find_all("project-question-card"), "asked for once")
             finally:
                 again.close()
 

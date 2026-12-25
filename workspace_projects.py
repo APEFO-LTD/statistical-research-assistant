@@ -17,33 +17,17 @@ import flet as ft
 
 import workspace_tokens as tk
 import workspace_components as wc
+import workspace_handbook
 from project_session import _local_time
 from project_store import ProjectError
-from workspace_state import LEVELS
-from workspace_text import count_text
+from workspace_text import count_text, source_name, stale_reason
 
 VISIBLE_PROJECTS = 8
-_LEVEL_CHANGE = re.compile(
-    r"^measurement level of (?P<name>.+) changed \((?P<old>\S+) → (?P<new>[^)]+)\)$")
 
 
 def stale_text(ui: wc.Ui, reason: str) -> str:
     """A stored stale reason (English, like the engine reports) in the interface language."""
-    if reason.startswith("data changed"):
-        return ui.t("project.stale.data")
-    if reason == "dataset removed":
-        return ui.t("project.stale.dataset_removed")
-    if reason.startswith("recalculated"):
-        return ui.t("project.stale.differs")
-    if reason.startswith("removed from"):
-        return ui.t("project.stale.removed")
-    match = _LEVEL_CHANGE.match(reason)
-    if match:
-        def level(value: str) -> str:
-            return ui.t(f"level.{value}") if value in LEVELS else ui.t("level.unknown")
-        return ui.t("project.stale.level", name=match["name"], old=level(match["old"]),
-                    new=level(match["new"]))
-    return reason
+    return stale_reason(ui.language, reason)
 
 
 def _when(stamp: str) -> str:
@@ -122,17 +106,26 @@ class ProjectHub:
             chips.append(wc.chip(ui, ui.t("project.needs_attention", count=stale), "warning",
                                  icon=ft.Icons.UPDATE, on_click=lambda e: app.navigate("results"),
                                  data="project-stale"))
-        return wc.card(ui, [
-            wc.heading(ui, info.title, tk.TYPE_TITLE_S, data="project-current-title"),
-            wc.caption(ui, self._counts(info.counts)),
-            ft.Row(chips, wrap=True, spacing=tk.SPACE_2),
-            wc.caption(ui, ui.t("project.backup_note"), data="project-backup-note"),
-        ], title=ui.t("project.current"), actions=[
+        about = ft.Column([
+            ft.Row([wc.caption(ui, ui.t("project.current")),
+                    wc.heading(ui, info.title, tk.TYPE_TITLE_S, data="project-current-title"),
+                    wc.caption(ui, self._counts(info.counts)), *chips],
+                   wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_1,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            wc.caption(ui, ui.t("project.backup_note"), data="project-backup-note")],
+            spacing=tk.SPACE_1, expand=not app.compact)
+        actions = ft.Row([
+            wc.button(ui, ui.t("project.open_page"), lambda e: app.navigate("project"),
+                      icon=ft.Icons.FOLDER_OPEN_OUTLINED, data="project-open-current"),
             wc.button(ui, ui.t("project.backup"), wc.handler(self.backup, info.id, info.title),
-                      icon=ft.Icons.SAVE_ALT, data="project-backup-current"),
+                      kind="quiet", icon=ft.Icons.SAVE_ALT, data="project-backup-current"),
             wc.button(ui, ui.t("project.close"), self.close, kind="quiet",
-                      icon=ft.Icons.CLOSE, data="project-close"),
-        ], data="project-current", border=ui.p.accent)
+                      icon=ft.Icons.CLOSE, data="project-close")],
+            spacing=tk.SPACE_1, wrap=app.compact)
+        return wc.card(ui, [
+            ft.Column([about, actions], spacing=tk.SPACE_2) if app.compact else
+            ft.Row([about, actions], vertical_alignment=ft.CrossAxisAlignment.CENTER)],
+            data="project-current", border=ui.p.accent, padding=tk.SPACE_4)
 
     def _projects(self) -> ft.Control:
         app, ui, binding = self.app, self.app.ui, self.app.projects
@@ -170,8 +163,15 @@ class ProjectHub:
                         data="project-show-archived"),
             wc.button(ui, ui.t("project.restore_backup"), action=self.restore_action,
                       kind="quiet", icon=ft.Icons.RESTORE, data="project-restore-backup"),
+            # SAI Phase 5 (D19): read a student's package and comment on it,
+            # without restoring it as a project.
+            wc.button(ui, ui.t("review.start"), action=app.pages["review"].open_action,
+                      kind="quiet", icon=ft.Icons.RATE_REVIEW_OUTLINED,
+                      data="project-review-package"),
         ]
-        content.append(ft.Row(footer, wrap=True, spacing=tk.SPACE_3,
+        # A checkbox takes the whole of a wrapping row: beside the others it
+        # stands only where all of them fit.
+        content.append(ft.Row(footer, wrap=app.content_width < 820, spacing=tk.SPACE_3,
                               vertical_alignment=ft.CrossAxisAlignment.CENTER))
         if projects and not binding.active:
             content.append(wc.caption(ui, ui.t("project.backup_note")))
@@ -190,7 +190,7 @@ class ProjectHub:
                             tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
                 [ft.Container(ft.Column(rows, spacing=tk.SPACE_2), padding=tk.SPACE_3)],
                 key="project-deleted", opened=self.opened, data="project-deleted"))
-        return wc.card(ui, content, data="project-list")
+        return wc.card(ui, content, data="project-list", padding=tk.SPACE_4)
 
     @staticmethod
     def _deleted_date(deleted) -> str:
@@ -267,10 +267,10 @@ class ProjectHub:
         for name in ("analyze", "results", "reports"):
             self.app.pages[name].reset()
         self.app.pages["project"].hypotheses.reset()
-        data = self.app.pages.get("data")
-        if data is not None and getattr(data, "export", None) is not None:
-            # The previous project's export outcome (review integration F3).
-            data.export.feedback = None
+        self.app.pages["questionnaires"].project_changed()
+        # The previous project's export outcome (review integration F3), and
+        # what else the Data page said about its data.
+        self.app.pages["data"].forget_messages()
 
     async def create(self, e=None):
         title = self.new_title.strip()
@@ -503,7 +503,9 @@ class ProjectPage:
         hub = app.hub
         info = binding.info()
         datasets = binding.project.datasets()
-        header = wc.page_header(ui, info.title, ui.t("project.dashboard_subtitle"), actions=[
+        header = wc.page_header(ui, info.title, ui.t("project.dashboard_subtitle"),
+                                badge=workspace_handbook.link(app), stacked=app.compact,
+                                actions=[
             wc.button(ui, ui.t("project.backup"),
                       wc.handler(hub.backup, info.id, info.title),
                       icon=ft.Icons.SAVE_ALT, data="project-backup-current"),
@@ -533,9 +535,13 @@ class ProjectPage:
         if hub.feedback:
             body.append(wc.notice(ui, hub.feedback[0], hub.feedback[1], data="project-feedback"))
         views = self.hypotheses.views()
-        body += [self._next(datasets), self._question(), self.plan.build(),
-                 self.hypotheses.list_card(views), self._sources(datasets), self._questionnaires(),
-                 self._results(), self._report(), self._library()]
+        body.append(self._next(datasets))
+        # SAI Phase 3 (D15): the research question is asked for once. Where
+        # the plan's Q1 is the project's question, Q1 is where it is written.
+        if not self.plan.shows_question():
+            body.append(self._question())
+        body += [self.plan.build(), self.hypotheses.list_card(views), self._sources(datasets),
+                 self._questionnaires(), self._results(), self._report(), self._library()]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4, data="project-dashboard",
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 
@@ -652,21 +658,27 @@ class ProjectPage:
         app.render()
 
     # ------------------------------------------------------- questionnaires
+    def _continue_draft(self, draft_id: str) -> None:
+        self.app.pages["questionnaires"].open_draft(draft_id)
+        self.app.navigate("questionnaires")
+
     def _questionnaires(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        builder = app.pages["questionnaires"]
+        page = app.pages["questionnaires"]
         rows: list[ft.Control] = []
-        if builder.draft:
+        for number, draft in enumerate(page.project_drafts()[:5]):
             rows.append(ft.Row([
                 ft.Icon(ft.Icons.EDIT_NOTE, size=18, color=ui.p.text_secondary),
-                ft.Column([wc.text(ui, builder.title or ui.t("q.untitled"), tk.TYPE_BODY,
+                ft.Column([wc.text(ui, draft.title or ui.t("q.untitled"), tk.TYPE_BODY,
                                    weight=ft.FontWeight.W_600),
-                           wc.caption(ui, count_text(ui.language, len(builder.draft), "questions"))],
+                           wc.caption(ui, count_text(ui.language, len(draft.questions),
+                                                     "questions"))],
                           spacing=2, expand=True),
-                wc.chip(ui, ui.t("q.unsaved"), "warning", icon=ft.Icons.EDIT_NOTE),
-                wc.button(ui, ui.t("next.continue_draft"), lambda e: app.navigate("questionnaires"),
-                          kind="quiet", data="project-draft-open"),
-            ], vertical_alignment=ft.CrossAxisAlignment.CENTER, data="project-draft"))
+                wc.chip(ui, ui.t("q.draft_badge"), "warning", icon=ft.Icons.EDIT_NOTE),
+                wc.button(ui, ui.t("next.continue_draft"),
+                          lambda e, i=draft.id: self._continue_draft(i),
+                          kind="quiet", data=f"project-draft-open-{number}"),
+            ], vertical_alignment=ft.CrossAxisAlignment.CENTER, data=f"project-draft-{number}"))
         try:
             from survey_storage import list_surveys, response_count
 
@@ -674,7 +686,6 @@ class ProjectPage:
             surveys = [s for s in list_surveys(app.survey_root) if s.survey_id in linked]
         except Exception:
             surveys = []
-        page = app.pages["questionnaires"]
         for survey in surveys:
             count = response_count(app.survey_root, survey.survey_id)
             details = ft.Row([
@@ -717,8 +728,10 @@ class ProjectPage:
             if entry.in_report:
                 chips.append(wc.chip(ui, ui.t("results.in_report"), "info", icon=ft.Icons.CHECK))
             rows.append(ft.Row([
-                ft.Column([wc.text(ui, entry.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
-                           wc.caption(ui, f"{entry.dataset} · {entry.created:%Y-%m-%d %H:%M}")],
+                ft.Column([wc.text(ui, s.result_title(entry), tk.TYPE_BODY,
+                                   weight=ft.FontWeight.W_600),
+                           wc.caption(ui, f"{source_name(ui.language, entry.dataset)} · "
+                                          f"{entry.created:%Y-%m-%d %H:%M}")],
                           spacing=2, expand=True),
                 *chips,
                 wc.icon_button(ui, ft.Icons.OPEN_IN_NEW, ui.t("reports.open_result"),

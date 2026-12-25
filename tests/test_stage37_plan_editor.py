@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import flet as ft  # noqa: E402
+import workspace_components as wc  # noqa: E402
 
 from test_stage36_ux_baseline import CountingWorkspace  # noqa: E402
 from test_stage37_ui import (  # noqa: E402
@@ -41,7 +42,7 @@ class QuestionRowTests(Case):
         ws.app.pages["project"].plan.draft = None         # the page opens the project anew
         ws.app.navigate("project")
         self.assertEqual(ws.find("plan-q0-text").value, QUESTION)
-        self.assertIsNone(ws.find("plan-q0-type").value, "kind not chosen")
+        self.assertIsNone(wc.chosen(ws.find("plan-q0-type")), "kind not chosen")
         self.assertEqual(ws.find("plan-q0-auto").value, T["plan.q.from_project"][0])
         self.assertEqual(ws.find("plan-h0-question").value, "", "not linked to a question")
         self.assertEqual(title(ws), ws.app.t("next.create_analysis", h=1),
@@ -69,13 +70,17 @@ class QuestionRowTests(Case):
         ws = self.workspace()
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         ws.type("plan-h0-text", H1)
         ws.click("plan-save")
         self.assertEqual(ws.app.projects.research_question(), QUESTION,
                          "the AI overview and the report read the project's question")
-        self.assertEqual(ws.find("project-question").value, QUESTION)
+        # SAI Phase 3 (D15): the page shows the question once, as Q1 (it had
+        # a Question card with the same text above the plan).
+        self.assertEqual(ws.find("plan-q0-text").value, QUESTION)
+        self.assertEqual(ws.find("plan-q0-linked").value, T["plan.q.linked"][0])
+        self.assertFalse(ws.find_all("project-question-card"))
 
 
 class PlannedVariablesTests(Case):
@@ -83,7 +88,7 @@ class PlannedVariablesTests(Case):
         ws = self.workspace()
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         ws.type("plan-h0-text", H1)
         return ws
@@ -139,7 +144,7 @@ class PlannedVariablesTests(Case):
         ws.app.projects.create("Fictional study without data")
         ws.app.navigate("project")
         ws.type("plan-q0-text", QUESTION)
-        ws.choose("plan-q0-type", "relate")
+        ws.segment("plan-q0-type", "relate")
         ws.click("plan-q0-add-hypothesis")
         x, y = ws.find("plan-h0-role-x", ft.TextField), ws.find("plan-h0-role-y", ft.TextField)
         self.assertEqual(x.hint_text, T["plan.h.roles_hint"][0])
@@ -167,12 +172,73 @@ class PlannedVariablesTests(Case):
         ws = self.planned_roles()
         ws.choose("plan-h0-role-x", "UCLA")
         ws.check("plan-h0-role-y-AssertiveAction")
-        ws.choose("plan-q0-type", "compare")
+        ws.segment("plan-q0-type", "compare")
         draft = ws.app.pages["project"].plan.draft["hypotheses"][0]
         self.assertNotIn("roles", draft, "x and y are not roles of a group comparison")
         self.assertTrue(ws.find_all("plan-h0-role-group"))
         ws.click("plan-save")
         self.assertNotIn("roles", ws.app.projects.project.plan()["plan"]["hypotheses"][0])
+
+    def kind_changed(self, before, after, plan):
+        """A hypothesis planned for one kind of question, whose question then
+        becomes another kind; its analysis is started from the Project page."""
+        ws = self.workspace()
+        ws.app.navigate("project")
+        ws.type("plan-q0-text", QUESTION)
+        ws.segment("plan-q0-type", before)
+        ws.click("plan-q0-add-hypothesis")
+        ws.type("plan-h0-text", H1)
+        plan(ws)
+        ws.segment("plan-q0-type", after)
+        return ws
+
+    def start(self, ws):
+        ws.click("plan-save")
+        ws.click("next-create-analysis")
+        return ws.app.pages["analyze"]
+
+    def test_one_planned_outcome_stays_one_name_when_the_question_takes_several(self):
+        # Prediction has one outcome, a group comparison one or more: the name
+        # came out as its letters, each ticked ("U", "C", "L", "A").
+        ws = self.kind_changed("predict", "compare", lambda w: w.choose("plan-h0-role-outcome", "UCLA"))
+        self.assertTrue(ws.find("plan-h0-role-outcome-UCLA").value)
+        page = self.start(ws)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        self.assertTrue(ws.find("role-outcome-UCLA").value)
+        self.assertNotIn("role-outcome-U", [c.data for c in ws.find_all("role-outcome-")])
+
+    def test_several_planned_outcomes_are_not_forced_into_one(self):
+        def plan(ws):
+            for name in ("UCLA", "SocialJoining"):
+                ws.check(f"plan-h0-role-outcome-{name}")
+        ws = self.kind_changed("compare", "predict", plan)
+        self.assertNotIn("roles", ws.app.pages["project"].plan.draft["hypotheses"][0],
+                         "which of the two is the outcome is the researcher's choice")
+        page = self.start(ws)
+        self.assertEqual(page.selection, {})
+
+    def test_a_single_name_in_a_list_becomes_the_one_outcome(self):
+        ws = self.kind_changed("compare", "predict", lambda w: w.check("plan-h0-role-outcome-UCLA"))
+        self.assertEqual(ws.find("plan-h0-role-outcome", ft.Dropdown).value, "UCLA")
+        page = self.start(ws)
+        self.assertEqual(page.selection, {"outcome": "UCLA"})
+
+    def test_a_plan_and_an_analysis_saved_before_this_fix_open_with_whole_names(self):
+        ws = self.kind_changed("predict", "compare", lambda w: w.choose("plan-h0-role-outcome", "UCLA"))
+        ws.click("plan-save")
+        project = ws.app.projects.project
+        plan = project.plan()["plan"]
+        plan["hypotheses"][0]["roles"] = {"outcome": "UCLA"}          # as it was written then
+        project.save_plan(plan)
+        page = ws.app.pages["analyze"]
+        page.create_for_hypothesis(plan["hypotheses"][0]["id"])
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        task = ws.app.session.task(page.task_id)
+        task.selection = {"outcome": "UCLA"}                           # and an analysis of it
+        page._open_task(task.id)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
+        page.duplicate_task(task.id)
+        self.assertEqual(page.selection, {"outcome": ["UCLA"]})
 
 
 if __name__ == "__main__":

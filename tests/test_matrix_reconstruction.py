@@ -14,7 +14,7 @@ from matrix_reconstruction import (
 )
 from ocr_layout import page_from_plain_text
 from synthetic_documents import (
-    FREQUENCY_LABELS, docx_matrix, matrix_text_pdf, text_pdf,
+    FREQUENCY_LABELS, docx_matrix, drawn_pdf, matrix_text_pdf, text_pdf,
 )
 from visual_survey_review import pdf_text_layer_page
 
@@ -103,6 +103,82 @@ class GeometryMatrixTests(unittest.TestCase):
         (matrix,) = geometric_matrices(text_pages(ucla))
         self.assertEqual([c.label for c in matrix.columns], list(UCLA_LIKE_LABELS))
         self.assertEqual(matrix.codes, ("1", "2", "3", "4"))
+
+    def test_labels_of_several_lines_stand_whole_and_apart_from_their_codes(self):
+        """A digital table: labels of two lines beside centred ones of one
+        line, a code under every label, columns of different widths, and
+        labels that begin where the codes of the rows do not."""
+        agreement = ["Strongly disagree", "Disagree", "Neither agree nor disagree", "Agree",
+                     "Strongly agree"]
+        entries = [(0.08, 0.90, "Synthetic study form", 12),
+                   (0.08, 0.87, "Mark one number in every line.", 9)]
+        for k, (x, lines) in enumerate(zip((0.44, 0.545, 0.64, 0.77, 0.86), (
+                ("Strongly", "disagree"), ("Disagree",), ("Neither agree", "nor disagree"),
+                ("Agree",), ("Strongly", "agree")))):
+            top = 0.82 if len(lines) == 2 else 0.814
+            entries += [(x, top - 0.012 * n, text, 8) for n, text in enumerate(lines)]
+            entries.append((x, top - 0.012 * len(lines), str(k + 1), 8))
+        for n, prompt in enumerate(("I plan my week.", "I sleep well.", "I rest on Sunday."), 1):
+            y = 0.75 - 0.03 * n
+            entries.append((0.08, y, f"{n}. {prompt}", 9))
+            entries += [(x + 0.012, y, str(k + 1), 9)
+                        for k, x in enumerate((0.44, 0.545, 0.64, 0.77, 0.86))]
+        (matrix,) = geometric_matrices(text_pages(text_pdf([entries])))
+        self.assertEqual([c.label for c in matrix.columns], agreement)
+        self.assertEqual(matrix.codes, ("1", "2", "3", "4", "5"))
+        self.assertEqual([r.prompt for r in matrix.rows],
+                         ["I plan my week.", "I sleep well.", "I rest on Sunday."])
+
+    def test_sideways_labels_and_a_turned_page_are_read_like_an_upright_table(self):
+        """Labels of narrow columns run up or down the page, some in two
+        lines. A page can also hold all its text turned, with /Rotate turning
+        it back: its words stand where those of the upright page stand."""
+        columns = (300, 340, 380, 420, 460)
+        rows = ["1. I plan my week.", "2. I sleep well.", "3. I rest on Sunday."]
+
+        def table(place, label) -> str:
+            text = [place(72, 700 - 24 * n, row) for n, row in enumerate(rows)]
+            text += [place(x, 700 - 24 * n, str(code)) for n in range(len(rows))
+                     for code, x in enumerate(columns, 1)]
+            return "\n".join(text + [label(x, k) for k, x in enumerate(columns)])
+
+        lines = (("Strongly", "disagree"), ("Disagree",), ("Neither agree nor", "disagree"),
+                 ("Agree",), ("Strongly agree",))
+        whole = [" ".join(parts) for parts in lines]
+
+        def upright(x, y, text):
+            return f"BT /F1 10 Tf 1 0 0 1 {x} {y} Tm ({text}) Tj ET"
+
+        def up(x, k):
+            return "\n".join(f"BT /F1 10 Tf 0 1 -1 0 {x + 6 + 11 * n} 730 Tm ({text}) Tj ET"
+                             for n, text in enumerate(lines[k]))
+
+        def down(x, k):
+            return "\n".join(f"BT /F1 10 Tf 0 -1 1 0 {x + 6 - 11 * n} 820 Tm ({text}) Tj ET"
+                             for n, text in enumerate(lines[k]))
+
+        for label in (up, down):
+            (matrix,) = geometric_matrices(text_pages(drawn_pdf(table(upright, label))))
+            self.assertEqual([c.label for c in matrix.columns], whole, label.__name__)
+            self.assertEqual(matrix.codes, ("1", "2", "3", "4", "5"), label.__name__)
+
+        def flat(x, k):
+            return upright(x, 730, f"L{k}")
+
+        def turned(place_or_label):       # the same table, every letter turned a quarter
+            def placed(x, y, text):
+                return f"BT /F1 10 Tf 0 1 -1 0 {842 - y} {x} Tm ({text}) Tj ET"
+            return placed if place_or_label is upright else (lambda x, k: placed(x, 730, f"L{k}"))
+
+        (straight,) = text_pages(drawn_pdf(table(upright, flat)))
+        (page,) = text_pages(drawn_pdf(table(turned(upright), turned(flat)), size=(842, 595),
+                                       rotate=90))
+        self.assertEqual([w.text for w in page.words], [w.text for w in straight.words])
+        self.assertEqual((page.pixel_width, page.pixel_height),
+                         (straight.pixel_width, straight.pixel_height))
+        for word, same in zip(page.words, straight.words):
+            for a, b in zip(word.box, same.box):
+                self.assertAlmostEqual(a, b, delta=0.002, msg=word.text)
 
     def test_descending_codes_are_flagged_not_reordered(self):
         pdf = matrix_text_pdf(codes=("4", "3", "2", "1", "0"))

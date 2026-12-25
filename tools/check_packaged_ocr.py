@@ -75,12 +75,19 @@ def main() -> int:
                        "legacy_data", "data_ui", "window_guard",
                        # Stage 37 (#68): the settings file, the window, the Settings hub.
                        "app_preferences", "user_settings", "window_state",
-                       "workspace_settings"):
+                       "workspace_settings",
+                       # SAI Phase 6: the normal start and the modules the
+                       # workspace imports on first use (by name, not import).
+                       "workspace_boot", "lazy_module", "chart_studio", "chart_views"):
             if module not in modules:
                 raise SystemExit(f"Packaged application lacks module {module}")
         # The interface opens these; [tool.flet.app].exclude must never drop them.
         if not (root / "examples" / "sample_scale.csv").is_file():
             raise SystemExit("Packaged application lacks the example datasets")
+        # SAI Phase 2: the sidebar, the splash and Help → About SAI show the mark.
+        for size in (64, 256):
+            if not (root / "brand" / f"sai-mark-{size}.png").is_file():
+                raise SystemExit(f"Packaged application lacks the SAI mark ({size} px)")
         manifest = json.loads((bundle / "MANIFEST.json").read_text(encoding="utf-8"))
         print(f"Runtime files: {len(manifest['files'])}; Tesseract {manifest['tesseract_version']}")
         result = Path(temp) / "selftest.json"

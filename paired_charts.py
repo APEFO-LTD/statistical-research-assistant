@@ -8,7 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import alone, savefig
 
+
+@alone
 def make_paired_chart(result) -> bytes:
     fig, ax = plt.subplots(figsize=(9.2, 5.6))
     try:
@@ -28,6 +31,7 @@ def make_paired_chart(result) -> bytes:
         ax.scatter(rng.normal(1, 0.025, n), a, s=28, alpha=0.7, zorder=3)
         ax.set_xlim(-0.32, 1.32)
         ax.set_xticks([0, 1], ["Before", "After"])
+        ax.set_xlabel("Measurement occasion")
         ax.set_ylabel("Score")
         ax.set_title(
             f"{result.before_name}  →  {result.after_name}",
@@ -49,7 +53,7 @@ def make_paired_chart(result) -> bytes:
         fig.text(0.08, 0.035, textwrap.fill(note, 110), fontsize=8.3)
         fig.tight_layout(rect=(0.03, 0.105, 0.98, 0.86))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

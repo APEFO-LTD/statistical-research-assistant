@@ -17,6 +17,9 @@
 | --- | --- |
 | Numbered PDF/DOCX items (including 1., 1), and ISMA-style 1  Item) | Parse contiguous item sequences and conservative wraps |
 | Word table with [ ] or A) / B) choices | Propose single/multiple choice types for review |
+| Questionnaire in parts, each numbered from 1; a table of statements among the questions | One candidate form for each numbered list (D51); on the import page the researcher can take them together as one questionnaire with a page for each (D52) |
+| Numbered answers under a question | Propose them as the choices of that question (D51) |
+| Steps of an instruction, notes under a form | Kept out of the items, and named (D51), also under the name of a part (D52) |
 | UCLA booklet containing several named versions | Isolate each candidate version instead of merging |
 | Numeric anchors such as 0–4, 1–4 | Propose labeled numeric codes, disabled until confirmation |
 | Explicit reverse-item list or star markers | Propose key directions, disabled until separate confirmation |

@@ -27,12 +27,74 @@ REPOSITORY = "adriano18/statistical-research-assistant"
 MUTEX = "StatisticalResearchAssistant.Running"
 BUILD_INFO = "build_info.json"
 CHANNELS = ("stable", "preview")
+# The public repository's pages, linked from About (all checked live on
+# 2026-12-21). REPOSITORY above keeps the old slug the installed updater
+# polls; GitHub forwards it to this one.
+SOURCE_URL = "https://github.com/APEFO-LTD/statistical-research-assistant"
+RELEASES_URL = f"{SOURCE_URL}/releases"
+ISSUES_URL = f"{SOURCE_URL}/issues"
+LICENSE_URL = f"{SOURCE_URL}/blob/main/LICENSE"
+
 UPDATE_ENDPOINTS = {
     # GitHub's "latest" release excludes drafts and pre-releases.
     "stable": f"https://github.com/{REPOSITORY}/releases/latest/download/sra-update-stable.json",
     "preview": f"https://github.com/{REPOSITORY}/releases/download/preview-channel/"
                "sra-update-preview.json",
 }
+
+# -------------------------------------------------------- the visible name
+# D44 (2026-12-23): the program shows SAYVIQ, the owner's working name.
+# Before it, "SAI" was a temporary codename (D25: a competing statistics
+# program is named SAI Statistics); it stays in documents, comments, file
+# names and style names. Every name the researcher sees comes from PRODUCT,
+# PRODUCT_LONG and DISPLAY_NAME below: the texts (workspace_text), exports,
+# reports, the start screen and the brand images (tools/make_brand_assets.py)
+# read them; pyproject.toml's startup messages must match them
+# (tests/test_product_identity.py). A rename changes these lines and those
+# messages, adds a mark to data_loader.SAV_EXPORT_MARKS, and redraws the
+# brand images and the Handbook's manuals.
+# What the researcher sees. Display only: NAME, APP_ID, INSTALLER_APP_ID,
+# MUTEX, the update endpoints and the data folders above keep their
+# Statistical Research Assistant values, so an installed program updates in
+# place, its folder, shortcuts and research data stay where they are, and
+# projects (.sra, project_store.SCHEMA_VERSION) open unchanged.
+PRODUCT = "SAYVIQ"
+# What it is, in the words of the product's website. The window's title and
+# the files the program writes have the English line; its own pages have the
+# line in their language (Latvian and Russian: not reviewed by a native
+# speaker yet).
+PRODUCT_LONG = "Statistical analysis and research workspace"
+PRODUCT_LONG_IN = {"en": PRODUCT_LONG, "lv": "Statistiskās analīzes un pētniecības vide",
+                   "ru": "Среда статистического анализа и исследований"}
+DISPLAY_NAME = f"{PRODUCT} — {PRODUCT_LONG}"
+TAGLINE = "Research with clarity."
+DEVELOPER = "APEFO LTD"
+WEBSITE = "https://apefo.ltd"
+COPYRIGHT = "© 2026 APEFO LTD"        # the notice of LICENSE
+LICENSE_NAME = "MIT License"           # LICENSE
+FORMER_NAME = NAME
+# The mark (tools/make_brand_assets.py draws brand/ from one geometry).
+BRAND_DIR = "brand"
+MARK_SIZES = (16, 24, 32, 48, 64, 256)
+
+
+def display_name(language: str = "en") -> str:
+    """The name and what it is, for the program's own pages."""
+    return f"{PRODUCT} — {PRODUCT_LONG_IN.get(language, PRODUCT_LONG)}"
+
+
+@lru_cache(maxsize=len(MARK_SIZES))
+def mark_png(size: int = 64) -> bytes:
+    """The program's mark drawn at ``size`` pixels (``brand/sai-mark-<size>.png``).
+    Empty if the file cannot be read, so a damaged installation still starts
+    (callers then show no mark)."""
+    if size not in MARK_SIZES:
+        raise ValueError(f"The mark is drawn at {MARK_SIZES} px, not {size}")
+    try:
+        return (Path(__file__).resolve().parent / BRAND_DIR / f"sai-mark-{size}.png").read_bytes()
+    except OSError:
+        return b""
+
 
 _SEMVER = re.compile(
     r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -170,7 +232,7 @@ def describe(info: BuildInfo | None = None) -> dict:
     except Exception:   # pragma: no cover - the store always imports
         SCHEMA_VERSION = None
     return {
-        "name": NAME, "version": info.version, "channel": info.channel,
+        "name": NAME, "product": DISPLAY_NAME, "version": info.version, "channel": info.channel,
         "build": info.build or "-", "commit": (info.commit or "-")[:12],
         "built_at": info.built_at or "-", "signed": info.signed,
         "project_format": SCHEMA_VERSION, "python": platform.python_version(),

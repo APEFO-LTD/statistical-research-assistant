@@ -123,12 +123,12 @@ def _phrases(text: str) -> list[tuple[str, str]] | None:
             i += matched[0]
             continue
         word = words[i].strip(".,;:|")
-        if _ABBREVIATION.fullmatch(word):
+        if word.casefold() in GENERIC_HEADER_WORDS and not tokens:
+            pass  # leading column title such as "Statement"
+        elif _ABBREVIATION.fullmatch(word):
             tokens.append(("abbr", word))
         elif re.fullmatch(r"[A-ZА-ЯĀ-Ž][^\W\d_]{2,15}", word):
             tokens.append(("unknown", word))  # e.g. first line of "Almost / never"
-        elif word.casefold() in GENERIC_HEADER_WORDS and not tokens:
-            pass  # leading column title such as "Statement"
         elif word in {"|", "/", "-", "–"}:
             pass
         else:

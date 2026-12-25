@@ -12,6 +12,8 @@ drift apart.
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import os
 from pathlib import Path
 import sys
@@ -28,6 +30,11 @@ SCENARIOS = (
     "questionnaires", "phone-preview", "import", "help", "settings",
     "projects", "results-stale", "settings-profile", "import-zoom", "questionnaire-120",
     "project", "import-psq", "import-120", "classic-home", "classic-groups",
+    "data-master", "project-plan", "help-about", "results-checks", "data-export",
+    "project-trace", "review", "handbook", "handbook-search", "handbook-article",
+    "handbook-beside", "import-busy", "collect-form",
+    "questionnaire-start", "questionnaire-logic", "questionnaire-responses", "import-item",
+    "questionnaire-file-save", "questionnaire-file-open", "questionnaire-file-confirm",
 )
 
 
@@ -51,7 +58,7 @@ async def projects(app) -> None:
     page = app.pages["analyze"]
     page.mode = "guided"
     page._set_goal("compare")
-    page.selection = {"outcome": "stress_q1", "group": "group"}
+    page.selection = {"outcome": ["stress_q1"], "group": "group"}
     s.confirm_level("stress_q1", "ordinal", "analyze")
     s.confirm_level("group", "nominal", "analyze")
     # Ticked through the handler, which records what it is given for (36.8).
@@ -65,7 +72,7 @@ async def projects(app) -> None:
 async def project_page(app) -> None:
     """The open project's page: a data file with a result in the report, and a
     published questionnaire whose responses are their own dataset."""
-    from survey_storage import create_survey, responses_dataframe, submit_response
+    from survey_storage import create_survey, response_table, submit_response
 
     s = app.session
     app.projects.create("Sleep and stress (fictional)")
@@ -73,7 +80,7 @@ async def project_page(app) -> None:
     page = app.pages["analyze"]
     page.mode = "guided"
     page._set_goal("compare")
-    page.selection = {"outcome": "stress_q1", "group": "group"}
+    page.selection = {"outcome": ["stress_q1"], "group": "group"}
     s.confirm_level("stress_q1", "ordinal", "analyze")
     s.confirm_level("group", "nominal", "analyze")
     page._confirm("independent", True)
@@ -89,11 +96,61 @@ async def project_page(app) -> None:
         submit_response(app.survey_root, survey.survey_id, {"group": group, "rested": value})
     app.projects.link_questionnaire(survey.survey_id, survey.title, "published")
     app.pages["questionnaires"]._use_responses(
-        survey, responses_dataframe(app.survey_root, survey.survey_id),
+        survey, response_table(app.survey_root, survey.survey_id),
         app.t("responses.name", title=survey.title))
     app.projects.activate_dataset(app.projects.project.datasets()[0].id)
     app.status("")
     app.navigate("project")
+
+
+async def traced_project(app) -> None:
+    """SAI Phase 5 (D18): a project with Q1 and H1, the research task that
+    tests H1, and its result in the report."""
+    s = app.session
+    app.projects.create("Sleep and stress (fictional)")
+    await app.load_sample("sample_scale.csv")
+    app.projects.project.save_plan({
+        "objectives": "Fictional objectives.",
+        "questions": [{"id": "a1b2c3d4e5f6", "type": "compare",
+                       "text": "Do the groups differ in stress? (fictional)"}],
+        "hypotheses": [{"id": "0a1b2c3d4e5f", "question_id": "a1b2c3d4e5f6",
+                        "text": "Group A reports more stress than group B (fictional).",
+                        "direction": "two-sided", "priority": "primary", "alpha": 0.05}],
+    })
+    # As the plan editor saves it: Q1 is the project's research question (D15),
+    # and the editor starts again from the saved plan.
+    app.projects.set_research_question("Do the groups differ in stress? (fictional)")
+    app.pages["project"].plan.draft = None
+    page = app.pages["analyze"]
+    page.create_for_hypothesis("0a1b2c3d4e5f")
+    s.confirm_level("stress_q1", "ordinal")
+    s.confirm_level("group", "nominal")
+    await page._execute("groups", {"outcome": "stress_q1", "group": "group"}, {},
+                        {"independent": True})
+    s.toggle_report(s.results[-1].id)
+
+
+async def review(app) -> None:
+    """SAI Phase 5 (D19): a supervisor's review of the traced project's
+    package, with a comment on the project and one on the result."""
+    from tempfile import mkdtemp
+    from types import SimpleNamespace
+
+    import supervisor_review as sr
+
+    await traced_project(app)
+    folder = Path(mkdtemp(prefix="sai-review-"))
+    package = Path(app.projects.export(app.projects.info().id,
+                                       folder / "Sleep_and_stress_fictional.sra", None))
+    await app.hub.close()
+    opened = sr.read_package(package)
+    sr.add_comment(opened, author="Dr. Fictional", label="The project",
+                   text="The question is clear. Name the population in it.")
+    run = opened.runs[0]
+    sr.add_comment(opened, author="Dr. Fictional", kind="run", target=run.id,
+                   label=f"Result 1: {run.title}",
+                   text="Report the effect size with its confidence interval.")
+    await app.pages["review"].open_files([SimpleNamespace(path=str(package), name=package.name)])
 
 
 async def apply(app, name: str) -> None:
@@ -102,8 +159,54 @@ async def apply(app, name: str) -> None:
     if name in {"home", "help", "settings"}:
         app.navigate(name)
         return
-    if name == "project":
+    if name == "help-about":
+        # SAI Phase 2: Help → About SAI (the dialog).
+        import workspace_about
+
+        app.navigate("help")
+        await asyncio.sleep(1.5)
+        workspace_about.open_about(app)
+        return
+    if name.startswith("handbook"):
+        # SAI (D29): the Research Handbook: its contents, a search, an
+        # article, and a tutorial beside the analysis it describes.
+        handbook = app.pages["handbook"]
+        app.navigate("help")
+        if name == "handbook-search":
+            handbook.read(None, query={"lv": "apgriezti panti", "ru": "обратные пункты"}.get(
+                app.session.language, "reverse items"))
+        elif name == "handbook-article":
+            handbook.read("two-groups")
+        elif name == "handbook-beside":
+            await app.load_sample("handbook_study.csv")
+            for info in list(app.session.variables.values()):
+                app.session.confirm_level(info.name, info.suggested)
+            page = app.pages["analyze"]
+            page._set_goal("compare")
+            page.selection = {"outcome": ["exam_2"], "group": "course_format"}
+            app.navigate("analyze")
+            handbook.consult("tutorial-compare-groups")
+        else:
+            handbook.read()
+        return
+    if name == "project-trace":
+        await traced_project(app)
+        app.navigate("project")
+        await asyncio.sleep(1.5)            # the page on screen first, then scrolled
+        await app._scroll_to_section("project-hypotheses")
+        return
+    if name == "review":
+        await review(app)
+        return
+    if name in {"project", "project-plan"}:
         await project_page(app)
+        if name == "project-plan":
+            # Q1 with its kind chosen and a hypothesis (the plan's question row).
+            plan = app.pages["project"].plan
+            app.navigate("project")
+            plan._set_question(0, "text", "Is shorter sleep related to higher stress? (fictional)")
+            plan._set_question_type(0, "relate")
+            plan.add_hypothesis_for(1)
         return
     if name in {"projects", "results-stale"}:
         await projects(app)
@@ -120,17 +223,30 @@ async def apply(app, name: str) -> None:
             explanations="standard")
         app.navigate("settings")
         return
-    if name in {"data", "guided", "results", "catalog", "form", "reports"}:
+    if name in {"data-master", "data-export"}:
+        # SAI Phase 1 (audit N5/N6): the 98-column synthetic master fixture,
+        # the wide dictionary and preview the audit found clipped. SAI Phase
+        # 3 (D14): data-export shows the page's Export view.
+        import tempfile
+        from windows_gui_e2e import master_fixture
+
+        folder = Path(tempfile.mkdtemp(prefix="sai-master-"))
+        await app.load_path(str(master_fixture(folder)))
+        app.navigate("data")
+        if name == "data-export":
+            app.pages["data"]._set_view("data-view-export")
+        return
+    if name in {"data", "guided", "results", "catalog", "form", "reports", "results-checks"}:
         await app.load_sample("sample_scale.csv")
     if name == "data":
         s.confirm_level("group", "nominal")
         app.navigate("data")
         return
     page = app.pages["analyze"]
-    if name in {"guided", "results", "reports"}:
+    if name in {"guided", "results", "reports", "results-checks"}:
         page.mode = "guided"
         page._set_goal("compare")
-        page.selection = {"outcome": "stress_q1", "group": "group"}
+        page.selection = {"outcome": ["stress_q1"], "group": "group"}
         s.confirm_level("stress_q1", "ordinal", "analyze")
         s.confirm_level("group", "nominal", "analyze")
         page._confirm("independent", True)
@@ -138,6 +254,9 @@ async def apply(app, name: str) -> None:
         if name == "guided":
             return
         await page._run_guided()
+        if name == "results-checks":
+            # SAI Phase 3: the result's Checks view (its assumption checks).
+            app.pages["results"]._set_view("result-view-checks")
         if name == "reports":
             s.toggle_report(s.results[-1].id)
             page._set_goal("scale")
@@ -172,9 +291,47 @@ async def apply(app, name: str) -> None:
         builder.preview_width = "phone" if name == "phone-preview" else "desktop"
         builder.template = "psychology"
         builder._load_template()
-        builder.title = "Fictional wellbeing pilot"
+        builder._set_title("Fictional wellbeing pilot")
         builder.selected = 1
+        builder.mode = "preview" if name == "phone-preview" else "build"
         app.navigate("questionnaires")
+        return
+    if name in {"questionnaire-start", "questionnaire-logic", "questionnaire-responses"}:
+        # A questionnaire with a rule, published once, and the draft after it.
+        builder = app.pages["questionnaires"]
+        builder.template = "students"
+        builder._load_template()
+        builder._set_title("Fictional study habits")
+        builder._publish()
+        builder._set_title("Fictional study habits, second wave")
+        builder.mode, builder.feedback = name.removeprefix("questionnaire-"), None
+        if name == "questionnaire-start":
+            builder.mode = "build"
+        app.navigate("questionnaires")
+        if name == "questionnaire-start":
+            builder.close()
+        return
+    if name.startswith("questionnaire-file-"):
+        # Saved as a file with its rights (D46); opened on the computer that
+        # has its first version; or open as a draft with what is to confirm.
+        import questionnaire_file as qf
+
+        builder = app.pages["questionnaires"]
+        builder.template = "psychology"
+        builder._load_template()
+        builder._set_title("Fictional stress study")
+        survey = builder._publish()
+        app.navigate("questionnaires")
+        data = qf.of_survey(survey, language="en", rights="permission", note="CC BY 4.0",
+                            program="SAYVIQ")
+        if name == "questionnaire-file-save":
+            builder.files.ask_save()
+            return
+        reading = qf.read(json.dumps(data).encode())
+        if name == "questionnaire-file-open":
+            builder.files._ask_open(reading, "stress.questionnaire.json")
+        else:
+            builder.files._open(reading, "stress.questionnaire.json")
         return
     if name == "questionnaire-120":
         builder = app.pages["questionnaires"]
@@ -210,13 +367,50 @@ async def apply(app, name: str) -> None:
         page.opened.add("imp-excluded")
         app.render()
         return
-    if name == "import-120":
+    if name == "import-busy":
+        # Step 4 of a review, in a program that needs a second to keep each
+        # change (a slow computer): the next ticks come before it is done.
+        # A document with a text layer: the browser job in CI has no OCR.
+        import time
+
+        from synthetic_documents import numbered_items_pdf
+
+        page = app.pages["import"]
+        app.navigate("import")
+        await page.open_bytes(numbered_items_pdf(12), "synthetic_12_items.pdf")
+        page.step = "confirm"
+        app.render()
+        keep = page._autosave
+
+        def slowly():
+            time.sleep(1.0)
+            keep()
+
+        page._autosave = slowly
+        return
+    if name == "collect-form":
+        # The form in which a response is given, a typed answer first.
+        from survey_storage import create_survey
+
+        survey = create_survey(app.survey_root, "Fictional study habits", "Fictional items", [
+            {"key": "helped", "kind": "short_text", "prompt": "What helped you most (fictional)?"},
+            {"key": "sources", "kind": "multiple_choice", "prompt": "Where did you look?",
+             "options": ["Library", "Search engine", "None of these"],
+             "none_option": "None of these"},
+            {"key": "rested", "kind": "likert5", "prompt": "I wake up rested (fictional)."},
+        ])
+        app.navigate("questionnaires")
+        app.pages["questionnaires"]._collect(survey)
+        return
+    if name in {"import-120", "import-item"}:
         from synthetic_documents import numbered_items_pdf
 
         page = app.pages["import"]
         app.navigate("import")
         await page.open_bytes(numbered_items_pdf(120), "synthetic_120_items.pdf")
         page._go("items")
+        if name == "import-item":        # one item open, its place marked in the source
+            page._select(46, reveal=True)
         return
     raise ValueError(f"Unknown scenario: {name}")
 
@@ -266,9 +460,10 @@ def serve(scenario: str, port: int, language: str, theme: str) -> None:
         if scenario.startswith("classic"):
             await classic(page, scenario)
             return
+        import app_identity
         from user_settings import UserSettings, path_for
 
-        page.title = "Statistical Research Assistant — workspace"
+        page.title = app_identity.DISPLAY_NAME
         page.padding = 0
         # A settings file of its own, never made from this computer's files
         # (the scenario's language and theme are what the screenshot shows).

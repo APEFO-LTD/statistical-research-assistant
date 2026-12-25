@@ -19,10 +19,13 @@ from typing import Callable
 
 from PIL import Image, ImageDraw, ImageFont
 
-from letter_spacing import repair_pdf_text, spurious_space_indices
+from letter_spacing import (
+    classify_lines, page_direction, pdf_page_lines, pdfium_glyph_lines, repair_pdf_text,
+    sideways_labels, spurious_space_indices, turned_box,
+)
 from ocr_layout import (
     OCRPage, PSYCHOMETRIC_NOTICE, aggregate_confidence, link_candidates,
-    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv,
+    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv, union_box,
 )
 from matrix_reconstruction import (
     choice_cell_grid, choice_grid_lines, docx_matrices, geometric_matrices,
@@ -273,9 +276,10 @@ def _word_font(size: int):
 
 
 def render_word_structure(
-    source: bytes, suffix: str, page_number: int = 1,
+    source: bytes, suffix: str, page_number: int = 1, *, words=str,
 ) -> bytes:
-    """Render a Word text segment as PNG, with honest pagination labeling."""
+    """Render a Word text segment as PNG, with honest pagination labeling
+    (``words`` puts the two lines this program adds in another language)."""
     lines = _visual_word_lines(source, suffix)
     segments = (len(lines) + WORD_LINES_PER_SEGMENT-1) // WORD_LINES_PER_SEGMENT
     if not 1 <= page_number <= segments:
@@ -286,8 +290,8 @@ def render_word_structure(
     font, hint = _word_font(19), _word_font(16)
     canvas.text(
         (50, 28),
-        f"WORD STRUCTURE · segment {page_number}/{segments} "
-        "— not original page layout",
+        words(f"WORD STRUCTURE · segment {page_number}/{segments} "
+              "— not original page layout"),
         fill="#915E2C", font=hint,
     )
     canvas.line([(50, 65), (1050, 65)], fill="#CFD5DD", width=2)
@@ -299,20 +303,20 @@ def render_word_structure(
         y += 32
     if segments > 1:
         canvas.text(
-            (54, height-45), "Use the segment selector for more source text.",
+            (54, height-45), words("Use the segment selector for more source text."),
             fill="#915E2C", font=hint,
         )
     return encode_png(image)
 
 
 def render_document_page(
-    source: bytes, filename: str, page_number: int, *, rotation: int = 0,
+    source: bytes, filename: str, page_number: int, *, rotation: int = 0, words=str,
 ) -> bytes:
     ext = Path(filename).suffix.lower()
     if ext == ".pdf":
         return render_pdf_page(source, page_number, rotation=rotation)
     if ext in {".docx", ".doc"}:
-        return render_word_structure(source, ext, page_number)
+        return render_word_structure(source, ext, page_number, words=words)
     raise ValueError("Document page unavailable.")
 
 
@@ -417,7 +421,9 @@ def pdf_text_layer_page(
 ) -> OCRPage:
     """Selectable-text geometry from PDFium in rendered-page coordinates.
 
-    Text-layer words have no OCR score (``confidence is None``).
+    Text-layer words have no OCR score (``confidence is None``). Words and
+    lines are formed in the direction the page is read in; a label printed
+    across it, of one line or more, is one word.
     """
     import pypdfium2.raw as pdfium_c
 
@@ -439,12 +445,16 @@ def pdf_text_layer_page(
             textpage = page.get_textpage()
             try:
                 count = min(textpage.count_chars(), MAX_TEXT_LAYER_CHARS)
+                try:
+                    glyph_lines = classify_lines(pdfium_glyph_lines(textpage, max_chars=count))
+                except Exception:
+                    glyph_lines = []
                 # Whitespace that splits a word spuriously ("sched ule" in a
                 # letter-spaced text layer) does not end the word.
-                try:
-                    spurious = spurious_space_indices(textpage, max_chars=count)
-                except Exception:
-                    spurious = set()
+                spurious = spurious_space_indices(glyph_lines)
+                direction = page_direction(glyph_lines, page_rotation // 90 % 4)
+                labels = sideways_labels(glyph_lines, direction)
+                sideways = {index for _, indices in labels for index in indices}
                 words: list[tuple[str, tuple]] = []
                 current, box = [], None
                 previous_right = previous_loose_right = None
@@ -457,7 +467,21 @@ def pdf_text_layer_page(
                         words.append(("".join(current), box))
                     current, box = [], None
 
+                def reading_box(char_box):
+                    """A box as fractions of the page in its reading direction."""
+                    left, bottom, right, top = char_box
+                    return _rotate_box((left / width, 1 - top / height,
+                                        right / width, 1 - bottom / height), 90 * direction)
+
+                for text, indices in labels:
+                    words.append((text, union_box(
+                        reading_box(textpage.get_charbox(index)) for index in indices)))
                 for index in range(count):
+                    if index in sideways:
+                        flush()
+                        previous_right = None
+                        word_height = 0.0
+                        continue
                     char = chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, index) or 32)
                     if char.isspace() or char == "\x00":
                         if index in spurious and current:
@@ -467,14 +491,16 @@ def pdf_text_layer_page(
                         previous_right = None
                         word_height = 0.0
                         continue
-                    left, bottom, right, top = textpage.get_charbox(index)
+                    ink = textpage.get_charbox(index)
+                    left, bottom, right, top = turned_box(ink, direction)
                     if right <= left or top <= bottom:
                         continue
                     # Advance ("loose") boxes measure the gap between glyph
                     # positions; ink boxes of narrow glyphs (', i, l) leave
                     # wide gaps inside a word.
                     try:
-                        loose_left, _, loose_right, _ = textpage.get_charbox(index, loose=True)
+                        loose_left, _, loose_right, _ = turned_box(
+                            textpage.get_charbox(index, loose=True), direction)
                     except TypeError:
                         loose_left, loose_right = left, right
                     if previous_right is not None and not rejoined and (
@@ -485,10 +511,9 @@ def pdf_text_layer_page(
                         word_height = 0.0
                     rejoined = False
                     previous_loose_right = loose_right
-                    # Unrotated page fractions: lines are grouped in reading
-                    # orientation first and rotated into the view afterwards.
-                    char_box = (left / width, 1 - top / height,
-                                right / width, 1 - bottom / height)
+                    # Lines are grouped in reading orientation first and
+                    # rotated into the view afterwards.
+                    char_box = reading_box(ink)
                     box = char_box if box is None else (
                         min(box[0], char_box[0]), min(box[1], char_box[1]),
                         max(box[2], char_box[2]), max(box[3], char_box[3]),
@@ -516,7 +541,8 @@ def pdf_text_layer_page(
         page_number, safe, pixel_width=int(shown[0]), pixel_height=int(shown[1]),
         rotation=rotation,
     )
-    return _rotated_layer(layer, view) if view else layer
+    turn = (view - 90 * direction) % 360
+    return _rotated_layer(layer, turn) if turn else layer
 
 
 def _rotate_box(box, view: int):
@@ -669,10 +695,10 @@ def ocr_scientific_pdf(
                 progress(done, len(pages))
         else:
             with stage("pdf_loading"):
-                extracted = reader.pages[n-1].extract_text() or ""
-                page_lines.append((n, extracted.splitlines()))
-                if extracted.strip():
-                    text_pages.append((n, extracted.splitlines()))
+                extracted = pdf_page_lines(reader.pages[n-1])
+                page_lines.append((n, extracted))
+                if any(line.strip() for line in extracted):
+                    text_pages.append((n, extracted))
                     try:
                         geometry.append(pdf_text_layer_page(source, n))
                     except (ValueError, RuntimeError):

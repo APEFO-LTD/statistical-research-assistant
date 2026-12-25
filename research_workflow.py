@@ -525,6 +525,16 @@ def task_title(language: str, method: str, roles: dict | None,
     if method == "batch_groups" and roles.get("group") and roles.get("outcomes"):
         return t(language, "task.title_compare", group=roles["group"],
                  count=len(roles["outcomes"]))
+    if method == "multiple_response" and (options or {}).get("set"):
+        from response_sets import ResponseSet
+
+        try:
+            question = ResponseSet.from_json(options["set"]).label
+            if roles.get("group"):
+                return t(language, "task.title_answers_by", label=question, group=roles["group"])
+            return t(language, "task.title_answers", label=question)
+        except (KeyError, TypeError, ValueError):
+            pass
     names = [v for value in roles.values()
              for v in (value if isinstance(value, list) else [value]) if v]
     title = label(language, method_title(method, options or {}))
@@ -557,10 +567,10 @@ def _number(value) -> str:
         return str(value)
 
 
-def check_message(check: Check, language: str = "en") -> str:
+def check_message(check: Check, language: str = "en", written=str) -> str:
     """The text of a check in one language, its values made readable:
     directions and designations by their labels, methods by their titles,
-    α as a number."""
+    α as a number; ``written`` puts it in the notation of the page."""
     from workspace_text import label, t
 
     params = check.params
@@ -579,7 +589,7 @@ def check_message(check: Check, language: str = "en") -> str:
         elif name == "adjust":
             values[name] = label(language, _adjust_title(str(value)))
         elif name in ("plan", "analysis"):
-            values[name] = _number(value)
+            values[name] = written(_number(value))
         elif name == "fields":
             values[name] = ", ".join(t(language, f"check.field.{field}") for field in value)
         else:

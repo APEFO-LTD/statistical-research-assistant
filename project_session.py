@@ -29,13 +29,16 @@ from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+import re
 import sqlite3
 import weakref
 
+import decimals
 from project_store import (
     DB_NAME, Project, ProjectError, ProjectInfo, ProjectStore, RunRecord, load_verified,
     sha256_bytes,
 )
+from response_sets import register_from_json, register_json
 from workspace_state import LEVELS, ReportSettings, ResearchSession
 
 # Dataset origins in the session (see ResearchSession.dataset_origin) that
@@ -81,18 +84,35 @@ def _without_added_notes(report: str) -> str:
                      if not line.startswith(ADDED_NOTES))
 
 
-def same_report(first, second) -> bool:
-    """The recalculated report is the saved one: byte for byte, or after
-    leaving out the note lines of ``ADDED_NOTES`` (only when the saved report
-    has none of them, i.e. it was saved before they existed)."""
-    if (sha256_bytes(first.report.encode("utf-8"))
-            == sha256_bytes(second.report.encode("utf-8"))):
-        return True
-    saved = first.report
-    if any(line.startswith(ADDED_NOTES) for line in saved.split("\n")):
-        return False
-    return (sha256_bytes(saved.encode("utf-8"))
-            == sha256_bytes(_without_added_notes(second.report).encode("utf-8")))
+# A p value on a level of significance has more decimals since docs D41
+# (0.0497), and one near zero is no longer written 0.000.
+_LONG = re.compile(r"(?<![\d.])0?\.\d{4,7}(?![\d%])")
+_TINY = re.compile(r"\bp (?:= 0\.00[01]|< 0\.001)(?!\d)")
+
+
+def _three_decimals(report: str) -> str:
+    """The report with each p value rounded as it was before docs D41."""
+    def short(match):
+        text = f"{float(match[0]):.3f}"
+        if float(text) not in decimals.LEVELS:
+            return match[0]
+        return text if match[0].startswith("0") else text[1:]
+
+    return _LONG.sub(short, report)
+
+
+def same_report(saved, now) -> bool:
+    """The recalculated report (``now``) is the ``saved`` one: byte for byte,
+    or after leaving out the note lines of ``ADDED_NOTES`` (only when the saved
+    report has none of them, i.e. it was saved before they existed), or as the
+    version before wrote the same result (``AnalysisRun.earlier``), its p
+    values with three decimals."""
+    known = [now.report, getattr(now, "earlier", "")]
+    if not any(line.startswith(ADDED_NOTES) for line in saved.report.split("\n")):
+        known.append(_without_added_notes(now.report))
+    known += [_three_decimals(report) for report in known]
+    tiny = _TINY.sub("p < 0.001", saved.report)
+    return bool(saved.report) and any(tiny == _TINY.sub("p < 0.001", report) for report in known)
 
 
 @dataclass(frozen=True)
@@ -109,15 +129,17 @@ class Recalculation:
     files: tuple[Path, ...]
 
 
-def recalculate(plan: Recalculation):
+def recalculate(plan: Recalculation, language: str = "en"):
     """The run again on the exact stored table, or None when that version is
-    gone or the calculation fails. Safe to call from a worker thread."""
+    gone or the calculation fails. Safe to call from a worker thread.
+    ``language``: of the few reports that are written in the interface's."""
     from workspace_methods import run_method
 
     frame = load_verified(plan.files, plan.dataset_sha256)
     if frame is None:
         return None
     temp = ResearchSession()
+    temp.language = language
     temp.set_dataset(frame, plan.dataset_name)
     for name, level in plan.levels.items():
         if level in LEVELS and level != "unknown" and name in temp.variables:
@@ -130,6 +152,13 @@ def recalculate(plan: Recalculation):
         return run_method(plan.method, temp, plan.roles, plan.options, plan.confirms)
     except Exception:
         return None
+
+
+def _languages(report: str, current: str) -> tuple[str, ...]:
+    """The languages a saved report may be written in, the likeliest first."""
+    seen = ("ru" if re.search(r"[а-яё]", report, re.I) else
+            "lv" if re.search(r"[āčēģīķļņšūž]", report, re.I) else "en")
+    return tuple(dict.fromkeys((seen, current, "en", "lv", "ru")))
 
 
 def _release_at_exit(reference: "weakref.ReferenceType[ProjectBinding]") -> None:
@@ -176,6 +205,7 @@ class ProjectBinding:
         self._saved_report = ReportSettings()
         # Stage 37 (#67): the variable metadata as saved for the dataset in use.
         self._saved_metadata: dict | None = None
+        self._saved_sets: list = []         # its questions with several answers (D42)
         self.message: tuple[str, str] | None = None  # (text key, tone) for the UI
         session.subscribe(self._on_session)
         atexit.register(_release_at_exit, weakref.ref(self))
@@ -256,6 +286,7 @@ class ProjectBinding:
         self._saved_notes = {}
         self._saved_report = ReportSettings()
         self._saved_metadata = None
+        self._saved_sets = []
         for entry in self.session.results:
             entry.record_id = None
             entry.stale_reasons = ()
@@ -326,7 +357,9 @@ class ProjectBinding:
                     rows=run.provenance.get("rows") or 0, created=_local_time(run.created_at),
                     record_id=run.id, restored=True, task_id=run.task_id,
                     provenance={"dataset_sha256": run.dataset_sha256, "levels": dict(run.levels),
-                                "variables": list(run.levels), "rows": run.provenance.get("rows")},
+                                "variables": list(run.levels), "rows": run.provenance.get("rows"),
+                                **{key: run.provenance[key] for key in ("groups", "complete")
+                                   if run.provenance.get(key) not in (None, {})}},
                     # Stage 37.0a: the hypothesis it was calculated for, if any.
                     hypothesis=run.hypothesis)
                 entry.stale_reasons = project.run_status(run).reasons
@@ -376,6 +409,8 @@ class ProjectBinding:
             metadata = {}
         session.set_metadata(metadata, notify=False, replace_all=True)
         self._saved_metadata = session.metadata()
+        session.response_sets = register_from_json(project.response_sets(record.id))
+        self._saved_sets = list(session.response_sets)
         saved = project.levels(record.id)
         for name in list(session.variables):
             row = saved.get(name) or {}
@@ -471,12 +506,66 @@ class ProjectBinding:
         run = await asyncio.to_thread(recalculate, plan)
         if run is None or generation != self.generation or entry not in self.session.results:
             return False
-        if not same_report(run, entry.run):
+        if not same_report(entry.run, run):
             self._mark_different(entry)
             return False
         entry.run = run
         self._saved_runs[entry.id] = id(run)
         return True
+
+    async def drawable(self, entry) -> bool:
+        """Whether the entry's own figure can be drawn again (D34: with a
+        decimal comma, for the report)."""
+        return entry.run.draw is not None or (
+            await self.writable(entry) and entry.run.draw is not None)
+
+    async def writable(self, entry) -> bool:
+        """Whether the entry's texts can be written again, with the decimals
+        of a report (D40), and its figure drawn again.
+
+        A result calculated in this session can. One read from the project is
+        calculated once more on its exact table and taken only if its report
+        is the saved one, word for word; otherwise the entry stays as it is,
+        and nothing is reported on it: only how it looks is at stake here."""
+        if getattr(entry.run, "write", None) is not None:
+            return True
+        plan = self.recalculation(entry)
+        if plan is None:
+            return False
+        generation = self.generation
+        for language in _languages(entry.run.report, self.session.language):
+            run = await asyncio.to_thread(recalculate, plan, language)
+            if generation != self.generation or entry not in self.session.results:
+                return False
+            if run is not None and same_report(entry.run, run):
+                entry.run = run
+                self._saved_runs[entry.id] = id(run)
+                return True
+        return False
+
+    async def redrawn(self, entry, words, *, grey: bool = False, page=None,
+                      decimals: int | None = None) -> bytes | None:
+        """The entry's own figure with other words and numbers (``words``: a
+        ``NumberStyle`` or a ``Wording``), for a report (D34, D35) and for the
+        screen (D36), in black and white (``grey``, D38), for the page of a
+        file (``page``: a ``figure_page.Page``, D39) and with at most so many
+        ``decimals`` (D40); None when it cannot be drawn again."""
+        import figure_numbers
+        from decimals import at_most
+        from figure_grey import black_and_white
+        from figure_page import for_page
+
+        def draw(make):
+            with (figure_numbers.written(words), black_and_white(grey), for_page(page),
+                  at_most(decimals)):
+                return make()
+
+        if not await self.drawable(entry):
+            return None
+        try:
+            return await asyncio.to_thread(draw, entry.run.draw)
+        except Exception:               # the saved figure stands in
+            return None
 
     async def verify_restored(self) -> int:
         """Recalculate restored results in the background; returns how many matched."""
@@ -521,6 +610,8 @@ class ProjectBinding:
                 self._save_notes()
             elif what == "report_settings":
                 self._save_report_settings()
+            elif what == "answers":
+                self._save_response_sets()
         except Exception:
             self.message = ("project.save_failed", "danger")
 
@@ -533,6 +624,7 @@ class ProjectBinding:
         try:
             self._save_notes()
             self._save_report_settings()
+            self._save_response_sets()
         except Exception:
             self.message = ("project.save_failed", "danger")
 
@@ -555,6 +647,13 @@ class ProjectBinding:
         if report != self._saved_report:
             self.project.save_report_settings(report.to_dict())
             self._saved_report = report
+
+    def _save_response_sets(self) -> None:
+        """The questions with several answers belong to the dataset (D42)."""
+        if self.dataset_id is not None and self.session.response_sets != self._saved_sets:
+            self.project.save_response_sets(self.dataset_id,
+                                            register_json(self.session.response_sets))
+            self._saved_sets = list(self.session.response_sets)
 
     def _save_tasks(self) -> None:
         """Research tasks are written through: what the researcher chose is in
@@ -632,7 +731,12 @@ class ProjectBinding:
             if record is None:
                 record = project.add_frame(frame, name, origin="copy")
         project.set_active_dataset(record.id)
-        self.dataset_id = record.id
+        before, self.dataset_id = self.dataset_id, record.id
+        self._saved_sets = register_from_json(project.response_sets(record.id))
+        if self._saved_sets and before != record.id:
+            # A dataset of this project again: its questions as they were left.
+            session.response_sets = list(self._saved_sets)
+        self._save_response_sets()
         self._saved_levels = {}
         self._save_levels()
         self._saved_metadata = None
@@ -700,7 +804,9 @@ class ProjectBinding:
                 roles=entry.roles or {}, options=entry.options or {},
                 confirms=entry.confirms or {}, confirmations=entry.confirmations,
                 levels=levels, dataset_sha256=version or None, task_id=entry.task_id,
-                hypothesis=(entry.provenance or {}).get("hypothesis"))
+                hypothesis=(entry.provenance or {}).get("hypothesis"),
+                groups=(entry.provenance or {}).get("groups"),
+                complete=(entry.provenance or {}).get("complete"))
             # The researcher's entries stay with the result (also a replaced one).
             if entry.note:
                 self.project.set_note(record.id, entry.note)

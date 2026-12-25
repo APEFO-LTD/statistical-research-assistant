@@ -1,0 +1,4 @@
+# Their codebook records the SHA-256 of the CSV: no change of line endings (docs D42).
+examples/sample_students.csv -text
+examples/sample_students_codebook.json -text
+examples/*.sav binary

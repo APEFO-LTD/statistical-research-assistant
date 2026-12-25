@@ -44,6 +44,17 @@ Journeys (synthetic data only; see JOURNEYS):
                  reliability coefficient from totals (D5)
 * import-damaged a damaged PDF while a document is under review: refused
                  with its reason, the review kept
+* import-gap     (D50) a form in which two items have no number: each gap is
+                 named with what the source has there, the items are added,
+                 and the draft holds all 28 in the order of the source
+* import-parts   (D51) questions about the respondent, then a form numbered
+                 from 1 again and a line of thanks numbered 21: two forms, the
+                 next item in sight with Alt+Down nine times, the line left out,
+                 put back and left out, the draft without it
+* import-whole   (D52) questions about the respondent, a scale and questions
+                 about the day, each numbered from 1: taken together, every
+                 question in sight with Alt+Down from the first part to the
+                 last, one draft of three pages with the headings of the parts
 * blocked-design a quantitative group variable refused in words
 * psychometrics  (Stage 36.8, spec F) the scale check of an item-level
                  scale: α, ω and the α-if-item-deleted table on screen,
@@ -130,7 +141,12 @@ for _path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(_path))
 os.environ.setdefault("MPLBACKEND", "Agg")
 
-WINDOW_TITLE = "Statistical Research Assistant"
+# The window is found by its process; its title is the fallback. It is
+# app_identity.DISPLAY_NAME (D44); an earlier build (the in-app update journey
+# starts from one) can still be app_identity.NAME.
+import app_identity  # noqa: E402
+
+WINDOW_TITLES = (app_identity.DISPLAY_NAME, app_identity.NAME)
 CONTROL_TYPES_CLICKABLE = ("Button", "MenuItem", "ListItem", "TabItem", "Hyperlink",
                            "CheckBox", "RadioButton", "Text", "Group", "Custom", "Pane")
 
@@ -196,6 +212,8 @@ def ctypes_user32():
                                     ctypes.c_int, ctypes.c_int, wintypes.UINT]
     user32.BringWindowToTop.argtypes = [wintypes.HWND]
     user32.SetForegroundWindow.argtypes = [wintypes.HWND]
+    user32.GetSystemMetrics.argtypes = [ctypes.c_int]
+    user32.SetCursorPos.argtypes = [ctypes.c_int, ctypes.c_int]
     return user32
 
 
@@ -237,16 +255,75 @@ def top_windows(pid: int | None = None) -> list[dict]:
     return found
 
 
-def window_guard_events(log: Path) -> list[dict]:
-    """The ``window_guard`` lines of the program's startup log."""
-    events = []
+def window_info(hwnd) -> dict | None:
+    """The process, class and title of a top-level window (Win32); None
+    when there is no window or it cannot be told (e.g. not on Windows)."""
+    import ctypes
+    from ctypes import wintypes
+
+    if not hwnd:
+        return None
+    try:
+        user32 = ctypes_user32()
+        owner = wintypes.DWORD()
+        user32.GetWindowThreadProcessId(hwnd, ctypes.byref(owner))
+        name = ctypes.create_unicode_buffer(128)
+        user32.GetClassNameW(hwnd, name, 128)
+        title = ctypes.create_unicode_buffer(256)
+        user32.GetWindowTextW(hwnd, title, 256)
+        return {"hwnd": int(hwnd), "pid": owner.value, "class": name.value, "title": title.value}
+    except Exception:
+        return None
+
+
+def describe_window(window: dict | None) -> str:
+    if window is None:
+        return "unknown"
+    return f"{window['title'][:60]!r} ({window['class'][:40]}, process {window['pid']})"
+
+
+def say(text: str) -> None:
+    """Print one line of the driver's log. A console that cannot show a
+    character gets an escape instead of an error: a Windows runner's
+    console without UTF-8 mode (cp1252) cannot show a Russian label such as
+    "Язык" (the windows-research-journey job of 93a6d3c)."""
+    try:
+        print(text, flush=True)
+    except UnicodeEncodeError:
+        encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(text.encode(encoding, "backslashreplace").decode(encoding), flush=True)
+
+
+def startup_log_records(log: Path) -> list[dict]:
+    """Every JSON line of the program's startup log, in order: a record per
+    start (``outcome`` and ``phases``) and later events (``event``)."""
+    records = []
     with contextlib.suppress(OSError):
         for line in log.read_text(encoding="utf-8", errors="replace").splitlines():
             with contextlib.suppress(ValueError):
                 record = json.loads(line)
-                if isinstance(record, dict) and record.get("event") == "window_guard":
-                    events.append(record)
-    return events
+                if isinstance(record, dict):
+                    records.append(record)
+    return records
+
+
+def window_guard_events(log: Path) -> list[dict]:
+    """The ``window_guard`` lines of the program's startup log."""
+    return [r for r in startup_log_records(log) if r.get("event") == "window_guard"]
+
+
+def startup_timings(log: Path) -> dict:
+    """SAI Phase 6 (D20) on Windows: each start's phases, in seconds from the
+    launcher's first line, and each first open of the classic interface
+    (imported and built beside the workspace), from the startup log."""
+    records = startup_log_records(log)
+    starts = [{"outcome": r.get("outcome"),
+               **{p.get("phase"): p.get("seconds") for p in r.get("phases") or ()
+                  if isinstance(p, dict)}}
+              for r in records if "phases" in r]
+    classic = [{key: r.get(key) for key in ("outcome", "seconds", "error") if key in r}
+               for r in records if r.get("event") == "classic_interface"]
+    return {"starts": starts, "classic_interface": classic}
 
 
 # ====================================================================== app
@@ -267,6 +344,9 @@ class Gui:
         # SRA_UI for the program's starts: None is the normal start (Stage 37:
         # the research workspace, or the researcher's choice in Settings).
         self.start_ui: str | None = None
+        # Each time a window of another program was in front of the program
+        # where the driver was about to click or type (keep_in_front()).
+        self.front_events: list[dict] = []
 
     # ----------------------------------------------------------- lifecycle
     def environment(self) -> dict:
@@ -288,10 +368,32 @@ class Gui:
             env["SRA_UI"] = self.start_ui
         return env
 
+    # Where the pointer rests while the program starts: the top of the
+    # screen, half way across, which is the title bar of the maximized
+    # window (y 0 to 22) and no control of the program.
+    POINTER_REST_Y = 4
+
+    def rest_pointer(self) -> None:
+        """Before the program starts: the pointer rests at the top of the
+        screen, on no control of the program. A person starts the program
+        from the Start menu, the taskbar or an icon, so the pointer is not
+        still on the control clicked last. In CI run 50886145765 (93a6d3c,
+        installer job) it was: after "LV in the top bar" and a restart, the
+        new window came up with LV under the pointer, its tooltip
+        ("Latviešu") opened, and while it was open UI Automation listed
+        nothing in the window but its title bar ("content reaches y=22"),
+        twice. Never raises: on a computer that is not Windows it does
+        nothing."""
+        with contextlib.suppress(Exception):
+            user32 = ctypes_user32()
+            width = user32.GetSystemMetrics(0)                   # SM_CXSCREEN
+            user32.SetCursorPos(int(width) // 2, self.POINTER_REST_Y)
+
     def start(self, timeout: float = 300, *, ready: str | None = None) -> None:
         from pywinauto import Desktop
         from pywinauto.application import Application
 
+        self.rest_pointer()
         self.process = subprocess.Popen([str(self.exe)], cwd=str(self.exe.parent),
                                         env=self.environment())
         deadline = time.monotonic() + timeout
@@ -318,7 +420,8 @@ class Gui:
             with contextlib.suppress(Exception):
                 for window in Desktop(backend="uia").windows():
                     try:
-                        if window.process_id() == self.process.pid or WINDOW_TITLE in window.window_text():
+                        if (window.process_id() == self.process.pid
+                                or any(t in window.window_text() for t in WINDOW_TITLES)):
                             rect = window.rectangle()
                             if rect.width() > 300 and rect.height() > 200:
                                 self.handle = window.handle
@@ -340,6 +443,10 @@ class Gui:
         # 1200 x 720 inside a maximized frame). No set_focus(): pywinauto
         # presses Alt for it, which can leave the system menu waiting.
         self.maximize()
+        # Windows lets a new window take the front only from the process in
+        # front; this driver is not (run 50874100761: after a restart the
+        # runner's console window stayed in front of the new window).
+        self.keep_in_front(why="after the start", keyboard=True)
 
     def wait_ready(self, ready: str | None, deadline: float) -> None:
         # The workspace is ready when its Home page offers to create a project
@@ -364,6 +471,9 @@ class Gui:
         from pywinauto import Desktop
         from pywinauto.application import Application
 
+        # Off the button that started the update (it moves no window and
+        # leaves the front as it is).
+        self.rest_pointer()
         self.process, self.win, self.handle, self.window_pid = None, None, None, None
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline and not self.handle:
@@ -449,6 +559,91 @@ class Gui:
             print(f"  [window] brought to the front by the driver: in front={self.in_front()}",
                   flush=True)
 
+    @staticmethod
+    def window_at(x: int, y: int) -> dict | None:
+        """The top-level window that a click at this screen point reaches."""
+        from ctypes import wintypes
+
+        try:
+            user32 = ctypes_user32()
+            hit = user32.WindowFromPoint(wintypes.POINT(int(x), int(y)))
+            return window_info(user32.GetAncestor(hit, 2) if hit else None)    # GA_ROOT
+        except Exception:
+            return None
+
+    @staticmethod
+    def foreground() -> dict | None:
+        """The window that receives the keyboard."""
+        try:
+            return window_info(ctypes_user32().GetForegroundWindow())
+        except Exception:
+            return None
+
+    def own_window(self, window: dict | None) -> bool:
+        """Whether a top-level window is the program's (its window, or a
+        dialog it shows such as the Windows Open dialog). A window that
+        cannot be told counts as the program's."""
+        if window is None:
+            return True
+        ours = {self.window_pid, self.process.pid if self.process is not None else None}
+        return window["hwnd"] == self.handle or window["pid"] in ours - {None}
+
+    def keep_in_front(self, point: tuple[int, int] | None = None, *, why: str,
+                      keyboard: bool = False) -> bool:
+        """Before a click: the program, not a window of another program,
+        must be at the click point (the window's centre when none is given);
+        with ``keyboard`` it must also receive the keyboard. In CI run
+        50874100761 the runner's console window ("C:\\ProgramData\\GitHub\\
+        Host") stayed in front of the program's new window after a restart:
+        the clicks of three journeys, and the typing after them, went to
+        that console. A person sees the other window and brings the program
+        to the front first; so does the driver, and the report lists each
+        time (front_events). Returns whether the program is in front; it
+        never raises. Before the program's window is known (no handle) there
+        is nothing to compare with, and nothing is checked: so for the
+        unit tests' stand-in windows, which on a Windows runner would
+        otherwise be compared with the runner's real screen."""
+        if self.handle is None:
+            return True
+        if point is None:
+            try:
+                left, top, right, bottom = self.window_box()
+            except Exception:
+                return True
+            point = ((left + right) // 2, (top + bottom) // 2)
+
+        def in_front() -> tuple[bool, dict | None, dict | None]:
+            at_point = self.window_at(*point)
+            focus = self.foreground() if keyboard else None
+            return self.own_window(at_point) and self.own_window(focus), at_point, focus
+
+        ok, at_point, focus = in_front()
+        if ok:
+            return True
+        say(f"  [window] {why}: a window of another program is in front of the program "
+            f"(at {point}: {describe_window(at_point)}"
+            + (f"; keyboard: {describe_window(focus)}" if keyboard else "")
+            + "); bringing the program to the front")
+        if len(self.front_events) < 10:
+            self.shot("another program in front")
+        self.bring_to_front()
+        after = in_front()[0]
+        self.front_events.append({"why": why, "point": list(point), "at_point": at_point,
+                                  "keyboard": focus, "in_front_after": after})
+        if not after:
+            say("  [window] the program is still not in front; the next click or typing "
+                "may not reach it")
+        return after
+
+    @staticmethod
+    def click_point(element, *, box: bool = False) -> tuple[int, int]:
+        """Where click_input() clicks: the centre, or for a checkbox or radio
+        button the box itself at the left end of its row (see check())."""
+        rect = element.element_info.rectangle
+        if box:
+            return rect.left + min(20, rect.width() // 2), rect.top + rect.height() // 2
+        return (rect.left + rect.right) // 2, (rect.top + rect.bottom) // 2
+
     def maximize(self) -> None:
         import ctypes
 
@@ -463,6 +658,10 @@ class Gui:
         with contextlib.suppress(Exception):
             print(f"  [window] {self.win.window_text()!r} at {self.window_box()}; "
                   f"content reaches y={bottom}", flush=True)
+        with contextlib.suppress(Exception):
+            if bottom <= max(self.window_box()[1], 0) + 40:
+                # Run 50886145765: a tooltip under the pointer (see rest_pointer()).
+                say("  [window] UI Automation lists nothing in the window but its title bar")
 
     def stop(self, *, graceful: bool = True) -> None:
         if self.process is None and self.window_pid:
@@ -725,12 +924,19 @@ class Gui:
         left, top, right, bottom = self.content_box()
         x, y = at or ((left + right) // 2, (top + bottom) // 2)
         mouse.scroll(coords=(x, y), wheel_dist=clicks)
-        time.sleep(0.35)
+        # Not left on the page: over an icon its tooltip opens, and while it is
+        # open UI Automation lists nothing of the page (run 51595448410).
+        time.sleep(0.06)
+        self.rest_pointer()
+        time.sleep(0.3)
 
     # The bottom of the content can be covered by the status line and, in the
     # import review, by its sticky footer: a click there lands on them.
     STATUS_LINE = 45
-    CONTEXT_BAR = 115
+    # The context bar ends 95 px below the window's upper edge, which is 8 px
+    # above the screen when it is maximized. A page that fills the window has
+    # its first row 107 px below it (D45).
+    CONTEXT_BAR = 100
     WINDOW_FRAME = 8
     TITLE_BAR = 30
     _footer_cache = (0.0, None)
@@ -781,8 +987,8 @@ class Gui:
         footer = self.footer_top()
         if footer is not None:
             limit = min(limit, footer)
-        # Content scrolled under the title bar and the context bar (to y ~105)
-        # is reported on screen, but a click there lands on the bar.
+        # Content scrolled under the title bar and the context bar is reported
+        # on screen, but a click there lands on the bar.
         _, top, _, _ = self.window_box()
         return rect.bottom <= limit and rect.top >= top + self.CONTEXT_BAR
 
@@ -792,13 +998,29 @@ class Gui:
 
         return {update_ui.t("en", key) for key in ("whats_new", "update_now", "later")}
 
+    @staticmethod
+    def placed(element) -> bool:
+        """Whether the element still has a place. One that was listed before
+        the page was laid out anew has an empty rectangle, and a click on it
+        goes to the corner of the screen, where it opens the window's system
+        menu (runs 51370210888 and 51595448410)."""
+        with contextlib.suppress(Exception):
+            rect = element.element_info.rectangle
+            return rect.width() > 0 and rect.height() > 0
+        return False
+
     def scroll_into_view(self, element, attempts: int = 30):
+        at = None
         for _ in range(attempts):
-            if self.clickable(element):
+            if self.clickable(element) or not self.placed(element):
                 return element
             rect = element.element_info.rectangle
-            _, top, _, bottom = self.content_box()
-            self.wheel(2 if rect.top < top else -2)
+            left, top, right, bottom = self.content_box()
+            self.wheel(2 if rect.top < top else -2, at=at)
+            if at is None and element.element_info.rectangle.top == rect.top:
+                # The wheel in the middle does not move it: it stands in
+                # another part of the page, which scrolls by itself (D45).
+                at = min(max(rect.left + 20, left + 20), right - 20), (top + bottom) // 2
         return element
 
     def find(self, name=None, *, regex=None, control_type=None, timeout: float = 15,
@@ -847,12 +1069,18 @@ class Gui:
         element = self.find(name, regex=regex, control_type=control_type, index=index,
                             timeout=timeout, page_only=page_only)
         info = element.element_info
-        if info.control_type in ("RadioButton", "CheckBox"):
+        box = info.control_type in ("RadioButton", "CheckBox")
+        self.keep_in_front(self.click_point(element, box=box),
+                           why=f"click {str(name or regex)[:50]!r}")
+        if box:
             # On the button itself: its row spans the page (see check()).
             rect = info.rectangle
             element.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
         else:
             element.click_input()
+            if info.control_type == "Group":    # an icon: not left under its tooltip
+                time.sleep(0.06)
+                self.rest_pointer()
         time.sleep(settle)
         return element
 
@@ -862,6 +1090,7 @@ class Gui:
 
         field = self.find(label if regex is None else None, regex=regex, control_type="Edit",
                           index=index)
+        self.keep_in_front(self.click_point(field), why=f"type into {str(label or regex)[:50]!r}")
         field.click_input()
         time.sleep(0.3)
         if clear:
@@ -897,6 +1126,7 @@ class Gui:
 
         if state() == value:
             return box
+        self.keep_in_front(self.click_point(box, box=True), why=f"check {label[:50]!r}")
         rect = box.element_info.rectangle
         box.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
         time.sleep(0.8)
@@ -968,15 +1198,19 @@ class Gui:
 
         kinds_menu = ("MenuItem", "ListItem", "Button", "Text", "Custom", "Group")
         self.close_menus()
-        field = None
-        for kinds in (("ComboBox",), ("Edit",), ("Button", "Group", "Custom", "Pane", "Text")):
-            found = self.query(label, control_type=kinds)
-            if len(found) > index:
-                field = found[index]
+        for _ in range(3):
+            field = None
+            for kinds in (("ComboBox",), ("Edit",),
+                          ("Button", "Group", "Custom", "Pane", "Text")):
+                found = self.query(label, control_type=kinds)
+                if len(found) > index:
+                    field = found[index]
+                    break
+            if field is None:
+                field = self.find(label, index=index)
+            if self.placed(self.scroll_into_view(field)):
                 break
-        if field is None:
-            field = self.find(label, index=index)
-        self.scroll_into_view(field)
+        expect(self.placed(field), f"the dropdown {label!r} has no place on screen")
         before = {self.element_id(e) for e in self.query(option)}
         everything_before = {self.element_id(e) for e in self.elements()}
 
@@ -1337,42 +1571,111 @@ ANCOVA_OPTIONS = [option_label("group", "nominal"), option_label("age", "scale")
                   option_label("baseline_score", "scale"), option_label("wellbeing", "scale")]
 
 
-def open_project(gui: Gui, title: str) -> None:
-    """Open the project ``title`` from Home with its own Open button (its
-    accessible name carries the tooltip "Open “title”"), then check that it
-    is the open project: the project page, with this title as its heading."""
-    nav(gui, "nav.home")
-    subtitle = T("project.dashboard_subtitle")
-    try:
+def place_of(element) -> tuple[int, int, int, int] | None:
+    """Where a control is now; None when it is gone (an empty rectangle, or
+    UI Automation no longer knows it)."""
+    with contextlib.suppress(Exception):
+        r = element.element_info.rectangle
+        if r.right > r.left and r.bottom > r.top:
+            return r.left, r.top, r.right, r.bottom
+    return None
+
+
+def open_button(gui: Gui, title: str, *, timeout: float = 10):
+    """The Open button of the project ``title`` on Home, once two looks find
+    it in the same place and it is still there.
+
+    After a start the window is maximized and the page is laid out again;
+    the controls listed before that are gone. In CI run 51370210888 (a4a8e2a,
+    stage37-hypothesis) this came some 4 s after the maximize, between the
+    look and the click: the click on a control that was gone went to the
+    corner of the screen, opened the window's system menu, and the second
+    press, of the same control, did nothing either."""
+    deadline = time.monotonic() + timeout
+    before = None
+    while True:
         # Windows exposes the tooltip as an element over the button itself.
         holder = gui.find(regex=re.escape(T("project.open_named", title=title)),
-                          control_type=("Button", "Group", "Custom", "Text"), timeout=10)
-    except StepFailure:
-        # Already the open project: its row says "Open now" instead.
+                          control_type=("Button", "Group", "Custom", "Text"), timeout=timeout)
+        place = place_of(holder)
+        button = next((b for b in gui.query(T("project.open"), control_type="Button")
+                       if place and place_of(b) == place), holder)
+        if place and place == before == place_of(button) or time.monotonic() > deadline:
+            return button
+        before = place
+        time.sleep(0.5)
+
+
+def open_project(gui: Gui, title: str, *, timeout: float = 40) -> None:
+    """Open the project ``title`` from Home with its own Open button (its
+    accessible name carries the tooltip "Open “title”"), then check that it
+    is the open project: the project page, with this title as its heading.
+
+    Right after a restart Home can list the projects later than one search
+    lasts (the intermittent stage36-tasks failure: no Open button within
+    10 s, and no project open to go to instead), so Home is looked at again
+    until ``timeout``; the failure then says what was missing."""
+    nav(gui, "nav.home")
+    subtitle = T("project.dashboard_subtitle")
+    button = None
+    deadline = time.monotonic() + timeout
+    while button is None:
+        try:
+            button = open_button(gui, title)
+        except StepFailure:
+            # Already the open project: its row says "Open now" instead.
+            if gui.query(T("nav.project"), control_type=("Button", "Text")):
+                break
+            if time.monotonic() > deadline:
+                raise StepFailure(f"Home shows no Open button for {title!r} and no project "
+                                  f"is open (looked for {timeout:.0f} s)") from None
+            print(f"  [open] Home shows no Open button for {title!r} yet; looking again",
+                  flush=True)
+            nav(gui, "nav.home")
+    if button is None:
         gui.click(T("nav.project"), control_type=("Button", "Text"), timeout=8)
     else:
-        rect = holder.element_info.rectangle
-        button = next((b for b in gui.query(T("project.open"), control_type="Button")
-                       if b.element_info.rectangle == rect), holder)
         button.click_input()
         deadline = time.monotonic() + 8
         while time.monotonic() < deadline and not gui.has_text(subtitle):
             time.sleep(0.5)
         if not gui.has_text(subtitle):
-            print(f"  [open] the click on Open did not open {title!r}; pressing it through "
-                  f"UI Automation", flush=True)
-            Gui.activate(button)
+            print(f"  [open] the click on Open did not open {title!r} (system menu open: "
+                  f"{gui.system_menu_open()}); looking for the button again and pressing it "
+                  f"through UI Automation", flush=True)
+            gui.close_menus()
+            # Up to 4 s: find() scrolls the page after that, and the project
+            # may have opened meanwhile. The check below decides.
+            with contextlib.suppress(StepFailure):
+                Gui.activate(open_button(gui, title, timeout=4))
     gui.wait_text(subtitle, timeout=20, scroll=False)
     heading = [e for e in gui.query(title, control_type="Text")
                if e.element_info.rectangle.top < gui.window_box()[1] + 200]
     expect(heading, f"{title} is not the open project")
 
 
-def create_project(gui: Gui, journey: Journey, title: str) -> None:
+def create_project(gui: Gui, journey: Journey, title: str, *, wait: float = 12) -> None:
+    """Create a project from Home and see its page.
+
+    In the update job of 27966be the click (103 such steps passed in the
+    seven other runs read) was on the button, the field lost its focus, and nothing followed for
+    30 s: no project, no message, and not the screen that an unexpected
+    error brings up. Whether the click was lost on its way or the program
+    did not answer could not be told. Now the button is pressed once more
+    after ``wait`` seconds, through UI Automation, and both the log and the
+    facts say so: if the project comes then, the click was lost."""
     with journey.step(f"create project {title}"):
         nav(gui, "nav.home")
         gui.type_into(T("project.new_title"), title)
         gui.click(T("project.create"), control_type="Button")
+        if not wait_for(lambda: gui.has_text(T("project.dashboard_subtitle")), timeout=wait):
+            print(f"  [click] 'Create project' was pressed and nothing followed in {wait:.0f} s "
+                  f"(system menu open: {gui.system_menu_open()}); pressing it once more through "
+                  f"UI Automation", flush=True)
+            journey.facts["create_project_pressed_again"] = title
+            gui.close_menus()
+            with contextlib.suppress(StepFailure):       # it may have come meanwhile
+                Gui.activate(gui.find(T("project.create"), control_type="Button", timeout=4))
         gui.wait_text(title)
         gui.wait_text(T("next.add_data"))
 
@@ -1452,14 +1755,19 @@ def journey_project_a(gui: Gui, work: Path, journey: Journey) -> None:
         field = gui.find(T("reports.study_title"), control_type="Edit")
         expect(gui.value(field) == "Fictional ANCOVA study",
                f"typed title kept: {gui.value(field)!r}")
+    # The report has two decimals, written from the same result (D40): η² and R²
+    # have three in the text of the result, which was saved above.
+    two = expected.with_decimals(2).report.strip()
+    effects = next(line for line in two.splitlines() if line.startswith("Partial η²"))
+    expect(effects not in expected.report, f"the report rounds this line: {effects}")
     save_via_dialog(gui, journey, T("reports.export_txt"), work / "combined_report.txt",
-                    kind="txt", contains=("Fictional ANCOVA study", expected.report.strip()))
+                    kind="txt", contains=("Fictional ANCOVA study", two))
     # The research report (#42, Stage 36.6): one editable document in numbered
     # sections, each result in the section it belongs to, real tables.
     from research_report import TEXT as REPORT_TEXT
 
     save_via_dialog(gui, journey, T("reports.export_docx"), work / "combined_report.docx",
-                    kind="docx", contains=("Fictional ANCOVA study", expected.title,
+                    kind="docx", contains=("Fictional ANCOVA study", expected.title, effects,
                                            REPORT_TEXT["en"]["tests"], "Table 1",
                                            REPORT_TEXT["en"]["appendix"], "sample_ancova.csv"))
     with journey.step("back up the project"):
@@ -1506,6 +1814,24 @@ def journey_project_b(gui: Gui, work: Path, journey: Journey) -> None:
         expect(gui.has_text(T("project.no_results")), "project B shows A's results")
 
 
+# A button that is an icon with a tooltip. Windows lists a group with the
+# tooltip's text and, in it, a button without a name (run 51595448410).
+ICON = ("Button", "Group")
+
+
+def questionnaires(gui: Gui) -> None:
+    """The start of the Questionnaires page, also when a draft is open there:
+    the last one opens again with the program (D45)."""
+    nav(gui, "nav.questionnaires")
+    deadline = time.monotonic() + 15
+    while time.monotonic() < deadline and not gui.has_text(T("q.start.title")):
+        if gui.query(T("q.all"), control_type=ICON):
+            gui.click(T("q.all"), control_type=ICON)
+            break
+        time.sleep(0.5)                 # the page is not drawn yet
+    gui.wait_text(T("q.start.title"))
+
+
 def import_document(gui: Gui, journey: Journey, pdf: Path, *, expected_items: int = 0,
                     instruments: int = 1, shows: str | None = None) -> None:
     """Questionnaires → Import PDF / Word… → the document in the Windows Open
@@ -1513,7 +1839,7 @@ def import_document(gui: Gui, journey: Journey, pdf: Path, *, expected_items: in
     candidate items from …") or, for a scan waiting for its OCR language,
     until ``shows`` is on screen."""
     with journey.step(f"import {pdf.name} in the Windows Open dialog"):
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         gui.click(T("q.import"), control_type=("Button", "Text"))
         gui.file_dialog(pdf, save=False)
         # Reading (and local OCR of image pages) runs with a progress line.
@@ -1525,6 +1851,32 @@ def wizard_step(gui: Gui, number: int) -> None:
     """Open step ``number`` of the review wizard by its step button, named
     "N. Title · detail" (an item's text may also start with "N. ")."""
     gui.click(regex=rf"^{number}\. [^\n]* · ", control_type="Button")
+
+
+def saved_drafts(gui: Gui) -> list[dict]:
+    """The drafts of questionnaires on disk, the one saved last first (D45)."""
+    found = []
+    for path in (data_folder(gui) / "surveys" / "drafts").glob("*.json"):
+        with contextlib.suppress(OSError, ValueError):
+            found.append(json.loads(path.read_text(encoding="utf-8")))
+    return sorted(found, key=lambda draft: draft["saved_at"], reverse=True)
+
+
+def builder_holds(gui: Gui, journey: Journey, count: int, last: str = "") -> None:
+    """The builder shows ``count`` questions, and so many are in the saved
+    draft; the wording of the last one begins with ``last``."""
+    with journey.step(f"the builder holds exactly the {count} items, saved as a draft"):
+        gui.wait_text(T("q.position", number=1, count=count), timeout=30)
+        gui.wait_text(T("q.state.saved"))
+        drafts = saved_drafts(gui)
+        expect(drafts, "no draft was saved")
+        questions = drafts[0]["questions"]
+        journey.facts["saved_draft"] = {"questions": len(questions),
+                                        "last": questions[-1]["prompt"][:60],
+                                        "source": drafts[0]["about"].get("source", {}).get("file")}
+        expect(len(questions) == count, f"{len(questions)} questions are in the saved draft")
+        expect(questions[-1]["prompt"].startswith(last),
+               f"the last question is {questions[-1]['prompt']!r}, not {last!r}")
 
 
 def finish_import(gui: Gui, journey: Journey) -> None:
@@ -1541,9 +1893,8 @@ def finish_import(gui: Gui, journey: Journey) -> None:
         gui.wait_text(T("imp.ready"))
     with journey.step("create the editable draft from the footer"):
         gui.click(T("imp.create_draft"), control_type="Button")
-        with contextlib.suppress(StepFailure):
-            gui.click(T("q.replace_confirm"), control_type="Button", timeout=4)
         gui.wait_text(T("q.survey_title"))
+        gui.wait_text(T("q.state.saved"))
 
 
 def journey_import_30(gui: Gui, work: Path, journey: Journey) -> None:
@@ -1557,9 +1908,7 @@ def journey_import_30(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text("look like references")
         gui.wait_text("local OCR")
     finish_import(gui, journey)
-    with journey.step("the builder holds exactly the 30 items"):
-        gui.wait_text("30. ")
-        expect(not gui.has_text("31. "), "a 31st question was created")
+    builder_holds(gui, journey, 30)
 
 
 def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
@@ -1579,7 +1928,17 @@ def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
             before = row.element_info.rectangle.top
             row.click_input()
             time.sleep(1.5)
+            # A read of the tree while Flutter rebuilds it (the editor opens
+            # below the row) can miss the row although it stayed in place:
+            # the screenshot and tree saved at the failure showed item 60
+            # where it was (CI, b9444f6). Read again for a few seconds; a
+            # row that left the screen stays missing.
             after_rows = gui.query(regex=re.escape(prefix))
+            for _ in range(8):
+                if after_rows:
+                    break
+                time.sleep(0.5)
+                after_rows = gui.query(regex=re.escape(prefix))
             expect(after_rows, f"item {number} left the screen after the click")
             moved = after_rows[0].element_info.rectangle.top - before
             journey.facts[f"item_{number}_moved_px"] = moved
@@ -1596,8 +1955,7 @@ def journey_review_120(gui: Gui, work: Path, journey: Journey) -> None:
         journey.facts["edited_value_end"] = value[-30:]
         expect(value.endswith(" (checked)"), f"typed text lost: {value[-40:]!r}")
     finish_import(gui, journey)
-    with journey.step("the builder holds the 120 items"):
-        gui.wait_text("120. ", timeout=30)
+    builder_holds(gui, journey, 120, statements[-1][:30])
 
 
 # ------------------------------------------- Stage 36.5 scientific import review
@@ -1674,9 +2032,8 @@ def journey_import_cope_docx(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text("In this invented situational case 1 I would")
         expect(not gui.has_text("In this invented general case"), "items of the other form")
     finish_import(gui, journey)
-    with journey.step("the builder holds the 60 items of the chosen form"):
-        gui.wait_text("60. ", timeout=30)
-        expect(not gui.has_text("61. "), "a 61st question was created")
+    builder_holds(gui, journey, 60, "In this invented situational case")
+    with journey.step("the draft names the chosen form"):
         gui.wait_text(COPE_SITUATIONAL)
 
 
@@ -1782,6 +2139,153 @@ def latest_profile(gui: Gui, after: set | None = None) -> dict | None:
     }
 
 
+UNPRINTED = (9, 21)          # items of the form that stand there without a number
+
+
+def journey_import_gap(gui: Gui, work: Path, journey: Journey) -> None:
+    """D50 on the packaged program: a form of 28 items, two of them without
+    their number. Both gaps are named with what the source has there; the
+    items are added from it, and the draft holds the 28 statements in the
+    order of the source."""
+    from synthetic_documents import numbered_items_pdf, strain_statements
+
+    statements = strain_statements(28)
+    pdf = work / "synthetic_unnumbered_items.pdf"
+    pdf.write_bytes(numbered_items_pdf(28, unprinted=UNPRINTED))
+    import_document(gui, journey, pdf, expected_items=26)
+    with journey.step("the document says 28 items, and two are missing"):
+        gui.wait_text(T("impnote.count_mismatch", found=26, expected=28))
+        wizard_step(gui, 3)
+    for number in UNPRINTED:
+        with journey.step(f"item {number} is named with its text in the source, and added"):
+            gui.wait_text(T("imp.gap.found", text=statements[number - 1]))
+            gui.click(T("imp.gap.add_number", number=number), control_type="Button")
+            gui.wait_text(T("imp.add.title", number=number))
+            gui.click(T("imp.add.do"), control_type="Button")
+            gui.wait_text(T("imp.add.done", number=number), scroll=False)
+    with journey.step("the document's own count is met"):
+        wizard_step(gui, 1)
+        gui.wait_text(T("impnote.count_match", found=28, expected=28))
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 28, statements[-1])
+    with journey.step("the draft has the statements of the source, in their order"):
+        prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
+        journey.facts["added"] = {n: prompts[n - 1] for n in UNPRINTED}
+        expect(prompts == statements, f"the draft differs from the source: {prompts}")
+
+
+def in_sight(gui: Gui, text: str, timeout: float = 5) -> bool:
+    """The line ``text`` comes to stand in the visible part, without being
+    looked for."""
+    deadline = time.monotonic() + timeout
+    while True:
+        if any(text in shown.split("\n") and gui.on_screen(element)
+               for element, shown in screen_texts(gui)):
+            return True
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.3)
+
+
+def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
+    """D51 on the packaged program: three questions about the respondent,
+    then a form that is numbered from 1 again, and a numbered line of thanks
+    under it. Both lists are read as forms; an item reached with the keyboard
+    opens in sight; the line is no item, it is left out, put back and left out
+    again, and the draft holds the 20 statements."""
+    from synthetic_documents import (
+        ABOUT_THE_RESPONDENT, THANKS, numbered_items_pdf, strain_statements,
+    )
+
+    statements, title = strain_statements(20), "Synthetic Daily Strain Form"
+    pdf = work / "synthetic_questionnaire_in_parts.pdf"
+    pdf.write_bytes(numbered_items_pdf(20, above=ABOUT_THE_RESPONDENT, note=THANKS))
+    import_document(gui, journey, pdf, expected_items=24, instruments=2)
+    with journey.step("the questions about the respondent are a form of their own"):
+        gui.wait_text(T("imp.state.found_detail", items=24, forms=2, sizes="3, 21"))
+        review_form(gui, title, index=1, then=T("imp.status.form_of", number=2, total=2))
+    with journey.step("Alt+Down opens the next item in sight, nine times"):
+        # The page scrolled to where the row had stood before the item above it
+        # was closed: every time, and after a first repair now and then (run
+        # 51698329113).
+        wizard_step(gui, 3)
+        row, _ = find_text(gui, f"1. {statements[0]}")
+        row.click_input()
+        expect(in_sight(gui, f"1. {T('q.editor')}"), "item 1 did not open in sight")
+        for number in range(2, 11):
+            gui.keys("%{DOWN}")
+            expect(in_sight(gui, f"{number}. {T('q.editor')}"),
+                   f"item {number} did not open in sight after Alt+Down")
+    with journey.step("the line of thanks is no item: left out, and named in the list"):
+        row, _ = find_text(gui, regex=r"(?:^|\n)21\. ")
+        row.click_input()
+        gui.click(T("imp.drop"), control_type="Button")
+        gui.wait_text(T("imp.drop.done", number=21), scroll=False)
+        gui.wait_text(T("imp.drop.row", text=THANKS))
+    with journey.step("put back, and left out again"):
+        gui.click(T("imp.drop.undo"), control_type="Button")
+        gui.wait_text(T("imp.drop.undone", number=21), scroll=False)
+        expect(in_sight(gui, f"21. {T('q.editor')}"), "the item that was put back is out of sight")
+        gui.click(T("imp.drop"), control_type="Button")
+        gui.wait_text(T("imp.drop.done", number=21), scroll=False)
+    with journey.step("the document's own count is met"):
+        wizard_step(gui, 1)
+        gui.wait_text(T("impnote.count_match", found=20, expected=20))
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 20, statements[-1])
+    with journey.step("the draft has the statements of the form, in their order"):
+        prompts = [q["prompt"] for q in saved_drafts(gui)[0]["questions"]]
+        journey.facts["draft"] = {"questions": len(prompts), "last": prompts[-1]}
+        expect(prompts == statements, f"the draft differs from the source: {prompts}")
+
+
+def journey_import_whole(gui: Gui, work: Path, journey: Journey) -> None:
+    """D52 on the packaged program: a questionnaire of three parts, each
+    numbered from 1, is taken as one: the keyboard goes on from the last
+    question of a part to the first one of the next, the confirmations are
+    given once, and the draft has a page for each part with its heading."""
+    from synthetic_documents import (
+        ABOUT_THE_DAY, ABOUT_THE_RESPONDENT, numbered_items_pdf, strain_statements,
+    )
+
+    without_number = lambda line: line.partition(". ")[2]  # noqa: E731
+    parts = [(ABOUT_THE_RESPONDENT[0], list(map(without_number, ABOUT_THE_RESPONDENT[1:]))),
+             ("Synthetic Daily Strain Form", strain_statements(12)),
+             (ABOUT_THE_DAY[0], list(map(without_number, ABOUT_THE_DAY[1:])))]
+    pdf = work / "synthetic_questionnaire_of_three_parts.pdf"
+    pdf.write_bytes(numbered_items_pdf(12, above=ABOUT_THE_RESPONDENT, below=ABOUT_THE_DAY))
+    import_document(gui, journey, pdf, expected_items=17, instruments=3)
+    with journey.step("nothing is joined by itself; all parts are taken with one button"):
+        gui.wait_text(T("imp.state.found_detail", items=17, forms=3, sizes="3, 12, 2"))
+        gui.wait_text(T("imp.state.choose"))
+        gui.click(T("imp.parts.all"), control_type="Button")
+        gui.wait_text(T("imp.parts.taken", count=3, total=17), scroll=False)
+    with journey.step("Alt+Down goes through the questions of all parts, each in sight"):
+        wizard_step(gui, 3)
+        gui.wait_text(T("imp.filter.all", count=17))
+        for title, prompts in parts:
+            for number, prompt in enumerate(prompts, 1):
+                gui.keys("%{DOWN}")
+                expect(in_sight(gui, f"{number}. {T('q.editor')}")
+                       and in_sight(gui, f"{number}. {prompt}"),
+                       f"question {number} of {title!r} did not open in sight")
+    with journey.step("a part is opened by its heading"):
+        gui.click(regex=rf"^{re.escape(parts[0][0])}(?:\n|$)",
+                  control_type=("Button", "Group", "Custom", "Text"))
+        gui.wait_text(f"1. {parts[0][1][0]}")
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 17, parts[-1][1][-1])
+    with journey.step("one draft: a page for each part, with its heading"):
+        questions = saved_drafts(gui)[0]["questions"]
+        pages = [(title, [q["prompt"] for q in questions if q["page"] == page])
+                 for page, title in dict.fromkeys((q["page"], q["page_title"]) for q in questions)]
+        journey.facts["draft"] = {"questions": len(questions),
+                                  "pages": [[title, len(prompts)] for title, prompts in pages],
+                                  "names": [questions[0]["key"], questions[-1]["key"]]}
+        expect(pages == parts, f"the draft differs from the source: {pages}")
+        expect(len({q["key"] for q in questions}) == 17, "two questions have the same name")
+
+
 def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
     """Spec §14 journey 6 on the packaged EXE: a scanned Latvian 52-item
     table without a text layer is detected, read with the bundled local OCR
@@ -1853,9 +2357,7 @@ def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
         journey.facts["documented_scales"] = len(scales)
         expect(len(scales) == 1, f"{len(scales)} scales offered instead of one")
     finish_import(gui, journey)
-    with journey.step("the draft holds the 52 items"):
-        gui.wait_text("52. ", timeout=30)
-        expect(not gui.has_text("53. "), "a 53rd question was created")
+    builder_holds(gui, journey, 52)
 
 
 def answer_form(gui: Gui, group: str, stress: str, age: int) -> None:
@@ -1903,14 +2405,11 @@ def open_project_a(gui: Gui, journey: Journey) -> None:
 def journey_responses(gui: Gui, work: Path, journey: Journey) -> None:
     open_project_a(gui, journey)
     with journey.step("start a small questionnaire from a template"):
-        nav(gui, "nav.questionnaires")
-        # Narrow windows show one pane at a time: the list holds the templates.
-        if gui.query(T("q.questions"), control_type="Button"):
-            gui.click(T("q.questions"), control_type="Button")
-        gui.click(T("common.continue"), control_type=("Button", "Text"))
-        with contextlib.suppress(StepFailure):
-            gui.click(T("q.replace_confirm"), control_type="Button", timeout=5)
+        questionnaires(gui)
+        # The template button (named "Continue" before SAI Phase 1, audit N10).
+        gui.click(T("q.template.use"), control_type=("Button", "Text"))
         gui.type_into(T("q.survey_title"), "Fictional wellbeing pilot")
+        gui.wait_text(T("q.state.saved"))
     with journey.step("publish it in the project"):
         gui.click(T("q.publish"), control_type="Button")
         gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
@@ -1957,6 +2456,14 @@ def journey_responses(gui: Gui, work: Path, journey: Journey) -> None:
                                                  kind="json")
         rows = (work / "pilot_responses.csv").read_text(encoding="utf-8-sig").strip().splitlines()
         expect(len(rows) == 4, f"3 responses expected in the CSV, found {len(rows) - 1}")
+        # What was typed is what is stored: up to run 51383745323 the form kept
+        # one digit of a typed number, and this journey did not look.
+        from csv import DictReader
+
+        stored = [(r["age"], r["group"], r["stress_q1"]) for r in DictReader(rows)]
+        journey.facts["stored_answers"] = stored
+        expect(stored == [("30", "A", "2"), ("31", "B", "4"), ("32", "A", "3")],
+               f"the stored age, group and rating are not those given: {stored}")
     with journey.step("analyze the responses: asked first, explicitly named"):
         gui.click(T("q.analyze_responses"), control_type="Button", index=0)
         gui.click(T("responses.use"), control_type="Button")
@@ -2406,7 +2913,7 @@ def run_eight_correlations(gui: Gui) -> str:
     gui.click(regex="^" + re.escape(T("goal.relate")) + r"\b",
               control_type=("Button", "Text", "Group", "Custom"))
     gui.choose(T("role.x"), option_label("UCLA", "scale"), options=stage36_options())
-    gui.click(T("pick.all_scale", count=9), control_type="Button")
+    pick_all_quantitative(gui, 9)
     gui.check(option_label("Age", "scale"), False)
     gui.click(T("rec.use_instead"), control_type="Button", index=0)   # Spearman
     gui.click(regex="^" + re.escape(T("rec.run", method="")) + "Spearman",
@@ -2422,6 +2929,16 @@ def click_chip(gui: Gui, label: str) -> None:
     """A chip or tile: named by its label, sometimes followed by a tooltip."""
     gui.click(regex="^" + re.escape(label) + CHIP_END,
               control_type=("Button", "Text", "Group", "Custom"), page_only=True)
+
+
+def pick_all_quantitative(gui: Gui, count: int) -> None:
+    """Press "All quantitative (N)" and wait until the panel says N are
+    selected, as a person sees the boxes ticked before clearing one. CI run
+    50874100761 read the Age box 0.8 s after the press, while it was still
+    clear, so it was left alone; the program then ticked all ten, and the
+    analysis ran with 10 outcomes instead of 8."""
+    gui.click(T("pick.all_scale", count=count), control_type="Button")
+    gui.wait_text(T("vars.count", selected=count, total="").rstrip(), timeout=20)
 
 
 def journey_stage36_charts(gui: Gui, work: Path, journey: Journey) -> None:
@@ -2444,12 +2961,12 @@ def journey_stage36_charts(gui: Gui, work: Path, journey: Journey) -> None:
         click_chip(gui, T("goal.compare"))
         gui.choose(T("role.group"), option_label("UCLA_Level", "ordinal"),
                    options=stage36_options())
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
         # The recommendation (which needs the outcomes too) explains the small
         # groups before Run (D9).
-        gui.wait_text("fewer than five values", timeout=20)
+        gui.wait_text("only when every group has at least five values", timeout=20)
         # The method's own confirmations (engine wording, never pre-ticked).
         gui.check("I confirm the groups contain independent participants")
         gui.check("I reviewed the outcome distributions, outliers and group sizes")
@@ -2526,6 +3043,7 @@ def journey_stage36_groups(gui: Gui, work: Path, journey: Journey) -> None:
     accept_levels(gui, journey)
     with journey.step("the existing UCLA_Level is offered for UCLA"):
         nav(gui, "nav.data")
+        data_view(gui, "scales")           # groups from a scale: the Scales view (D14)
         gui.choose(T("groups.source"), "UCLA", options=["Age", "UCLA", *SCALES])
         gui.wait_text("UCLA_Level already groups UCLA", timeout=20)
     with journey.step("three quantile groups previewed, then created"):
@@ -2541,7 +3059,7 @@ def journey_stage36_groups(gui: Gui, work: Path, journey: Journey) -> None:
     title = T("task.title_compare", group="UCLA_groups", count=8)
     with journey.step("the eight scales by the new groups: one Kruskal–Wallis batch"):
         gui.click(T("groups.use_existing", name="UCLA_groups"), control_type="Button")
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
         gui.check("I confirm the groups contain independent participants")
@@ -2796,17 +3314,23 @@ def wait_any(gui: Gui, wanted: dict, timeout: float = 30, *, scroll: bool = True
     raise StepFailure(f"none of these appeared: {list(wanted)}")
 
 
-def shot_at(gui: Gui, element, title: str) -> Path | None:
+def shot_at(gui: Gui, element, title: str, *, box=None) -> Path | None:
     """A screenshot with ``element`` on screen (what is being verified, not
-    another part of the page), and a close-up of it next to it."""
-    with contextlib.suppress(Exception):
-        gui.scroll_into_view(element)
+    another part of the page), and a close-up of it next to it. ``box``
+    (left, top, right, bottom) is where the element is shown when UI
+    Automation reports it elsewhere (a row of an opened fold, see
+    fold_row_into_view); the page is then not scrolled again."""
+    if box is None:
+        with contextlib.suppress(Exception):
+            gui.scroll_into_view(element)
     path = gui.shot(title)
     with contextlib.suppress(Exception):
-        box = element.element_info.rectangle
+        if box is None:
+            rect = element.element_info.rectangle
+            box = (rect.left, rect.top, rect.right, rect.bottom)
         left, top, right, bottom = gui.window_box()
-        crop = (max(box.left - 160, left) - left, max(box.top - 90, top) - top,
-                min(box.right + 160, right) - left, min(box.bottom + 90, bottom) - top)
+        crop = (max(box[0] - 160, left) - left, max(box[1] - 90, top) - top,
+                min(box[2] + 160, right) - left, min(box[3] + 90, bottom) - top)
         gui.grab().crop(crop).save(path.with_name(path.stem + "-closeup.png"))
     return path
 
@@ -2847,6 +3371,24 @@ def column_cell(gui: Gui, header_anchor, header: str, row_anchor) -> str | None:
     if header in names and len(names) == len(values):
         return values[names.index(header)]
     return None
+
+
+def cell_after(gui: Gui, label: str, timeout: float = 20) -> tuple[str | None, list[str]]:
+    """The text of the cell after the cell ``label`` in its table row, and
+    the row from the label on, as UI Automation lists the page: a row's
+    cells left to right, or a merged row's lines (see row_cells). Screen
+    positions are not used, so a row of an opened fold is read with its own
+    cells (see fold_row_into_view). Waits for the label without scrolling."""
+    deadline = time.monotonic() + timeout
+    while True:
+        lines = [line for _, text in screen_texts(gui)
+                 for line in text.split("\n") if line.strip()]
+        if label in lines[:-1]:
+            at = lines.index(label)
+            return lines[at + 1], lines[at:at + 4]
+        if time.monotonic() > deadline:
+            return None, []
+        time.sleep(0.5)
 
 
 def toggle_state(element):
@@ -2984,8 +3526,9 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
         for confirmation in scale_check_confirmations():
             gui.check(confirmation)
         gui.click(regex="^" + re.escape(T("rec.run", method="")), control_type="Button")
-        # The result opens at its summary; its export buttons lie below two
-        # tables (145 and 10 rows), beyond what Gui.wait_text scrolls to.
+        # The result opens at its summary view (SAI Phase 3); its two tables
+        # (145 and 10 rows) are the Tables view, opened below, where the 145
+        # verified estimates are folded above the item table (D16).
         find_text(gui, regex=SUMMARY.pattern, timeout=300, first="up")
     with journey.step("Cronbach's α and McDonald's ω as the driver computes them"):
         element, text = find_text(gui, regex=SUMMARY.pattern, timeout=60, first="up")
@@ -3003,15 +3546,22 @@ def journey_psychometrics(gui: Gui, work: Path, journey: Journey) -> None:
         shot_at(gui, element, "alpha and omega")
     label = f"{ALPHA_IF_DELETED}: {ALPHA_ITEM}"
     with journey.step(f"verified estimates: {label} as the driver computes it"):
-        row, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(label)}(?:\n|$)", timeout=150,
-                           moves=90)
-        cells = [text for _, text in row_cells(gui, row)]
-        journey.facts["verified_estimate_row"] = cells
-        value = cells[cells.index(label) + 1] if label in cells[:-1] else None
+        result_view(gui, "tables")
+        header, first_row = open_verified_estimates(gui)
+        # Its row in the tree's order, not by screen position: see
+        # fold_row_into_view (the CI run of 3a7aade read this row with the
+        # cells of the item table's ZEP04 row).
+        value, shown = cell_after(gui, label)
+        journey.facts["verified_estimate_row"] = shown
         expect(value is not None and same_as_shown(expected["alpha_if_deleted"], value),
                f"{label} shown as {value!r}; the driver's numpy value "
                f"{expected['alpha_if_deleted']:.4f}")
-        shot_at(gui, row, "alpha if deleted, verified estimates")
+        row = gui.query(label)[0]
+        shot_at(gui, row, "alpha if deleted, verified estimates",
+                box=fold_row_into_view(gui, header, first_row, row))
+        # Closed again, as a person leaves it once the line is read: the item
+        # table below is then where UI Automation reports it.
+        journey.facts["verified_estimates_closed"] = close_verified_estimates(gui, header)
     with journey.step(f"the α-if-item-deleted table: {ALPHA_ITEM} as the driver computes it"):
         find_text(gui, item_table_title(expected), timeout=180, moves=120)
         header, _ = find_text(gui, regex=rf"(?:^|\n){re.escape(ALPHA_IF_DELETED)}(?:\n|$)",
@@ -3178,7 +3728,7 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         gui.stop()
         gui.start()
     with journey.step("after the restart the unfinished review is offered"):
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         element, _ = find_text(gui, texts["offer"])
         shot_at(gui, element, "unfinished review offered")
     with journey.step("the same PDF opened again: the saved review comes back"):
@@ -3213,7 +3763,7 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         # status line and its Discard are found as the restored text was.
         gui.stop()
         gui.start()
-        nav(gui, "nav.questionnaires")
+        questionnaires(gui)
         find_text(gui, texts["offer"])
         gui.click(texts["offer"], control_type=("Button", "Text"))
         gui.wait_text(texts["read"], timeout=600, scroll=False)
@@ -3642,10 +4192,14 @@ CONFIRMATIONS_PROJECT = "Fictional confirmations study"
 REPORT_PROJECT = "Fictional report composition"
 SECOND_REPORT_PROJECT = "Fictional second study"
 DESCRIPTIVE_UCLA = "Descriptive: UCLA"                     # the describe result's title
+# D35: the same two results as a Latvian report names them, in that order.
+TITLES_LV = ["Aprakstošā statistika: UCLA", "Spīrmena ρ: UCLA ar citiem mainīgajiem (skaits: 8)"]
 REPORT_TITLE = "Fictional loneliness study"
 REPORT_NOTE = "Fictional reading: loneliness goes with more cautious action."
 LEFT_OUT = "limitations"                                  # the section left out (research_report)
 REPORT_LANGUAGES = ["English", "Latviešu", "Русский"]       # the report language dropdown
+REPORT_LAYOUTS = ("apa7", "thesis", "own")                  # the layout dropdown (D37)
+PROGRAMME = "du-psychology-2023"                              # its requirements (D38)
 
 
 def run_button() -> str:
@@ -3724,10 +4278,10 @@ def journey_confirmations(gui: Gui, work: Path, journey: Journey) -> None:
         click_chip(gui, T("goal.compare"))
         gui.choose(T("role.group"), option_label("UCLA_Level", "ordinal"),
                    options=stage36_options())
-        gui.click(T("pick.all_scale", count=10), control_type="Button")
+        pick_all_quantitative(gui, 10)
         gui.check(option_label("Age", "scale"), False)
         gui.check(option_label("UCLA", "scale"), False)
-        gui.wait_text("fewer than five values", timeout=20)
+        gui.wait_text("only when every group has at least five values", timeout=20)
         gui.check(design)
         gui.check(data)
         gui.click(regex=run_button(), control_type="Button")
@@ -3838,6 +4392,27 @@ def section_box(gui: Gui, language: str, key: str = LEFT_OUT):
     return box
 
 
+def result_view(gui: Gui, name: str) -> None:
+    """Show one view of the open result (SAI Phase 3): ``summary``,
+    ``tables``, ``checks``, ``report`` or ``provenance``. A result shown for
+    the first time opens at its summary; going back to one keeps the view."""
+    from workspace_analyze import ResultsPage
+
+    gui.click(regex=segment(T(ResultsPage.VIEWS[name])), control_type="Button")
+    time.sleep(0.8)
+
+
+def data_view(gui: Gui, name: str) -> None:
+    """Show one view of the Data page (SAI Phase 3, D14): ``variables``,
+    ``scales`` (with the groups from a scale), ``preview`` (with the import
+    options), ``prepare`` or ``export``. A dataset opens at its variables;
+    the page keeps the view chosen."""
+    from workspace_shell import DataPage
+
+    gui.click(regex=segment(T(DataPage.VIEWS[name])), control_type="Button")
+    time.sleep(0.8)
+
+
 def open_interpretation(gui: Gui) -> None:
     """Open a result's Interpretation section (it holds the researcher's
     note), unless it is open already: a click on an open section closes it.
@@ -3867,6 +4442,91 @@ def open_interpretation(gui: Gui) -> None:
                 Gui.activate(header)
         time.sleep(1.0)
     raise StepFailure("the Interpretation section did not open")
+
+
+VERIFIED_ESTIMATES = re.escape(": verified estimates") + r"(\n|$)"
+
+
+def fold_rows(gui: Gui, wait: float):
+    """The column header *Parameter* of the open fold of verified estimates
+    (None: it is closed), looked up in the tree, not on screen: see
+    fold_row_into_view. The method's own tables name their columns
+    otherwise, and a closed fold builds none of its rows."""
+    deadline = time.monotonic() + wait
+    while True:
+        found = gui.query("Parameter")
+        if found or time.monotonic() > deadline:
+            return found[0] if found else None
+        time.sleep(0.5)
+
+
+def open_verified_estimates(gui: Gui) -> tuple[object, object]:
+    """Open the folded list of verified estimates in the result's Tables view
+    (SAI Phase 3, D16: a list of more than 30 rows, above the method's own
+    tables, is folded under its number and title), unless it is open
+    already: a click on an open section closes it. Returns its header and
+    its table's first row, the column header *Parameter*."""
+    header, _ = find_text(gui, regex=VERIFIED_ESTIMATES, first="up")
+    for attempt in range(3):
+        first_row = fold_rows(gui, wait=1 if attempt == 0 else 6)
+        if first_row is not None:
+            return header, first_row
+        header, _ = find_text(gui, regex=VERIFIED_ESTIMATES, first="up")
+        if not gui.clickable(header):
+            raise StepFailure("the verified estimates' header cannot be scrolled into view")
+        if attempt == 0:
+            header.click_input()
+        else:
+            try:
+                header.expand()
+            except Exception:
+                Gui.activate(header)
+        time.sleep(1.0)
+    first_row = fold_rows(gui, wait=6)
+    if first_row is None:
+        raise StepFailure("the verified estimates did not open")
+    return header, first_row
+
+
+def fold_row_into_view(gui: Gui, header, first_row, row) -> tuple[int, int, int, int] | None:
+    """Scroll ``row``, a row of the open fold under ``header`` whose first
+    row is ``first_row``, onto the screen; returns where it is shown (left,
+    top, right, bottom), or None.
+
+    UI Automation keeps reporting the rows of an open fold (an
+    ExpansionTile) where they were when it opened, however the page
+    scrolls, while its header and everything outside it move with the page.
+    In the CI run of 3a7aade the row "α if deleted: ZEP04" was reported
+    about 6,000 px below where it was shown, level with the item table's
+    ZEP04 row, and was read with that row's cells. The rows keep their
+    distances from one another and the first row starts where the header
+    ends, so the header places a row (also once the positions are right)."""
+    with contextlib.suppress(Exception):
+        own, first = row.element_info.rectangle, first_row.element_info.rectangle
+        below, height = own.top - first.top, own.height()
+        _, top, _, bottom = gui.content_box()
+        lowest = (gui.footer_top() or bottom) - 20 - height
+        for _ in range(60):
+            shown = header.element_info.rectangle.bottom + below
+            if top + 40 <= shown <= lowest:
+                return own.left, shown, own.right, shown + height
+            gui.wheel(-2 if shown > lowest else 2)
+    return None
+
+
+def close_verified_estimates(gui: Gui, header) -> bool:
+    """Close the fold opened by open_verified_estimates with a click on its
+    header (it moves with the page); True once its rows have left the tree."""
+    if fold_rows(gui, wait=0) is not None:
+        gui.scroll_into_view(header)
+        if gui.clickable(header):
+            header.click_input()
+    deadline = time.monotonic() + 10
+    while fold_rows(gui, wait=0) is not None:
+        if time.monotonic() > deadline:
+            return False
+        time.sleep(0.5)
+    return True
 
 
 def saved_entries(gui: Gui, title: str, method: str, wait: float = 15) -> dict:
@@ -3917,6 +4577,59 @@ def report_order(path: Path, language: str) -> dict[str, list[str]]:
     return order
 
 
+def word_layout(document) -> dict:
+    """The margins in millimetres, the line spacing and what stands under
+    each figure of a Word file (D37)."""
+    from docx.oxml.ns import qn
+    from report_layout import SIDES
+
+    lines = document.paragraphs
+    return {"margins": [round(getattr(document.sections[0], f"{side}_margin").mm, 1)
+                        for side in SIDES],
+            "spacing": document.styles["Normal"].paragraph_format.line_spacing,
+            "below": [after.text for line, after in zip(lines, lines[1:])
+                      if line._p.findall(".//" + qn("w:drawing"))]}
+
+
+def programme_choices() -> list[str]:
+    """The list *Requirements of my programme* as an English interface has it."""
+    import requirement_profiles as rp
+
+    return [T("reports.programme.none"), *(p.name("en") for p in rp.offered())]
+
+
+def word_pictures(document) -> list[bytes]:
+    return [part.blob for part in document.part.package.iter_parts()
+            if str(part.partname).startswith("/word/media/")]
+
+
+def pictures_in_colour(document) -> list[bool]:
+    """Of each picture of a Word file, whether it has a colour (D38)."""
+    from io import BytesIO
+
+    from PIL import Image
+
+    found = []
+    for blob in word_pictures(document):
+        with Image.open(BytesIO(blob)) as picture:
+            red, green, blue = picture.convert("RGB").split()
+            found.append(not red.tobytes() == green.tobytes() == blue.tobytes())
+    return found
+
+
+def letters_of_pictures(document) -> list[float]:
+    """Of each picture of a Word file, the size of its smallest letters in
+    points (D39): what the file says and the width the document gives it."""
+    from figure_page import size_of, smallest_letters
+
+    pictures, shapes = word_pictures(document), document.inline_shapes
+    widths = {shape._inline.graphic.graphicData.pic.blipFill.blip.embed: shape.width.inches
+              for shape in shapes}
+    blobs = {document.part.related_parts[embed].blob: width for embed, width in widths.items()}
+    return [round((smallest_letters(blob) or 0) * blobs[blob] / (size_of(blob) or (1, 1))[0], 1)
+            for blob in pictures]
+
+
 def report_checks(batch: str) -> dict[str, str]:
     """The batch result's first assumption check (reviewed) and its second
     (left open), as the Latvian report writes them."""
@@ -3936,10 +4649,13 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     restart, the composition is kept). Two results go into the report and
     their order is changed with the Reports page's own Move up; the batch
     result gets a researcher's note and one assumption check reviewed; the
-    report gets a title, one section left out and Latvian. After a restart
-    all of it is back, and the Word report has the results in that order,
-    the title, no left-out section and the reviewed check marked in
-    Latvian. A second project created in the hub shows none of it.
+    report gets a title, one section left out, Latvian and the layout of a
+    thesis (D37). After a restart all of it is back, and the Word report has
+    the results in that order, the title, no left-out section, the reviewed
+    check marked in Latvian, the margins of the layout and the titles of the
+    figures below them. Then a programme is chosen, and the next Word report
+    has the pages of its guide and no colour in its figures (D38). A second
+    project created in the hub shows none of it.
     tests/test_stage368_review_journeys.py walks the same flow."""
     import research_report as rr
     from stage36_fixtures import generator
@@ -3973,6 +4689,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the batch result: one check reviewed and a researcher's note"):
         press_in_row(gui, f"2. {batch}", T("reports.open_result"))
         gui.wait_text(batch, timeout=30)
+        result_view(gui, "checks")
         box = gui.check(checks["reviewed"])
         open_interpretation(gui)
         gui.type_into(T("results.notes"), REPORT_NOTE)
@@ -3999,6 +4716,19 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
                                              "language": "lv"},
                f"report settings saved in the project: {settings[-1:] or None}")
         shot_at(gui, box, "section left out")
+    with journey.step("the layout of a thesis for the Word file"):
+        from report_layout import SIDES, THESIS
+
+        gui.choose(T("reports.layout"), T("reports.layout.thesis.choice"),
+                   options=[T(f"reports.layout.{name}.choice") for name in REPORT_LAYOUTS],
+                   current=T("reports.layout.apa7.choice"))
+        element, _ = find_text(gui, T("reports.layout.thesis.hint"), exact=True, first="up")
+        (saved,) = project_query(gui, REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                                      "'report_settings' ORDER BY id DESC LIMIT 1")
+        journey.facts["saved_layout"] = json.loads(saved[0]).get("layout")
+        expect(journey.facts["saved_layout"] == THESIS.to_dict(),
+               f"the layout saved in the project: {saved[0]}")
+        shot_at(gui, element, "thesis layout")
     with journey.step("restart the program and open the project"):
         gui.stop()
         gui.start()
@@ -4010,6 +4740,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
         field = gui.find(T("reports.study_title"), control_type="Edit")
         journey.facts["title_after_restart"] = gui.value(field)
         expect(gui.value(field) == REPORT_TITLE, f"the study title: {gui.value(field)!r}")
+        find_text(gui, T("reports.layout.thesis.hint"), exact=True)       # its layout too
         box = section_box(gui, "lv")
         journey.facts["section_after_restart"] = {"text": element_text(gui, box),
                                                   "ticked": toggle_state(box)}
@@ -4023,6 +4754,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("after the restart: the note and the reviewed check are back"):
         press_in_row(gui, f"2. {batch}", T("reports.open_result"))
         gui.wait_text(batch, timeout=30)
+        result_view(gui, "checks")
         reviewed = toggle_state(gui.find(checks["reviewed"], control_type="CheckBox"))
         still_open = toggle_state(gui.find(checks["open"], control_type="CheckBox"))
         open_interpretation(gui)
@@ -4040,18 +4772,62 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the Word report: the chosen order, nothing left out shown"):
         order = report_order(path, "lv")
         journey.facts["word_report_order"] = order
-        expect(order.get("data_and_sample") == [DESCRIPTIVE_UCLA, batch]
-               and order.get("appendix") == [DESCRIPTIVE_UCLA, batch],
+        expect(order.get("data_and_sample") == TITLES_LV and order.get("appendix") == TITLES_LV,
                f"results in the Word report: {order}")
         from docx import Document
 
         document = Document(str(path))
         text = "\n".join(p.text for p in document.paragraphs)
+        expect(DESCRIPTIVE_UCLA not in text and batch not in text and "1. tabula" in text,
+               "the Latvian report names a result in English, or a table not as Latvian does")
         headings = [p.text for p in document.paragraphs if p.style.name.startswith("Heading")]
         journey.facts["word_report_headings"] = headings
         left_out = rr.text("lv", LEFT_OUT)
         expect(not any(left_out in heading for heading in headings) and left_out not in text,
                f"the left-out section {left_out!r} is in the report")
+        pages = word_layout(document)
+        journey.facts["word_report_layout"] = pages
+        expect(pages["margins"] == [getattr(THESIS, side) for side in SIDES]
+               and pages["spacing"] == THESIS.spacing
+               and pages["below"] == [f"{n}. attēls. {title}" for n, title in
+                                      enumerate(TITLES_LV, start=1)],
+               f"the layout of the Word report: {pages}")
+        expect(all(pictures_in_colour(document)), "a figure of the first report has no colour")
+        letters = letters_of_pictures(document)
+        journey.facts["letters"] = letters
+        expect(letters == [10.0] * len(TITLES_LV), f"the letters of the figures: {letters}")
+    with journey.step("the requirements of a programme fill in the settings"):
+        import requirement_profiles as rp
+
+        programme = rp.find(PROGRAMME)
+        gui.choose(T("reports.programme"), programme.name("en"), options=programme_choices(),
+                   current=T("reports.programme.none"))
+        element, _ = find_text(gui, T("reports.programme.hint", date=programme.read_on),
+                               exact=True, first="up")
+        (saved,) = project_query(gui, REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                                      "'report_settings' ORDER BY id DESC LIMIT 1")
+        saved = json.loads(saved[0])
+        journey.facts["saved_programme"] = saved
+        guide = programme.settings()["layout"]
+        expect(saved.get("programme") == {"id": PROGRAMME, "read_on": programme.read_on}
+               and saved.get("grey") is True and saved.get("layout") == guide.to_dict(),
+               f"the programme's settings saved in the project: {saved}")
+        shot_at(gui, element, "requirements of a programme")
+    path = work / "report_programme.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), path, kind="docx",
+                    contains=(REPORT_TITLE, REPORT_NOTE))
+    with journey.step("the Word report as the guide has it"):
+        document = Document(str(path))
+        pages, colours = word_layout(document), pictures_in_colour(document)
+        journey.facts["word_report_programme"] = {**pages, "colours": colours}
+        expect(pages["margins"] == [getattr(guide, side) for side in SIDES]
+               and pages["spacing"] == guide.spacing and len(pages["below"]) == len(TITLES_LV)
+               and all(line.startswith(f"{n}. attēls. ")
+                       for n, line in enumerate(pages["below"], start=1)),
+               f"the pages of the programme's Word report: {pages}")
+        expect(colours and not any(colours), f"figures in colour: {colours}")
+        letters = letters_of_pictures(document)
+        expect(letters == [10.0] * len(TITLES_LV), f"the letters of the figures: {letters}")
     # A second project, created in the hub (Home), with a result of its own.
     create_project(gui, journey, SECOND_REPORT_PROJECT)
     open_data(gui, journey, csv_path)
@@ -4065,6 +4841,7 @@ def journey_report_composition(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text(DESCRIPTIVE_UCLA, timeout=120)
         from interpretation_wizard import METHOD_PROFILES
 
+        result_view(gui, "checks")
         described = confirmation_states(gui, METHOD_PROFILES["descriptive"].assumptions)
         open_interpretation(gui)
         note = gui.value(gui.find(T("results.notes"), control_type="Edit"))
@@ -4095,7 +4872,7 @@ STAGE37_REASON = "Fictional: the p-values are two-sided; each sign is compared w
 
 
 def stage37_kinds() -> list[str]:
-    """The kinds of research question, as the plan's dropdown lists them."""
+    """The kinds of research question, as the plan's kind buttons show them."""
     from research_workflow import QUESTION_TYPES
 
     return [T(f"goal.{kind}") for kind in QUESTION_TYPES]
@@ -4176,7 +4953,9 @@ def journey_stage37_hypothesis(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("Q1: the research question and its kind"):
         gui.wait_text(T("plan.q.from_project"), timeout=20)    # Q1 is there by itself
         gui.type_into(T("plan.q.text", n=1), STAGE37_QUESTION)
-        gui.choose(T("plan.q.type"), T("goal.relate"), options=stage37_kinds())
+        # The kinds are buttons since SAI Phase 1 (AC-10): one click picks one.
+        gui.wait_text(T("plan.q.type"), timeout=10)
+        gui.click(T("goal.relate"), control_type=("Button", "Text"))
         gui.wait_text(T("next.add_hypothesis", q=1), timeout=20)
     with journey.step("H1: primary, less (one-sided)"):
         gui.click(T("next.add_hypothesis_button", q=1), control_type="Button")
@@ -4206,7 +4985,7 @@ def journey_stage37_hypothesis(gui: Gui, work: Path, journey: Journey) -> None:
         expect(record_count() == 1, "the link of the task to H1 was not recorded")
     with journey.step("UCLA with the eight scales, Spearman, Run"):
         gui.choose(T("role.x"), option_label("UCLA", "scale"), options=stage36_options())
-        gui.click(T("pick.all_scale", count=9), control_type="Button")
+        pick_all_quantitative(gui, 9)
         gui.check(option_label("Age", "scale"), False)
         gui.click(T("rec.use_instead"), control_type="Button", index=0)   # Spearman
         gui.click(regex="^" + re.escape(T("rec.run", method="")) + "Spearman",
@@ -4450,6 +5229,10 @@ def journey_export_data(gui: Gui, work: Path, journey: Journey) -> None:
     open_data(gui, journey, csv_path)
     with journey.step("the Export card offers a copy of the data first"):
         nav(gui, "nav.data")
+        # SAI Phase 3 (D14): Export is a view of the Data page, one click
+        # away (it was below the 98-row dictionary, the scales, the groups,
+        # the preview and the preparation).
+        data_view(gui, "export")
         gui.wait_text(T("export.title.data"))
         gui.find(T("export.save.xlsx"), control_type=("Button", "Text"))
     options = export_options()
@@ -4678,7 +5461,8 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
     classic interface and not "Open the preview". The classic interface is
     one click away (the sidebar) and the classic Home leads back. Chosen in
     Settings as the start interface, the classic interface opens at the next
-    start; the choice is in the settings file. The workspace is chosen again
+    start, and at the one after (SAI Phase 6, D27: both are timed); the
+    choice is in the settings file. The workspace is chosen again
     at the end. tests/test_stage37_shell_journeys.py walks the same flow."""
     previous = gui.start_ui
     gui.start_ui = None
@@ -4695,8 +5479,13 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
             gui.find(T("nav.classic"), control_type=("Button", "Text"), scroll=False)
             gui.shot("the research workspace at start")
         with journey.step("the classic interface is one click away"):
+            # The first open imports and builds the classic interface beside
+            # the workspace (SAI Phase 6, D20): the work a start used to do,
+            # for which a start is given 300 s.
+            clicked = time.monotonic()
             gui.click(T("nav.classic"), control_type=("Button", "Text"))
-            gui.wait_text(CLASSIC_BANNER, timeout=30, scroll=False)
+            gui.wait_text(CLASSIC_BANNER, timeout=120, scroll=False)
+            journey.facts["classic_first_open_seconds"] = round(time.monotonic() - clicked, 1)
             gui.find(CLASSIC_OPEN_WORKSPACE, control_type="Button", scroll=False)
             gui.shot("classic interface")
         with journey.step("and the classic Home leads back to the workspace"):
@@ -4714,9 +5503,22 @@ def journey_startup_workspace(gui: Gui, work: Path, journey: Journey) -> None:
             expect(saved == "classic", f"start interface saved: {saved!r}")
         with journey.step("the next start opens the classic interface"):
             gui.stop()
+            started = time.monotonic()
             gui.start(ready=CLASSIC_OPEN_WORKSPACE)
+            journey.facts["classic_start_seconds"] = [round(time.monotonic() - started, 1)]
             expect(gui.has_text(CLASSIC_BANNER), "the classic Home is not shown")
             gui.shot("classic interface at start")
+        with journey.step("and again: a second classic start in the same job"):
+            # SAI Phase 6 (D20, D27): the job's one classic start was slower
+            # after D20 (3.756 s instead of 2.479 s in startup.log). A second
+            # start shows whether the first was slow because it was the first
+            # of the job to read the classic interface's modules.
+            gui.stop()
+            started = time.monotonic()
+            gui.start(ready=CLASSIC_OPEN_WORKSPACE)
+            journey.facts["classic_start_seconds"].append(
+                round(time.monotonic() - started, 1))
+            expect(gui.has_text(CLASSIC_BANNER), "the classic Home is not shown")
         with journey.step("the research workspace as the start interface again"):
             gui.click(CLASSIC_OPEN_WORKSPACE, control_type="Button")
             gui.find(T("project.create"), timeout=30, scroll=False, visible=False)
@@ -4905,6 +5707,7 @@ def scales_register_steps(gui: Gui, journey: Journey, offered: int) -> None:
     """The scales register on the Data page, clicked with the mouse."""
     with journey.step("scales register: a scale added, named and its items searched"):
         nav(gui, "nav.data")
+        data_view(gui, "scales")           # the register: the Scales view (D14)
         find_text(gui, T("scales.add"), exact=True, control_type="Button", timeout=60,
                   moves=80)
         gui.click(T("scales.add"), control_type="Button")
@@ -5009,8 +5812,9 @@ def journey_variable_picker(gui: Gui, work: Path, journey: Journey) -> None:
     open_data(gui, journey, csv_path)
     with journey.step("confirm the measurement levels of the 98 variables"):
         nav(gui, "nav.data")
-        # The bulk acceptance sits below the 98-row dictionary (≈ 5,500 px):
-        # further than Gui.find scrolls.
+        # The bulk acceptance was once below the 98-row dictionary (≈ 5,500 px),
+        # further than Gui.find scrolls. Since D23 a dictionary in pages has it
+        # in the bar below the page, in view; the long search finds it at once.
         find_text(gui, T("data.accept_confirm"), exact=True, control_type="CheckBox",
                   timeout=180, moves=80)
         gui.check(T("data.accept_confirm"))
@@ -5100,6 +5904,280 @@ def journey_variable_picker(gui: Gui, work: Path, journey: Journey) -> None:
     scales_register_steps(gui, journey, offered)
 
 
+# ================================= D42: questions with several answers
+# tests/test_several_answers_journey.py runs this journey on the harness.
+ANSWERS_PROJECT = "Fictional several answers study"
+IMPROVE = "What should we improve?"
+SERVICES = "Which of our services have you used?"
+ANSWERS_CONFIRM = ("I compared the columns, the answers and their codes with the question: "
+                   "they are the answers to one question")
+ANSWER_COLUMNS = ["Answer", "n", "% of responses", "% of respondents", "Individual 95% CI"]
+
+
+def answers_files(work: Path) -> tuple[Path, Path]:
+    """The synthetic students (with the codebook beside them, which holds
+    their two questions) and customers of examples/, in a folder of their own."""
+    folder = work / "several-answers"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in ("sample_students.csv", "sample_students_codebook.json", "sample_customers.csv"):
+        shutil.copy(ROOT / "examples" / name, folder / name)
+    return folder / "sample_students.csv", folder / "sample_customers.csv"
+
+
+def answer_rows(path: Path) -> list[dict]:
+    from csv import DictReader
+
+    return list(DictReader(path.read_text(encoding="utf-8-sig").splitlines()))
+
+
+def cell_answers(cell: str) -> list[str]:
+    """The answers of one cell: "Shop, Delivery (courier, parcel locker)" are
+    two, because a comma in brackets belongs to the answer."""
+    return [part.strip() for part in re.split(r",(?![^(]*\))", cell) if part.strip()]
+
+
+def count_answers_here(ticks: list[dict | None], answers: list[str], *, rows: int) -> dict:
+    """A question counted by this driver, not by the program. ``ticks`` has
+    for each person who was asked whether each answer was selected (None: no
+    answer to the question)."""
+    given = [person for person in ticks if person is not None]
+    n = {answer: sum(person[answer] for person in given) for answer in answers}
+    return {"n": n, "responses": sum(n.values()),
+            "people": {"rows": rows, "asked": len(ticks), "incomplete": 0,
+                       "no_answer": len(ticks) - len(given), "answered": len(given),
+                       "nothing": sum(not any(person.values()) for person in given)}}
+
+
+def student_questions(path: Path, programme: str | None = None) -> dict[str, dict]:
+    """The students' two questions, counted here from the CSV (of one
+    programme only); which column is which answer is read from the codebook
+    beside it. Whoever selected only "None of these" selected nothing."""
+    book = json.loads(path.with_name(path.stem + "_codebook.json").read_text(encoding="utf-8"))
+    rows = [r for r in answer_rows(path) if programme in (None, r["programme"])]
+    found = {}
+    for question in book["response_sets"]:
+        columns = {a["column"]: a["label"] for a in question["answers"]
+                   if a["code"] != question["none_answer"]}
+        asked, ticks = question["asked"], []
+        for row in rows:
+            if asked and row[asked["column"]] != asked["value"]:
+                continue
+            codes = [row[c] for c in question["columns"]]
+            expect(all(codes) or not any(codes), f"an incomplete row in {path.name}: {codes}")
+            ticks.append({label: row[c] == "1" for c, label in columns.items()}
+                         if any(codes) else None)
+        found[question["label"]] = count_answers_here(ticks, list(columns.values()),
+                                                      rows=len(rows))
+    return found
+
+
+def customer_questions(path: Path) -> dict[str, dict]:
+    """The customers' two questions: a column for each thing to improve,
+    empty where it was not ticked (every customer saw the question, so an
+    empty row is a customer who ticks nothing), and all services in one cell."""
+    rows = answer_rows(path)
+    ticked = {c: c[len(IMPROVE) + 2:-1] for c in rows[0] if c.startswith(IMPROVE + " [")}
+    services = sorted({a for row in rows for a in cell_answers(row[SERVICES])})
+    return {
+        IMPROVE: {**count_answers_here(
+            [{label: bool(row[c]) for c, label in ticked.items()} for row in rows],
+            list(ticked.values()), rows=len(rows)),
+            "columns": list(ticked), "blank": sum(not any(row[c] for c in ticked) for row in rows)},
+        SERVICES: count_answers_here(
+            [dict.fromkeys(services, False) | dict.fromkeys(cell_answers(row[SERVICES]), True)
+             if row[SERVICES] else None for row in rows], services, rows=len(rows))}
+
+
+def wilson_here(k: int, n: int) -> str:
+    """Wilson's 95% interval (1927) for ``k`` of ``n``, in percent."""
+    z = 1.959963984540054
+    p, d = k / n, 1 + z * z / n
+    middle = (p + z * z / (2 * n)) / d
+    half = z / d * (p * (1 - p) / n + z * z / (4 * n * n)) ** 0.5
+    return f"[{100 * (middle - half):.1f}, {100 * (middle + half):.1f}]"
+
+
+def expected_answers(count: dict) -> list[list[str]]:
+    """The rows of the table of the answers, made from this driver's count."""
+    people, responses = count["people"]["answered"], count["responses"]
+    rows = [[answer, str(k), f"{100 * k / responses:.1f}", f"{100 * k / people:.1f}",
+             wilson_here(k, people)] for answer, k in count["n"].items()]
+    rows.append(["Total", str(responses), "100.0", f"{100 * responses / people:.1f}", "—"])
+    nothing = count["people"]["nothing"]
+    if nothing:
+        rows.append(["Nothing selected", str(nothing), "—", f"{100 * nothing / people:.1f}",
+                     wilson_here(nothing, people)])
+    return rows
+
+
+def expected_by_programme(path: Path, question: str) -> list[list[str]]:
+    """The table with every number of every programme: each programme counted
+    here as if the others were not in the file."""
+    everyone = student_questions(path)[question]
+    names = sorted({row["programme"] for row in answer_rows(path)})
+    counts = {name: student_questions(path, name)[question] for name in names}
+    lines = [*everyone["n"], *(["Nothing selected"] if everyone["people"]["nothing"] else [])]
+    table = []
+    for line in lines:
+        for name, count in counts.items():
+            k, n = count["n"].get(line, count["people"]["nothing"]), count["people"]["answered"]
+            table.append([line, name, str(k), f"{100 * k / n:.1f}", wilson_here(k, n)])
+    return table
+
+
+def check_stored_programmes(gui: Gui, path: Path, questions) -> dict:
+    """The project's results for each programme are what this driver counted."""
+    stored = {title: json.loads(tables)[-1] for title, tables in project_query(
+        gui, ANSWERS_PROJECT, "SELECT title, tables FROM runs WHERE method = 'multiple_response'")}
+    for question in questions:
+        table, wanted = stored.get(f"{answers_title(question)}, by “programme”"), \
+            expected_by_programme(path, question)
+        expect(table is not None, f"no result by programme of {question!r}: {sorted(stored)}")
+        expect(table["rows"] == wanted, f"stored by programme for {question!r}: {table['rows']}; "
+                                        f"counted here: {wanted}")
+    return {question: len(expected_by_programme(path, question)) for question in questions}
+
+
+def answers_title(question: str) -> str:
+    return f"Answers to “{question}”"
+
+
+def answers_state(count: dict) -> str:
+    return T("answers.state.counted", answered=count["people"]["answered"],
+             responses=count["responses"])
+
+
+def check_stored_answers(gui: Gui, questions: dict[str, dict]) -> dict:
+    """What the project's database holds is what this driver counted."""
+    stored = {title: json.loads(tables)[0] for title, tables in project_query(
+        gui, ANSWERS_PROJECT, "SELECT title, tables FROM runs WHERE method = 'multiple_response'")}
+    for question, count in questions.items():
+        table = stored.get(answers_title(question))
+        expect(table is not None, f"no stored result of {question!r}: {sorted(stored)}")
+        expect(table["columns"] == ANSWER_COLUMNS and table["rows"] == expected_answers(count),
+               f"stored for {question!r}: {table['rows']}; counted here: {expected_answers(count)}")
+    return {q: c["n"] for q, c in questions.items()}
+
+
+def check_answers_report(path: Path, questions: dict[str, dict]) -> None:
+    """The Word file has the table of each question, with the driver's numbers."""
+    tables = [t[1:] for t in docx_tables(path) if t and t[0] == ANSWER_COLUMNS]
+    wanted = [expected_answers(count) for count in questions.values()]
+    expect(tables == wanted, f"{path.name} has {tables}; counted here: {wanted}")
+
+
+def confirm_answers(gui: Gui, count: dict) -> None:
+    """In the open editor: the way from the rows to the base as counted here,
+    then the researcher's confirmation, at the editor's end. The question's
+    state and *Close* are above the whole form, at the top of the page. With
+    the editor closed the questions stand one below the other, so the
+    ``index``-th button of a name belongs to the ``index``-th question."""
+    gui.wait_text(T("answers.preview", **count["people"]))
+    gui.check(ANSWERS_CONFIRM)
+    to_top(gui, "nav.data")
+    gui.wait_text(T("answers.state.ready", answered=count["people"]["answered"],
+                    asked=count["people"]["asked"]))
+    # *Close* of the page, not of the window: only inside the page.
+    with gui.within(gui.content_box()):
+        gui.click(T("scales.close"), control_type="Button")
+
+
+def count_all_answers(gui: Gui, journey: Journey, questions: dict[str, dict]) -> None:
+    with journey.step(f"count the answers of {len(questions)} questions"):
+        gui.click(T("answers.count_all", count=len(questions)), control_type="Button")
+        gui.wait_text(T("answers.counted", count=len(questions)), timeout=60)
+        for count in questions.values():
+            gui.wait_text(answers_state(count))
+        journey.facts.setdefault("counted_here", {}).update(check_stored_answers(gui, questions))
+
+
+def journey_several_answers(gui: Gui, work: Path, journey: Journey) -> None:
+    """D42 on the packaged program: questions that allow several answers.
+    The students' two questions come with their codebook, are compared and
+    confirmed, counted, opened on Results, exported to Word and counted again
+    for each programme. The
+    customers' columns are taken as one question, with what an empty row
+    means chosen by the researcher, and a cell with several answers becomes
+    columns. Each number on the page, in the project's database and in the
+    Word file is compared with a count that this driver makes from the CSV
+    itself; after a restart the questions and their results are back."""
+    students, customers = answers_files(work)
+    create_project(gui, journey, ANSWERS_PROJECT)
+    open_data(gui, journey, students)
+    questions = student_questions(students)
+    with journey.step("the codebook's two questions wait for the researcher"):
+        nav(gui, "nav.data")
+        data_view(gui, "answers")
+        for question in questions:
+            gui.wait_text(question)
+        gui.wait_text(T("answers.source.codebook"))
+        gui.wait_text(T("answers.state.confirm"))
+    for index, (question, count) in enumerate(questions.items()):
+        with journey.step(f"compare and confirm “{question}”"):
+            gui.click(T("scales.edit"), control_type="Button", index=index)
+            confirm_answers(gui, count)
+    count_all_answers(gui, journey, questions)
+    for index, (question, count) in enumerate(questions.items()):
+        with journey.step(f"Results: “{question}”, into the report"):
+            nav(gui, "nav.data")
+            gui.click(T("scales.open_result"), control_type="Button", index=index)
+            gui.wait_text(answers_title(question), timeout=30)
+            most = max(count["n"], key=count["n"].get)
+            share = f"{most} ({100 * count['n'][most] / count['people']['answered']:.1f}%)"
+            element, _ = find_text(gui, share, timeout=30)
+            shot_at(gui, element, f"the answers to {question}")
+            find_text(gui, T("results.add_report"), exact=True, first="up")
+            gui.click(T("results.add_report"), control_type="Button")
+            gui.find(T("results.in_report"), control_type="Button", timeout=20)
+    nav(gui, "nav.reports")
+    report = work / "several_answers.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), report, kind="docx",
+                    contains=tuple(answers_title(q) for q in questions))
+    with journey.step("the Word report has the numbers counted here"):
+        check_answers_report(report, questions)
+    nav(gui, "nav.data")
+    data_view(gui, "variables")              # the page keeps the view chosen last
+    accept_levels(gui, journey)
+    with journey.step("the same questions for each programme, side by side"):
+        data_view(gui, "answers")
+        none = T("answers.by_groups.none")
+        gui.choose(T("answers.by_groups"), "programme", options=[none, "programme", "works"],
+                   current=none)
+        gui.click(T("answers.count_all", count=len(questions)), control_type="Button")
+        gui.wait_text(T("answers.counted", count=len(questions)), timeout=60)
+        journey.facts["numbers_by_programme"] = check_stored_programmes(gui, students, questions)
+    open_data(gui, journey, customers)
+    asked = customer_questions(customers)
+    with journey.step("columns that look like one question: the researcher says what they are"):
+        improve = asked[IMPROVE]
+        data_view(gui, "answers")
+        expect(not gui.has_text(T("answers.counted", count=len(questions))),
+               f"with {customers.name} open, the page says what was counted in {students.name}")
+        gui.click(T("answers.suggest_row", first=improve["columns"][0],
+                    last=improve["columns"][-1], count=len(improve["columns"])),
+                  control_type="Button")
+        meanings = [T("answers.means.none"), T("answers.means.missing")]
+        gui.choose(T("answers.empty", count=improve["blank"]), meanings[0], options=meanings,
+                   current=meanings[1])
+        confirm_answers(gui, improve)
+    with journey.step("several answers in one cell become columns"):
+        services = asked[SERVICES]
+        gui.click(T("answers.split_use"), control_type="Button")
+        gui.wait_text(T("answers.split_done", count=len(services["n"]), name=SERVICES), timeout=30)
+        confirm_answers(gui, services)
+    count_all_answers(gui, journey, asked)
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, ANSWERS_PROJECT)
+    with journey.step("after the restart: the questions, confirmed and counted, are back"):
+        nav(gui, "nav.data")
+        data_view(gui, "answers")
+        for count in asked.values():
+            gui.wait_text(answers_state(count), timeout=60)
+        check_stored_answers(gui, {**questions, **asked})
+
+
 # Journeys that prepare the machine and start the program themselves.
 STARTS_ITSELF = {"legacy-migration", "installed-reopen", "update-a-to-b"}
 
@@ -5110,6 +6188,102 @@ INSTALLED_JOURNEYS = {
     "update-refusals": journey_update_refusals,
     "update-a-to-b": journey_update_a_to_b,
 }
+
+
+PORTABLE = "Fictional stress study"
+PORTABLE_ITEM = "How tense were you yesterday (fictional)?"
+
+
+def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> None:
+    """D45 and D46 on the packaged program: a questionnaire with a rule, three
+    pages and a scale with a reverse-scored item is built, looked at in its
+    four views, published and saved as a file. After a restart the file is
+    opened as a draft, the program waits for the researcher's own
+    confirmations, and publishing makes the second version. The driver reads
+    the file and the storage itself: the first version did not change."""
+    import questionnaire_file as qf
+    from survey_storage import list_surveys
+
+    root = data_folder(gui) / "surveys"
+    before = {s.survey_id for s in list_surveys(root)}
+    path = work / "stress.questionnaire.json"
+    path.unlink(missing_ok=True)
+    with journey.step("Build: a template, its title, the wording of question 6"):
+        questionnaires(gui)
+        gui.click(T("q.template.use"), control_type=("Button", "Text"))
+        gui.type_into(T("q.survey_title"), PORTABLE)
+        gui.wait_text(T("q.position", number=1, count=8))
+        for _ in range(5):
+            gui.click(T("q.next"), control_type=ICON)
+        gui.wait_text(T("q.position", number=6, count=8))
+        gui.type_into(T("q.prompt"), PORTABLE_ITEM)
+        gui.wait_text(T("q.state.saved"))
+    with journey.step("Logic: the rule in words, with the names of its questions"):
+        gui.click(T("q.mode.logic"), control_type="Button")
+        gui.wait_text(T("q.logic.title"))
+        gui.wait_text("5. Years in current employment")
+        gui.wait_text("4. Are you currently employed?")
+    with journey.step("Preview at the width of a phone: a trial that saves nothing"):
+        gui.click(T("q.mode.preview"), control_type="Button")
+        gui.click(T("q.preview_phone"), control_type="Button")
+        gui.wait_text(T("q.preview.note"))
+        gui.wait_text(PORTABLE_ITEM)
+    with journey.step("publish it"):
+        gui.click(T("q.publish"), control_type="Button")
+        gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
+        gui.wait_text(T("q.publish_ok", title=PORTABLE))
+        first, = [s for s in list_surveys(root) if s.survey_id not in before]
+        expect((first.version, len(first.questions)) == (1, 8), f"published: {first.about}")
+        expect(first.questions[5]["prompt"] == PORTABLE_ITEM,
+               f"question 6 was published as {first.questions[5]['prompt']!r}")
+    with journey.step("save it as a file: whether it may be passed on is asked"):
+        gui.click(T("qfile.save"), control_type=ICON)
+        gui.wait_text(T("qfile.rights_warning"))
+        gui.click(T("qfile.rights.own"), control_type="RadioButton")
+        gui.click(T("qfile.save"), control_type="Button")
+        gui.file_dialog(path, save=True)
+        gui.wait_text(path.name, timeout=40)
+        text = path.read_text(encoding="utf-8")
+        data, reading = json.loads(text), qf.read(path)
+        journey.facts["file"] = {"bytes": path.stat().st_size, **data["questionnaire"],
+                                 "rights": data["rights"], "questions": len(data["questions"])}
+        expect(reading.intact is True and not reading.left_out and not reading.problems(),
+               f"the file: intact {reading.intact}, {reading.left_out}, {reading.problems()}")
+        expect(data["questions"][6].get("reverse_scored") is True
+               and data["questions"][4].get("condition", {}).get("question") == "employed",
+               "the reverse-scored item or the rule is not in the file")
+        expect("\\" not in text and str(path.parent) not in text, "a path is in the file")
+    with journey.step("restart the program"):
+        gui.stop()
+        gui.start()
+    with journey.step("open the file: what it holds and what is here already"):
+        questionnaires(gui)
+        gui.click(T("qfile.open"), control_type=("Button", "Text"))
+        gui.file_dialog(path, save=False)
+        gui.wait_text(T("qfile.read_title"))
+        gui.wait_text(T("qfile.intact.yes"))
+        gui.wait_text(T("qfile.standing.same", version=1))
+        gui.click(T("qfile.read_open"), control_type="Button")
+        gui.wait_text(T("qfile.confirm_title"))
+    with journey.step("publishing waits for the researcher's own confirmations"):
+        gui.type_into(T("q.survey_title"), PORTABLE + ", second wave")
+        gui.click(T("q.publish"), control_type="Button")
+        gui.wait_text(T("qcheck.confirm"))
+        expect(not gui.has_text(T("q.publish_confirm")), "it could be published at once")
+        for key in ("version", "scoring", "rights"):
+            gui.check(T(f"qfile.confirm.{key}"))
+        gui.click(T("q.publish"), control_type="Button")
+        gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
+        gui.wait_text(T("q.publish_ok", title=PORTABLE + ", second wave"))
+    with journey.step("the second version stands beside the first, which did not change"):
+        found = {s.version: s for s in list_surveys(root) if s.family == first.family}
+        journey.facts["versions"] = {n: s.title for n, s in found.items()}
+        expect(sorted(found) == [1, 2], f"versions of the questionnaire: {sorted(found)}")
+        expect(found[1] == first, "the first version changed")
+        expect(found[2].questions == first.questions, "the questions differ after the exchange")
+        confirmed = sorted(found[2].about.get("imported", {}).get("confirmed", []))
+        journey.facts["confirmed"] = confirmed
+        expect(confirmed == ["rights", "scoring", "version"], f"confirmed: {confirmed}")
 
 
 JOURNEYS = {
@@ -5153,6 +6327,17 @@ JOURNEYS = {
     # Stage 37 (Issue #68, review UX-3): the variable panel and repeating an
     # analysis as a new task, after the journeys above.
     "variable-picker": journey_variable_picker,
+    # D42: questions with several answers, after the journeys above, which
+    # run unchanged.
+    "several-answers": journey_several_answers,
+    # D45, D46: the questionnaire workspace and its file, after the journeys
+    # above, which keep their order.
+    "portable-questionnaire": journey_portable_questionnaire,
+    # D50: items that the import missed, after the journeys above.
+    "import-gap": journey_import_gap,
+    # D51: a questionnaire in parts, and a line that is no item.
+    "import-parts": journey_import_parts,
+    "import-whole": journey_import_whole,
 }
 
 
@@ -5245,6 +6430,19 @@ def main(argv=None) -> int:
     report["window_guard"] = window_guard_events(out / "app-logs" / "startup.log")
     print(f"window guard: {len(report['window_guard'])} intervention(s)"
           + "".join(f"\n  {event}" for event in report["window_guard"]), flush=True)
+    # The driver's side (Gui.keep_in_front): each time a window of another
+    # program was in front of the program where a click or typing was due.
+    report["front_events"] = gui.front_events
+    print(f"another program in front: {len(gui.front_events)} time(s)"
+          + "".join(f"\n  {event}" for event in gui.front_events), flush=True)
+    # SAI Phase 6 (D20): the Windows startup phases, read from the same log.
+    report["startup_timings"] = startup_timings(out / "app-logs" / "startup.log")
+    timings = report["startup_timings"]
+    print(f"startup: {len(timings['starts'])} start(s); workspace or classic shown at "
+          + ", ".join(str(start.get("interface_ready")) for start in timings["starts"])
+          + " s; first open of the classic interface: "
+          + (", ".join(f"{event.get('seconds')} s ({event.get('outcome')})"
+                       for event in timings["classic_interface"]) or "none"), flush=True)
     (out / "gui-e2e-result.json").write_text(json.dumps(report, indent=1, ensure_ascii=False),
                                              encoding="utf-8")
     for name in ("ancova_report.txt", "combined_report.txt", "pilot_responses.csv",

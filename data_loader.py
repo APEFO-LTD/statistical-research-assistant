@@ -13,20 +13,36 @@ CSV this program exported brings its codebook's metadata the same way.
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 import re
 from typing import Any
 
 import pandas as pd
 
+import app_identity
 from variable_rules import looks_like_identifier
 
 
 SUPPORTED_EXTENSIONS = {".csv", ".tsv", ".xlsx", ".xlsm", ".sav", ".zsav"}
 SAV_EXTENSIONS = {".sav", ".zsav"}
+# SPSS files that are not opened, and the way out (docs/SPSS_INTEROPERABILITY.md):
+# a portable file loses its missing-value codes in the reader, syntax is a
+# program, and output is not data.
+OTHER_SPSS_FILES = {
+    ".por": "An SPSS portable file (.por) is not opened: its missing-value codes would be lost. "
+            "Open it in SPSS, or in the free PSPP, and save it as .sav.",
+    ".sps": "SPSS syntax (.sps) holds commands, not data. This program never runs it; open it in "
+            "a text editor to read which steps were taken.",
+    ".spv": "SPSS output (.spv) holds tables and charts, not data. Open the .sav file it was made "
+            "from; to keep the output, export it from SPSS as PDF or Word.",
+}
 # The first note of a .sav file this program exported (data_export.sav_notes).
-SAV_EXPORT_MARK = "Statistical Research Assistant export"
+# It begins with the program's name (D44). Files exported under its former
+# names begin with the marks of that time and are recognised the same way, so
+# their original variable names are still restored (brand specification §5).
+SAV_EXPORT_MARK = "SAYVIQ export"
+SAV_EXPORT_MARKS = (SAV_EXPORT_MARK, "SAI export", "Statistical Research Assistant export")
 ENCODINGS = ("utf-8-sig", "utf-16", "cp1257", "cp1251", "cp1252")
 SEPARATORS = {"auto": None, "comma": ",", "semicolon": ";", "tab": "\t", "pipe": "|"}
 DECIMALS = {"auto", "dot", "comma"}
@@ -67,6 +83,12 @@ class ImportReport:
     # Stage 37 (#67): what the file documents about its variables
     # ({variable: {"label", "value_labels", "missing_codes", "measure", "source"}}).
     metadata: dict | None = None
+    # The variable SPSS weights the cases of a .sav file by (D30); "" when the
+    # file is weighted by a variable that cannot be named, None when it is not.
+    weight: str | None = None
+    # Questions with several answers that the file describes (docs D42), as
+    # ``response_sets.ResponseSet``; the researcher confirms each.
+    response_sets: tuple = ()
 
     def as_text(self) -> str:
         source_details = [f"{self.rows} rows × {self.columns} variables",
@@ -84,6 +106,9 @@ class ImportReport:
         if self.metadata:
             lines.append(f"Labels, value labels or missing codes read for "
                          f"{len(self.metadata)} variable(s)")
+        if self.response_sets:
+            lines.append("Questions with several answers: "
+                         + ", ".join(found.name for found in self.response_sets))
         if self.warnings:
             lines.extend("Review: " + item for item in self.warnings)
         else:
@@ -132,7 +157,8 @@ def _file_guard(path: Path) -> None:
     if not path.is_file():
         raise FileNotFoundError(f"File not found: {path}")
     if path.suffix.lower() not in SUPPORTED_EXTENSIONS:
-        raise ValueError("Supported file formats: .csv, .tsv, .xlsx, .xlsm, .sav")
+        raise ValueError(OTHER_SPSS_FILES.get(
+            path.suffix.lower(), "Supported file formats: .csv, .tsv, .xlsx, .xlsm, .sav, .zsav"))
     if not path.stat().st_size:
         raise ValueError("The selected file is empty.")
     if path.stat().st_size > MAX_BYTES:
@@ -268,8 +294,8 @@ def _raw_table(path: Path, options: ImportOptions, book: dict | None = None):
         if restored is not None:
             warnings.append(
                 f"Formula protection removed from {restored[0]} text cell(s): this CSV "
-                "was exported by Statistical Research Assistant and the file written "
-                f"with it ({restored[1]}) matches it."
+                f"was exported by {app_identity.PRODUCT} (or {app_identity.NAME}) and the file "
+                f"written with it ({restored[1]}) matches it."
             )
         if shortened:
             warnings.append(
@@ -332,33 +358,42 @@ def _raw_table(path: Path, options: ImportOptions, book: dict | None = None):
     return raw, chosen_sheet, None, None, warnings
 
 
+# SAI Phase 6 (D28): the number formats are compiled once. Looking each one
+# up again at every call was most of a large file's import (a questionnaire
+# of 20,000 rows made two million calls, each with up to six patterns).
+# What each pattern accepts is unchanged.
+_SIGN = r"[+-]?"
+_PLAIN = re.compile(rf"{_SIGN}\d+(?:\.\d+)?")
+_PLAIN_COMMA = re.compile(rf"{_SIGN}\d+(?:,\d+)?")
+_SPACE_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?: \d{{3}})+(?:[.,]\d+)?")
+_US_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?")
+_EU_GROUPS = re.compile(rf"{_SIGN}\d{{1,3}}(?:\.\d{{3}})+(?:,\d+)?")
+_EXPONENT_DOT = re.compile(rf"{_SIGN}\d+(?:\.\d+)?[eE][+-]?\d+")
+_EXPONENT_COMMA = re.compile(rf"{_SIGN}\d+(?:,\d+)?[eE][+-]?\d+")
+_WHOLE = re.compile(rf"{_SIGN}\d+")
+_LEADING_ZERO = re.compile(r"[+-]?0\d+")
+_DIGIT_SEPARATOR_DIGIT = re.compile(r"\d[,\.]\d")
+
+
 def _numeric_value(value: str, decimal: str) -> float | None:
     """Parse known formats only; reject ambiguous comma grouping in auto mode."""
     token = value.strip().replace("\u00a0", " ").replace("\u202f", " ")
     if not token or "%" in token:
         return None
-    sign = r"[+-]?"
-    plain = rf"{sign}\d+(?:\.\d+)?"
-    plain_comma = rf"{sign}\d+(?:,\d+)?"
-    space_groups = rf"{sign}\d{{1,3}}(?: \d{{3}})+(?:[.,]\d+)?"
-    us_groups = rf"{sign}\d{{1,3}}(?:,\d{{3}})+(?:\.\d+)?"
-    eu_groups = rf"{sign}\d{{1,3}}(?:\.\d{{3}})+(?:,\d+)?"
-    if " " in token and re.fullmatch(space_groups, token):
+    if " " in token and _SPACE_GROUPS.fullmatch(token):
         token = token.replace(" ", "")
-    exponent_dot = rf"{sign}\d+(?:\.\d+)?[eE][+-]?\d+"
-    exponent_comma = rf"{sign}\d+(?:,\d+)?[eE][+-]?\d+"
-    if decimal in {"auto", "dot"} and re.fullmatch(exponent_dot, token):
+    if decimal in {"auto", "dot"} and _EXPONENT_DOT.fullmatch(token):
         return float(token)
-    if decimal == "comma" and re.fullmatch(exponent_comma, token):
+    if decimal == "comma" and _EXPONENT_COMMA.fullmatch(token):
         return float(token.replace(",", "."))
     if decimal == "auto":
-        if re.fullmatch(us_groups, token) and "." in token and "," in token:
+        if _US_GROUPS.fullmatch(token) and "." in token and "," in token:
             return float(token.replace(",", ""))
-        if re.fullmatch(eu_groups, token) and "." in token and "," in token:
+        if _EU_GROUPS.fullmatch(token) and "." in token and "," in token:
             return float(token.replace(".", "").replace(",", "."))
-        if re.fullmatch(plain, token):
+        if _PLAIN.fullmatch(token):
             return float(token)
-        if re.fullmatch(plain_comma, token) and "," in token:
+        if _PLAIN_COMMA.fullmatch(token) and "," in token:
             tail = token.rsplit(",", 1)[-1]
             # "1,234" could be one thousand two hundred thirty-four OR 1.234.
             if len(tail) == 3:
@@ -366,16 +401,16 @@ def _numeric_value(value: str, decimal: str) -> float | None:
             return float(token.replace(",", "."))
         return None
     if decimal == "dot":
-        if re.fullmatch(us_groups, token):
+        if _US_GROUPS.fullmatch(token):
             return float(token.replace(",", ""))
-        if re.fullmatch(plain, token):
+        if _PLAIN.fullmatch(token):
             return float(token)
         return None
-    if re.fullmatch(eu_groups, token):
+    if _EU_GROUPS.fullmatch(token):
         return float(token.replace(".", "").replace(",", "."))
-    if re.fullmatch(plain_comma, token):
+    if _PLAIN_COMMA.fullmatch(token):
         return float(token.replace(",", "."))
-    if re.fullmatch(rf"{sign}\d+", token):
+    if _WHOLE.fullmatch(token):
         return float(token)
     return None
 
@@ -388,11 +423,12 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
         if pd.api.types.is_numeric_dtype(column) or looks_like_identifier(name) \
                 or name in keep_text:
             continue
-        observed = [v for v in column if not _blank(v)]
+        blank = [_blank(v) for v in column]
+        observed = [v for v, empty in zip(column, blank) if not empty]
         if not observed:
             continue
         if any(
-            isinstance(value, str) and re.fullmatch(r"[+-]?0\d+", value.strip())
+            isinstance(value, str) and _LEADING_ZERO.fullmatch(value.strip())
             for value in observed
         ):
             warnings.append(
@@ -409,14 +445,18 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
                 "it was not converted or divided by 100 automatically."
             )
             continue
+        # SAI Phase 6 (D28): each distinct text is parsed once per column (a
+        # Likert item has five), and the column is no longer parsed twice.
+        known: dict[str, float | None] = {}
         parsed = []
         for value in observed:
-            parsed.append(_numeric_value(str(value), style))
+            text = str(value)
+            if text not in known:
+                known[text] = _numeric_value(text, style)
+            parsed.append(known[text])
         if all(number is not None for number in parsed):
-            values = [
-                _numeric_value(str(value), style) if not _blank(value) else float("nan")
-                for value in column
-            ]
+            numbers = iter(parsed)
+            values = [float("nan") if empty else next(numbers) for empty in blank]
             frame[name] = pd.to_numeric(pd.Series(values, index=frame.index),
                                         errors="raise")
             converted.append(str(name))
@@ -425,7 +465,7 @@ def _convert_numeric(frame: pd.DataFrame, style: str, warnings: list[str],
                 f"Variable '{name}' has mixed or ambiguous numeric text; "
                 "kept as categories. Check decimal style and incorrect cells."
             )
-        elif any(re.search(r"\d[,\.]\d", str(x)) for x in observed):
+        elif any(_DIGIT_SEPARATOR_DIGIT.search(str(x)) for x in observed):
             warnings.append(
                 f"Variable '{name}' has ambiguous locale-formatted numbers; "
                 "kept as text. Choose dot/comma decimal style explicitly "
@@ -558,7 +598,7 @@ def load_dataset_with_report(
         source=source.name, sheet=sheet, header_row=options.header_row,
         data_start_row=first_data, encoding=encoding, separator=separator,
         converted_columns=tuple(converted), warnings=tuple(warnings),
-        metadata=metadata,
+        metadata=metadata, response_sets=codebook_sets(book, frame),
     )
     return frame, report
 
@@ -569,6 +609,81 @@ def _code_text(value) -> str:
     if isinstance(value, float) and value.is_integer() and abs(value) < 2 ** 53:
         return str(int(value))
     return str(value)
+
+
+def codebook_sets(book: dict | None, frame: pd.DataFrame) -> tuple:
+    """The questions with several answers of a codebook this program wrote
+    whose columns are in the table. They were confirmed for the data they came
+    from; here they are to be confirmed again."""
+    from response_sets import register_from_json
+
+    found = register_from_json({"sets": (book or {}).get("response_sets") or ()})
+    return tuple(replace(one, source="codebook", confirmed={}) for one in found
+                 if set(one.used_columns()) <= {str(c) for c in frame.columns})
+
+
+def _sav_sets(path: Path, meta, names: dict[str, str], table: pd.DataFrame,
+              metadata: dict) -> tuple:
+    """The multiple response sets of an SPSS file (docs D42) as questions with
+    several answers. ``names``: SPSS name → name in the table. SPSS stores the
+    code for "selected" and nothing about the other codes: they are taken from
+    the table, and the researcher confirms them."""
+    from response_sets import (
+        CATEGORY, DICHOTOMY, ResponseSet, code_text, codes_of, identifier, with_columns,
+    )
+
+    labels = {name: entry.get("label") or "" for name, entry in metadata.items()}
+    value_labels = {name: entry.get("value_labels") or {} for name, entry in metadata.items()}
+    counted = None
+    found: list = []
+    for name, entry in (getattr(meta, "mr_sets", None) or {}).items():
+        columns = [names.get(str(v), str(v)) for v in entry.get("variable_list") or ()]
+        if len(columns) < 2 or any(column not in table.columns for column in columns):
+            continue
+        made = ResponseSet(identifier(name, [d.name for d in found]), str(entry.get("label") or ""),
+                           DICHOTOMY if entry.get("is_dichotomy") else CATEGORY, source="spss",
+                           missing=tuple(dict.fromkeys(
+                               str(code) for column in columns
+                               for code in (metadata.get(column) or {}).get("missing_codes") or ()
+                               if not isinstance(code, list))))
+        if made.kind == DICHOTOMY:
+            selected = entry.get("counted_value")
+            if selected is None:            # pyreadstat does not give a text: read the record
+                counted = _sav_counted_values(path) if counted is None else counted
+                selected = counted.get(str(name).casefold())
+            selected = code_text(selected)
+            other = {code for column in columns for code in codes_of(table[column]).unique()
+                     } - {"", selected, *made.missing}
+            made = replace(made, selected=selected,
+                           unselected=next(iter(other)) if len(other) == 1 else
+                           "0" if "0" in other else "")
+            own = [value_labels.get(column, {}).get(selected) or "" for column in columns]
+            if entry.get("type") == "E" and all(own) and len(set(own)) == len(own):
+                labels = {**labels, **dict(zip(columns, own))}      # labels of the counted value
+        found.append(with_columns(made, columns, table, labels, value_labels))
+    return tuple(found)
+
+
+def _sav_counted_values(path: Path) -> dict[str, str]:
+    """{set name without $, in lower case: counted value} of the dichotomy sets
+    in a system file's dictionary (extension records 7/7 and 7/19)."""
+    from data_export import _sav_dictionary
+
+    data, found = Path(path).read_bytes(), {}
+    try:
+        _, extensions = _sav_dictionary(data)
+    except Exception:                       # another byte order, or a record nobody knows
+        return {}
+    for subtype, at, size in extensions:
+        if subtype not in (7, 19):
+            continue
+        for line in data[at:at + size].split(b"\n"):
+            match = re.match(rb"\$([^=]+)=(?:D|E \d+ )(\d+) ", line)
+            if match:
+                value = line[match.end():match.end() + int(match[2])]
+                found[match[1].decode("utf-8", "replace").casefold()] = \
+                    value.decode("utf-8", "replace").strip()
+    return found
 
 
 def codebook_metadata(book: dict) -> dict:
@@ -596,6 +711,12 @@ def codebook_metadata(book: dict) -> dict:
                              (question.get("value_labels") or {}).items()},
             "missing_codes": [], "source": "codebook",
             "measure": levels.get(str(question.get("measurement_level") or ""))}
+        for column, answer in (question.get("answer_columns") or {}).items():       # D42
+            found[str(column)] = {
+                "label": str(answer), "missing_codes": [], "source": "codebook",
+                "value_labels": {str(k): str(v) for k, v in
+                                 (question.get("answer_codes") or {}).items()},
+                "measure": "nominal"}
         options = question.get("missing_options") or {}
         if options and question.get("missing_reason_column"):
             found[str(question["missing_reason_column"])] = {
@@ -609,7 +730,7 @@ def sav_renames(notes) -> dict[str, str]:
     """{SPSS name: original name} from the notes of a .sav file this program
     exported ("Renamed: NAME = original", or the original on "+ " lines)."""
     notes = [str(n) for n in (notes or [])]
-    if not notes or not notes[0].startswith(SAV_EXPORT_MARK):
+    if not notes or not notes[0].startswith(SAV_EXPORT_MARKS):
         return {}
     renames: dict[str, str] = {}
     current, parts = None, []
@@ -709,6 +830,39 @@ def _read_sav_without_long_names(path: Path):
     return frame, meta, long_names
 
 
+def _sav_weight(path: Path, types: dict) -> int | None:
+    """Data → Weight Cases travels in an SPSS file's header, as the place of
+    the weight variable among the 8-byte slots of a case, and pyreadstat
+    does not report it. Returns that variable's position in ``types`` (column
+    → ReadStat type, in the file's order), -1 when the file is weighted but
+    the variable cannot be found, None when it is not weighted."""
+    import struct
+
+    numeric = [position for position, kind in enumerate(types.values()) if kind != "string"]
+    with open(path, "rb") as stream:
+        head = stream.read(176)
+        if len(head) < 176:
+            return None
+        order = "<" if struct.unpack_from("<i", head, 64)[0] in (2, 3) else ">"
+        weight = struct.unpack_from(order + "i", head, 76)[0]
+        if not weight:
+            return None
+        before = slot = 0            # numeric variables before it; slots read so far
+        while True:
+            record = stream.read(32)
+            if len(record) < 32 or struct.unpack_from(order + "i", record)[0] != 2:
+                return -1            # the variables ended: no such slot
+            width, has_label, missing = struct.unpack_from(order + "iii", record, 4)
+            if has_label:
+                size = struct.unpack(order + "i", stream.read(4))[0]
+                stream.seek((size + 3) // 4 * 4, 1)
+            stream.seek(8 * abs(missing), 1)
+            slot += 1                # the rest of a text is a record of width -1
+            if slot == weight:
+                return numeric[before] if width == 0 and before < len(numeric) else -1
+            before += width == 0
+
+
 def _load_sav(path: Path, options: ImportOptions | None = None
               ) -> tuple[pd.DataFrame, ImportReport]:
     """An SPSS file: values as stored, user-missing values as missing (or
@@ -744,6 +898,18 @@ def _load_sav(path: Path, options: ImportOptions | None = None
     elif any(name != str(column) for name, column in zip(names, frame.columns)):
         warnings.append(f"{sum(n != str(c) for n, c in zip(names, frame.columns))} original "
                         "variable name(s) restored from the notes of this exported file.")
+    weight = None
+    try:
+        place = _sav_weight(path, {c: (meta.readstat_variable_types or {}).get(c)
+                                   for c in frame.columns})
+        if place is not None:
+            weight = names[place] if place >= 0 else ""
+    except Exception:           # a header nobody can read never stops an import
+        pass
+    if weight is not None:
+        warnings.append("SPSS weights the cases of this file" + (f" by '{weight}'" if weight else "")
+                        + ". Weights are not used here: every result is unweighted and can differ "
+                          "from SPSS output made with the weight on.")
     metadata: dict[str, dict] = {}
     user_missing = 0
     columns = {}
@@ -795,11 +961,17 @@ def _load_sav(path: Path, options: ImportOptions | None = None
                         "SPSS treats them; the codes are kept with the variables.")
     if table.empty:
         raise ValueError("No respondent rows found in the SPSS file.")
+    try:
+        sets = _sav_sets(path, meta, dict(zip(map(str, frame.columns), names)), table, metadata)
+    except Exception:           # a set nobody can read never stops an import
+        sets = ()
+        warnings.append("The multiple response sets of this file could not be read; define the "
+                        "questions with several answers again (Data → Several answers).")
     report = ImportReport(
         rows=len(table), columns=len(table.columns), source=path.name, sheet=None,
         header_row=1, data_start_row=2, encoding=getattr(meta, "file_encoding", None),
         separator=None, converted_columns=(), warnings=tuple(warnings),
-        metadata=metadata or None)
+        metadata=metadata or None, weight=weight, response_sets=sets)
     return table, report
 
 

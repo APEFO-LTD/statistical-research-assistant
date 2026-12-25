@@ -7,12 +7,18 @@ estimate/CI was not calculated, show that explicitly instead of inventing one.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from numbers import Integral, Real
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
+import decimals
+from decimals import number, size
+from multiple_comparisons import ADJUSTED, UNADJUSTED, p_heads
 from statistical_guide import SCREEN_TERMS, SOURCES, TERMS
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 
 @dataclass(frozen=True)
@@ -29,6 +35,14 @@ METHOD_PROFILES: dict[str, MethodProfile] = {
         ("Confirm categorical, ordinal, or quantitative scale",
          "Inspect missing values and outliers", "Check that any grouping is meaningful"),
         "A distribution alone cannot establish causation or representativeness."),
+    "multiple_response": MethodProfile(
+        "Count the answers to a question that allows several, with each answer's percentage of "
+        "respondents and of responses.",
+        ("Compare each column and its answer with the wording of the questionnaire",
+         "Check what an empty row and a row of “not selected” mean in these data",
+         "Check who was asked and who did not answer"),
+        "The percentages describe the people in the base. The answers of one person are not "
+        "independent, so ordinary tests of frequencies do not apply to them."),
     "reliability": MethodProfile(
         "Estimate internal consistency for items intended to measure the same construct.",
         ("Confirm theoretical coherence and dimensionality of items",
@@ -168,13 +182,14 @@ _METHOD_LABELS = {
     "pearson": "Pearson product–moment correlation",
     "spearman": "Spearman rank correlation",
     "anova": "One-way analysis of variance",
-    "welch_anova": "Welch analysis of variance",
     "kruskal": "Kruskal–Wallis test",
     "friedman": "Friedman repeated-ranks test",
     "rm_anova": "Repeated-measures analysis of variance",
     "pca": "Principal component analysis",
     "efa": "Exploratory factor analysis",
 }
+# A method key that another analysis uses too: its section says which one ran.
+_SECTION_METHOD_LABELS = {("omnibus", "welch"): "Welch analysis of variance"}
 
 
 @dataclass(frozen=True)
@@ -183,6 +198,37 @@ class EvidenceRow:
     estimate: str
     ci: str = "Not calculated"
     p: str = "Not calculated"
+    # The estimate itself: whatever has to be decided about it is not decided
+    # by a text with two decimals (docs D40).
+    value: float | None = field(default=None, repr=False, compare=False)
+    # A test of a family (docs D41): ``p`` is its p before any adjustment,
+    # ``p_adjusted`` the one after it, and ``adjustment`` the procedure ("none"
+    # when the researcher chose none). Its interval is an individual one.
+    p_adjusted: str = "Not calculated"
+    adjustment: str = ""
+
+    @property
+    def p_values(self) -> tuple[tuple[str, str], ...]:
+        """(name, value) of each p of the row. A test on its own has a "p"; one
+        of a family has names that say which p it is, the adjusted one first."""
+        if self.p == self.p_adjusted == "Not calculated":
+            return ()
+        if not self.adjustment:
+            return (("p", self.p),)
+        adjusted = ADJUSTED.get(self.adjustment)
+        return (*(((adjusted, self.p_adjusted),) if adjusted else ()), (UNADJUSTED, self.p))
+
+
+def evidence_table(rows, first: str = "Parameter") -> tuple[tuple[str, ...], tuple]:
+    """The heads and the cells of the verified estimates. One result tests one
+    family at most: then the table has a column for each p, and its head says
+    which it is, so that a raw p of .041 is not read as the adjusted .082 (D41)."""
+    procedure = next((row.adjustment for row in rows if row.adjustment), "")
+    heads = p_heads(procedure) if procedure else ("p",)
+    interval = "Individual 95% CI" if procedure else "95% CI"
+    return ((first, "Estimate", interval, *heads),
+            tuple((row.parameter, row.estimate, row.ci, *(row.p, row.p_adjusted)[:len(heads)])
+                  for row in rows))
 
 
 @dataclass(frozen=True)
@@ -202,7 +248,7 @@ class AnalysisEvidence:
     n_total: int | None = None
 
 
-def _number(value: Any) -> str | None:
+def _number(value: Any, write=size) -> str | None:
     if isinstance(value, bool) or not isinstance(value, Real):
         return None
     if not math.isfinite(float(value)):
@@ -210,9 +256,9 @@ def _number(value: Any) -> str | None:
     if isinstance(value, Integral):
         return str(int(value))
     clean = float(value)
-    if round(clean, 3) == 0:
+    if round(clean, 3) == 0 and decimals.wanted() is None:
         clean = 0.
-    text = f"{clean:.3f}"
+    text = write(clean)
     if text.startswith("0."):
         return text[1:]
     if text.startswith("-0."):
@@ -221,27 +267,28 @@ def _number(value: Any) -> str | None:
 
 
 def _p(value: Any) -> str:
-    number = _number(value)
-    if number is None or float(value) < 0 or float(value) > 1:
+    text = _number(value, decimals.p_value)         # three decimals in every report
+    if text is None or float(value) < 0 or float(value) > 1:
         return "Not calculated"
     if float(value) < .001:
         return "< .001"
-    return "= " + (number if number != ".000" else ".001")
+    return "= " + (text if text != ".000" else ".001")
 
 
-def _ci(low: Any, high: Any) -> str:
-    left, right = _number(low), _number(high)
+def _ci(low: Any, high: Any, write=size) -> str:
+    left, right = _number(low, write), _number(high, write)
     if left is None or right is None or float(low) > float(high):
         return "Not calculated"
     return f"[{left}, {right}]"
 
 
-def _row(label: str, value: Any, *, low=None, high=None, p=None) -> EvidenceRow | None:
-    number = _number(value)
-    if number is None:
+def _row(label: str, value: Any, *, low=None, high=None, p=None,
+         write=size) -> EvidenceRow | None:
+    text = _number(value, write)
+    if text is None:
         return None
-    return EvidenceRow(label, number, _ci(low, high),
-                       _p(p) if p is not None else "Not calculated")
+    return EvidenceRow(label, text, _ci(low, high, write),
+                       _p(p) if p is not None else "Not calculated", float(value))
 
 
 def _method_name(section: str, title: str, result: object | None) -> str:
@@ -249,7 +296,8 @@ def _method_name(section: str, title: str, result: object | None) -> str:
         return title
     explicit = getattr(result, "method", None)
     if explicit:
-        return _METHOD_LABELS.get(str(explicit).lower(), str(explicit))
+        key = str(explicit).lower()
+        return _SECTION_METHOD_LABELS.get((section, key)) or _METHOD_LABELS.get(key, str(explicit))
     if section == "reliability":
         return "McDonald’s omega" if hasattr(result, "omega") else "Cronbach’s alpha"
     return title
@@ -294,10 +342,10 @@ def build_analysis_evidence(
                      p=result.p_value)
             ]))
         elif section == "reliability":
+            low, high = getattr(result, "interval", None) or (
+                getattr(result, "ci_low", None), getattr(result, "ci_high", None))
             rows.extend(filter(None, [
-                _row("Cronbach’s α", getattr(result, "alpha", None),
-                     low=getattr(result, "ci_low", None),
-                     high=getattr(result, "ci_high", None)),
+                _row("Cronbach’s α", getattr(result, "alpha", None), low=low, high=high),
                 _row("McDonald’s ω", getattr(result, "omega", None)),
             ]))
         elif section == "chi":
@@ -337,7 +385,7 @@ def build_analysis_evidence(
             for term in getattr(result, "coefficients", ()):
                 rows.extend(filter(None, [
                     _row(f"B: {term.name}", term.b,
-                         low=term.ci_low, high=term.ci_high, p=term.p)
+                         low=term.ci_low, high=term.ci_high, p=term.p, write=number)
                 ]))
         elif section == "logistic":
             rows.extend(filter(None, [
@@ -349,7 +397,7 @@ def build_analysis_evidence(
             for term in getattr(result, "coefficients", ()):
                 rows.extend(filter(None, [
                     _row(f"OR: {term.name}", term.odds_ratio,
-                         low=term.or_low, high=term.or_high, p=term.p)
+                         low=term.or_low, high=term.or_high, p=term.p, write=number)
                 ]))
         elif section == "ancova":
             rows.extend(filter(None, [
@@ -418,15 +466,50 @@ def build_analysis_evidence(
 
 
 
+# The sections whose tables have coefficients or sizes of effects with three
+# decimals, and the quantities that are sizes.
+_COEFFICIENTS = frozenset({"batch_groups", "linear_model", "mediation", "moderation",
+                           "conditional_process"})
+_SIZES = frozenset({"r2", "adj_r2", "delta_r2", "f2", "eta2_h", "epsilon2_r"})
+
+
+def _p_values(quantity, result) -> tuple[str, str, str]:
+    """(p, adjusted p, procedure) of a quantity as a row shows them."""
+    raw, adjusted = quantity.p_values
+    if quantity.p is not None and not quantity.adjustment and \
+            result.method_id == "correlation_table":
+        # Saved before docs D41: its p is the adjusted one, and the other is in
+        # the table only (two names, N, the coefficient, its interval, p, p).
+        shown = {f"{row[0]}~{row[1]}": row[5] for table in result.tables for row in table.rows
+                 if len(row) == 7}.get(quantity.key, "")
+        return (shown if shown.startswith("<") else f"= {shown}" if shown else "Not calculated",
+                _p(quantity.p), str(result.inputs.get("adjust") or "holm"))
+    return (_p(raw) if raw is not None else "Not calculated",
+            _p(adjusted) if adjusted is not None else "Not calculated", quantity.adjustment)
+
+
 def _structured_evidence(section, title, report, png, result, profile) -> AnalysisEvidence:
     """Evidence rows straight from a Stage 36 structured result: every value
     is a computed quantity; an absent value says why (never 'Not captured')."""
     rows = []
+    # In a report (docs D40) a coefficient has here what it has in its table,
+    # where 0.003 is not written 0.00.
+    fewer = decimals.wanted() is not None and section in _COEFFICIENTS
     for quantity in (*result.quantities, *result.diagnostics):
-        ci = (f"[{quantity.ci_low:.2f}, {quantity.ci_high:.2f}]" if quantity.has_ci
-              else "Not calculated")
-        p_text = _p(quantity.p) if quantity.p is not None else "Not calculated"
-        rows.append(EvidenceRow(quantity.label, quantity.text(), ci, p_text))
+        ci, value = "Not calculated", quantity.text()
+        write = size if section == "batch_groups" or quantity.key.split(":")[0] in _SIZES \
+            else number
+        if quantity.has_ci:
+            low, high = quantity.interval
+            digits = 2 if quantity.digits is None else quantity.digits
+            ci = f"[{write(low)}, {write(high)}]" if fewer else \
+                f"[{low:.{digits}f}, {high:.{digits}f}]"
+        if fewer and quantity.ok and not quantity.integer:
+            value = write(float(quantity.value))
+        p, adjusted, procedure = _p_values(quantity, result)
+        rows.append(EvidenceRow(quantity.label, value, ci, p,
+                                float(quantity.value) if quantity.ok else None,
+                                adjusted, procedure))
     warnings = tuple(result.warnings)
     if section != "descriptive" and not any(row.ci != "Not calculated" for row in rows):
         warnings += ("No confidence interval is available in this analysis summary. "
@@ -454,9 +537,11 @@ def source_references(section: str) -> tuple[str, ...]:
 
 def interpretation_summary(
     evidence: AnalysisEvidence, reviewed: set[str] | tuple[str, ...],
-    researcher_notes: str = "",
+    researcher_notes: str = "", words: "Wording | None" = None,
 ) -> str:
-    """Conservative, editable narrative. Never equate p with truth/causality."""
+    """Conservative, editable narrative. Never equate p with truth/causality.
+    ``words`` gives it another language and notation (docs D36); the
+    researcher's own notes stay as they are."""
     checks = set(reviewed) & set(evidence.assumptions)
     unreviewed = [item for item in evidence.assumptions if item not in checks]
     lines = [
@@ -466,9 +551,9 @@ def interpretation_summary(
     for row in evidence.rows:
         detail = row.parameter + ": " + row.estimate
         if row.ci != "Not calculated":
-            detail += f", 95% CI {row.ci}"
-        if row.p != "Not calculated":
-            detail += f", p {row.p}"
+            detail += f", {'individual ' if row.adjustment else ''}95% CI {row.ci}"
+        for name, value in row.p_values:
+            detail += f", {name} {value}"
         lines.append(detail + ".")
     lines.append(
         "Assumptions: " + (
@@ -481,7 +566,9 @@ def interpretation_summary(
     )
     lines.append("Interpretive limitation: " + evidence.limitation)
     lines.extend("Caution: " + warning for warning in evidence.warnings)
+    notes = "Researcher interpretation (editable, unverified):"
+    if words is not None:
+        lines, notes = [words(line) for line in lines], words(notes)
     if researcher_notes.strip():
-        lines.append("Researcher interpretation (editable, unverified): "
-                     + researcher_notes.strip())
+        lines.append(f"{notes} {researcher_notes.strip()}")
     return "\n".join(lines)

@@ -988,10 +988,10 @@ def fit_process(df: pd.DataFrame, spec: ProcessSpec, *,
         w = design.raw["w"]
         for point in w_points:
             if point.outside:
-                notes.append(("warn.w_outside", {"value": _fmt(point.value),
+                notes.append(("warn.w_outside", {"value": float(point.value),
                                                  "where": _t("en", point.where), "w": spec.w,
-                                                 "low": _fmt(float(np.min(w))),
-                                                 "high": _fmt(float(np.max(w)))}))
+                                                 "low": float(np.min(w)),
+                                                 "high": float(np.max(w))}))
     if spec.hc3:
         notes.append(("warn.hc3", {}))
     if spec.model in MEDIATION_MODELS:
@@ -1010,8 +1010,12 @@ def fit_process(df: pd.DataFrame, spec: ProcessSpec, *,
 
 # ------------------------------------------------------------------ structured
 def _quantity(estimate: Estimate, level: float) -> Quantity:
-    note = estimate.ci_method
-    return Quantity(estimate.key, estimate.label, float(estimate.value),
+    from process_reporting import fixed
+
+    note, label = estimate.ci_method, estimate.label
+    if estimate.w is not None:          # W with the decimals of its table (docs D40)
+        label = label.replace(f"W = {_fmt(estimate.w)} (", f"W = {fixed(estimate.w)} (")
+    return Quantity(estimate.key, label, float(estimate.value),
                     note=(f"SE = {estimate.se:.4f}; " if estimate.se is not None else "") + note,
                     ci_low=estimate.ci_low, ci_high=estimate.ci_high, ci_level=level,
                     ci_method=estimate.ci_method, p=estimate.p,
@@ -1043,7 +1047,7 @@ def structured_result(result: ProcessResult, language: str = "en") -> Structured
                    for t in process_tables(result, language))
     provenance = _provenance(
         engine=ENGINE_VERSION, statsmodels=str(getattr(sm, "__version__", "")),
-        model=f"PROCESS-equivalent Model {spec.model} (computed by this program)",
+        model=f"Structure of PROCESS Model {spec.model} (computed by this program)",
         seed=spec.seed if result.bootstrap else None,
         resamples=spec.resamples if result.bootstrap else None,
         valid_resamples=result.bootstrap.valid if result.bootstrap else None,

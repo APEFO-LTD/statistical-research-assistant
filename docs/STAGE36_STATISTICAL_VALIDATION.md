@@ -117,7 +117,7 @@ recoded, one item with a floor effect, nine missing answers).
 | Quantity | Engine | Independent reference | Tolerance |
 |---|---|---|---|
 | Cronbach's α | `analyze_cronbach` (Stage 37: in-house, `cronbach.py`; before: pingouin) | k/(k − 1)·(1 − Σs²ᵢ/s²ₜₒₜₐₗ) written out from sums; `pingouin.cronbach_alpha` called directly (test-only oracle) | 1e-12 |
-| 95% interval of α | Feldt 1965, F distribution (Stage 37: in-house; bounds rounded to 3 decimals as before) | 1 − (1 − α)·F⁻¹(.975 / .025; n − 1, (n − 1)(k − 1)) by hand | equal after rounding to 3 decimals (≤ 5e-4) |
+| 95% interval of α | Feldt 1965, F distribution (Stage 37: in-house; bounds rounded to 3 decimals as before; since D40 the text is written from the exact ones) | 1 − (1 − α)·F⁻¹(.975 / .025; n − 1, (n − 1)(k − 1)) by hand | equal after rounding to 3 decimals (≤ 5e-4) |
 | Corrected item–total r | Pearson r of the item with the sum of the other items | r written out from sums; `analyze_omega`'s `corrected_item_rest_r` | 1e-12 |
 | α if item deleted, Δα | `analyze_cronbach` on the same complete cases | the α formula recomputed on the k − 1 remaining columns | 1e-12 |
 | ω total | `analyze_omega` | the engine called directly; (Σλ)² / ((Σλ)² + Σψ) from its loadings and uniquenesses | 1e-12 |

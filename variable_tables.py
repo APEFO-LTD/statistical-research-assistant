@@ -25,6 +25,7 @@ from itertools import combinations
 
 import pandas as pd
 
+from decimals import p_value
 from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
 from variable_rules import looks_like_identifier
 
@@ -85,8 +86,10 @@ def describe_many(df: pd.DataFrame, names) -> StructuredResult:
         tables=(table,), provenance=_provenance())
 
 
-CORRELATION_COLUMNS = ("Variable 1", "Variable 2", "N", "Coefficient", "95% CI", "p",
-                       "p (adjusted)")
+CORRELATION_COLUMNS = ("Variable 1", "Variable 2", "N", "Coefficient", "Individual 95% CI")
+# The heads of a table saved before docs D41 named each p and what the interval is.
+COLUMNS_BEFORE_D41 = ("Variable 1", "Variable 2", "N", "Coefficient", "95% CI", "p",
+                      "p (adjusted)")
 
 
 def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
@@ -94,7 +97,7 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
                       pearson_confirmed: bool = False) -> StructuredResult:
     """Every pair of ``names`` with N, coefficient, 95% CI, raw and adjusted p."""
     from batch_correlation import MIN_PAIRS, _pair
-    from multiple_comparisons import PROCEDURES, adjust as adjust_family
+    from multiple_comparisons import INDIVIDUAL, PROCEDURES, adjust as adjust_family, p_heads
 
     if method not in ("pearson", "spearman"):
         raise ValueError("Choose Pearson or Spearman.")
@@ -107,21 +110,23 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
              for a, b in combinations(names, 2)]
     family = adjust_family([row.p_raw if row.status == "ok" else None for row in pairs], adjust)
     symbol = "r" if method == "pearson" else "ρ"
+    heads = p_heads(adjust)
     rows, quantities = [], []
     for row, p_adjusted in zip(pairs, family.adjusted):
         key = f"{row.x}~{row.y}"
         if row.status != "ok":
-            rows.append((row.x, row.y, str(row.n), "—", "—", "—", "—"))
+            rows.append((row.x, row.y, str(row.n), "—", "—", *("—" for _ in heads)))
             quantities.append(Quantity.missing(key, f"{symbol}({row.x}, {row.y})", "failed",
                                                row.note))
             continue
         ci = (f"[{row.ci_low:.2f}, {row.ci_high:.2f}]"
               if row.ci_low is not None and row.ci_high is not None else "—")
-        rows.append((row.x, row.y, str(row.n), f"{row.estimate:.2f}", ci, _p(row.p_raw),
-                     _p(p_adjusted)))
+        rows.append((row.x, row.y, str(row.n), f"{row.estimate:.2f}", ci,
+                     *(_p(row.p_raw), _p(p_adjusted))[:len(heads)]))
         quantities.append(Quantity(key, f"{symbol}({row.x}, {row.y})", row.estimate,
                                    ci_low=row.ci_low, ci_high=row.ci_high, ci_level=CI_LEVEL,
                                    ci_method=row.ci_method, p=p_adjusted,
+                                   adjustment=adjust, p_unadjusted=row.p_raw,
                                    p_method=f"{row.p_method}; {family.description}"))
     first = next((row for row in pairs if row.status == "ok"), None)
     warnings = [
@@ -132,13 +137,13 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
         "association.",
     ]
     if first is not None:
-        warnings.append(f"p: {first.p_method}. CI: {first.ci_method}.")
+        warnings.append(f"p: {first.p_method}. CI: {first.ci_method}; {INDIVIDUAL}.")
     if any(row.status != "ok" for row in pairs):
         warnings.append(f"Pairs with fewer than {MIN_PAIRS} complete cases or without "
                         "variation are not calculated and not part of the family.")
     label = "Pearson’s r" if method == "pearson" else "Spearman’s ρ"
-    table = Table(f"Correlations ({label}) with 95% CI and adjusted p", CORRELATION_COLUMNS,
-                  tuple(rows))
+    table = Table(f"Correlations ({label}) with 95% CI and adjusted p",
+                  (*CORRELATION_COLUMNS, *heads), tuple(rows))
     return StructuredResult(
         "correlation_table", f"Correlation matrix of {len(names)} variables ({label})",
         {"n_total": int(len(df))},
@@ -150,4 +155,4 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
 def _p(value) -> str:
     if value is None:
         return "—"
-    return "< .001" if value < 0.001 else f"{value:.3f}".replace("0.", ".", 1)
+    return "< .001" if value < 0.001 else p_value(value).replace("0.", ".", 1)

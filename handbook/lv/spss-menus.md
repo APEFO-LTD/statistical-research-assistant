@@ -1,0 +1,46 @@
+---
+title: SPSS izvēlnes un to atbilstība šeit
+summary: Biežākās SPSS izvēlnes komandas un to vieta šajā programmā, arī tas, kā nav.
+keywords: SPSS izvēlne, Analyze, Transform, Data, Graphs, atbilstība, kur ir, crosstabs, frequencies, recode, compute, select cases, SPSS menu
+---
+Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
+
+| Programmā SPSS | Šeit |
+|---|---|
+| Variable View: Measure | *Dati → Mainīgie*, mērījumu līmenis |
+| Transform → Recode into Different Variables | *Dati → Sagatavošana*, pārkodēšana |
+| Transform → Compute, `MEAN.5(…)` | *Dati → Skalas*, vidējais ar atbildēto apgalvojumu minimumu |
+| Frequencies, Descriptives | *Aprakstošā statistika*, viens mainīgais vai daudzi |
+| Explore | *Sadalījuma izpēte* |
+| Multiple Response → Define Variable Sets, Frequencies | *Dati → Vairākas atbildes* un *Jautājumi ar vairākām atbildēm* |
+| Crosstabs ar hī kvadrātu | *Hī kvadrāta neatkarības tests* |
+| Independent-Samples T Test | *Divas neatkarīgas grupas*, Velča *t* |
+| Paired-Samples T Test | *Divi saistīti mērījumi* |
+| One-Way ANOVA ar post hoc testiem | *Trīs vai vairākas grupas* un tās pāru salīdzinājumi |
+| Univariate ar kovariātu | *ANCOVA* |
+| Repeated Measures, viens faktors | *Trīs vai vairāki atkārtoti mērījumi* |
+| Nonparametric: 2 Independent Samples | *Divas neatkarīgas grupas*, Manna–Vitnija *U* |
+| Nonparametric: K Independent Samples | *Trīs vai vairākas grupas*, Kraskela–Volisa tests |
+| Nonparametric: 2 Related Samples | *Divi saistīti mērījumi*, Vilkoksona tests |
+| Nonparametric: K Related Samples | *Trīs vai vairāki atkārtoti mērījumi*, Frīdmana tests |
+| Correlate → Bivariate | *Correlation* vai daudzu korelāciju tabula |
+| Regression → Linear | *Lineārā regresija*; ar kategorijām – *Lineārais modelis ar kategoriāliem kovariātiem* |
+| Regression → Binary Logistic | *Binārā loģistiskā regresija*, kvantitatīvi prediktori |
+| Dimension Reduction → Factor | *Izpētošā faktoru / komponentu analīze* |
+| Scale → Reliability Analysis | *Skalas kvalitāte: α, ω un apgalvojumu diagnostika* |
+| PROCESS 1., 4., 7. un 14. modelis | *Moderācija*, *Mediācija*, *Nosacīts process* |
+| Chart Builder | *Rediģēt diagrammu* pie rezultāta |
+
+## Kas šeit nav pieejams
+
+- Select Cases, Split File un Weight Cases: apakškopu sagatavojiet pirms faila atvēršanas.
+- Daudzfaktoru ANOVA ar vairākiem starpgrupu faktoriem, MANOVA, jauktie plānojumi un jauktie modeļi.
+- Parciālā korelācija, McNemar tests un vienas izlases testi.
+- Multiple Response → Crosstabs: grupas salīdziniet pa vienai atbildei.
+- Ordinālā un multinominālā regresija, izdzīvošanas analīze, klasteru analīze.
+- Sintakse un makro.
+
+Ja jums vajag kādu no tiem, palieciet pie SPSS vai šim solim izmantojiet R, jamovi vai JASP un to norādiet atskaitē.
+
+> [!NOTE]
+> SPSS un PROCESS ir citu uzņēmumu un autoru produkti. Šī programma ar tiem nav saistīta un pilnībā neaizstāj nevienu no tiem.

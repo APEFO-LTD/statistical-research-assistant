@@ -370,16 +370,19 @@ class ExportPanel:
         formats = dict(self._preferences().get("formats") or {})
         formats[self.context] = fmt
         self._remember(formats=formats)
-        writer, name = self._writer(fmt, entries, asyncio.get_running_loop())
+        report = (await self._report_writer() if fmt == "bundle" and self.include_report
+                  else (None, ""))
+        writer, name = self._writer(fmt, entries, asyncio.get_running_loop(), report)
         self._facts = {}
         outcome = await app.save_file(app.t(f"export.save.{fmt}"), name, EXTENSIONS[fmt], writer,
                                       announce=self._announce)
         self.feedback = (outcome.message, outcome.tone)
         app.render()
 
-    def _writer(self, fmt: str, entries: list, loop):
+    def _writer(self, fmt: str, entries: list, loop, report=(None, "")):
         """(writer(path) for the worker thread, suggested file name). Everything
-        the writer needs is taken from the session here, on the UI thread."""
+        the writer needs is taken from the session here, on the UI thread.
+        ``report``: the bundle's Word report (:meth:`_report_writer`)."""
         import app_identity
         import data_export as de
         import export_bundle
@@ -422,7 +425,7 @@ class ExportPanel:
                 return self._facts["path"]
             return write, f"{stem}_results.xlsx"
         # the reproducibility bundle
-        report_writer, report_name = self._report_writer() if self.include_report else (None, "")
+        report_writer, report_name = report
         info = app_identity.build_info()
         project = None
         if app.projects.active:
@@ -440,7 +443,7 @@ class ExportPanel:
             return self._facts["path"]
         return write, f"{stem}_bundle.zip"
 
-    def _report_writer(self):
+    async def _report_writer(self):
         """The Word report as composed on the Reports page, or (None, "") when
         there is none to include (no entries, or outdated ones not allowed)."""
         app = self.app
@@ -451,12 +454,16 @@ class ExportPanel:
         import report_docx
         import research_report as rr
 
+        reports._keep_margins()
+        await reports.written_again()
         inputs = reports.report_inputs()
+        await reports.write_figures(inputs)
         plan = rr.plan_report(inputs)
-        version = app_identity.build_info().version
+        version, page_layout = app_identity.build_info().version, app.session.report.layout
 
         def write(path):
-            document = report_docx.build_research_docx(plan, version=version)
+            document = report_docx.build_research_docx(plan, version=version,
+                                                       page_layout=page_layout)
             return report_docx.save_report_docx(path, document)
         return write, report_docx.default_file_name(inputs.title or inputs.project)
 

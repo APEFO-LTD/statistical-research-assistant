@@ -31,6 +31,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import flet as ft  # noqa: E402
 
+from report_layout import THESIS  # noqa: E402
+import requirement_profiles as rp  # noqa: E402
 import stage36_fixtures as fx  # noqa: E402
 from test_stage368_acceptance import (  # noqa: E402
     T, accept_levels_in_ui, create_project_in_ui, folder_of, guided, label, on_screen,
@@ -71,9 +73,12 @@ def notes_value(ws) -> str:
 
 # The Stage 37 journeys after the 18 of the release candidate, in the order of
 # the integration merges (0b, export, the library, then the UX branch's three;
-# tests/test_stage37_shell_journeys.py, tests/test_stage37_variable_panel.py).
+# tests/test_stage37_shell_journeys.py, tests/test_stage37_variable_panel.py);
+# then D42's (tests/test_several_answers_journey.py).
 STAGE37_JOURNEYS = ["stage37-hypothesis", "export-data", "research-library",
-                    "startup-workspace", "settings-language", "variable-picker"]
+                    "startup-workspace", "settings-language", "variable-picker",
+                    "several-answers", "portable-questionnaire", "import-gap",
+                    "import-parts", "import-whole"]
 
 
 class JourneyOrderTests(unittest.TestCase):
@@ -120,7 +125,7 @@ class ConfirmationsJourneyTests(unittest.TestCase):
                 self.assertEqual(ws.find(f"role-outcome-{name}").label,
                                  e2e.option_label(name, "scale"))
                 ws.check(f"role-outcome-{name}", False)
-            self.assertTrue(on_screen(ws, "fewer than five values"))
+            self.assertTrue(on_screen(ws, "only when every group has at least five values"))
             self.assertEqual(ws.find("design-confirm-independent").label, design)
             self.assertEqual(ws.find("design-confirm-assumptions").label, data)
             ws.check("design-confirm-independent")
@@ -290,6 +295,17 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                     "SELECT detail FROM events WHERE kind = 'report_settings' ORDER BY id")]
                 self.assertEqual(settings[-1], {"title": e2e.REPORT_TITLE,
                                                 "sections_off": [e2e.LEFT_OUT], "language": "lv"})
+                # D37: the layout of a thesis.
+                layout = ws.find("reports-layout", ft.Dropdown)
+                self.assertEqual((layout.label, layout.value), (T("reports.layout"), "apa7"))
+                self.assertEqual([o.text for o in layout.options],
+                                 [T(f"reports.layout.{name}.choice") for name in e2e.REPORT_LAYOUTS])
+                ws.choose("reports-layout", "thesis")
+                self.assertTrue(ws.has_text(T("reports.layout.thesis.hint")))
+                (saved,) = e2e.project_query(
+                    disk, e2e.REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                              "'report_settings' ORDER BY id DESC LIMIT 1")
+                self.assertEqual(json.loads(saved[0])["layout"], THESIS.to_dict())
                 project_id = ws.app.projects.info().id
             finally:
                 ws.close()
@@ -306,6 +322,7 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                                  f"1. {e2e.DESCRIPTIVE_UCLA}")
                 self.assertEqual(card_title(again, restored[batch]), f"2. {batch}")
                 self.assertEqual(again.find("reports-study-title").value, e2e.REPORT_TITLE)
+                self.assertTrue(again.has_text(T("reports.layout.thesis.hint")))
                 limitations = again.find(f"reports-section-{e2e.LEFT_OUT}")
                 self.assertFalse(limitations.value)
                 self.assertRegex(limitations.label, e2e.section_pattern("lv"))
@@ -323,9 +340,9 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertEqual(label(again, "reports-export-docx"), T("reports.export_docx"))
                 again.click("reports-export-docx")
                 path = again.saved[-1]
+                # D35: a Latvian report names the results in Latvian; the order is the same.
                 self.assertEqual(e2e.report_order(path, "lv"), {
-                    "data_and_sample": [e2e.DESCRIPTIVE_UCLA, batch],
-                    "appendix": [e2e.DESCRIPTIVE_UCLA, batch]})
+                    "data_and_sample": e2e.TITLES_LV, "appendix": e2e.TITLES_LV})
                 from docx import Document
 
                 document = Document(str(path))
@@ -339,6 +356,38 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertTrue(any(rr.text("lv", "descriptives") in h for h in headings))
                 self.assertFalse(any(rr.text("lv", e2e.LEFT_OUT) in h for h in headings))
                 self.assertNotIn(rr.text("lv", e2e.LEFT_OUT), text)
+                self.assertIn("1. tabula", text)
+                self.assertEqual(e2e.word_layout(document), {
+                    "margins": [30, 20, 20, 20], "spacing": 1.5, "below": [
+                        f"{n}. attēls. {title}" for n, title in enumerate(e2e.TITLES_LV, start=1)]})
+                for english in (e2e.DESCRIPTIVE_UCLA, batch):
+                    self.assertNotIn(english, text)
+                self.assertEqual(e2e.pictures_in_colour(document), [True, True])
+                self.assertEqual(e2e.letters_of_pictures(document), [10.0, 10.0])
+
+                # D38: a programme fills in the settings of the next report.
+                programme = rp.find(e2e.PROGRAMME)
+                guide = programme.settings()["layout"]
+                choice = again.find("reports-programme", ft.Dropdown)
+                self.assertEqual((choice.label, choice.value), (T("reports.programme"), ""))
+                self.assertEqual([o.text for o in choice.options], e2e.programme_choices())
+                again.choose("reports-programme", e2e.PROGRAMME)
+                self.assertTrue(again.has_text(
+                    T("reports.programme.hint", date=programme.read_on)))
+                (saved,) = e2e.project_query(
+                    disk, e2e.REPORT_PROJECT, "SELECT detail FROM events WHERE kind = "
+                                              "'report_settings' ORDER BY id DESC LIMIT 1")
+                saved = json.loads(saved[0])
+                self.assertEqual((saved["programme"], saved["grey"], saved["layout"]), (
+                    {"id": e2e.PROGRAMME, "read_on": programme.read_on}, True, guide.to_dict()))
+                again.click("reports-export-docx")
+                document = Document(str(again.saved[-1]))
+                pages = e2e.word_layout(document)
+                self.assertEqual((pages["margins"], pages["spacing"]), ([30, 15, 20, 20], 1.5))
+                self.assertEqual([line[:11] for line in pages["below"]],
+                                 ["1. attēls. ", "2. attēls. "])
+                self.assertEqual(e2e.pictures_in_colour(document), [False, False])
+                self.assertEqual(e2e.letters_of_pictures(document), [10.0, 10.0])
 
                 # A second project created in the hub shows none of it.
                 create_project_in_ui(again, e2e.SECOND_REPORT_PROJECT)

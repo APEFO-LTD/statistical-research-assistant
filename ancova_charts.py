@@ -8,7 +8,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import alone, savefig
 
+
+@alone
 def make_ancova_chart(result) -> bytes:
     fig, axes = plt.subplots(
         1, 2, figsize=(12.3, 5.5),
@@ -57,6 +60,7 @@ def make_ancova_chart(result) -> bytes:
             color="#b45309", label="Raw mean",
         )
         means_ax.set_xticks(x, labels=[g.label for g in result.groups])
+        means_ax.set_xlabel(result.group)
         means_ax.set_ylabel(result.outcome)
         means_ax.set_title("Adjusted and unadjusted group means")
         means_ax.legend(fontsize=8)
@@ -83,7 +87,7 @@ def make_ancova_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(.02, .11, .99, .87))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

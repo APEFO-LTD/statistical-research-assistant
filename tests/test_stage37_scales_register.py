@@ -479,9 +479,9 @@ class FrozenControlsTests(OpenedMaster, unittest.TestCase):
             panel = ws.app.pages["data"]._preparation[0]
             self.assertFalse(hasattr(panel, "_frozen"))
             self.assertNotEqual(ws.app.page_control.key, before, "added as a new page once")
-            scrolls = [kwargs for handler, _, kwargs in ws.page.tasks
-                       if getattr(handler, "__name__", "") == "scroll_to"]
-            self.assertEqual(scrolls[-1].get("scroll_key"), "data-preparation")
+            scrolls = [args for handler, args, _ in ws.page.tasks
+                       if getattr(handler, "__name__", "") == "_scroll_to_key"]
+            self.assertEqual(scrolls[-1], ("data-preparation",))
             key = ws.app.page_control.key
             method = next(c for c in ws.controls(panel)
                           if isinstance(c, ft.Dropdown) and c.label == "Transformation")

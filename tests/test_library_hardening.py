@@ -24,6 +24,7 @@ from tempfile import TemporaryDirectory
 import textwrap
 import threading
 import time
+import tracemalloc
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -38,6 +39,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 import library_fixtures as fx  # noqa: E402
 from project_store import ProjectStore, sha256_bytes  # noqa: E402
 import research_library as rl  # noqa: E402
+from synthetic_documents import pdf_file  # noqa: E402
 
 NOTES = (b"Synthetic lab notes\n\nThe pilot session starts on Tuesday in room 214. "
          b"Double-sided printing saves paper.\n")
@@ -353,16 +355,7 @@ def raw_pdf(stream: bytes, pages: int = 1, *, deflate: bool = True) -> bytes:
                + b"\nendstream"]
     objects += [b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 3 0 R"
                 b" /Resources << >> >>"] * pages
-    out, offsets = [b"%PDF-1.4\n"], []
-    for number, body in enumerate(objects, start=1):
-        offsets.append(sum(len(part) for part in out))
-        out.append(b"%d 0 obj\n" % number + body + b"\nendobj\n")
-    start = sum(len(part) for part in out)
-    out.append(b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1))
-    out += [b"%010d 00000 n \n" % offset for offset in offsets]
-    out.append(b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
-               % (len(objects) + 1, start))
-    return b"".join(out)
+    return pdf_file(objects)
 
 
 PEAK = textwrap.dedent("""
@@ -379,6 +372,22 @@ PEAK = textwrap.dedent("""
     after = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     print(json.dumps({"grew_mb": (after - before) / 1024, "outcome": outcome}))
 """)
+
+
+def endless_font_table(size: int) -> bytes:
+    """A page of text whose font's /ToUnicode table is ``size`` bytes of
+    nothing but opened entries (CVE-2026-150312), a few KB when packed."""
+    table = zlib.compress(b"beginbfchar\n" + b"<ab" * (size // 3) + b"\nendbfchar", 9)
+    text = b"BT /F1 12 Tf 72 720 Td (1. How often do you travel?) Tj ET"
+    return pdf_file([
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>",
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(text), text),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 6 0 R >>",
+        b"<< /Length %d /Filter /FlateDecode >>\nstream\n%s\nendstream" % (len(table), table),
+    ])
 
 
 class HostileFileTests(unittest.TestCase):
@@ -421,6 +430,36 @@ class HostileFileTests(unittest.TestCase):
         except rl.LibraryError:
             pass
         self.assertLess(time.monotonic() - started, 6.0)
+
+    def test_an_endless_font_table_takes_no_memory_and_the_page_is_named(self):
+        """pypdf 6.21 split the whole table before it looked at its size: a
+        file of 57 KB took 2.8 GiB. The peak was 44 to 62 times the table, and
+        is 3 to 5 times now. The library names the page it left out."""
+        from import_session import ImportSession
+
+        size = 6_000_000
+        data = endless_font_table(size)
+        self.assertLess(len(data), 10_000)
+
+        def peak(read) -> int:
+            tracemalloc.start()
+            try:
+                read()
+                return tracemalloc.get_traced_memory()[1]
+            finally:
+                tracemalloc.stop()
+
+        def library():
+            extracted = rl.extract(data, "pdf")
+            self.assertEqual(extracted.notes, [("too_complex", {"pages": [1]})])
+            self.assertEqual([segment.text for segment in extracted.segments], [""])
+
+        def questionnaire():
+            with self.assertRaisesRegex(Exception, "limit reached"):
+                ImportSession().open(data, "form.pdf")
+
+        for read in (library, questionnaire):
+            self.assertLess(peak(read), 12 * size, read.__name__)
 
     def test_the_viewer_refuses_a_page_it_cannot_draw_safely(self):
         with self.assertRaises(rl.LibraryError) as refused:

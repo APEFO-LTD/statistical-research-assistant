@@ -1,0 +1,54 @@
+# Product facts: what the program is and can do, for the website (D47)
+
+`tools/product_facts.py` writes one JSON file about the program at one commit. The website reads it, compares it with what it shows, and prepares its update (in its own repository: `docs/SYNC.md`). The program does not need it, and the installer does not contain it.
+
+```bash
+python tools/product_facts.py --check                     # is the registry right?
+```
+
+```bash
+python tools/product_facts.py --out product_facts.json    # the facts of the commit that is checked out
+```
+
+It refuses to write while changes are not committed, because the file names the commit it describes.
+
+## Where the facts come from
+
+| Part of the file | Read from |
+|---|---|
+| `product` | `app_identity.py` (name, version, channel of the build), `project_store.SCHEMA_VERSION` |
+| `source` | git: repository, commit, date |
+| `platforms`, `languages` | `user_settings.LANGUAGES`; the build's signature state |
+| `methods` | `workspace_methods.METHODS` (roles, options, titles), with status, limits and evidence from the registry |
+| `questionnaires` | `survey_storage.ALLOWED_TYPES`, the templates, the rules, `questionnaire_file.py` |
+| `formats` | the lists behind the Open and Save dialogs |
+| `handbook` | the articles of the Handbook in each language, the tutorials among them, with a digest of each |
+| `documents` | the documents of this repository that the registry names as evidence, with their titles |
+| `names` | names shown on screen that a website would repeat: pages, views, question types |
+| `scenes` | `tools/workspace_scenarios.py` |
+| `journeys` | the journeys through the packaged Windows program (`tools/windows_gui_e2e.py`) |
+| `capabilities`, `statuses`, `not_verified` | [`capabilities.json`](./capabilities.json), written by hand |
+
+`format` is `sayviq-product-facts`, `format_version` is 1, `made_at` is the moment it was written. A part that is added keeps the version; a part that changes its meaning gets a new one.
+
+## The registry
+
+`capabilities.json` holds what code cannot say of itself: how sure we are.
+
+| Status | Meaning |
+|---|---|
+| `verified` | Works, and was compared with something independent or walked through on the packaged Windows program |
+| `implemented` | Works and has tests of its own; nothing independent confirms it yet |
+| `partial` | Works for a part of what its name promises; the limits say which part is missing |
+| `experimental` | Works in tests; how it does in real use is not known |
+| `planned` | On the roadmap. There is nothing to use |
+| `absent` | Not there and not planned |
+
+- **Every entry names its evidence**: a test, a document or `journey:<name>`. `tests/test_product_facts.py` checks that each is there, that `verified` does not rest on a document alone, that `partial` and `experimental` say their limits, and that every method of the program is listed.
+- **A function in the code, or a line in the roadmap, is not an offer.** What the public reads is decided on the website, from a status, by a person.
+- **Nothing here says that people confirmed anything.** What no person has checked yet is in `not_verified`.
+- When a feature, a limit or a status changes, change the registry in the same commit.
+
+## What is not in it
+
+Names of people, addresses, paths, studies, data, keys, download links. A preview installer is unsigned and for testing within the project; the facts say `channel: preview` or `source` and give no link to it. The tool stops if a path or an e-mail address gets among the facts.

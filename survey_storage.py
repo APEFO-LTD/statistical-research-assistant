@@ -6,8 +6,9 @@ No networking or automatic upload is performed by this module.
 """
 
 from contextlib import closing
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timezone
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -33,6 +34,18 @@ class SurveyDefinition:
     title: str
     description: str
     questions: tuple[dict[str, Any], ...]
+    # Its version and where it comes from (docs D45); empty for a questionnaire
+    # that was published before versions were kept.
+    about: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def version(self) -> int:
+        return int(self.about.get("version") or 1)
+
+    @property
+    def family(self) -> str:
+        """The first version of the same questionnaire."""
+        return str(self.about.get("family") or self.survey_id)
 
 
 def _check_condition(condition, earlier: dict[str, dict]) -> dict | None:
@@ -111,6 +124,13 @@ def validate_questions(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 raise ValueError("Choice options must be unique.")
         elif options:
             raise ValueError("Only choice questions may specify options.")
+        # "None of these" (docs D42): one of the options that excludes the rest.
+        none_option = str(item.get("none_option") or "").strip()
+        if none_option and kind != "multiple_choice":
+            raise ValueError("Only a question with several answers can have an answer "
+                             "that excludes the others.")
+        if none_option and none_option not in options:
+            raise ValueError("The answer that excludes the others must be one of the options.")
         if kind == "consent" and not required:
             raise ValueError("Consent questions must be required.")
         section = str(item.get("section", "")).strip()
@@ -203,6 +223,8 @@ def validate_questions(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "value_labels": value_labels, "missing_options": missing_options,
             "condition": condition,
         }
+        if none_option:             # a questionnaire without one stays as it was
+            normalized_item["none_option"] = none_option
         normalized.append(normalized_item)
         earlier[key] = normalized_item
     # A reason column must never overwrite an actual question variable.
@@ -304,16 +326,67 @@ def question_is_visible(question: dict, answers: dict[str, Any]) -> bool:
     return parent > compare if op == "greater" else parent < compare
 
 
+def context_value(question: dict[str, Any], value):
+    """An answer as a form holds it, as a condition compares it: the code of
+    a scale and a number are numbers, as in the stored response. None: no
+    answer (yet), or none that can be compared."""
+    if value is None or value == "":
+        return None
+    if question["kind"] in {"likert5", "likert7", "rating_scale"}:
+        try:
+            return int(value)
+        except (ValueError, TypeError):
+            return None
+    if question["kind"] == "number":
+        try:
+            return float(value)
+        except (ValueError, TypeError):
+            return None
+    return value
+
+
+def questions_asked(questions: list[dict[str, Any]], answers: dict[str, Any]) -> set[str]:
+    """The keys of the questions a respondent sees after ``answers``. A
+    question that is not asked has no answer, so one that depends on it is
+    not asked either (as :func:`submit_response` stores them)."""
+    earlier: dict[str, Any] = {}
+    asked = set()
+    for question in questions:
+        key = question["key"]
+        if question_is_visible(question, earlier):
+            asked.add(key)
+            earlier[key] = context_value(question, answers.get(key))
+        else:
+            earlier[key] = None
+    return asked
+
+
 def _database(root: Path, survey_id: str) -> Path:
     if not re.fullmatch(r"[0-9a-f]{32}", survey_id):
         raise ValueError("Invalid survey identifier.")
     return root / f"survey_{survey_id}.sqlite3"
 
 
+def fingerprint(title: str, description: str, questions: list[dict[str, Any]]) -> str:
+    """The same for the same content, whoever published it and when."""
+    content = {"title": str(title).strip(), "description": str(description).strip(),
+               "questions": validate_questions(list(questions))}
+    text = json.dumps(content, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def next_version(root: str | Path, family: str) -> int:
+    """The number of the version that would be published after the others."""
+    return 1 + max((s.version for s in list_surveys(root) if s.family == family), default=0)
+
+
 def create_survey(
     root: str | Path, title: str, description: str,
-    questions: list[dict[str, Any]],
+    questions: list[dict[str, Any]], *, about: dict[str, Any] | None = None,
 ) -> SurveyDefinition:
+    """Publish a questionnaire on this computer. It never changes after this.
+    ``about``: its ``family`` and ``version`` when it follows a published one,
+    and what is known of its source."""
     title = str(title).strip()
     description = str(description).strip()
     if not 3 <= len(title) <= 120 or len(description) > 2000:
@@ -322,7 +395,10 @@ def create_survey(
     directory = Path(root).expanduser().resolve()
     directory.mkdir(parents=True, exist_ok=True)
     survey_id = uuid.uuid4().hex
-    definition = SurveyDefinition(survey_id, title, description, tuple(items))
+    about = {"family": survey_id, "version": 1, **(about or {}),
+             "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             "fingerprint": fingerprint(title, description, items)}
+    definition = SurveyDefinition(survey_id, title, description, tuple(items), about)
     path = _database(directory, survey_id)
     with closing(sqlite3.connect(path)) as db, db:
         db.execute(
@@ -337,6 +413,11 @@ def create_survey(
             "INSERT INTO survey VALUES (?, ?, ?, ?)",
             (survey_id, title, description, json.dumps(items, ensure_ascii=False)),
         )
+        # A table of its own: a program from before reads the others as ever.
+        db.execute("CREATE TABLE about (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+        db.executemany("INSERT INTO about VALUES (?, ?)",
+                       [(key, json.dumps(value, ensure_ascii=False))
+                        for key, value in about.items()])
     return definition
 
 
@@ -348,11 +429,16 @@ def get_survey(root: str | Path, survey_id: str) -> SurveyDefinition:
         row = db.execute(
             "SELECT id, title, description, questions_json FROM survey"
         ).fetchone()
+        try:
+            about = {key: json.loads(value)
+                     for key, value in db.execute("SELECT key, value FROM about")}
+        except (sqlite3.OperationalError, ValueError):
+            about = {}                      # published before versions were kept
     if not row or row[0] != survey_id:
         raise ValueError("Survey definition is missing or inconsistent.")
     return SurveyDefinition(
         row[0], row[1], row[2],
-        tuple(validate_questions(json.loads(row[3]))),
+        tuple(validate_questions(json.loads(row[3]))), about,
     )
 
 
@@ -401,6 +487,9 @@ def _clean_answer(question: dict[str, Any], answer: Any) -> Any:
             raise ValueError(f"Choose distinct listed options for {question['key']}.")
         if any(not isinstance(v, str) or v not in question["options"] for v in answer):
             raise ValueError(f"Choose listed options for {question['key']}.")
+        if question.get("none_option") in answer and len(answer) > 1:
+            raise ValueError(f"“{question['none_option']}” excludes the other answers of "
+                             f"{question['key']}.")
         return answer
     if kind == "yes_no":
         if answer not in ("Yes", "No"):
@@ -433,6 +522,17 @@ def _clean_answer(question: dict[str, Any], answer: Any) -> Any:
             raise ValueError("Consent must be explicitly confirmed before submission.")
         return 1
     raise ValueError(f"Unknown question type: {kind}")
+
+
+def choose_answer(question: dict[str, Any], chosen, option: str, value: bool) -> list[str]:
+    """The answers to a question that allows several, after ``option`` was
+    ticked or unticked, in the order of the questionnaire. "None of these"
+    unticks the others, and any other answer unticks it."""
+    options, none = question.get("options", []), question.get("none_option")
+    kept = {answer for answer in chosen or () if answer != option}
+    if value:
+        kept = {option} if option == none else {option, *(kept - {none})}
+    return [answer for answer in options if answer in kept]
 
 
 def validate_page_answers(
@@ -525,9 +625,66 @@ def responses_dataframe(root: str | Path, survey_id: str) -> pd.DataFrame:
     return frame
 
 
-def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
+@dataclass(frozen=True)
+class ResponseTable:
+    """The responses as a table to analyse, with what the questionnaire says
+    about its columns (docs D42)."""
+
+    frame: pd.DataFrame
+    metadata: dict[str, dict]       # {column: label, value labels, measurement level}
+    response_sets: tuple            # ``response_sets.ResponseSet``, confirmed
+
+
+def response_table(root: str | Path, survey_id: str, *, selected: str = "Selected",
+                   unselected: str = "Not selected") -> ResponseTable:
+    """:func:`responses_dataframe` and, for each question that allows several
+    answers, a column for each answer: 1 selected, 0 not selected, empty when
+    the person did not answer or was not asked. Answer 3 of ``media`` is always
+    ``media_3``: a questionnaire does not change after it is published. The
+    column ``media`` with the list of answers stays, for what was made with it.
+
+    The questionnaire is the definition of these questions: which columns, what
+    the codes mean, which answer is "None of these", and who was asked."""
+    from response_sets import identifier, split_answers
+
     definition = get_survey(root, survey_id)
-    return {
+    frame, sets = responses_dataframe(root, survey_id), []
+    for question in definition.questions:
+        if question["kind"] != "multiple_choice":
+            continue
+        frame, _, made = split_answers(frame, question["key"], ";", label=question["prompt"],
+                                       answers=question["options"])
+        none, rule = question.get("none_option"), question["condition"]
+        made = replace(
+            made, source="questionnaire", name=identifier(made.name, [d.name for d in sets]),
+            none_answer=next((a.code for a in made.answers if a.label == none), ""),
+            asked={"column": rule["question"], "operator": rule["operator"],
+                   "value": rule["value"]} if rule else None)
+        sets.append(made.confirm())
+    from data_loader import codebook_metadata
+
+    book = _described(definition, sets, selected, unselected)
+    metadata = codebook_metadata(book)
+    for entry in metadata.values():
+        entry["source"] = "questionnaire"
+    for question in definition.questions:           # words and dates have no level to suggest
+        if question["kind"] in {"short_text", "long_text", "date"}:
+            metadata[question["key"]]["measure"] = None
+    return ResponseTable(frame, metadata, tuple(sets))
+
+
+def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
+    return _described(get_survey(root, survey_id),
+                      response_table(root, survey_id).response_sets)
+
+
+def _described(definition: SurveyDefinition, sets, selected: str = "Selected",
+               unselected: str = "Not selected") -> dict[str, Any]:
+    """The codebook of a questionnaire."""
+    several = [q["key"] for q in definition.questions if q["kind"] == "multiple_choice"]
+    columns = {key: {answer.column: answer.label for answer in made.answers}
+               for key, made in zip(several, sets)}
+    book = {
         "survey_id": definition.survey_id,
         "title": definition.title,
         "description": definition.description,
@@ -539,7 +696,9 @@ def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
                 else "nominal"
             ), "missing_reason_column": (
                 q["key"] + "__missing_reason" if q.get("missing_options") else None
-            )}
+            ), **({"answer_columns": columns[q["key"]],
+                   "answer_codes": {"1": selected, "0": unselected}}
+                  if q["key"] in columns else {})}
             for q in definition.questions
         ],
         "scoring_note": (
@@ -547,6 +706,10 @@ def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
             "been reversed, and scale totals have not been calculated."
         ),
     }
+    if sets:                        # read by the program's importer (docs D42)
+        book["response_sets"] = [{name: value for name, value in made.to_dict().items()
+                                  if name != "confirmed"} for made in sets]
+    return book
 
 
 def save_survey_codebook(
@@ -579,7 +742,7 @@ def save_survey_csv(root: str | Path, survey_id: str, path: str | Path) -> Path:
         raise ValueError("Export must be a .csv file.")
     if not destination.parent.is_dir():
         raise FileNotFoundError("The chosen folder does not exist.")
-    frame = responses_dataframe(root, survey_id)
+    frame = response_table(root, survey_id).frame
     if frame.empty:
         raise ValueError("There are no responses to export.")
     import csv_safety
@@ -587,6 +750,11 @@ def save_survey_csv(root: str | Path, survey_id: str, path: str | Path) -> Path:
     # A text answer that begins with = + - @ is written with a leading
     # apostrophe, so no spreadsheet runs it as a formula (csv_safety).
     frame, _ = csv_safety.protect_frame(frame)
+    # A code is written as 1, not as 1.0, which a spreadsheet with a decimal
+    # comma takes for a text (a column with empty cells is one of floats).
+    for name in frame.select_dtypes("float"):
+        if (frame[name].dropna() % 1 == 0).all():
+            frame[name] = frame[name].astype("Int64")
     frame.to_csv(destination, index=False, encoding="utf-8-sig")
     return destination
 

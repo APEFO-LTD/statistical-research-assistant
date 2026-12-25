@@ -23,8 +23,8 @@ from tempfile import TemporaryDirectory
 
 from scientific_survey_import import (
     InstrumentCandidate, LegacyDocUnavailable, NoQuestionsFound,
-    ScientificDocumentReview, linked_questions, read_scientific_document,
-    reviewed_draft, scheme_banner,
+    ScientificDocumentReview, acknowledge_missing_items, linked_questions,
+    missing_items_banner, read_scientific_document, reviewed_draft, scheme_banner,
 )
 
 SUFFIXES = {".pdf", ".docx", ".doc"}
@@ -37,6 +37,49 @@ CONFIRMATIONS = ("version", "rights", "items")
 
 def fresh_checks() -> dict:
     return {key: False for key in CONFIRMATIONS}
+
+
+# ------------------------------------------------------- the review of a form
+def flags_of(form: InstrumentCandidate) -> list[tuple[int, str]]:
+    """(question index, note) for items the researcher should look at."""
+    found = []
+    for index, row in enumerate(form.questions):
+        if row.confidence == "low":
+            found.append((index, "low confidence"))
+        for note in row.notes:
+            # Scale-linkage notes are reviewed once per scale, not per item.
+            if not note.startswith("Shared scale"):
+                found.append((index, note))
+    return found
+
+
+def unsure_items(form: InstrumentCandidate) -> list[int]:
+    return [i for i, row in enumerate(form.questions) if row.confidence == "low"]
+
+
+def open_points(form: InstrumentCandidate, reviewed, checks) -> list[tuple[str, dict]]:
+    """What the researcher still has to do for this form, as (key, values)."""
+    problems = []
+    if scheme_banner(form):
+        problems.append(("scale", {}))
+    unreviewed = [i for i in unsure_items(form) if i not in reviewed]
+    if unreviewed:
+        numbers = ", ".join(str(form.questions[i].number) for i in unreviewed[:12])
+        problems.append(("unreviewed", {
+            "count": len(unreviewed), "items": numbers + ("…" if len(unreviewed) > 12 else "")}))
+    return problems + [(key, {}) for key in CONFIRMATIONS if not checks.get(key)]
+
+
+def reviewed_questions(form: InstrumentCandidate) -> list[dict]:
+    """The questions of a form without open points."""
+    if missing_items_banner(form):
+        # Numbers are missing in the sequence, and the researcher has
+        # confirmed that item count and order match the source: the source
+        # leaves them out too. The page names them beside that question.
+        form = acknowledge_missing_items(form)
+    return reviewed_draft(form)
+
+
 # Automatic OCR reads pages whose placed images cover at least this share
 # of the page (a scan or an item table), not pages with a logo or a stamp.
 AUTO_OCR_MIN_IMAGE_SHARE = 0.08
@@ -58,6 +101,8 @@ class ImportSession:
     review: ScientificDocumentReview | None = None
     instrument_index: int = 0
     message: str = ""
+    # The forms that the researcher takes into one questionnaire (docs D52).
+    together: tuple[int, ...] = ()
     checks: dict = field(default_factory=fresh_checks)
     # Low-confidence items the researcher compared with the source (indices).
     reviewed: set = field(default_factory=set)
@@ -67,9 +112,10 @@ class ImportSession:
     expected_count: int | None = None                  # item count the text states
     image_pages: tuple[int, ...] = ()                  # pages drawing a large image
     non_items: tuple[tuple[int, str], ...] = ()        # (page, line) kept out as references
+    asides: tuple[tuple[int, str], ...] = ()           # like items, but in no form
     # The same facts as (key, values) for a translated interface: the keys
     # are "ocr_read", "ocr_unavailable", "ocr_cancelled", "ocr_failed",
-    # "ocr_nothing", "ocr_limit", "references", "count_match",
+    # "ocr_nothing", "ocr_limit", "references", "asides", "count_match",
     # "count_mismatch" and "unreadable".
     facts: list[tuple[str, dict]] = field(default_factory=list)
 
@@ -99,12 +145,12 @@ class ImportSession:
         if not isinstance(binary, bytes) or not 0 < len(binary) <= MAX_BYTES:
             raise ValueError("No readable file bytes or file over 20 MB.")
         self.filename, self.source = filename, binary
-        self.review, self.instrument_index = None, 0
+        self.review, self.instrument_index, self.together = None, 0, ()
         self.checks = fresh_checks()
         self.reviewed = set()
         self.notes, self.ocr_pages_used, self.image_pages = [], (), ()
         self.facts = []
-        self.expected_count, self.non_items = None, ()
+        self.expected_count, self.non_items, self.asides = None, (), ()
         try:
             with stage("pdf_loading"):
                 self.page_count = (pdf_page_count(binary) if suffix == ".pdf"
@@ -163,7 +209,7 @@ class ImportSession:
             raise ValueError("Offline OCR is available for PDF sources.")
         self.review = ocr_scientific_pdf(self.source, self.filename, pages, language,
                                          rotation=rotation, cancel=cancel)
-        self.instrument_index = 0
+        self.instrument_index, self.together = 0, ()
         self.checks = fresh_checks()
         self.reviewed = set()
         self.notes, self.ocr_pages_used = [], tuple(sorted(set(pages)))
@@ -239,9 +285,9 @@ class ImportSession:
         except NoQuestionsFound:
             ocr = None
         except (RuntimeError, ValueError, OSError) as error:
-            detail = " ".join(str(error).split())[:240].rstrip(". ")
+            said = " ".join(str(error).split())
             self._note("ocr_failed", f"{image}; local OCR failed, so {its} questions could not "
-                       f"be read ({detail}).", pages=pages, detail=detail)
+                       f"be read ({said[:240].rstrip('. ')}).", pages=pages, detail=said)
             return review
         found = [row for x in (ocr.instruments if ocr else ()) for row in x.questions]
         known = sum(len(x.questions) for x in (review.instruments if review else ()))
@@ -281,14 +327,17 @@ class ImportSession:
     def _take_evidence(self, review, failure) -> None:
         self.non_items = tuple(getattr(review, "non_items", ())
                                or getattr(failure, "non_items", ()))
+        self.asides = tuple(getattr(review, "asides", ()))
         self.expected_count = getattr(review, "expected_count", None)
         if self.expected_count is None:
             self.expected_count = getattr(failure, "expected_count", None)
 
     def _found_count(self) -> int:
-        """Questions of the instrument the stated count describes (or the largest)."""
-        counts = [len(x.questions) for x in self.instruments]
-        if self.expected_count in counts:
+        """Questions of the instrument the stated count describes, or of all of
+        them, or of the largest."""
+        counts = [len(x.questions) for i, x in enumerate(self.instruments)
+                  if i in self.together or len(self.together) < 2]
+        if self.expected_count in (*counts, sum(counts)):
             return self.expected_count
         return max(counts, default=0)
 
@@ -304,6 +353,15 @@ class ImportSession:
                 "not questions; they were not imported." if count > 1 else
                 f"The numbered line on {where} looks like a reference (a bibliography entry), "
                 "not a question; it was not imported.", count=count, pages=pages)
+        if self.asides:
+            count = len(self.asides)
+            pages = sorted({page for page, _ in self.asides})
+            where = _pages_phrase(pages)[0].lower()
+            self._note(
+                "asides", f"{count} line{'s' if count > 1 else ''} on {where} that look"
+                f"{'' if count > 1 else 's'} like {'items are' if count > 1 else 'an item is'} "
+                "in no form; check that no item is among them.",
+                count=count, pages=pages)
         if self.expected_count is not None:
             found, expected = self._found_count(), self.expected_count
             if found == expected:
@@ -315,15 +373,18 @@ class ImportSession:
         self.message = " ".join([head, *self.notes])
         return self.message
 
-    def render_page(self, number: int, rotation: int = 0, *, zoom: float = 1.0) -> bytes:
+    def render_page(self, number: int, rotation: int = 0, *, zoom: float = 1.0,
+                    words=str) -> bytes:
         """The page as PNG; ``zoom`` > 1 renders a PDF page with more pixels
-        (for the enlarged viewer) so small print stays sharp."""
+        (for the enlarged viewer) so small print stays sharp. ``words``: the
+        language of what this program writes on the picture of a Word document."""
         from visual_survey_review import render_document_page, render_pdf_page
 
         if zoom > 1.0 and self.filename.lower().endswith(".pdf"):
             return render_pdf_page(self.source, number, scale=min(3.0, 1.4 * zoom),
                                    max_width=int(1300 * zoom), rotation=rotation)
-        return render_document_page(self.source, self.filename, number, rotation=rotation)
+        return render_document_page(self.source, self.filename, number, rotation=rotation,
+                                    words=words)
 
     @property
     def evidence_source(self) -> str:
@@ -384,22 +445,60 @@ class ImportSession:
             required=bool(row.question.get("required", False)),
         ))
 
+    def add_item(self, number: int, prompt: str) -> int:
+        """Put in an item that the source has and the import missed (docs
+        D50); the place it has now. What was compared stays compared."""
+        from added_items import add_item
+
+        self.review, at = add_item(self.review, self.instrument_index, number, prompt)
+        self.reviewed = {i + (i >= at) for i in self.reviewed}
+        self.count_again()
+        return at
+
+    def remove_item(self, index: int) -> None:
+        """Take out an item that the researcher had added."""
+        from added_items import remove_item
+
+        self.review = remove_item(self.review, self.instrument_index, index)
+        self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
+        self.count_again()
+
+    def drop_item(self, index: int) -> int:
+        """Take out a line that was read as an item and is none (docs D51);
+        its place among those that were taken out."""
+        from dropped_items import drop_item
+
+        self.review, place = drop_item(self.review, self.instrument_index, index)
+        self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
+        self.count_again()
+        return place
+
+    def put_back(self, place: int) -> int:
+        """Make a line that was taken out an item again; the place it has."""
+        from dropped_items import put_back
+
+        self.review, at = put_back(self.review, self.instrument_index, place)
+        self.reviewed = {i + (i >= at) for i in self.reviewed}
+        self.count_again()
+        return at
+
+    def count_again(self) -> None:
+        """What is said about the number of items, after it has changed."""
+        if self.expected_count is None:
+            return
+        found, expected = self._found_count(), self.expected_count
+        fact = ("count_match" if found == expected else "count_mismatch",
+                {"found": found, "expected": expected})
+        self.facts = [fact if key in ("count_match", "count_mismatch") else (key, values)
+                      for key, values in self.facts]
+
     # ------------------------------------------------------------ gating
     def flags(self) -> list[tuple[int, str]]:
         """(question index, note) for items the researcher should look at."""
-        found = []
-        for index, row in enumerate(self.instrument.questions if self.instrument else ()):
-            if row.confidence == "low":
-                found.append((index, "low confidence"))
-            for note in row.notes:
-                # Scale-linkage notes are reviewed once per scale, not per item.
-                if not note.startswith("Shared scale"):
-                    found.append((index, note))
-        return found
+        return flags_of(self.instrument) if self.instrument else []
 
     def low_confidence(self) -> list[int]:
-        return [i for i, row in enumerate(self.instrument.questions if self.instrument else ())
-                if row.confidence == "low"]
+        return unsure_items(self.instrument) if self.instrument else []
 
     def mark_reviewed(self, index: int, value: bool = True) -> None:
         """The researcher compared a low-confidence item with the source."""
@@ -409,18 +508,7 @@ class ImportSession:
         """Why a draft cannot be created yet, as (key, values) for the UI."""
         if self.instrument is None:
             return [("no_instrument", {})]
-        problems = []
-        if scheme_banner(self.instrument):
-            problems.append(("scale", {}))
-        unreviewed = [i for i in self.low_confidence() if i not in self.reviewed]
-        if unreviewed:
-            numbers = ", ".join(str(self.instrument.questions[i].number) for i in unreviewed[:12])
-            problems.append(("unreviewed", {
-                "count": len(unreviewed), "items": numbers + ("…" if len(unreviewed) > 12 else "")}))
-        for key in CONFIRMATIONS:
-            if not self.checks.get(key):
-                problems.append((key, {}))
-        return problems
+        return open_points(self.instrument, self.reviewed, self.checks)
 
     def blockers(self) -> list[str]:
         if self.instrument is None:
@@ -447,4 +535,13 @@ class ImportSession:
         problems = self.blockers()
         if problems:
             raise ValueError(" ".join(problems))
-        return reviewed_draft(self.instrument)
+        return reviewed_questions(self.instrument)
+
+    def joined_draft(self) -> list[dict]:
+        """One questionnaire of the forms that were taken together (docs D52).
+        The page has checked that nothing is open in any of them."""
+        from joined_parts import heading_of, join
+
+        forms = [self.instruments[i] for i in self.together]
+        return join([(heading_of(form, self.filename, self.review.title), reviewed_questions(form))
+                     for form in forms])

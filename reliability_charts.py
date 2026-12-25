@@ -8,9 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import FuncFormatter
 
+from figure_numbers import alone, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_reliability_chart(analysis) -> bytes:
     """Create a figure with the full-scale 95% CI and item-deletion alphas.
 
@@ -55,6 +57,7 @@ def make_reliability_chart(analysis) -> bytes:
         ax.set_yticks(positions, labels=labels)
         ax.invert_yaxis()
         ax.set_xlabel("Cronbach’s α")
+        ax.set_ylabel("Items included")
         ax.xaxis.set_major_formatter(
             FuncFormatter(lambda val, pos: apa_coefficient(val))
         )
@@ -84,7 +87,7 @@ def make_reliability_chart(analysis) -> bytes:
         fig.tight_layout(rect=(0.03, 0.09, 0.99, 0.85))
 
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

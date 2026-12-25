@@ -12,9 +12,11 @@ import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
 import pandas as pd
 
+from figure_numbers import alone, savefig
 from variable_rules import looks_like_identifier
 
 
+@alone
 def make_descriptive_chart(values: pd.Series, scale: str) -> bytes:
     """Return PNG bytes for a histogram or category frequency chart."""
     if scale not in {"scale", "nominal", "ordinal"}:
@@ -59,7 +61,7 @@ def make_descriptive_chart(values: pd.Series, scale: str) -> bytes:
         fig.tight_layout()
 
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=110)
+        savefig(fig, buffer, format="png", dpi=110)
         return buffer.getvalue()
     finally:
         plt.close(fig)

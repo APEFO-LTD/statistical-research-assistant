@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 
+from letter_spacing import pdf_page_lines
 from survey_storage import validate_questions
 
 MAX_FILE_BYTES = 20_000_000
@@ -64,7 +65,7 @@ def _pdf_lines(path: Path) -> list[str]:
         raise ValueError("PDF exceeds the 80-page import limit.")
     lines = []
     for page in reader.pages:
-        lines.extend((page.extract_text() or "").splitlines())
+        lines.extend(pdf_page_lines(page))
     return lines
 
 

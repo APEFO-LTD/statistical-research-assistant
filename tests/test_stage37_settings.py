@@ -369,8 +369,9 @@ class WorkspaceSettingsTests(unittest.TestCase):
         ws = self.workspace()
         ws.type("project-new-title", "Fictional width study")
         ws.click("project-create")
-        field = ws.find("project-question", ft.TextField)
-        row = ws.find("project-question-row", ft.Row)
+        # SAI Phase 3 (D15): a new project's question is written as Q1.
+        field = ws.find("plan-q0-text", ft.TextField)
+        row = ws.find("plan-q0-text-row", ft.Row)
         self.assertIn(field, row.controls)
         self.assertTrue(field.expand)
 

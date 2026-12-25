@@ -37,10 +37,13 @@ SIDEBAR_EXPANDED = 232
 SIDEBAR_COLLAPSED = 64
 CONTEXT_BAR_HEIGHT = 56
 CONTROL_HEIGHT = 40          # minimum interactive height (pointer + touch)
+DENSE_HEIGHT = 32            # steps above the work, where the height is needed below
 CONTENT_MAX_WIDTH = 1240     # forms, cards and reading pages
+WIDE_MAX_WIDTH = 1760        # tables, results and lists: what the window has (docs D45)
 READING_MAX_WIDTH = 760      # long prose (~72 characters per line)
-PANE_LIST_WIDTH = 300        # three-pane list column
-PANE_PREVIEW_WIDTH = 380     # three-pane preview column
+LINE_MAX_WIDTH = 880         # a long sentence among wide content (docs D45)
+PANE_LIST_WIDTH = 300        # a list beside what is chosen in it
+LOW_WINDOW = 610             # a lower window scrolls whole pages, not parts of them
 BREAKPOINT_COMPACT = 1280    # 1024–1279: compact laptop
 BREAKPOINT_NARROW = 1024     # < 1024: narrow window / tablet
 
@@ -123,13 +126,18 @@ def scaled(size: float, scale: float) -> float:
     return max(MIN_TEXT_SIZE, value) if size >= MIN_TEXT_SIZE else value
 
 
-def text_theme(typeface: str = DEFAULT_TYPEFACE, scale: float = 1.0) -> ft.TextTheme:
-    """The Material text styles: the typeface's fallbacks and, below or
-    above 100 %, the scaled sizes."""
+def text_theme(typeface: str = DEFAULT_TYPEFACE, scale: float = 1.0,
+               color: str | None = None) -> ft.TextTheme:
+    """The Material text styles: the typeface's fallbacks, below or above
+    100 % the scaled sizes, and the theme's text colour.
+
+    The colour is needed (SAI Phase 1): Flet replaces the theme's text styles
+    with these, so a style without a colour left the text typed in a field
+    (and the field's hint) black in the dark theme."""
     fallback = font_fallback(typeface)
     return ft.TextTheme(**{
         role: ft.TextStyle(size=None if scale == 1 else scaled(size, scale),
-                           font_family_fallback=fallback)
+                           font_family_fallback=fallback, color=color)
         for role, size in MATERIAL_SIZES.items()})
 
 
@@ -293,7 +301,8 @@ def build_theme(mode: str, accent: str = DEFAULT_ACCENT, *,
         color_scheme=_color_scheme(p),
         use_material3=True,
         font_family=font_family(typeface),
-        text_theme=text_theme(typeface, text_scale),
+        text_theme=text_theme(typeface, text_scale, p.text),
+        hint_color=p.text_muted,
         visual_density=ft.VisualDensity.COMPACT if compact else ft.VisualDensity.STANDARD,
         focus_color=ft.Colors.with_opacity(0.18, p.focus),
         hover_color=ft.Colors.with_opacity(0.06, p.text),

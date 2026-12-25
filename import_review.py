@@ -32,7 +32,7 @@ The import engine (``scientific_survey_import``, ``table_forms``,
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -44,7 +44,7 @@ SESSION_VERSION = 1
 FOLDER = "import_sessions"
 STEPS = ("source", "scale", "items", "confirm")
 CONFIRMATIONS = ("version", "rights", "items")
-ACTIONS = ("wording", "scale", "not_shared")
+ACTIONS = ("wording", "scale", "not_shared", "add", "remove", "drop", "put_back")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _LANGUAGE = re.compile(r"^[a-z]{3}(\+[a-z]{3}){0,3}$")
 
@@ -79,6 +79,14 @@ def form_fingerprint(instrument) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def read_the_same(instrument, saved: "FormReview") -> bool:
+    """The form is read as it was when it was reviewed. Its title alone may be
+    another one: a later version finds headings that this one had not
+    recognized (docs D52)."""
+    return saved.fingerprint in (form_fingerprint(instrument),
+                                 form_fingerprint(replace(instrument, title=saved.title)))
+
+
 def _clean_action(action) -> dict | None:
     """One recorded action with checked types, or None (never trusted blindly)."""
     if not isinstance(action, dict) or action.get("do") not in ACTIONS:
@@ -88,6 +96,14 @@ def _clean_action(action) -> dict | None:
         if not _int(action.get("index")) or not isinstance(action.get("prompt"), str):
             return None
         return {"do": kind, "index": action["index"], "prompt": action["prompt"]}
+    if kind == "add":
+        if not _int(action.get("number")) or not isinstance(action.get("prompt"), str):
+            return None
+        return {"do": kind, "number": action["number"], "prompt": action["prompt"]}
+    if kind in ("remove", "drop"):
+        return {"do": kind, "index": action["index"]} if _int(action.get("index")) else None
+    if kind == "put_back":
+        return {"do": kind, "place": action["place"]} if _int(action.get("place")) else None
     if not isinstance(action.get("scheme"), str):
         return None
     if kind == "not_shared":
@@ -112,7 +128,14 @@ class FormReview:
     count: int = 0
     reviewed: tuple[int, ...] = ()            # item indices compared with the source
     checks: dict = field(default_factory=dict)  # version / rights / items
-    actions: tuple[dict, ...] = ()            # wording and scale reviews, in order
+    # Wordings, scales, and items that were added or taken out, in order.
+    actions: tuple[dict, ...] = ()
+
+    @property
+    def read(self) -> int:
+        """How many items were read; ``count`` is how many there are now."""
+        steps = {"add": 1, "remove": -1, "drop": -1, "put_back": 1}
+        return self.count - sum(steps.get(action["do"], 0) for action in self.actions)
 
     def to_json(self) -> dict:
         return {"fingerprint": self.fingerprint, "title": self.title, "count": self.count,
@@ -147,17 +170,23 @@ class ReviewRecord:
     selected: int | None = None              # the last selected item
     forms: dict[int, FormReview] = field(default_factory=dict)
     saved_at: str = ""
+    # The forms taken into one questionnaire, when there are several (docs
+    # D52). A program from before that opens the one that was on screen.
+    together: tuple[int, ...] = ()
+
+    def _taken(self) -> list[FormReview]:
+        """The reviews of the forms that the draft will have."""
+        places = self.together if len(self.together) > 1 else (self.chosen,)
+        return [self.forms[i] for i in places if i in self.forms]
 
     @property
     def checked(self) -> int:
         """Items of the chosen form compared with the source."""
-        form = self.forms.get(self.chosen) if self.chosen is not None else None
-        return len(form.reviewed) if form else 0
+        return sum(len(form.reviewed) for form in self._taken())
 
     @property
     def total(self) -> int:
-        form = self.forms.get(self.chosen) if self.chosen is not None else None
-        return form.count if form else 0
+        return sum(form.count for form in self._taken())
 
     def to_json(self) -> dict:
         return {
@@ -165,6 +194,7 @@ class ReviewRecord:
             "path": self.path, "ocr_language": self.ocr_language,
             "ocr_pages": list(self.ocr_pages), "chosen": self.chosen, "step": self.step,
             "selected": self.selected, "saved_at": self.saved_at,
+            **({"together": list(self.together)} if len(self.together) > 1 else {}),
             "forms": {str(index): form.to_json() for index, form in sorted(self.forms.items())},
         }
 
@@ -182,6 +212,8 @@ class ReviewRecord:
         chosen = data.get("chosen") if _int(data.get("chosen")) else None
         selected = data.get("selected") if _int(data.get("selected")) else None
         step = data.get("step") if data.get("step") in STEPS else "source"
+        together = data.get("together") if isinstance(data.get("together"), list) else []
+        together = tuple(sorted({i for i in together if _int(i) and i in forms}))
         path = data.get("path") if isinstance(data.get("path"), str) and data["path"] else None
         language = data.get("ocr_language")
         pages = tuple(p for p in data.get("ocr_pages") or () if _int(p) and p > 0)
@@ -189,7 +221,8 @@ class ReviewRecord:
                    language if isinstance(language, str) and _LANGUAGE.match(language) else None,
                    pages,
                    chosen if chosen in forms else None, step, selected, forms,
-                   str(data.get("saved_at") or ""))
+                   str(data.get("saved_at") or ""),
+                   together if len(together) > 1 and chosen in together else ())
 
 
 _HASHES: dict[tuple, str] = {}

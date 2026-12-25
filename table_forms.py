@@ -9,6 +9,8 @@ cells, headings) before any text heuristics:
   questionnaire FORM. Item numbers printed in the cells (or in a number
   column) are kept; without them the items are numbered by row order, the
   header row excluded.
+* A row that names the items under it is not one of them: one cell across the
+  table ("Part B: at work"), or the header printed again.
 * Each form is titled by the nearest heading before its table.
 * Each form documents its OWN answer options: the labels of its header row
   ("Hardly ever | Now and then | ..."), the instruction just before the
@@ -33,6 +35,7 @@ import re
 
 from binary_responses import match_header
 from response_scales import code_label_pairs
+from form_titles import is_plain_heading
 from scientific_survey_import import DocumentedScale, is_title_line
 
 MIN_FORM_ROWS = 3
@@ -136,6 +139,23 @@ def _statement(text: str) -> bool:
     return len(re.findall(r"[^\W\d_]", text)) >= 3
 
 
+def one_cell(row) -> str:
+    """The text of a row that is one cell across the table, or "". Word
+    repeats the text of such a cell for each of the columns."""
+    filled = [text for text in map(_clean, row) if text]
+    return filled[0] if (len(filled) >= 3 and len(set(filled)) == 1
+                         and _statement(filled[0])) else ""
+
+
+def _names_the_rows_below(row, statement: int, header, dominant) -> bool:
+    """A row of a form that is a heading and not an item: one cell across the
+    table, or the answer options of the header printed again."""
+    answers = tuple(_clean(c) for c in row[statement + 1:])
+    return bool(one_cell(row)) or (
+        bool(header) and answers == tuple(header[statement + 1:]) and any(answers)
+        and answers != dominant)
+
+
 def find_forms(blocks) -> tuple[TableForm, ...]:
     """Questionnaire forms among the tables of ``blocks`` (document order)."""
     forms = []
@@ -191,6 +211,8 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
         header_rows.append(first_body)   # an unnumbered first row above numbered items
     elif not numbered and _column_title(raw_rows[first_body][stmt]) and first_body + 1 < len(raw_rows):
         header_rows.append(first_body)   # "Statement | 1 | 2 | 3 | 4"
+    header = next((tuple(_clean(c) for c in raw_rows[k]) for k in reversed(header_rows)
+                   if not one_cell(raw_rows[k])), ())
     rows, issues, order = [], [], 0
     for k, raw in enumerate(raw_rows):
         if k in header_rows or k < first_body:
@@ -199,24 +221,28 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
         answers = tuple(_clean(c) for c in raw[stmt + 1:])
         if not _statement(cell):
             continue
-        if not any(answers):
-            issues.append(f"Table row {k + 1} prints no answer cells; it was not counted as an item.")
+        if _names_the_rows_below(raw, stmt, header, dominant):
+            issues.append(f"Table row {k + 1} names the rows under it (“{cell[:80]}”); it was not "
+                          "counted as an item.")
             continue
-        order += 1
-        number, printed, statement = order, False, cell
+        number, printed, statement = order + 1, False, cell
         if number_column and _NUMBER_CELL.match(raw[0] or ""):
             number, printed = int(_NUMBER_CELL.match(raw[0]).group(1)), True
         elif numbered:
             match = _INLINE_NUMBER.match(cell)
             if match:
                 number, printed, statement = int(match.group(1)), True, _clean(match.group(2))
+        if not printed and not any(re.search(r"[^\W_]|[^\w\s.…-]", a) for a in answers):
+            # Empty cells, or lines to write on ("Total score | ____").
+            issues.append(f"Table row {k + 1} prints no answer cells; it was not counted as an item.")
+            continue
+        order += 1
         if answers != dominant:
             issues.append(f"Table row {k + 1} prints different answer cells ("
                           + " | ".join(a or "—" for a in answers) + ").")
         rows.append(FormRow(number, printed, statement, cell, k + 1, answers))
     if len(rows) < MIN_FORM_ROWS:
         return None
-    header = tuple(_clean(c) for c in raw_rows[header_rows[-1]]) if header_rows else ()
     title, instruction = _title_and_instruction(before)
     scale = _documented_scale(raw_rows, header_rows, stmt, dominant, instruction)
     return TableForm(
@@ -233,6 +259,11 @@ def _title_and_instruction(before) -> tuple[str, str]:
     if heading_at is None:
         heading_at = next((k for k in range(len(paragraphs) - 1, -1, -1)
                            if is_title_line(paragraphs[k].text)), None)
+    if heading_at is None:
+        # "Vispārīga informācija" without the style of a heading, near the table.
+        heading_at = next((k for k in range(len(paragraphs) - 1, max(-1, len(paragraphs) - 4), -1)
+                           if is_plain_heading(paragraphs[k].text,
+                                               paragraphs[k - 1].text if k else "")), None)
     title = _clean(paragraphs[heading_at].text)[:120] if heading_at is not None else ""
     after = paragraphs[heading_at + 1:] if heading_at is not None else paragraphs[-2:]
     instruction = next((_clean(b.text) for b in reversed(after) if code_label_pairs(b.text)), "")
@@ -290,4 +321,4 @@ def _fold(label: str) -> str:
     return re.sub(r"\s+", "", label).casefold()
 
 
-__all__ = ["DocxBlock", "FormRow", "TableForm", "find_forms", "read_docx_blocks"]
+__all__ = ["DocxBlock", "FormRow", "TableForm", "find_forms", "one_cell", "read_docx_blocks"]

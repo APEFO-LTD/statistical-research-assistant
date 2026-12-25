@@ -19,7 +19,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Callable
 
-import analysis_runs as runs
+from lazy_module import OnFirstUse
+
+# Imported when a method first runs (SAI Phase 6): ``analysis_runs`` imports
+# every analysis module, and with them SciPy, statsmodels and matplotlib; the
+# catalog and the advisor need none of them.
+runs = OnFirstUse("analysis_runs")
 
 # ------------------------------------------------------------ catalog model
 
@@ -37,6 +42,9 @@ class Role:
     # Stage 37: the role names a variable already in another role (the two
     # parts of a product term); it is not a second use of that variable.
     refers: bool = False
+    # docs D42: only the codes of the variable are read (who was asked a
+    # question), so its measurement level does not matter.
+    coded: bool = False
 
 
 @dataclass(frozen=True)
@@ -82,6 +90,10 @@ class MethodSpec:
     confirmations: tuple[Confirmation, ...] = ()
     runner: Callable | None = field(default=None, compare=False)
 
+
+# The definition of a question with several answers among the options of its
+# analysis (docs D42): not an option with choices, but what was counted.
+ANSWERS_SET = "set"
 
 ORDERED = ("ordinal", "scale")
 CATEGORICAL = ("nominal", "ordinal")
@@ -180,6 +192,23 @@ def _run_matrix(df, roles, options, confirms, session):
 
 def _run_descriptives_many(df, roles, options, confirms, session):
     return runs.run_descriptives_many(df, list(roles["variables"]))
+
+
+def _run_multiple_response(df, roles, options, confirms, session):
+    """Its definition (docs D42) goes with the options as a text, so that a
+    result can be calculated again without the page it was made on."""
+    from response_sets import ResponseSet
+
+    if not options.get(ANSWERS_SET):
+        raise ValueError("Choose a question with several answers first.")
+    definition = ResponseSet.from_json(options[ANSWERS_SET])
+    if list(roles.get("items") or []) != list(definition.columns):
+        raise ValueError("The chosen columns are not those of the question.")
+    group = roles.get("group") or None
+    return runs.run_multiple_response(
+        df, definition, base=options["base"], order=options["order"], group=group,
+        labels=session.variables[group].value_label_map if group else None,
+        confirmed=confirms.get("one_question", False))
 
 
 def _run_correlation_table(df, roles, options, confirms, session):
@@ -312,7 +341,7 @@ CENTER_OPTION = Option("center", "Mean-centre the variables that form products",
 SENSITIVITY_OPTION = Option("sensitivity", "Monte Carlo sensitivity simulation at this N",
                             (("0", "Off"), ("500", "500 replications (assumed effect sizes)")),
                             "0")
-MODEL_OPTION = Option("method", "PROCESS-equivalent model: which path W moderates",
+MODEL_OPTION = Option("method", "Which path W moderates (structure of PROCESS Model 7 or 14)",
                       (("7", "Model 7 · W moderates X → M (a path)"),
                        ("14", "Model 14 · W moderates M → Y (b path)")), "", required=True,
                       prompt="option.moderated_path")
@@ -449,6 +478,25 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         "ordinal or quantitative variable.",
         (Role("variables", "role.variables", ORDERED, multiple=True, minimum=2, maximum=60),),
         runner=_run_descriptives_many),
+    MethodSpec(
+        "multiple_response", "multiple_response", "describe", "Questions with several answers",
+        "How many people selected each answer of a question that allows several: counts, "
+        "percentages of respondents and of responses, and who is counted; also for each group.",
+        (Role("items", "role.answer_columns", ANY, multiple=True, minimum=2, maximum=60),
+         Role("asked", "role.asked", ANY, optional=True, coded=True),
+         Role("group", "role.by_groups", CATEGORICAL, optional=True)),
+        options=(Option("base", "Percentages of respondents are of",
+                        (("answered", "Everyone who answered the question"),
+                         ("selecting", "Everyone who selected at least one answer (as SPSS)"),
+                         ("asked", "Everyone who was asked")), "answered"),
+                 Option("order", "Order of the answers",
+                        (("listed", "As in the question"), ("frequency", "Most frequent first")),
+                        "listed")),
+        confirmations=(Confirmation(
+            "one_question",
+            "I compared the columns, the answers and their codes with the question: they are the "
+            "answers to one question", kind="design", about=("items",)),),
+        runner=_run_multiple_response),
     MethodSpec(
         "correlation_table", "batch_correlation", "relationships",
         "Correlation matrix with CIs and adjusted p",
@@ -641,7 +689,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                      "measurement level and the reference categories"),),
         runner=_run_linear_model),
     MethodSpec(
-        "mediation", "mediation", "models", "Mediation (PROCESS-equivalent Model 4)",
+        "mediation", "mediation", "models", "Mediation (structure of PROCESS Model 4)",
         "X → M → Y with one or several parallel mediators you name, covariates in every "
         "equation and a percentile bootstrap interval of each indirect effect.",
         (PROCESS_X, PROCESS_M, PROCESS_Y, PROCESS_COVARIATES),
@@ -649,7 +697,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         confirmations=(MEDIATORS_A_PRIORI, CROSS_SECTIONAL, PROCESS_ASSUMPTIONS),
         runner=_process_runner("4")),
     MethodSpec(
-        "moderation", "moderation", "models", "Moderation (PROCESS-equivalent Model 1)",
+        "moderation", "moderation", "models", "Moderation (structure of PROCESS Model 1)",
         "X × W → Y: the interaction, simple slopes at W = mean ± 1 SD and the 16th/50th/84th "
         "percentiles, and Johnson–Neyman values of W.",
         (PROCESS_X, PROCESS_W, PROCESS_Y, PROCESS_COVARIATES),
@@ -658,7 +706,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         runner=_process_runner("1")),
     MethodSpec(
         "conditional_process", "conditional_process", "models",
-        "Conditional process (PROCESS-equivalent Model 7 or 14)",
+        "Conditional process (structure of PROCESS Model 7 or 14)",
         "Moderated mediation: you choose whether W moderates X → M (Model 7) or M → Y "
         "(Model 14); conditional indirect effects and the index of moderated mediation with "
         "bootstrap intervals.",
@@ -694,6 +742,8 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
     if confirmation.kind == "design":
         scope = {"kind": "design", "variables": {
             role: sorted(_names(roles.get(role))) for role in confirmation.about}}
+        if ANSWERS_SET in (options or {}):
+            scope["definition"] = str(options[ANSWERS_SET])     # its answers and codes too (D42)
         if confirmation.applies_to:
             # Review integration F1: a design confirmation of one option
             # value (Model 7, Model 14) is given for that value too, so it
@@ -772,6 +822,8 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
                 problems.append(("block.unknown_variable", {"name": name}))
             elif info.confirmed == "id" or info.suggested == "id":
                 problems.append(("block.identifier", {"name": name}))
+            elif role.coded:
+                continue
             elif info.confirmed == "unknown":
                 problems.append(("design.confirm_level", {"name": name}))
             elif info.confirmed not in role.levels:
@@ -784,6 +836,14 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
         problems.append(("block.same_variable", {}))
     if spec.key == "omnibus" and roles.get("group") and session.has_data:
         problems += group_count_problems(roles["group"], session)
+    if spec.key == "multiple_response" and roles.get("group") and session.has_data:
+        from response_sets import MAX_GROUPS, group_labels
+
+        if roles["group"] in session.df.columns:
+            count = len(group_labels(session.df[roles["group"]]))
+            if count > MAX_GROUPS:
+                problems.append(("answers.need.groups", {
+                    "name": roles["group"], "count": count, "most": MAX_GROUPS}))
     if spec.key in PROCESS_METHODS:
         problems += process_problems(roles, session)
     if spec.key == "linear_model":
@@ -915,6 +975,28 @@ def _names(value) -> list[str]:
     if not value:
         return []
     return list(value) if isinstance(value, (list, tuple)) else [value]
+
+
+def shaped(goal: str, selection: dict | None) -> dict:
+    """``selection`` with each role in the shape this kind of question uses: a
+    list for a role of several variables, one name for the others.
+
+    Two kinds can share a role and not its shape (a comparison has a list of
+    outcomes, a prediction one outcome), so a plan whose question became
+    another kind, or an analysis started from it, can hold the other shape; a
+    name taken for a list came out as its letters. Several names are not
+    squeezed into a role of one: which one is meant is the researcher's choice."""
+    roles = {role.key: role for role in GOAL_ROLES.get(goal, ())}
+    out = {}
+    for key, value in (selection or {}).items():
+        if key not in roles:
+            out[key] = list(value) if isinstance(value, list) else value
+        elif roles[key].multiple:
+            out[key] = _names(value)
+        else:
+            names = _names(value)
+            out[key] = names[0] if len(names) == 1 else None
+    return out
 
 
 def allowed_levels(levels) -> str:
@@ -1286,7 +1368,10 @@ def _describe(sel, session, level):
         return Advice("explore", {}, {"variable": variable, "group": group},
                       reasons=(("why.explore", {}),),
                       alternatives=(Alternative("descriptive", {}, "alt.descriptive"),))
+    question = next((d.label for d in getattr(session, "response_sets", ())
+                     if variable in d.columns and d.holds), None)
     return Advice("descriptive", {}, {"variable": variable},
-                  reasons=(("why.describe", {"level": level(variable)}),),
+                  reasons=(("why.describe", {"level": level(variable)}),
+                           *([("why.part_of_question", {"question": question})] if question else [])),
                   alternatives=(() if level(variable) != "scale" else
                                 (Alternative("explore", {}, "alt.explore"),)))

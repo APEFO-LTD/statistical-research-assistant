@@ -108,8 +108,18 @@ class ShellTests(unittest.TestCase):
             for route in ROUTES:
                 ws.app.navigate(route)
                 self.assertFalse(ws.has_text("This page could not be shown"), (width, route))
-            ws.app.navigate("questionnaires")
-            self.assertTrue(ws.find_all("q-pane"))  # compact layouts switch panes
+        # In a narrow window the list of questions and the editor take turns.
+        ws.app.navigate("questionnaires")
+        self.assertTrue(ws.find("q-start"))
+        ws.click("q-new")
+        ws.click("q-add")
+        self.assertTrue(ws.find("editor-prompt"))
+        self.assertFalse(ws.find_all("q-list"))
+        ws.click("q-show-list")
+        self.assertTrue(ws.find("q-list"))
+        self.assertFalse(ws.find_all("editor-prompt"))
+        ws.click("q-item-0")
+        self.assertTrue(ws.find("editor-prompt"))
 
     def test_no_expanding_child_in_a_wrapping_row(self):
         """Flutter cannot lay out an expanding child inside a wrapping row and
@@ -133,6 +143,10 @@ class ShellTests(unittest.TestCase):
                                 if getattr(child, "expand", None):
                                     found.append((width, name, getattr(child, "data", None)
                                                   or type(child).__name__))
+                        # Flet takes the first argument of Semantics for its
+                        # tooltip: without content= the same grey box is shown.
+                        if isinstance(control, ft.Semantics) and control.content is None:
+                            found.append((width, name, "Semantics without content"))
                 finally:
                     ws.close()
         self.assertEqual(found, [])

@@ -84,7 +84,8 @@ class EngineTests(Fixture, unittest.TestCase):
             holm[index] = running
         for quantity, expected in zip(result.quantities, holm):
             self.assertAlmostEqual(quantity.p, expected, delta=1e-12)
-        self.assertEqual(result.tables[0].columns[-2:], ("p", "p (adjusted)"))
+        self.assertEqual(result.tables[0].columns[-3:],
+                         ("Individual 95% CI", "p (unadjusted)", "p (Holm)"))
 
     def test_spearman_matrix_p_equals_scipy(self):
         result = vt.correlation_table(self.frame, SCORES[:3], method="spearman", adjust="bh")

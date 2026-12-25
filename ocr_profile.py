@@ -62,6 +62,7 @@ class Profile:
         self.engine_runs: list[dict] = []
         self.events: list[tuple[float, str]] = []
         self.loop_stall_seconds = 0.0
+        self.beside_seconds = 0.0
         self.renders = 0
         self.max_threads = threading.active_count()
         self.facts: dict = {}
@@ -76,12 +77,18 @@ class Profile:
             self.max_threads = max(self.max_threads, threading.active_count())
 
     @contextlib.contextmanager
-    def stage(self, name: str):
+    def stage(self, name: str, *, beside: bool = False):
+        """``beside``: on the event loop while the reading thread is in a stage
+        of its own, so this time is within the other's and not after it."""
         wall, cpu = time.perf_counter(), time.thread_time()
         try:
             yield
         finally:
-            self.add(name, time.perf_counter() - wall, time.thread_time() - cpu)
+            seconds = time.perf_counter() - wall
+            self.add(name, seconds, time.thread_time() - cpu)
+            if beside:
+                with self._lock:
+                    self.beside_seconds += seconds
 
     def mark(self, text: str) -> None:
         with self._lock:
@@ -96,10 +103,12 @@ class Profile:
         total = time.perf_counter() - self.started
         stages = {name: {"seconds": round(v["seconds"], 3), "cpu_seconds": round(v["cpu_seconds"], 3),
                          "calls": v["calls"]} for name, v in self.stages.items()}
-        accounted = sum(v["seconds"] for v in self.stages.values())
+        accounted = sum(v["seconds"] for v in self.stages.values()) - self.beside_seconds
         return {
             "label": self.label, "total_seconds": round(total, 3),
             "stages": stages,
+            # Part of ui_update: drawn while the reading thread worked, so counted once.
+            "beside_seconds": round(self.beside_seconds, 3),
             # Waiting for the worker, scheduling and anything not wrapped in a stage.
             "unaccounted_seconds": round(max(0.0, total - accounted), 3),
             "process_cpu_seconds": round(time.process_time() - self.cpu_started, 3),

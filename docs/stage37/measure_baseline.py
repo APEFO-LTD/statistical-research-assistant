@@ -49,6 +49,8 @@ from test_stage36_ux_baseline import LEVELS, CountingWorkspace, eight_correlatio
 class Measured(CountingWorkspace):
     """CountingWorkspace plus typed fields, expansion tiles, segments and page changes."""
 
+    strict_views = True        # only what is on screen (SAI Phase 3, D14)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.typed = 0
@@ -122,8 +124,10 @@ def beginner(folder: Path) -> dict:
     ws.type("project-new-title", "Fictional loneliness and coping study")
     ws.click("project-create")
     ws.done("1 project: title, Create project")
-    ws.type("project-question", "Is loneliness related to how students cope with stress?")
-    ws.app.pages["project"].save_question()            # saved when the field loses focus
+    # SAI Phase 3 (D15): the question is the plan's Q1 (the page had a
+    # Question card above the plan); kept in the project on leaving the field.
+    ws.type("plan-q0-text", "Is loneliness related to how students cope with stress?")
+    ws.app.pages["project"].plan._keep_question()   # saved when the field loses focus
     ws.done("2 research question: one text field")
     ws.click("plan-add")
     ws.type("plan-h0-text", "Loneliness (UCLA) is associated with each of the eight SACS scales.")
@@ -153,10 +157,11 @@ def beginner(folder: Path) -> dict:
     ws.click("task-open-result")
     ws.expand("result-interpretation-section")
     ws.type("result-notes", "No pair reaches p (Holm) < .05; the intervals are wide.")
+    ws.segment("result-view", "result-view-checks")    # SAI Phase 3 (D12): the Checks view
     reviews = [c.data for c in ws.find_all("review-")]
     for data in reviews:
         ws.check(data)
-    ws.done(f"9 interpretation: open the result, expand, note, {len(reviews)} review ticks")
+    ws.done(f"9 interpretation: open the result, expand, note, Checks, {len(reviews)} review ticks")
     ws.click("result-add-report")
     ws.click("nav-reports")
     ws.type("reports-study-title", "Loneliness and coping (fictional)")
@@ -260,8 +265,8 @@ def beginner_37(folder: Path, *, show: bool = True) -> Measured:
     ws.click("project-create")
     ws.done("1 project: title, Create project")
     ws.type("plan-q0-text", QUESTION)               # Q1 is shown by itself
-    ws.choose("plan-q0-type", "relate")
-    ws.done("2 Q1: its text and its kind (a dropdown)")
+    ws.segment("plan-q0-type", "relate")
+    ws.done("2 Q1: its text and its kind (one of the kind buttons)")
     ws.click("next-add-hypothesis")
     ws.type("plan-h0-text", H1)
     ws.click("plan-save")

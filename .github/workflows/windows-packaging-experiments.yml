@@ -100,11 +100,17 @@ jobs:
           python -m pip install "pyinstaller>=6.10,<7"
           # tools/flet_pack_compat.py works around a flet-cli bug that stops
           # `flet pack` on Windows (see the module docstring).
+          # PyInstaller packs what an import statement names. What the program
+          # imports by a name it holds at run time, and the folders it reads
+          # beside its code, stand here; tests/test_distribution_tools.py
+          # compares the list with the program.
           python tools/flet_pack_compat.py app.py --onedir --name StatisticalResearchAssistantPack `
             --product-name "Statistical Research Assistant" `
             --distpath (Join-Path $env:RUNNER_TEMP "variant-pack") `
             --add-data "examples:examples" --add-data "bundled_ocr:bundled_ocr" `
-            --hidden-import research_app --hidden-import workspace_shell `
+            --add-data "brand:brand" --add-data "handbook:handbook" `
+            --hidden-import research_app --hidden-import workspace_boot --hidden-import workspace_shell `
+            --hidden-import analysis_runs --hidden-import chart_studio `
             --hidden-import analysis_selftest --hidden-import ocr_selftest -y
           if ($LASTEXITCODE -ne 0) { throw "flet pack failed" }
           Get-ChildItem (Join-Path $env:RUNNER_TEMP "variant-pack") -Recurse -Filter *.exe | Select-Object -First 3 | ForEach-Object { $_.FullName }

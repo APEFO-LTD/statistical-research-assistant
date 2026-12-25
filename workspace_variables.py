@@ -224,8 +224,9 @@ def _ft():
     return ft
 
 
-def search_hint(ui, offered: list[str]) -> str:
-    """The examples under the search field, taken from the data itself."""
+def search_hint(ui, offered: list[str], key: str = "vars.search_hint") -> str:
+    """The examples under the search field, taken from the data itself
+    (``key``: the text that holds them, ``{pattern}`` and ``{range}``)."""
     groups = name_groups(offered)
     if groups:
         stem, members = max(groups, key=lambda group: len(group[1]))
@@ -235,7 +236,7 @@ def search_hint(ui, offered: list[str]) -> str:
         span = f"{offered[0]}..{offered[min(len(offered), 5) - 1]}"
     else:
         pattern, span = "item*", "item1..item5"
-    return ui.t("vars.search_hint", pattern=pattern, range=span)
+    return ui.t(key, pattern=pattern, range=span)
 
 
 MAX_GROUP_BUTTONS = 10
@@ -426,11 +427,20 @@ class PreparationItems:
             else:
                 names.append(column)
         self.names, self.left_out, self.query = names, left_out, ""
-        self.boxes = {}
+        # A column keeps its box from one working copy to the next (Apply
+        # makes a new one). A new box under the same key would take the old
+        # one's place on screen as a frozen control (Flet 1.1), and the next
+        # name group or Select shown, which ticks boxes, would then raise
+        # "Frozen controls cannot be updated" (an Issue #80 kind of crash).
+        kept, self.boxes = self.boxes, {}
         for name in names:
-            box = ft.Checkbox(label=name, value=False, data=f"{self.KEY}-{name}",
-                              on_change=self._ticked)
-            box.key = f"{self.KEY}-{name}"
+            box = kept.get(name)
+            if box is None:
+                box = ft.Checkbox(label=name, value=False, data=f"{self.KEY}-{name}",
+                                  on_change=self._ticked)
+                box.key = f"{self.KEY}-{name}"
+            else:
+                box.value = False                   # a new working copy: nothing ticked
             self.boxes[name] = box
         if self._look is not None:
             self.field.value = ""

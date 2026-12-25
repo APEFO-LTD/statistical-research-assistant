@@ -24,7 +24,7 @@ from ui_i18n import UITranslator
 
 class ScientificGuideTests(unittest.TestCase):
     def test_all_seventeen_workspaces_have_source_backed_help(self):
-        self.assertEqual(len(SCREEN_TERMS), 17)
+        self.assertEqual(len(SCREEN_TERMS), 18)     # the 17, and D42's several answers
         for screen in SCREEN_TERMS:
             with self.subTest(screen=screen):
                 items = method_guide_items(screen)

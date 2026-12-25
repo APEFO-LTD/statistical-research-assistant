@@ -1,8 +1,8 @@
 # Statistical Research Assistant
 
-A Python project for exploring research datasets and, later, selecting and interpreting statistical methods.
+A local-first statistical research workspace for Windows, written in Python: from a hypothesis to a report whose every number can be traced. It works on the researcher's own computer.
 
-**Goal:** a small, transparent alternative to common SPSS workflows for psychology, marketing and business research. The program will calculate statistics using established Python libraries. An optional AI assistant (Stage 36.6) can draft explanations of a result for the researcher to check; it never calculates, never invents numbers and stays off until the researcher connects a provider with their own key ([details](docs/STAGE36_AI_ASSISTANT.md)).
+**Goal:** a transparent workspace for students, supervisors, researchers and universities, and for marketing and business analysts, that covers common SPSS workflows without promising all of SPSS. The statistics are calculated with established Python libraries. An optional AI assistant (Stage 36.6) can draft explanations of a result for the researcher to check; it never calculates, never invents numbers and stays off until the researcher connects a provider with their own key ([details](docs/STAGE36_AI_ASSISTANT.md)).
 
 **[Full development roadmap](ROADMAP.md)** — finish essential statistics, validate results, maintain usable copy/save workflows, then add optional AI and multilingual UI/UX.
 
@@ -12,6 +12,20 @@ A Python project for exploring research datasets and, later, selecting and inter
 3. **v0.3 Research methods** (in progress) — reliability, correlations, chi-square, independent and repeated designs, group omnibus/post-hoc tests, linear/logistic regression and ANCOVA; local preparation/forms added; advanced psychometrics and data dictionaries remain planned.
 4. **v0.4 Method advisor / AI** — after statistical validation, recommend candidate tests from study design; optionally explain results with AI, without inventing calculations.
 5. **v0.5 Reports and localization** — TXT/PNG export and copying are available across analysis screens; next are structured APA tables, DOCX/PDF, and EN/LV/RU translations.
+
+## Research Handbook
+
+Which method answers a question, what the numbers mean, how to report them, how to move from SPSS, and five tutorials on a synthetic study, in English, Latvian and Russian. It works offline: **Help (F1) → Research Handbook**, the link beside each page's title, or `Ctrl+K`. The same text is printed as a PDF manual: [English](handbook/pdf/Research-Handbook-EN.pdf), [Latvian](handbook/pdf/Research-Handbook-LV.pdf), [Russian](handbook/pdf/Research-Handbook-RU.pdf). The Latvian and Russian texts are drafts without a native review. How it is made: [docs/HANDBOOK.md](docs/HANDBOOK.md).
+
+## Questions with several answers
+
+*Tick all that apply*: *Data → Several answers* turns the columns of such a question into one question, and *Count the answers* gives numbers, percentages of responses and of respondents with a named base, individual intervals and a figure for the report, for everyone and for each group side by side. The definition comes from a questionnaire made here, from an SPSS multiple response set, from a codebook, or from the researcher, who confirms it. An answer that was not selected is never counted as a missing answer; what an empty row means is asked. Try it with the samples *Students*, *Volunteering* and *Customers*. Definitions, SPSS exchange and limits: [`docs/MULTIPLE_RESPONSE.md`](docs/MULTIPLE_RESPONSE.md).
+
+## Questionnaires
+
+One questionnaire in four views: *Build*, *Logic* (who is asked what), *Preview* (as on a computer or a phone, nothing is saved) and *Responses*. A draft is saved while it is written. A published version never changes; a correction becomes the next version, and its responses are kept apart. Questionnaires in Word and PDF files are read beside their source page and confirmed item by item.
+
+*Save as a questionnaire file* writes the definition alone, without responses, for a colleague or another computer. There it opens as a draft, and its new user confirms the wording and codes, the scoring and the right to use it: [`docs/QUESTIONNAIRE_EXCHANGE.md`](docs/QUESTIONNAIRE_EXCHANGE.md). Responses are entered on this computer; the program has no online survey.
 
 ## Stage 37 — the research workspace is the normal start; one Settings hub
 
@@ -25,7 +39,7 @@ The **research workspace** runs next to the unchanged classic interface (since S
 * **Analyze** in two modes: *Guided* (goal → variables → design check → recommended method with reasons and alternatives; never chosen by a normality p value) and *All methods* (all 15 classic analysis areas with their options and confirmations).
 * **One variable dictionary** with researcher-confirmed measurement levels used by every analysis.
 * **Results log**: summary, verified estimates, APA-style tables without "Sig." columns, figure, assumption review, conservative interpretation, provenance and TXT/PNG/Word exports through save dialogs. **Reports** collects results (session only — project saving is not implemented).
-* **Questionnaires**: list / editor / live respondent preview (desktop and phone width), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a source / review / preview workspace with a blocking checklist.
+* **Questionnaires**: a list of questions and their editor (in four views today, see *Questionnaires* above), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a workspace with the source beside the items and a blocking checklist.
 * Light and dark themes from WCAG-checked tokens, keyboard shortcuts (Ctrl+1…6, Ctrl+B, Ctrl+O, Ctrl+Enter, F1), 125/150 % scaling.
 
 Design rationale, audit, concepts, tokens, components and the web-respondent proposal: [docs/UX_STAGE33_SPEC.md](docs/UX_STAGE33_SPEC.md). Parity is enforced by `tests/test_analysis_runs.py` (identical engine results) and the route-map tests.

@@ -38,6 +38,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
+import app_identity
 import csv_safety
 import data_export as de
 
@@ -128,7 +129,8 @@ def codebook_for(session, *, project=None, dataset_id: str | None = None,
     return de.build_codebook(session.df, session.source_name or "Dataset", levels=levels,
                              metadata=metadata, questionnaires=books, history=history,
                              sha256=session.dataset_sha256(), created=stamp,
-                             app_version=app_version)
+                             app_version=app_version,
+                             response_sets=getattr(session, "response_sets", ()))
 
 
 # ============================================================ engine values
@@ -162,8 +164,13 @@ def engine_values(result, prefix: str = "", depth: int = 0) -> list[tuple[str, o
                 found.append((base, float(quantity.value)))
             else:
                 found.append((base, quantity.status))
-            for key in ("ci_low", "ci_high", "p"):
-                value = getattr(quantity, key)
+            numbers = {"ci_low": quantity.ci_low, "ci_high": quantity.ci_high, "p": quantity.p}
+            if quantity.adjustment:         # docs D41: which p is it?
+                del numbers["p"]
+                numbers["p_unadjusted"], adjusted = quantity.p_values
+                if quantity.adjustment != "none":
+                    numbers[f"p_{quantity.adjustment}"] = adjusted
+            for key, value in numbers.items():
                 if value is not None and math.isfinite(float(value)):
                     found.append((f"{base}.{key}", float(value)))
         for key, value in (result.sample or {}).items():
@@ -233,6 +240,8 @@ def _t(value) -> tuple:
 
 def analysis_rows(number: int, entry, *, method_title: str = "") -> list:
     """One analysis as rows of its own sheet."""
+    from interpretation_wizard import evidence_table
+
     run = entry.run
     evidence = run.evidence()
     facts = entry.provenance or {}
@@ -246,12 +255,11 @@ def analysis_rows(number: int, entry, *, method_title: str = "") -> list:
         rows.append([_t("Complete cases used"), int(complete)])
     if entry.stale_reasons:
         rows.append([_t("Needs review"), _t("; ".join(entry.stale_reasons))])
-    rows += [[], [_t("Verified estimates (as shown in the program)")],
-             [_t("Parameter"), _t("Estimate"), _t("95% CI"), _t("p")]]
-    for row in evidence.rows:
-        rows.append([_t(row.parameter), _t(row.estimate),
-                     _t("" if row.ci == "Not calculated" else row.ci),
-                     _t("" if row.p == "Not calculated" else row.p)])
+    heads, estimates = evidence_table(evidence.rows)
+    rows += [[], [_t("Verified estimates (as shown in the program)")], [_t(h) for h in heads]]
+    for parameter, estimate, *others in estimates:
+        rows.append([_t(parameter), _t(estimate),
+                     *(_t("" if value == "Not calculated" else value) for value in others)])
     if not evidence.rows:
         rows.append([_t("none")])
     for table in run.tables:
@@ -347,7 +355,7 @@ def _r_string(text: str) -> str:
 
 
 R_HEADER = """# {title}
-# R syntax written by Statistical Research Assistant {version} for result R{number}.
+# R syntax written by {product} {version} ({product_long}) for result R{number}.
 # Verified for this method: the program's tests run this script with base R
 # (package stats) on the bundle's CSV and compare the check values with the
 # engine's unrounded numbers (docs/STAGE37_EXPORT.md).
@@ -395,6 +403,8 @@ def r_syntax(number: int, entry, df: pd.DataFrame, csv_name: str, version: str
         return None, "the engine's result object is not available", {}
     header = R_HEADER.format(title=f"R{number}. {entry.run.title}".replace("\n", " "),
                              version=version, number=number,
+                             product=app_identity.PRODUCT,
+                             product_long=app_identity.PRODUCT_LONG,
                              script=f"syntax/R{number}_{method}.R",
                              csv=_r_string(f"data/{csv_name}"))
     var = lambda name: f"num({_r_string(name)})"  # noqa: E731

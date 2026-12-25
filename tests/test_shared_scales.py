@@ -30,7 +30,7 @@ from survey_storage import (
 )
 from synthetic_documents import (
     ORIGINAL_LABELS, REVISED_LABELS, REVISED_REVERSE, connectedness_docx,
-    connectedness_scan_pages, connectedness_text_pdf,
+    connectedness_scan_pages, connectedness_text_pdf, drawn_pdf,
     image_pdf,
 )
 from visual_survey_review import (
@@ -197,6 +197,25 @@ class VariantTests(unittest.TestCase):
         fixed = review_scheme(original, scheme.id, structure=True, labels=ORIGINAL_LABELS,
                               codes=scheme.codes, reverse_items=())
         self.assertEqual(reviewed_draft(fixed)[0]["options"], list(ORIGINAL_LABELS))
+
+    def test_the_note_about_a_scale_names_the_labels_the_table_gave_it(self):
+        """The codes stand in every row, the labels only in the table's header:
+        the note was written before the header was read, "( /  /  /  / )"."""
+        labels = ("Almost never", "Rarely", "Sometimes", "Nearly always")
+        columns = (330, 380, 430, 490)
+        text = [f"BT /F1 9 Tf {x - 8} {y} Td ({part}) Tj ET" for x, y, part in (
+            (330, 735, "Almost"), (330, 724, "never"), (380, 729.5, "Rarely"),
+            (430, 729.5, "Sometimes"), (490, 735, "Nearly"), (490, 724, "always"))]
+        for n, prompt in enumerate(("I plan my week with care.", "I sleep well before an exam.",
+                                    "I take a break every hour."), 1):
+            y = 710 - 24 * n
+            text.append(f"BT /F1 10 Tf 72 {y} Td ({n}. {prompt}) Tj ET")
+            text += [f"BT /F1 10 Tf {x} {y} Td ({code}) Tj ET" for code, x in enumerate(columns, 1)]
+        (instrument,) = read_pdf(drawn_pdf("\n".join(text)), "table.pdf").instruments
+        self.assertEqual([scheme.labels for scheme in instrument.schemes], [labels])
+        for row in instrument.questions:
+            (note,) = [note for note in row.notes if "s1" in note]
+            self.assertIn("(Almost never / Rarely / Sometimes / Nearly always)", note)
 
     def test_matrix_split_over_pages_with_repeated_header(self):
         review = read_pdf(connectedness_text_pdf(split_revised=True))

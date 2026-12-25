@@ -5,6 +5,10 @@ Usage::
     python tools/locale_audit.py                      # counts per category
     python tools/locale_audit.py --markdown out.md    # every finding, as Markdown
     python tools/locale_audit.py --json out.json      # the same, as JSON
+    python tools/locale_audit.py --texts out.xlsx result_phrases
+                                                      # the texts themselves, for a
+                                                      # native reviewer (all tables,
+                                                      # or those whose name begins so)
     python tools/locale_audit.py --strict missing,placeholder
                                                       # exit 1 if these categories
                                                       # have findings
@@ -64,6 +68,9 @@ from typing import Callable, Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLBACKEND", "Agg")
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+import app_identity  # noqa: E402  (D25: the product's names)
 
 LANGS = ("en", "lv", "ru")
 TRANSLATIONS = ("lv", "ru")
@@ -84,12 +91,15 @@ CATEGORY_TITLES = {
 # here. Matching is case-sensitive, by whole word.
 SAME_IN_ALL_LANGUAGES = frozenset({
     # Product, platform and file-format names.
-    "Statistical Research Assistant", "Windows", "macOS", "GitHub", "Word", "Excel",
+    app_identity.NAME, app_identity.PRODUCT, app_identity.PRODUCT_LONG, app_identity.DEVELOPER,
+    "Windows", "macOS", "GitHub", "Word", "Excel",
     "CSV", "TSV", "XLSX", "DOCX", "PDF", "PNG", "SVG", "JSON", "TXT", "UTF-8", "UTF-16",
     # Software, standards and identifiers cited as such.
     "SPSS", "APA", "OCR", "API", "ID", "SHA-256", "Tesseract", "PDFium",
     # Method abbreviations that stay international (workspace_text docstring).
     "ANOVA", "ANCOVA", "GLM", "EFA", "PCA", "HC3", "ROC", "Varimax", "Oblimin",
+    # Authors whose tests keep the Latin spelling in the Handbook too.
+    "Bartlett", "McFadden", "Games", "Howell",
     # Each language's name, written in that language (language pickers).
     "English", "Latviešu", "Русский", "EN", "LV", "RU",
     # The ISO 8601 date mask of a date answer (whether LV/RU should show
@@ -163,7 +173,9 @@ class TableSpec:
     ``shape`` is one of ``triples`` (key: (en, lv, ru)), ``pairs``
     (English: (lv, ru)), ``languages`` ({lang: {key: text}}), ``tuples``
     ({lang: (text, ...)}), ``plurals``, ``terms`` (statistical_guide.Term),
-    ``assumptions`` ({English: {lang: text}}), ``methods``
+    ``columns`` ({table head: {English: (lv, ru)}}), ``words``
+    ({kind: ((en, lv, ru), ...)}), ``phrases`` ({English: (lv, ru)}, or (en, lv, ru) where
+    the English interface has other words), ``assumptions`` ({English: {lang: text}}), ``methods``
     (interpretation_i18n.METHOD_TEXT with the English of interpretation_wizard)
     and ``scales`` (survey_ui scale presets). ``static`` tables are read from
     the source without importing the module (``app`` starts the program).
@@ -207,6 +219,16 @@ TABLES: tuple[TableSpec, ...] = (
     TableSpec("batch_groups.GROUP_TEMPLATES", "batch_groups", "GROUP_TEMPLATES", "languages",
               "engine"),
     TableSpec("process_text.TEXT", "process_text", "TEXT", "languages", "engine"),
+    # D35: what the engine writes in English only, for reports in Latvian and Russian.
+    TableSpec("result_phrases.SENTENCES", "result_phrases", "SENTENCES", "pairs", "engine"),
+    TableSpec("result_phrases.CELLS", "result_phrases", "CELLS", "pairs", "engine"),
+    TableSpec("result_phrases.STATUS", "result_phrases", "STATUS", "pairs", "engine"),
+    TableSpec("result_phrases.COLUMNS", "result_phrases", "COLUMNS", "columns", "engine"),
+    TableSpec("result_phrases.WORDS", "result_phrases", "WORDS", "words", "engine"),
+    # D49: what the importer writes in English only, for the import page.
+    TableSpec("import_wording.SENTENCES", "import_wording", "SENTENCES", "phrases"),
+    TableSpec("import_wording.TITLES", "import_wording", "TITLES", "pairs"),
+    TableSpec("import_wording.WORDS", "import_wording", "WORDS", "columns"),
 )
 
 
@@ -261,6 +283,10 @@ def entries_from(spec: TableSpec, value, *, location: str = "",
         for source, texts in value.items():
             texts = list(texts) + [None] * 2
             rows.append(Entry(name, source, source, _text(texts[0]), _text(texts[1]), location))
+    elif shape == "phrases":
+        for source, texts in value.items():
+            shown, latvian, russian = texts if len(texts) == 3 else (source, *texts)
+            rows.append(Entry(name, source, shown, latvian, russian, location))
     elif shape == "languages":
         keys = list(dict.fromkeys(k for lang in LANGS for k in value.get(lang, {})))
         for key in keys:
@@ -279,6 +305,14 @@ def entries_from(spec: TableSpec, value, *, location: str = "",
                 if texts[0] is None and index == 2:
                     texts[0] = forms["en"][-1]
                 rows.append(Entry(name, f"{noun}[{index}]", *texts, location))
+    elif shape == "columns":
+        for column, words in value.items():
+            for word, texts in words.items():
+                rows.append(Entry(name, f"{column}: {word}", word, *texts, location))
+    elif shape == "words":
+        for kind, words in value.items():
+            for index, texts in enumerate(words):
+                rows.append(Entry(name, f"{kind}[{index}]", *texts, location))
     elif shape == "terms":
         for key, term in value.items():
             rows.append(Entry(name, key, term.en, term.lv, term.ru, location))
@@ -997,10 +1031,43 @@ def render_summary(audit: Audit) -> str:
     return "\n".join(lines)
 
 
+def write_texts(path: Path, tables: Iterable[str] = (), root: Path = ROOT) -> int:
+    """A workbook with every text in three languages and an empty column for
+    the reviewer's correction; how many texts it holds."""
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font
+
+    tables = tuple(tables)
+    rows = [entry for entry in load_tables(root)[0]
+            if not tables or entry.table.startswith(tables)]
+    book = Workbook()
+    sheet = book.active
+    sheet.title = "Texts"
+    sheet.append(("Table", "English", "Latviešu", "Русский", "Correction or comment", "Key"))
+    for entry in rows:
+        sheet.append((entry.table, entry.en, entry.lv, entry.ru, None,
+                      None if entry.key == entry.en else entry.key))
+    for row in sheet.iter_rows(min_row=2):
+        for cell in row:
+            if cell.value is not None:
+                cell.data_type = "s"                    # a text that begins with = is no formula
+            cell.alignment = Alignment(wrap_text=True, vertical="top")
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+    for column, width in zip("ABCDEF", (24, 60, 60, 60, 40, 30)):
+        sheet.column_dimensions[column].width = width
+    sheet.freeze_panes = "B2"
+    sheet.auto_filter.ref = sheet.dimensions
+    book.save(path)
+    return len(rows)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--markdown", type=Path, help="write every finding as Markdown")
     parser.add_argument("--json", type=Path, help="write every finding as JSON")
+    parser.add_argument("--texts", nargs="+", metavar=("FILE", "TABLE"),
+                        help="write the texts in three languages to an Excel workbook")
     parser.add_argument("--strict", default="",
                         help="comma-separated categories that make the exit status 1 "
                              "(default: none; 'all' for every category)")
@@ -1011,6 +1078,10 @@ def main(argv: list[str] | None = None) -> int:
     unknown = strict - set(CATEGORIES)
     if unknown:
         parser.error(f"unknown categories: {', '.join(sorted(unknown))}")
+    if args.texts:
+        path, *tables = args.texts
+        print(f"{write_texts(Path(path), tables, args.root)} texts written to {path}")
+        return 0
     audit = run_audit(args.root)
     if args.markdown:
         args.markdown.write_text(render_markdown(audit), encoding="utf-8")

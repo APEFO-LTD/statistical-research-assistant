@@ -122,7 +122,7 @@ class WordReportTests(TwoResults):
         text = "\n".join(p.text for p in document.paragraphs)
         self.assertIn("H1 (primary): " + H1, text)                       # 0b
         self.assertIn("result current, in this report.", text)            # 0b
-        self.assertIn("Mediation (PROCESS-equivalent Model 4)", text)     # methods
+        self.assertIn("Mediation (structure of PROCESS Model 4)", text)     # methods
         self.assertIn("not by the PROCESS macro", text)                   # methods
         tables = [[[c.text for c in row.cells] for row in table.rows] for table in document.tables]
         evidence = next(t for t in tables if tuple(t[0]) == rr.TEXT["en"]["evidence_columns"])
@@ -172,7 +172,7 @@ class ExportTests(TwoResults):
             manifest = json.loads(archive.read("manifest.json"))
         text = "\n".join(p.text for p in document.paragraphs)
         self.assertIn("H1 (primary): " + H1, text)
-        self.assertIn("Mediation (PROCESS-equivalent Model 4)", text)
+        self.assertIn("Mediation (structure of PROCESS Model 4)", text)
         self.assertEqual(len(manifest["analyses"]), 2)
 
 

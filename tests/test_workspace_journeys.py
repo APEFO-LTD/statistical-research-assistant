@@ -74,6 +74,9 @@ class XlsxToApaReportJourney(unittest.TestCase):
         self.assertEqual(entry.run.result.p_value, expected.result.p_value)
         self.assertIn("I confirm that the two groups contain independent observations",
                       entry.confirmations)
+        # Reading the tables: their view (SAI Phase 6, D24: built only while
+        # shown). A view, not a decision.
+        ws.segment("result-view", "result-view-tables")
         self.assertTrue(ws.find("result-table"))
         self.assertTrue(ws.find("result-figure"))
         self.assertTrue(ws.has_text("Table 1"))
@@ -140,6 +143,7 @@ class PdfQuestionnaireToAnalysisJourney(unittest.TestCase):
         builder = ws.app.pages["questionnaires"]
         self.assertEqual(len(builder.draft), 20)
         self.assertTrue(all(q["kind"] == "rating_scale" for q in builder.draft))
+        ws.segment("q-mode", "preview")
         radios = [c for c in ws.controls() if isinstance(c, ft.RadioGroup)]
         self.assertEqual(len(radios), 20)
         self.assertFalse(ws.has_text("Your answer"))
@@ -235,7 +239,7 @@ class PreparationToFactorJourney(unittest.TestCase):
         # 15 classic + 2 batch (36.1) + item diagnostics (36.3) + the linear model and the
         # three path models (37) + descriptives of many variables and the correlation
         # matrix with CIs and adjusted p (37, Fable review item 5)
-        self.assertEqual(len(ws.find_all("method-")), 24)
+        self.assertEqual(len(ws.find_all("method-")), 25)      # D42: several answers
         ws.click("method-factor")
         for item in items:
             ws.check(f"form-items-{item}")
@@ -247,6 +251,7 @@ class PreparationToFactorJourney(unittest.TestCase):
         expected = runs.run_factor(prepared, items, "efa", 2, "oblimin", True)
         self.assertEqual(run.report, expected.report)
         self.assertTrue((run.result.loadings == expected.result.loadings).all())
+        ws.segment("result-view", "result-view-tables")          # SAI Phase 6 (D24)
         self.assertTrue(ws.has_text("Component / factor loading matrix"))
 
 

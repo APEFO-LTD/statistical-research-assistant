@@ -9,7 +9,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
+from figure_numbers import alone, savefig
 
+
+@alone
 def make_regression_chart(result) -> bytes:
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.8))
     try:
@@ -33,16 +36,16 @@ def make_regression_chart(result) -> bytes:
             style="italic", fontsize=11, va="top",
         )
         note = (
-            "Note. Diagonal in the left panel indicates perfect predictions; "
-            "the middle panel helps inspect variance and nonlinearity. "
-            "The right panel shows residual departures from normality. "
+            "Note. Diagonal in the first plot indicates perfect predictions; "
+            "the second plot helps inspect variance and nonlinearity. "
+            "The third plot shows residual departures from normality. "
             "Diagnostics do not establish causality or independence."
         )
         fig.text(0.055, 0.032, textwrap.fill(note, 146),
                  fontsize=8, va="bottom")
         fig.tight_layout(rect=(0.02, 0.115, 0.99, 0.85))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

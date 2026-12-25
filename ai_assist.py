@@ -277,12 +277,14 @@ def _cell(value: str) -> str:
 def result_tables(run, evidence=None) -> str:
     """The result's tables as plain text, numbered and titled as on the
     Results page, every cell exactly as displayed."""
+    from interpretation_wizard import evidence_table
+
     evidence = evidence if evidence is not None else run.evidence()
     blocks = []
     if evidence.rows:
-        lines = [f"Table 1. {run.title}: verified estimates", "Parameter | Estimate | 95% CI | p"]
-        lines += [" | ".join((row.parameter, row.estimate, _cell(row.ci), _cell(row.p)))
-                  for row in evidence.rows]
+        heads, rows = evidence_table(evidence.rows)
+        lines = [f"Table 1. {run.title}: verified estimates", " | ".join(heads)]
+        lines += [" | ".join((row[0], row[1], *map(_cell, row[2:]))) for row in rows]
         blocks.append("\n".join(lines))
     for number, table in enumerate(run.tables, start=len(blocks) + 1):
         lines = [f"Table {number}. {table.title}", " | ".join(map(str, table.columns))]

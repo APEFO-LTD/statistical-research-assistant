@@ -29,11 +29,15 @@ import weakref
 import flet as ft
 import pandas as pd
 
+import app_identity
+import research_handbook as rh
+import workspace_about
+import workspace_handbook
 import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
 from workspace_state import LEVELS, ResearchSession
-from workspace_text import count_text
+from workspace_text import PREPARED_SUFFIX, count_text, source_name
 
 ROOT = Path(__file__).resolve().parent
 EXAMPLES = ROOT / "examples"
@@ -51,8 +55,18 @@ SAMPLES = (
     ("sample_ancova_interaction.csv", "sample.ancova_interaction"),
     ("sample_omega_bootstrap.csv", "sample.omega_bootstrap"),
     ("sample_factor.csv", "sample.factor"),
+    # The study of the Research Handbook's tutorials (D29).
+    ("handbook_study.csv", "sample.handbook"),
+    # Questions with several answers (D42): each kind of table that has them.
+    ("sample_students.csv", "sample.students"),
+    ("sample_volunteering.sav", "sample.volunteering"),
+    ("sample_customers.csv", "sample.customers"),
 )
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
+# SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
+PRESENTATION_KEYS = ("Alt+1", "Alt+2", "Alt+3")
+# How long a scroll waits at most for the window to lay out a change (docs D51).
+LAYOUT_LIMIT = 5.0
 # Pages with a sidebar name (the last page offered on Home is named by it).
 _NAV_KEYS = {f"nav.{key}" for key in AREAS + ("project", "settings", "help")}
 _ACTIVE: "weakref.ReferenceType[WorkspaceApp] | None" = None
@@ -77,6 +91,10 @@ class ClassicBridge:
     project_root: Path | None = None
     store_language: Callable[[str], None] | None = None
     preparation: Callable[[], tuple[ft.Control, Callable]] | None = None
+    # SAI Phase 6: the normal start shows the workspace without the classic
+    # interface (workspace_boot); this builds it the first time it is opened
+    # and fills in the connections above. True once it is built.
+    load_classic: Callable[[], Awaitable[bool]] | None = None
 
 
 def workspace_settings_path() -> Path:
@@ -167,6 +185,8 @@ class WorkspaceApp:
         self.text_scale = settings.get("text_scale")       # per cent
         self.density = settings.get("density")
         self.typeface = settings.get("typeface")
+        # SAI Phase 4 (D17): Guided, Standard or Expert (set_presentation).
+        self.presentation = settings.get("presentation")
         tk.apply_density(self.density)
         self.area = "home"
         self.route = "home"          # sub-route (e.g. "import" under questionnaires)
@@ -182,20 +202,32 @@ class WorkspaceApp:
         self._place_written = None
         self._focus_target: str | None = None
         self._hosted_ids: set[int] = set()      # hosted controls on screen (Issue #80)
+        self._scrolls = 0              # how often a control was scrolled to; the last one counts
+        # What tells that the window has laid out a change (docs D51): a strip
+        # without a colour, one pixel wide, above the page. Every time it gets
+        # another height, and the window reports it once it is laid out.
+        self._strip = ft.Container(width=1, height=1, size_change_interval=0,
+                                   on_size_change=self._strip_laid_out, data="workspace-strip")
+        self._awaited: dict[int, asyncio.Event] = {}      # by the height of the strip
         self._page_epoch = 0
         self.pages: dict[str, object] = {}
         self.root: ft.Control | None = None
         self.status_text: ft.Text | None = None
+        self.status_bar: ft.Container | None = None
         self.status_icon: ft.Icon | None = None
         # The page sits in a list so that Flet's keyed list reconciliation
         # applies (a single `content` field is always replaced wholesale).
         self._page_stack = ft.Column(expand=True, spacing=0)
         self.content_host = ft.Container(self._page_stack, expand=True)
+        self._page_frame = ft.Container(self.content_host, expand=True)
         self.sidebar_host = ft.Container()
         self.context_host = ft.Container()
+        # SAI (D29): the Research Handbook beside the page, when it is open.
+        self.pane_host = ft.Container(visible=False)
         self._classic_seen = None      # id() of the classic dataframe last exchanged
         self._handed_over = None       # id() of the workspace dataframe last handed over
-        self._rendered_width = None
+        self._rendered_width, self._rendered_low = None, False
+        self._pane_state = None        # what the Handbook beside the page was built from
         self.last_folder: str | None = None   # the next save dialog opens here
         self.question_draft = ""      # research question without a project
         self._install_services()
@@ -203,10 +235,15 @@ class WorkspaceApp:
         from workspace_charts import ChartStudioPage
         from workspace_library import LibraryPage
         from workspace_projects import ProjectHub, ProjectPage
-        from workspace_questionnaires import ImportPage, QuestionnairesPage
+        from workspace_builder import QuestionnairesPage
+        from workspace_questionnaires import ImportPage
+        from workspace_review import ReviewPage
         from workspace_settings import SettingsPage
 
         self.hub = ProjectHub(self)
+        from workspace_palette import CommandPalette
+
+        self.palette = CommandPalette(self)      # Ctrl+K (SAI Phase 4, D17)
 
         self.pages = {
             "home": HomePage(self), "project": ProjectPage(self), "data": DataPage(self),
@@ -216,6 +253,10 @@ class WorkspaceApp:
             "help": HelpPage(self), "charts": ChartStudioPage(self),
             # Stage 37.3: the project's research library (from the Project page).
             "library": LibraryPage(self),
+            # SAI Phase 5 (D19): a supervisor's review of a project package.
+            "review": ReviewPage(self),
+            # SAI (D29): the Research Handbook (from Help and every page).
+            "handbook": workspace_handbook.HandbookPage(self),
         }
         self.session.subscribe(self._on_session_change)
         from survey_storage import get_survey
@@ -228,24 +269,46 @@ class WorkspaceApp:
     def ui(self) -> wc.Ui:
         return wc.Ui(tk.palette(self.session.theme, self.session.accent), self.session.language,
                      self.session.corners, text_scale=self.text_scale / 100,
-                     typeface=self.typeface)
+                     typeface=self.typeface, redraw=self.render)
 
     def t(self, key: str, **values) -> str:
         return self.ui.t(key, **values)
 
     @property
+    def pane_width(self) -> int:
+        """The width the Handbook takes beside the page (0: not shown)."""
+        handbook = self.pages.get("handbook")
+        return handbook.PANE_WIDTH if handbook is not None and handbook.pane_shown() else 0
+
+    @property
+    def free_width(self) -> int:
+        """The window's width without the Handbook beside the page: what a
+        page lays itself out for."""
+        return int(getattr(self.page, "width", None) or 1280) - self.pane_width
+
+    @property
     def content_width(self) -> int:
-        width = int(getattr(self.page, "width", None) or 1280)
         sidebar = tk.SIDEBAR_EXPANDED if self.sidebar_expanded else tk.SIDEBAR_COLLAPSED
-        return max(360, width - sidebar - 2 * tk.SPACE_6)
+        return max(360, self.free_width - sidebar - 2 * tk.SPACE_6)
+
+    @property
+    def low(self) -> bool:
+        """Too low a window for a page to scroll in parts (docs D45)."""
+        return int(getattr(self.page, "height", None) or 900) < tk.LOW_WINDOW
 
     @property
     def compact(self) -> bool:
-        return int(getattr(self.page, "width", None) or 1280) < tk.BREAKPOINT_COMPACT
+        return self.free_width < tk.BREAKPOINT_COMPACT
 
-    def constrained(self, content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> ft.Control:
-        return ft.Row([ft.Container(content, width=min(max_width, self.content_width))],
-                      alignment=ft.MainAxisAlignment.CENTER)
+    def constrained(self, content: ft.Control, max_width: int | None = None, *,
+                    wide: bool = False) -> ft.Control:
+        """A page at the width its kind of work needs (docs D45): text and
+        forms at a width that reads well, ``wide`` for tables, results and
+        lists, which use the window. Every page starts at the same left edge,
+        so that its title does not jump from page to page."""
+        limit = tk.WIDE_MAX_WIDTH if wide else max_width or tk.CONTENT_MAX_WIDTH
+        return ft.Row([ft.Container(content, width=min(limit, self.content_width))],
+                      alignment=ft.MainAxisAlignment.START)
 
     # ------------------------------------------------------------- pickers
     def close_project_for_update(self) -> None:
@@ -256,7 +319,9 @@ class WorkspaceApp:
         self.data_picker = ft.FilePicker(on_result=self._on_data_picked)
         self.document_picker = ft.FilePicker(on_result=self._on_document_picked)
         self.save_picker = ft.FilePicker()
-        for picker in (self.data_picker, self.document_picker, self.save_picker):
+        self.questionnaire_picker = ft.FilePicker(on_result=self._on_questionnaire_picked)
+        for picker in (self.data_picker, self.document_picker, self.questionnaire_picker,
+                       self.save_picker):
             self.page.services.append(picker)
         web = bool(getattr(self.page, "web", False))
         self.open_data_action = ft.PickFiles(
@@ -265,6 +330,15 @@ class WorkspaceApp:
         self.open_document_action = ft.PickFiles(
             self.document_picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
             allowed_extensions=DOCUMENT_EXTENSIONS, with_data=web)
+        self.open_questionnaire_action = ft.PickFiles(
+            self.questionnaire_picker, allow_multiple=False,
+            file_type=ft.FilePickerFileType.CUSTOM, allowed_extensions=["json"], with_data=web)
+
+    async def _on_questionnaire_picked(self, e):
+        files = getattr(e, "files", None)
+        if files:
+            self.navigate("questionnaires")
+            self.pages["questionnaires"].files.open_picked(files[0])
 
     async def _on_data_picked(self, e):
         await self.import_files(getattr(e, "files", None))
@@ -415,9 +489,14 @@ class WorkspaceApp:
         marks as current (Stage 36, D1)."""
         if route in ("project", "library") and not self.projects.active:
             route = "home"            # the project page and its library need a project
+        if route == "help" and self.route not in ("help", "handbook"):
+            self.came_from = self.route      # Help offers the article about that page
         self.route = route
         self.section = section
         self.area = self.SUB_ROUTES.get(route, route)
+        opener = getattr(self.pages.get(route), "open_section", None)
+        if opener is not None and section:
+            opener(section)           # a page in views shows the section's view (D14)
         self._remember_place()
         if refresh:
             self.render()
@@ -432,18 +511,69 @@ class WorkspaceApp:
                 except Exception:    # no event loop (tests): the section is still marked
                     pass
 
-    async def _scroll_to_section(self, key: str):
-        control = self.page_control
-        if control is not None:
-            try:
-                await control.scroll_to(scroll_key=key, duration=250)
-            except Exception:
-                pass
+    def scroll_to_key(self, key: str, duration: int = 250) -> None:
+        """Ask the client to scroll the page on screen to the control keyed
+        ``key`` (an ``ft.ScrollKey``) without a navigation, such as the
+        dictionary's next page back to its first row (D21)."""
+        if self.page is None:
+            return
+        try:
+            self.page.run_task(self._scroll_to_key, key, duration=duration)
+        except Exception:    # no event loop
+            pass
+
+    async def _scroll_to_key(self, key: str, duration: int = 250):
+        await self._scroll_to_section(key, duration)
+
+    async def _scroll_to_section(self, key: str, duration: int = 250):
+        """Scroll to a control once the window has laid out what was changed
+        just before. A scroll that came sooner went by the old layout: to where
+        a row had stood before the open item above it was closed, every time
+        when moving down a list in the desktop window (docs D51)."""
+        self._scrolls += 1
+        this, route = self._scrolls, self.route
+        await self.laid_out()
+        if (this, route) != (self._scrolls, self.route):
+            return           # something else was asked for since, or another page opened
+        try:
+            await self.scroll_control.scroll_to(scroll_key=key, duration=duration)
+        except Exception:
+            pass
+
+    async def laid_out(self) -> None:
+        """Until the window has laid out what was changed so far.
+
+        It takes a change in at once and lays it out with a later frame: here
+        after 70 milliseconds, on a busy computer after a second, so no pause
+        is long enough for all. The strip is changed last; when the window
+        reports its new height, the page is laid out too."""
+        height = self._strip.height % 60 + 1
+        self._awaited[height] = laid_out = asyncio.Event()
+        self._strip.height = height
+        try:
+            self._strip.update()
+            await asyncio.wait_for(laid_out.wait(), LAYOUT_LIMIT)
+        except Exception:    # no window, or one that draws nothing just now
+            pass
+        finally:
+            self._awaited.pop(height, None)
+
+    async def _strip_laid_out(self, e) -> None:
+        waiting = self._awaited.get(round(e.height or 0))
+        if waiting is not None:
+            waiting.set()
 
     @property
     def page_control(self) -> ft.Control | None:
         """The page currently on screen (its scroll container)."""
         return self._page_stack.controls[0] if self._page_stack.controls else None
+
+    @property
+    def scroll_control(self) -> ft.Control | None:
+        """What scrolls on screen: the page, or the part of it that a page
+        which fills the window has for it (docs D45)."""
+        page = self.pages.get(self.route)
+        return getattr(page, "scroll_area", None) or self.page_control
 
     # Pages of a project that the next start offers to continue on (a page
     # that needs a choice made on screen continues on the page it belongs to).
@@ -621,7 +751,8 @@ class WorkspaceApp:
                       "results": "result", "reports": "report", "charts": "result"}
     # Pages that belong to an area of the sidebar (Chart Studio is part of Results,
     # the research library of the open project is part of its Project page).
-    SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project"}
+    SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project",
+                  "review": "home", "handbook": "help"}
     SECTION_KEYS = {("data", "data"): "data-top", ("data", "variables"): "data-variables",
                     ("analyze", "design"): "step-design", ("analyze", "method"): "step-method",
                     ("analyze", "variables"): "step-variables",
@@ -630,6 +761,7 @@ class WorkspaceApp:
                     ("results", "detail"): "result-detail",
                     ("settings", "ai"): "settings-ai"}
     section: str | None = None
+    came_from: str | None = None             # the page before Help
 
     def journey_status(self) -> dict[str, bool]:
         """What the journey strip ticks. Stage 37.0b (design §7.6, AC-5,
@@ -748,9 +880,17 @@ class WorkspaceApp:
             retained = []
         self._hosted_ids = {id(c) for c in hosted}
         key = f"workspace-page-{self.route}"
+        # A page that fills the window scrolls its own parts (docs D45): its
+        # title and its main actions stay in sight. The others scroll whole.
+        fills = bool(getattr(page, "fills", False))
+        self._page_frame.padding = ft.Padding.symmetric(
+            horizontal=tk.SPACE_6, vertical=tk.SPACE_3 if fills else tk.SPACE_5)
         controls: list[ft.Control] = [ft.Column(
-            [body], scroll=ft.ScrollMode.AUTO, expand=True, data=key,
-            key=key if not self._page_epoch else f"{key}#{self._page_epoch}",
+            [body], scroll=None if fills else ft.ScrollMode.AUTO, expand=True, data=key,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH if fills
+            else ft.CrossAxisAlignment.START,
+            key=(f"{key}-fills" if fills else key) + (f"#{self._page_epoch}" if self._page_epoch
+                                                      else ""),
         )]
         # A page may keep its main actions on screen below the scrolling
         # content (the import review's sticky footer).
@@ -759,6 +899,7 @@ class WorkspaceApp:
             controls.append(ft.Container(footer, key=f"workspace-footer-{self.route}",
                                          data="workspace-footer"))
         self._page_stack.controls = controls
+        self._fit_beside_the_pane()
         # The focus transaction (Issue #80): declared on the new tree before
         # it is sent, requested with focus() after; nothing set afterwards.
         focus = self._take_focus_target()
@@ -768,6 +909,7 @@ class WorkspaceApp:
         self.content_host.bgcolor = self.ui.p.canvas
         self.root.bgcolor = self.ui.p.canvas
         self._rendered_width = int(getattr(self.page, "width", None) or 1280)
+        self._rendered_low = self.low
         if retained:
             # What the page's build changed in hosted controls that stay on
             # screen (see above): sent first, to the controls the client
@@ -776,6 +918,19 @@ class WorkspaceApp:
         self.page.update()
         if focus is not None:
             self._request_client_focus(focus)
+
+    def _fit_beside_the_pane(self) -> None:
+        """Flet chooses a ResponsiveRow's columns by the *window's* width: with
+        the Handbook beside the page, the page's rows change columns at
+        window widths larger by the pane (D29). Set on the tree this render
+        built, before it is sent."""
+        pane = self.pane_width
+        if not pane:
+            return
+        for control in self._descendants(self._page_stack):
+            if isinstance(control, ft.ResponsiveRow):
+                control.breakpoints = {name: limit + pane if limit else limit
+                                       for name, limit in control.breakpoints.items()}
 
     def update_hosted(self, control) -> None:
         """Send the changes of a hosted control (or of a control inside one)
@@ -790,7 +945,7 @@ class WorkspaceApp:
 
     def scroll_page(self, delta: float) -> None:
         """Scroll the page on screen by ``delta`` pixels (negative: up)."""
-        column = self.page_control
+        column = self.scroll_control
         if column is None or not delta:
             return
         try:
@@ -798,20 +953,43 @@ class WorkspaceApp:
         except Exception:  # pragma: no cover - no page on screen
             pass
 
-    def reveal(self, key: str) -> None:
-        """Scroll the page on screen to the control with ``ft.ScrollKey(key)``
-        (an item reached with the keyboard, or restored after a restart)."""
-        column = self.page_control
-        if column is None:
+    def scroll_to_top(self) -> None:
+        """Show the page on screen from its top: a view that replaces another
+        on the same route (an analysis form opened from the catalog) must
+        not open at the scroll position of the view before it (SAI Phase 1,
+        audit N11). The page keeps its key, so its scroll position is kept."""
+        column = self.scroll_control
+        if column is None or self.page is None:
             return
         try:
-            self.page.run_task(column.scroll_to, scroll_key=key, duration=150)
+            self.page.run_task(column.scroll_to, offset=0, duration=0)
         except Exception:  # pragma: no cover - no page on screen
             pass
+
+    def reveal(self, key: str) -> None:
+        """Scroll to a row of a list (see ``scroll_to_key``): an item reached
+        with the keyboard, put back, or restored after a restart."""
+        self.scroll_to_key(key, duration=150)
 
     def _render_chrome(self):
         self.sidebar_host.content = self._sidebar()
         self.context_host.content = self._context_bar()
+        # The Handbook beside the page is rebuilt only when what it shows
+        # changes, so it keeps its scroll position while the work goes on.
+        state = self.pages["handbook"].pane_state()
+        if state != self._pane_state:
+            self._pane_state = state
+            self.pane_host.content = self.pages["handbook"].pane() if state else None
+            self.pane_host.visible = state is not None
+        # SAI Phase 1 (audit N4): the status bar is built once with the
+        # window; it takes the current theme and text size at every render
+        # (in dark mode it stayed white).
+        if self.status_bar is not None:
+            ui = self.ui
+            self.status_bar.bgcolor = ui.p.surface
+            self.status_bar.border = ft.Border(top=ft.BorderSide(1, ui.p.border))
+            self.status_text.color = ui.p.text
+            self.status_text.size = ui.size(13)
 
     def status(self, message: str, tone: str = "info"):
         if self.status_text is None:
@@ -859,24 +1037,23 @@ class WorkspaceApp:
         self.status_icon = ft.Icon(ft.Icons.INFO_OUTLINE, size=16, visible=False)
         self.status_text = ft.Text("", size=ui.size(13), color=ui.p.text, selectable=True,
                                    data="workspace-status")
-        status_bar = ft.Container(
+        status_bar = self.status_bar = ft.Container(
             content=ft.Semantics(
                 live_region=True,
                 content=ft.Row([self.status_icon, self.status_text], spacing=tk.SPACE_2),
             ),
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_1 + 2),
             bgcolor=ui.p.surface, border=ft.Border(top=ft.BorderSide(1, ui.p.border)),
+            data="workspace-status-bar",
         )
         main = ft.Column(
             [self.context_host,
-             ft.Container(self.content_host, expand=True,
-                          padding=ft.Padding.symmetric(horizontal=tk.SPACE_6,
-                                                       vertical=tk.SPACE_5)),
+             self._page_frame,
              status_bar],
             spacing=0, expand=True,
         )
         self.root = ft.Container(
-            content=ft.Row([self.sidebar_host, main], spacing=0, expand=True,
+            content=ft.Row([self.sidebar_host, main, self.pane_host], spacing=0, expand=True,
                            vertical_alignment=ft.CrossAxisAlignment.STRETCH),
             expand=True, bgcolor=ui.p.canvas, data="workspace-root",
         )
@@ -889,6 +1066,9 @@ class WorkspaceApp:
         _ACTIVE = weakref.ref(self)
         root = self.build()
         self.page.controls.clear()
+        above = getattr(self.page, "overlay", None)
+        if above is not None and not any(control is self._strip for control in above):
+            above.append(self._strip)
         self.page.add(root)
         self.page.on_keyboard_event = self.on_keyboard
         if hasattr(self.page, "on_resize"):
@@ -899,12 +1079,14 @@ class WorkspaceApp:
         self.render()
 
     def _on_resize(self, e=None):
-        """Re-layout only when the width changes enough to matter."""
+        """Re-layout only when the size changes enough to matter."""
         width = int(getattr(self.page, "width", None) or 1280)
+        lower = self.low != self._rendered_low
         last = self._rendered_width or 0
         crossed = any((last < b) != (width < b) for b in
                       (tk.BREAKPOINT_NARROW, tk.BREAKPOINT_COMPACT, 1600))
-        if crossed or abs(width - last) >= 96:
+        pane = self.pages["handbook"].pane_shown() != (self._pane_state is not None)
+        if crossed or pane or lower or abs(width - last) >= 96:
             self.render()
 
     def _nav_item(self, key: str, icon, label: str, *, selected: bool, on_click,
@@ -914,9 +1096,12 @@ class WorkspaceApp:
         fg = ui.p.on_accent_subtle if selected else ui.p.text_secondary
         row = [ft.Icon(icon, size=20, color=ui.p.accent if selected else ui.p.text_secondary)]
         if expanded:
+            # SAI Phase 1 (audit N8): a long label (RU "Классический интерфейс")
+            # takes a second line instead of being cut in the 232 px sidebar.
             row.append(ft.Text(label, size=ui.size(14), color=fg, expand=True,
                                weight=ft.FontWeight.W_600 if selected else ft.FontWeight.W_500,
-                               max_lines=1, overflow=ft.TextOverflow.ELLIPSIS))
+                               max_lines=2, overflow=ft.TextOverflow.ELLIPSIS,
+                               style=ft.TextStyle(height=1.15)))
             if badge:
                 row.append(ft.Container(
                     ft.Text(badge, size=ui.size(12), color=ui.p.on_accent_subtle),
@@ -928,6 +1113,8 @@ class WorkspaceApp:
             content=ft.Row([indicator, *row], spacing=tk.SPACE_3,
                            vertical_alignment=ft.CrossAxisAlignment.CENTER),
             on_click=on_click, data=f"nav-{key}",
+            # No tooltip while the label is shown: Windows UI Automation adds a
+            # tooltip to the button's name, which the journeys match exactly.
             tooltip=None if expanded else label,
             height=tk.CONTROL_HEIGHT,
             style=ft.ButtonStyle(
@@ -977,18 +1164,28 @@ class WorkspaceApp:
             ui, ft.Icons.MENU_OPEN if self.sidebar_expanded else ft.Icons.MENU,
             ui.t("nav.collapse") if self.sidebar_expanded else ui.t("nav.expand"),
             on_click=lambda e: self.toggle_sidebar(), data="nav-toggle")
+        # SAI Phase 2: the mark (brand/, drawn by tools/make_brand_assets.py);
+        # the former icon tile only if the mark cannot be read.
+        mark = app_identity.mark_png(64)
         brand_children: list[ft.Control] = [
+            ft.Image(src=mark, width=32, height=32, data="brand-mark",
+                     semantics_label=app_identity.display_name(ui.language),
+                     tooltip=None if self.sidebar_expanded
+                     else app_identity.display_name(ui.language))
+            if mark else
             ft.Container(ft.Icon(ft.Icons.INSIGHTS, color=ui.p.on_accent, size=18),
                          bgcolor=ui.p.accent, width=32, height=32, border_radius=8,
                          alignment=ft.Alignment.CENTER),
         ]
         if self.sidebar_expanded:
             brand_children.append(ft.Column(
-                [ft.Text(ui.t("app.name"), size=ui.size(13), weight=ft.FontWeight.W_600,
-                         color=ui.p.text, max_lines=2)],
-                spacing=2, expand=True))
+                [ft.Text(ui.t("app.name"), size=ui.size(15), weight=ft.FontWeight.W_700,
+                         color=ui.p.text, max_lines=1, data="brand-name"),
+                 ft.Text(ui.t("app.long_name"), size=ui.size(12), color=ui.p.text_muted,
+                         max_lines=3, data="brand-long-name")],
+                spacing=0, expand=True))
         brand = ft.Row(brand_children, spacing=tk.SPACE_3,
-                       vertical_alignment=ft.CrossAxisAlignment.START)
+                       vertical_alignment=ft.CrossAxisAlignment.CENTER)
         width = tk.SIDEBAR_EXPANDED if self.sidebar_expanded else tk.SIDEBAR_COLLAPSED
         return ft.Container(
             content=ft.Column(
@@ -1012,15 +1209,25 @@ class WorkspaceApp:
         left: list[ft.Control] = [self._project_chip()]
         if s.has_data:
             rows, cols = len(s.df), len(s.df.columns)
+            # SAI Phase 1 (audit N8): "(prepared)" in the interface language,
+            # and a long file name shortened so the bar stays on one row; the
+            # whole name is in the tooltip.
+            name = source_name(ui.language, s.source_name)
+            counts = (f"{count_text(ui.language, rows, 'rows')} · "
+                      f"{count_text(ui.language, cols, 'variables')}")
+            # In a narrow bar (a small window, the Handbook beside the page:
+            # D29) the counts move to the tooltip.
             left.append(wc.chip(
-                ui, f"{s.source_name} · {count_text(ui.language, rows, 'rows')} · "
-                f"{count_text(ui.language, cols, 'variables')}", "neutral",
-                icon=ft.Icons.TABLE_CHART_OUTLINED, tooltip=ui.t("context.open_data_tip"),
+                ui, shorten(name, 22) if self.compact else f"{shorten(name, 28)} · {counts}",
+                "neutral", icon=ft.Icons.TABLE_CHART_OUTLINED,
+                tooltip=f"{name} · {counts}\n{ui.t('context.open_data_tip')}" if self.compact
+                else f"{name}\n{ui.t('context.open_data_tip')}",
                 on_click=lambda e: self.navigate("data"), data="context-dataset"))
             pending = s.pending_levels()
             if pending:
                 left.append(wc.chip(ui, ui.t("context.levels_pending", count=pending), "warning",
-                                    icon=ft.Icons.RULE, on_click=lambda e: self.navigate("data"),
+                                    icon=ft.Icons.RULE,
+                                    on_click=lambda e: self.navigate("data", section="variables"),
                                     data="context-pending"))
         else:
             left.append(wc.chip(ui, ui.t("context.no_data"), "neutral",
@@ -1042,9 +1249,12 @@ class WorkspaceApp:
             ui.t("context.theme_dark") if s.theme == "light" else ui.t("context.theme_light"),
             on_click=lambda e: self.toggle_theme(), data="context-theme")
         right = [
+            self._presentation_switch(),
             wc.chip(ui, ui.t("context.local"), "success", icon=ft.Icons.LOCK_OUTLINE,
                     tooltip=ui.t("context.local_tip"), data="context-local"),
-            theme, language, languages,
+            # Beside the Handbook the globe's menu alone offers the languages
+            # (D29): the dataset and project chips keep their row.
+            theme, *([] if self.pane_width else [language]), languages,
         ]
         return ft.Container(
             content=ft.Row(
@@ -1052,7 +1262,9 @@ class WorkspaceApp:
                  ft.Row(right, spacing=tk.SPACE_2)],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            height=tk.CONTEXT_BAR_HEIGHT + 8, bgcolor=ui.p.surface,
+            # A narrow bar grows with the chips that break onto a second row.
+            height=None if self.compact else tk.CONTEXT_BAR_HEIGHT + 8,
+            min_height=tk.CONTEXT_BAR_HEIGHT + 8, bgcolor=ui.p.surface,
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_2),
             border=ft.Border(bottom=ft.BorderSide(1, ui.p.border)),
             data="workspace-context",
@@ -1185,6 +1397,62 @@ class WorkspaceApp:
         self._save(start_interface=value)
         self.render()
 
+    def set_presentation(self, level: str, *, announce: bool = True) -> None:
+        """SAI Phase 4 (D17): Guided, Standard or Expert (Alt+1, Alt+2, Alt+3).
+        Only what the pages show at once changes. The project, its data, the
+        analysis being set up, the confirmations given and every result stay
+        as they are, and nothing is computed again. The level is the
+        researcher's own setting (settings.json); it is never written into a
+        project file, so a supervisor who opens the project sees it in their
+        own level."""
+        if level not in us.PRESENTATIONS or level == self.presentation:
+            return
+        self.presentation = level
+        self._save(presentation=level)
+        self.render()
+        if announce:
+            self.status(self.t("presentation.changed", level=self.t(f"presentation.{level}")),
+                        "info")
+
+    @property
+    def expert(self) -> bool:
+        return self.presentation == "expert"
+
+    @property
+    def guided(self) -> bool:
+        return self.presentation == "guided"
+
+    def _presentation_switch(self) -> ft.Control:
+        """The level, top right on every page: a button that names it and
+        opens the three levels, each with what it shows first and its key.
+        (Three buttons side by side did not fit: the context bar's chips
+        broke onto a second row below 1,500 px.)"""
+        ui = self.ui
+        current = ui.t(f"presentation.{self.presentation}")
+        items = []
+        for level, keys in zip(us.PRESENTATIONS, PRESENTATION_KEYS):
+            items.append(ft.PopupMenuItem(
+                content=ft.Column([
+                    ft.Row([wc.text(ui, ui.t(f"presentation.{level}"), tk.TYPE_LABEL,
+                                    weight=ft.FontWeight.W_600),
+                            wc.caption(ui, keys, color=ui.p.text_secondary)],
+                           spacing=tk.SPACE_3),
+                    wc.caption(ui, ui.t(f"presentation.{level}.body"),
+                               color=ui.p.text_secondary)],
+                    spacing=2, tight=True, width=360),
+                checked=level == self.presentation,
+                on_click=lambda e, v=level: self.set_presentation(v),
+                data=f"context-presentation-{level}"))
+        return ft.PopupMenuButton(
+            content=ft.Row([ft.Icon(ft.Icons.TUNE, size=18, color=ui.p.text_secondary),
+                            wc.text(ui, current, tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+                            ft.Icon(ft.Icons.ARROW_DROP_DOWN, size=18,
+                                    color=ui.p.text_secondary)],
+                           spacing=tk.SPACE_1, tight=True),
+            items=items, data="context-presentation",
+            tooltip=f"{ui.t('presentation.name', level=current)} ({' / '.join(PRESENTATION_KEYS)})",
+            menu_position=ft.PopupMenuPosition.UNDER)
+
     def reset_settings(self) -> None:
         """Every setting back to its default; research data is not touched."""
         if not self.settings.reset():
@@ -1197,6 +1465,7 @@ class WorkspaceApp:
         self.theme_choice = s.get("theme")
         self.text_scale, self.density, self.typeface = (
             s.get("text_scale"), s.get("density"), s.get("typeface"))
+        self.presentation = s.get("presentation")
         self.last_place, self.last_work = (None, None), (None, None)
         from workspace_export import forget_choices
 
@@ -1213,13 +1482,24 @@ class WorkspaceApp:
     async def return_to_classic(self, e=None):
         if self.bridge.return_to_classic is None:
             return
+        if self.bridge.load_classic is not None and not await self.bridge.load_classic():
+            return
         await self.hand_dataset_to_classic()
         self.bridge.return_to_classic()
 
     async def on_keyboard(self, e: ft.KeyboardEvent):
         key = (e.key or "").upper()
-        if e.ctrl and not e.alt and key in {str(i) for i in range(1, 7)}:
+        if self.palette.shortcut(e, key):
+            pass        # the command palette is open: its keys (arrows, Enter, Esc)
+        elif e.ctrl and not e.alt and not e.shift and key == "K":
+            self.palette.open()
+        elif e.alt and not e.ctrl and not e.shift and key in {k[-1] for k in PRESENTATION_KEYS}:
+            # SAI Phase 4 (D17); AltGr (Ctrl+Alt) is left to the keyboard layout.
+            self.set_presentation(us.PRESENTATIONS[int(key) - 1])
+        elif e.ctrl and not e.alt and key in {str(i) for i in range(1, 7)}:
             self.navigate(AREAS[int(key) - 1])
+        elif e.ctrl and not e.alt and key == "7" and self.projects.active:
+            self.navigate("project")      # SAI Phase 1 (audit N10): the seventh sidebar item
         elif e.ctrl and key == "B":
             self.toggle_sidebar()
         elif e.ctrl and key == "O":
@@ -1228,7 +1508,7 @@ class WorkspaceApp:
             self.toggle_theme()
         elif e.ctrl and key == "ENTER" and self.route == "analyze":
             await self.pages["analyze"].run_current()
-        elif self.route == "import" and self.pages["import"].shortcut(e):
+        elif self.route in ("import", "questionnaires") and self.pages[self.route].shortcut(e):
             pass        # items step: F8 / Shift+F8, F9, Alt+↓ / Alt+↑ (never text keys)
         elif key == "F1":
             self.navigate("help")
@@ -1262,11 +1542,14 @@ class HomePage:
                            on_click=self._sample, col=cols, data="home-sample"),
         ], spacing=tk.SPACE_4, run_spacing=tk.SPACE_4)
         self._equalize(tiles)
+        # What can be continued: only what there is (docs D45). A new user had
+        # two cards that said "none yet".
         continue_cards: list[ft.Control] = []
         if s.has_data:
             pending = s.pending_levels()
             continue_cards.append(wc.card(ui, [
-                wc.text(ui, s.source_name, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+                wc.text(ui, source_name(ui.language, s.source_name), tk.TYPE_BODY,
+                        weight=ft.FontWeight.W_600),
                 wc.caption(ui, f"{count_text(ui.language, len(s.df), 'rows')} · "
                                f"{count_text(ui.language, len(s.df.columns), 'variables')}"),
                 *([wc.chip(ui, ui.t("context.levels_pending", count=pending), "warning")]
@@ -1282,27 +1565,37 @@ class HomePage:
                 await app.load_path(path)
             return open_recent
 
-        recent_rows: list[ft.Control] = [
-            wc.button(ui, Path(path).name, opener(path), kind="quiet", icon=ft.Icons.HISTORY,
-                      tooltip=path)
-            for path in recent
-        ] or [wc.caption(ui, ui.t("home.recent_none"))]
-        continue_cards.append(wc.card(
-            ui, recent_rows + [wc.caption(ui, ui.t("home.recent_note"))],
-            title=ui.t("home.recent"), col={"xs": 12, "md": 6, "lg": 4}, data="home-recent"))
-        surveys = self._saved_surveys()
-        survey_rows: list[ft.Control] = [
-            ft.Row([ft.Icon(ft.Icons.ASSIGNMENT_OUTLINED, size=18, color=ui.p.text_secondary),
-                    wc.text(ui, title, max_lines=1),
-                    wc.caption(ui, count_text(ui.language, count, "responses"))],
-                   spacing=tk.SPACE_2)
-            for title, count in surveys[:5]
-        ] or [wc.caption(ui, ui.t("home.saved_none"))]
-        continue_cards.append(wc.card(
-            ui, survey_rows, title=ui.t("home.saved"), col={"xs": 12, "md": 6, "lg": 4},
-            actions=[wc.button(ui, ui.t("nav.questionnaires"),
-                               lambda e: app.navigate("questionnaires"), kind="quiet")],
-            data="home-saved"))
+        if recent:
+            continue_cards.append(wc.card(
+                ui, [*(wc.button(ui, Path(path).name, opener(path), kind="quiet",
+                                 icon=ft.Icons.HISTORY, tooltip=path) for path in recent),
+                     wc.caption(ui, ui.t("home.recent_note"))],
+                title=ui.t("home.recent"), col={"xs": 12, "md": 6, "lg": 4}, data="home-recent"))
+        drafts, surveys = self._drafts(), self._saved_surveys()
+        if drafts or surveys:
+            rows = [ft.Row([
+                ft.Icon(ft.Icons.EDIT_NOTE, size=18, color=ui.p.text_secondary),
+                ft.Container(wc.text(ui, draft.title or ui.t("q.untitled"), max_lines=1),
+                             expand=True),
+                wc.button(ui, ui.t("next.continue_draft"),
+                          lambda e, i=draft.id: self._continue_draft(i), kind="quiet",
+                          data=f"home-draft-{number}")], spacing=tk.SPACE_2)
+                for number, draft in enumerate(drafts[:3])]
+            rows += [ft.Row([
+                ft.Icon(ft.Icons.ASSIGNMENT_OUTLINED, size=18, color=ui.p.text_secondary),
+                ft.Container(wc.text(ui, title, max_lines=1), expand=True),
+                wc.caption(ui, count_text(ui.language, count, "responses"))],
+                spacing=tk.SPACE_2) for title, count in surveys[:5]]
+            continue_cards.append(wc.card(
+                ui, rows, title=ui.t("home.saved"), col={"xs": 12, "md": 6, "lg": 4},
+                actions=[wc.button(ui, ui.t("nav.questionnaires"),
+                                   lambda e: app.navigate("questionnaires"), kind="quiet")],
+                data="home-saved"))
+        going = [wc.heading(ui, ui.t("home.continue"), tk.TYPE_TITLE_M),
+                 ft.ResponsiveRow(continue_cards, spacing=tk.SPACE_4, run_spacing=tk.SPACE_4)] \
+            if continue_cards else []
+        if not recent:
+            going.append(wc.caption(ui, ui.t("home.recent_none"), data="home-recent"))
         how = []
         if not self.hide_onboarding:
             steps = ft.ResponsiveRow([
@@ -1323,17 +1616,32 @@ class HomePage:
                 wc.button(ui, ui.t("common.close"), self._hide, kind="quiet")],
                 data="home-how")]
         body = ft.Column([
-            wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle")),
+            wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle"),
+                           badge=workspace_handbook.link(app)),
             *self._continue(),
-            tiles,
-            *how,
+            # SAI Phase 3 (audit: Home buried the research projects below the
+            # fold): the projects lead, and the other ways to start follow.
             ft.Column(app.hub.section(), spacing=tk.SPACE_3, data="home-projects",
                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
-            wc.heading(ui, ui.t("home.continue"), tk.TYPE_TITLE_M),
-            ft.ResponsiveRow(continue_cards, spacing=tk.SPACE_4, run_spacing=tk.SPACE_4),
+            wc.heading(ui, ui.t("home.start"), tk.TYPE_TITLE_M, data="home-start"),
+            tiles,
+            *how, *going,
             wc.notice(ui, ui.t("home.privacy"), "neutral", data="home-privacy"),
-        ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
-        return app.constrained(body)
+        ], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
+        return app.constrained(body, wide=True)
+
+    def _drafts(self) -> list:
+        """The questionnaires that are being written, of the open project or,
+        without one, all of them."""
+        from questionnaire_drafts import list_drafts
+
+        if self.app.projects.active:
+            return self.app.pages["questionnaires"].project_drafts()
+        return list_drafts(self.app.survey_root)[0]
+
+    def _continue_draft(self, draft_id: str) -> None:
+        self.app.pages["questionnaires"].open_draft(draft_id)
+        self.app.navigate("questionnaires")
 
     def _continue(self) -> list[ft.Control]:
         """Stage 37 (#68): back to the project and page of the last session,
@@ -1360,22 +1668,23 @@ class HomePage:
         """
         import math
 
-        page_width = int(getattr(self.app.page, "width", None) or 1280)
+        page_width = self.app.free_width
         columns = 4 if page_width >= 1200 else 2 if page_width >= 768 else 1
         if columns == 1:
             return
-        width = (self.app.content_width - tk.SPACE_4 * (columns - 1)) / columns
-        per_line = max(18, (width - 2 * tk.SPACE_5) / (7.6 * self.app.text_scale / 100))
+        width = (min(tk.WIDE_MAX_WIDTH, self.app.content_width)
+                 - tk.SPACE_4 * (columns - 1)) / columns
+        scale = self.app.text_scale / 100
+        per_line = max(18, (width - 2 * tk.SPACE_4) / (7.2 * scale))
+        title_line = max(12, (width - 2 * tk.SPACE_4 - wc.TILE_ICON - tk.SPACE_2) / (9.2 * scale))
         longest = 0
         for tile in tiles.controls:
-            texts = [c for c in tile.content.controls if isinstance(c, ft.Text)]
-            body = len(texts[-1].value) if texts else 0
-            title = len(texts[0].value) if texts else 0
-            lines = math.ceil(body / per_line) + 24 * (math.ceil(title * 1.25 / per_line) - 1) / 20
-            longest = max(longest, lines)
-        line = 20 * self.app.text_scale / 100
-        height = (2 * tk.SPACE_5 + 40 + 24 * self.app.text_scale / 100 + tk.CONTROL_HEIGHT
-                  + 4 * tk.SPACE_3 + tk.SPACE_1 + line * longest + 4)
+            head, body = tile.content.controls[:2]
+            title = head.controls[1].content.value
+            lines = math.ceil(len(body.value) / per_line)
+            higher = max(0, 24 * scale * math.ceil(len(title) / title_line) - wc.TILE_ICON)
+            longest = max(longest, 20 * scale * lines + higher)
+        height = 2 * tk.SPACE_4 + wc.TILE_ICON + tk.CONTROL_HEIGHT + 2 * tk.SPACE_2 + longest + 4
         for tile in tiles.controls:
             tile.height = int(height)
 
@@ -1396,6 +1705,11 @@ class HomePage:
         self.app.render()
 
 
+def shorten(text: str, limit: int) -> str:
+    """``text`` cut to ``limit`` characters with an ellipsis."""
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
 class DataPage:
     PREVIEW_ROWS = 12
 
@@ -1414,61 +1728,331 @@ class DataPage:
         from workspace_scales import ScalesCard
 
         self.scales = ScalesCard(app)      # Stage 37: the scales register
+        from workspace_answers import AnswersCard
+
+        self.answers = AnswersCard(app)    # D42: questions with several answers
         from workspace_export import ExportPanel
 
         self.export = ExportPanel(app, "data")     # Stage 37 (#67): one Export action
         self.options = {"sheet": None, "header_row": "1", "data_start": "", "separator": "auto",
                         "decimal": "auto", "encoding": "auto", "missing": "NA;N/A;NULL",
                         "user_missing": "missing"}
+        self.view = "variables"          # SAI Phase 3: the part of the page shown (VIEWS)
+        self._view_dataset = None        # the dataset that view was chosen for
+        # SAI Phase 6 (D21): the dictionary's page and search, and the
+        # preview's page of columns, kept while the same dataset is open.
+        self.dictionary_page = 0
+        self.dictionary_query = ""
+        self.preview_page = 0
+        # SAI Phase 6 (D22): the dictionary's filter, and the variables the
+        # "To confirm" filter holds (those still to confirm when chosen).
+        self.dictionary_filter = "all"
+        self.dictionary_pending: list[str] = []
+
+    # SAI Phase 3 (D14): the page is read in views, one at a time, instead of
+    # one long column (Export was ~7,000 px down for 98 variables). Nothing
+    # is removed; the parts not shown are kept on the page, hidden.
+    VIEWS = {"variables": "data.view.variables", "scales": "data.view.scales",
+             "answers": "data.view.answers",
+             "preview": "data.view.preview", "prepare": "data.view.prepare",
+             "export": "data.view.export"}
+
+    def _set_view(self, key: str) -> None:
+        self.view = key.removeprefix("data-view-")
+        self.app.render()
+
+    def open_section(self, section: str | None) -> None:
+        """A navigation to a part of the page (the journey strip's
+        *Variables*, the context bar's levels to confirm) shows its view,
+        with the levels still to confirm (D22: the "To confirm" filter)."""
+        if section == "variables":
+            self.view = "variables"
+            self._show_pending()
+        elif section in ("answers", "scales"):
+            self._settle_dataset()
+            self.view = section
+
+    # SAI Phase 6 (D21): more variables than this are shown a page at a time
+    # (adaptive UX specification §3.5, "50 rows/page" with a search).
+    DICTIONARY_PAGE = 50
+    ONE_ROW = 1000                   # from here a search and its filters share a row (D45)
+    # SAI Phase 6 (D22): the dictionary's filters (§3.5, "filter chips"):
+    # facts of the file and what is still to confirm. None of them is a
+    # measurement level, which the researcher confirms (the specification's
+    # "Numeric | Categorical" would be the program's guess shown as a fact).
+    FILTERS = ("all", "pending", "number", "text", "missing")
+    MISSING_SHARE = 0.05             # "Missing over 5%": more than 5% of the rows
+
+    def _show_pending(self) -> None:
+        """In a dictionary of pages with levels still to confirm: the "To
+        confirm" filter, from its first page, with the search cleared (D22).
+        Up to 50 variables the one table shows them all, without filters."""
+        if len(self.app.session.variables) > self.DICTIONARY_PAGE and \
+                self.app.session.pending_levels():
+            self.dictionary_query = ""
+            self._choose_filter("pending", render=False)
+
+    def _in_filter(self, key: str, info, rows: int) -> bool:
+        if key == "pending":
+            return info.confirmed == "unknown"
+        if key in ("number", "text"):
+            return info.storage == key
+        if key == "missing":
+            return rows > 0 and info.missing / rows > self.MISSING_SHARE
+        return True
+
+    def _filtered(self, names: list[str]) -> list[str]:
+        """The names the dictionary's filter lists, in the data's order.
+        "To confirm" lists every variable still to confirm, a new score's
+        too, and keeps those confirmed since it was chosen."""
+        s = self.app.session
+        if self.dictionary_filter == "pending":
+            held = set(self.dictionary_pending)
+            return [name for name in names
+                    if name in held or s.variables[name].confirmed == "unknown"]
+        rows = len(s.df) if s.df is not None else 0
+        return [name for name in names
+                if self._in_filter(self.dictionary_filter, s.variables[name], rows)]
+
+    def _choose_filter(self, key: str, *, render: bool = True) -> None:
+        """Another filter, from its first page. "To confirm" holds the
+        variables still to confirm when it is chosen: a row confirmed then
+        stays, and the pages do not move under the reader (a list that
+        dropped each confirmed row would skip one row per confirmation at
+        the next page)."""
+        self.dictionary_filter, self.dictionary_page = key, 0
+        self.dictionary_pending = [name for name, info in self.app.session.variables.items()
+                                   if info.confirmed == "unknown"] if key == "pending" else []
+        if render:
+            self.app.render()
+
+    def _dictionary_filters(self) -> ft.Control:
+        """Above the rows, below the search: the filters, each with how many
+        variables it lists ("To confirm": how many are still to confirm)."""
+        ui, s = self.app.ui, self.app.session
+        rows = len(s.df) if s.df is not None else 0
+        options = [(key, ui.t(f"data.dict.filter.{key}", count=sum(
+            1 for info in s.variables.values() if self._in_filter(key, info, rows))))
+            for key in self.FILTERS]
+        chips = wc.choice_chips(ui, ui.t("data.dict.filter"), options, self.dictionary_filter,
+                                self._choose_filter, data="data-dictionary-filter")
+        note = [wc.caption(ui, ui.t("data.dict.filter.pending_note"),
+                           data="data-dictionary-filter-note")] \
+            if self.dictionary_filter == "pending" else []
+        return ft.Column([chips, *note], spacing=tk.SPACE_1, tight=True)
+
+    def _pending_out_of_sight(self) -> bool:
+        """Whether the dictionary is in pages and the first variable whose
+        level is still to be confirmed is not among the rows shown."""
+        variables = self.app.session.variables
+        if len(variables) <= self.DICTIONARY_PAGE:
+            return False
+        first = next((name for name, info in variables.items() if info.confirmed == "unknown"),
+                     None)
+        return first is not None and first not in self._dictionary_names()[0]
+
+    def _dictionary_names(self) -> tuple[list[str], int, int]:
+        """The variables on the dictionary's page, the page shown and the
+        number of variables the filter and the search list (D22: the search
+        looks within the filter's list; ranges keep the data's order)."""
+        from workspace_variables import filter_names
+
+        names = list(self.app.session.variables)
+        found = filter_names(self._filtered(names), self.dictionary_query, names) \
+            if len(names) > self.DICTIONARY_PAGE else names
+        pages = max(1, -(-len(found) // self.DICTIONARY_PAGE))
+        page = min(max(self.dictionary_page, 0), pages - 1)
+        first = page * self.DICTIONARY_PAGE
+        return found[first:first + self.DICTIONARY_PAGE], page, len(found)
+
+    def _to_dictionary_page(self, page: int) -> None:
+        """Another page of the dictionary, from its first row: the buttons
+        are below the rows, so the page goes back up to the dictionary."""
+        self.dictionary_page = page
+        self.app.render()
+        self.app.scroll_to_key("data-variables")
+
+    def _to_preview_page(self, page: int) -> None:
+        self.preview_page = page
+        self.app.render()
+
+    def _search_dictionary(self, query: str) -> None:
+        self.dictionary_query, self.dictionary_page = query, 0
+        self.app.render()
+
+    def _dictionary_search(self, page: int, found: int) -> ft.Control:
+        """Above the rows, when the variables are more than one page: the
+        search (names, patterns and ranges, as in the variable panels) and
+        which variables are shown."""
+        from workspace_variables import search_hint
+
+        ui, names = self.app.ui, list(self.app.session.variables)
+        size, query = self.DICTIONARY_PAGE, self.dictionary_query.strip()
+        field = wc.text_field(ui, ui.t("vars.search"), self.dictionary_query, width=320,
+                              on_change=lambda e: self._search_dictionary(e.control.value or ""),
+                              data="data-dictionary-search")
+        field.key = "data-dictionary-search"
+        first, last = page * size + 1, min((page + 1) * size, found)
+        narrowed = bool(query) or self.dictionary_filter != "all"
+        shown = (ui.t("data.dict.none", query=query) if not found and query else
+                 ui.t("data.dict.none_filter") if not found else
+                 ui.t("data.dict.range_found", first=first, last=last, found=found,
+                      total=len(names)) if narrowed else
+                 ui.t("data.dict.range", first=first, last=last, total=len(names)))
+        hint = wc.caption(ui, search_hint(ui, names, "data.dict.search_hint"))
+        said = wc.text(ui, shown, tk.TYPE_LABEL, color=ui.p.text_secondary,
+                       data="data-dictionary-range")
+        if self.app.content_width >= self.ONE_ROW:
+            return ft.Column([
+                ft.Row([field, ft.Container(self._dictionary_filters(), expand=True)],
+                       spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.END),
+                ft.Row([said, ft.Container(hint, expand=True)], spacing=tk.SPACE_4,
+                       vertical_alignment=ft.CrossAxisAlignment.CENTER)], spacing=tk.SPACE_2)
+        return ft.Column([
+            ft.Row([field, ft.Container(hint, expand=True)], spacing=tk.SPACE_3,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            self._dictionary_filters(), said], spacing=tk.SPACE_2)
+
+    def _dictionary_pages(self, page: int, found: int) -> ft.Control:
+        """Below the rows, where a page read to its end leaves the eye: the
+        previous and the next page."""
+        ui = self.app.ui
+        pages = max(1, -(-found // self.DICTIONARY_PAGE))
+        return ft.Row([
+            wc.button(ui, ui.t("data.dict.previous"), lambda e: self._to_dictionary_page(page - 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
+                      data="data-dictionary-previous", key="data-dictionary-previous"),
+            wc.text(ui, ui.t("data.dict.page", page=page + 1, pages=pages), tk.TYPE_LABEL,
+                    color=ui.p.text_secondary, data="data-dictionary-page"),
+            wc.button(ui, ui.t("data.dict.next"), lambda e: self._to_dictionary_page(page + 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_RIGHT, disabled=page >= pages - 1,
+                      data="data-dictionary-next", key="data-dictionary-next"),
+        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+
+    def _dataset_key(self) -> tuple:
+        """Which dataset is open: another one opens at *Variables*, while a
+        new version of the same one (scores, prepared columns) keeps the
+        view. In a project every version has its own dataset id, so the
+        file's name tells the datasets apart."""
+        s = self.app.session
+        name = (s.source_name or "").removesuffix(PREPARED_SUFFIX)
+        return (name, getattr(s, "dataset_survey_id", None))
+
+    def _settle_dataset(self) -> None:
+        """Another dataset is open: the page starts at its variables."""
+        dataset = self._dataset_key()
+        if dataset == self._view_dataset:
+            return
+        self._view_dataset, self.view = dataset, "variables"
+        self.dictionary_page, self.dictionary_query, self.preview_page = 0, "", 0
+        self.dictionary_filter, self.dictionary_pending = "all", []
+        self.answers.editing, self.answers.group = None, ""
+        self.forget_messages()
+
+    def forget_messages(self) -> None:
+        """What the cards of the page said was about another dataset."""
+        self.scales.messages, self.answers.messages = [], []
+        self.groups.feedback = self.groups.created = self.export.feedback = None
 
     def build(self) -> ft.Control:
         self.hosted_now = []
         app, ui, s = self.app, self.app.ui, self.app.session
-        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=[
-            wc.button(ui, ui.t("data.open"), action=app.open_data_action, kind="primary",
-                      icon=ft.Icons.FOLDER_OPEN, data="data-open"),
-        ])
+        open_data = wc.button(ui, ui.t("data.open"), action=app.open_data_action, kind="primary",
+                              icon=ft.Icons.FOLDER_OPEN, data="data-open")
         if not s.has_data:
+            # SAI Phase 3: one Open CSV / Excel… entry on an empty page, where
+            # the empty state asks for it (the header had a second one).
             return app.constrained(ft.Column([
-                header,
+                wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"),
+                               badge=workspace_handbook.link(app)),
                 wc.empty_state(ui, ft.Icons.TABLE_CHART_OUTLINED, ui.t("data.empty.title"),
-                               ui.t("data.empty.body"), actions=[
-                                   wc.button(ui, ui.t("data.open"), action=app.open_data_action,
-                                             kind="primary"),
-                               ], data="data-empty"),
+                               ui.t("data.empty.body"), actions=[open_data], data="data-empty"),
                 self._sample_picker(),
                 self._path_fallback(),
             ], spacing=tk.SPACE_5))
         df = s.df
+        actions = [open_data]
         if app.projects.active:
             # Every dataset of the project stays available; this one is in use.
             datasets = app.projects.project.datasets()
             if len(datasets) > 1:
-                header.controls[1].controls.insert(0, wc.dropdown(
+                actions.insert(0, wc.dropdown(
                     ui, ui.t("source.in_use"), [(d.id, d.name) for d in datasets],
                     app.projects.dataset_id,
                     on_select=self._on_source, width=300,
                     data="data-source"))
-        stats = ft.ResponsiveRow([
-            wc.stat(ui, ui.t("data.source"), s.source_name, col={"xs": 12, "md": 6, "lg": 3}),
-            wc.stat(ui, ui.t("data.rows"), str(len(df)), col={"xs": 6, "md": 3, "lg": 3}),
-            wc.stat(ui, ui.t("data.variables"), str(len(df.columns)),
-                    col={"xs": 6, "md": 3, "lg": 3}),
-            wc.stat(ui, ui.t("data.missing"), str(s.missing_cells()),
-                    col={"xs": 12, "md": 6, "lg": 3}),
-        ], spacing=tk.SPACE_3, run_spacing=tk.SPACE_3)
+        stats = wc.facts(ui, [
+            (ui.t("data.source"), source_name(ui.language, s.source_name), "data-source-name"),
+            (ui.t("data.rows"), str(len(df)), None),
+            (ui.t("data.variables"), str(len(df.columns)), None),
+            (ui.t("data.missing"), str(s.missing_cells()), None)], data="data-facts")
+        # SAI Phase 1 (audit N5): what the researcher must do first, the
+        # variable dictionary, comes right after the summary. SAI Phase 3
+        # (D14): each part of the work is a view of the page; the dataset's
+        # summary and the next step stay above every view.
+        self._settle_dataset()
+        shown = self.view if self.view in self.VIEWS else "variables"
+        # After the view is settled: the Handbook link follows it (D29).
+        header = wc.page_header(ui, ui.t("data.title"), ui.t("data.subtitle"), actions=actions,
+                                badge=workspace_handbook.link(app))
+        # SAI Phase 6 (D21): the two views that grow with the number of
+        # variables, the dictionary and the 12-row preview, are built only
+        # while they are shown (with 300 variables they were 14,500 of the
+        # page's 14,740 controls, and every page update diffs them all).
+        # The other views are small and are always built: Prepare hosts the
+        # preparation tools, which stay on the page (Issue #80).
+        views = {
+            "variables": [ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables"))]
+            if shown == "variables" else [],
+            "scales": [ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
+                       ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups"))],
+            # It reads the columns to suggest questions: only while it is shown.
+            "answers": [ft.Container(self.answers.build(), key=ft.ScrollKey("data-answers"))]
+            if shown == "answers" else [],
+            "preview": [self._preview(), self._import_options()] if shown == "preview" else [],
+            "prepare": [self._preparation_card()],
+            "export": [ft.Container(self.export.build(), key=ft.ScrollKey("data-export"))],
+        }
+        switch = wc.segmented(ui, [(f"data-view-{name}", ui.t(label))
+                                   for name, label in self.VIEWS.items()],
+                              f"data-view-{shown}", self._set_view, data="data-view", wrap=True)
         return app.constrained(ft.Column([
-            ft.Container(header, key=ft.ScrollKey("data-top")), stats, self._next_step(),
-            ft.Container(self.export.build(), key=ft.ScrollKey("data-export")),
-            ft.Container(self._dictionary(), key=ft.ScrollKey("data-variables")),
-            ft.Container(self.scales.build(), key=ft.ScrollKey("data-scales")),
-            ft.Container(self.groups.build(), key=ft.ScrollKey("data-groups")), self._preview(),
-            self._import_options(), self._preparation_card(), self._sample_picker(),
-        ], spacing=tk.SPACE_5, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+            ft.Container(header, key=ft.ScrollKey("data-top")),
+            # One control, with or without the note: what stands below it keeps
+            # its place in the page, or the preparation tools would be frozen
+            # with it (Issue #80, docs D38).
+            ft.Column([stats, *self._weight_note()], spacing=tk.SPACE_5,
+                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+            self._next_step(),
+            ft.Row([switch], wrap=True),      # the switch keeps its own width
+            *(ft.Column(controls, spacing=tk.SPACE_5, visible=name == shown,
+                        horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
+                        data=f"data-view-{name}-panel")
+              for name, controls in views.items()),
+            self._sample_picker(),
+        ], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH), wide=True)
+
+    def handbook_article(self) -> str | None:
+        """The article about the view on screen (D29)."""
+        return rh.article_for(place=f"data/{self.view}" if self.app.session.has_data
+                              else "data/empty")
 
     def footer(self) -> ft.Control | None:
-        """Stage 37.0b: the next action, below the page (design §7.9)."""
-        return self.app.pages["project"].hypotheses.footer_for("data")
+        """Stage 37.0b: the next action, below the page (design §7.9). SAI
+        Phase 6 (D23): above it, while it applies, the bulk confirmation of
+        a dictionary in pages (``_accept_pinned``)."""
+        bars = [self._accept_bar() if self._accept_pinned() else None,
+                self.app.pages["project"].hypotheses.footer_for("data")]
+        bars = [bar for bar in bars if bar is not None]
+        if len(bars) < 2:
+            return bars[0] if bars else None
+        return ft.Column(bars, spacing=0, tight=True)
+
+    def _review_levels(self, e=None) -> None:
+        """The next step's *Review the variables*: the Variables view, with
+        the levels still to confirm (D14; D22: the "To confirm" filter)."""
+        self._show_pending()
+        self._set_view("data-view-variables")
 
     async def _on_source(self, e):
         await self._use_source(e.control.value)
@@ -1477,13 +2061,31 @@ class DataPage:
         if dataset_id and dataset_id != self.app.projects.dataset_id:
             await self.app.pages["project"].use(dataset_id)
 
+    def _weight_note(self) -> list[ft.Control]:
+        """A file weighted in SPSS says that its weight is not used here,
+        before the first analysis and not only in the folded diagnostics (D30)."""
+        name = getattr(self.app.session.import_report, "weight", None)
+        if name is None:
+            return []
+        ui = self.app.ui
+        return [wc.notice(ui, ui.t("data.weighted.body", name=name or "?"), "warning",
+                          title=ui.t("data.weighted"), data="data-weighted")]
+
     def _next_step(self) -> ft.Control:
         """What to do with this dataset now: confirm levels, then analyze."""
         app, ui, s = self.app, self.app.ui, self.app.session
         pending, total = s.pending_levels(), len(s.variables)
         if pending:
+            # D14: the levels are confirmed in the Variables view. From any
+            # other view (a score made in Prepare, for one) the next step
+            # leads there in one click; D21: so it does from another page of
+            # the dictionary, or a search that hides the first of them.
+            elsewhere = self.view in self.VIEWS and self.view != "variables"
+            actions = [] if not (elsewhere or self._pending_out_of_sight()) else [
+                wc.button(ui, ui.t("next.review_levels"), self._review_levels, kind="primary",
+                          icon=ft.Icons.RULE, data="data-next-levels")]
             return wc.notice(ui, ui.t("data.next_levels_body", count=pending, total=total), "info",
-                             title=ui.t("next.levels"), data="data-next")
+                             title=ui.t("next.levels"), actions=actions, data="data-next")
         return wc.notice(ui, ui.t("data.next_analyze_body", total=total), "success",
                          title=ui.t("next.analyze"), actions=[
                              wc.button(ui, ui.t("next.choose_analysis"),
@@ -1499,10 +2101,12 @@ class DataPage:
                    ui.t("data.col.level"), ui.t("data.col.missing"),
                    ui.t("data.col.distinct")]
         rows = []
-        for info in s.variables.values():
+        names, page, found = self._dictionary_names()
+        self.dictionary_page = page
+        for info in (s.variables[name] for name in names):
             level = wc.dropdown(ui, "", _level_options(ui), info.confirmed,
                                 on_select=lambda e, n=info.name: self._confirm(n, e.control.value),
-                                width=230, data=f"level-{info.name}")
+                                width=200, data=f"level-{info.name}")
             level.label = None
             level.tooltip = ui.t("design.level_of", name=info.name)
             level.dense = True
@@ -1519,10 +2123,11 @@ class DataPage:
                 ft.DataCell(name),
                 ft.DataCell(wc.text(ui, ui.t(f"storage.{info.storage}"),
                                     color=ui.p.text_secondary)),
-                ft.DataCell(wc.text(ui, s.value_summary(info.name, ui.language),
-                                    color=ui.p.text_secondary,
-                                    max_lines=2, data=f"values-{info.name}")),
-                ft.DataCell(wc.text(ui, suggestion, color=ui.p.text_secondary)),
+                ft.DataCell(ft.Container(wc.text(ui, s.value_summary(info.name, ui.language),
+                                                 color=ui.p.text_secondary, max_lines=2,
+                                                 data=f"values-{info.name}"), width=230)),
+                ft.DataCell(ft.Container(wc.text(ui, suggestion, color=ui.p.text_secondary,
+                                                 max_lines=2), width=170)),
                 ft.DataCell(level),
                 ft.DataCell(wc.text(ui, str(info.missing))),
                 ft.DataCell(wc.text(ui, str(info.distinct))),
@@ -1531,45 +2136,126 @@ class DataPage:
             columns=[ft.DataColumn(wc.text(ui, c, tk.TYPE_LABEL, weight=ft.FontWeight.W_600))
                      for c in columns],
             rows=rows, heading_row_height=40, data_row_min_height=48, data_row_max_height=56,
-            column_spacing=tk.SPACE_5, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
+            column_spacing=tk.SPACE_4, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt, data="data-dictionary",
         )
+        # SAI Phase 6 (D23): pinned below the page, the bulk confirmation
+        # leaves the card its explanation and a line that says where it is.
+        accept = ft.Column([
+            wc.caption(ui, ui.t("data.accept_explain")),
+            wc.caption(ui, ui.t("data.accept_pinned"), data="data-accept-pinned"),
+        ], spacing=tk.SPACE_2) if self._accept_pinned() else self._accept_block()
+        # SAI Phase 1 (audit N5/N6): the explicit bulk confirmation above the
+        # rows (not below 98 of them); a horizontal scrollbar that is always
+        # shown, so no column is clipped out of reach. SAI Phase 6 (D21):
+        # more than one page of variables adds the search above the rows and
+        # the pages below them; the bulk confirmation still covers every
+        # variable, on every page (and says so).
+        paged = len(s.variables) > self.DICTIONARY_PAGE
+        return wc.card(ui, [accept, *([self._dictionary_search(page, found)] if paged else []),
+                            ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                   data="data-dictionary-scroll"),
+                            *([self._dictionary_pages(page, found)] if paged else [])],
+                       title=ui.t("data.dictionary"), description=ui.t("data.dictionary.help"))
+
+    def _accept_block(self, *, pinned: bool = False) -> ft.Control:
+        """The bulk confirmation: the tick that records the check against the
+        questionnaire or codebook, the button, why the button is disabled,
+        and, in pages, that it covers every page. In the card it follows its
+        explanation; pinned below the page (D23) the card keeps that."""
+        ui, s = self.app.ui, self.app.session
         pending = s.pending_levels()
         # A disabled button says why, and what to do instead.
         reason = (ui.t("data.accept_none_left") if not pending else
                   None if self.accept_checked else ui.t("data.accept_tick_first"))
-        accept = ft.Column([
-            wc.caption(ui, ui.t("data.accept_explain")),
-            ft.Row([
-                wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
-                            on_change=self._accept_checked, data="data-accept-confirm"),
-                wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
-                          disabled=not (self.accept_checked and pending), tooltip=reason,
-                          data="data-accept"),
-            ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+        controls = [
+            wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
+                        on_change=self._accept_checked, data="data-accept-confirm"),
+            wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
+                      disabled=not (self.accept_checked and pending), tooltip=reason,
+                      data="data-accept")]
+        notes = [
             *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
-        ], spacing=tk.SPACE_2)
-        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.AUTO), accept],
-                       title=ui.t("data.dictionary"), description=ui.t("data.dictionary.help"))
+            *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
+              if len(s.variables) > self.DICTIONARY_PAGE else [])]
+        if pinned and self.app.content_width >= self.ONE_ROW:
+            # The bar takes its height from the rows above it (docs D45).
+            return ft.Row([*controls, ft.Column(notes, spacing=0, expand=True)],
+                          spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        return ft.Column([
+            *([] if pinned else [wc.caption(ui, ui.t("data.accept_explain"))]),
+            ft.Row(controls, wrap=True, spacing=tk.SPACE_3,
+                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            *notes], spacing=tk.SPACE_1 if pinned else tk.SPACE_2)
+
+    def _accept_pinned(self) -> bool:
+        """SAI Phase 6 (D23): whether the bulk confirmation is in the bar
+        below the page, which stays in view while the rows are read: in the
+        *Variables* view of a dictionary in pages, while a level is still to
+        confirm. Up to 50 variables it stays above the rows (audit N5)."""
+        s = self.app.session
+        shown = self.view if self.view in self.VIEWS else "variables"
+        return bool(s.has_data and shown == "variables"
+                    and len(s.variables) > self.DICTIONARY_PAGE and s.pending_levels())
+
+    def _accept_bar(self) -> ft.Control:
+        ui = self.app.ui
+        return ft.Container(self._accept_block(pinned=True),
+                            padding=ft.Padding.symmetric(horizontal=tk.SPACE_4,
+                                                         vertical=tk.SPACE_2),
+                            bgcolor=ui.p.surface, border=ft.Border.only(
+                                top=ft.BorderSide(1, ui.p.border)),
+                            data="data-accept-bar")
 
     def _confirm(self, name: str, level: str):
+        pinned = self._accept_pinned()
         self.app.session.confirm_level(name, level or "unknown", "data")
         self.app.status(self.app.t("design.saved_level"), "success")
+        if self._accept_pinned() != pinned:
+            # D23: the last level confirmed takes the bar away (a level set
+            # back to "Not confirmed" brings it); other choices render nothing.
+            self.app.render()
 
     def _accept_checked(self, e):
         self.accept_checked = bool(e.control.value)
         self.app.render()
 
     def _accept(self, e=None):
+        pinned = self._accept_pinned()
         changed = self.app.session.accept_suggestions()
         self.accept_checked = False
         self.app.status(self.app.t("data.accept_done", count=changed), "success")
+        done = pinned and not self._accept_pinned()
+        if done:
+            # D23: the bar that held the button is gone with the last level.
+            # The page goes back to its top, where the next step says what
+            # is done and what follows, and the keyboard focus to its button.
+            self.app.request_focus("data-next-analyze")
         self.app.render()
+        if done:
+            self.app.scroll_to_key("data-top")
 
     # ------------------------------------------------------------- preview
     def _preview(self) -> ft.Control:
         ui, df = self.app.ui, self.app.session.df
         head = df.head(self.PREVIEW_ROWS)
+        # SAI Phase 6 (D21): a file with more than 50 columns is previewed
+        # 50 columns at a time (300 columns were 3,600 cells in one table).
+        size, total = self.DICTIONARY_PAGE, len(head.columns)
+        pages = max(1, -(-total // size))
+        page = self.preview_page = min(max(self.preview_page, 0), pages - 1)
+        head = head.iloc[:, page * size:(page + 1) * size]
+        pager = [] if total <= size else [ft.Row([
+            wc.button(ui, ui.t("data.dict.previous"), lambda e: self._to_preview_page(page - 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
+                      data="data-preview-previous", key="data-preview-previous"),
+            wc.text(ui, ui.t("data.preview.columns", first=page * size + 1,
+                             last=min((page + 1) * size, total), total=total),
+                    tk.TYPE_LABEL, color=ui.p.text_secondary, data="data-preview-range"),
+            wc.button(ui, ui.t("data.dict.next"), lambda e: self._to_preview_page(page + 1),
+                      kind="quiet", icon=ft.Icons.CHEVRON_RIGHT, disabled=page >= pages - 1,
+                      data="data-preview-next", key="data-preview-next"),
+        ], wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)]
         table = ft.DataTable(
             columns=[ft.DataColumn(wc.text(ui, str(c), tk.TYPE_LABEL, weight=ft.FontWeight.W_600))
                      for c in head.columns],
@@ -1580,7 +2266,8 @@ class DataPage:
             column_spacing=tk.SPACE_5, horizontal_lines=ft.BorderSide(0.5, ui.p.border),
             heading_row_color=ui.p.surface_alt,
         )
-        return wc.card(ui, [ft.Row([table], scroll=ft.ScrollMode.AUTO)],
+        return wc.card(ui, [*pager, ft.Row([table], scroll=ft.ScrollMode.ALWAYS,
+                                           data="data-preview-scroll")],
                        title=ui.t("data.preview", count=min(self.PREVIEW_ROWS, len(df))),
                        data="data-preview")
 
@@ -1774,8 +2461,9 @@ class DataPage:
 
 
 class HelpPage:
-    SHORTCUTS = (("Ctrl+1 … Ctrl+6", "sc.areas"), ("Ctrl+B", "sc.sidebar"),
-                 ("Ctrl+O", "sc.open"), ("Ctrl+Enter", "sc.run"),
+    SHORTCUTS = (("Ctrl+K", "sc.palette"), ("Ctrl+1 … Ctrl+6", "sc.areas"),
+                 ("Ctrl+7", "sc.project"), ("Alt+1 / Alt+2 / Alt+3", "sc.presentation"),
+                 ("Ctrl+B", "sc.sidebar"), ("Ctrl+O", "sc.open"), ("Ctrl+Enter", "sc.run"),
                  ("Ctrl+Shift+L", "sc.theme"), ("F1", "sc.help"))
 
     def __init__(self, app: WorkspaceApp):
@@ -1783,9 +2471,18 @@ class HelpPage:
 
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
-        shortcuts = [wc.labeled(ui, keys, ui.t(key)) for keys, key in self.SHORTCUTS]
+        # Each area is named with its key (SAI Phase 1, audit N10), from the
+        # same list the keys navigate by, so the text cannot drift from them.
+        areas = ", ".join(f"{number} {ui.t(f'nav.{area}')}"
+                          for number, area in enumerate(AREAS, start=1))
+        shortcuts = [wc.labeled(ui, keys, ui.t(key, areas=areas) if key == "sc.areas"
+                                else ui.t(key)) for keys, key in self.SHORTCUTS]
         cards = [
-            wc.page_header(ui, ui.t("help.title")),
+            # About SAI opens from the top of Help (brand specification §4).
+            wc.page_header(ui, ui.t("help.title"), actions=[
+                wc.button(ui, ui.t("help.about"), lambda e: workspace_about.open_about(app),
+                          icon=ft.Icons.INFO_OUTLINE, data="help-about")]),
+            self._handbook(),
             wc.card(ui, shortcuts, title=ui.t("help.shortcuts"), data="help-shortcuts"),
             wc.card(ui, [wc.text(ui, ui.t("help.privacy.body"), tk.TYPE_BODY_L)],
                     title=ui.t("help.privacy")),
@@ -1804,3 +2501,17 @@ class HelpPage:
         return app.constrained(ft.Column(cards, spacing=tk.SPACE_5,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                                tk.READING_MAX_WIDTH + 200)
+
+    def _handbook(self) -> ft.Control:
+        """The Research Handbook first (D29), with the article about the page
+        Help was opened from."""
+        app, ui = self.app, self.app.ui
+        handbook = app.pages["handbook"]
+        actions = [wc.button(ui, ui.t("help.handbook.open"), lambda e: handbook.read(),
+                             kind="primary", icon=workspace_handbook.ICON, data="help-handbook")]
+        about = workspace_handbook.link(app, app.came_from, data="help-handbook-article") \
+            if app.came_from else None
+        if about is not None:
+            actions.append(about)
+        return wc.card(ui, [wc.text(ui, ui.t("help.handbook.body"), tk.TYPE_BODY_L)],
+                       title=ui.t("nav.handbook"), actions=actions, data="help-handbook-card")

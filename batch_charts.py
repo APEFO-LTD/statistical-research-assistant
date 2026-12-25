@@ -23,16 +23,18 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from batch_correlation import METHODS as CORRELATION_METHODS, SYMBOLS  # noqa: E402
+from figure_numbers import alone, savefig  # noqa: E402
 
 ACCENT = "#1F5FAD"
 
 
 def _png(fig) -> bytes:
     buffer = BytesIO()
-    fig.savefig(buffer, format="png", dpi=115, metadata={"Software": None})
+    savefig(fig, buffer, format="png", dpi=115, metadata={"Software": None})
     return buffer.getvalue()
 
 
+@alone
 def correlation_forest(family) -> bytes:
     rows = [row for row in family.rows if row.status == "ok"]
     height = max(3.2, 0.55 * len(rows) + 2.2)
@@ -49,14 +51,15 @@ def correlation_forest(family) -> bytes:
         ax.set_xlim(-1, 1)
         symbol = SYMBOLS[family.method]
         ax.set_xlabel(f"{symbol} with {family.ci_level:.0%} interval")
+        ax.set_ylabel("Variable")
         ax.grid(axis="x", color="#DDDDDD", linewidth=0.6)
         fig.text(0.08, 0.97, "Figure", weight="bold", fontsize=11, va="top")
         fig.text(0.08, 0.93, f"{CORRELATION_METHODS[family.method]} Between {family.focal} and "
                  f"{len(rows)} Variables", style="italic", fontsize=11, va="top")
         ci_note = rows[0].ci_method if rows else ""
-        note = (f"Note. Dots are coefficients; lines are {family.ci_level:.0%} intervals "
-                f"({ci_note}). The dashed line marks no association. Correlation does not "
-                "establish causation.")
+        note = (f"Note. Dots are coefficients; lines are individual {family.ci_level:.0%} "
+                f"intervals ({ci_note}). The dashed line marks no association. Correlation does "
+                "not establish causation.")
         fig.text(0.08, 0.02, textwrap.fill(note, width=110), fontsize=8.5, va="bottom")
         fig.tight_layout(rect=(0.03, 0.12, 0.98, 0.88))
         return _png(fig)
@@ -64,6 +67,7 @@ def correlation_forest(family) -> bytes:
         plt.close(fig)
 
 
+@alone
 def group_boxplots(df: pd.DataFrame, family) -> bytes:
     rows = [row for row in family.rows if row.status == "ok"]
     count = max(1, len(rows))
@@ -90,6 +94,8 @@ def group_boxplots(df: pd.DataFrame, family) -> bytes:
             ax.set_xticklabels([f"{label}\n(n={n})" for label, n in zip(row.labels, row.ns)],
                                fontsize=8)
             ax.set_title(row.outcome, fontsize=9)
+            if index + columns >= len(rows):            # the lowest panel of its column
+                ax.set_xlabel(family.group, fontsize=9)
             ax.tick_params(axis="y", labelsize=8)
         fig.text(0.02, 0.985, "Figure", weight="bold", fontsize=11, va="top")
         fig.text(0.02, 0.955, f"Outcomes by {family.group}", style="italic", fontsize=11,

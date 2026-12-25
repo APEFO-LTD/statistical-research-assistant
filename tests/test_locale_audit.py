@@ -284,6 +284,22 @@ class CommandLineTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 la.main(["--strict", "spelling"])
 
+    def test_the_texts_for_a_native_reviewer(self):
+        from openpyxl import load_workbook
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "texts.xlsx")
+            with redirect_stdout(io.StringIO()) as printed:
+                self.assertEqual(la.main(["--texts", str(path), "result_phrases"]), 0)
+            rows = list(load_workbook(path).active.iter_rows(values_only=True))
+        self.assertIn(f"{len(rows) - 1} texts written", printed.getvalue())
+        self.assertGreater(len(rows), 1000)
+        self.assertEqual({row[0].split(".")[0] for row in rows[1:]}, {"result_phrases"})
+        self.assertIn(("result_phrases.SENTENCES", "Correlation does not establish causation.",
+                       "Korelācija nepierāda cēloņsakarību.", "Корреляция не доказывает причинность.",
+                       None, None), rows)
+        self.assertTrue(all(row[2] and row[3] for row in rows[1:]))
+
 
 class RepositoryTests(unittest.TestCase):
     """The application's own tables and workspace screens."""
@@ -333,6 +349,9 @@ class TranslatedScreensTests(unittest.TestCase):
             try:
                 self.assertTrue(ws.run(ws.app.load_sample("sample_scale.csv")))
                 ws.click("nav-data")
+                # The import options are in the Preview view (D21: a hidden
+                # view is not built, and a person opens it to reach them).
+                ws.segment("data-view", "data-view-preview")
                 dropdowns = self.dropdowns(ws)
                 self.assertIn(comma, dropdowns[separator], language)
                 self.assertIn(sheet, dropdowns, language)
@@ -348,7 +367,7 @@ class TranslatedScreensTests(unittest.TestCase):
         import workspace_components as wc
         import workspace_tokens as tk
 
-        for language, expected in (("en", "Table 2"), ("lv", "Tabula 2"), ("ru", "Таблица 2")):
+        for language, expected in (("en", "Table 2"), ("lv", "2. tabula"), ("ru", "Таблица 2")):
             ui = wc.Ui(tk.palette("light"), language)
             table = wc.apa_table(ui, ("A",), (("1",),), number=2, title="Fictional")
             self.assertEqual(table.controls[0].value, expected)

@@ -98,7 +98,19 @@ def _steps():
                                                ["sleep_hours", "activity_hours"], True)),
         ("ancova", lambda: runs.run_ancova(_sample("sample_ancova.csv"), "wellbeing", "group",
                                            ["baseline_score"], "ancova", True)),
+        ("multiple_response", _several_answers),
     )
+
+
+def _several_answers():
+    """A question with several answers of an SPSS file (docs D42): the packaged
+    program reads the set, its labels and its missing codes."""
+    import analysis_runs as runs
+    from data_loader import load_dataset_with_report
+
+    frame, report = load_dataset_with_report(EXAMPLES / "sample_volunteering.sav")
+    news = next(d for d in report.response_sets if d.name == "news")
+    return runs.run_multiple_response(frame, news, confirmed=True)
 
 
 def _digest(text: str) -> str:

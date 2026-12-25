@@ -151,8 +151,8 @@ class FormCardTests(Base):
                 ws.click(f"imp-step-{step}")
         self.assertFalse(ws.find_all("imp-next"))
         self.assertFalse(ws.find_all("imp-back"), "no Back on the first step")
-        self.assertEqual(ws.find("imp-steps-locked").value, "Choose the form to review first (step 1).")
-        self.assertIn("Choose which form", ws.find("imp-create-draft").tooltip)
+        self.assertEqual(ws.find("imp-steps-locked").value, "Choose first what to review (step 1).")
+        self.assertIn("Choose what to review: one form", ws.find("imp-create-draft").tooltip)
         with self.assertRaises(ValueError):
             page.create_draft()
         self.assertEqual(self.state()[0], "found")
@@ -239,7 +239,7 @@ class FormCardLatvianTests(FormCardTests):
         self.assertIn("60 jautājumi", second)
         self.assertEqual(ws.find("imp-instrument-use-1").content, "Pārbaudīt šo formu")
         self.assertEqual(self.state()[1], "Atrasti kandidāti")
-        self.assertIn("Izvēlieties, kuru formu", ws.find("imp-create-draft").tooltip)
+        self.assertIn("Izvēlieties, ko pārbaudīt: vienu formu", ws.find("imp-create-draft").tooltip)
 
     def test_the_chosen_form_is_reviewed_with_its_own_options(self):
         ws = self.ws
@@ -256,7 +256,7 @@ class StatusTests(Base):
         state, title, lines = self.state()
         self.assertEqual((state, title), ("found", "Candidates found"))
         self.assertIn("120 candidate items in 2 forms (60, 60).", lines)
-        self.assertIn("none is chosen for you", lines)
+        self.assertIn("nothing is chosen for you", lines)
         ws.click("imp-instrument-use-0")
         state, title, lines = self.state()
         self.assertEqual((state, title), ("review", "Needs review"))

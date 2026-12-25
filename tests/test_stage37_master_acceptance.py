@@ -547,8 +547,8 @@ class MasterAcceptanceTests(unittest.TestCase):
         self.assertIn("SYNTHETIC", text)
         for number in range(1, 9):
             self.assertIn(f"H{number} (", text)
-        self.assertIn("Mediation (PROCESS-equivalent Model 4)", text)
-        self.assertIn("Conditional process (PROCESS-equivalent Model 14)", text)
+        self.assertIn("Mediation (structure of PROCESS Model 4)", text)
+        self.assertIn("Conditional process (structure of PROCESS Model 14)", text)
         self.assertIn("not by the PROCESS macro", text)
         self.assertIn(SYNTHETIC_NOTE, text)
         tables = [t for t in document.tables]

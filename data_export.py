@@ -53,6 +53,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
+import app_identity
 import csv_safety
 from variable_rules import looks_like_identifier
 
@@ -263,6 +264,8 @@ class Codebook:
     questionnaires: list[str] = field(default_factory=list)
     created: str = ""
     app_version: str = ""
+    # Questions with several answers (docs D42), as ``ResponseSet.to_dict``.
+    response_sets: list[dict] = field(default_factory=list)
 
     def variable(self, name: str) -> VariableEntry | None:
         return next((v for v in self.variables if v.name == name), None)
@@ -283,6 +286,7 @@ class Codebook:
             "scales": _json_safe(self.scales),
             "history": _json_safe(self.history),
             "spss_names": {v.name: v.spss_name for v in self.variables},
+            **({"response_sets": _json_safe(self.response_sets)} if self.response_sets else {}),
         }
 
 
@@ -431,6 +435,9 @@ def _describe_step(kind: str, params: dict) -> str:
         rule = params.get("rule") or {}
         groups = "; ".join(str(g.get("label", "")) for g in params.get("groups") or [])
         return f"groups of {source} ({rule.get('method', '')}): {groups}"
+    if kind == "split_answers":
+        return (f"an answer of {params.get('column', '')} (several in one cell): 1 selected, "
+                "0 not selected, empty no answer")
     shown = ", ".join(f"{k}={v}" for k, v in params.items() if k not in ("target",))
     return f"{kind}: {shown}"
 
@@ -438,7 +445,8 @@ def _describe_step(kind: str, params: dict) -> str:
 def build_codebook(df: pd.DataFrame, name: str, *, levels: dict | None = None,
                    metadata: dict | None = None,
                    questionnaires: Iterable[dict] = (), history: Iterable[dict] = (),
-                   sha256: str = "", created: str = "", app_version: str = "") -> Codebook:
+                   sha256: str = "", created: str = "", app_version: str = "",
+                   response_sets: Iterable = ()) -> Codebook:
     """The codebook of ``df``: every variable with its level, labels, codes,
     missing values, scales, reverse keying and derivation.
 
@@ -450,6 +458,8 @@ def build_codebook(df: pd.DataFrame, name: str, *, levels: dict | None = None,
     question keys are column names (the dataset's own first).
     ``history``: the derived-variable records, oldest first ({"kind",
     "params", "output_columns", "created_at"?, "dataset"?}).
+    ``response_sets``: the questions with several answers (``ResponseSet``);
+    those whose columns are all in ``df`` are kept.
     """
     levels = levels or {}
     history = [dict(step) for step in history]
@@ -574,12 +584,34 @@ def build_codebook(df: pd.DataFrame, name: str, *, levels: dict | None = None,
                                f"{g.get('label', '')} [{_bound(g)}]"
                                for g in params.get("groups") or []),
                            "source": str(params.get("statement", ""))})
+    sets = [found for found in response_sets if set(found.used_columns()) <= set(by_name)]
+    for found in sets:
+        _describe_set(found, by_name)
     for entry in entries:
         _count(entry, df[entry.name])
     return Codebook(dataset=name, rows=int(len(df)), columns=int(df.shape[1]), sha256=sha256,
                     variables=entries, scales=scales, history=_json_safe(history),
                     questionnaires=[str(b.get("title", "")) for b in questionnaires],
-                    created=created, app_version=app_version)
+                    created=created, app_version=app_version,
+                    response_sets=[found.to_dict() for found in sets])
+
+
+def _describe_set(found, by_name: dict) -> None:
+    """The columns of a question with several answers: what they stand for,
+    where the data do not say it themselves."""
+    where = f"question with several answers: {found.name}"
+    for answer in found.answers if found.kind == "dichotomy" else ():
+        entry = by_name[answer.column]
+        if not entry.label:
+            entry.label, entry.label_source = f"{found.label} – {answer.label}", where
+        if not entry.value_labels and found.selected != "*" and found.unselected:
+            entry.value_labels = {found.unselected: "not selected", found.selected: "selected"}
+    for column in found.columns if found.kind == "category" else ():
+        entry = by_name[column]
+        if not entry.label:
+            entry.label, entry.label_source = found.label, where
+        if not entry.value_labels:
+            entry.value_labels = {answer.code: answer.label for answer in found.answers}
 
 
 def _bound(group: dict) -> str:
@@ -904,6 +936,13 @@ def plan_sav(df: pd.DataFrame, codebook: Codebook) -> SavPlan:
     file_label = utf8_cut(codebook.dataset, SAV_FILE_LABEL_BYTES)
     if file_label != codebook.dataset:
         lossy.append(("", "export.change.file_label_cut", {"limit": SAV_FILE_LABEL_BYTES}))
+    if codebook.response_sets:
+        sets, left_out = spss_sets(codebook, columns)
+        if left_out:
+            lossy.append(("", "export.change.sets_left_out", {"names": ", ".join(left_out)}))
+        if sets:
+            lossy.append(("", "export.change.set_rules",
+                          {"names": ", ".join(one["name"] for one in sets)}))
     return SavPlan(columns, renamed, lossy, file_label)
 
 
@@ -933,7 +972,9 @@ def _sav_values(values: pd.Series, column: SavColumn) -> pd.Series:
 
 
 def sav_notes(codebook: Codebook, plan: SavPlan, exported: str) -> list[str]:
-    notes = [f"Statistical Research Assistant export, {exported}",
+    from data_loader import SAV_EXPORT_MARK
+
+    notes = [f"{SAV_EXPORT_MARK}, {exported}",
              utf8_cut(f"Dataset: {codebook.dataset}", SAV_NOTE_BYTES),
              f"Rows: {codebook.rows}; variables: {codebook.columns}"]
     if codebook.sha256:
@@ -988,8 +1029,100 @@ def write_sav(path: Path, df: pd.DataFrame, codebook: Codebook, *,
     fixed, shorts = unique_short_names(written)
     if shorts:
         Path(path).write_bytes(fixed)
+    sets, left_out = spss_sets(codebook, plan.columns)
+    if sets and not _write_sets(Path(path), fixed, sets):
+        sets, left_out = [], [*left_out, *(one["name"] for one in sets)]
     return {"rows": int(len(frame)), "columns": int(frame.shape[1]),
-            "names": [c.name for c in plan.columns], "short_names": shorts}
+            "names": [c.name for c in plan.columns], "short_names": shorts,
+            "response_sets": [one["name"] for one in sets], "response_sets_left_out": left_out}
+
+
+def spss_sets(codebook: Codebook, columns: list[SavColumn]) -> tuple[list[dict], list[str]]:
+    """(the multiple response sets an SPSS file can hold, the names of the
+    questions it cannot). SPSS stores a name, the question, the columns and,
+    for a dichotomy, one code for "selected"; so "any entry is selected" and
+    columns of both numbers and texts have no place in it. One that the
+    researcher has not confirmed is not written as a fact either."""
+    from response_sets import ANYTHING, ResponseSet
+
+    names = {c.original: c.name for c in columns}
+    # A category of the table is written as a number of its own (plan_sav).
+    kinds_of = {c.name: "text" if c.kind in ("text", "mixed", "duration") else
+                "other" if c.kind == "category" else "number" for c in columns}
+    found, left_out = [], []
+    for stored in codebook.response_sets:
+        one = ResponseSet.from_dict(stored)
+        columns = [names.get(column, "") for column in one.columns]
+        kinds = {kinds_of.get(column) for column in columns}
+        if one.name.casefold() in {other["name"].casefold() for other in found} or \
+                len(kinds) > 1 or kinds & {None, "other"} or not one.holds or \
+                one.kind == "dichotomy" and one.selected in ("", ANYTHING):
+            left_out.append(one.name)
+            continue
+        found.append({"name": one.name, "label": utf8_cut(one.label, 255), "kind": one.kind,
+                      "selected": one.selected, "columns": columns})
+    return found, left_out
+
+
+def with_response_sets(data: bytes, sets: list[dict]) -> bytes:
+    """``data``, a system file as ReadStat writes it, with a record of its
+    multiple response sets (extension record 7, subtype 7), which ReadStat has
+    no function for. The format is the one of the PSPP developers' guide: a
+    line ``$name=D1 1 12 The question short1 short2`` per set, with the length
+    of each text before it and the short names in lower case. Nothing else of
+    the file changes."""
+    import struct
+
+    names, extensions = _sav_dictionary(data)
+    shorts = {raw.rstrip(b" ").decode("utf-8"): raw.rstrip(b" ").decode("utf-8")
+              for _, raw in names}
+    for subtype, at, size in extensions:
+        if subtype == 13:
+            for pair in data[at:at + size].split(b"\t"):
+                short, _, long = pair.partition(b"=")
+                shorts[long.rstrip(b"\x00").decode("utf-8")] = short.decode("utf-8")
+    lines = b""
+    for one in sets:
+        label = one["label"].encode("utf-8")
+        head = f"${one['name']}=".encode("ascii")
+        if one["kind"] == "dichotomy":
+            selected = one["selected"].encode("utf-8")
+            head += b"D%d %s" % (len(selected), selected)
+        else:
+            head += b"C"
+        members = " ".join(shorts[column].lower() for column in one["columns"]).encode("utf-8")
+        lines += head + b" %d %s %s\n" % (len(label), label, members)
+    record = struct.pack("<iiii", 7, 7, 1, len(lines)) + lines
+    # Where SPSS and PSPP have it: after the records 7/3 and 7/4, before the
+    # display parameters (7/11) and the long names (7/13).
+    later = [at - 16 for subtype, at, _ in extensions if subtype > 7]
+    place = min(later) if later else data.index(struct.pack("<ii", 999, 0))
+    return data[:place] + record + data[place:]
+
+
+def _write_sets(path: Path, data: bytes, sets: list[dict]) -> bool:
+    """Add the sets to the written file and read it back: the sets must be the
+    ones meant, and everything else what it was. If not, the file stays
+    without them (False), and the caller says so."""
+    import pyreadstat
+
+    try:
+        before, plain = pyreadstat.read_sav(str(path), user_missing=True)
+        path.write_bytes(with_response_sets(data, sets))
+        after, meta = pyreadstat.read_sav(str(path), user_missing=True)
+        found = {name: (one["is_dichotomy"], one["label"], list(one["variable_list"]))
+                 for name, one in (meta.mr_sets or {}).items()}
+        meant = {one["name"]: (one["kind"] == "dichotomy", one["label"], one["columns"])
+                 for one in sets}
+        same = found == meant and after.equals(before) and all(
+            getattr(meta, name) == getattr(plain, name) for name in (
+                "column_names", "column_labels", "variable_value_labels", "missing_ranges",
+                "variable_measure", "original_variable_types", "notes", "file_label"))
+    except Exception:
+        same = False
+    if not same:
+        path.write_bytes(data)
+    return same
 
 
 def _sav_dictionary(data: bytes) -> tuple[list[tuple[int, bytes]], list[tuple[int, int, int]]]:
@@ -1530,6 +1663,40 @@ def codebook_sheet(codebook: Codebook) -> Sheet:
     return Sheet("Codebook", rows, widths={"A": 24, "B": 22, "C": 48, "I": 40, "T": 40})
 
 
+SET_COLUMNS = ("Question", "Name", "Kind", "Column", "Code of the answer", "Answer", "Selected",
+               "Not selected", "No answer", "Nothing selected means", "Empty row means",
+               "Incomplete answer", "Who was asked", "Confirmed by the researcher")
+
+
+def response_sets_sheet(codebook: Codebook) -> Sheet:
+    """Questions with several answers: which column and code is which answer,
+    and what everything else in them means (docs D42)."""
+    from response_sets import ResponseSet
+
+    rows: list = [[(c, "text") for c in SET_COLUMNS]]
+    for stored in codebook.response_sets:
+        found = ResponseSet.from_dict(stored)
+        dichotomy = found.kind == "dichotomy"
+        asked = found.asked
+        rule = "everyone" if not asked else (
+            f"{asked['column']} {asked['operator'].replace('_', ' ')} "
+            + (", ".join(map(str, asked["value"])) if isinstance(asked["value"], (list, tuple))
+               else str(asked["value"])))
+        for answer in found.answers:
+            rows.append([(str(value), "text") for value in (
+                found.label, found.name,
+                "a column for each answer" if dichotomy else "a column for each mention",
+                answer.column if dichotomy else ", ".join(found.columns), answer.code,
+                answer.label + (" (none of the others)" if answer.code == found.none_answer else ""),
+                ("any entry" if found.selected == "*" else found.selected) if dichotomy else "",
+                (found.unselected or "empty cell") if dichotomy else "",
+                ", ".join(found.missing), found.nothing if dichotomy and found.unselected else "",
+                found.empty, found.partial if dichotomy and found.unselected else "", rule,
+                "yes" if found.holds else "no")])
+    return Sheet("Several answers", rows, widths={"A": 40, "B": 16, "C": 24, "D": 26, "F": 40,
+                                                  "M": 28})
+
+
 def scales_sheet(codebook: Codebook) -> Sheet:
     rows: list = [[(c, "text") for c in SCALE_COLUMNS]]
     for scale in codebook.scales:
@@ -1546,7 +1713,8 @@ def scales_sheet(codebook: Codebook) -> Sheet:
 def provenance_rows(codebook: Codebook, facts: dict) -> list:
     """Key/value rows: what was exported, from which data version."""
     rows = [[("Export", "text"), ("Value", "text")]]
-    for key, value in (("Program", f"Statistical Research Assistant {codebook.app_version}"),
+    program = f"{app_identity.PRODUCT} {codebook.app_version} ({app_identity.PRODUCT_LONG})"
+    for key, value in (("Program", program),
                        ("Exported", codebook.created),
                        ("Dataset", codebook.dataset), ("Rows", codebook.rows),
                        ("Variables", codebook.columns),
@@ -1763,6 +1931,8 @@ def export_xlsx(path: Path, df: pd.DataFrame | None, codebook: Codebook | None, 
     sheets: list[Sheet] = []
     if "codebook" in chosen and codebook is not None:
         sheets.append(codebook_sheet(codebook))
+        if codebook.response_sets:
+            sheets.append(response_sets_sheet(codebook))
     if "scales" in chosen and codebook is not None:
         sheets.append(scales_sheet(codebook))
     if "results" in chosen:

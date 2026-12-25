@@ -407,7 +407,7 @@ class ReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = save_report_docx(Path(folder) / "report.docx", build_research_docx(plan))
             text = "\n".join(p.text for p in docx.Document(path).paragraphs)
-        self.assertIn("Mediation (PROCESS-equivalent Model 4)", text)
+        self.assertIn("Mediation (structure of PROCESS Model 4)", text)
         self.assertIn("not by the PROCESS macro", text)
 
     def test_a_stored_result_comes_back_with_its_intervals(self):
@@ -470,7 +470,7 @@ class GuidedFlowTests(unittest.TestCase):
                 ws.click("guided-run")
                 entry = ws.app.session.results[-1]
                 self.assertEqual(entry.run.title,
-                                 "Conditional process (PROCESS-equivalent Model 14)")
+                                 "Conditional process (structure of PROCESS Model 14)")
                 self.assertEqual(entry.options["method"], "14")
                 self.assertEqual(entry.run.result.spec.model, "14")
                 self.assertIn("I chose Model 14 (W moderates M → Y) from theory, before seeing "

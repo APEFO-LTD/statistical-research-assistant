@@ -16,11 +16,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import datetime
 import itertools
-from typing import Callable
+from typing import TYPE_CHECKING, Callable
 
 import pandas as pd
 
+from decimals import CALCULATED, TWO
+from number_style import PROGRAM, STYLES, NumberStyle, usual
+from report_layout import APA7, ReportLayout
 from variable_rules import looks_like_identifier
+from workspace_text import source_name
+
+if TYPE_CHECKING:
+    from result_language import Wording
 
 LEVELS = ("unknown", "id", "nominal", "ordinal", "scale")
 ANALYSIS_LEVELS = ("nominal", "ordinal", "scale")
@@ -162,9 +169,20 @@ class ResultEntry:
     # project keeps them with the saved run.
     note: str = ""
     reviewed: frozenset = frozenset()
+    # D36: how the program shows the result; never saved. ``wording`` is
+    # (run, language, notation, Wording), see ResearchSession.words; ``drawn``
+    # is (that Wording, the figure drawn with it or None when it cannot be);
+    # ``labels`` are the groups found in the data, see ResearchSession.names.
+    wording: tuple | None = field(default=None, repr=False, compare=False)
+    drawn: tuple | None = field(default=None, repr=False, compare=False)
+    # D40: (run, decimals, the run written with them), see as_reported.
+    rewritten: tuple | None = field(default=None, repr=False, compare=False)
+    labels: tuple = field(default=(), repr=False, compare=False)
 
     @property
     def title(self) -> str:
+        """The title as the engine wrote it, in English; a page shows
+        ``ResearchSession.result_title``."""
         return self.run.title
 
 
@@ -192,18 +210,53 @@ class ReportSettings:
     title: str = ""
     sections_off: frozenset = frozenset()   # sections left out (new ones are in)
     language: str | None = None             # None: the interface language
+    # D34: "point" or "comma"; None: as usual in the report's language.
+    numbers: str | None = None
+    # D37: margins, spacing and the place of a figure's title in Word files.
+    layout: ReportLayout = APA7
+    # D40: "calculated" keeps the decimals the engine gives, up to three; None:
+    # two, and three for p.
+    decimals: str | None = None
+    # D38: the figures of the files are black and white.
+    grey: bool = False
+    # D38: the programme whose guide the settings were taken from, and the day
+    # that guide was read: (id, "2026-12-22").
+    programme: tuple[str, str] | None = None
 
     def to_dict(self) -> dict:
+        chosen = {"numbers": self.numbers} if self.numbers else {}
+        if self.decimals:
+            chosen["decimals"] = self.decimals
+        if self.layout != APA7:
+            chosen["layout"] = self.layout.to_dict()
+        if self.grey:
+            chosen["grey"] = True
+        if self.programme:
+            chosen["programme"] = dict(zip(("id", "read_on"), self.programme))
         return {"title": self.title, "sections_off": sorted(self.sections_off),
-                "language": self.language}
+                "language": self.language, **chosen}
+
+    @property
+    def most_decimals(self) -> int | None:
+        """The decimals a number of the report has at most, but for p; None:
+        as many as the engine gives it."""
+        return None if self.decimals == CALCULATED else TWO
 
     @classmethod
     def from_dict(cls, data: dict | None) -> "ReportSettings":
         data = data if isinstance(data, dict) else {}
-        language = data.get("language")
+        language, numbers = data.get("language"), data.get("numbers")
+        programme = data.get("programme")
+        programme = programme if isinstance(programme, dict) else {}
         return cls(title=str(data.get("title") or ""),
                    sections_off=frozenset(str(s) for s in data.get("sections_off") or ()),
-                   language=language if language in ("en", "lv", "ru") else None)
+                   language=language if language in ("en", "lv", "ru") else None,
+                   numbers=numbers if numbers in STYLES else None,
+                   decimals=CALCULATED if data.get("decimals") == CALCULATED else None,
+                   layout=ReportLayout.from_dict(data.get("layout")),
+                   grey=data.get("grey") is True,
+                   programme=(str(programme["id"]), str(programme.get("read_on") or ""))
+                   if programme.get("id") else None)
 
 
 @dataclass
@@ -228,6 +281,9 @@ class ResearchSession:
     # Stage 36.3: history records of derived variables not yet stored with
     # the dataset version they created (the project stores and clears them).
     pending_transformations: list[dict] = field(default_factory=list, repr=False)
+    # Questions with several answers of the dataset in use
+    # (``response_sets.ResponseSet``, D42).
+    response_sets: list = field(default_factory=list)
     # Stage 36.8 (K2): the report's title, sections and language.
     report: ReportSettings = field(default_factory=ReportSettings)
     language: str = "en"
@@ -262,6 +318,7 @@ class ResearchSession:
         self.guided = {}
         self.tasks = []
         self.pending_transformations = []
+        self.response_sets = []
         self.report = ReportSettings()
         self._digest = None
         self.notify("dataset")
@@ -286,6 +343,11 @@ class ResearchSession:
         # came with (review integrity F3): they stay for a prepared version
         # or the same content, never for another file by column name alone.
         same_content = same_columns and not prepared and self._same_table(df)
+        same_source = same_columns and (path is not None and path == self.source_path or
+                                        survey_id is not None and
+                                        survey_id == self.dataset_survey_id)
+        if not (prepared or same_content or same_source):
+            self.response_sets = self._carried_sets(df, report)
         self.variables = build_dictionary(df, self.variables if keep else None,
                                           keep_metadata=prepared or same_content)
         metadata = getattr(report, "metadata", None)
@@ -300,6 +362,42 @@ class ResearchSession:
         self.dataset_survey_id = survey_id
         self.guided = {}
         self.notify("dataset")
+        self.offer_sets(getattr(report, "response_sets", None) or ())
+
+    def _carried_sets(self, df: pd.DataFrame, report) -> list:
+        """The questions with several answers of the table before, for another
+        table that has their columns: the definitions, to be compared and
+        confirmed again (a column of the same name can be another answer).
+        What the new data says about its own columns goes first."""
+        names = {str(name) for name in df.columns}
+        own = {d.columns for d in getattr(report, "response_sets", None) or ()}
+        return [replace(d, confirmed={}) for d in self.response_sets
+                if set(d.used_columns()) <= names and d.columns not in own]
+
+    def offer_sets(self, definitions) -> None:
+        """Questions with several answers that came with the data (from an
+        SPSS file, a codebook or a questionnaire). One whose columns are a
+        question already is not added again; a questionnaire's own definition,
+        which holds, takes the place of one that nobody has confirmed (of
+        another questionnaire whose questions have the same keys)."""
+        from response_sets import identifier
+
+        sets = list(self.response_sets)
+        for d in definitions:
+            at = next((i for i, o in enumerate(sets) if o.columns == d.columns), None)
+            if at is None or d.holds and not sets[at].holds:
+                others = [other.name for i, other in enumerate(sets) if i != at]
+                d = replace(d, name=identifier(d.name, others))
+                if at is None:
+                    sets.append(d)
+                else:
+                    sets[at] = d
+        if sets != self.response_sets:
+            self.set_response_sets(sets)
+
+    def set_response_sets(self, definitions) -> None:
+        self.response_sets = list(definitions)
+        self.notify("answers")
 
     def _same_table(self, df: pd.DataFrame) -> bool:
         """Whether ``df`` holds exactly the table on screen (its SHA-256)."""
@@ -515,6 +613,61 @@ class ResearchSession:
                 "levels": levels, "groups": groups, "complete": complete,
                 "rows": len(self.df), "confirmed_in": how}
 
+    # -------------------------------------------- a result as it is shown (D36)
+    @property
+    def notation(self) -> str:
+        """How the program writes the numbers of a result: as the report does
+        when that is in the interface's language, else as usual in that
+        language."""
+        same = self.report.language in (None, self.language)
+        return (self.report.numbers if same else None) or usual(self.language)
+
+    def number(self, text: str) -> str:
+        """A number the program itself writes beside its results (α of a
+        hypothesis, a scale's coefficient), in the notation they have."""
+        return NumberStyle(self.notation)(text)
+
+    def names(self, entries) -> tuple:
+        """What the researcher named in these results. A result saved before
+        D36 did not keep the labels of its groups: they are looked up in the
+        data as it is now. A label found nowhere leaves its sentence in English."""
+        from research_report import names_in
+
+        for entry in entries:
+            facts = entry.provenance or {}
+            if not entry.labels and facts.get("groups") is None:
+                entry.labels = tuple(
+                    label for name, level in (facts.get("levels") or {}).items()
+                    if level in ("nominal", "ordinal") for label in self.group_labels(name)[:12])
+        return (*names_in(entries), *(entry.labels for entry in entries))
+
+    def words(self, entry: ResultEntry) -> "Wording":
+        """The words the program shows a result in: the interface's language,
+        whatever language the engine wrote it in. The entry and the project
+        keep the engine's own text. A result has one wording as long as its
+        run, the language and the notation stay the same: it remembers what
+        it has translated, so a page is shown again as fast as in English."""
+        from result_language import Wording
+
+        language, notation, kept = self.language, self.notation, entry.wording
+        if kept is None or kept[0] is not entry.run or kept[1:3] != (language, notation):
+            words = Wording(language, NumberStyle(notation).naming(*self.names([entry])))
+            kept = entry.wording = (entry.run, language, notation, words)
+        return kept[3]
+
+    def result_title(self, entry: ResultEntry) -> str:
+        """The name a result has on every page."""
+        return self.words(entry)(entry.run.title)
+
+    def task_name(self, task: ResearchTask) -> str:
+        """The name of an analysis on every page. The program names it when it
+        runs, in the language it has then; that name follows the interface."""
+        from research_report import task_names
+
+        latest = self.task_results(task.id)[-1:]
+        names = task_names(task, latest[0]) if latest else {}
+        return names.get(self.language, task.title)
+
     # ------------------------------------------- the researcher's entries
     def set_note(self, entry_id: int, note: str) -> None:
         """The researcher's interpretation note on a result (listeners save it)."""
@@ -601,20 +754,38 @@ class ResearchSession:
     def report_entries(self) -> list[ResultEntry]:
         return [e for e in (self.result(i) for i in self.report_order) if e is not None]
 
-    def combined_report(self, study_title: str = "") -> str:
-        """Plain-text report made ONLY of the engine's own report texts."""
+    def as_reported(self, entry: ResultEntry) -> ResultEntry:
+        """The result as the files of the report write it (D40): the same
+        result, its texts and tables written again with the report's decimals.
+        The entry itself where nothing changes, and for a result read from the
+        project that has not been calculated again (ProjectBinding.writable)."""
+        run, most, kept = entry.run, self.report.most_decimals, entry.rewritten
+        if kept is None or kept[0] is not run or kept[1] != most:
+            again = getattr(run, "with_decimals", None)
+            kept = entry.rewritten = (run, most, again(most) if again else run)
+        return entry if kept[2] is run else replace(entry, run=kept[2])
+
+    def combined_report(self, study_title: str = "",
+                        numbers: "NumberStyle | Wording" = PROGRAM) -> str:
+        """Plain-text report made ONLY of the engine's own report texts, in the
+        language and notation of ``numbers`` (D34, D35)."""
+        from research_report import _reasons, text
+
+        language = getattr(numbers, "language", "en")
         parts = []
         if study_title.strip():
             parts += [study_title.strip(), "=" * len(study_title.strip()), ""]
-        for number, entry in enumerate(self.report_entries(), start=1):
-            heading = f"{number}. {entry.run.title}"
+        for number, entry in enumerate(map(self.as_reported, self.report_entries()), start=1):
+            title = numbers(entry.run.title) if language != "en" else entry.run.title
+            heading = f"{number}. {title}"
             parts += [
                 heading, "-" * len(heading),
-                f"Dataset: {entry.dataset} ({entry.rows} rows) · "
-                f"calculated {entry.created:%Y-%m-%d %H:%M}",
+                text(language, "plain_line", name=source_name(language, entry.dataset),
+                     rows=entry.rows,
+                     when=f"{entry.created:%Y-%m-%d %H:%M}"),
             ]
             if entry.stale_reasons:
-                parts.append("Needs review: calculated before these changes: "
-                             + "; ".join(entry.stale_reasons) + ".")
-            parts += ["", entry.run.report.strip(), ""]
+                parts.append(text(language, "stale",
+                                  reasons=_reasons(language, entry.stale_reasons)))
+            parts += ["", numbers(entry.run.report.strip()), ""]
         return "\n".join(parts).rstrip() + "\n"

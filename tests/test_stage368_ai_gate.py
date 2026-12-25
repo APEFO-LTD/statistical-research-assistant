@@ -654,6 +654,9 @@ class GateCase(unittest.TestCase):
         self.assertEqual(controls_with(ws, "ai-draft"), [])
         self.assertEqual(controls_with(ws, "ai-progress"), [])
         self.assertFalse(ws.find("ai-send").disabled)
+        # The result's tables are in its Tables view (SAI Phase 6, D24:
+        # built only while that view is shown).
+        ws.segment("result-view", "result-view-tables")
         self.assertTrue(ws.find("result-table"))
 
 
@@ -1527,7 +1530,8 @@ class Gate10DraftsNeverChangeResultsTests(GateCase):
         project = self.create_project(ws, "Integrity study")
         entry = self.analyse(ws)
         before = engine_snapshot(entry, project)
-        estimates = [row.estimate for row in entry.run.evidence().rows]
+        # A Word file has the engine's numbers with two decimals (D40).
+        estimates = [row.estimate for row in entry.run.with_decimals(2).evidence().rows]
         self.providers.reply = self.HOSTILE
         self.send(ws)
         self.assertIn("Draft — not verified", texts(ws, "ai-draft"))
@@ -1540,8 +1544,10 @@ class Gate10DraftsNeverChangeResultsTests(GateCase):
         self.assertTrue(note.startswith("[AI draft — OpenAI, gpt-synth-alpha-2026-11-01, "))
         self.assertIn("[Numbers not found in what was sent: 999.5, .0001, 0.97]", note)
         self.assertIn("unverified", ws.find("result-notes").label)
-        # Every validated value is the engine's: in memory, in the project, on screen.
+        # Every validated value is the engine's: in memory, in the project, on
+        # screen (the tables in their view; SAI Phase 6, D24).
         self.assertEqual(engine_snapshot(entry, project), before)
+        ws.segment("result-view", "result-view-tables")
         for data in ("result-report", "result-table"):
             self.assertNotIn("999.5", texts(ws, data))
         # The Word draft: the table is the engine's; the AI text only under the
@@ -1588,6 +1594,7 @@ class ApplicationWithoutAiTests(GateCase):
             self.assertIn("Not connected. Everything else works without it.", texts(ws, "ai-hint"))
             self.assertIn("no protected credential store", texts(ws, "ai-not-ready"))
             self.assertEqual(controls_with(ws, "ai-send"), [])
+            ws.segment("result-view", "result-view-tables")          # SAI Phase 6 (D24)
             self.assertTrue(ws.find("result-table"))
             ws.click("export-docx")
             self.assertEqual(ws.saved[-1].suffix, ".docx")

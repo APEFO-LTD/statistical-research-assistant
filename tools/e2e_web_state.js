@@ -3,6 +3,7 @@
 //   node tools/e2e_web_state.js scroll <url> <out.json>
 //   node tools/e2e_web_state.js type   <url> <out.json> <text>
 //   node tools/e2e_web_state.js affordance <url> <out.json> <role:label>...
+//   node tools/e2e_web_state.js ticks  <url> <out.json>
 //
 // Drives a running Flet web preview with Playwright Chromium through Flutter's
 // accessibility tree (the same semantics a screen reader uses), like a user:
@@ -34,10 +35,20 @@ async function openPage(url) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   await page.goto(url, { waitUntil: 'networkidle', timeout: 180000 });
   await page.waitForTimeout(8000);
+  // A heavy scenario (120 items) can take longer than the fixed wait to
+  // boot on a slow runner. Clicking before the accessibility placeholder
+  // exists leaves the semantics tree off, and every control then reads as
+  // missing, so wait for the placeholder (or a tree already on) first ...
+  await page.waitForFunction(
+    () => document.querySelector('flt-semantics-placeholder') || document.querySelector('flt-semantics'),
+    null, { timeout: 90000 }).catch(() => {});
   await page.evaluate(() => {
     const placeholder = document.querySelector('flt-semantics-placeholder');
     if (placeholder) placeholder.click();
   });
+  // ... and then for the tree itself.
+  await page.waitForFunction(() => document.querySelectorAll('flt-semantics').length > 5,
+    null, { timeout: 60000 }).catch(() => {});
   await page.waitForTimeout(2000);
   return { browser, page };
 }
@@ -48,7 +59,11 @@ async function scrollCheck(url) {
     let boxes = await semanticNodes(page, 'checkbox');
     if (!boxes.length) throw new Error('no checkbox on the page');
     const target = boxes[0];
-    const distance = Math.max(0, Math.round(target.y - 450));
+    // Scroll a little even when the checkbox is in view already (SAI Phase 3:
+    // a result's checks open near the top of their view), so a page that
+    // jumps back to the top on the click is still caught.
+    const distance = Math.max(0, Math.round(target.y - 450),
+                              Math.min(200, Math.round(target.y - 200)));
     await page.mouse.move(900, 500);
     for (let moved = 0; moved < distance; moved += 200) {
       await page.mouse.wheel(0, Math.min(200, distance - moved));
@@ -69,18 +84,31 @@ async function scrollCheck(url) {
   }
 }
 
-async function typeCheck(url, text) {
+// <read>'s first answer that is not empty, asked for again until it is there: a
+// computer under load can show the page before the scenario has done its part.
+async function awaited(page, read, wait = 60000) {
+  const until = Date.now() + wait;
+  let found = await read();
+  while (!found.length && Date.now() < until) {
+    await page.waitForTimeout(500);
+    found = await read();
+  }
+  return found;
+}
+
+async function typeCheck(url, text, label = '') {
   const { browser, page } = await openPage(url);
   try {
     // Flutter web exposes text fields as real <input>/<textarea> elements
     // labelled with the field's label.
-    const fields = await page.evaluate(() => Array.from(document.querySelectorAll('input, textarea'))
-      .map((e) => {
-        const r = e.getBoundingClientRect();
-        return { x: r.x + Math.min(r.width / 2, 200), y: r.y + r.height / 2, w: r.width,
-                 label: e.getAttribute('aria-label') || '' };
-      }).filter((f) => f.w > 0 && f.y > 0 && f.y < 900));
-    if (!fields.length) throw new Error('no text field on the page');
+    const fields = await awaited(page, () => page.evaluate((wanted) => (
+      Array.from(document.querySelectorAll('input, textarea'))
+        .map((e) => {
+          const r = e.getBoundingClientRect();
+          return { x: r.x + Math.min(r.width / 2, 200), y: r.y + r.height / 2, w: r.width,
+                   label: e.getAttribute('aria-label') || '' };
+        }).filter((f) => f.w > 0 && f.y > 0 && f.y < 900 && f.label.includes(wanted))), label));
+    if (!fields.length) throw new Error(`no text field ${label} on the page`);
     await page.mouse.click(fields[0].x, fields[0].y);
     await page.waitForTimeout(800);
     for (const ch of text) {
@@ -94,6 +122,74 @@ async function typeCheck(url, text) {
     });
     return { typed: text, focused_tag: focus.tag, focused_value: focus.value,
              kept_everything: focus.value === text, label: fields[0].label };
+  } finally {
+    await browser.close();
+  }
+}
+
+// rapid: types <text> into the field without any pause, then a word in the
+//   middle of it: every letter must be there and the caret where it was; the
+//   text must still be there after another question was looked at.
+async function rapidCheck(url, text, label, other) {
+  const { browser, page } = await openPage(url);
+  try {
+    const locate = () => page.evaluate((wanted) => {
+      const e = Array.from(document.querySelectorAll('input, textarea'))
+        .find((n) => n.getAttribute('aria-label') === wanted);
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return { x: r.x + Math.min(r.width / 2, 200), y: r.y + Math.min(r.height / 2, 20) };
+    }, label);
+    const [field] = await awaited(page, async () => {
+      const found = await locate();
+      return found ? [found] : [];
+    });
+    if (!field) throw new Error(`no text field ${label}`);
+    await page.mouse.click(field.x, field.y);
+    await page.waitForTimeout(800);
+    await page.keyboard.press('Control+A');
+    await page.keyboard.type(text);
+    for (let i = 0; i < 9; i += 1) await page.keyboard.press('ArrowLeft');
+    await page.keyboard.type(' (middle)');
+    await page.waitForTimeout(1500);
+    const shown = () => page.evaluate(() => (document.activeElement || {}).value || null);
+    const typed = await shown();
+    const wanted = `${text.slice(0, -9)} (middle)${text.slice(-9)}`;
+    // Another question, and back to this one: it is found by its new wording.
+    const elsewhere = await nodeByLabel(page, other);
+    await page.mouse.click(elsewhere.x, elsewhere.y);
+    await page.waitForTimeout(1500);
+    const back = await nodeByLabel(page, wanted.slice(0, 20));
+    if (!back) throw new Error('the list does not show the new wording');
+    await page.mouse.click(back.x, back.y);
+    await page.waitForTimeout(1500);
+    const again = await locate();
+    await page.mouse.click(again.x, again.y);
+    await page.waitForTimeout(600);
+    const later = await shown();
+    return { wanted, typed, later, kept_everything: typed === wanted && later === wanted };
+  } finally {
+    await browser.close();
+  }
+}
+
+// ticks: ticks every box on the page, one after another, and reports what the
+//   boxes show when the program has handled them all.
+async function ticksCheck(url, pause = 500) {
+  const { browser, page } = await openPage(url);
+  try {
+    await awaited(page, () => semanticNodes(page, 'checkbox'));
+    await page.waitForTimeout(1500);                             // all of them, in their place
+    const boxes = await semanticNodes(page, 'checkbox');
+    if (!boxes.length) throw new Error('no checkbox on the page');
+    for (const box of boxes) {
+      await page.mouse.click(box.x - box.w / 2 + 20, box.y);     // on the box itself
+      await page.waitForTimeout(pause);
+    }
+    await page.waitForTimeout(3000 + 2000 * boxes.length);
+    const after = await semanticNodes(page, 'checkbox');
+    return { ticked: boxes.length, before: boxes.map((b) => b.checked),
+             shown: after.map((b) => b.checked), labels: boxes.map((b) => b.label) };
   } finally {
     await browser.close();
   }
@@ -284,6 +380,7 @@ async function expandCheck(url, header) {
     const expanded = await countNodes();
     const boxes = await semanticNodes(page, 'checkbox');
     const box = boxes.find((b) => b.y > 80 && b.y < 860) || boxes[0];
+    if (!box) throw new Error('no checkbox on the page to tick');
     await page.mouse.click(box.x, box.y);
     await page.waitForTimeout(2500);
     const afterCheck = await countNodes();
@@ -391,6 +488,42 @@ async function nodeFor(page, role, wanted, exact) {
   }, [role, wanted, exact]);
 }
 
+// beside: the Research Handbook beside the page (SAI, D29) is scrolled to one of
+//   its buttons; then a box of the page is ticked. The page is rebuilt, the
+//   article must stay where it was being read.
+async function besideCheck(url, label) {
+  const { browser, page } = await openPage(url);
+  try {
+    let button = await nodeFor(page, 'button', label, true);
+    await page.mouse.move(1250, 600);
+    for (let i = 0; i < 40 && (!button || button.y > 820); i += 1) {
+      await page.mouse.wheel(0, 200);
+      await page.waitForTimeout(150);
+      button = await nodeFor(page, 'button', label, true);
+    }
+    if (!button) throw new Error(`${label} never came into view`);
+    await page.waitForTimeout(1000);
+    const before = await nodeFor(page, 'button', label, true);
+    let box = (await semanticNodes(page, 'checkbox')).find((b) => b.y > 100 && b.y < 840);
+    if (!box) {
+      await page.mouse.move(600, 600);
+      await page.mouse.wheel(0, 400);
+      await page.waitForTimeout(1000);
+      box = (await semanticNodes(page, 'checkbox')).find((b) => b.y > 100 && b.y < 840);
+    }
+    if (!box) throw new Error('no checkbox on the page');
+    await page.mouse.click(box.x - box.w / 2 + 20, box.y);
+    await page.waitForTimeout(2500);
+    const after = await nodeFor(page, 'button', label, true);
+    const ticked = (await semanticNodes(page, 'checkbox')).find((b) => b.label === box.label);
+    return { label, before_y: Math.round(before.y), after_y: after && Math.round(after.y),
+             moved_by: after && Math.round(after.y - before.y), box: box.label,
+             checked_before: box.checked, checked_after: ticked && ticked.checked };
+  } finally {
+    await browser.close();
+  }
+}
+
 async function cursorNow(page) {
   return page.evaluate(() => {
     const view = document.querySelector('flutter-view') || document.body;
@@ -443,6 +576,12 @@ async function affordanceCheck(url, targets) {
 
 (async () => {
   const [mode, url, out, text = 'Fictional stress study', fieldLabel, anchor] = process.argv.slice(2);
+  if (mode === 'beside') {
+    const result = await besideCheck(url, text);
+    require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
+    console.log(JSON.stringify(result));
+    return;
+  }
   if (mode === 'effect') {
     const result = await effectCheck(url, text, fieldLabel);
     require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
@@ -480,9 +619,11 @@ async function affordanceCheck(url, targets) {
     return;
   }
   const result = mode === 'scroll' ? await scrollCheck(url)
+    : mode === 'ticks' ? await ticksCheck(url)
+    : mode === 'rapid' ? await rapidCheck(url, text, fieldLabel, anchor)
     : mode === 'list' ? await listCheck(url, text, ' (edited)', fieldLabel || undefined,
                                          anchor || undefined)
-      : await typeCheck(url, text);
+      : await typeCheck(url, text, fieldLabel);
   require('fs').writeFileSync(out, JSON.stringify(result, null, 1));
   console.log(JSON.stringify(result));
 })().catch((error) => {

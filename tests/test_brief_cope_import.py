@@ -36,7 +36,7 @@ from survey_storage import (
 from synthetic_documents import (
     COPING_LABELS, COPING_LABELS_LV, COPING_LABELS_RU, COPING_STYLES, COPING_TITLE,
     connectedness_text_pdf, coping_docx, coping_scan_pdf, coping_statements,
-    coping_text_lines, coping_text_pdf,
+    coping_text_lines, coping_text_pdf, drawn_pdf, text_pdf,
 )
 from visual_survey_review import (
     attach_docx_matrices, attach_text_layer_geometry, ocr_scientific_pdf,
@@ -190,10 +190,11 @@ class SpacingRepairTests(unittest.TestCase):
         (instrument,) = parse_scientific_lines([(1, line) for line in fixed], "spaced.pdf").instruments
         self.assertEqual([row.number for row in instrument.questions], list(range(1, 17)))
 
-    def test_lines_glued_by_the_extractor_are_split_at_real_line_changes(self):
-        """Any pypdf version: text merged across physical lines without a space
-        (e.g. "invented" + "garden", "1" + "NOT AT" + "ALL") is restored from
-        PDFium's glyph lines, also when the merge is in a different order."""
+    def test_lines_merged_by_the_extractor_are_split_at_real_line_changes(self):
+        """Any pypdf version: text merged across physical lines, glued (6.21:
+        "inventedgarden") or with a space (since 7.0: "invented garden"), is
+        restored from PDFium's glyph lines, also when the merge is in a
+        different order."""
         data = coping_text_pdf(scoring=False)
         import pypdfium2 as pdfium
 
@@ -202,16 +203,18 @@ class SpacingRepairTests(unittest.TestCase):
             geometry = pdf_page_glyph_lines(pdf, 1)
         finally:
             pdf.close()
-        physical = ["".join(glyph.char for glyph in line.glyphs) for line in geometry]
+        physical = [line.text for line in geometry]
         prompt = next(i for i, text in enumerate(physical) if text.startswith("During"))
         first, second = physical[prompt], physical[prompt + 1]
-        glued = first + second.lstrip()            # no whitespace at the line change
-        fixed, repairs = repair_page_lines(1, [glued], geometry)
-        self.assertEqual(fixed, [" ".join(first.split()), " ".join(second.split())])
-        self.assertTrue(repairs and repairs[0].original == glued)  # provenance kept
-        # A line that only looks merged but keeps its spaces stays untouched.
-        spaced = first + " " + second.lstrip()
-        self.assertEqual(repair_page_lines(1, [spaced], geometry)[0], [spaced])
+        for merged in (first + second, first + " " + second):
+            fixed, repairs = repair_page_lines(1, [merged], geometry)
+            self.assertEqual(fixed, [first, second], merged)
+            self.assertTrue(repairs and repairs[0].original == merged)  # provenance kept
+        # Text that goes on to the right of what stood before it, on another
+        # baseline (an item's number beside its prompt), stays on its line.
+        beside = f"{physical[prompt - 1]} {first}"
+        self.assertRegex(beside, r"^1 During ")
+        self.assertEqual(repair_page_lines(1, [beside], geometry), ([beside], []))
         # Rotated pages list the glyph lines in another order, and every item
         # repeats "During the invented week I kept": no prompt line may be cut
         # where a neighbouring item's line happens to continue the same words.
@@ -233,6 +236,84 @@ class SpacingRepairTests(unittest.TestCase):
             restored.append([re.sub(r"^\d+ ", "", line) for line in fixed if "During" in line])
         self.assertEqual(len(restored[0]), 16)
         self.assertEqual(restored[1], restored[0])
+
+    def test_repeated_wording_and_hyphens_keep_their_own_line(self):
+        """A line is compared with the place where it is printed: the same
+        words also stand elsewhere across a line change ("made-up" + "travel
+        plans"), and PDFium gives U+0002 for the hyphen at the end of a line."""
+        data = text_pdf([[
+            (0.1, 0.90, "1. I like made-up"), (0.1, 0.88, "travel plans."),
+            (0.1, 0.84, "2. I keep listing made-"), (0.1, 0.82, "up travel"), (0.1, 0.80, "plans."),
+        ]])
+        import pypdfium2 as pdfium
+        from pypdf import PdfReader
+
+        pdf = pdfium.PdfDocument(data)
+        try:
+            geometry = pdf_page_glyph_lines(pdf, 1)
+        finally:
+            pdf.close()
+        lines = PdfReader(BytesIO(data)).pages[0].extract_text().splitlines()
+        self.assertEqual([line.strip() for line in lines],
+                         ["1. I like made-up", "travel plans.", "2. I keep listing made-",
+                          "up travel", "plans."])
+        hyphen = ["".join(glyph.char for glyph in line.glyphs)[-1] for line in geometry][2]
+        self.assertIn(hyphen, "-\x02")
+        self.assertEqual(repair_page_lines(1, lines, geometry), (lines, []))
+        # In another order, and beside a line that is not on this page at all.
+        for order in (["up travel", "travel plans."], ["not on this page -", "up travel"],
+                      ["2. I keep listing made-", "up travel"]):
+            self.assertEqual(repair_page_lines(1, order, geometry), (order, []))
+
+    def test_sideways_slanted_and_raised_text_keeps_its_words(self):
+        """The label of a narrow column runs up or down the page (it was read
+        letter by letter), a type without an italic is slanted by the program
+        that wrote the PDF (its words ran together), and a raised sign goes on
+        with its line (the line was cut there)."""
+        def words(text: str) -> str:        # placed one by one, without space characters
+            return "[" + " -278 ".join(f"({word})" for word in text.split()) + "] TJ ET"
+
+        data = drawn_pdf("\n".join([
+            "BT /F1 12 Tf 1 0 0 1 72 760 Tm " + words("1. I plan my week before it starts."),
+            "BT /F1 12 Tf 1 0 .333 1 72 730 Tm " + words("2. The offer was enough for our work."),
+            "BT /F1 12 Tf 72 700 Td (3. Is your index above 25 kg/m) Tj ET",
+            "BT /F1 7 Tf 235.4 705 Td (2) Tj ET BT /F1 12 Tf 239.3 700 Td (, or not?) Tj ET",
+            "BT /F1 12 Tf 0 1 -1 0 330 500 Tm " + words("Neither agree nor disagree"),
+            "BT /F1 12 Tf 0 -1 1 0 360 640 Tm " + words("Strongly agree"),
+        ]))
+        (instrument,) = read(data, "labels.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions],
+                         ["I plan my week before it starts.", "The offer was enough for our work.",
+                          "Is your index above 25 kg/m2, or not?"])
+        from pypdf import PdfReader
+
+        lines = PdfReader(BytesIO(data)).pages[0].extract_text().splitlines()
+        ((_, fixed),), _ = repair_pdf_text(data, [(1, lines)])
+        self.assertEqual(fixed[-2:], ["Neither agree nor disagree", "Strongly agree"])
+
+    def test_a_page_whose_text_is_turned_is_read_like_the_upright_one(self):
+        """Some printer drivers write a page with its text turned and let
+        /Rotate turn it upright; every letter was a line of its own, and no
+        question was found."""
+        prompts = ["I plan my week before it starts.", "My colleagues help me with my tasks.",
+                   "I sleep well before an exam."]
+        content = "\n".join(f"BT /F1 12 Tf 0 1 -1 0 {80 + 30 * n} 72 Tm ({n}. {prompt}) Tj ET"
+                            for n, prompt in enumerate(prompts, 1))
+        data = drawn_pdf(content, size=(595, 842), rotate=90)
+        (instrument,) = read(data, "turned.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions], prompts)
+
+    def test_joined_letters_are_read_as_letters(self):
+        """LaTeX, Google Docs and publishers print "satisﬁed" with one sign
+        for two letters; a search for the word did not find the question."""
+        data = text_pdf([[(0.1, 0.90, "1. How satis\ufb01ed are you with the o\ufb03ce?"),
+                          (0.1, 0.86, "2. I am \ufb02exible at work.")]])
+        from pypdf import PdfReader
+
+        self.assertIn("\ufb01", PdfReader(BytesIO(data)).pages[0].extract_text())
+        (instrument,) = read(data, "joined.pdf").instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions],
+                         ["How satisfied are you with the office?", "I am flexible at work."])
 
     def test_ordinary_text_layers_are_not_changed(self):
         data = connectedness_text_pdf()

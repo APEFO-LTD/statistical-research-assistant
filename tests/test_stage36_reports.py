@@ -105,7 +105,7 @@ class PlanTests(unittest.TestCase):
         reliability = texts(report.section("reliability"))
         self.assertIn("Cronbach's α = 0.62", reliability)
         self.assertNotIn("0.84 for", reliability)
-        self.assertIn("Reliability below .70: Fictional scale", texts(report.section("limitations")))
+        self.assertIn("Reliability below .70, a common convention: Fictional scale", texts(report.section("limitations")))
 
     def test_small_unequal_groups_and_missing_values_are_limitations(self):
         report = plan([result(1, "KW", warnings=("Small groups in G: 1 (3).",
@@ -115,6 +115,39 @@ class PlanTests(unittest.TestCase):
         self.assertIn("Small groups: KW", limits)
         self.assertIn("Very unequal group sizes: KW", limits)
         self.assertIn("KW uses 55 of 60 rows", limits)
+
+    def test_only_a_small_group_is_called_one(self):
+        """Every report with a Spearman correlation, of any size, said "Small
+        groups: … Results involving them are exploratory": the report looked
+        for "permutation p" in the warnings of the engine."""
+        import numpy as np
+        import pandas as pd
+
+        import analysis_runs as runs
+
+        rng = np.random.default_rng(5)
+        frame = pd.DataFrame({"x": rng.normal(size=150), "y": rng.normal(size=150),
+                              "few": rng.normal(size=150)})
+        frame.loc[4:, "few"] = np.nan                # a cell of the matrix without a coefficient
+        frame["large"] = ["a", "b", "c"] * 50
+        frame["small"] = ["a"] * 3 + ["b", "c", "b"] * 49
+
+        def kruskal(group):
+            return runs.run_omnibus(frame, group, "x", "kruskal", "scale", True, True)
+
+        def limits(run, method):
+            info = result(1, "It", method=method, warnings=run.warnings)
+            section = plan([info]).section("limitations")
+            return texts(section) if section else ""
+
+        spearman = runs.run_correlation(frame, "x", "y", "spearman", "scale", "scale", True)
+        self.assertIn("permutation p", " ".join(spearman.warnings))
+        matrix = runs.run_matrix(frame, ["x", "y", "few"], "spearman", True)
+        self.assertIn("fewer than five", " ".join(matrix.warnings))
+        for run, method in ((spearman, "correlation"), (matrix, "matrix"),
+                            (kruskal("large"), "omnibus")):
+            self.assertNotIn("Small groups", limits(run, method), method)
+        self.assertIn("Small groups: It", limits(kruskal("small"), "omnibus"))
 
     def test_effects_are_the_engine_rows_with_intervals(self):
         rows = (EvidenceRow("ρ", "-0.33", "[-0.57, -0.07]", ".011"),
@@ -183,7 +216,11 @@ class ReportsPageTests(unittest.TestCase):
         text = "\n".join(p.text for p in document.paragraphs)
         self.assertIn("UCLA relates to coping", text)
         self.assertIn("post hoc", text)
-        self.assertIn(entry.run.title, text)
+        # D35: the result is named in the language of the report; the project
+        # keeps the engine's own title.
+        self.assertEqual(entry.run.title, "Spearman ρ: UCLA with 8 variables")
+        self.assertIn("Spīrmena ρ: UCLA ar citiem mainīgajiem (skaits: 8)", text)
+        self.assertNotIn(entry.run.title, text)
 
 
 if __name__ == "__main__":

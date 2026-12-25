@@ -50,16 +50,40 @@ class Base(unittest.TestCase):
 
 
 class DraftGuardTests(Base):
-    def own_draft(self):
+    def own_draft(self, *, saved: bool = True):
+        """The researcher's own questionnaire is open; ``saved=False``: its
+        file cannot be written (a full disk)."""
         builder = self.ws.app.pages["questionnaires"]
-        builder.title = "Fictional own questionnaire"
-        builder.description = "Fictional instructions"
-        builder.draft = [dict(q) for q in OWN_DRAFT]
+        if not saved:
+            broken = mock.patch("questionnaire_drafts.save", side_effect=OSError("disk full"))
+            broken.start()
+            self.addCleanup(broken.stop)
+        builder.load_draft(OWN_DRAFT, title="Fictional own questionnaire",
+                           description="Fictional instructions")
         return builder
+
+    def test_a_saved_draft_stays_complete_when_an_import_opens(self):
+        """Nothing is asked, because nothing is replaced: the own draft is in
+        the list with its title, its instructions and its questions."""
+        ws = self.ws
+        builder = self.own_draft()
+        page = self.reviewed_import()
+        ws.click("imp-create-draft")
+        self.assertIsNone(ws.page.dialog)
+        self.assertEqual(len(builder.draft), len(page.session.instrument.questions))
+        self.assertEqual((builder.title, builder.description),
+                         (page.session.instrument.title, ""))
+        ws.click("q-all")
+        ws.click("q-draft-open-1")                  # the one before the import
+        self.assertEqual((builder.title, builder.description),
+                         ("Fictional own questionnaire", "Fictional instructions"))
+        self.assertEqual(builder.draft, OWN_DRAFT)
 
     def test_an_import_asks_before_replacing_an_unsaved_draft(self):
         ws = self.ws
-        builder = self.own_draft()
+        builder = self.own_draft(saved=False)
+        ws.app.navigate("questionnaires")
+        self.assertIn("disk full", " ".join(ws.texts()), "that it is not saved is said")
         page = self.reviewed_import()
         ws.click("imp-create-draft")
         self.assertIsNotNone(ws.page.dialog, "the researcher is asked first")
@@ -84,15 +108,34 @@ class DraftGuardTests(Base):
         self.assertIsNone(ws.page.dialog)
         self.assertEqual(ws.app.route, "questionnaires")
 
-    def test_a_template_asks_before_replacing_an_unsaved_draft(self):
+    def test_leaving_an_unsaved_draft_asks_first(self):
+        """The template is on the start view, and the way there from a draft
+        that could not be saved asks: cancel keeps it on the page."""
+        ws = self.ws
+        builder = self.own_draft(saved=False)
+        ws.app.navigate("questionnaires")
+        ws.click("q-all")
+        self.assertIsNotNone(ws.page.dialog)
+        ws.click("q-leave-cancel")
+        self.assertTrue(builder.open)
+        self.assertEqual([q["key"] for q in builder.draft], ["own_1", "own_2"])
+        ws.click("q-all")
+        ws.click("q-leave-confirm")
+        ws.click("q-template-load")
+        self.assertIsNone(ws.page.dialog, "it was given up already")
+        self.assertNotIn("own_1", [q["key"] for q in builder.draft])
+
+    def test_a_template_opens_beside_a_saved_draft(self):
         ws = self.ws
         builder = self.own_draft()
         ws.app.navigate("questionnaires")
+        ws.click("q-all")
         ws.click("q-template-load")
-        self.assertIsNotNone(ws.page.dialog)
-        self.assertEqual([q["key"] for q in builder.draft], ["own_1", "own_2"])
-        ws.click("q-replace-confirm")
+        self.assertIsNone(ws.page.dialog)
         self.assertNotIn("own_1", [q["key"] for q in builder.draft])
+        ws.click("q-all")
+        ws.click("q-draft-open-1")
+        self.assertEqual(builder.draft, OWN_DRAFT)
 
 
 class UnreadableDocumentTests(Base):

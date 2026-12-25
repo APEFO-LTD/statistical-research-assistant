@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import ast
 import io
 import json
+import os
 from pathlib import Path
+import re
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,6 +294,41 @@ class StartupImportTests(unittest.TestCase):
             with flet_pack_compat._binary_safe_open(text, "w", encoding="utf-8") as stream:
                 stream.write("päivä")
             self.assertEqual(text.read_text(encoding="utf-8"), "päivä")
+
+
+class PackExperimentTests(unittest.TestCase):
+    """`flet pack` (PyInstaller) packs what an import statement names. The
+    program also imports by a name it holds at run time, and reads folders
+    beside its code: the packaging experiment has to list both. It did not
+    know ``workspace_boot``, with which the program starts since SAI Phase 6,
+    and its build could not start; the released build (`flet build`) takes
+    every file."""
+
+    TEXT = (ROOT / ".github/workflows/windows-packaging-experiments.yml").read_text(
+        encoding="utf-8")
+
+    def test_modules_the_program_names_at_run_time(self):
+        import app
+
+        with mock.patch.dict(os.environ, {"SRA_UI": ""}):
+            named = {app.start_module({"start_interface": choice})
+                     for choice in ("workspace", "classic")}
+        self.assertEqual(named, {"workspace_boot", "research_app"})
+        for path in ROOT.glob("*.py"):
+            for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+                if isinstance(node, ast.Call) and node.args and \
+                        isinstance(node.args[0], ast.Constant) and \
+                        getattr(node.func, "attr", getattr(node.func, "id", "")) in (
+                            "import_module", "OnFirstUse"):
+                    named.add(node.args[0].value)
+        self.assertIn("chart_studio", named, "one that no import statement names")
+        listed = set(re.findall(r"--hidden-import (\w+)", self.TEXT))
+        self.assertEqual(named - listed, set())
+        self.assertEqual([name for name in listed if not (ROOT / f"{name}.py").is_file()], [])
+
+    def test_folders_the_program_reads(self):
+        for folder in ("brand", "bundled_ocr", "examples", "handbook"):
+            self.assertIn(f'--add-data "{folder}:{folder}"', self.TEXT)
 
 
 class GuiStartupCheckTests(unittest.TestCase):

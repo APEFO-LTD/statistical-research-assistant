@@ -6,9 +6,10 @@ Each check serves a scenario from ``tools/workspace_scenarios.py`` in a Flet
 web preview and drives it with ``tools/e2e_web_state.js`` (Playwright
 Chromium, through Flutter's accessibility tree) the way a person would:
 scroll and tick a checkbox, type into a field, select item 60 of a
-120-item questionnaire and edit it, open a section and tick inside it. The
-page must not jump, lose the keyboard focus or the typed text, or close the
-section. Fictional data only. Stage 34.5, issue #30.
+120-item questionnaire and edit it, open a section and tick inside it, tick
+faster than a busy program answers. The page must not jump, lose the
+keyboard focus, the typed text or a tick, or close the section. Fictional
+data only. Stage 34.5, issue #30.
 
 The pointer checks hover one control of each clickable kind (sidebar item,
 context chip, journey step, result card, buttons, segmented switch,
@@ -37,6 +38,13 @@ TOLERANCE = 30   # px a re-laid-out row may shift (scrollbar, fonts)
 
 def _near(value) -> bool:
     return value is not None and abs(value) <= TOLERANCE
+
+
+def _wording_to_type() -> list[str]:
+    from workspace_text import t
+
+    return ["Cik labi jūs atpūšaties? Как вы отдыхаете? How well do you rest?",
+            t("en", "q.prompt"), "I agree"]
 
 
 def _import_120_args() -> list[str]:
@@ -76,8 +84,25 @@ def _labels(*keys: str):
     return arguments
 
 
+def _answer_to_type() -> list[str]:
+    """A typed answer, and the field of the form it goes into (the page
+    behind the form has text fields too)."""
+    from workspace_text import T
+
+    return ["Fictional answer", T["q.your_answer"][0]]
+
+
+def _handbook_link() -> list[str]:
+    """The last article a tutorial leads to: a button at its end."""
+    from research_handbook import load
+
+    book = load("en")
+    return [book.article(book.article("tutorial-compare-groups").links()[-1]).title]
+
+
 def _clickable_kinds() -> list[str]:
-    """One control of each clickable kind on the Results page (role:label)."""
+    """One control of each clickable kind on the Results page (role:label),
+    its Checks view shown (SAI Phase 3)."""
     from workspace_text import T
 
     return [
@@ -125,13 +150,17 @@ def _pointer_everywhere(result) -> bool:
 
 # name, scenario, mode, text (or a function giving the arguments), what must hold
 CHECKS = (
-    ("results-scroll-then-check", "results", "scroll", "",
+    ("results-scroll-then-check", "results-checks", "scroll", "",
      lambda r: _near(r["moved_by"]) and r["checked_after"] == "true"),
     ("reports-type-title", "reports", "type", "Fictional stress study",
      lambda r: r["kept_everything"]),
     ("questionnaire-120-item-60", "questionnaire-120", "list", "Fictional statement 60.",
      lambda r: _near(r["moved_by"]) and r["kept_typing"]),
-    ("results-section-stays-open", "results", "expand", "Interpretation",
+    # Typed as fast as the keyboard sends it, with a word put in the middle.
+    ("questionnaire-rapid-typing", "questionnaires", "rapid", _wording_to_type,
+     lambda r: r["kept_everything"]),
+    # SAI Phase 3: the checks to tick are the result's Checks view.
+    ("results-section-stays-open", "results-checks", "expand", "Interpretation",
      lambda r: r["still_open"]),
     ("import-120-item-60", "import-120", "list", _import_120_args,
      lambda r: _near(r["moved_by"]) and r["kept_typing"]),
@@ -149,7 +178,7 @@ CHECKS = (
      _labels("data.accept_confirm", "data.accept_suggestions"),
      lambda r: any("levels confirmed from suggestions" in said for said in r["announced"])),
     # Anything that can be clicked shows a pointer and a hover state (#32).
-    ("results-pointer-affordances", "results", "affordance", _clickable_kinds,
+    ("results-pointer-affordances", "results-checks", "affordance", _clickable_kinds,
      _pointer_everywhere),
     ("import-pointer-affordances", "import-120", "affordance", _import_clickable_kinds,
      _pointer_everywhere),
@@ -157,6 +186,18 @@ CHECKS = (
     ("projects-open-from-home", "projects", "effect",
      _labels_with("=", "project.open", "project.dashboard_subtitle"),
      lambda r: not r["shown_before"] and r["shown_after"]),
+    # A typed answer in the form of a response (only its first letter was
+    # kept: the form made its fields again after each letter).
+    ("collect-types-an-answer", "collect-form", "type", _answer_to_type,
+     lambda r: r["kept_everything"] and "Your answer" in r["label"]),
+    # Three confirmations ticked faster than a busy program handles them
+    # (the third was taken back, CI run 51383745323).
+    ("ticks-while-busy", "import-busy", "ticks", "",
+     lambda r: r["ticked"] == 3 and r["shown"] == ["true"] * 3),
+    # SAI (D29): the Handbook beside the page stays where it is being read
+    # while the page behind it is rebuilt by a tick.
+    ("handbook-beside-keeps-its-place", "handbook-beside", "beside", _handbook_link,
+     lambda r: _near(r["moved_by"]) and r["checked_after"] != r["checked_before"]),
 )
 
 

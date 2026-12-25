@@ -35,7 +35,8 @@ import pandas as pd
 from scipy import stats
 
 from batch_correlation import _text_only, p_label, unadjusted_warning
-from multiple_comparisons import adjust as adjust_family
+from decimals import cell, p_value, size
+from multiple_comparisons import UNADJUSTED, adjust as adjust_family, p_heads
 from posthoc_analysis import dunn_pairs
 from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance
 from variable_rules import looks_like_identifier
@@ -109,20 +110,24 @@ class GroupFamily:
                 return row
         raise KeyError(outcome)
 
-    def table(self) -> Table:
-        adjusted_label = {"holm": "p (Holm)", "bh": "p (BH)", "bonferroni": "p (Bonferroni)",
-                          "none": "p (unadjusted)"}[self.adjustment]
+    def table(self, before_d41: bool = False) -> Table:
+        """The outcomes as a table; ``before_d41``: with the heads that a
+        result saved by an earlier version has (docs D41)."""
+        heads = p_heads(self.adjustment)
+        if before_d41:
+            heads = ("p", heads[-1])
         rows = []
         for row in self.rows:
             ns = ", ".join(f"{label}: {n}" for label, n in zip(row.labels, row.ns))
             if row.status != "ok":
-                rows.append((row.outcome, ns, "Calculation failed", "", "", "", "", ""))
+                rows.append((row.outcome, ns, "Calculation failed", "",
+                             *("" for _ in heads), "", ""))
                 continue
             rows.append((row.outcome, ns, f"{row.statistic:.2f}", str(row.df),
-                         _p(row.p_primary), _p(row.p_adjusted), f"{row.eta2_h:.3f}",
-                         f"{row.epsilon2_r:.3f}"))
+                         *(_p(row.p_primary), _p(row.p_adjusted))[:len(heads)],
+                         size(row.eta2_h), size(row.epsilon2_r)))
         return Table(f"Kruskal–Wallis: {len(self.rows)} outcomes by {self.group}",
-                     ("Outcome", "n per group", "H", "df", "p", adjusted_label, "η²_H", "ε²_R"),
+                     ("Outcome", "n per group", "H", "df", *heads, "η²_H", "ε²_R"),
                      tuple(rows))
 
     def group_table(self) -> Table:
@@ -137,7 +142,7 @@ class GroupFamily:
         return Table(f"Groups of {self.group}: n, median and mean rank",
                      ("Outcome", self.group, "n", "Median", "Mean rank"), tuple(rows))
 
-    def pairs_table(self) -> Table:
+    def pairs_table(self, before_d41: bool = False) -> Table:
         """Dunn's pairwise tests for the outcomes whose Kruskal–Wallis test is
         significant after the adjustment across outcomes (K5). Other outcomes
         get none: pairs after a non-significant omnibus test invite reading
@@ -151,12 +156,14 @@ class GroupFamily:
                              f"{pair.mean_rank_difference:.1f}", f"{pair.z:.2f}", _p(pair.p_raw),
                              _p(pair.p_adjusted), pair.warning))
         return Table("Dunn's pairwise tests (outcomes with a significant Kruskal–Wallis test)",
-                     ("Outcome", "Pair", "Mean-rank difference", "z", "p (raw)",
+                     ("Outcome", "Pair", "Mean-rank difference", "z",
+                      "p (raw)" if before_d41 else UNADJUSTED,
                       "p (Holm, within the outcome)", "Note"), tuple(rows))
 
-    def tables(self) -> tuple[Table, ...]:
+    def tables(self, before_d41: bool = False) -> tuple[Table, ...]:
         """The Kruskal–Wallis table, then the groups and the pairs (if any)."""
-        return (self.table(), *(t for t in (self.group_table(), self.pairs_table()) if t.rows))
+        return (self.table(before_d41),
+                *(t for t in (self.group_table(), self.pairs_table(before_d41)) if t.rows))
 
     def structured(self) -> StructuredResult:
         quantities = []
@@ -166,7 +173,8 @@ class GroupFamily:
                 quantities.append(Quantity.missing(key, label, "failed", row.note))
                 continue
             quantities.append(Quantity(key, label, row.statistic, p=row.p_primary,
-                                       p_method=row.p_method,
+                                       p_method=row.p_method, adjustment=self.adjustment,
+                                       p_adjusted=row.p_adjusted,
                                        note=f"df = {row.df}; adjusted p = {_p(row.p_adjusted)}"))
             quantities.append(Quantity(f"eta2_h:{row.outcome}", f"η²_H: {row.outcome}",
                                        row.eta2_h, note="(H − k + 1)/(N − k), truncated at 0"))
@@ -202,14 +210,14 @@ class GroupFamily:
 def _number(value: float) -> str:
     """A median as written in a table: at most three decimals (a median of
     two-decimal data can have three), no trailing zeros."""
-    text = f"{value:.3f}".rstrip("0").rstrip(".")
+    text = cell(value).rstrip("0").rstrip(".")
     return "0" if text in ("-0", "") else text
 
 
 def _p(value: float | None) -> str:
     if value is None:
         return "Unavailable"
-    return "< .001" if value < 0.001 else f"{value:.3f}".replace("0.", ".", 1)
+    return "< .001" if value < 0.001 else p_value(value).replace("0.", ".", 1)
 
 
 def _ordered_labels(values: pd.Series) -> list:
@@ -455,21 +463,24 @@ class TwoGroupFamily:
                 return row
         raise KeyError(outcome)
 
-    def table(self) -> Table:
+    def table(self, before_d41: bool = False) -> Table:
+        """The outcomes as a table; ``before_d41`` as in ``GroupFamily``."""
         statistic = "U" if self.method == "mannwhitney" else "t"
-        adjusted = {"holm": "p (Holm)", "bh": "p (BH)", "bonferroni": "p (Bonferroni)",
-                    "none": "p (unadjusted)"}[self.adjustment]
+        heads = p_heads(self.adjustment)
+        if before_d41:
+            heads = ("p (raw)", heads[-1])
         rows = []
         for row in self.rows:
             ns = ", ".join(f"{label}: {n}" for label, n in zip(row.labels, row.ns))
             if row.status != "ok":
-                rows.append((row.outcome, ns, "Calculation failed", "", "", "", ""))
+                rows.append((row.outcome, ns, "Calculation failed", *("" for _ in heads), "", ""))
                 continue
-            rows.append((row.outcome, ns, f"{row.statistic:.2f}", _p(row.p_raw),
-                         _p(row.p_adjusted), row.effect_name, f"{row.effect_size:.3f}"))
+            rows.append((row.outcome, ns, f"{row.statistic:.2f}",
+                         *(_p(row.p_raw), _p(row.p_adjusted))[:len(heads)],
+                         row.effect_name, size(row.effect_size)))
         title = ("Mann–Whitney U" if self.method == "mannwhitney" else "Welch t")
         return Table(f"{title}: {len(self.rows)} outcomes by {self.group}",
-                     ("Outcome", "n per group", statistic, "p (raw)", adjusted, "Effect", "Size"),
+                     ("Outcome", "n per group", statistic, *heads, "Effect", "Size"),
                      tuple(rows))
 
     def structured(self) -> StructuredResult:
@@ -484,6 +495,7 @@ class TwoGroupFamily:
                                        if row.effect_name.startswith("Mean") else None,
                                        ci_high=row.ci_high if row.effect_name.startswith("Mean")
                                        else None, p=row.p_raw, p_method=row.p_method,
+                                       adjustment=self.adjustment, p_adjusted=row.p_adjusted,
                                        note=f"adjusted p = {_p(row.p_adjusted)}"))
         return StructuredResult(
             f"batch_{self.method}", self.table().title,
@@ -596,10 +608,10 @@ def interpret_groups(family, language: str = "en") -> list[str]:
             sentences.append(words["failed"].format(outcome=row.outcome, note=row.note))
             continue
         if isinstance(row, GroupRow):
-            test = f"H({row.df}) = {row.statistic:.2f}, η²_H = {row.eta2_h:.3f}"
+            test = f"H({row.df}) = {row.statistic:.2f}, η²_H = {size(row.eta2_h)}"
         else:
             symbol = "U" if family.method == "mannwhitney" else "t"
-            test = f"{symbol} = {row.statistic:.2f}, {row.effect_name} = {row.effect_size:.3f}"
+            test = f"{symbol} = {row.statistic:.2f}, {row.effect_name} = {size(row.effect_size)}"
         significant = row.p_adjusted is not None and row.p_adjusted < family.alpha
         sentences.append(words["difference" if significant else "no_evidence"].format(
             outcome=row.outcome, test=test, padj=_p(row.p_adjusted),

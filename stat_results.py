@@ -67,6 +67,18 @@ class Quantity:
     p: float | None = None
     p_method: str = ""
     integer: bool = False            # counts are shown without decimals
+    digits: int | None = None        # decimals it is shown with; None: two
+    # A test of a family (docs D41) says which procedure adjusted its p for the
+    # number of tests ("none" is an answer too) and keeps the p that ``p`` is
+    # not: ``p`` itself is the unadjusted one of ``batch_correlation`` and
+    # ``batch_groups`` and the adjusted one of ``variable_tables``, as projects
+    # have stored it. Read both by ``p_values``.
+    adjustment: str = ""
+    p_unadjusted: float | None = None
+    p_adjusted: float | None = None
+    # The bounds before they were rounded, where ``ci_low`` and ``ci_high`` are
+    # rounded ones: a number is written from these (docs D40).
+    ci_exact: tuple[float, float] | None = None
 
     def __post_init__(self):
         if self.status not in STATUSES:
@@ -82,6 +94,18 @@ class Quantity:
     def has_ci(self) -> bool:
         return _finite(self.ci_low) and _finite(self.ci_high)
 
+    @property
+    def interval(self) -> tuple:
+        return self.ci_exact or (self.ci_low, self.ci_high)
+
+    @property
+    def p_values(self) -> tuple[float | None, float | None]:
+        """(p before the adjustment, p after it); a test on its own has no other p."""
+        if not self.adjustment:
+            return self.p, None
+        return (self.p if self.p_unadjusted is None else self.p_unadjusted,
+                self.p if self.p_adjusted is None else self.p_adjusted)
+
     @classmethod
     def missing(cls, key: str, label: str, status: str, note: str) -> "Quantity":
         if status == "ok":
@@ -94,13 +118,14 @@ class Quantity:
             return STATUS_TEXT[self.status]
         if self.integer:
             return str(int(round(float(self.value))))
-        return f"{float(self.value):.{digits}f}"
+        return f"{float(self.value):.{digits if self.digits is None else self.digits}f}"
 
     def ci_text(self, digits: int = 2) -> str:
         if not self.has_ci:
             return ""
         level = f"{self.ci_level:.0%} " if self.ci_level else ""
-        return f"{level}CI [{self.ci_low:.{digits}f}, {self.ci_high:.{digits}f}]"
+        low, high = self.interval
+        return f"{level}CI [{low:.{digits}f}, {high:.{digits}f}]"
 
     def to_dict(self) -> dict:
         # Identity checks: a value of 0 must survive (0 == False in Python).
@@ -110,7 +135,8 @@ class Quantity:
     @classmethod
     def from_dict(cls, data: dict) -> "Quantity":
         names = cls.__dataclass_fields__
-        return cls(**{k: v for k, v in data.items() if k in names})
+        return cls(**{k: tuple(v) if k == "ci_exact" else v
+                      for k, v in data.items() if k in names})
 
 
 @dataclass(frozen=True)

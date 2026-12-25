@@ -126,8 +126,10 @@ class AiProvidersCard:
                                    data="ai-model-set"))
         rows.append(wc.text_field(ui, t(language, "budget"), str(settings["daily_tokens"]), width=260,
                                   on_change=self._budget, data="ai-budget"))
+        # The client opens the page inside the click: Flet 1.1 has no
+        # Page.launch_url, so the former handler raised and opened nothing.
         rows.append(wc.button(ui, t(language, "privacy", provider=name),
-                              lambda e: app.page.launch_url(ap.PROVIDERS[provider].privacy_url),
+                              action=ft.OpenUrl(ap.PROVIDERS[provider].privacy_url),
                               icon=ft.Icons.OPEN_IN_NEW, data="ai-privacy"))
         if self.message:
             rows.append(wc.notice(ui, self.message[0], self.message[1], data="ai-message"))

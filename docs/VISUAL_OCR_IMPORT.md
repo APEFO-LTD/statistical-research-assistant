@@ -141,9 +141,42 @@ numbers. The importer handles this layout as follows:
   consecutive sequence (or named by a documented scoring rule but not
   found) are reported: "Item 14 is missing from the numbered sequence
   1–28. Check the source page, add the item(s) or confirm that the source
-  omits them before importing." The banner shows it, and the draft is
+  omits them before importing." In the workspace each missing number stands in
+  the list where it is missing, with what the source has there, and can be
+  added (D50); the confirmation of item count and order, beside which the
+  numbers are named again, stands for the others (D49).
+  In the classic interface the banner shows it, and the draft is
   refused until the item is added or **I checked the source: the missing
   item number(s) are not printed there** is ticked.
+* **Numbers that cannot be read** (`item_numbers`, D50). A mark such as
+  `l4.`, `1 4.` or `14` without its full stop is taken for the item number
+  when it is the next one of the sequence and the one after it follows; the
+  item says so in a note. When numbers cannot be read at all (up to ten in a
+  row), the numbers after them show that the form goes on. The lines that
+  stand there are kept in `evidence.unread` and never made an item by
+  themselves, nor joined to the item before.
+* **Every numbered list in its place** (`form_parts`, D51). A document often
+  has more than one: questions about the respondent and then a form from 1
+  again, a table among the questions, numbered answers, the steps of an
+  instruction. The lists are told apart by their numbers and by what their
+  lines look like before the items are read. A list of its own is a form of
+  its own; one that stands inside another is moved after it; answers go to
+  their question; steps beside a form are kept out, also under the name of
+  a part (D52), which is then the name of the form after them.
+* **Answers of a question's own** (`repeated_choices`, D52). Where most
+  questions have the same numbered answers, one with more, fewer or other
+  ones is read with its own. On OCR pages a difference is reported.
+* **The heading of a form** (`form_titles`, D52) is told by where it stands
+  and by what it does not have, so Latvian and Russian headings are found as
+  English ones are. `review.title` is the title of the whole document.
+* **The parts of a document as one questionnaire** (`joined_parts`, D52).
+  The researcher takes several forms together; each becomes a page with its
+  heading. `ImportSession.together` holds them, `joined_draft()` gives the
+  questions, and the saved review keeps the choice.
+* **Lines in no form** (`review.asides`). Numbered lines, and rows of a table
+  without item numbers, that became no item are named with their page.
+* **A line that is no item** is left out with one click (`dropped_items`,
+  D51). It stays in the list and can be put back as it was.
 * **Form fields are not items.** Lines such as *PARTICIPANT NAME · DATE ·
   RATER* or a link to an online version are never items and never
   become the instrument title.
@@ -173,13 +206,24 @@ whitespace, conservatively, from PDFium character boxes:
   characters; a gap of ≥ 0.45 advance widths is never closed, nor is a
   line or column change. This holds whether PDFium or another extractor
   put the space there (their space thresholds differ);
-* when an extractor glues text across a real line change without any
-  whitespace (pypdf 6.21 groups text at nearby baselines into one line:
-  `inventedgarden`, `1NOT ATALL`), the line is cut at PDFium's line
-  changes. On `/Rotate` pages PDFium lists the lines in another order, so
-  the line is matched piece by piece; a piece that runs on into another
-  line and stops inside it is cut back to that line change, because
-  wording repeated on every item would otherwise match a neighbouring item;
+* an extractor keeps text of nearby baselines on one line, and so merges
+  wrapped lines and answer cells (pypdf 6.21 without a space:
+  `inventedgarden`; pypdf 7 with one: `invented garden`). Where the text goes
+  back to the left on another baseline, the line is cut at PDFium's line
+  changes. What stands to the right on another baseline (an item's number
+  beside its prompt) stays on its line, and so does a raised or lowered sign
+  (`kg/m²`). A line is looked for among the whole lines of the page first,
+  because a form repeats its wording (`up travel` also stands in `made-up` +
+  `travel plans`). On `/Rotate` pages PDFium lists the lines in another
+  order, so the line is matched piece by piece; a piece that runs on into
+  another line and stops inside it is cut back to that line change;
+* the boxes are read in the direction of the text. The label of a narrow
+  column that runs up or down the page is one line, and a page whose text is
+  turned and turned back by `/Rotate` is read like an upright one. The slant
+  of a type that the writing program made italic itself is taken off, or its
+  words would run together;
+* joined letters (`ﬁ`, `ﬀ`, `ﬂ`) are read as the letters they join, before
+  anything else;
 * for an extractor line with a space between every glyph, single spaces
   join and runs of two spaces separate words, but a wide gap in the glyph
   geometry (an item number before its prompt, form-field columns) always
@@ -192,6 +236,28 @@ whitespace, conservatively, from PDFium character boxes:
   `ScientificDocumentReview.spacing_repairs`; affected items get the flag
   `spacing repaired` and a note, and a document warning summarises the
   repair. Ordinary text layers are left unchanged.
+
+What this does not solve: words divided at the end of a line keep their
+hyphen, and a form whose letters stand as far apart as its words keeps the
+wrong spaces. The review shows the source page beside every item.
+
+#### Tables of a digital PDF
+
+* The header is read upwards from the first row as long as its lines follow
+  each other: a label of two lines beside centred labels of one line gives
+  four of them, and only the last three were read (`disagree` for *Strongly
+  disagree*).
+* When the header shows as many columns as the rows do, the texts that stand
+  below each other are one label, whatever the width of the columns. A code
+  printed under every label (`Agree` / `4`) is its code and not a part of it.
+  In any other case the label of a column is made of the words above it, and
+  what lies over several columns is flagged, as before.
+* A label that runs up or down the page is one label, its lines in their
+  order. The page is read in the direction that is upright as it is shown,
+  or, when hardly any of its text is upright, in the direction of the most.
+* A statement of several lines ends with its last word, also when that stands
+  alone on its line (`week?`: small first letter, end mark), and the codes or
+  marks of its row are taken off whichever line they stand beside.
 
 #### Documented scoring — review-only evidence
 
@@ -214,6 +280,9 @@ applied to questions, codes or exports — not even after approval.
 | `scoring_groups: tuple[ScoringGroup, ...]` | documented groups: `id`, `name`, `items`, `aggregation` (`mean`/`sum`/`unspecified`), `stated_count`, `value_range`, `page`, `source_line`, `evidence` (`pdf_text_layer`/`docx`/`doc`/`text`/`ocr`), `issues` (unknown items, count mismatch, OCR only), `approved`, `ocr_only` |
 | `scoring_statements: tuple[ScoringStatement, ...]` | other scoring sentences (`page`, `text`, `evidence`) |
 | `missing_items: tuple[int, ...]` | numbers missing from the item sequence |
+| `dropped: tuple[DroppedItem, ...]` | lines that the researcher left out: `row` (the item as it was), `before` (items that stand before it), its scale and its places in the source |
+| `by_order: bool` | the source prints no item numbers; the items have those of their places |
+| `unread: tuple[UnreadItem, ...]` | what the source has where a number is missing: `number`, `page`, `text` (without its mark and answer cells), `printed` (its first line) |
 | `item_flags: tuple[(number, flags), ...]`, `flags_for(n)` | per-item flags: `item number inferred from order`, `answer choices differ from the common scale`, `prompt joined from N lines`, `spacing repaired`, `read by OCR` |
 | `issues` | instrument-level notes (items in several groups, review-only reminder) |
 | `missing_acknowledged`, `has_scoring`, `ocr_only`, `scoring_approved`, `unassigned_items(numbers)` | state and helpers |
@@ -360,7 +429,7 @@ If no text is detected in a scanned PDF, the original source is still displayed.
 - Answer choices repeated after every item are recognized only as an ascending run of codes starting at 0 or 1 that repeats after at least three items; descending blocks (`4 … 1`), choices printed inline on the item's own line (`… 1 NOT AT ALL 2 …`) and blocks without codes are not reconstructed. On scans, at least three rows must print the codes in aligned columns.
 - OCR renders PDF pages at a bounded resolution: very small answer labels (about 4 pt) and small or circled item numbers may be unreadable (circled digits are often read as `@`). Then the labels must be entered and unreadable numbers are inferred from the order (flagged); a whole row missed by OCR shifts inferred numbers until the next readable one. Prefer the text layer when the PDF has one.
 - Letter-spacing repair only changes whitespace and never guesses words: a space the text layer does not encode at all (a word gap no wider than the letter tracking) cannot be restored from geometry, and widely tracked title lines may keep extra spaces. Text drawn rotated inside an upright page is not repaired; whole pages with a `/Rotate` entry are supported.
-- Matrix reconstruction is conservative: printed codes/markers or clear header labels are required to find columns; transposed grids (items as columns), rotated header text and hand-drawn tables are not reconstructed and must be entered manually. Ticked answers on filled-in forms are not interpreted.
+- Matrix reconstruction is conservative: printed codes/markers or clear header labels are required to find columns; transposed grids (items as columns), the sideways labels of a scan and hand-drawn tables are not reconstructed and must be entered manually. Ticked answers on filled-in forms are not interpreted.
 - Matrix rows become ordinary questions sharing one scale (rating scale or single choice); a dedicated respondent-facing grid control is not part of this stage.
 - OCR quality depends on scan resolution, skew, image contrast and language packs; full fidelity is not guaranteed. Small skew is handled by Tesseract; larger skew is not corrected automatically. Some multi-page questionnaires need all relevant pages OCRed in sequence.
 - Word previews have no positional overlay (they are reconstructions); Word tables use the matrix editor instead.

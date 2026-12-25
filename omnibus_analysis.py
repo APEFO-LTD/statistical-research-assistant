@@ -151,13 +151,14 @@ def analyze_omnibus(
         p_method = "Tie-corrected Kruskal–Wallis H (SciPy asymptotic p-value)"
         if np.min(ns) < 5:
             from batch_groups import DEFAULT_PERMUTATIONS, DEFAULT_SEED, kruskal_permutation_p
+            from decimals import p_text
 
             p_asymptotic = p_value
             p_value = kruskal_permutation_p(samples, permutations=DEFAULT_PERMUTATIONS,
                                             seed=DEFAULT_SEED, observed=statistic)
             p_method = (f"Tie-corrected Kruskal–Wallis H; Monte Carlo permutation p "
                         f"({DEFAULT_PERMUTATIONS:,} permutations, seed {DEFAULT_SEED}) because a "
-                        f"group has fewer than five values (asymptotic p = {p_asymptotic:.3f})")
+                        f"group has fewer than five values (asymptotic {p_text(p_asymptotic)})")
 
     if method in {"anova", "welch"}:
         grand_mean = float(np.mean(combined))

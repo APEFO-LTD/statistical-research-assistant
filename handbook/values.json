@@ -1,0 +1,1230 @@
+{
+ "format": 1,
+ "source": [
+  "examples/handbook_study.csv",
+  "examples/sample_repeated.csv",
+  "examples/sample_students.csv"
+ ],
+ "values": {
+  "age.max": [
+   29,
+   "n"
+  ],
+  "age.mean": [
+   21.88125,
+   "f2"
+  ],
+  "age.median": [
+   21.0,
+   "f2"
+  ],
+  "age.min": [
+   19,
+   "n"
+  ],
+  "age.missing": [
+   0,
+   "n"
+  ],
+  "age.n": [
+   160,
+   "n"
+  ],
+  "age.q1": [
+   21.0,
+   "f2"
+  ],
+  "age.q3": [
+   23.0,
+   "f2"
+  ],
+  "age.sd": [
+   1.93079,
+   "f2"
+  ],
+  "alpha.high": [
+   0.875,
+   "r2"
+  ],
+  "alpha.low": [
+   0.797,
+   "r2"
+  ],
+  "alpha.n": [
+   157,
+   "n"
+  ],
+  "alpha.value": [
+   0.839,
+   "r2"
+  ],
+  "alpha_eng.high": [
+   0.87,
+   "r2"
+  ],
+  "alpha_eng.low": [
+   0.787,
+   "r2"
+  ],
+  "alpha_eng.n": [
+   158,
+   "n"
+  ],
+  "alpha_eng.value": [
+   0.832368,
+   "r2"
+  ],
+  "alpha_raw.high": [
+   0.61,
+   "r2"
+  ],
+  "alpha_raw.low": [
+   0.365,
+   "r2"
+  ],
+  "alpha_raw.n": [
+   157,
+   "n"
+  ],
+  "alpha_raw.value": [
+   0.497409,
+   "r2"
+  ],
+  "ancova.df1": [
+   1,
+   "n"
+  ],
+  "ancova.df2": [
+   153,
+   "n"
+  ],
+  "ancova.eta2": [
+   0.074217,
+   "r2"
+  ],
+  "ancova.f": [
+   12.265577,
+   "f2"
+  ],
+  "ancova.mean_a": [
+   61.338908,
+   "f2"
+  ],
+  "ancova.mean_b": [
+   57.103781,
+   "f2"
+  ],
+  "ancova.p": [
+   0.000605,
+   "p"
+  ],
+  "ancova.slopes_p": [
+   0.188932,
+   "p"
+  ],
+  "anova.df1": [
+   2,
+   "n"
+  ],
+  "anova.df2": [
+   102.597014,
+   "f2"
+  ],
+  "anova.eta2": [
+   0.169146,
+   "r2"
+  ],
+  "anova.f": [
+   14.097935,
+   "f2"
+  ],
+  "anova.mean_business": [
+   11.633333,
+   "f2"
+  ],
+  "anova.mean_engineering": [
+   16.188462,
+   "f2"
+  ],
+  "anova.mean_social": [
+   12.794444,
+   "f2"
+  ],
+  "anova.p": [
+   4e-06,
+   "p"
+  ],
+  "anova.sd_business": [
+   3.715952,
+   "f2"
+  ],
+  "anova.sd_engineering": [
+   5.020533,
+   "f2"
+  ],
+  "anova.sd_social": [
+   4.086583,
+   "f2"
+  ],
+  "chi.chi2": [
+   0.062482,
+   "f2"
+  ],
+  "chi.df": [
+   1,
+   "n"
+  ],
+  "chi.expected_min": [
+   28.7625,
+   "f1"
+  ],
+  "chi.n": [
+   160,
+   "n"
+  ],
+  "chi.online_pct": [
+   64.102564,
+   "f1"
+  ],
+  "chi.onsite_pct": [
+   62.195122,
+   "f1"
+  ],
+  "chi.p": [
+   0.802615,
+   "p"
+  ],
+  "chi.v": [
+   0.019761,
+   "r2"
+  ],
+  "corr_eng.high": [
+   -0.14409,
+   "r2"
+  ],
+  "corr_eng.low": [
+   -0.428407,
+   "r2"
+  ],
+  "corr_eng.n": [
+   160,
+   "n"
+  ],
+  "corr_eng.p": [
+   0.000173,
+   "p"
+  ],
+  "corr_eng.r": [
+   -0.292705,
+   "r2"
+  ],
+  "corr_exam.high": [
+   -0.006923,
+   "r2"
+  ],
+  "corr_exam.low": [
+   -0.312966,
+   "r2"
+  ],
+  "corr_exam.n": [
+   156,
+   "n"
+  ],
+  "corr_exam.p": [
+   0.040923,
+   "p"
+  ],
+  "corr_exam.r": [
+   -0.163885,
+   "r2"
+  ],
+  "corr_hours.high": [
+   0.16028,
+   "r2"
+  ],
+  "corr_hours.low": [
+   -0.150029,
+   "r2"
+  ],
+  "corr_hours.n": [
+   160,
+   "n"
+  ],
+  "corr_hours.p": [
+   0.947445,
+   "p"
+  ],
+  "corr_hours.r": [
+   0.005252,
+   "r2"
+  ],
+  "corr_sleep.high": [
+   -0.484131,
+   "r2"
+  ],
+  "corr_sleep.low": [
+   -0.68805,
+   "r2"
+  ],
+  "corr_sleep.n": [
+   157,
+   "n"
+  ],
+  "corr_sleep.p": [
+   0.0,
+   "p"
+  ],
+  "corr_sleep.r": [
+   -0.595603,
+   "r2"
+  ],
+  "dunn.be_p": [
+   1e-06,
+   "p"
+  ],
+  "dunn.bs_p": [
+   0.143406,
+   "p"
+  ],
+  "dunn.es_p": [
+   0.000613,
+   "p"
+  ],
+  "efa.chi2": [
+   614.196025,
+   "f2"
+  ],
+  "efa.cross_high": [
+   0.12094,
+   "r2"
+  ],
+  "efa.df": [
+   55,
+   "n"
+  ],
+  "efa.kmo": [
+   0.857922,
+   "r2"
+  ],
+  "efa.n": [
+   155,
+   "n"
+  ],
+  "efa.own_high": [
+   0.822275,
+   "r2"
+  ],
+  "efa.own_low": [
+   0.531816,
+   "r2"
+  ],
+  "efa.p": [
+   0.0,
+   "p"
+  ],
+  "efa.parallel": [
+   2,
+   "n"
+  ],
+  "efa.phi": [
+   0.344087,
+   "r2"
+  ],
+  "engagement.max": [
+   5.0,
+   "f2"
+  ],
+  "engagement.mean": [
+   2.945312,
+   "f2"
+  ],
+  "engagement.median": [
+   2.9,
+   "f2"
+  ],
+  "engagement.min": [
+   1.4,
+   "f2"
+  ],
+  "engagement.missing": [
+   0,
+   "n"
+  ],
+  "engagement.n": [
+   160,
+   "n"
+  ],
+  "engagement.q1": [
+   2.4,
+   "f2"
+  ],
+  "engagement.q3": [
+   3.45,
+   "f2"
+  ],
+  "engagement.sd": [
+   0.820201,
+   "f2"
+  ],
+  "exam1.max": [
+   87,
+   "n"
+  ],
+  "exam1.mean": [
+   58.275,
+   "f2"
+  ],
+  "exam1.median": [
+   58.0,
+   "f2"
+  ],
+  "exam1.min": [
+   23,
+   "n"
+  ],
+  "exam1.missing": [
+   0,
+   "n"
+  ],
+  "exam1.n": [
+   160,
+   "n"
+  ],
+  "exam1.q1": [
+   51.0,
+   "f2"
+  ],
+  "exam1.q3": [
+   66.25,
+   "f2"
+  ],
+  "exam1.sd": [
+   11.651086,
+   "f2"
+  ],
+  "exam2.max": [
+   84,
+   "n"
+  ],
+  "exam2.mean": [
+   59.275641,
+   "f2"
+  ],
+  "exam2.median": [
+   60.0,
+   "f2"
+  ],
+  "exam2.min": [
+   33,
+   "n"
+  ],
+  "exam2.missing": [
+   4,
+   "n"
+  ],
+  "exam2.n": [
+   156,
+   "n"
+  ],
+  "exam2.q1": [
+   52.0,
+   "f2"
+  ],
+  "exam2.q3": [
+   67.0,
+   "f2"
+  ],
+  "exam2.sd": [
+   10.489672,
+   "f2"
+  ],
+  "friedman.chi2": [
+   41.625,
+   "f2"
+  ],
+  "friedman.df": [
+   2,
+   "n"
+  ],
+  "friedman.n": [
+   31,
+   "n"
+  ],
+  "friedman.p": [
+   0.0,
+   "p"
+  ],
+  "friedman.w": [
+   0.671371,
+   "r2"
+  ],
+  "gh.be_diff": [
+   -4.555128,
+   "f2"
+  ],
+  "gh.be_high": [
+   -2.505919,
+   "f2"
+  ],
+  "gh.be_low": [
+   -6.604337,
+   "f2"
+  ],
+  "gh.be_p": [
+   2e-06,
+   "p"
+  ],
+  "gh.bs_diff": [
+   -1.161111,
+   "f2"
+  ],
+  "gh.bs_high": [
+   0.625842,
+   "f2"
+  ],
+  "gh.bs_low": [
+   -2.948064,
+   "f2"
+  ],
+  "gh.bs_p": [
+   0.274397,
+   "p"
+  ],
+  "gh.es_diff": [
+   3.394017,
+   "f2"
+  ],
+  "gh.es_high": [
+   5.514493,
+   "f2"
+  ],
+  "gh.es_low": [
+   1.273541,
+   "f2"
+  ],
+  "gh.es_p": [
+   0.000706,
+   "p"
+  ],
+  "holm.eng": [
+   0.000518,
+   "p"
+  ],
+  "holm.exam": [
+   0.081846,
+   "p"
+  ],
+  "holm.hours": [
+   0.947445,
+   "p"
+  ],
+  "holm.sleep": [
+   0.0,
+   "p"
+  ],
+  "hours.max": [
+   32.3,
+   "f1"
+  ],
+  "hours.mean": [
+   13.505625,
+   "f2"
+  ],
+  "hours.median": [
+   13.85,
+   "f2"
+  ],
+  "hours.min": [
+   3.4,
+   "f1"
+  ],
+  "hours.missing": [
+   0,
+   "n"
+  ],
+  "hours.n": [
+   160,
+   "n"
+  ],
+  "hours.q1": [
+   10.475,
+   "f2"
+  ],
+  "hours.q3": [
+   16.425,
+   "f2"
+  ],
+  "hours.sd": [
+   4.68728,
+   "f2"
+  ],
+  "item.high": [
+   0.744859,
+   "r2"
+  ],
+  "item.low": [
+   0.519687,
+   "r2"
+  ],
+  "item.raw4": [
+   -0.632531,
+   "r2"
+  ],
+  "item.rec4": [
+   0.632531,
+   "r2"
+  ],
+  "kw.df": [
+   2,
+   "n"
+  ],
+  "kw.eps2": [
+   0.159461,
+   "r2"
+  ],
+  "kw.h": [
+   27.035371,
+   "f2"
+  ],
+  "kw.n": [
+   160,
+   "n"
+  ],
+  "kw.p": [
+   1e-06,
+   "p"
+  ],
+  "logit.auc": [
+   0.737281,
+   "r2"
+  ],
+  "logit.chi2": [
+   26.58303,
+   "f2"
+  ],
+  "logit.df": [
+   2,
+   "n"
+  ],
+  "logit.events": [
+   100,
+   "n"
+  ],
+  "logit.hours_high": [
+   1.242396,
+   "f2"
+  ],
+  "logit.hours_low": [
+   1.052308,
+   "f2"
+  ],
+  "logit.hours_or": [
+   1.143409,
+   "f2"
+  ],
+  "logit.hours_p": [
+   0.001559,
+   "p"
+  ],
+  "logit.mcfadden": [
+   0.12922,
+   "r2"
+  ],
+  "logit.n": [
+   157,
+   "n"
+  ],
+  "logit.p": [
+   2e-06,
+   "p"
+  ],
+  "logit.sleep_high": [
+   3.834317,
+   "f2"
+  ],
+  "logit.sleep_low": [
+   1.49674,
+   "f2"
+  ],
+  "logit.sleep_middle": [
+   2.665528,
+   "f2"
+  ],
+  "logit.sleep_or": [
+   2.395616,
+   "f2"
+  ],
+  "logit.sleep_p": [
+   0.000272,
+   "p"
+  ],
+  "med.a": [
+   -0.569965,
+   "f2"
+  ],
+  "med.a_p": [
+   0.0,
+   "p"
+  ],
+  "med.b": [
+   -0.257279,
+   "f2"
+  ],
+  "med.b_p": [
+   0.010756,
+   "p"
+  ],
+  "med.direct": [
+   0.065425,
+   "f2"
+  ],
+  "med.direct_p": [
+   0.493668,
+   "p"
+  ],
+  "med.high": [
+   0.255295,
+   "f2"
+  ],
+  "med.indirect": [
+   0.14664,
+   "f2"
+  ],
+  "med.low": [
+   0.038191,
+   "f2"
+  ],
+  "med.n": [
+   157,
+   "n"
+  ],
+  "med.total": [
+   0.212065,
+   "f2"
+  ],
+  "med.total_p": [
+   0.007288,
+   "p"
+  ],
+  "mod.b": [
+   0.192965,
+   "f2"
+  ],
+  "mod.high": [
+   0.438923,
+   "f2"
+  ],
+  "mod.low": [
+   -0.052993,
+   "f2"
+  ],
+  "mod.n": [
+   157,
+   "n"
+  ],
+  "mod.p": [
+   0.123222,
+   "p"
+  ],
+  "mr.answered": [
+   133,
+   "n"
+  ],
+  "mr.asked": [
+   140,
+   "n"
+  ],
+  "mr.business_n": [
+   35,
+   "n"
+  ],
+  "mr.business_pct": [
+   20.0,
+   "f1"
+  ],
+  "mr.course_high": [
+   70.879078,
+   "f1"
+  ],
+  "mr.course_low": [
+   54.697966,
+   "f1"
+  ],
+  "mr.course_pct": [
+   63.157895,
+   "f1"
+  ],
+  "mr.mean": [
+   2.466165,
+   "f1"
+  ],
+  "mr.none": [
+   3,
+   "n"
+  ],
+  "mr.none_pct": [
+   2.255639,
+   "f1"
+  ],
+  "mr.psychology_n": [
+   46,
+   "n"
+  ],
+  "mr.psychology_pct": [
+   65.217391,
+   "f1"
+  ],
+  "mr.work_answered": [
+   79,
+   "n"
+  ],
+  "mr.work_asked": [
+   84,
+   "n"
+  ],
+  "mwu.median_a": [
+   62.0,
+   "f2"
+  ],
+  "mwu.median_b": [
+   59.0,
+   "f2"
+  ],
+  "mwu.p": [
+   0.018151,
+   "p"
+  ],
+  "mwu.r": [
+   0.219243,
+   "r2"
+  ],
+  "mwu.u": [
+   3706.5,
+   "f2"
+  ],
+  "null.df": [
+   154.286322,
+   "f2"
+  ],
+  "null.diff": [
+   0.114824,
+   "f2"
+  ],
+  "null.g": [
+   0.139232,
+   "f2"
+  ],
+  "null.high": [
+   0.371688,
+   "f2"
+  ],
+  "null.low": [
+   -0.142039,
+   "f2"
+  ],
+  "null.mean_a": [
+   2.997701,
+   "f2"
+  ],
+  "null.mean_b": [
+   2.882877,
+   "f2"
+  ],
+  "null.n_a": [
+   87,
+   "n"
+  ],
+  "null.n_b": [
+   73,
+   "n"
+  ],
+  "null.p": [
+   0.378567,
+   "p"
+  ],
+  "null.sd_a": [
+   0.828837,
+   "f2"
+  ],
+  "null.sd_b": [
+   0.811044,
+   "f2"
+  ],
+  "null.t": [
+   0.88308,
+   "f2"
+  ],
+  "omega.high": [
+   0.870296,
+   "r2"
+  ],
+  "omega.low": [
+   0.798,
+   "r2"
+  ],
+  "omega.value": [
+   0.841072,
+   "r2"
+  ],
+  "omega_eng.value": [
+   0.833821,
+   "r2"
+  ],
+  "paired.after": [
+   59.275641,
+   "f2"
+  ],
+  "paired.before": [
+   58.185897,
+   "f2"
+  ],
+  "paired.change": [
+   1.089744,
+   "f2"
+  ],
+  "paired.df": [
+   155,
+   "n"
+  ],
+  "paired.dz": [
+   0.119477,
+   "f2"
+  ],
+  "paired.high": [
+   2.532292,
+   "f2"
+  ],
+  "paired.low": [
+   -0.352805,
+   "f2"
+  ],
+  "paired.n": [
+   156,
+   "n"
+  ],
+  "paired.p": [
+   0.137662,
+   "p"
+  ],
+  "paired.t": [
+   1.492266,
+   "f2"
+  ],
+  "reg.adj": [
+   0.060662,
+   "r2"
+  ],
+  "reg.const_b": [
+   38.58529,
+   "f2"
+  ],
+  "reg.const_high": [
+   61.326071,
+   "f2"
+  ],
+  "reg.const_low": [
+   15.844508,
+   "f2"
+  ],
+  "reg.const_p": [
+   0.001014,
+   "p"
+  ],
+  "reg.df1": [
+   3,
+   "n"
+  ],
+  "reg.df2": [
+   149,
+   "n"
+  ],
+  "reg.f": [
+   4.272042,
+   "f2"
+  ],
+  "reg.hours_b": [
+   0.377223,
+   "f2"
+  ],
+  "reg.hours_high": [
+   0.720747,
+   "f2"
+  ],
+  "reg.hours_low": [
+   0.033699,
+   "f2"
+  ],
+  "reg.hours_p": [
+   0.031603,
+   "p"
+  ],
+  "reg.n": [
+   153,
+   "n"
+  ],
+  "reg.p": [
+   0.006318,
+   "p"
+  ],
+  "reg.r2": [
+   0.079202,
+   "r2"
+  ],
+  "reg.sleep_b": [
+   2.437839,
+   "f2"
+  ],
+  "reg.sleep_high": [
+   4.896652,
+   "f2"
+  ],
+  "reg.sleep_low": [
+   -0.020973,
+   "f2"
+  ],
+  "reg.sleep_p": [
+   0.051961,
+   "p"
+  ],
+  "reg.stress_b": [
+   -0.471323,
+   "f2"
+  ],
+  "reg.stress_high": [
+   2.076461,
+   "f2"
+  ],
+  "reg.stress_low": [
+   -3.019107,
+   "f2"
+  ],
+  "reg.stress_p": [
+   0.71522,
+   "p"
+  ],
+  "reg.vif": [
+   1.553318,
+   "f2"
+  ],
+  "rho.n": [
+   160,
+   "n"
+  ],
+  "rho.p": [
+   0.001,
+   "p"
+  ],
+  "rho.r": [
+   -0.30162,
+   "r2"
+  ],
+  "rm.df1": [
+   1.389174,
+   "f2"
+  ],
+  "rm.df2": [
+   41.675232,
+   "f2"
+  ],
+  "rm.epsilon": [
+   0.694587,
+   "r2"
+  ],
+  "rm.eta2": [
+   0.634875,
+   "r2"
+  ],
+  "rm.f": [
+   52.163567,
+   "f2"
+  ],
+  "rm.n": [
+   31,
+   "n"
+  ],
+  "rm.p": [
+   0.0,
+   "p"
+  ],
+  "sleep.max": [
+   8.7,
+   "f1"
+  ],
+  "sleep.mean": [
+   6.945223,
+   "f2"
+  ],
+  "sleep.median": [
+   7.0,
+   "f2"
+  ],
+  "sleep.min": [
+   4.8,
+   "f1"
+  ],
+  "sleep.missing": [
+   3,
+   "n"
+  ],
+  "sleep.n": [
+   157,
+   "n"
+  ],
+  "sleep.q1": [
+   6.4,
+   "f2"
+  ],
+  "sleep.q3": [
+   7.5,
+   "f2"
+  ],
+  "sleep.sd": [
+   0.823645,
+   "f2"
+  ],
+  "stress.max": [
+   5.0,
+   "f2"
+  ],
+  "stress.mean": [
+   3.021458,
+   "f2"
+  ],
+  "stress.median": [
+   3.0,
+   "f2"
+  ],
+  "stress.min": [
+   1.166667,
+   "f2"
+  ],
+  "stress.missing": [
+   0,
+   "n"
+  ],
+  "stress.n": [
+   160,
+   "n"
+  ],
+  "stress.q1": [
+   2.458333,
+   "f2"
+  ],
+  "stress.q3": [
+   3.541667,
+   "f2"
+  ],
+  "stress.sd": [
+   0.785315,
+   "f2"
+  ],
+  "study.business": [
+   54,
+   "n"
+  ],
+  "study.columns": [
+   21,
+   "n"
+  ],
+  "study.engineering": [
+   52,
+   "n"
+  ],
+  "study.online": [
+   78,
+   "n"
+  ],
+  "study.onsite": [
+   82,
+   "n"
+  ],
+  "study.rows": [
+   160,
+   "n"
+  ],
+  "study.social": [
+   54,
+   "n"
+  ],
+  "study.works": [
+   73,
+   "n"
+  ],
+  "study.works_pct": [
+   45.625,
+   "f1"
+  ],
+  "welch.df": [
+   153.724719,
+   "f2"
+  ],
+  "welch.diff": [
+   4.129605,
+   "f2"
+  ],
+  "welch.g": [
+   0.398336,
+   "f2"
+  ],
+  "welch.high": [
+   7.393396,
+   "f2"
+  ],
+  "welch.low": [
+   0.865815,
+   "f2"
+  ],
+  "welch.mean_a": [
+   61.2875,
+   "f2"
+  ],
+  "welch.mean_b": [
+   57.157895,
+   "f2"
+  ],
+  "welch.n_a": [
+   80,
+   "n"
+  ],
+  "welch.n_b": [
+   76,
+   "n"
+  ],
+  "welch.p": [
+   0.013484,
+   "p"
+  ],
+  "welch.sd_a": [
+   10.363267,
+   "f2"
+  ],
+  "welch.sd_b": [
+   10.267168,
+   "f2"
+  ],
+  "welch.t": [
+   2.499579,
+   "f2"
+  ],
+  "wilcoxon.p": [
+   0.151477,
+   "p"
+  ],
+  "wilcoxon.r": [
+   0.133605,
+   "r2"
+  ],
+  "wilcoxon.w": [
+   5103.5,
+   "f2"
+  ],
+  "without.f": [
+   13.865982,
+   "f2"
+  ],
+  "without.n": [
+   159,
+   "n"
+  ]
+ }
+}

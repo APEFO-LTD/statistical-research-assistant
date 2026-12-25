@@ -270,6 +270,13 @@ class Workspace:
         self.client_sets(control, value=value)
         return self.dispatch(control.on_change, SimpleNamespace(control=control, data=value))
 
+    def expand(self, data: str, value: bool = True):
+        """Open (or close) the section ``data`` as the client does: the tile
+        takes its new state, then its ``on_change`` runs."""
+        control = self.find(data, ft.ExpansionTile)
+        self.client_sets(control, expanded=value)
+        return self.dispatch(control.on_change, SimpleNamespace(control=control, data=value))
+
     def type(self, data: str, value: str):
         control = self.find(data, ft.TextField)
         self.client_sets(control, value=value)

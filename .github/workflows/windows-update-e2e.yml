@@ -17,6 +17,8 @@ on:
       - "app.py"
       - "window_guard.py"
       - "app_identity.py"
+      - "brand/**"
+      - "assets/**"
       - "app_paths.py"
       - "user_settings.py"
       - "window_state.py"

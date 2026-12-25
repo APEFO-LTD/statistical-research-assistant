@@ -59,6 +59,8 @@ from typing import Iterable, Sequence
 import numpy as np
 import pandas as pd
 
+from decimals import cell, size
+from figure_numbers import alone, savefig
 from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
 from variable_rules import looks_like_identifier
 
@@ -458,11 +460,11 @@ FLAG_TEXT = {
 }
 
 
-def _coef(quantity: Quantity, digits: int = 2) -> str:
+def _coef(quantity: Quantity, digits: int = 2, write=cell) -> str:
     """Coefficients bounded by 1 without the leading zero (APA)."""
     if not quantity.ok:
         return quantity.text()
-    text = f"{float(quantity.value):.{digits}f}"
+    text = write(float(quantity.value), digits)
     return text.replace("0.", ".", 1) if abs(float(quantity.value)) < 1 else text
 
 
@@ -470,7 +472,7 @@ def _change(quantity: Quantity) -> str:
     if not quantity.ok:
         return quantity.text()
     value = float(quantity.value)
-    return ("+" if value > 0 else "") + _coef(quantity, 3)
+    return ("+" if value > 0 else "") + _coef(quantity, 3, size)
 
 
 # ------------------------------------------------------------------ engine
@@ -674,7 +676,8 @@ def diagnose_items(df: pd.DataFrame, items: Sequence[str], *,
     low, low_source, high, high_source = _bounds(numeric, scale_min, scale_max)
     warnings: list[str] = []
 
-    alpha_ci = dict(ci_low=reliability.ci_low, ci_high=reliability.ci_high, ci_level=0.95,
+    alpha_ci = dict(ci_low=reliability.ci_low, ci_high=reliability.ci_high,
+                    ci_exact=reliability.interval, ci_level=0.95,
                     ci_method="Feldt (F distribution), computed by this program from the "
                               "published formula; bounds rounded to 3 decimals") if ci else {}
     alpha = Quantity("alpha", "Cronbach’s α", float(reliability.alpha),
@@ -888,6 +891,7 @@ def describe_chart(result: ItemDiagnostics) -> str:
             f"without {', '.join(rising) or 'no item'}.")
 
 
+@alone
 def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> bytes:
     """Deterministic PNG: corrected item–total r (negatives hatched and coloured)
     and α if item deleted against the overall α (rising items drawn as
@@ -925,6 +929,7 @@ def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> b
         left.set_xlim(-1.15, 1.15)
         left.set_xlabel("Corrected item–total correlation (item vs. sum of the other items)")
         left.set_yticks(y, labels=names)
+        left.set_ylabel("Item")
         left.invert_yaxis()
         left.grid(axis="x", color=GRID, linewidth=0.6)
         left.set_axisbelow(True)
@@ -978,7 +983,7 @@ def make_item_diagnostics_chart(result: ItemDiagnostics, *, dpi: int = 110) -> b
                     color=INK)
         figure.tight_layout(rect=(0, 0.07, 1, 0.95))
         buffer = BytesIO()
-        figure.savefig(buffer, format="png", dpi=dpi, facecolor="white", metadata={
+        savefig(figure, buffer, format="png", dpi=dpi, facecolor="white", metadata={
             "Software": None, "Title": "Item diagnostics",
             "Description": describe_chart(result)})
     return buffer.getvalue()

@@ -7,9 +7,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import alone, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_correlation_chart(result) -> bytes:
     fig, ax = plt.subplots(figsize=(9, 5.6))
     try:
@@ -79,7 +81,7 @@ def make_correlation_chart(result) -> bytes:
                  fontsize=8.5, va="bottom")
         fig.tight_layout(rect=(0.03, 0.115, 0.98, 0.86))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=115)
+        savefig(fig, buffer, format="png", dpi=115)
         return buffer.getvalue()
     finally:
         plt.close(fig)

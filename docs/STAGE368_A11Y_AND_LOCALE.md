@@ -14,7 +14,7 @@ Flet maps `disabled` correctly (`onPressed: null`, flet 1.1.2 `controls/button.d
 
 **Fix (dff65c8).**
 - A step that cannot open yet is no longer a disabled button. It is text with a lock icon (`wc.locked_step`): no keyboard focus, nothing to invoke, read by Narrator as text.
-- The reason "Choose the form to review first (step 1)." is shown once below the steps.
+- The reason "Choose the form to review first (step 1)." is shown once below the steps (since D52: "Choose first what to review (step 1).").
 - The sticky footer shows Back only after the first step, and Next only when the next step can open. Its caption says what to do first.
 
 **Verified on Windows.** Run 43418623163, packaged program, journey `import-cope-docx`: before the choice there is no step-2 button in the UI Automation tree (`step_2_button_before_choice: false`), and the reason text is shown. All 13 journeys passed in that run. Harness: locked steps are not buttons and cannot be clicked, and there is no Next or Back before the choice (`tests/test_stage36_import_ui.py`).

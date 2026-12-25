@@ -25,6 +25,7 @@ import zipfile
 from pathlib import Path
 
 from packaging.requirements import Requirement
+from packaging.version import Version
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -70,6 +71,16 @@ class LockFileTests(unittest.TestCase):
             name = toolchain.canonical(requirement.name)
             self.assertIn(name, pins, f"{name} of requirements.in is not locked")
             self.assertIn(pins[name].version, requirement.specifier, name)
+
+    def test_no_version_with_a_repaired_weakness_is_locked(self):
+        """The last weak and the first repaired release of each package that
+        had a published weakness in a part the program uses."""
+        repaired = {"pypdf": ("7.1.1", "7.2.0")}    # CVE-2026-150312: memory, a font's table
+        pins = _pins(toolchain.RUNTIME_LOCK)
+        ranges = {toolchain.canonical(r.name): r.specifier for r in _direct(ROOT / "requirements.in")}
+        for name, (weak, first) in repaired.items():
+            self.assertGreaterEqual(Version(pins[name].version), Version(first), name)
+            self.assertNotIn(weak, ranges[name], name)
 
     def test_dev_lock_satisfies_its_inputs(self):
         pins = _pins(toolchain.DEV_LOCK)

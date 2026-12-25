@@ -13,6 +13,7 @@ from tempfile import TemporaryDirectory
 import flet as ft
 import pandas as pd
 
+from decimals import p_value
 from data_loader import (
     load_dataset, load_dataset_with_report, workbook_sheets,
     variable_overview, ImportOptions,
@@ -33,6 +34,7 @@ from apa_figures import (
 from variable_rules import looks_like_identifier
 from descriptive_charts import make_descriptive_chart
 from reliability import analyze_cronbach
+import app_identity
 from reliability_reporting import apa_reliability_report, ALPHA_GUIDE
 from reliability_charts import make_reliability_chart
 from omega_analysis import analyze_omega
@@ -110,6 +112,17 @@ def _mark(startup, phase):
         startup.mark(phase)
 
 
+# What each interface sets on the page for itself; kept apart while one is
+# shown and the other is built (SAI Phase 6).
+PAGE_LOOK = ("on_resize", "theme", "dark_theme", "theme_mode", "bgcolor", "padding",
+             "on_platform_brightness_change")
+
+
+def page_look(page) -> dict:
+    return {name: getattr(page, name, None) for name in PAGE_LOOK
+            if hasattr(page, name) or name != "on_platform_brightness_change"}
+
+
 def start_interface(requested: str | None = None) -> str:
     """The interface shown at start (Stage 37, issue #68): ``requested`` (a
     caller that needs one), else ``SRA_UI`` (tests, support), else the
@@ -122,7 +135,8 @@ def start_interface(requested: str | None = None) -> str:
     return start_interface_override() or load_quietly().get("start_interface")
 
 
-async def main(page: ft.Page, startup=None, *, interface: str | None = None):
+async def main(page: ft.Page, startup=None, *, interface: str | None = None,
+               workspace=None):
     """Build the full interface on ``page``.
 
     The launcher has already shown a splash on the visible window; this
@@ -130,8 +144,16 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
     workspace, or the classic interface when the researcher chose it as the
     start interface (``interface`` overrides both). ``startup`` is an optional
     :class:`startup_diagnostics.StartupTimeline`.
+
+    ``workspace``: a research workspace already shown (SAI Phase 6: the normal
+    start, ``workspace_boot``, builds the classic interface the first time it
+    is opened). The classic interface is then built beside it and connected
+    to it; the page goes on showing the workspace, with its own look.
     """
-    page.title = "Statistical Research Assistant"
+    shown = None
+    if workspace is not None:
+        shown = {**page_look(page), "on_keyboard_event": getattr(page, "on_keyboard_event", None)}
+    page.title = app_identity.DISPLAY_NAME
     # The launcher restores the saved window (window_state); only a page
     # opened without it gets the default size.
     if not getattr(page.window, "width", None):
@@ -156,6 +178,14 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
             font_family="Arial",
             use_material3=True,
         )
+    classic_look = None
+    if workspace is not None:
+        # The build below updates the page several times while the workspace
+        # is on screen: the workspace keeps its own look until
+        # return_to_classic puts this one on.
+        classic_look = page_look(page)
+        for name, value in shown.items():
+            setattr(page, name, value)
     ui_translator = UITranslator()
 
     # The source file stays on the user's computer; no cloud upload.
@@ -2375,18 +2405,18 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
                         f"{p.first} - {p.second}",
                         f"{p.estimate:+.2f}",
                         f"{p.statistic:.2f}",
-                        f"{p.p_adjusted:.3f}" if p.p_adjusted >= 0.001 else "< .001",
+                        p_value(p.p_adjusted) if p.p_adjusted >= 0.001 else "< .001",
                         "Yes" if p.p_adjusted < 0.05 else "No",
                     ] for p in comparisons.pairs
                 ]
             else:
-                headers = ["Pair", "Mean diff.", "95% CI", "p adj.", "Sig."]
+                headers = ["Pair", "Mean diff.", "95% simultaneous CI", "p adj.", "Sig."]
                 data_rows = [
                     [
                         f"{p.first} - {p.second}",
                         f"{p.estimate:+.2f}",
                         f"[{p.ci_low:.2f}, {p.ci_high:.2f}]",
-                        f"{p.p_adjusted:.3f}" if p.p_adjusted >= 0.001 else "< .001",
+                        p_value(p.p_adjusted) if p.p_adjusted >= 0.001 else "< .001",
                         "Yes" if p.p_adjusted < 0.05 else "No",
                     ] for p in comparisons.pairs
                 ]
@@ -2648,7 +2678,7 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
                     f"{pair.before} → {pair.after}",
                     f"{pair.estimate:+.2f}",
                     f"{pair.statistic:.2f}" if pair.statistic is not None else "N/A",
-                    "< .001" if pair.p_holm < .001 else f"{pair.p_holm:.3f}",
+                    "< .001" if pair.p_holm < .001 else p_value(pair.p_holm),
                     "Yes" if pair.p_holm < .05 else "No",
                 ])
             rep_pair_table.controls.append(ft.DataTable(
@@ -2861,12 +2891,7 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
         from project_store import project_data_root
         from workspace_shell import ClassicBridge, WorkspaceApp
 
-        workspace_state["restore"] = {
-            name: getattr(page, name, None)
-            for name in ("on_resize", "theme", "dark_theme", "theme_mode",
-                         "bgcolor", "padding", "on_platform_brightness_change")
-            if hasattr(page, name) or name != "on_platform_brightness_change"
-        }
+        workspace_state["restore"] = page_look(page)
         app = workspace_state["app"]
         if app is None:
             app = WorkspaceApp(
@@ -3088,6 +3113,22 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None):
     )
     ui_translator.apply(ui, preferences.language)
     _mark(startup, "interface_built")
+    if workspace is not None:
+        # The classic look, and what the build set on the page since (its
+        # resize handler), wait for return_to_classic; the workspace keeps
+        # its own until then.
+        built = page_look(page)
+        workspace_state["app"] = workspace
+        workspace_state["restore"] = {
+            name: built[name] if built[name] is not shown.get(name) else classic_look[name]
+            for name in built}
+        for name, value in shown.items():
+            setattr(page, name, value)
+        bridge = workspace.bridge
+        bridge.current_dataset, bridge.adopt_dataset = current_dataset, adopt_dataset
+        bridge.return_to_classic, bridge.open_classic = return_to_classic, open_classic
+        bridge.load_classic = None
+        return
     # Replace the launcher splash with the start interface in a single update.
     if start_interface(interface) == "classic":
         page.controls.clear()

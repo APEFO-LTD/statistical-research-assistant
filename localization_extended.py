@@ -238,7 +238,7 @@ EXTRA_TEXT = {
     "График таблицы сопряжённости"
   ],
   "ANOVA & Kruskal–Wallis": [
-    "ANOVA un Kruskala–Volisa tests",
+    "ANOVA un Kraskela–Volisa tests",
     "ANOVA и критерий Краскела–Уоллиса"
   ],
   "Choose groups, outcome and method": [

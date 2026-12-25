@@ -122,6 +122,33 @@ def text_pdf(pages) -> bytes:
     return stream.getvalue()
 
 
+def pdf_file(objects: list[bytes]) -> bytes:
+    """A PDF of these objects, in their order; the first is the catalog."""
+    out, offsets = [b"%PDF-1.4\n"], []
+    for number, body in enumerate(objects, start=1):
+        offsets.append(sum(len(part) for part in out))
+        out.append(b"%d 0 obj\n" % number + body + b"\nendobj\n")
+    start = sum(len(part) for part in out)
+    out.append(b"xref\n0 %d\n0000000000 65535 f \n" % (len(objects) + 1))
+    out += [b"%010d 00000 n \n" % offset for offset in offsets]
+    out.append(b"trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n"
+               % (len(objects) + 1, start))
+    return b"".join(out)
+
+
+def drawn_pdf(content: str, *, size=(595, 842), rotate: int = 0) -> bytes:
+    """One page with these drawing commands; its font /F1 is Helvetica."""
+    data = content.encode("latin-1")
+    return pdf_file([
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %d %d] /Rotate %d /Contents 4 0 R "
+        b"/Resources << /Font << /F1 5 0 R >> >> >>" % (*size, rotate),
+        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(data), data),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    ])
+
+
 def matrix_text_pdf(items=LIKERT_ITEMS, labels=FREQUENCY_LABELS,
                     codes=("0", "1", "2", "3", "4"), *, split_after=None,
                     spacing: float = 0.09, label_size: float = 8,
@@ -794,15 +821,30 @@ def references_only_pdf(heading: str | None = "References", *, logo: bool = Fals
     return _pdf_pages(page)
 
 
-def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 30) -> bytes:
+# Three questions about the respondent, before a form numbered from 1 again.
+ABOUT_THE_RESPONDENT = ("About You", "1. Your age in full years: ______",
+                        "2. Your year of study: ______", "3. Do you work beside your studies?")
+THANKS = "21. Thank you for your time and your patience."
+ABOUT_THE_DAY = ("Your Day", "1. When do you usually begin to study?",
+                 "2. What helps you to rest?")
+
+
+def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 30,
+                       unprinted=(), above=(), note: str = "", below=()) -> bytes:
     """Text-layer form: ``count`` numbered items, ONE shared 4-point code
-    legend on page 1, printed 1–4 codes on every row; optional references."""
+    legend on page 1, printed 1–4 codes on every row; optional references.
+    ``unprinted``: items that stand there without their number; ``above``:
+    lines before the form; ``note``: a line under its last item; ``below``:
+    lines after the form."""
     statements = strain_statements(count)
     columns = (0.70, 0.77, 0.84, 0.91)
     pages = []
     for start in range(0, count, per_page):
         entries, y = [], 0.95
         if start == 0:
+            for line in above:
+                entries.append((0.08, y, line, 8))
+                y -= 0.024
             entries.append((0.08, y, "Synthetic Daily Strain Form", 12))
             y -= 0.03
             entries.append((0.08, y, f"This synthetic form consists of {count} items.", 8))
@@ -811,9 +853,13 @@ def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 
                                                 in zip("1234", STRAIN_LABELS)), 8))
             y -= 0.03
         for n in range(start, min(start + per_page, count)):
-            entries.append((0.08, y, f"{n + 1}. {statements[n]}", 8))
+            mark = "" if n + 1 in unprinted else f"{n + 1}. "
+            entries.append((0.08, y, mark + statements[n], 8))
             entries += [(x, y, code, 8) for x, code in zip(columns, "1234")]
             y -= 0.028
+        if start + per_page >= count:
+            entries += [(0.08, y - 0.02 - 0.024 * k, line, 8)
+                        for k, line in enumerate([*([note] if note else []), *below])]
         pages.append(entries)
     if references:
         pages.append(_citation_entries(0.93, heading="References"))

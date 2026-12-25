@@ -60,6 +60,8 @@ from typing import Any, Iterable
 import uuid
 import zipfile
 
+import app_identity
+
 SCHEMA_VERSION = 6
 PACKAGE_FORMAT = "sra-project"
 PACKAGE_VERSION = 1
@@ -1372,10 +1374,13 @@ def _safe_member(name: str) -> bool:
     return ".." not in parts and "." not in parts and all(parts)
 
 
-def _read_package(source: Path) -> dict[str, Any]:
-    """Validated contents of a ``.sra`` package: {name: bytes, 'manifest.json': dict}."""
+def _read_package(source: Path, data: bytes | None = None) -> dict[str, Any]:
+    """Validated contents of a ``.sra`` package: {name: bytes, 'manifest.json': dict}.
+
+    ``data`` is the package's content when it was read already (supervisor
+    review, SAI D5: the SHA-256 it records is then of the bytes validated)."""
     try:
-        archive = zipfile.ZipFile(source)
+        archive = zipfile.ZipFile(io.BytesIO(data) if data is not None else source)
     except (OSError, zipfile.BadZipFile) as error:
         raise ProjectFormatError(f"{source.name} is not a project backup: {error}") from error
     with archive:
@@ -1400,7 +1405,9 @@ def _read_package(source: Path) -> dict[str, Any]:
         except ValueError as error:
             raise ProjectFormatError("The backup manifest is unreadable.") from error
         if manifest.get("format") != PACKAGE_FORMAT:
-            raise ProjectFormatError("This file is not a Statistical Research Assistant project backup.")
+            raise ProjectFormatError(
+                f"This file is not a project backup from {app_identity.PRODUCT} or "
+                f"{app_identity.NAME}.")
         if int(manifest.get("format_version", 0)) > PACKAGE_VERSION:
             raise ProjectFormatError("The backup was made by a newer version of the application.")
         try:
@@ -1547,6 +1554,12 @@ class Project:
             detail["task"] = str(task)[:40]
         with self._write() as db:
             _log(db, "ai_request", detail)
+
+    def ai_requests(self) -> int:
+        """How many AI requests that were answered the project has recorded."""
+        with self._db() as db:
+            details = db.execute("SELECT detail FROM events WHERE kind = 'ai_request'").fetchall()
+        return sum(json.loads(row["detail"]).get("outcome", "ok") == "ok" for row in details)
 
     # -------------------------------------------------------- research plan
     def save_plan(self, plan: dict, note: str = "", *,
@@ -2094,14 +2107,19 @@ class Project:
     def record_run(self, run, *, method: str, dataset_id: str | None, roles: dict,
                    options: dict, confirms: dict, confirmations: Iterable[str] = (),
                    levels: dict | None = None, dataset_sha256: str | None = None,
-                   task_id: str | None = None, hypothesis: dict | None = None) -> RunRecord:
+                   task_id: str | None = None, hypothesis: dict | None = None,
+                   groups: dict | None = None, complete: int | None = None) -> RunRecord:
         """Save one completed analysis (an ``analysis_runs.AnalysisRun``).
 
         ``dataset_sha256`` names the dataset version the run was calculated on
         when that is not the current one (a follow-up of an earlier result).
         ``hypothesis`` (Stage 37.0a) is what the plan said, at calculation
         time, about the hypothesis the run tests; it is kept in the
-        provenance and never updated afterwards."""
+        provenance and never updated afterwards. ``groups`` (D36) are the
+        labels of the groups it was calculated with, by variable: another
+        language has to know a name from a word of the program. ``complete``
+        (D40) is the number of rows with a value in every variable: without it
+        a report said less about missing values after a restart."""
         snapshot = _snapshot(hypothesis)
         if dataset_sha256 and dataset_id:
             known = {v["sha256"] for v in self.dataset_versions(dataset_id)}
@@ -2123,6 +2141,10 @@ class Project:
                       "inputs": run.inputs}
         if snapshot is not None:
             provenance["hypothesis"] = snapshot
+        if groups:
+            provenance["groups"] = {name: list(labels) for name, labels in groups.items()}
+        if complete is not None:
+            provenance["complete"] = int(complete)
         with self._write() as db:
             db.execute(
                 "INSERT INTO runs (id, method, section, title, dataset_id, dataset_sha256, roles,"
@@ -2296,6 +2318,33 @@ class Project:
     def scale_register(self) -> dict:
         """The latest saved scales register ({} when none was saved)."""
         return self._latest_event(self.SCALE_REGISTER)
+
+    RESPONSE_SETS = "response_sets"
+
+    def save_response_sets(self, dataset_id: str, register: dict) -> None:
+        """Record the questions with several answers of a dataset (docs D42,
+        ``response_sets.register_json``) as the scales register is: an entry
+        of the activity log, so format 6 is unchanged and a program that does
+        not know the kind ignores it. They belong to one dataset: in another,
+        a column of the same name can be another answer."""
+        self.dataset(dataset_id)
+        with self._write() as db:
+            _log(db, self.RESPONSE_SETS, {**register, "dataset": dataset_id})
+            self._touch(db)
+
+    def response_sets(self, dataset_id: str) -> dict:
+        """The latest saved questions with several answers of a dataset
+        ({}: none yet)."""
+        with self._db() as db:
+            for row in db.execute("SELECT detail FROM events WHERE kind = ? ORDER BY id DESC",
+                                  (self.RESPONSE_SETS,)):
+                try:
+                    detail = json.loads(row["detail"] or "{}")
+                except ValueError:
+                    continue
+                if isinstance(detail, dict) and detail.get("dataset") == dataset_id:
+                    return detail
+        return {}
 
     def _latest_event(self, kind: str) -> dict:
         with self._db() as db:

@@ -118,9 +118,15 @@ refreshed. The CI cache keyed on the lock hash avoids repeated downloads.
 
 `app.py` is the packaged entry point (`--module-name app`). It imports only
 Flet and the standard library, shows a startup screen as soon as the page
-connects, imports `research_app` (pandas, SciPy, statsmodels, pingouin,
-matplotlib) in a background thread and then replaces the startup screen
-with the workspace. `pyproject.toml` configures Flet's native boot screen
+connects, imports the start interface in a background thread and then
+replaces the startup screen with it: `workspace_boot`, the research
+workspace (with pandas; SAI Phase 6, D20), or `research_app`, the classic
+interface (pandas, SciPy, statsmodels, pingouin, matplotlib), when the
+researcher chose it as the start interface. From the workspace, the classic
+interface is imported and built the first time it is opened, and the
+statistical libraries when an analysis or a chart first needs them; the
+first open of the classic interface adds a `classic_interface` line to
+`startup.log`. `pyproject.toml` configures Flet's native boot screen
 (light background, spinner and message) for the interpreter start; it has
 no `[project].dependencies`, so `flet build` still installs
 `requirements.txt`.

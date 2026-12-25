@@ -5,50 +5,60 @@ changes stable assumption keys or numeric calculation values.
 """
 
 METHOD_TEXT = {
-  "descriptive": {
+  "multiple_response": {
     "lv": {
-      "rationale": "Aprakstiet mainīgo atbilstoši apstiprinātajam mērījumu līmenim; aprakstošā statistika nepārbauda cēloņsakarības.",
-      "limitation": "Sadalījums pats par sevi nepierāda cēloņsakarības vai reprezentativitāti."
+      "rationale": "Saskaitiet atbildes uz jautājumu, kurā drīkst izvēlēties vairākas; katrai atbildei norādiet procentus no respondentiem un no visām atbildēm.",
+      "limitation": "Procenti apraksta bāzē iekļautos cilvēkus. Viena cilvēka atbildes nav savstarpēji neatkarīgas, tāpēc parastie biežumu testi tām neder."
     },
     "ru": {
-      "rationale": "Описывайте переменную с учётом подтверждённой шкалы измерения; описательная статистика не проверяет причинность.",
-      "limitation": "Распределение само по себе не доказывает причинность или репрезентативность."
+      "rationale": "Посчитайте ответы на вопрос, где можно выбрать несколько; для каждого ответа укажите процент от респондентов и от всех ответов.",
+      "limitation": "Проценты описывают людей, вошедших в базу. Ответы одного человека не независимы, поэтому обычные критерии для частот к ним не подходят."
+    }
+  },
+  "descriptive": {
+    "lv": {
+      "rationale": "Aprakstiet mainīgo atbilstoši tā apstiprinātajam mērījumu līmenim; aprakstošie grafiki un rādītāji nepārbauda ne cēloņsakarības, ne hipotēzes par grupām.",
+      "limitation": "Sadalījums viens pats nepierāda ne cēloņsakarību, ne reprezentativitāti."
+    },
+    "ru": {
+      "rationale": "Описывайте переменную по её подтверждённому уровню измерения; описательные графики и показатели не проверяют ни причинность, ни гипотезы о группах.",
+      "limitation": "Распределение само по себе не доказывает ни причинность, ни репрезентативность."
     }
   },
   "reliability": {
     "lv": {
-      "rationale": "Novērtējiet vienu konstruktu mērošu punktu iekšējo saskaņotību.",
-      "limitation": "Alfa vai omega nepierāda validitāti vai stabilitāti laika gaitā."
+      "rationale": "Novērtējiet to apgalvojumu iekšējo saskaņotību, kuri paredzēti viena konstrukta mērīšanai.",
+      "limitation": "Alfa un omega nepierāda ne validitāti, ne ticamību atkārtotos mērījumos (test–retest)."
     },
     "ru": {
       "rationale": "Оцените внутреннюю согласованность пунктов, предназначенных для измерения одного конструкта.",
-      "limitation": "Альфа или омега не доказывают валидность либо стабильность во времени."
+      "limitation": "Альфа и омега не доказывают ни валидность, ни ретестовую надёжность."
     }
   },
   "factor": {
     "lv": {
-      "rationale": "Izpētiet EFA kopīgo faktoru struktūru vai PCA kopējās dispersijas komponentes.",
-      "limitation": "Izpētes slodzes nav apstiprinošas faktoru analīzes pierādījums."
+      "rationale": "Izpētiet kovariāciju struktūru (EFA) vai kopējās dispersijas komponentes (PCA); tās atbild uz dažādiem metodoloģiskiem jautājumiem.",
+      "limitation": "Izpētošās analīzes slodzes neapstiprina mērījumu modeli."
     },
     "ru": {
-      "rationale": "Исследуйте общие факторы (EFA) или компоненты общей дисперсии (PCA).",
-      "limitation": "Эксплораторные нагрузки не подтверждают измерительную модель."
+      "rationale": "Исследуйте структуру ковариаций (EFA) или компоненты общей дисперсии (PCA); они отвечают на разные методологические вопросы.",
+      "limitation": "Нагрузки поискового анализа не подтверждают измерительную модель."
     }
   },
   "correlation": {
     "lv": {
-      "rationale": "Novērtējiet saistību starp mainīgajiem: Pīrsons — lineāru, Spīrmens — monotonu rangu saistību.",
+      "rationale": "Novērtējiet divu mainīgo saistību. Pīrsona koeficients attiecas uz lineāru, Spīrmena – uz monotonu rangu saistību.",
       "limitation": "Korelācija nepierāda cēloņsakarību."
     },
     "ru": {
-      "rationale": "Оцените связь переменных: Пирсон — линейную, Спирмен — монотонную ранговую.",
+      "rationale": "Оцените связь двух переменных. Коэффициент Пирсона относится к линейной, Спирмена — к монотонной ранговой связи.",
       "limitation": "Корреляция не доказывает причинность."
     }
   },
   "batch_correlation": {
     "lv": {
-      "rationale": "Saistiet vienu mainīgo ar vairākiem vienā aprēķinā; pāri veido vienu hipotēžu kopu ar norādītu daudzkārtējo salīdzinājumu korekciju.",
-      "limitation": "Korelācijas nav cēloņsakarības pierādījums, un nenozīmīgs pāris nepierāda, ka sakarības nav."
+      "rationale": "Saistiet vienu mainīgo ar vairākiem citiem vienā aprēķinā; pāri veido vienu hipotēžu saimi ar norādītu daudzkārtējo salīdzinājumu korekciju.",
+      "limitation": "Korelācijas nepierāda cēloņsakarību, un nenozīmīgs pāris nepierāda, ka saistības nav."
     },
     "ru": {
       "rationale": "Свяжите одну переменную с несколькими за один запуск; пары образуют одно семейство гипотез с указанной поправкой на множественные сравнения.",
@@ -57,117 +67,117 @@ METHOD_TEXT = {
   },
   "batch_groups": {
     "lv": {
-      "rationale": "Salīdziniet tās pašas grupas vairākos rezultātos vienā aprēķinā; rezultāti veido vienu kopu ar norādītu daudzkārtējo salīdzinājumu korekciju.",
+      "rationale": "Salīdziniet vienas un tās pašas grupas pēc vairākiem rezultāta mainīgajiem vienā aprēķinā; tie veido vienu saimi ar norādītu daudzkārtējo salīdzinājumu korekciju.",
       "limitation": "Grupu atšķirības nepierāda cēloņsakarību; nenozīmīgs rezultāts nepierāda, ka grupas ir vienādas."
     },
     "ru": {
-      "rationale": "Сравните одни и те же группы по нескольким переменным за один запуск; переменные образуют одно семейство с указанной поправкой на множественные сравнения.",
+      "rationale": "Сравните одни и те же группы по нескольким зависимым переменным за один расчёт; они образуют одно семейство с указанной поправкой на множественные сравнения.",
       "limitation": "Различия групп не доказывают причинность; незначимый результат не доказывает, что группы одинаковы."
     }
   },
   "matrix": {
     "lv": {
-      "rationale": "Izpētiet pāru korelācijas, ņemot vērā vairākkārtējus testus un atšķirīgus pāru izlases apjomus.",
-      "limitation": "Siltumkarte nepārbauda cēloņsakarības."
+      "rationale": "Aplūkojiet vairākas pāru korelācijas, ņemot vērā daudzkārtējos salīdzinājumus un to, ka pāriem var būt atšķirīgs izlases apjoms.",
+      "limitation": "Siltumkarte nepārbauda cēloņsakarību struktūru."
     },
     "ru": {
-      "rationale": "Исследуйте попарные корреляции с учётом множественных проверок и размера выборки для каждой пары.",
+      "rationale": "Рассмотрите несколько попарных корреляций с учётом множественных сравнений и того, что размер выборки у пар может различаться.",
       "limitation": "Тепловая карта не проверяет причинную структуру."
     }
   },
   "groups": {
     "lv": {
-      "rationale": "Salīdziniet divas neatkarīgas grupas ar iznākuma skalai atbilstošu testu.",
-      "limitation": "Grupu atšķirības automātiski nenozīmē cēloņietekmi."
+      "rationale": "Salīdziniet divas neatkarīgas grupas ar testu, kas atbilst rezultāta mainīgā skalai.",
+      "limitation": "Atšķirības pašas par sevi nenozīmē cēlonisku efektu."
     },
     "ru": {
       "rationale": "Сравните две независимые группы критерием, соответствующим шкале зависимой переменной.",
-      "limitation": "Различия групп автоматически не означают причинный эффект."
+      "limitation": "Различия сами по себе не означают причинный эффект."
     }
   },
   "paired": {
     "lv": {
-      "rationale": "Salīdziniet divus mērījumus tiem pašiem dalībniekiem.",
-      "limitation": "Individuālas pārmaiņas pašas par sevi nepierāda intervences efektu."
+      "rationale": "Salīdziniet vienu un to pašu dalībnieku divus mērījumus; neatkarīgām izlasēm vajadzīga cita analīze.",
+      "limitation": "Viena cilvēka vērtību izmaiņas pašas par sevi nepierāda iejaukšanās efektu."
     },
     "ru": {
-      "rationale": "Сравните два измерения одних и тех же участников.",
-      "limitation": "Изменения внутри участников сами по себе не доказывают эффект вмешательства."
+      "rationale": "Сравните два измерения одних и тех же участников; для независимых выборок нужен другой анализ.",
+      "limitation": "Изменения значений одного человека сами по себе не доказывают эффект вмешательства."
     }
   },
   "chi": {
     "lv": {
-      "rationale": "Pārbaudiet saistību starp kategoriskiem mainīgajiem pēc novērotajām un sagaidāmajām frekvencēm.",
-      "limitation": "Statistiskā saistība nav cēloņsakarība."
+      "rationale": "Pārbaudiet kategoriālu mainīgo saistību pēc novērotajiem un sagaidāmajiem biežumiem šūnās.",
+      "limitation": "Statistiska saistība nepierāda cēloņsakarību."
     },
     "ru": {
-      "rationale": "Проверьте связь категориальных переменных по наблюдаемым и ожидаемым частотам.",
-      "limitation": "Статистическая связь не является причинностью."
+      "rationale": "Проверьте связь категориальных переменных по наблюдаемым и ожидаемым частотам в ячейках.",
+      "limitation": "Статистическая связь не доказывает причинность."
     }
   },
   "omnibus": {
     "lv": {
-      "rationale": "Salīdziniet vismaz trīs neatkarīgas grupas ar ANOVA vai rangu alternatīvu.",
+      "rationale": "Salīdziniet trīs vai vairāk neatkarīgas grupas ar ANOVA vai rangu testu.",
       "limitation": "Kopējais tests nenorāda, kuras grupas atšķiras."
     },
     "ru": {
-      "rationale": "Сравните три и более независимые группы с ANOVA или ранговой альтернативой.",
-      "limitation": "Общий тест не указывает, какие именно группы различаются."
+      "rationale": "Сравните три или более независимые группы с помощью ANOVA или рангового критерия.",
+      "limitation": "Общий критерий не указывает, какие группы различаются."
     }
   },
   "regression": {
     "lv": {
-      "rationale": "Novērtējiet nosacītas saistības starp kvantitatīvu iznākumu un prediktoriem lineārā modelī.",
-      "limitation": "Izlasē izskaidrotā dispersija nepierāda cēloņsakarību vai ārējo prognozēšanas kvalitāti."
+      "rationale": "Ar lineāru modeli novērtējiet nepārtraukta rezultāta mainīgā un prediktoru nosacītās saistības.",
+      "limitation": "Šajā izlasē izskaidrotā dispersija nenozīmē ne prognozi ārpus izlases, ne cēloņsakarību."
     },
     "ru": {
-      "rationale": "Оцените условную связь количественного исхода с предикторами в линейной модели.",
-      "limitation": "Объяснённая дисперсия в выборке не доказывает причинность или внешнюю прогностическую точность."
+      "rationale": "С помощью линейной модели оцените условные связи непрерывной зависимой переменной с предикторами.",
+      "limitation": "Дисперсия, объяснённая в этой выборке, не означает ни прогноза вне выборки, ни причинности."
     }
   },
   "logistic": {
     "lv": {
-      "rationale": "Modelējiet bināra iznākuma izredzes atbilstoši prediktoriem.",
-      "limitation": "Izredžu attiecība nav riska attiecība; ROC izlasē nav ārējā validācija."
+      "rationale": "Modelējiet skaidri kodēta bināra rezultāta mainīgā nosacītās izredzes.",
+      "limitation": "Izredžu attiecība nav riska attiecība; ROC šajā izlasē nav ārēja validācija."
     },
     "ru": {
-      "rationale": "Моделируйте шансы бинарного исхода в зависимости от предикторов.",
-      "limitation": "Отношение шансов не равно отношению рисков; ROC в выборке не является внешней валидацией."
+      "rationale": "Моделируйте условные шансы явно закодированной бинарной зависимой переменной.",
+      "limitation": "Отношение шансов — не отношение рисков; ROC на этой выборке — не внешняя валидация."
     }
   },
   "ancova": {
     "lv": {
-      "rationale": "Novērtējiet grupu atšķirības, kas koriģētas pēc kovariātu noteiktām vērtībām.",
-      "limitation": "Koriģētie vidējie ir modeļa novērtējumi, nevis neapstrādātie vidējie."
+      "rationale": "Novērtējiet koriģētās grupu atšķirības pie norādītajām kovariātu vērtībām.",
+      "limitation": "Koriģētie vidējie ir modeļa nosacītie novērtējumi, nevis sākotnējie vidējie."
     },
     "ru": {
-      "rationale": "Оцените различия групп после корректировки по значениям ковариат.",
-      "limitation": "Скорректированные средние — модельные оценки, а не исходные средние."
+      "rationale": "Оцените скорректированные различия групп при указанных значениях ковариат.",
+      "limitation": "Скорректированные средние — условные оценки модели, а не исходные средние."
     }
   },
   "repeated": {
     "lv": {
-      "rationale": "Salīdziniet vismaz trīs mērījumus tiem pašiem dalībniekiem.",
-      "limitation": "Atkārtoti novērojumi un laika tendences nepierāda cēloņsakarību."
+      "rationale": "Salīdziniet vienu un to pašu dalībnieku trīs vai vairāk mērījumus.",
+      "limitation": "Atkārtoti novērojumi un izmaiņas laikā pašas par sevi neparāda cēloņsakarību."
     },
     "ru": {
-      "rationale": "Сравните три и более измерения одних и тех же участников.",
-      "limitation": "Повторные наблюдения и временные тенденции сами по себе не доказывают причинность."
+      "rationale": "Сравните три или более измерений одних и тех же участников.",
+      "limitation": "Повторные наблюдения и изменения во времени сами по себе не показывают причинность."
     }
   },
   "linear_model": {
     "lv": {
-      "rationale": "Novērtējiet kvantitatīva iznākuma nosacītās saistības ar kvantitatīviem prediktoriem un kategoriāliem kovariātiem, kas kodēti kā fiktīvie kodi pret norādītām atsauces kategorijām.",
+      "rationale": "Novērtējiet kvantitatīva rezultāta mainīgā nosacītās saistības ar kvantitatīviem prediktoriem un kategoriāliem kovariātiem, kas kodēti ar fiktīvajiem mainīgajiem pret norādītajām atsauces kategorijām.",
       "limitation": "Koeficienti ir saistības pie pārējiem modeļa locekļiem; tie nepierāda cēloņsakarību."
     },
     "ru": {
-      "rationale": "Оцените условные связи количественного исхода с количественными предикторами и категориальными ковариатами, закодированными фиктивными кодами относительно указанных опорных категорий.",
+      "rationale": "Оцените условные связи количественной зависимой переменной с количественными предикторами и категориальными ковариатами, закодированными фиктивными переменными относительно указанных опорных категорий.",
       "limitation": "Коэффициенты — связи при остальных членах модели; они не доказывают причинность."
     }
   },
   "mediation": {
     "lv": {
-      "rationale": "Novērtējiet pētnieka noteikto netiešo ceļu X → M → Y (PROCESS 4. modeļa struktūra) ar procentiļu bootstrap intervālu katram netiešajam efektam.",
+      "rationale": "Novērtējiet pētnieka noteikto netiešo ceļu X → M → Y (PROCESS 4. modeļa struktūra) ar butstrapa procentiļu intervālu katram netiešajam efektam.",
       "limitation": "Netiešais efekts ir nosacītu saistību reizinājums; tas nerāda, ka viens mainīgais maina citu."
     },
     "ru": {
@@ -198,137 +208,149 @@ METHOD_TEXT = {
 }
 
 ASSUMPTION_TEXT = {
+  "Compare each column and its answer with the wording of the questionnaire": {
+    "lv": "Salīdzināt katru kolonnu un tās atbildi ar aptaujas formulējumu",
+    "ru": "Сверить каждый столбец и его ответ с формулировкой в анкете"
+  },
+  "Check what an empty row and a row of “not selected” mean in these data": {
+    "lv": "Pārbaudīt, ko šajos datos nozīmē tukša rinda un rinda, kurā nekas nav izvēlēts",
+    "ru": "Проверить, что в этих данных означают пустая строка и строка, где ничего не выбрано"
+  },
+  "Check who was asked and who did not answer": {
+    "lv": "Pārbaudīt, kam jautājums uzdots un kas neatbildēja",
+    "ru": "Проверить, кому задавали вопрос и кто не ответил"
+  },
   "Confirm categorical, ordinal, or quantitative scale": {
-    "lv": "Pārbaudīt nominālu, ordinālu vai kvantitatīvu skalu",
+    "lv": "Apstiprināt nominālu, ordinālu vai kvantitatīvu skalu",
     "ru": "Подтвердить номинальную, порядковую или количественную шкалу"
   },
   "Inspect missing values and outliers": {
-    "lv": "Pārbaudīt trūkstošās vērtības un ekstrēmos novērojumus",
+    "lv": "Pārbaudīt trūkstošās vērtības un izlēcējus",
     "ru": "Проверить пропуски и выбросы"
   },
   "Check that any grouping is meaningful": {
-    "lv": "Pārbaudīt grupu jēgu pētījuma kontekstā",
-    "ru": "Проверить содержательный смысл групп"
+    "lv": "Pārbaudīt, vai dalījumam grupās ir jēga",
+    "ru": "Проверить, имеет ли смысл деление на группы"
   },
   "Confirm theoretical coherence and dimensionality of items": {
-    "lv": "Pārbaudīt punktu teorētisko vienotību un dimensijas",
-    "ru": "Проверить теоретическую согласованность и размерность пунктов"
+    "lv": "Pārbaudīt apgalvojumu teorētisko vienotību un dimensiju skaitu",
+    "ru": "Проверить теоретическую согласованность пунктов и число измерений"
   },
   "Reverse-score keyed items before estimation": {
-    "lv": "Reversi pārkodēt punktus pirms aprēķina",
-    "ru": "Перекодировать реверсивные пункты до расчёта"
+    "lv": "Pirms aprēķina pārkodēt apgrieztos apgalvojumus",
+    "ru": "Перед расчётом перекодировать обратные пункты"
   },
   "Check missingness, sample size and factor-model assumptions": {
-    "lv": "Pārbaudīt iztrūkstošos datus, izlases apjomu un faktoru modeļa pieņēmumus",
-    "ru": "Проверить пропуски, размер выборки и предпосылки факторной модели"
+    "lv": "Pārbaudīt trūkstošos datus, izlases apjomu un faktoru modeļa pieņēmumus",
+    "ru": "Проверить пропуски, размер выборки и допущения факторной модели"
   },
   "Verify sample adequacy and factorability": {
-    "lv": "Pārbaudīt izlases pietiekamību un faktorizējamību",
-    "ru": "Проверить достаточность выборки и пригодность для факторизации"
+    "lv": "Pārbaudīt, vai izlase ir pietiekama un dati der faktoru analīzei",
+    "ru": "Проверить, достаточна ли выборка и пригодны ли данные для факторного анализа"
   },
   "Review dimensionality, retention and rotation decisions": {
-    "lv": "Pārskatīt dimensiju skaitu, atlasi un rotāciju",
-    "ru": "Проверить число факторов, критерий отбора и вращение"
+    "lv": "Pārskatīt lēmumus par faktoru skaitu, to atlasi un rotāciju",
+    "ru": "Проверить решения о числе факторов, их отборе и вращении"
   },
   "Check measurement level, outliers and interpretation of factors": {
-    "lv": "Pārbaudīt mērījumu līmeni, ekstrēmus un faktoru interpretāciju",
+    "lv": "Pārbaudīt mērījumu līmeni, izlēcējus un faktoru interpretāciju",
     "ru": "Проверить уровень измерения, выбросы и интерпретацию факторов"
   },
   "Confirm measurement levels and independence": {
-    "lv": "Pārbaudīt mērījumu līmeņus un novērojumu neatkarību",
-    "ru": "Подтвердить шкалы измерения и независимость наблюдений"
+    "lv": "Apstiprināt mērījumu līmeņus un novērojumu neatkarību",
+    "ru": "Подтвердить уровни измерения и независимость наблюдений"
   },
   "Inspect scatterplot, outliers and linearity/monotonicity": {
-    "lv": "Pārbaudīt izkliedi, ekstrēmus un linearitāti/monotonitāti",
-    "ru": "Проверить диаграмму рассеяния, выбросы и линейность/монотонность"
+    "lv": "Aplūkot izkliedes diagrammu, izlēcējus un linearitāti/monotonitāti",
+    "ru": "Посмотреть диаграмму рассеяния, выбросы и линейность/монотонность"
   },
   "Check how incomplete pairs were handled": {
-    "lv": "Pārbaudīt nepilnu pāru apstrādi",
-    "ru": "Проверить обработку неполных пар"
+    "lv": "Pārbaudīt, kā apstrādāti nepilnie pāri",
+    "ru": "Проверить, как обработаны неполные пары"
   },
   "Review variable measurement levels": {
     "lv": "Pārskatīt mainīgo mērījumu līmeņus",
-    "ru": "Проверить шкалы переменных"
+    "ru": "Проверить уровни измерения переменных"
   },
   "Confirm measurement levels and independence of observations": {
     "lv": "Apstiprināt mērījumu līmeņus un novērojumu neatkarību",
     "ru": "Подтвердить уровни измерения и независимость наблюдений"
   },
   "Inspect each pair's scatterplot for outliers and non-monotonic patterns": {
-    "lv": "Pārskatīt katra pāra izkliedes diagrammu: izlēcēji un nemonotoni modeļi",
-    "ru": "Просмотреть диаграмму рассеяния каждой пары: выбросы и немонотонные закономерности"
+    "lv": "Katra pāra izkliedes diagrammā pārbaudīt izlēcējus un nemonotonas sakarības",
+    "ru": "На диаграмме рассеяния каждой пары проверить выбросы и немонотонные зависимости"
   },
   "Report raw and adjusted p-values together with the family size": {
-    "lv": "Ziņot neapstrādātās un koriģētās p vērtības kopā ar testu skaitu",
-    "ru": "Сообщать исходные и скорректированные p вместе с числом проверок"
+    "lv": "Norādīt nekoriģētās un koriģētās p vērtības kopā ar saimes lielumu",
+    "ru": "Приводить исходные и скорректированные p-значения вместе с размером семейства"
   },
   "Confirm independent groups and the outcome measurement levels": {
-    "lv": "Apstiprināt neatkarīgas grupas un rezultātu mērījumu līmeņus",
-    "ru": "Подтвердить независимость групп и уровни измерения переменных"
+    "lv": "Apstiprināt, ka grupas ir neatkarīgas, un rezultāta mainīgo mērījumu līmeņus",
+    "ru": "Подтвердить независимость групп и уровни измерения зависимых переменных"
   },
   "Review group sizes: small or unequal groups limit the comparison": {
-    "lv": "Pārskatīt grupu lielumus: mazas vai nevienādas grupas ierobežo salīdzinājumu",
+    "lv": "Pārbaudīt grupu lielumus: mazas vai nevienādas grupas ierobežo salīdzinājumu",
     "ru": "Проверить размеры групп: малые или неравные группы ограничивают сравнение"
   },
   "Report raw and adjusted p-values and the effect-size definitions": {
-    "lv": "Ziņot neapstrādātās un koriģētās p vērtības un efekta lieluma definīcijas",
-    "ru": "Сообщать исходные и скорректированные p и определения размеров эффекта"
+    "lv": "Norādīt nekoriģētās un koriģētās p vērtības un efekta lielumu definīcijas",
+    "ru": "Приводить исходные и скорректированные p-значения и определения размеров эффекта"
   },
   "Inspect missing data and pairwise sample sizes": {
-    "lv": "Pārbaudīt trūkstošos datus un pāru izlases apjomus",
-    "ru": "Проверить пропуски и размеры выборок для пар"
+    "lv": "Pārbaudīt trūkstošos datus un katra pāra izlases apjomu",
+    "ru": "Проверить пропуски и размер выборки каждой пары"
   },
   "Account for multiple testing before confirmatory claims": {
-    "lv": "Ņemt vērā vairākkārtējus testus pirms apstiprinošiem secinājumiem",
-    "ru": "Учесть множественные проверки перед подтверждающими выводами"
+    "lv": "Pirms apstiprinošiem secinājumiem ņemt vērā daudzkārtējos salīdzinājumus",
+    "ru": "Перед подтверждающими выводами учесть множественные сравнения"
   },
   "Confirm independent participants and grouping": {
-    "lv": "Pārbaudīt dalībnieku neatkarību un grupu izveidi",
-    "ru": "Подтвердить независимость участников и группировку"
+    "lv": "Apstiprināt dalībnieku neatkarību un dalījumu grupās",
+    "ru": "Подтвердить независимость участников и деление на группы"
   },
   "Review outcome scale, distributions and outliers": {
-    "lv": "Pārskatīt rezultāta skalu, sadalījumus un ekstrēmus",
-    "ru": "Проверить шкалу исхода, распределения и выбросы"
+    "lv": "Pārbaudīt rezultāta mainīgā skalu, sadalījumus un izlēcējus",
+    "ru": "Проверить шкалу зависимой переменной, распределения и выбросы"
   },
   "Check missingness and variance assumptions where relevant": {
-    "lv": "Pārbaudīt trūkstošās vērtības un dispersijas pieņēmumus",
-    "ru": "Проверить пропуски и предпосылки дисперсий"
+    "lv": "Pārbaudīt trūkstošās vērtības un, ja vajadzīgs, pieņēmumus par dispersijām",
+    "ru": "Проверить пропуски и, где нужно, допущения о дисперсиях"
   },
   "Verify subject-level matching and order of measurements": {
-    "lv": "Pārbaudīt dalībnieku atbilstību un mērījumu secību",
-    "ru": "Проверить соответствие участников и порядок измерений"
+    "lv": "Pārbaudīt, vai abi mērījumi ir no viena dalībnieka, un to secību",
+    "ru": "Проверить, что оба измерения — одного участника, и их порядок"
   },
   "Inspect paired differences and their distribution": {
     "lv": "Pārbaudīt pāru starpības un to sadalījumu",
-    "ru": "Проверить распределение парных разностей"
+    "ru": "Проверить парные разности и их распределение"
   },
   "Check missing pairs and unusual changes": {
     "lv": "Pārbaudīt trūkstošos pārus un neparastas izmaiņas",
     "ru": "Проверить неполные пары и необычные изменения"
   },
   "Confirm nominal/ordinal categories and independent observations": {
-    "lv": "Pārbaudīt nominālas/ordinālas kategorijas un neatkarību",
-    "ru": "Подтвердить категории и независимость наблюдений"
+    "lv": "Apstiprināt nominālas/ordinālas kategorijas un neatkarīgus novērojumus",
+    "ru": "Подтвердить номинальные/порядковые категории и независимость наблюдений"
   },
   "Check expected cell counts and sparse tables": {
-    "lv": "Pārbaudīt sagaidāmās šūnu frekvences un retas kategorijas",
-    "ru": "Проверить ожидаемые частоты и редкие ячейки"
+    "lv": "Pārbaudīt sagaidāmos biežumus šūnās un reti aizpildītas tabulas",
+    "ru": "Проверить ожидаемые частоты в ячейках и редко заполненные таблицы"
   },
   "Consider exact tests when asymptotic assumptions fail": {
-    "lv": "Apsvērt precīzos testus, ja asimptotiskie pieņēmumi nav izpildīti",
-    "ru": "Рассмотреть точные тесты при нарушении асимптотических предпосылок"
+    "lv": "Apsvērt eksaktos testus, ja asimptotiskie pieņēmumi neizpildās",
+    "ru": "Рассмотреть точные критерии, если асимптотические допущения не выполняются"
   },
   "Confirm independence and outcome scale": {
-    "lv": "Pārbaudīt neatkarību un rezultāta skalu",
-    "ru": "Подтвердить независимость и шкалу исхода"
+    "lv": "Apstiprināt neatkarību un rezultāta mainīgā skalu",
+    "ru": "Подтвердить независимость и шкалу зависимой переменной"
   },
   "Inspect group distributions and variance heterogeneity": {
-    "lv": "Pārbaudīt grupu sadalījumus un dispersiju nevienādību",
-    "ru": "Проверить распределения групп и неоднородность дисперсий"
+    "lv": "Pārbaudīt grupu sadalījumus un dispersiju atšķirības",
+    "ru": "Проверить распределения групп и различие дисперсий"
   },
   "Define post-hoc comparison family and adjustment": {
-    "lv": "Definēt post-hoc salīdzinājumu saimi un korekciju",
-    "ru": "Определить семейство пост-хок сравнений и поправку"
+    "lv": "Noteikt post-hoc salīdzinājumu saimi un korekciju",
+    "ru": "Определить семейство post-hoc сравнений и поправку"
   },
   "Inspect linearity, residual patterns and influential observations": {
     "lv": "Pārbaudīt linearitāti, atlikumus un ietekmīgus novērojumus",
@@ -339,44 +361,44 @@ ASSUMPTION_TEXT = {
     "ru": "Проверить независимость, мультиколлинеарность и спецификацию модели"
   },
   "Review heteroskedasticity and missing-data exclusions": {
-    "lv": "Pārskatīt heteroskedasticitāti un datu izslēgšanu",
-    "ru": "Проверить гетероскедастичность и исключённые пропуски"
+    "lv": "Pārbaudīt heteroskedasticitāti un trūkstošo datu dēļ izslēgtās rindas",
+    "ru": "Проверить гетероскедастичность и строки, исключённые из-за пропусков"
   },
   "Verify 0/1 outcome and events per predictor": {
-    "lv": "Pārbaudīt 0/1 iznākumu un notikumu skaitu uz prediktoru",
-    "ru": "Проверить кодировку исхода 0/1 и число событий на предиктор"
+    "lv": "Pārbaudīt rezultāta mainīgā kodējumu 0/1 un notikumu skaitu uz vienu prediktoru",
+    "ru": "Проверить кодирование зависимой переменной 0/1 и число событий на один предиктор"
   },
   "Inspect separation, influential cases and linearity in the logit": {
-    "lv": "Pārbaudīt separāciju, ietekmīgus gadījumus un linearitāti logitā",
-    "ru": "Проверить сепарацию, влиятельные случаи и линейность логита"
+    "lv": "Pārbaudīt pilnīgu atdalīšanu, ietekmīgus gadījumus un linearitāti logit skalā",
+    "ru": "Проверить полное разделение, влиятельные случаи и линейность в шкале логита"
   },
   "Check calibration and external validation separately": {
     "lv": "Atsevišķi pārbaudīt kalibrāciju un ārējo validāciju",
     "ru": "Отдельно проверить калибровку и внешнюю валидацию"
   },
   "Review covariate measurement and group independence": {
-    "lv": "Pārskatīt kovariātu mērījumus un grupu neatkarību",
+    "lv": "Pārbaudīt kovariātu mērījumus un grupu neatkarību",
     "ru": "Проверить измерение ковариат и независимость групп"
   },
   "Check homogeneous slopes or use a justified interaction model": {
-    "lv": "Pārbaudīt slīpumu vienādību vai pamatot mijiedarbības modeli",
-    "ru": "Проверить однородность наклонов или обосновать взаимодействие"
+    "lv": "Pārbaudīt, vai slīpumi ir vienādi, vai lietot pamatotu modeli ar mijiedarbību",
+    "ru": "Проверить, одинаковы ли наклоны, или использовать обоснованную модель с взаимодействием"
   },
   "Inspect residual assumptions and extrapolation": {
     "lv": "Pārbaudīt atlikumu pieņēmumus un ekstrapolāciju",
-    "ru": "Проверить предпосылки остатков и экстраполяцию"
+    "ru": "Проверить допущения об остатках и экстраполяцию"
   },
   "Verify a stable participant across each occasion": {
-    "lv": "Pārbaudīt dalībnieka atbilstību visos mērījumos",
-    "ru": "Проверить соответствие участника во всех измерениях"
+    "lv": "Pārbaudīt, vai katra rinda visās mērījumu reizēs ir viens un tas pats dalībnieks",
+    "ru": "Проверить, что в каждой строке во всех измерениях один и тот же участник"
   },
   "Review missing complete cases and time ordering": {
-    "lv": "Pārskatīt nepilnos gadījumus un laika secību",
-    "ru": "Проверить пропуски и временной порядок"
+    "lv": "Pārbaudīt trūkstošos pilnos gadījumus un mērījumu secību laikā",
+    "ru": "Проверить недостающие полные случаи и порядок измерений во времени"
   },
   "Check sphericity or justified correction for RM ANOVA": {
-    "lv": "Pārbaudīt sfēriskumu vai korekciju atkārtotu mērījumu ANOVA",
-    "ru": "Проверить сферичность или коррекцию ANOVA повторных измерений"
+    "lv": "Pārbaudīt sfēriskumu vai pamatotu korekciju atkārtotu mērījumu ANOVA",
+    "ru": "Проверить сферичность или обоснованную поправку для ANOVA повторных измерений"
   },
   "Check every reference category and the number of cases in each category": {
     "lv": "Pārbaudīt katru atsauces kategoriju un gadījumu skaitu katrā kategorijā",

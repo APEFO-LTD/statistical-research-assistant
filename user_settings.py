@@ -70,6 +70,10 @@ TEXT_SCALES = (90, 100, 110, 125)       # per cent of the design sizes
 DENSITIES = ("comfortable", "compact")
 TYPEFACES = ("segoe", "segoe_variable")
 START_INTERFACES = ("workspace", "classic")
+# SAI Phase 4 (D17): how much each page shows at once. A view preference
+# over the same project, data and results; it is never written into a
+# project file.
+PRESENTATIONS = ("guided", "standard", "expert")
 # Pages the program may remember as "where you were" (workspace routes).
 ROUTES = ("home", "project", "data", "questionnaires", "import", "analyze", "results",
           "reports", "charts", "settings", "help")
@@ -90,6 +94,7 @@ DEFAULTS: dict[str, Any] = {
     "density": "comfortable",
     "typeface": "segoe",
     "start_interface": "workspace",
+    "presentation": "standard",
     "sidebar_expanded": None,      # None: chosen by the window width
     "last_route": "home",
     "last_project": None,
@@ -170,6 +175,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     "density": _in(DENSITIES),
     "typeface": _in(TYPEFACES),
     "start_interface": _in(START_INTERFACES),
+    "presentation": _in(PRESENTATIONS),
     "sidebar_expanded": lambda value: value if isinstance(value, bool) else None,
     "last_route": _in(ROUTES),
     "last_project": lambda value: value if isinstance(value, str) and 0 < len(value) <= 200

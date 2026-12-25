@@ -34,6 +34,7 @@ from test_stage368_acceptance import (  # noqa: E402
     T, accept_levels_in_ui, buttons, create_project_in_ui, folder_of, label, on_screen, open_csv,
 )
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+import workspace_components as wc  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 
 
@@ -87,10 +88,13 @@ class Stage37HypothesisJourneyTests(unittest.TestCase):
                 self.assertTrue(on_screen(ws, T("plan.q.from_project")))
                 self.assertEqual(ws.find("plan-q0-text").label, T("plan.q.text", n=1))
                 ws.type("plan-q0-text", e2e.STAGE37_QUESTION)
-                kind = ws.find("plan-q0-type", ft.Dropdown)
-                self.assertEqual(kind.label, T("plan.q.type"))
-                self.assertEqual([o.text for o in kind.options], e2e.stage37_kinds())
-                ws.choose("plan-q0-type", "relate")
+                # The kinds are buttons (SAI Phase 1, AC-10): one click picks one.
+                kind = ws.find("plan-q0-type")
+                self.assertTrue(on_screen(ws, T("plan.q.type")))
+                self.assertEqual([b.content for b in ws.controls(kind)
+                                  if isinstance(b, ft.Button)], e2e.stage37_kinds())
+                ws.segment("plan-q0-type", "relate")
+                self.assertEqual(wc.chosen(ws.find("plan-q0-type")), "relate")
                 self.assertTrue(on_screen(ws, T("next.add_hypothesis", q=1)))
 
                 # H1: primary, less (one-sided).

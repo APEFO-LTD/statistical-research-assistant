@@ -13,6 +13,7 @@ Rules every component follows (docs/UX_STAGE33_SPEC.md §7):
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import inspect
 from typing import Callable, Iterable
@@ -33,6 +34,7 @@ class Ui:
     corners: str = "windows"
     text_scale: float = 1.0
     typeface: str = tk.DEFAULT_TYPEFACE
+    redraw: Callable[[], None] | None = None     # draws the page again (see given())
 
     def t(self, key: str, **values) -> str:
         return translate(self.language, key, **values)
@@ -98,6 +100,55 @@ def handler(fn: Callable, *args) -> Callable:
     return run
 
 
+class _Left:
+    """A field as the researcher left it: its value is the one given."""
+
+    def __init__(self, control, value):
+        self._control, self.value = control, value
+
+    def __getattr__(self, name):
+        return getattr(self._control, name)
+
+
+def given(ui: Ui, handle: Callable | None) -> Callable | None:
+    """``handle``, the handler of a tick or a choice, with what was given.
+
+    The window shows a tick at once and sends it. A program that is busy
+    with the one before first draws the page as it knew it then: that puts
+    the field back, on the screen too, and a handler that reads
+    ``e.control.value`` finds the old value. The third of three
+    confirmations was lost that way (CI run 51383745323). The event still
+    carries what was given: the handler reads that, and the page is drawn
+    once more, so that the screen says the same.
+
+    Not for typed text: its field can be ahead of the event, with the next
+    letters in it already."""
+    if handle is None:
+        return None
+
+    def as_left(e):
+        value, control = getattr(e, "data", None), getattr(e, "control", None)
+        if value is None or control is None or control.value == value:
+            return None
+        event = copy.copy(e)
+        event.control = _Left(control, value)
+        return event
+
+    if inspect.iscoroutinefunction(handle):
+        async def run(e):
+            event = as_left(e)
+            await handle(event or e)
+            if event is not None and ui.redraw is not None:
+                ui.redraw()
+    else:
+        def run(e):
+            event = as_left(e)
+            handle(event or e)
+            if event is not None and ui.redraw is not None:
+                ui.redraw()
+    return run
+
+
 def heading(ui: Ui, value: str, kind=tk.TYPE_TITLE_S, **kwargs) -> ft.Text:
     return text(ui, value, kind, **kwargs)
 
@@ -117,10 +168,11 @@ def _states(default: str, hovered: str, disabled: str) -> dict:
             ft.ControlState.DISABLED: disabled}
 
 
-def _button_style(ui: Ui, *, kind: str) -> ft.ButtonStyle:
+def _button_style(ui: Ui, *, kind: str, dense: bool = False) -> ft.ButtonStyle:
     shape = ft.RoundedRectangleBorder(radius=ui.radius("control"))
-    padding = ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2)
-    text_style = ft.TextStyle(size=ui.size(14), weight=ft.FontWeight.W_500)
+    padding = ft.Padding.symmetric(horizontal=tk.SPACE_3 - 2 if dense else tk.SPACE_4,
+                                   vertical=tk.SPACE_1 if dense else tk.SPACE_2)
+    text_style = ft.TextStyle(size=ui.size(13 if dense else 14), weight=ft.FontWeight.W_500)
     if kind == "primary":
         return ft.ButtonStyle(
             bgcolor=_states(ui.p.accent, ui.p.accent_hover, ui.p.surface_hover),
@@ -144,26 +196,31 @@ def _button_style(ui: Ui, *, kind: str) -> ft.ButtonStyle:
 
 def button(ui: Ui, label: str, on_click=None, *, kind: str = "secondary",
            icon=None, tooltip: str | None = None, disabled: bool = False,
-           action=None, data=None, key=None, autofocus: bool = False) -> ft.Control:
-    """``autofocus``: the button has the keyboard focus when it first appears
-    (the safe or main answer of a dialog, Stage 37 U11)."""
-    kwargs = dict(content=label, icon=icon, style=_button_style(ui, kind=kind),
-                  tooltip=tooltip, disabled=disabled, height=tk.CONTROL_HEIGHT,
-                  data=data)
+           action=None, data=None, key=None, autofocus: bool = False,
+           dense: bool = False) -> ft.Control:
+    """``dense``: a lower button for a row that stays above the work (steps).
+    ``autofocus``: the button has the keyboard focus when it first appears
+    (the safe or main answer of a dialog, Stage 37 U11). ``action`` is a
+    Flet client action (open a link, copy text, pick files) that runs inside
+    the click; an ``on_click`` given with it still runs afterwards (before
+    SAI Phase 2 it was dropped, so "Report copied" never showed)."""
+    kwargs = dict(content=label, icon=icon, style=_button_style(ui, kind=kind, dense=dense),
+                  tooltip=tooltip, disabled=disabled,
+                  height=tk.DENSE_HEIGHT if dense else tk.CONTROL_HEIGHT, data=data)
     if autofocus:
         kwargs["autofocus"] = True
     if key is not None:
         kwargs["key"] = key
     if action is not None:
         kwargs["action"] = action
-    else:
+    if on_click is not None or action is None:
         kwargs["on_click"] = on_click
     if kind == "quiet":
         return ft.TextButton(**kwargs)
     return ft.Button(**kwargs)
 
 
-def locked_step(ui: Ui, label: str, *, data=None) -> ft.Container:
+def locked_step(ui: Ui, label: str, *, data=None, dense: bool = False) -> ft.Container:
     """A step that cannot be opened yet: text with a lock, not a button.
 
     Stage 36.8 (issue #62): Flutter's Windows accessibility bridge reports
@@ -180,9 +237,10 @@ def locked_step(ui: Ui, label: str, *, data=None) -> ft.Container:
             spacing=tk.SPACE_1, tight=True,
             vertical_alignment=ft.CrossAxisAlignment.CENTER,
         ),
-        height=tk.CONTROL_HEIGHT, border_radius=ui.radius("control"),
-        border=ft.Border.all(1, ui.p.border),
-        padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2),
+        height=tk.DENSE_HEIGHT if dense else tk.CONTROL_HEIGHT,
+        border_radius=ui.radius("control"), border=ft.Border.all(1, ui.p.border),
+        padding=ft.Padding.symmetric(horizontal=tk.SPACE_3 - 2 if dense else tk.SPACE_4,
+                                     vertical=tk.SPACE_1 if dense else tk.SPACE_2),
         data=data,
     )
 
@@ -260,12 +318,20 @@ def card(ui: Ui, content: list[ft.Control], *, title: str | None = None,
 
 
 def page_header(ui: Ui, title: str, subtitle: str | None = None, *,
-                actions: Iterable[ft.Control] = (), badge: ft.Control | None = None) -> ft.Control:
+                actions: Iterable[ft.Control] = (), badge: ft.Control | None = None,
+                stacked: bool = False) -> ft.Control:
+    """``badge`` stands beside the title (the page's Handbook link). With
+    ``stacked`` the actions go below the title instead of beside it: for a
+    page with many of them in a narrow window, where they would squeeze the
+    title into a column one word wide."""
     left = [ft.Row([heading(ui, title, tk.TYPE_TITLE_L)] + ([badge] if badge else []),
                    spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER,
                    wrap=True)]
     if subtitle:
         left.append(text(ui, subtitle, tk.TYPE_BODY_L, color=ui.p.text_secondary))
+    if stacked:
+        return ft.Column([*left, ft.Row(list(actions), spacing=tk.SPACE_2, wrap=True)],
+                         spacing=tk.SPACE_1)
     return ft.Row(
         [ft.Column(left, spacing=tk.SPACE_1, expand=True),
          ft.Row(list(actions), spacing=tk.SPACE_2)],
@@ -291,38 +357,63 @@ def empty_state(ui: Ui, icon, title: str, body: str,
     )
 
 
+TILE_ICON = 32
+
+
 def action_tile(ui: Ui, icon, title: str, body: str, button_label: str, *,
                 on_click=None, action=None, primary: bool = False, data=None,
                 col=None) -> ft.Container:
     return ft.Container(
         content=ft.Column(
-            [ft.Container(ft.Icon(icon, size=24, color=ui.p.accent),
-                          bgcolor=ui.p.accent_subtle, border_radius=ui.radius("control"),
-                          padding=tk.SPACE_2, width=40, height=40,
-                          alignment=ft.Alignment.CENTER),
-             heading(ui, title, tk.TYPE_TITLE_S),
+            [ft.Row([ft.Container(ft.Icon(icon, size=20, color=ui.p.accent),
+                                  bgcolor=ui.p.accent_subtle, border_radius=ui.radius("control"),
+                                  width=TILE_ICON, height=TILE_ICON,
+                                  alignment=ft.Alignment.CENTER),
+                     ft.Container(heading(ui, title, tk.TYPE_TITLE_S), expand=True)],
+                    spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
              text(ui, body, tk.TYPE_BODY, color=ui.p.text_secondary),
-             ft.Container(height=tk.SPACE_1),
              button(ui, button_label, on_click, action=action,
                     kind="primary" if primary else "secondary", data=data)],
-            spacing=tk.SPACE_3, tight=True,
+            spacing=tk.SPACE_2, tight=True,
         ),
         bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
-        border_radius=ui.radius("card"), padding=tk.SPACE_5, col=col,
+        border_radius=ui.radius("card"), padding=tk.SPACE_4, col=col,
         data=f"{data}-tile" if data else None,
     )
 
 
-def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None) -> ft.Container:
-    controls = [caption(ui, label), text(ui, value, tk.TYPE_TITLE_M, selectable=True)]
+def stat(ui: Ui, label: str, value: str, detail: str = "", *, col=None,
+         max_lines: int | None = None, data=None) -> ft.Container:
+    """A summary tile. ``max_lines`` keeps a long value (a file name) to its
+    lines with an ellipsis; the whole value is the tooltip (SAI Phase 1, N6)."""
+    controls = [caption(ui, label), text(ui, value, tk.TYPE_TITLE_M, selectable=True,
+                                         max_lines=max_lines, data=data)]
     if detail:
         controls.append(caption(ui, detail, selectable=True))
     return ft.Container(
         content=ft.Column(controls, spacing=2, tight=True),
         bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"),
         padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_3),
-        col=col,
+        col=col, tooltip=value if max_lines else None,
     )
+
+
+def facts(ui: Ui, pairs: Iterable[tuple[str, str, str | None]], *, data=None) -> ft.Container:
+    """What a page is about, on one line: (label, value, data of the value).
+    Of a long value the beginning and the end are shown; the tooltip has it
+    whole. (Flutter cuts selectable text without an ellipsis.)"""
+    def short(value: str) -> str:
+        return value if len(value) <= 44 else f"{value[:28]}…{value[-15:]}"
+
+    return ft.Container(
+        ft.Row([ft.Row([caption(ui, label),
+                        ft.Container(text(ui, short(value), tk.TYPE_BODY, selectable=True,
+                                          weight=ft.FontWeight.W_600, data=name),
+                                     tooltip=value if short(value) != value else None)],
+                       spacing=tk.SPACE_2, tight=True) for label, value, name in pairs],
+               wrap=True, spacing=tk.SPACE_5, run_spacing=tk.SPACE_1),
+        bgcolor=ui.p.surface_alt, border_radius=ui.radius("card"), data=data,
+        padding=ft.Padding.symmetric(horizontal=tk.SPACE_4, vertical=tk.SPACE_2))
 
 
 def labeled(ui: Ui, label: str, value: str) -> ft.Row:
@@ -424,8 +515,10 @@ def step_card(ui: Ui, number: int, title: str, content: list[ft.Control], *,
 
 def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
               on_change: Callable[[str], None], *, data=None,
-              tooltips: dict[str, str] | None = None, compact: bool = False) -> ft.Control:
-    """Accessible two-to-four way switch built from buttons (keyboard focusable)."""
+              tooltips: dict[str, str] | None = None, compact: bool = False,
+              wrap: bool = False) -> ft.Control:
+    """Accessible two-to-four way switch built from buttons (keyboard focusable).
+    ``wrap``: long options continue on a second line in a narrow window."""
     controls = []
     for key, label in options:
         selected = key == value
@@ -444,10 +537,51 @@ def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
             tooltip=(tooltips or {}).get(key),
         ))
     return ft.Container(
-        content=ft.Row(controls, spacing=tk.SPACE_1, tight=True),
+        content=ft.Row(controls, spacing=tk.SPACE_1, tight=True, wrap=wrap),
         bgcolor=ui.p.surface_alt, border_radius=ui.radius("control") + 2,
         padding=3, data=data,
     )
+
+
+def choice_chips(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
+                 on_change: Callable[[str], None], *, data=None) -> ft.Control:
+    """One choice among a handful of options, all shown at once as buttons
+    that wrap: one click picks one (a dropdown takes two: open, pick). The
+    chosen one is marked by a check and a border, not by colour alone. Built
+    from buttons like :func:`segmented` (each keyboard focusable, named by its
+    text for screen readers); ``label`` names the group above it."""
+    buttons = []
+    for key, text_value in options:
+        selected = key == value
+        buttons.append(ft.Button(
+            content=text_value, data=key, height=34,
+            icon=ft.Icons.CHECK if selected else None,
+            on_click=lambda e, k=key: on_change(k),
+            style=ft.ButtonStyle(
+                bgcolor=ui.p.accent_subtle if selected else ui.p.surface,
+                color=ui.p.on_accent_subtle if selected else ui.p.text,
+                icon_color=ui.p.on_accent_subtle,
+                side=ft.BorderSide(1.5 if selected else 1,
+                                   ui.p.accent if selected else ui.p.border_strong),
+                shape=ft.RoundedRectangleBorder(radius=ui.radius("control")),
+                elevation=0, padding=ft.Padding.symmetric(horizontal=tk.SPACE_3),
+                text_style=ft.TextStyle(
+                    size=ui.size(14),
+                    weight=ft.FontWeight.W_600 if selected else ft.FontWeight.W_500),
+            ),
+        ))
+    return ft.Column([
+        caption(ui, label),
+        ft.Row(buttons, wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2, data=data),
+    ], spacing=tk.SPACE_1, tight=True)
+
+
+def chosen(group: ft.Control) -> str | None:
+    """The key of the option :func:`choice_chips` shows as chosen, or None."""
+    for control in getattr(group, "controls", ()):
+        if isinstance(control, ft.Button) and control.icon == ft.Icons.CHECK:
+            return control.data
+    return None
 
 
 def dropdown(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
@@ -456,7 +590,7 @@ def dropdown(ui: Ui, label: str, options: list[tuple[str, str]], value: str | No
     return ft.Dropdown(
         label=label, value=value, width=width, data=data, disabled=disabled,
         options=[ft.DropdownOption(key=k, text=v) for k, v in options],
-        on_select=on_select, border_radius=ui.radius("control"),
+        on_select=given(ui, on_select), border_radius=ui.radius("control"),
         border_color=ui.p.border_strong, focused_border_color=ui.p.focus,
         text_size=ui.size(14), tooltip=tooltip, dense=False,
     )
@@ -474,13 +608,28 @@ def text_field(ui: Ui, label: str, value: str = "", *, width: int | None = None,
     )
 
 
+def wide(field: ft.Control) -> ft.Row:
+    """A field that takes the width of its card (SAI Phase 1, audit N7): in
+    a card's column a text field without a width keeps a narrow default
+    width; in a row it can expand."""
+    field.expand = True
+    return ft.Row([field], data=f"{getattr(field, 'data', None) or 'field'}-row")
+
+
 def checkbox(ui: Ui, label: str, value: bool = False, on_change=None, *,
              data=None, disabled: bool = False) -> ft.Checkbox:
     return ft.Checkbox(
-        label=label, value=value, on_change=on_change, data=data, disabled=disabled,
+        label=label, value=value, on_change=given(ui, on_change), data=data, disabled=disabled,
         label_style=ft.TextStyle(size=ui.size(14), color=ui.p.text),
         active_color=ui.p.accent, check_color=ui.p.on_accent,
     )
+
+
+def readable(control: ft.Control) -> ft.Row:
+    """A long text among wide content: its lines stay short enough to read
+    (docs D45)."""
+    return ft.Row([ft.Container(control, expand=True, expand_loose=True,
+                                max_width=tk.LINE_MAX_WIDTH)])
 
 
 def section_label(ui: Ui, value: str) -> ft.Text:
@@ -492,17 +641,10 @@ def divider(ui: Ui) -> ft.Divider:
     return ft.Divider(height=1, thickness=1, color=ui.p.border)
 
 
-def constrained(content: ft.Control, max_width: int = tk.CONTENT_MAX_WIDTH) -> ft.Row:
-    """Centre content with a maximum width (long lines stay readable)."""
-    return ft.Row(
-        [ft.Container(content, width=None, expand=True,
-                      constraints=ft.BoxConstraints(max_width=max_width))],
-        alignment=ft.MainAxisAlignment.CENTER,
-    )
-
-
-def expansion_handler(opened: set, key: str):
-    """``on_change`` for an ExpansionTile that records its state in ``opened``."""
+def expansion_handler(opened: set, key: str, on_open: Callable[[], None] | None = None):
+    """``on_change`` for an ExpansionTile that records its state in ``opened``.
+    ``on_open`` is called when the section opens (SAI Phase 6, D26: the page
+    renders the children it builds only while the section is open)."""
 
     def remember(e):
         value = None
@@ -513,17 +655,31 @@ def expansion_handler(opened: set, key: str):
         if value is None:
             value = bool(getattr(e.control, "expanded", key not in opened))
         (opened.add if value else opened.discard)(key)
+        if value and on_open is not None:
+            on_open()
 
     return remember
 
 
-def expansion(ui: Ui, title: ft.Control, controls: list[ft.Control], *, key: str,
-              opened: set, subtitle: ft.Control | None = None, data=None) -> ft.Container:
+def expansion(ui: Ui, title: ft.Control, controls: list[ft.Control] | None = None, *,
+              key: str, opened: set, subtitle: ft.Control | None = None, data=None,
+              build: Callable[[], list[ft.Control]] | None = None,
+              on_open: Callable[[], None] | None = None) -> ft.Container:
     """A collapsible section whose open/closed state lives in ``opened`` (a set
-    the page keeps), so a re-render never closes what the researcher opened."""
+    the page keeps), so a re-render never closes what the researcher opened.
+
+    SAI Phase 6 (D26): with ``build`` the children are built only while the
+    section is open, and ``on_open`` renders the page again when it opens. A
+    page sent to the client is frozen (Issue #80), so the children cannot be
+    added to the shown section in place."""
+    is_open = key in opened
+    if build is not None:
+        controls = build() if is_open else []
     tile = ft.ExpansionTile(
-        title=title, subtitle=subtitle, controls=controls, expanded=key in opened,
-        on_change=expansion_handler(opened, key), bgcolor=ui.p.surface,
+        title=title, subtitle=subtitle, controls=list(controls or []), expanded=is_open,
+        on_change=expansion_handler(opened, key, on_open if build is not None and not is_open
+                                    else None),
+        bgcolor=ui.p.surface,
         collapsed_bgcolor=ui.p.surface, key=key, data=data,
     )
     return ft.Container(tile, border=ft.Border.all(1, ui.p.border),
