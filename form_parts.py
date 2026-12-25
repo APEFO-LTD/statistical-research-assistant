@@ -14,7 +14,9 @@ first list takes the numbers of the others, and their items are lost.
 * a line that names a part ("1. daļa. Par Jums") is a heading
   (:class:`PartHeading`);
 * a short list beside a form, with nothing to answer in it, is no form
-  (:class:`AsideLine`): it is kept out and reported.
+  (:class:`AsideLine`): it is kept out and reported. So is a list that says
+  how to fill the questionnaire in, also under the name of a part, which is
+  then the name of the form after it (docs D52).
 
 A number continues the list that waits for it. Where two lists wait for the
 same number, the lines decide by what they look like: answer cells at their
@@ -60,6 +62,12 @@ _SECOND_LABEL = re.compile(r"\s\d{1,2}\s*[.)]\s*\S")
 # What a line has that waits to be answered in writing or by a tick.
 _ASKS = re.compile(r"[?:]\s*$|_{3,}|\.{5,}|…\s*$|[□☐]|\[\s*\]")
 _COMPLETE = re.compile(r"[.?!:;…)»”\"_]\s*$")
+# The steps of an instruction speak of the statements, the rows, the answers.
+_ABOUT_FILLING_IN = re.compile(
+    r"atbild|apgalvojum|jautājum|\brind|skaitl|\bcipar|variant|\banket|"
+    r"ответ|отвеч|утвержд|вопрос|строк|числ|цифр|вариант|анкет|"
+    r"answer|respon[ds]|statement|question|\brows?\b|\bnumber|option|\bitems?\b", re.I)
+_IN_BRACKETS = re.compile(r"\([^)]*\)")
 # Notes on the scoring belong to the items before them.
 _SCORING = re.compile(r"revers|scor|\bsum\b|summ|apgriez|обратн|сумм|балл", re.I)
 
@@ -377,7 +385,8 @@ class _Lists:
             size = len(found.entries)
             if self._plain(found) and size <= MAX_STEPS and not found.children \
                     and not self._is_introduced(found, after):
-                found.aside = size < form or size < 3 and size < longest
+                found.aside = size < form or size < 3 and size < longest or \
+                    form > 0 and self._instructs(found)
         # What can be answered comes first, then the longer list.
         ranked = sorted(self.parts(), key=lambda x: (self._plain(x) and not self._explained(x),
                                                      -len(x.entries)))
@@ -390,13 +399,22 @@ class _Lists:
     def _is_introduced(self, found: _List, after: _List | None) -> bool:
         """It is named as a part, or its answers are explained above it. An
         explanation above the steps of an instruction is that of the form
-        after them, which has none of its own."""
+        after them, which has none of its own, and so is the name of a part."""
         above = self._lines_above(found)
         if any(isinstance(self.lines[i][1], PartHeading) and self.lines[i][1].is_section
                for i in above):
-            return True
+            return not self._instructs(found)
         return self._explained(found) and not (
             after is not None and self._answered(after) and not self._explained(after))
+
+    def _instructs(self, found: _List) -> bool:
+        """Its entries say how to fill the questionnaire in: most of them speak
+        of the answers, and no answers stand under them. "Your sex (one
+        answer)" is a question."""
+        rows = [self.entries[i] for i in found.entries]
+        speak = sum(bool(_ABOUT_FILLING_IN.search(_IN_BRACKETS.sub("", x.text))) for x in rows)
+        return speak > len(rows) / 2 and all(
+            after.position == x.position + 1 + x.wrapped for x, after in zip(rows, rows[1:]))
 
     def _lines_above(self, found: _List) -> range:
         first = found.entries[0]
@@ -413,12 +431,17 @@ class _Lists:
 
     # -------------------------------------------------------- their places
     def between(self, k: int) -> int:
-        """The first line after entry ``k - 1`` that belongs to entry ``k``."""
+        """The first line after the entry before ``k`` that belongs to entry
+        ``k``. The steps of an instruction between them are no entries: the
+        heading above them is that of the form after them."""
         end = self.entries[k].position
-        if not k:
+        k -= 1
+        while k >= 0 and self.list_of[k] is not None and self.list_of[k].aside:
+            k -= 1
+        if k < 0:
             return 0
-        before = self.entries[k - 1]
-        if self.list_of[k - 1] is not None and self.list_of[k - 1].heading:
+        before = self.entries[k]
+        if self.list_of[k] is not None and self.list_of[k].heading:
             return before.position                  # "2. Your work" is its heading
         lines = range(before.position + 1, end)
         titles = [i for i in lines if self._is_title(i)]

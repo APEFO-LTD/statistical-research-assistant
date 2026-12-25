@@ -291,6 +291,8 @@ class ScientificDocumentReview:
     # Numbered lines that are in no form ((page, text)): the steps of an
     # instruction, and what the reader found no place for.
     asides: tuple[tuple[int, str], ...] = ()
+    # For each of them the form that it stands in, or else after (docs D52).
+    asides_after: tuple[int, ...] = ()
     # Whitespace repairs of a letter-spaced PDF text layer (original text kept).
     spacing_repairs: tuple[SpacingRepair, ...] = ()
     # repeated_choices.ChoiceLayout when answer choices follow every item:
@@ -487,15 +489,24 @@ def _row_without_number(line: str) -> bool:
                 and split_row_tokens(line)[1])
 
 
-def _left_over(lines, instruments, cited) -> list[tuple[int, str]]:
+def _left_over(lines, instruments, cited) -> list[tuple[int, str, int]]:
     """Lines that look like items and are none: numbered lines for which the
-    reader found no place, and rows of a table without item numbers."""
-    known = {(row.page, row.excerpt) for form in instruments for row in form.questions}
-    known.update(cited)
-    found, rows = [], []
+    reader found no place, and rows of a table without item numbers. Each with
+    its page and the form that it stands in, or else after."""
+    items: dict[tuple[int, str], list[int]] = {}
+    for k, instrument in enumerate(instruments):
+        for row in instrument.questions:
+            items.setdefault((row.page, row.excerpt), []).append(k)
+    known = {*items, *cited}
+    found, rows, form = [], [], 0
     above, answered = [], False         # the lines of a row, and whether an item has its cells
     for order, (page, raw) in enumerate(lines):
         line = _clean(getattr(raw, "printed", raw))
+        following = instruments[form + 1:form + 2]
+        if following and (isinstance(raw, PartStart) or line[:75] == following[0].title):
+            form += 1
+        places = items.get((page, line[:300]), items.get((page, line[:240]), ()))
+        form = next((k for k in places if k >= form), form)
         if isinstance(raw, (PartHeading, PartStart, StructuredItemLine, BlockItemLine)) or \
                 _scale_or_legend_line(line):
             above, answered = [], True
@@ -507,11 +518,11 @@ def _left_over(lines, instruments, cited) -> list[tuple[int, str]]:
             if not ((page, line[:300]) in known or (page, line[:240]) in known
                     or len(NUMBER_LABEL.findall(line)) >= 2 or _reference_like(line)) and (
                     len(words) >= 2 or words and _WAITS_FOR_ANSWER.search(line)):
-                found.append((order, page, line[:240]))
+                found.append((order, page, line[:240], form))
         elif _ONLY_CELLS.fullmatch(line) or split_row_tokens(line)[1]:
             row = " ".join([*above, line]) if not starts_anew(line) else line
             if (answered or starts_anew(line)) and len(re.findall(r"[^\W\d_]{2,}", row)) >= 2:
-                rows.append((order, page, row[:240]))
+                rows.append((order, page, row[:240], form))
             above, answered = [], True
         elif starts_anew(line) or not above:
             above = [line] if _FIRST_LETTER.search(line) else []
@@ -519,7 +530,7 @@ def _left_over(lines, instruments, cited) -> list[tuple[int, str]]:
             above.append(line)
     if len(rows) >= 3:
         found += rows
-    return [(page, line) for _, page, line in sorted(found)][:MAX_NON_ITEMS]
+    return [(page, line, form) for _, page, line, form in sorted(found)][:MAX_NON_ITEMS]
 
 
 @dataclass
@@ -2274,7 +2285,8 @@ def parse_scientific_lines(
                 preamble["scale"]["taken"] = True
             if isinstance(raw, TableLine) and preamble["table"] is None:
                 preamble["table"] = len(preamble["lines"])
-            preamble["lines"].append(raw if isinstance(raw, PartHeading) else line)
+            preamble["lines"].append(raw if isinstance(raw, PartHeading) else
+                                     AsideLine(line) if isinstance(raw, AsideLine) else line)
             if not isinstance(raw, (AsideLine, PartHeading)) and re.match(
                     r"^\s*(?:\d{1,3}[.):]\s*.+|\d{1,3}\s{2,}.+)" if isinstance(raw, SureItem) else
                     r"^\s*(?:\d{1,3}[.):]\s+.+|\d{1,3}\s{2,}.+)", numbered_text):
@@ -2379,14 +2391,15 @@ def parse_scientific_lines(
     asides = _left_over(lines, instruments, non_items)
     _explains_answers.cache_clear()                 # nothing of the document is kept
     if asides:
-        pages = ", ".join(str(p) for p in sorted({p for p, _ in asides}))
+        pages = ", ".join(str(p) for p in sorted({p for p, *_ in asides}))
         document_notes.append(f"{len(asides)} line(s) that look like items are in no form (page(s) "
                               f"{pages}); check them against the source.")
     document_notes.append(count_statement(instruments, expected))
     return ScientificDocumentReview(
         source_name, tuple(instruments), tuple(document_notes),
         page_count, image_pages, non_items=tuple(non_items),
-        asides=tuple(asides),
+        asides=tuple((page, line) for page, line, _ in asides),
+        asides_after=tuple(form for *_, form in asides),
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
         title=title_of_all,
     )

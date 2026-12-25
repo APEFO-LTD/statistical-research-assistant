@@ -56,6 +56,7 @@ class PlainHeadingTests(unittest.TestCase):
 
     def test_lines_that_name_nothing(self):
         for line in ("Šī ir izdomāta aptauja.", "Jūsu dzimums:", "Vai Jūs strādājat?",
+                     "Es zvanu draugiem vakarā   1   2   3   4",
                      "1. Par Jums", "Vecums ______", "Nē", "а", "на все вопросы",
                      # They say what to do, or are about the answers.
                      "Отметьте один вариант", "Izvēlieties vienu atbildi", "Choose one answer",
@@ -136,6 +137,71 @@ class DocumentTests(unittest.TestCase):
         self.assertEqual((review.title, titles), ("", ["anketa", "anketa — part 2"]))
         self.assertTrue(all(named_by_its_file(title, "anketa.pdf") for title in titles))
         self.assertFalse(named_by_its_file("Vispārīga informācija", "anketa.pdf"))
+
+
+class StepsUnderANameTests(unittest.TestCase):
+    """The steps of an instruction under the name of a part are no questions,
+    and the name is that of the form after them."""
+
+    STEPS = {
+        "en": ["Read every statement carefully.", "Circle one number in every row.",
+               "Do not think for too long.", "Do not leave out any statement.",
+               "Answer as you feel today."],
+        "lv": ["Izlasiet katru apgalvojumu.", "Apvelciet vienu skaitli katrā rindā.",
+               "Nedomājiet pārāk ilgi.", "Neizlaidiet nevienu apgalvojumu.",
+               "Atbildiet tā, kā jūtaties šodien."],
+        "ru": ["Прочитайте каждое утверждение.", "Обведите одно число в каждой строке.",
+               "Не задумывайтесь надолго.", "Не пропускайте ни одного утверждения.",
+               "Отвечайте так, как чувствуете сегодня."]}
+    PARTS = {"en": ("Part 1. About you", "Part 2. Your rest"),
+             "lv": ("1. daļa. Par Jums", "2. daļa. Jūsu atpūta"),
+             "ru": ("Часть 1. О Вас", "Часть 2. Ваш отдых")}
+
+    def test_in_three_languages(self):
+        for language, texts in self.STEPS.items():
+            title, *plain = TITLES[language]
+            for about, rest in (self.PARTS[language], plain):
+                for many in (1, 2, 3, 5):
+                    steps = [f"{n}. {text}" for n, text in enumerate(texts[:many], 1)]
+                    for above in ([*steps, LEGEND[language]], [LEGEND[language], *steps], steps):
+                        with self.subTest(name=rest, steps=many, first=above[0]):
+                            review = read([title, about, *ABOUT[language], rest, *above,
+                                           *rows(language)])
+                            self.assertEqual([len(x.questions) for x in review.instruments], [2, 4])
+                            self.assertEqual([x.title for x in review.instruments], [about, rest])
+                            self.assertEqual([t for _, t in review.asides], steps)
+                            self.assertEqual(review.asides_after, (1,) * many)
+
+    def test_questions_that_say_how_to_answer_them(self):
+        questions = ["Jūsu dzimums (viena atbilde)", "Jūsu izglītība (viena atbilde)",
+                     "Jūsu nodarbošanās (iespējamas vairākas atbildes)"]
+        hints = ["Jūsu dzimums. Izvēlieties vienu atbildi", "Jūsu darbs. Izvēlieties vienu atbildi",
+                 "Jūsu mājas. Izvēlieties vienu atbildi"]
+        for name, texts, answers in (("in brackets", questions, []),
+                                     ("with answers", hints, ["☐ pirmā", "☐ otrā"])):
+            with self.subTest(name):
+                lines = [line for n, text in enumerate(texts, 1)
+                         for line in (f"{n}. {text}", *answers)]
+                review = read(["1. daļa. Par Jums", *lines, "2. daļa. Jūsu atpūta", LEGEND["lv"],
+                               *rows("lv")])
+                self.assertEqual([len(x.questions) for x in review.instruments], [3, 4])
+                self.assertEqual(review.asides, ())
+
+    def test_the_part_that_a_line_in_no_form_stands_in(self):
+        """The researcher can add it to that part."""
+        about, rest = self.PARTS["lv"]
+        missed = f"9. Es zvanu draugiem vakarā{CELLS}"
+        without = [f"{text}{CELLS}" for text in ("Es lasu grāmatu gultā", "Es klausos mūziku",
+                                                 "Es zvanu draugiem vakarā")]
+        for name, before, after in (("a number that does not follow", [], [missed]),
+                                    ("rows without numbers, before", without, []),
+                                    ("rows without numbers, after", [], without)):
+            with self.subTest(name):
+                review = read([about, *ABOUT["lv"], rest, LEGEND["lv"], *before, *rows("lv"),
+                               *after, "3. daļa. Jūsu diena", *ABOUT["lv"]])
+                self.assertEqual([x.title for x in review.instruments],
+                                 [about, rest, "3. daļa. Jūsu diena"])
+                self.assertEqual(review.asides_after, (1,) * len([*before, *after]))
 
 
 class WordTests(unittest.TestCase):

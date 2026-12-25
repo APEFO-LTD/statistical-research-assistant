@@ -16,7 +16,7 @@ from itertools import islice
 import re
 from typing import Callable, Iterable, Sequence
 
-from form_parts import PartHeading
+from form_parts import AsideLine, PartHeading
 
 LONGEST = 75
 NEAR = 6                    # lines above the first item that are looked at
@@ -47,6 +47,7 @@ _ONE_WORD = re.compile(
     r"anket|aptauj|jautāj|demogr|skala|test|инструмент|анкет|опрос|демогр|шкал|тест|"
     r"questionnaire|survey|inventory|scale|demographics", re.I)
 _ENDS = (".", "?", "!", ":", ",", ";", "…")
+_CELLS = re.compile(r"(?:\s\d{1,2}){2,}\s*$")          # of a row that has no number
 _FINISHED = re.compile(r"[.?!:;…)»”\"]\s*$")
 
 
@@ -71,7 +72,7 @@ def is_plain_heading(line: str, above: str = "", below: str = "") -> bool:
             and first is not None and first.group().isupper()
             and not (next_one is not None and next_one.group().islower())
             and not text.endswith(_ENDS) and not re.match(r"^\W*\d", text)
-            and not re.search(r"[=_|□☐◯○●]|\.{3}", text)
+            and not re.search(r"[=_|□☐◯○●]|\.{3}", text) and not _CELLS.search(text)
             and not is_column_head(text) and not _TELLS.search(text)
             and not _ABOUT_ANSWERS.search(text) and not _is_institution(text)
             and not (len(above) > 60 and not _FINISHED.search(above)))
@@ -83,9 +84,10 @@ def heading_above(lines: Sequence[str], is_title: Callable[[str], bool], *,
     is certainly a title (``is_title``) comes first; ``nearest``: the one that
     stands closest to the items, because the document has several forms, each
     under its own heading. ``table``: how many of the lines stand above the
-    head of the table; what stands under it names some of the rows only."""
+    head of the table; what stands under it names some of the rows only. The
+    steps of an instruction may stand between the heading and the items."""
     near = [(line, i, lines[i - 1] if i else "", "".join(lines[i + 1:i + 2]))
-            for i, line in enumerate(lines)][-NEAR:][::-1]
+            for i, line in enumerate(lines) if not isinstance(line, AsideLine)][-NEAR:][::-1]
     certain = [isinstance(line, PartHeading) or is_title(line) and not _is_institution(line)
                for line, *_ in near]
     plain = [(table is None or i < table) and is_plain_heading(line, above, below)
