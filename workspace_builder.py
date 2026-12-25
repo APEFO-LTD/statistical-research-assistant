@@ -568,7 +568,8 @@ class QuestionnairesPage:
             field = wc.text_field(ui, ui.t("q.find"), self.find, expand=True, data="q-find",
                                   on_change=lambda e: self._set_find(e.control.value or ""))
             field.key, field.dense = "q-find", True
-            head[0].controls.append(field)
+            # A row of its own: beside "Pievienot jautājumu" it had 45 pixels.
+            head.append(ft.Row([field]))
         if wrong or self.only_problems:
             head.append(wc.checkbox(ui, ui.t("q.only_problems"), self.only_problems,
                                     on_change=lambda e: self._set_only(bool(e.control.value)),

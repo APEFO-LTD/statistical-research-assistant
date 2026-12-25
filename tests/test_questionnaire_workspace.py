@@ -319,6 +319,10 @@ class BuildTests(Base):
         questions[6]["prompt"] = ""
         ws, page = self.opened(questions)
         rows = lambda: [c.data for c in ws.find_all("q-item-")]  # noqa: E731
+        field = ws.find("q-find", ft.TextField)
+        self.assertEqual([c.controls for c in ws.controls()
+                          if isinstance(c, ft.Row) and field in c.controls], [[field]],
+                         "a row of its own: beside a long button its label was broken into letters")
         ws.type("q-find", "item 12")
         self.assertEqual(rows(), ["q-item-start", "q-item-11"])
         ws.type("q-find", "")
