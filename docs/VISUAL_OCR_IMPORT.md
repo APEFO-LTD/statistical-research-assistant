@@ -161,7 +161,15 @@ numbers. The importer handles this layout as follows:
   instruction. The lists are told apart by their numbers and by what their
   lines look like before the items are read. A list of its own is a form of
   its own; one that stands inside another is moved after it; answers go to
-  their question; steps beside a form are kept out.
+  their question; steps beside a form are kept out, also under the name of
+  a part (D52), which is then the name of the form after them.
+* **The heading of a form** (`form_titles`, D52) is told by where it stands
+  and by what it does not have, so Latvian and Russian headings are found as
+  English ones are. `review.title` is the title of the whole document.
+* **The parts of a document as one questionnaire** (`joined_parts`, D52).
+  The researcher takes several forms together; each becomes a page with its
+  heading. `ImportSession.together` holds them, `joined_draft()` gives the
+  questions, and the saved review keeps the choice.
 * **Lines in no form** (`review.asides`). Numbered lines, and rows of a table
   without item numbers, that became no item are named with their page.
 * **A line that is no item** is left out with one click (`dropped_items`,

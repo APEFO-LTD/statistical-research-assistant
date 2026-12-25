@@ -1218,9 +1218,47 @@ After D50 a line that the program had wrongly taken for an item could be removed
 
 **Not done**
 
-- Several parts cannot be taken into one draft; each form becomes a draft of its own, as before.
+- Several parts cannot be taken into one draft; each form becomes a draft of its own, as before (they can since D52).
 - The rows of a PDF table without item numbers are named, not read. In Word they are read.
 - Items that are numbered in two levels ("2.1.") are named, not read.
 - A short list of statements without answers or an explanation beside a longer form can be taken for steps. It is named then.
 
 **Pinned by** `tests/test_form_parts.py`, `tests/test_dropped_items.py`, `tests/test_scroll_to_row.py` and the Windows journey *import-parts*.
+
+## D52. The parts of a document as one questionnaire (owner)
+
+Since D51 a questionnaire in parts is read whole, and each part became a draft of its own. The owner asked to put the parts together.
+
+**What was found first.** Each part becomes a page, and the page needs the heading that the part has in the document. The reader knew English headings by their capitals. "Vispārīga informācija" and "Общие сведения" have one capital, as every sentence has, and those parts were called "anketa — part 2". Of 9,794 forms with a heading above them, in 6,000 invented questionnaires, 3,565 had it. So the headings came first.
+
+**Decisions, the headings** (`form_titles.py`, `form_parts.py`)
+
+- **A heading is told by where it stands,** right above the questions, and by what it does not have: a full stop, a number, a blank to fill in, a verb that says what to do. The head of a table, a row with answer cells and "Latvijas Universitāte" are none.
+- **The document has a title too.** It names the questionnaire that the parts make. A document that begins with "About you" has none: a line that is also the heading of the first part is the title only when it alone names a questionnaire ("Aptauja par …"), or when an introduction stands under it.
+- **The steps of an instruction under the name of a part are no form,** and the name is that of the form after them. A plain list is taken for steps when most of its entries speak of the statements, the rows or the answers, and nothing stands under them. "Your sex (one answer)" stays a question.
+- **A heading only names.** No question depends on it. A review that was saved under the former title is restored.
+
+**Decisions, the parts** (`joined_parts.py`)
+
+- **Nothing is joined by itself.** With several forms the page offers one button for all of them. A form can also be reviewed alone, added to another one, or left out. Two forms with mostly the same statements are pointed out: they look like two versions of one instrument, and a study usually takes one of them.
+- **Each part is a page with its heading,** in the order of the document. Every part counts from 1, so its variables and its scale get the number of the page: `import_p2_q001`, `import_p2_s1`. A form that is taken alone keeps the names it had.
+- **Each part keeps its own review:** items compared, corrections, items added and lines left out, its scale, and what is typed and not applied yet. The three confirmations are about the document, so they are given once. A part that is added later opens them again.
+- **The parts stand under each other** in steps 2 and 3, the one under review open. Alt+arrows, F8 and F9 go on into the next part. The status line, which a screen reader reads out, names the part that is entered.
+- **What is still open names its part,** and the last step has a button to it. A questionnaire has at most 200 questions and 20 pages; the page says so before the draft.
+- **A stated number of items** can be that of one part or of all together. A line that is in no form is added to the part that it stands in.
+- **The choice is saved with the review.** A program from before does not know the entry and opens the part that was on screen. A part that reads differently now stays taken, and everything in it is open again.
+- **The source of the draft names the parts.** The questionnaire file (D46) is unchanged.
+
+Two small faults on the way: the search field of the questionnaire builder had 45 pixels beside the button "Pievienot jautājumu", and its label was broken into letters; it has a row of its own now. A scale whose printed words were not read was named "/ / /"; it is named by its codes.
+
+**How well it works.** The 6,000 questionnaires were put together at random from invented blocks in three languages; half of them have the steps of an instruction also under the names of their parts. 8,645 of 9,350 forms have the heading above them, most of the others the title of the document. Of 8,920 steps 343 are read as items (2,280 before), of 100,577 items 129 are lost without a word (143). The parts of 6,271 other questionnaires were joined, 15,100 parts with 106,431 questions and 6,140 reverse items: every question is there once, in its order, on its page, under the heading of its part, with a name of its own, its scale and its direction, and a questionnaire file gives the same back. The 36 whole files and the 79 forms of D50 and D51 are read as before. In the desktop window 66 of 66 moves with Alt+Down through three parts ended with the open item in sight.
+
+**Not done**
+
+- The parts keep the order of the document. Questions can be moved in the builder.
+- The parts of two documents cannot be put together.
+- Two parts with the same answers keep two scales. Nothing says that they measure the same, so the researcher joins them in the builder.
+- A list of steps in a document where nothing shows how the statements are answered is still offered as a form.
+- The rows of a PDF table without item numbers are named, not read, as before.
+
+**Pinned by** `tests/test_form_titles.py`, `tests/test_joined_parts.py` and the Windows journey *import-whole*.
