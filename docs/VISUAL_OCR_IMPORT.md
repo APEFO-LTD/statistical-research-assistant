@@ -163,6 +163,9 @@ numbers. The importer handles this layout as follows:
   its own; one that stands inside another is moved after it; answers go to
   their question; steps beside a form are kept out, also under the name of
   a part (D52), which is then the name of the form after them.
+* **Answers of a question's own** (`repeated_choices`, D52). Where most
+  questions have the same numbered answers, one with more, fewer or other
+  ones is read with its own. On OCR pages a difference is reported.
 * **The heading of a form** (`form_titles`, D52) is told by where it stands
   and by what it does not have, so Latvian and Russian headings are found as
   English ones are. `review.title` is the title of the whole document.

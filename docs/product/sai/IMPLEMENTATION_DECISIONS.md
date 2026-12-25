@@ -1238,6 +1238,11 @@ Since D51 a questionnaire in parts is read whole, and each part became a draft o
 - **The steps of an instruction under the name of a part are no form,** and the name is that of the form after them. A plain list is taken for steps when most of its entries speak of the statements, the rows or the answers, and nothing stands under them. "Your sex (one answer)" stays a question.
 - **A heading only names.** No question depends on it. A review that was saved under the former title is restored.
 
+**Decisions, the questions** (`form_parts.py`, `repeated_choices.py`). Joined parts make it matter in which one a question lands, so that was measured too, and two old faults came out.
+
+- **A question stays in its part.** Part 1, with numbered answers under some of its questions, waited for the next number and took it from part 2. Only numbered answers count as such now, and the line right before says where a list goes on. When a number cannot be read, and its row stands there without one, the list goes on after it, also when another list waits for the next number.
+- **A question keeps its own answers.** Where most questions have the same numbered answers, those with others got the answers of the rest, or lost their last one ("3) I do not know"). Such a question is read with its own answers now; the rest share their scale as before. "(1) yes" and "1 - yes" are read as answers, unless they explain the numbers of a table under them. On scanned pages, where the reading loses answers, a difference is reported and not taken over, as before.
+
 **Decisions, the parts** (`joined_parts.py`)
 
 - **Nothing is joined by itself.** With several forms the page offers one button for all of them. A form can also be reviewed alone, added to another one, or left out. Two forms with mostly the same statements are pointed out: they look like two versions of one instrument, and a study usually takes one of them.
@@ -1251,7 +1256,7 @@ Since D51 a questionnaire in parts is read whole, and each part became a draft o
 
 Two small faults on the way: the search field of the questionnaire builder had 45 pixels beside the button "Pievienot jautājumu", and its label was broken into letters; it has a row of its own now. A scale whose printed words were not read was named "/ / /"; it is named by its codes.
 
-**How well it works.** The 6,000 questionnaires were put together at random from invented blocks in three languages; half of them have the steps of an instruction also under the names of their parts. 8,645 of 9,350 forms have the heading above them, most of the others the title of the document. Of 1,500 more, most of them with a colon after their headings, 2,546 of 2,768 forms have it (401 of 2,882 before). Of 8,920 steps 343 are read as items (2,280 before), of 100,577 items 129 are lost without a word (143). The parts of 6,271 other questionnaires were joined, 15,100 parts with 106,431 questions and 6,140 reverse items: every question is there once, in its order, on its page, under the heading of its part, with a name of its own, its scale and its direction, and a questionnaire file gives the same back. The 36 whole files of D51 and the 79 forms of D50 are read as before. In the desktop window 66 of 66 moves with Alt+Down through three parts ended with the open item in sight.
+**How well it works.** The 6,000 questionnaires were put together at random from invented blocks in three languages; half of them have the steps of an instruction also under the names of their parts. 8,689 of 9,364 forms have the heading above them, most of the others the title of the document. Of 1,500 more, most of them with a colon after their headings, 2,546 of 2,768 forms have it (401 of 2,882 before). Of 8,920 steps 328 are read as items (2,280 before), of 100,577 items 77 are lost without a word (143), and 4 forms mix two parts (147). In 1,400 questionnaires with numbered answers, where some questions have others than the rest, 1,137 had a wrong answer somewhere, and 9 have now. The parts of 6,271 other questionnaires were joined, 15,100 parts with 106,431 questions and 6,140 reverse items: every question is there once, in its order, on its page, under the heading of its part, with a name of its own, its scale and its direction, and a questionnaire file gives the same back. The 36 whole files of D51 and the 79 forms of D50 are read as before. In the desktop window 66 of 66 moves with Alt+Down through three parts ended with the open item in sight. 2,493 random presses, keys and corrections on the page, with the document opened again 112 times between them, left it in order after every one.
 
 **Not done**
 
@@ -1259,6 +1264,7 @@ Two small faults on the way: the search field of the questionnaire builder had 4
 - The parts of two documents cannot be put together.
 - Two parts with the same answers keep two scales. Nothing says that they measure the same, so the researcher joins them in the builder.
 - A list of steps in a document where nothing shows how the statements are answered is still offered as a form.
+- Where numbers cannot be read, the questions around a table inside a part can still get into the form of the table.
 - The rows of a PDF table without item numbers are named, not read, as before.
 
-**Pinned by** `tests/test_form_titles.py`, `tests/test_joined_parts.py` and the Windows journey *import-whole*.
+**Pinned by** `tests/test_form_titles.py`, `tests/test_form_parts.py`, `tests/test_joined_parts.py` and the Windows journey *import-whole*.
