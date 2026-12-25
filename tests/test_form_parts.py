@@ -246,6 +246,61 @@ class ListsInsideAListTests(unittest.TestCase):
                 self.assertEqual([row.question.get("options") for row in rows[:4]], [*answers, None])
                 self.assertEqual(review.asides, ())
 
+    def test_the_next_part_keeps_its_questions(self):
+        """Part 1 has numbered answers under some of its questions. It waited
+        for the next number, and took it from part 2 (docs D52)."""
+        day = ["Why do you cook at home?", "With whom do you live?", "When do you get up?",
+               "How do you go to work?", "What do you read?", "Who calls you in the evening?",
+               "Where do you buy your food?", "How do you spend a free day?"]
+        answers = ["every day", "a few times a week", "almost never"]
+        for first in (3, 4, 6):
+            for under in ((1,), (1, 2), range(1, 9)):
+                lines = ["About You"]
+                for n, question in enumerate(self.QUESTIONS[:first], 1):
+                    lines += [f"{n}. {question}", *(f"{k}) {text}" for k, text in enumerate(
+                        answers if n in under else (), 1))]
+                with self.subTest(questions=first, answers_under=under):
+                    review = read([*lines, "Your Day", *numbered(day)])
+                    self.assertEqual(found(review), [list(enumerate(self.QUESTIONS[:first], 1)),
+                                                     list(enumerate(day, 1))])
+                    self.assertEqual([x.title for x in review.instruments],
+                                     ["About You", "Your Day"])
+
+    def test_the_numbers_go_on_in_the_next_part(self):
+        """Statements 7 to 10 after the questions 1 to 6, one of which has a
+        table under it that ends with 7: the table does not go on as 8."""
+        more = ["I cook at home", "I walk in the park", "I call my parents", "I read a book"]
+        review = read(["Part 1. About you", *numbered(self.QUESTIONS[:3]), LEGEND["en"],
+                       *numbered(STATEMENTS["en"][:7], 1, CELLS), *numbered(self.QUESTIONS[3:6], 4),
+                       "Part 2. Your rest", LEGEND["en"], *numbered(more, 7, CELLS)])
+        self.assertEqual(found(review), [list(enumerate([*self.QUESTIONS[:6], *more], 1)),
+                                         list(enumerate(STATEMENTS["en"][:7], 1))])
+
+    def test_a_number_that_cannot_be_read_beside_a_list_that_waits(self):
+        """Three questions wait for a 4, and in the form after them "3." is
+        lost: "4." belongs to the form all the same."""
+        for language in STATEMENTS:
+            for tail in (CELLS, ""):
+                rows = numbered(STATEMENTS[language], 1, tail)
+                rows[2] = rows[2].partition(". ")[2]
+                first = numbered(ABOUT[language] if tail else STATEMENTS[language][5:8])
+                with self.subTest(language=language, cells=bool(tail)):
+                    review = read([HEADINGS[language][0][0], *first, HEADINGS[language][0][1],
+                                   LEGEND[language], *rows])
+                    self.assertEqual([[n for n, _ in form] for form in found(review)],
+                                     [[1, 2, 3], [1, 2, 4, 5, 6, 7, 8]])
+                    unread, = review.instruments[1].evidence.unread
+                    self.assertEqual((unread.number, unread.text.startswith(STATEMENTS[language][2])),
+                                     (3, True))
+
+    def test_a_question_with_cells_after_a_table(self):
+        """No row without a number stands between, so none is missing: the
+        questions go on."""
+        lines = [*numbered(self.QUESTIONS[:3]), LEGEND["en"],
+                 *numbered(STATEMENTS["en"][:2], 1, CELLS),
+                 f"4. {self.QUESTIONS[3]}{CELLS}", *numbered(self.QUESTIONS[4:7], 5)]
+        self.assertEqual([n for n, _ in found(read(lines))[0]], [1, 2, 3, 4, 5, 6, 7])
+
     def test_a_wrapped_answer_is_whole(self):
         lines = numbered(self.QUESTIONS[:4]) + ["1) I meet them at home and in the evening after",
                                                 "the last lecture", "2) in the city centre"] \
@@ -267,6 +322,81 @@ class ListsInsideAListTests(unittest.TestCase):
                 self.assertEqual(found(review), [list(enumerate(titles, 1))])
                 self.assertTrue(all(len(row.question["options"]) == 4
                                     for row in review.instruments[0].questions))
+
+
+class AnswersOfAQuestionTests(unittest.TestCase):
+    """Most questions have the same numbered answers, and some have others
+    (docs D52). Those got the answers of the rest, or lost their last one."""
+
+    MARKS = ("{}) ", "{}. ", "({}) ", "{} - ")
+    QUESTIONS = {
+        "en": ["Do you work?", "Do you live alone?", "Do you like your studies?",
+               "Do you do sports?", "Do you read books?", "Do you sleep enough?"],
+        "lv": ["Vai Jūs strādājat?", "Vai Jūs dzīvojat viens?", "Vai Jums patīk studijas?",
+               "Vai Jūs sportojat?", "Vai Jūs lasāt grāmatas?", "Vai Jūs guļat pietiekami?"],
+        "ru": ["Работаете ли Вы?", "Живёте ли Вы один?", "Нравится ли Вам учёба?",
+               "Занимаетесь ли Вы спортом?", "Читаете ли Вы книги?", "Достаточно ли Вы спите?"]}
+    USUAL = {"en": ["never", "sometimes", "often"], "lv": ["nekad", "reizēm", "bieži"],
+             "ru": ["никогда", "иногда", "часто"]}
+    MORE = {"en": "I do not know", "lv": "nezinu", "ru": "не знаю"}
+    SEX = {"en": ["male", "female"], "lv": ["vīrietis", "sieviete"], "ru": ["мужской", "женский"]}
+
+    def read_with(self, language: str, mark: str, answers: dict) -> list[tuple[int, list]]:
+        lines = []
+        for n, question in enumerate(self.QUESTIONS[language], 1):
+            lines.append(f"{n}. {question}")
+            lines += [mark.format(k) + text for k, text in
+                      enumerate(answers.get(n, self.USUAL[language]), 1)]
+        review = read(lines)
+        self.assertEqual(review.asides, ())
+        form, = review.instruments
+        self.assertEqual([row.question["prompt"] for row in form.questions],
+                         self.QUESTIONS[language])
+        return [(row.number, row.question.get("options")) for row in form.questions]
+
+    def test_one_question_has_other_answers(self):
+        for language, usual in self.USUAL.items():
+            for name, other in (("one more", [*usual, self.MORE[language]]),
+                                ("fewer", usual[:2]), ("its own", self.SEX[language])):
+                for mark in self.MARKS:
+                    for at in (1, 4, 6):
+                        with self.subTest(language=language, answers=name, mark=mark, question=at):
+                            found_ = self.read_with(language, mark, {at: other})
+                            self.assertEqual(found_, [(n, other if n == at else usual)
+                                                      for n in range(1, 7)])
+
+    def test_two_sets_of_answers(self):
+        more = [*self.USUAL["en"], self.MORE["en"]]
+        yes_no = ["yes", "no"]
+        for mark in self.MARKS:
+            for name, answers in (("more, and yes or no", {1: self.SEX["en"], 3: yes_no, 5: more}),
+                                  ("half of them", {2: yes_no, 4: yes_no, 6: yes_no}),
+                                  ("each its own", {1: yes_no, 2: self.SEX["en"], 3: more})):
+                with self.subTest(mark=mark, answers=name):
+                    self.assertEqual(self.read_with("en", mark, answers),
+                                     [(n, answers.get(n, self.USUAL["en"])) for n in range(1, 7)])
+
+    def test_the_others_still_share_their_scale(self):
+        lines = []
+        for n, question in enumerate(self.QUESTIONS["en"], 1):
+            answers = self.SEX["en"] if n == 1 else self.USUAL["en"]
+            lines += [f"{n}. {question}", *(f"{k}) {text}" for k, text in enumerate(answers, 1))]
+        form, = read(lines).instruments
+        scale, = form.schemes
+        self.assertEqual((scale.labels, scale.items), (tuple(self.USUAL["en"]), (2, 3, 4, 5, 6)))
+        self.assertIsNone(form.questions[0].scheme_id)
+
+    def test_the_words_of_a_scale_above_the_statements(self):
+        """Marked as answers are, on lines of their own: they stay its words,
+        also under a question that the table belongs to."""
+        words = ["never", "rarely", "often", "always"]
+        for mark in ("({}) ", "{} - "):
+            legend = [mark.format(k) + word for k, word in enumerate(words, 1)]
+            with self.subTest(mark):
+                review = read([*numbered(ListsInsideAListTests.QUESTIONS[:5]), *legend,
+                               *numbered(STATEMENTS["en"], 1, CELLS)])
+                self.assertEqual([len(form.questions) for form in review.instruments], [5, 8])
+                self.assertIsNone(review.instruments[0].questions[4].question.get("options"))
 
 
 class WordTableTests(unittest.TestCase):

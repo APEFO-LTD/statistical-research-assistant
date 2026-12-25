@@ -23,6 +23,7 @@ from binary_responses import (
 )
 from form_parts import (
     AsideLine, PartHeading, PartStart, Reading, SureItem, TableLine, arrange, is_part_heading,
+    marked_answers,
 )
 from form_titles import document_title, heading_above, is_column_head, title_of_the_whole
 from item_numbers import (
@@ -1418,7 +1419,7 @@ def parse_scientific_lines(
     # Numbers a font or a scan has spoiled (D50), every numbered list in its
     # place (D51), and where the numbers of a list go on.
     lines = arrange(
-        restore_numbers(lines, is_reference=_no_item, stated=stated),
+        restore_numbers(marked_answers(lines, _has_cells), is_reference=_no_item, stated=stated),
         Reading(_reference_like, _has_cells, _title_line, _scale_or_legend_line, _closes), stated)
     goes_on = running_on(item_positions(lines, is_reference=_no_item), stated)
     printed = _item_lines(lines)

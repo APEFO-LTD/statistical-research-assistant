@@ -46,6 +46,7 @@ _APOSTROPHES = str.maketrans({"ʼ": "'", "’": "'", "‘": "'", "`": "'", "´":
 _CODE = re.compile(r"^[(\[]?\s*(\d{1,2})\s*[)\].:]?$")
 _CODE_LABEL = re.compile(r"^[(\[]?\s*(\d{1,2})\s*(?:[)\].:=]|[-–—](?=\s))?\s+(\S.*)$")
 _INLINE_ITEM = re.compile(r"^[(\[]?\s*(\d{1,3})\s*(?:[)\].:,]\s*|\s+)(\S.*)$")
+_WAITS = re.compile(r"[?:]\s*$|_{3,}|\.{5,}|[□☐]")       # a question or a field to fill in
 _CIRCLED_LEAD = re.compile(r"^([①-⑳⓪⓵-⓾❶-➓])\s*(.*)$")
 
 
@@ -269,7 +270,9 @@ def _template(reader: _Reader, fuzzy: bool) -> ChoiceBlock | None:
         return None
     for size in range(MAX_CATEGORIES, 1, -1):
         long_enough = [(i, cats[:size]) for i, cats in candidates if len(cats) >= size]
-        if len(long_enough) < MIN_REPEATS:
+        # OCR loses codes, so there the longest block that repeats is the
+        # common one; in a text layer it is that of at least half of them.
+        if len(long_enough) < max(MIN_REPEATS, 0 if fuzzy else len(candidates) / 2):
             continue
         # Per-category consensus: the most frequent spelling (OCR: the most
         # frequent group of near-identical spellings) of every label.
@@ -325,7 +328,8 @@ def _read_block(reader: _Reader, i: int, template: ChoiceBlock, fuzzy: bool):
         return None
     labels, j = [], i
     for k, code in enumerate(codes):
-        if j >= reader.n or reader.code_at(j) != code:
+        if j >= reader.n or reader.code_at(j) != code or not fuzzy and k and (
+                _is_next_question(reader, i, j, template.labels[k])):
             if k >= 2:  # a shortened copy of the block
                 break
             return None
@@ -380,14 +384,70 @@ def _read_block(reader: _Reader, i: int, template: ChoiceBlock, fuzzy: bool):
     return block, tuple(deviations)
 
 
+def _is_next_question(reader: _Reader, first: int, i: int, target: str) -> bool:
+    """Line ``i`` has the number of the next answer after those from line
+    ``first`` on, and is the next question: "3. Do you work?" after "1) yes",
+    "2) no"."""
+    label = reader.pairs[i][1] if reader.pairs[i] else ""
+    return bool(label) and _similar(label, target) < 0.8 and (
+        label.endswith("?") or _mark(reader.text[i]) != _mark(reader.text[first]))
+
+
+def _mark(line: str) -> str:
+    """What stands around the number: "3)" and "3." are marked differently."""
+    match = re.match(r"^([(\[]?)\s*\d{1,3}\s*([)\].:=–—-]?)", line.strip())
+    return match[1] + match[2] if match else ""
+
+
+def _end_of_answers(reader: _Reader, block: ChoiceBlock, back: int, number: int) -> int:
+    """Where the answers of question ``number`` (on line ``back``) end: it can
+    have more of them than the others, such as "3) I do not know"."""
+    code, answers = int(block.codes[-1]) + 1, _mark(reader.text[block.start])
+    end = block.end
+    while (end < reader.n and reader.pairs[end] is not None
+           and reader.pairs[end][0] == code + end - block.end
+           and _mark(reader.text[end]) == answers and _label_like(reader.pairs[end][1])):
+        end += 1
+    # Marked as the questions are, one of these lines can be the next question.
+    following = block.end + number + 1 - code
+    if (_mark(reader.text[back]) == answers and block.end <= following < end
+            and not (end < reader.n and reader.code_at(end) == number + 1)):
+        return following
+    return end
+
+
+def _is_like(block: ChoiceBlock, template: ChoiceBlock) -> bool:
+    """A copy of the common answers, with a word printed differently maybe."""
+    return block.size == template.size and any(
+        _similar(label, target) >= 0.8 for label, target in zip(block.labels, template.labels))
+
+
+def _with_other_answers(read, template: ChoiceBlock, fuzzy_pages: set) -> set[int]:
+    """The numbers of the questions that do not share their answers: they
+    have more or fewer than the common ones, or others that no second question
+    has. OCR loses and garbles answers, so on its pages only more of them
+    count; the differences are reported there."""
+    others = {item.number for _, end, item in read if end > item.block.end or (
+        item.page not in fuzzy_pages and item.block.size != template.size)}
+    shared: dict[tuple, list[int]] = {}
+    for _, _, item in read:
+        if item.number not in others:
+            shared.setdefault(template.key if _is_like(item.block, template) else item.block.key,
+                              []).append(item.number)
+    pages = {item.number: item.page for _, _, item in read}
+    return others | {numbers[0] for numbers in shared.values()
+                     if len(numbers) == 1 and pages[numbers[0]] not in fuzzy_pages}
+
+
 def _is_another_list(labels: list[str], template: ChoiceBlock) -> bool:
     """Numbered lines that are no copy of the answer choices, but questions
     or steps of an instruction: none reads like the choice of its number, and
-    they are sentences ("1. How many hours do you sleep?")."""
+    they are sentences or wait for an answer ("1. Do you work?", "2. Your
+    age: ____")."""
     if any(_similar(label, target) >= 0.5 for label, target in zip(labels, template.labels)
            if label or target):
         return False
-    return any(label.endswith("?") or len(label.split()) > MAX_LABEL_WORDS for label in labels)
+    return any(_WAITS.search(label) or len(label.split()) > MAX_LABEL_WORDS for label in labels)
 
 
 def segment_repeated_choices(
@@ -398,8 +458,9 @@ def segment_repeated_choices(
     Returns the new ``(page, line)`` list — every detected item becomes a
     :class:`BlockItemLine` — and the :class:`ChoiceLayout`, or the input
     unchanged and ``None`` when no block repeats after at least three items.
-    ``fuzzy_pages`` (OCR pages) tolerate small label differences, which are
-    still reported.
+    A question with other answers than the common ones becomes a line with its
+    own answers under it ("☐ yes"). ``fuzzy_pages`` (OCR pages) tolerate small
+    label differences, which are still reported.
     """
     reader = _Reader(lines)
     if reader.n < 3 * MIN_REPEATS:
@@ -421,7 +482,7 @@ def segment_repeated_choices(
     if len(blocks) < MIN_REPEATS:
         return lines, None
 
-    items, spans = [], []
+    read: list[tuple[int, int, BlockItem]] = []         # its first line, and that after it
     previous_end, previous_number = 0, 0
     numbered = 0
     for block, deviations in blocks:
@@ -438,7 +499,7 @@ def segment_repeated_choices(
             break
         if start is None:
             prompt_lines = [k for k in segment if reader.text[k]][-3:]
-            if not items or not prompt_lines:
+            if not read or not prompt_lines:
                 previous_end = block.end
                 continue  # cannot anchor an unnumbered first item safely
             back, number, rest, kind = prompt_lines[0], previous_number + 1, "", "inferred"
@@ -460,22 +521,32 @@ def segment_repeated_choices(
                          "inferred from the order — check the source.")
         if len(body) > 1:
             notes.append(f"Prompt joined from {len(body)} wrapped source lines.")
-        items.append(BlockItem(number, prompt, reader.pages[back], excerpt, block,
-                               kind, len(body), deviations, tuple(notes)))
-        spans.append((back, block.end))
-        previous_end, previous_number = block.end, number
+        end = _end_of_answers(reader, block, back, number)
+        read.append((back, end, BlockItem(number, prompt, reader.pages[back], excerpt, block,
+                                          kind, len(body), deviations, tuple(notes))))
+        previous_end, previous_number = end, number
     # Most items must carry a printed number; OCR often misreads small item
     # numbers, so OCR text needs fewer (the rest are inferred and flagged).
-    if len(items) < MIN_REPEATS or numbered < (0.3 if fuzzy else 0.6) * len(items):
+    if len(read) < MIN_REPEATS or numbered < (0.3 if fuzzy else 0.6) * len(read):
         return lines, None
+    others = _with_other_answers(read, template, fuzzy_set)
+    items = [item for _, _, item in read if item.number not in others]
 
     out: list[tuple[int, str]] = []
     cursor = 0
-    for item, (begin, end) in zip(items, spans):
+    for begin, end, item in read:
         out.extend(lines[cursor:begin])
-        out.append((item.page, BlockItemLine(item)))
+        if item.number in others:
+            answers = [*item.block.labels, *(printed_label(reader.pairs[k][1])
+                                             for k in range(item.block.end, end))]
+            out.append((item.page, f"{item.number}. {item.prompt}"))
+            out.extend((item.page, f"☐ {text}") for text in answers)
+        else:
+            out.append((item.page, BlockItemLine(item)))
         cursor = end
     out.extend(lines[cursor:])
+    if not items:
+        return out, None
     issues = []
     differing = [item.number for item in items if item.deviations]
     if differing:

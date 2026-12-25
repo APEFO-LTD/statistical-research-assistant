@@ -59,6 +59,8 @@ _LETTER = re.compile(r"[^\W\d_]{2}")
 # "a) yes", "☐ yes", "– yes": an answer under a question.
 _ANSWER = re.compile(r"^\s*(?:[^\W\d_][.)]|[□☐◯○●◻▢•–-]|\[\s*\])\s*[^\W_]")
 _SECOND_LABEL = re.compile(r"\s\d{1,2}\s*[.)]\s*\S")
+# "(1) yes", "1 - yes": an answer, or what the numbers of a scale mean.
+_MARKED = re.compile(r"^\s*(?:(\()(\d{1,2})\)|(\d{1,2})\s*[-–—](?=\s))\s*(\S.*)$")
 # What a line has that waits to be answered in writing or by a tick.
 _ASKS = re.compile(r"[?:]\s*$|_{3,}|\.{5,}|…\s*$|[□☐]|\[\s*\]")
 _COMPLETE = re.compile(r"[.?!:;…)»”\"_]\s*$")
@@ -153,6 +155,11 @@ class _List:
     children: list["_List"] = field(default_factory=list)
 
 
+def _most_looks(entries: list[_Entry]) -> list:
+    """What most of the entries look like (the first one where none does)."""
+    return [max(values, key=values.count) for values in zip(*(x.look for x in entries))]
+
+
 class _Lists:
     """The numbered lists of a document and what each of them is."""
 
@@ -229,13 +236,45 @@ class _Lists:
             waiting = self._waiting.get(value, [])[-_RECENT:]
             if waiting:
                 found = max(waiting, key=lambda x: (self._likeness(x, k), x.entries[-1]))
-                self._waiting[value].remove(found)
+                found = self._list_with_a_gap(k, gap, found) or found
+                self._waiting[self._next_value(found)].remove(found)
                 return self._add(found, k)
             if value == entry.value and (value <= 1 or not self.lists
                                          or value == 2 and self._goes_on(k, 2)):
                 self.lists.append(_List([]))
                 return self._add(self.lists[-1], k)
         return None
+
+    def _list_with_a_gap(self, k: int, gap: int, found: _List) -> _List | None:
+        """The list right before entry ``k``, when numbers of it cannot be
+        read and ``found`` waits for this one: three questions about the
+        respondent wait for 4, and in the form after them "3." is lost. The
+        rows without a number stand between."""
+        last = self.list_of[k - 1] if k else None
+        if last is None or last is found or last.group is not None:
+            return None
+        missing = self.entries[k].value - self._next_value(last)
+        if not 0 < missing <= gap or self._rows_without_number(k) < missing:
+            return None
+        alike = lambda x: sum(a == b for a, b in zip(self._usual_look(x), self.entries[k].look))
+        return last if alike(last) >= alike(found) else None
+
+    def _rows_without_number(self, k: int) -> int:
+        """Lines between entry ``k`` and the one before it that can be items:
+        with cells where that one has them."""
+        before = self.entries[k - 1]
+        between = range(before.position + 1 + before.wrapped, self.entries[k].position)
+        if before.answered:
+            return sum(self.reading.has_cells(self._text(i)) for i in between)
+        return sum(starts_anew(text) and not (
+            _ANSWER.match(text) or self.reading.is_scale(text) or self._is_title(i))
+            for i, text in ((i, self._text(i)) for i in between))
+
+    def _next_value(self, found: _List) -> int:
+        return self.entries[found.entries[-1]].value + 1
+
+    def _usual_look(self, found: _List) -> list:
+        return _most_looks([self.entries[i] for i in found.entries[-_RECENT:]])
 
     def _add(self, found: _List, k: int) -> _List:
         found.entries.append(k)
@@ -257,21 +296,15 @@ class _Lists:
             if entry.value != following[-1].value + 1:
                 break
             following.append(entry)
-        rows = [self.entries[i] for i in found.entries[-_RECENT:]]
-
-        def most(entries: list[_Entry], index: int):
-            values = [x.look[index] for x in entries]
-            return max(values, key=values.count)        # the first one if none is
-
-        points = 0
-        for index in range(3):
-            usual = most(rows, index)
-            if self.entries[k].look[index] == usual:
-                points += 4
-            elif most(following, index) == usual:
-                points += 2
-        if found.entries[-1] == k - 1:                  # nothing stands between
-            points += 3
+        # Where nothing stands between, the entry before it says it too: the
+        # questions of part 1 can go on as statements in part 2.
+        next_to_it = found.entries[-1] == k - 1
+        points = 3 if next_to_it else 0
+        for usual, own, later, before in zip(
+                self._usual_look(found), self.entries[k].look, _most_looks(following),
+                self.entries[found.entries[-1]].look):
+            points += 4 if own == usual or next_to_it and own == before else \
+                2 if later == usual else 0
         return points + 6 * self._has_its_answers(found, k)
 
     def _has_its_answers(self, found: _List, k: int) -> bool:
@@ -286,7 +319,8 @@ class _Lists:
         before = [after - i - 1 for i, after in zip(recent, recent[1:])
                   if after > i + 1 and all(self._is_plain(j) for j in range(i + 1, after))]
         if before:
-            return k - 1 - last >= min(before)
+            return k - 1 - last >= min(before) and all(
+                self._is_plain(j) for j in range(last + 1, k))
         return self.entries[last].asks and not asks
 
     def _is_plain(self, k: int) -> bool:
@@ -498,6 +532,38 @@ class _Lists:
 def _arrives_ready(raw) -> bool:
     """A row that was read from a table or a block with its number."""
     return hasattr(raw, "number") or hasattr(raw, "item")
+
+
+def marked_answers(lines: Iterable[tuple[int, str]],
+                   has_cells: Callable[[str], bool]) -> list[tuple[int, str]]:
+    """The lines, with answers that are marked "(1) yes" or "1 - yes" in the
+    form of other answers ("☐ yes") when they stand right under a question.
+    Before a list of statements they are the words of its scale, and stay."""
+    lines = list(lines)
+
+    def number(i: int, mark: str | None = None) -> tuple[int, str, str]:
+        match = _MARKED.match(lines[i][1]) if i < len(lines) and type(lines[i][1]) is str else None
+        if match is None or mark not in (None, match[1]):
+            return 0, "", ""
+        return int(match[2] or match[3]), match[4], match[1]
+
+    i = 1
+    while i < len(lines):
+        value, _, mark = number(i)
+        if value != 1 or not _ENTRY.match(str(lines[i - 1][1])) \
+                or has_cells(str(lines[i - 1][1])):
+            i += 1
+            continue
+        end = i
+        while number(end, mark)[0] == end - i + 1:
+            end += 1
+        after = _ENTRY.match(str(lines[end][1])) if end < len(lines) else None
+        explains = after is not None and int(after[1]) <= 1
+        if end - i > 1 and not explains:
+            for k in range(i, end):
+                lines[k] = (lines[k][0], f"☐ {number(k)[1]}")
+        i = max(end, i + 1)
+    return lines
 
 
 def arrange(lines: Iterable[tuple[int, str]], reading: Reading,
