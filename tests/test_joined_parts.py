@@ -394,7 +394,6 @@ class EachPartHasItsReviewTests(Page):
         self.assertEqual((page.step, page.chosen), ("scale", 1))
         self.assertFalse(self.has("imp-part-open-1"))
 
-
     def test_a_part_opens_where_it_has_something(self):
         ws, page = self.ws, self.page
         self.open()
