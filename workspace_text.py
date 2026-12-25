@@ -2727,8 +2727,8 @@ _SAI_TEXTS = {
     "imp.part.scale_done": ("scale confirmed", "skala apstiprināta", "шкала подтверждена"),
     "impblock.too_many": (
         "Together the parts have {count} questions, and a questionnaire can have {most}. Leave a part out (step 1).",
-        "Kopā daļās ir {count} jautājumi, bet anketā var būt ne vairāk kā {most}. Kādu daļu neņemiet (1. solis).",
-        "Вместе в частях {count} вопросов, а в анкете может быть не больше {most}. Не берите какую-нибудь часть (шаг 1)."),
+        "Jautājumi visās daļās kopā: {count}, bet anketā var būt ne vairāk kā {most}. Kādu daļu neņemiet (1. solis).",
+        "Вопросов во всех частях вместе: {count}, а в анкете может быть не больше {most}. Не берите какую-нибудь часть (шаг 1)."),
     "impblock.too_many_parts": (
         "Parts taken: {count}. A questionnaire can have {most} pages, one for each part. Leave some out (step 1).",
         "Paņemtas daļas: {count}. Anketā var būt ne vairāk kā {most} lapas, katrai daļai viena. Dažas neņemiet (1. solis).",
