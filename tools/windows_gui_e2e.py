@@ -2201,8 +2201,9 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text(T("imp.state.found_detail", items=24, forms=2, sizes="3, 21"))
         review_form(gui, title, index=1, then=T("imp.status.form_of", number=2, total=2))
     with journey.step("Alt+Down opens the next item in sight, nine times"):
-        # The page went on scrolling to where the row had stood before the item
-        # above it was closed, one time in three.
+        # The page scrolled to where the row had stood before the item above it
+        # was closed: every time, and after a first repair now and then (run
+        # 51698329113).
         wizard_step(gui, 3)
         row, _ = find_text(gui, f"1. {statements[0]}")
         row.click_input()

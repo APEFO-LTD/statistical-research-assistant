@@ -65,9 +65,8 @@ SAMPLES = (
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
 # SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).
 PRESENTATION_KEYS = ("Alt+1", "Alt+2", "Alt+3")
-# The window lays out what was changed with its next frame, 1/60 s at most after
-# it has taken the change in. The rest is for a slow computer (docs D51).
-NEXT_FRAME = 0.05
+# How long a scroll waits at most for the window to lay out a change (docs D51).
+LAYOUT_LIMIT = 5.0
 # Pages with a sidebar name (the last page offered on Home is named by it).
 _NAV_KEYS = {f"nav.{key}" for key in AREAS + ("project", "settings", "help")}
 _ACTIVE: "weakref.ReferenceType[WorkspaceApp] | None" = None
@@ -204,6 +203,12 @@ class WorkspaceApp:
         self._focus_target: str | None = None
         self._hosted_ids: set[int] = set()      # hosted controls on screen (Issue #80)
         self._scrolls = 0              # how often a control was scrolled to; the last one counts
+        # What tells that the window has laid out a change (docs D51): a strip
+        # without a colour, one pixel wide, above the page. Every time it gets
+        # another height, and the window reports it once it is laid out.
+        self._strip = ft.Container(width=1, height=1, size_change_interval=0,
+                                   on_size_change=self._strip_laid_out, data="workspace-strip")
+        self._awaited: dict[int, asyncio.Event] = {}      # by the height of the strip
         self._page_epoch = 0
         self.pages: dict[str, object] = {}
         self.root: ft.Control | None = None
@@ -522,25 +527,41 @@ class WorkspaceApp:
 
     async def _scroll_to_section(self, key: str, duration: int = 250):
         """Scroll to a control once the window has laid out what was changed
-        just before. The window takes a change in at once and lays it out with
-        its next frame. A scroll that came in between went by the old layout:
-        to where a row had stood before the open item above it was closed, one
-        time in three when moving down a list (docs D51). So the window is
-        asked for an answer first, which comes after it has taken the change
-        in, and is then given the time of a frame."""
+        just before. A scroll that came sooner went by the old layout: to where
+        a row had stood before the open item above it was closed, every time
+        when moving down a list in the desktop window (docs D51)."""
         self._scrolls += 1
         this, route = self._scrolls, self.route
-        try:
-            await self.scroll_control.scroll_to(delta=0)
-        except Exception:    # nothing that scrolls by itself: the key still finds its place
-            pass
-        await asyncio.sleep(NEXT_FRAME)
+        await self.laid_out()
         if (this, route) != (self._scrolls, self.route):
             return           # something else was asked for since, or another page opened
         try:
             await self.scroll_control.scroll_to(scroll_key=key, duration=duration)
         except Exception:
             pass
+
+    async def laid_out(self) -> None:
+        """Until the window has laid out what was changed so far.
+
+        It takes a change in at once and lays it out with a later frame: here
+        after 70 milliseconds, on a busy computer after a second, so no pause
+        is long enough for all. The strip is changed last; when the window
+        reports its new height, the page is laid out too."""
+        height = self._strip.height % 60 + 1
+        self._awaited[height] = laid_out = asyncio.Event()
+        self._strip.height = height
+        try:
+            self._strip.update()
+            await asyncio.wait_for(laid_out.wait(), LAYOUT_LIMIT)
+        except Exception:    # no window, or one that draws nothing just now
+            pass
+        finally:
+            self._awaited.pop(height, None)
+
+    async def _strip_laid_out(self, e) -> None:
+        waiting = self._awaited.get(round(e.height or 0))
+        if waiting is not None:
+            waiting.set()
 
     @property
     def page_control(self) -> ft.Control | None:
@@ -1045,6 +1066,9 @@ class WorkspaceApp:
         _ACTIVE = weakref.ref(self)
         root = self.build()
         self.page.controls.clear()
+        above = getattr(self.page, "overlay", None)
+        if above is not None and not any(control is self._strip for control in above):
+            above.append(self._strip)
         self.page.add(root)
         self.page.on_keyboard_event = self.on_keyboard
         if hasattr(self.page, "on_resize"):
