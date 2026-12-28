@@ -12,6 +12,7 @@ from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import difflib
+import re
 import shutil
 import subprocess
 import textwrap
@@ -202,20 +203,19 @@ def _word_text(source: bytes, suffix: str) -> list[str]:
     if suffix.lower() == ".docx":
         from docx import Document
         from docx.table import Table
-        from docx.text.paragraph import Paragraph
+        from word_text import WordText
 
-        doc = Document(BytesIO(source))
+        word = WordText(Document(BytesIO(source)))
         lines = []
-        for block in doc.iter_inner_content():
-            if isinstance(block, Paragraph) and block.text.strip():
-                lines.append(block.text.strip())
-            elif isinstance(block, Table):
-                for row in block.rows:
-                    text = "  |  ".join(
-                        c.text.strip() for c in row.cells if c.text.strip()
-                    )
-                    if text:
-                        lines.append(text)
+        for block in word.blocks():
+            if not isinstance(block, Table):
+                lines += [line.strip() for line in word.paragraph(block).splitlines() if line.strip()]
+                continue
+            for row in block.rows:
+                # A cell that goes over several columns stands there once.
+                cells = {id(cell._tc): word.cell(cell).strip() for cell in row.cells}
+                if text := "  |  ".join(" ".join(x.split()) for x in cells.values() if x):
+                    lines.append(text)
         return lines
     if suffix.lower() != ".doc":
         raise ValueError("Unsupported Word document.")
@@ -243,21 +243,69 @@ def _word_text(source: bytes, suffix: str) -> list[str]:
 
 
 WORD_LINES_PER_SEGMENT = 42
+# The picture that shows a part of a Word document, in pixels.
+WORD_PICTURE, WORD_TYPE = (1100, 1520), 19
+WORD_LEFT, WORD_TOP, WORD_STEP = 54, 100, 32
 
 
 def _visual_word_lines(source: bytes, suffix: str) -> list[str]:
     if len(source) > MAX_BYTES:
         raise ValueError("Word file exceeds the import size limit.")
+    return [line for _, part in _wrapped_word_lines(source, suffix) for line in (*part, "")]
+
+
+def _wrapped_word_lines(source: bytes, suffix: str) -> list[tuple[str, list[str]]]:
+    """The paragraphs and table rows, each with the lines that show it; an
+    empty line stands after each."""
     lines = _word_text(source, suffix)
     if not lines:
         raise ValueError("Word document has no visible paragraphs or table cells.")
-    wrapped = []
+    wrapped, count = [], 0
     for line in lines:
-        wrapped.extend(textwrap.wrap(line, width=87) or [""])
-        wrapped.append("")
-        if len(wrapped) > WORD_LINES_PER_SEGMENT * MAX_PAGES:
+        wrapped.append((line, textwrap.wrap(line, width=87) or [""]))
+        count += len(wrapped[-1][1]) + 1
+        if count > WORD_LINES_PER_SEGMENT * MAX_PAGES:
             raise ValueError("Word document exceeds 80 visual preview segments.")
     return wrapped
+
+
+def attach_word_places(review: ScientificDocumentReview, source: bytes,
+                       suffix: str) -> ScientificDocumentReview:
+    """The items of a Word document with their places on the pictures that
+    show its text (docs D53): Word has no pages until it prints. Paragraph by
+    paragraph the text is the same, so nothing is guessed from likeness."""
+    font, (wide, high) = _word_font(WORD_TYPE), WORD_PICTURE
+    words: dict[int, list[tuple[str, tuple]]] = {}
+    rows, k = [], 0                         # (folded text, segment, box) of every paragraph
+    for text, lines in _wrapped_word_lines(source, suffix):
+        boxes = []
+        for n, line in enumerate(lines, k):
+            segment, place = divmod(n, WORD_LINES_PER_SEGMENT)
+            top = WORD_TOP + WORD_STEP * place
+            for match in re.finditer(r"\S+", line):
+                left, right = (WORD_LEFT + font.getlength(line[:end]) for end in match.span())
+                box = (left / wide, top / high, right / wide, (top + 24) / high)
+                words.setdefault(segment + 1, []).append((match[0], box))
+                boxes.append((segment + 1, box))
+        k += len(lines) + 1
+        if boxes:
+            first = boxes[0][0]             # one that goes on in the next part begins here
+            rows.append((_folded(text), first, union_box(box for part, box in boxes if part == first)))
+    pages = [page_from_positioned_words(part, found, pixel_width=wide, pixel_height=high,
+                                        source="word_structure") for part, found in sorted(words.items())]
+    known, at = {}, 0
+    for i, form in enumerate(review.instruments):
+        for j, item in enumerate(form.questions):
+            wanted = _folded(item.excerpt) or _folded(item.question.get("prompt", ""))
+            found = next((n for n in (*range(at, len(rows)), *range(at)) if wanted and wanted in rows[n][0]), None)
+            if found is not None:
+                known[question_ref(i, j)] = rows[found][1:]
+                at = found + 1
+    return replace(review, spatial=link_candidates(review, pages, known))
+
+
+def _folded(text: str) -> str:
+    return " ".join(re.findall(r"\w+", str(text).casefold()))
 
 
 def word_structure_page_count(source: bytes, suffix: str) -> int:
@@ -288,10 +336,10 @@ def render_word_structure(
     segments = (len(lines) + WORD_LINES_PER_SEGMENT-1) // WORD_LINES_PER_SEGMENT
     if not 1 <= page_number <= segments:
         raise ValueError("Document page unavailable.")
-    width, height = 1100, 1520
+    width, height = WORD_PICTURE
     image = Image.new("RGB", (width, height), "white")
     canvas = ImageDraw.Draw(image)
-    font, hint = _word_font(19), _word_font(16)
+    font, hint = _word_font(WORD_TYPE), _word_font(16)
     canvas.text(
         (50, 28),
         words(f"WORD STRUCTURE · segment {page_number}/{segments} "
@@ -299,12 +347,12 @@ def render_word_structure(
         fill="#915E2C", font=hint,
     )
     canvas.line([(50, 65), (1050, 65)], fill="#CFD5DD", width=2)
-    y = 100
+    y = WORD_TOP
     begin = (page_number-1) * WORD_LINES_PER_SEGMENT
     for line in lines[begin:begin+WORD_LINES_PER_SEGMENT]:
         if line.strip():
-            canvas.text((54, y), line[:110], fill="#263748", font=font)
-        y += 32
+            canvas.text((WORD_LEFT, y), line[:110], fill="#263748", font=font)
+        y += WORD_STEP
     if segments > 1:
         canvas.text(
             (54, height-45), words("Use the segment selector for more source text."),

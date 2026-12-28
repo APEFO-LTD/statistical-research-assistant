@@ -125,26 +125,28 @@ def _heading_level(style: str) -> int | None:
 
 
 def read_docx_blocks(source) -> tuple[DocxBlock, ...]:
-    """Paragraphs and tables of a DOCX file (path or bytes) in document order."""
+    """Paragraphs and tables of a DOCX file (path or bytes) in document order,
+    with the numbers and boxes that Word prints (:mod:`word_text`)."""
     from docx import Document
     from docx.table import Table
     from docx.text.paragraph import Paragraph
+    from word_text import WordText
 
-    document = Document(BytesIO(source) if isinstance(source, (bytes, bytearray))
-                        else str(Path(source)))
+    word = WordText(Document(BytesIO(source) if isinstance(source, (bytes, bytearray))
+                             else str(Path(source))))
     blocks = []
-    for index, part in enumerate(document.iter_inner_content()):
+    for index, part in enumerate(word.blocks()):
         if isinstance(part, Paragraph):
             try:
                 style = part.style.name if part.style is not None else ""
             except (AttributeError, KeyError, ValueError):
                 style = ""
-            blocks.append(DocxBlock(index, "paragraph", part.text, style or "",
+            blocks.append(DocxBlock(index, "paragraph", word.paragraph(part), style or "",
                                     _heading_level(style or "")))
         elif isinstance(part, Table):
             cells = [row.cells for row in part.rows]
             blocks.append(DocxBlock(index, "table",
-                                    rows=tuple(tuple(cell.text for cell in row) for row in cells),
+                                    rows=tuple(tuple(word.cell(cell) for cell in row) for row in cells),
                                     bold=tuple(_bold(row) for row in cells), heads=_heads(part)))
     return tuple(blocks)
 
