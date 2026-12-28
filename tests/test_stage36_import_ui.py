@@ -863,9 +863,11 @@ class KeyboardTests(KeyboardFlow):
     def test_the_keys_are_shown_on_the_items_step(self):
         ws = self.ws
         ws.click("imp-step-items")
-        caption = ws.find("imp-keys").value
+        said = ws.find("imp-keys").tooltip
         for key in ("F8", "Shift+F8", "F9", "Alt+↓", "Alt+↑"):
-            self.assertIn(key, caption)
+            self.assertIn(key, said)
+        ws.click("imp-keys")                     # without a pointer: in the line at the foot
+        self.assertEqual(ws.app.status_text.value, said)
         self.assertFalse(has(ws, "imp-check-next"), "no editor until an item is selected")
         ws.click("imp-item-0")
         self.assertIn("F9", ws.find("imp-check-next").content)
@@ -877,9 +879,9 @@ class KeyboardLatvianTests(KeyboardFlow):
     def test_the_keys_are_shown_and_work_in_latvian(self):
         ws, page = self.ws, self.page
         ws.click("imp-step-items")
-        caption = ws.find("imp-keys").value
-        self.assertTrue(caption.startswith("Taustiņi: F8"))
-        self.assertIn("Alt+↓ / Alt+↑", caption)
+        said = ws.find("imp-keys").tooltip
+        self.assertTrue(said.startswith("Taustiņi: F8"))
+        self.assertIn("Alt+↓ / Alt+↑", said)
         ws.key("F8")
         ws.key("F9")
         self.assertEqual((page.session.reviewed, page.selected), ({4}, 11))

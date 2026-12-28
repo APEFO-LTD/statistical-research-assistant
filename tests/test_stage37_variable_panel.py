@@ -44,6 +44,7 @@ from test_stage368_acceptance import (  # noqa: E402
 from test_stage36_ux_baseline import CountingWorkspace, prepared_workspace  # noqa: E402
 import ux_metrics as um  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 import workspace_variables as wv  # noqa: E402
 
@@ -725,7 +726,7 @@ class VariablePickerJourneyTests(MasterFixture, unittest.TestCase):
             create_project_in_ui(ws, e2e.VARIABLE_PANEL_PROJECT)
             open_csv(ws, csv_path)
             accept_levels_in_ui(ws)
-            self.assertEqual(ws.find("data-accept-confirm").label, T("data.accept_confirm"))
+            self.assertEqual(label_of(ws.find("data-accept-confirm")), T("data.accept_confirm"))
 
             # The item list: what it does not offer, and why.
             guided(ws)
@@ -745,7 +746,7 @@ class VariablePickerJourneyTests(MasterFixture, unittest.TestCase):
             self.assertEqual(text_of(ws, "role-items:count"), texts["selected"])
 
             # One construct confirmed, Run: α as the driver computes it.
-            self.assertEqual([ws.find("design-confirm-one_construct").label],
+            self.assertEqual([label_of(ws.find("design-confirm-one_construct"))],
                              e2e.scale_check_confirmations())
             ws.check("design-confirm-one_construct")
             self.assertRegex(label(ws, "guided-run"), e2e.run_button())
@@ -766,7 +767,7 @@ class VariablePickerJourneyTests(MasterFixture, unittest.TestCase):
                                 for t in notice), notice)
             self.assertEqual(text_of(ws, "role-items:count"), texts["selected"])
             self.assertEqual(e2e.scale_check_confirmations(),
-                             [ws.find("design-confirm-one_construct").label])
+                             [label_of(ws.find("design-confirm-one_construct"))])
             self.assertFalse(ws.find("design-confirm-one_construct").value)
 
             # The keyboard: the item found by typing, left out with Tab and Space.

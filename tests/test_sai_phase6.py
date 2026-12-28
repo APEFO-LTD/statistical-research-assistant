@@ -32,6 +32,7 @@ import app_preferences  # noqa: E402
 from test_stage37_shell_journeys import Program  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
 import workspace_components as wc  # noqa: E402
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import FakePage  # noqa: E402
 from workspace_text import T  # noqa: E402
 
@@ -804,7 +805,7 @@ class BulkConfirmationInViewTests(unittest.TestCase):
                 ws = self.workspace(120, language)
                 self.assertEqual(self.text(ws, "data-accept-pinned"),
                                  T["data.accept_pinned"][index])
-                self.assertEqual(ws.find("data-accept-confirm").label,
+                self.assertEqual(label_of(ws.find("data-accept-confirm")),
                                  T["data.accept_confirm"][index])
 
     text = staticmethod(DataPageInPagesTests.text)

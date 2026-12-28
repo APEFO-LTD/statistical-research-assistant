@@ -125,7 +125,7 @@ def _import_clickable_kinds() -> list[str]:
     from workspace_text import T
 
     return [
-        f"button:1. {T['imp.step.source'][0]}",              # wizard step
+        f"button:1. {T['imp.steps.source'][0]}",             # wizard step
         f"button:1. {strain_statements(120)[0][:20]}",        # item row
         f"button:{T['imp.filter.all'][0].split(' (')[0]} (",  # filter switch
         f"button:={T['imp.next'][0]}",                       # sticky footer

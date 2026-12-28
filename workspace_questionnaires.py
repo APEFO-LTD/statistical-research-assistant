@@ -233,6 +233,11 @@ class FormProgress:
     scale_errors: dict = field(default_factory=dict)
 
 
+# The share of the page that the source has beside the items: usually, and
+# when it is made larger. The edge between them can be moved (workspace_panes).
+SOURCE_SHARE, SOURCE_LARGE = 0.42, 0.62
+
+
 class ImportPage:
     """The review wizard: source and version → shared response scale →
     items → confirm and create (spec §10, Stage 36.5 UI)."""
@@ -262,7 +267,6 @@ class ImportPage:
         self.step = "source"
         self.scroll_area: ft.Control | None = None     # what was read, beside the source
         self._source_area: ft.Control | None = None
-        self.source_large = False
         self.ocr_shown: bool | None = None     # the OCR row; None: if OCR read the document
         self._show_place = False    # scroll the source to the selected item
         self._source_top = False    # another page of the source: from its top
@@ -837,24 +841,32 @@ class ImportPage:
         self.scroll_area = None
         return self._workspace() if self.fills else self._page_view()
 
-    def _workspace(self) -> ft.Control:
+    def _toolbar(self) -> ft.Control:
+        """One row over the work: which document this is, and what can be done
+        with the whole of it."""
         app, ui, s = self.app, self.app.ui, self.session
-        if self._locked(self.step):
-            self.step = "source"
         bar = [wc.icon_button(ui, ft.Icons.ARROW_BACK, ui.t("nav.questionnaires"),
                               lambda e: app.navigate("questionnaires"), data="imp-leave"),
                ft.Container(wc.text(ui, f"{ui.t('imp.title')} · {s.filename}", tk.TYPE_TITLE_S,
                                     max_lines=1), expand=True)]
         if app.content_width >= 1000 and (link := workspace_handbook.link(app)):
             bar.append(link)
+        if s.instrument is not None and self._has_progress():
+            bar.append(wc.icon_button(ui, ft.Icons.DELETE_OUTLINE, ui.t("imp.discard"),
+                                      self._ask_discard, data="imp-discard"))
         bar.append(wc.button(ui, ui.t("imp.choose"), action=app.open_document_action,
                              icon=ft.Icons.UPLOAD_FILE, disabled=self.busy, dense=True,
                              data="imp-choose"))
-        body: list[ft.Control] = [ft.Row(bar, spacing=tk.SPACE_2,
-                                         vertical_alignment=ft.CrossAxisAlignment.CENTER,
-                                         data="imp-toolbar")]
+        return ft.Row(bar, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+                      data="imp-toolbar")
+
+    def _workspace(self) -> ft.Control:
+        app, ui, s = self.app, self.app.ui, self.session
+        if self._locked(self.step):
+            self.step = "source"
+        body: list[ft.Control] = [self._toolbar()]
         if s.instrument is not None:
-            body.append(self._stepper(dense=True))
+            body.append(self._stepper())
         if (status := self._status_line(slim=True)) is not None:
             body.append(status)
         head, content = self._items() if self.step == "items" else (None, {
@@ -863,15 +875,15 @@ class ImportPage:
         self.scroll_area = ft.Column([content], scroll=ft.ScrollMode.AUTO, expand=True,
                                      horizontal_alignment=ft.CrossAxisAlignment.STRETCH,
                                      key=f"imp-area-{self.step}")
-        share = 0.62 if self.source_large else 0.42
-        width = int(app.content_width * share)
+        width = int(app.content_width * app.panes.get("import", SOURCE_SHARE))
         body.append(ft.Row([
             ft.Container(self._source_beside(width - 2 * tk.SPACE_3 - 2), width=width,
                          bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
                          border_radius=ui.radius("card"), padding=tk.SPACE_3, data="imp-source"),
+            app.panes.edge("import", width, app.content_width),
             ft.Column([*([head] if head else []), self.scroll_area], spacing=tk.SPACE_2,
                       expand=True, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)],
-            expand=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.STRETCH))
+            expand=True, spacing=0, vertical_alignment=ft.CrossAxisAlignment.STRETCH))
         return ft.Column(body, spacing=tk.SPACE_2, expand=True,
                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH, data="imp-workspace")
 
@@ -884,8 +896,14 @@ class ImportPage:
             wc.button(ui, ui.t("nav.questionnaires"), lambda e: app.navigate("questionnaires"),
                       kind="quiet", icon=ft.Icons.ARROW_BACK),
         ])
-        body: list[ft.Control] = [header]
-        status = self._status_line()
+        # A document under review: its work begins at the top (docs D53).
+        reviewed = self.session.instrument is not None and not self.busy
+        body: list[ft.Control] = [self._toolbar() if reviewed else header]
+        if reviewed:
+            if self._locked(self.step):
+                self.step = "source"
+            body.append(self._stepper())
+        status = self._status_line(slim=reviewed)
         if status is not None:
             body.append(status)
         if self.session.source is None:
@@ -900,10 +918,6 @@ class ImportPage:
             return app.constrained(ft.Column(body, spacing=tk.SPACE_4))
         steps = {"source": self._step_source, "scale": self._step_scale,
                  "items": self._step_items, "confirm": self._step_confirm}
-        if self._locked(self.step):
-            self.step = "source"
-        if self.session.instrument is not None:
-            body.append(self._stepper())
         body += [steps[self.step](), self._source_pane()]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
@@ -1024,6 +1038,21 @@ class ImportPage:
         if found is None:
             return None
         state, title, lines, tone, actions = found
+        if slim and state in ("review", "ready"):
+            # The footer says what is next and the counts, always in sight;
+            # here stands only what it does not say (docs D53).
+            lines = [line for line in lines if line[0] not in ("imp-status-detail", "imp-status-next")]
+            if not lines:
+                return None
+            tone = "warning" if self.restore_partial else "info"
+            texts = [wc.text(ui, line, tk.TYPE_BODY, selectable=True, data=data) for data, line in lines]
+            bg, fg, icon = wc.TONES[tone]
+            return ft.Container(
+                ft.Row([ft.Icon(icon, color=getattr(ui.p, fg), size=20),
+                        ft.Column(texts, spacing=2, expand=True)], spacing=tk.SPACE_3),
+                bgcolor=getattr(ui.p, bg), border_radius=ui.radius("card"),
+                padding=ft.Padding.symmetric(horizontal=tk.SPACE_3, vertical=tk.SPACE_1),
+                data="imp-status-more", key="imp-status-more")
         bg, fg, icon = wc.TONES[tone]
         leading = (self._reading_indicator() if self.busy
                    else ft.Icon(icon, color=getattr(ui.p, fg), size=20))
@@ -1253,25 +1282,62 @@ class ImportPage:
             detail = ui.t("imp.status.confirmations", done=status["checks"], total=3)
         return f"{number}. {title} · {detail}"
 
-    def _stepper(self, *, dense: bool = False) -> ft.Control:
+    def _step_name(self, key: str, status: dict) -> str:
+        """The name of a step in a word, and how far it is: four of them stand
+        in one row (docs D53). The whole sentence is its tooltip."""
+        ui = self.app.ui
+        if key == "source":
+            forms = len(self.session.instruments)
+            detail = (ui.t("imp.status.forms", count=forms) if self.chosen is None else
+                      ui.t("imp.status.parts", count=len(self.parts)) if len(self.parts) > 1 else
+                      ui.t("imp.status.form_of", number=self.chosen + 1, total=forms) if forms > 1
+                      else count_text(ui.language, status["total"], "questions"))
+        elif key == "scale":
+            detail = (f"{status['confirmed']}/{status['schemes']}" if status["schemes"]
+                      else ui.t("imp.steps.no_scale"))
+        elif key == "items":
+            detail = (ui.t("imp.status.missing", count=status["missing"]) if status["missing"]
+                      else f"{status['checked']}/{status['total']}")
+        else:
+            detail = f"{status['checks']}/{len(CONFIRMATIONS)}"
+        return f"{self.STEPS.index(key) + 1}. {ui.t(f'imp.steps.{key}')} · {detail}"
+
+    def _step_mark(self, key: str, status: dict) -> tuple[str, str]:
+        """What stands before a step: done, something to look at, nothing to
+        do, or open."""
+        p = self.app.ui.p
+        if key == "scale" and not status["schemes"]:
+            return ft.Icons.REMOVE_CIRCLE_OUTLINE, p.text_muted
+        if status[key]:
+            return ft.Icons.CHECK_CIRCLE, p.success
+        if key == "items" and (status["attention"] or status["missing"]):
+            return ft.Icons.ERROR_OUTLINE, p.warning
+        return ft.Icons.RADIO_BUTTON_UNCHECKED, p.text_secondary
+
+    def _say_keys(self, e=None) -> None:
+        self.app.status(self.app.t("imp.keys"))
+        self.app.render()
+
+    def _stepper(self) -> ft.Control:
         ui = self.app.ui
         status = self._status()
         steps, locked_any = [], False
         for key in self.STEPS:
+            full, name = self._step_label(key, status), self._step_name(key, status)
             if self._locked(key):
                 # Not a disabled button: UI Automation on Windows would report
                 # it as enabled (wc.locked_step, Stage 36.8).
                 locked_any = True
-                steps.append(wc.locked_step(ui, self._step_label(key, status), dense=dense,
-                                            data=f"imp-step-{key}"))
+                steps.append(wc.locked_step(ui, name, dense=True, data=f"imp-step-{key}"))
                 continue
+            icon, color = self._step_mark(key, status)
             steps.append(wc.button(
-                ui, self._step_label(key, status), lambda e, k=key: self._go(k),
+                ui, name, lambda e, k=key: self._go(k), tooltip=full if full != name else None,
                 kind="primary" if key == self.step else "secondary",
-                icon=ft.Icons.CHECK_CIRCLE if status[key] else ft.Icons.RADIO_BUTTON_UNCHECKED,
-                dense=dense, data=f"imp-step-{key}"))
-        gap = tk.SPACE_1 if dense else tk.SPACE_2
-        row = ft.Row(steps, wrap=True, spacing=gap, run_spacing=gap, data="imp-steps")
+                icon=ft.Icon(icon, size=18, color=ui.p.on_accent if key == self.step else color),
+                dense=True, data=f"imp-step-{key}"))
+        row = ft.Row(steps, wrap=True, spacing=tk.SPACE_1, run_spacing=tk.SPACE_1,
+                     data="imp-steps")
         if not locked_any:
             return row
         return ft.Column([row, wc.caption(ui, ui.t("imp.choose_form_first"),
@@ -1295,8 +1361,6 @@ class ImportPage:
         index = self.STEPS.index(self.step)
         keys = self._blockers()
         reason = self.blocker_text(*keys[0]) if keys else None
-        summary = ui.t("imp.step_of", number=index + 1, total=len(self.STEPS),
-                       title=ui.t(f"imp.step.{self.step}"))
         if self.chosen is None:
             counts = ui.t("imp.counts_forms", forms=len(s.instruments),
                           total=sum(len(x.questions) for x in s.instruments))
@@ -1318,27 +1382,29 @@ class ImportPage:
         actions.append(wc.button(ui, ui.t("imp.create_draft"), self._create_draft,
                                  kind="primary", icon=ft.Icons.CHECK,
                                  disabled=bool(keys), tooltip=reason, data="imp-create-draft"))
-        name = wc.text(ui, summary, tk.TYPE_LABEL, weight=ft.FontWeight.W_600)
-        said = [wc.caption(ui, counts, data="imp-counts" if self.fills else None)]
-        if reason:
-            said.append(wc.caption(ui, reason))
-        if self.app.content_width < 860:
-            # A small window: the words above the buttons, on a line each, and
-            # the counts in the page (beside the buttons they grew to ten lines).
-            line = ft.Row([name, ft.Container(wc.caption(ui, reason or counts, max_lines=1),
-                                              tooltip=reason or counts, expand=True)],
-                          spacing=tk.SPACE_3, data="imp-footer-status")
-            content = ft.Column([line, ft.Row(actions, spacing=tk.SPACE_2, wrap=True)],
+        # The steps say where this is; here stands what is next, and the counts.
+        state, title, lines, tone, _ = self.processing_state()
+        following = dict(lines).get("imp-status-next", "")
+        _, color, icon = wc.TONES[tone]
+        first = wc.text(ui, following or title, tk.TYPE_LABEL, weight=ft.FontWeight.W_600, max_lines=1,
+                        data="imp-status-next" if following else "imp-status-title")
+        said = ft.Semantics(live_region=True, content=ft.Container(ft.Row([
+            ft.Icon(icon, color=getattr(ui.p, color), size=22, tooltip=title),
+            ft.Column([ft.Container(first, tooltip=following or None),
+                       wc.caption(ui, counts, data="imp-counts" if self.fills else None, max_lines=1)],
+                      spacing=2, expand=True)],
+            spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            data="imp-status", key="imp-status"))
+        if self.app.content_width < 860:        # a small window: the words above the buttons
+            content = ft.Column([said, ft.Row(actions, spacing=tk.SPACE_2, wrap=True)],
                                 spacing=tk.SPACE_1)
         else:
-            content = ft.Row([
-                ft.Column([name, ft.Row(said, wrap=True, spacing=tk.SPACE_3, run_spacing=0,
-                                        data="imp-footer-status")], spacing=2, expand=True),
-                *actions], spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+            said.expand = True
+            content = ft.Row([said, *actions], spacing=tk.SPACE_2,
+                             vertical_alignment=ft.CrossAxisAlignment.CENTER)
         return ft.Container(
-            content,
-            bgcolor=ui.p.surface, border=ft.Border(top=ft.BorderSide(1, ui.p.border)),
-            padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_2),
+            content, bgcolor=ui.p.surface, border=ft.Border(top=ft.BorderSide(1, ui.p.border)),
+            padding=ft.Padding.symmetric(horizontal=tk.SPACE_3, vertical=tk.SPACE_1 + 2),
             data="imp-footer")
 
     def blocker_text(self, key: str, values: dict) -> str:
@@ -1402,8 +1468,8 @@ class ImportPage:
         tools, ocr = self._source_tools(png), self._ocr_row()
         shown = bool(self.session.ocr_pages_used) if self.ocr_shown is None else self.ocr_shown
         tools.controls[4:4] = [wc.icon_button(
-            ui, ft.Icons.WIDTH_NORMAL if self.source_large else ft.Icons.WIDTH_WIDE,
-            ui.t("imp.source_smaller" if self.source_large else "imp.source_larger"),
+            ui, ft.Icons.WIDTH_NORMAL if self._source_is_large() else ft.Icons.WIDTH_WIDE,
+            ui.t("imp.source_smaller" if self._source_is_large() else "imp.source_larger"),
             self._resize_source, data="imp-source-size"),
             *([wc.icon_button(ui, ft.Icons.DOCUMENT_SCANNER_OUTLINED, ui.t("imp.ocr_tools"),
                               lambda e: self._show_ocr(not shown), selected=shown,
@@ -1448,8 +1514,12 @@ class ImportPage:
         with contextlib.suppress(Exception):
             self.app.page.run_task(go)
 
+    def _source_is_large(self) -> bool:
+        return self.app.panes.get("import", SOURCE_SHARE) > (SOURCE_SHARE + SOURCE_LARGE) / 2
+
     def _resize_source(self, e=None) -> None:
-        self.source_large, self._show_place = not self.source_large, True
+        self.app.panes.set("import", None if self._source_is_large() else SOURCE_LARGE)
+        self._show_place = True
         self.app.render()
 
     def _where(self, part: int, index: int) -> str:
@@ -2022,6 +2092,9 @@ class ImportPage:
         if self._next_open() is not None:
             first.append(wc.button(ui, ui.t("imp.next_flag"), self._next_flag, dense=beside,
                                    icon=ft.Icons.SKIP_NEXT, data="imp-next-open"))
+        if beside:
+            first.append(wc.icon_button(ui, ft.Icons.KEYBOARD_OUTLINED, ui.t("imp.keys"),
+                                        self._say_keys, data="imp-keys"))
         if pages > 1 and beside:
             first.append(self._pager(window, page, pages, "", slim=True))
         elif not beside:
@@ -2029,7 +2102,7 @@ class ImportPage:
         controls: list[ft.Control] = [
             ft.Row(first, wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_1,
                    vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            *counts, wc.caption(ui, ui.t("imp.keys"), data="imp-keys")]
+            *counts, *([] if beside else [wc.caption(ui, ui.t("imp.keys"), data="imp-keys")])]
         if pages > 1 and not beside:
             controls.append(self._pager(window, page, pages, ""))
         return (ft.Column(controls, spacing=tk.SPACE_1 if beside else tk.SPACE_3),
@@ -2430,9 +2503,9 @@ class ImportPage:
               if typed is not None and typed != prompt else []),
             *([wc.caption(ui, ui.t("imp.answers", answers=" · ".join(answers)),
                           data="imp-answers")] if answers else []),
-            wc.checkbox(ui, ui.t("imp.item_reviewed"), index in s.reviewed,
-                        on_change=lambda e, i=index: self._reviewed(i, e.control.value),
-                        data="imp-item-reviewed"),
+            wc.check_line(ui, ui.t("imp.item_reviewed"), index in s.reviewed,
+                          on_change=lambda e, i=index: self._reviewed(i, e.control.value),
+                          data="imp-item-reviewed"),
             ft.Row([
                 wc.button(ui, ui.t("q.apply"), lambda e: self._wording(wording.value),
                           data="imp-wording-apply"),
@@ -2595,18 +2668,18 @@ class ImportPage:
         controls: list[ft.Control] = [
             *(self._parts_taken() if len(self.parts) > 1 else []),
             self._reconciliation(),
-            wc.checkbox(ui, ui.t("imp.check_version"), self._confirmed("version"),
-                        on_change=lambda e: self._check("version", e.control.value),
-                        data="imp-check-version"),
-            wc.checkbox(ui, ui.t("imp.check_rights"), self._confirmed("rights"),
-                        on_change=lambda e: self._check("rights", e.control.value),
-                        data="imp-check-rights"),
+            wc.check_line(ui, ui.t("imp.check_version"), self._confirmed("version"),
+                          on_change=lambda e: self._check("version", e.control.value),
+                          data="imp-check-version"),
+            wc.check_line(ui, ui.t("imp.check_rights"), self._confirmed("rights"),
+                          on_change=lambda e: self._check("rights", e.control.value),
+                          data="imp-check-rights"),
             wc.caption(ui, ui.t("imp.check_rights_by")),
             *[notice for i in self.parts for notice in
               (*self._missing_notice(i), *self._plain_notice(i))],
-            wc.checkbox(ui, ui.t("imp.check_items"), self._confirmed("items"),
-                        on_change=lambda e: self._check("items", e.control.value),
-                        data="imp-check-items"),
+            wc.check_line(ui, ui.t("imp.check_items"), self._confirmed("items"),
+                          on_change=lambda e: self._check("items", e.control.value),
+                          data="imp-check-items"),
             wc.caption(ui, self.fact_text(*count_fact) if count_fact else ui.t("imp.no_count")),
         ]
         for done, label in ((status["scale"], self._step_label("scale", status)),
@@ -2806,15 +2879,15 @@ class ImportPage:
             *fields, *issues,
             wc.text_field(ui, ui.t("imp.reverse_items"), edits["reverse"], width=320,
                           on_change=lambda e: edits.__setitem__("reverse", e.control.value or "")),
-            wc.checkbox(ui, ui.t("imp.confirm_structure"), edits["structure"],
-                        on_change=lambda e: edits.__setitem__("structure", bool(e.control.value)),
-                        data=f"scale-{scheme.id}-structure"),
-            wc.checkbox(ui, ui.t("imp.confirm_codes"), edits["numeric"],
-                        on_change=lambda e: edits.__setitem__("numeric", bool(e.control.value)),
-                        data=f"scale-{scheme.id}-numeric"),
-            wc.checkbox(ui, ui.t("imp.confirm_reverse"), edits["reverse_ok"],
-                        on_change=lambda e: edits.__setitem__("reverse_ok", bool(e.control.value)),
-                        data=f"scale-{scheme.id}-reverse"),
+            wc.check_line(ui, ui.t("imp.confirm_structure"), edits["structure"],
+                          on_change=lambda e: edits.__setitem__("structure", bool(e.control.value)),
+                          data=f"scale-{scheme.id}-structure"),
+            wc.check_line(ui, ui.t("imp.confirm_codes"), edits["numeric"],
+                          on_change=lambda e: edits.__setitem__("numeric", bool(e.control.value)),
+                          data=f"scale-{scheme.id}-numeric"),
+            wc.check_line(ui, ui.t("imp.confirm_reverse"), edits["reverse_ok"],
+                          on_change=lambda e: edits.__setitem__("reverse_ok", bool(e.control.value)),
+                          data=f"scale-{scheme.id}-reverse"),
             *([wc.notice(ui, self.words.reason(error), "danger",
                          data=f"scale-{scheme.id}-error")] if error else []),
             ft.Row([

@@ -502,17 +502,17 @@ class ScalesCard:
             vertical_alignment=ft.CrossAxisAlignment.CENTER))
         parts.append(wc.caption(ui, ui.t("scales.rule_body")))
         parts.append(wc.section_label(ui, ui.t("scales.confirm")))
-        parts.append(wc.checkbox(ui, ui.t("scales.one_construct"), d.holds("one_construct"),
-                                 on_change=lambda e: self._confirm(index, "one_construct",
-                                                                   bool(e.control.value)),
-                                 data="scales-confirm-one_construct"))
+        parts.append(wc.check_line(ui, ui.t("scales.one_construct"), d.holds("one_construct"),
+                                   on_change=lambda e: self._confirm(index, "one_construct",
+                                                                     bool(e.control.value)),
+                                   data="scales-confirm-one_construct"))
         stale = d.stale_reasons("one_construct")
         if stale:                           # N2: a genuine change, said, never silent
             parts.append(wc.text(ui, ui.t("scales.stale", what=", ".join(
                 ui.t(f"scales.stale.{part}") for part in stale)), tk.TYPE_CAPTION,
                 color=ui.p.warning, data="scales-stale-one_construct"))
         if s.has_data and sr.totals_among(s.df, d):
-            parts.append(wc.checkbox(ui, ui.t("scales.not_totals",
+            parts.append(wc.check_line(ui, ui.t("scales.not_totals",
                                               names=", ".join(sr.totals_among(s.df, d))),
                                      d.holds("items_not_totals"),
                                      on_change=lambda e: self._confirm(

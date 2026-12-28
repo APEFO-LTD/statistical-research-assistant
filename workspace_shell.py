@@ -36,6 +36,7 @@ import workspace_handbook
 import user_settings as us
 import workspace_tokens as tk
 import workspace_components as wc
+from workspace_panes import Panes
 from workspace_state import LEVELS, ResearchSession
 from workspace_text import PREPARED_SUFFIX, count_text, source_name
 
@@ -173,6 +174,7 @@ class WorkspaceApp:
                 legacy=us.LegacySources(preferences_path(), workspace_settings_path(),
                                         self.profile_path))
         self.settings = settings
+        self.panes = Panes(self)                # the edges that can be moved (docs D53)
         if settings.is_set("language"):
             # A language this version does not know is shown as English and
             # kept in the file; Russian is kept and shown.
@@ -1206,24 +1208,30 @@ class WorkspaceApp:
     def _context_bar(self) -> ft.Control:
         ui = self.ui
         s = self.session
-        left: list[ft.Control] = [self._project_chip()]
+        pending = s.pending_levels() if s.has_data else 0
+        # The names are shortened, and the counts moved to the tooltip, until
+        # the chips have one row (audit N8; a narrow bar: D29; the project's
+        # name counts too: D53). The whole names are in the tooltips.
+        name = counts = ""
         if s.has_data:
-            rows, cols = len(s.df), len(s.df.columns)
-            # SAI Phase 1 (audit N8): "(prepared)" in the interface language,
-            # and a long file name shortened so the bar stays on one row; the
-            # whole name is in the tooltip.
+            # "(prepared)" in the interface language
             name = source_name(ui.language, s.source_name)
-            counts = (f"{count_text(ui.language, rows, 'rows')} · "
-                      f"{count_text(ui.language, cols, 'variables')}")
-            # In a narrow bar (a small window, the Handbook beside the page:
-            # D29) the counts move to the tooltip.
+            counts = (f"{count_text(ui.language, len(s.df), 'rows')} · "
+                      f"{count_text(ui.language, len(s.df.columns), 'variables')}")
+        for limit, counted in ((28, True), (28, False), (22, False), (16, False)):
+            dataset = " · ".join(filter(None, (shorten(name, limit), counts if counted else "")))
+            if self.compact and counted:
+                continue
+            if self._chips_fit([self._project_name(limit), dataset or ui.t("context.no_data"),
+                                *([ui.t("context.levels_pending", count=pending)] if pending else [])]):
+                break
+        left: list[ft.Control] = [self._project_chip(limit)]
+        if s.has_data:
             left.append(wc.chip(
-                ui, shorten(name, 22) if self.compact else f"{shorten(name, 28)} · {counts}",
-                "neutral", icon=ft.Icons.TABLE_CHART_OUTLINED,
-                tooltip=f"{name} · {counts}\n{ui.t('context.open_data_tip')}" if self.compact
-                else f"{name}\n{ui.t('context.open_data_tip')}",
+                ui, dataset, "neutral", icon=ft.Icons.TABLE_CHART_OUTLINED,
+                tooltip=f"{name if counted else f'{name} · {counts}'}\n"
+                        f"{ui.t('context.open_data_tip')}",
                 on_click=lambda e: self.navigate("data"), data="context-dataset"))
-            pending = s.pending_levels()
             if pending:
                 left.append(wc.chip(ui, ui.t("context.levels_pending", count=pending), "warning",
                                     icon=ft.Icons.RULE,
@@ -1252,9 +1260,9 @@ class WorkspaceApp:
             self._presentation_switch(),
             wc.chip(ui, ui.t("context.local"), "success", icon=ft.Icons.LOCK_OUTLINE,
                     tooltip=ui.t("context.local_tip"), data="context-local"),
-            # Beside the Handbook the globe's menu alone offers the languages
-            # (D29): the dataset and project chips keep their row.
-            theme, *([] if self.pane_width else [language]), languages,
+            # Beside the Handbook (D29) and in a small window (D53) the globe's
+            # menu alone offers the languages: the chips keep their row.
+            theme, *([] if self._few_languages() else [language]), languages,
         ]
         return ft.Container(
             content=ft.Row(
@@ -1262,8 +1270,7 @@ class WorkspaceApp:
                  ft.Row(right, spacing=tk.SPACE_2)],
                 vertical_alignment=ft.CrossAxisAlignment.CENTER,
             ),
-            # A narrow bar grows with the chips that break onto a second row.
-            height=None if self.compact else tk.CONTEXT_BAR_HEIGHT + 8,
+            # The bar grows with chips that still break onto a second row.
             min_height=tk.CONTEXT_BAR_HEIGHT + 8, bgcolor=ui.p.surface,
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_5, vertical=tk.SPACE_2),
             border=ft.Border(bottom=ft.BorderSide(1, ui.p.border)),
@@ -1291,7 +1298,25 @@ class WorkspaceApp:
             icon_color=ui.p.text_secondary, icon_size=20,
             menu_position=ft.PopupMenuPosition.UNDER)
 
-    def _project_chip(self) -> ft.Control:
+    def _few_languages(self) -> bool:
+        return bool(self.pane_width) or self.compact
+
+    def _chips_fit(self, labels: list[str]) -> bool:
+        """Whether these chips have one row beside what the bar holds at its
+        right end (estimated: a page cannot measure text)."""
+        right = 400 if self._few_languages() else 540
+        room = self.content_width + 2 * (tk.SPACE_6 - tk.SPACE_5) - right * self.text_scale / 100
+        letter = 7.4 * self.text_scale / 100
+        return sum(48 + letter * len(label) for label in labels) <= room
+
+    def _project_name(self, limit: int) -> str:
+        info = self.projects.info() if self.projects.active else None
+        if info is None:
+            return self.ui.t("context.no_project")
+        title = shorten(info.title, limit)     # the shortest one: the folder says what it is
+        return title if limit < 20 else self.ui.t("context.project", title=title)
+
+    def _project_chip(self, limit: int = 28) -> ft.Control:
         ui = self.ui
         info = self.projects.info() if self.projects.active else None
         if info is None:
@@ -1299,8 +1324,9 @@ class WorkspaceApp:
                            tooltip=ui.t("context.no_project_tip"),
                            on_click=lambda e: self.navigate("home"), data="context-project")
         stale = self.projects.stale_count()
-        return wc.chip(ui, ui.t("context.project", title=info.title), "warning" if stale else "info",
-                       icon=ft.Icons.FOLDER_OUTLINED, tooltip=ui.t("context.project_tip"),
+        name, tip = self._project_name(limit), ui.t("context.project_tip")
+        return wc.chip(ui, name, "warning" if stale else "info", icon=ft.Icons.FOLDER_OUTLINED,
+                       tooltip=tip if info.title in name else f"{info.title}\n{tip}",
                        on_click=lambda e: self.navigate("project"), data="context-project")
 
     # ------------------------------------------------------------ actions
@@ -2168,9 +2194,11 @@ class DataPage:
         # A disabled button says why, and what to do instead.
         reason = (ui.t("data.accept_none_left") if not pending else
                   None if self.accept_checked else ui.t("data.accept_tick_first"))
+        row = pinned and self.app.content_width >= self.ONE_ROW
         controls = [
-            wc.checkbox(ui, ui.t("data.accept_confirm"), self.accept_checked,
-                        on_change=self._accept_checked, data="data-accept-confirm"),
+            (wc.checkbox if row else wc.check_line)(
+                ui, ui.t("data.accept_confirm"), self.accept_checked,
+                on_change=self._accept_checked, data="data-accept-confirm"),
             wc.button(ui, ui.t("data.accept_suggestions"), self._accept,
                       disabled=not (self.accept_checked and pending), tooltip=reason,
                       data="data-accept")]
@@ -2178,14 +2206,13 @@ class DataPage:
             *([wc.caption(ui, reason, data="data-accept-reason")] if reason else []),
             *([wc.caption(ui, ui.t("data.dict.accept_all_pages"), data="data-accept-all-pages")]
               if len(s.variables) > self.DICTIONARY_PAGE else [])]
-        if pinned and self.app.content_width >= self.ONE_ROW:
-            # The bar takes its height from the rows above it (docs D45).
+        if row:         # the bar takes its height from the rows above it (docs D45)
             return ft.Row([*controls, ft.Column(notes, spacing=0, expand=True)],
                           spacing=tk.SPACE_4, vertical_alignment=ft.CrossAxisAlignment.CENTER)
         return ft.Column([
             *([] if pinned else [wc.caption(ui, ui.t("data.accept_explain"))]),
-            ft.Row(controls, wrap=True, spacing=tk.SPACE_3,
-                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+            # The statement has a line of its own, and breaks there (docs D53).
+            controls[0], ft.Row(controls[1:]),
             *notes], spacing=tk.SPACE_1 if pinned else tk.SPACE_2)
 
     def _accept_pinned(self) -> bool:

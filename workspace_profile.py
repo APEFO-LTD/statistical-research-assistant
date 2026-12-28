@@ -128,7 +128,7 @@ class ProfileSettings:
             block: list[ft.Control] = [heading]
             if project is not None:
                 locked = source.key == "raw_data" and not anonymous and not allowed
-                block.append(wc.checkbox(
+                block.append(wc.check_line(
                     ui, ui.t("ai.allow"), allowed, disabled=locked,
                     on_change=lambda e, k=source.key: self._allow(k, bool(e.control.value)),
                     data=f"ai-allow-{source.key}"))
@@ -171,9 +171,9 @@ class ProfileSettings:
         if project is None:
             content.append(wc.caption(ui, ui.t("ai.no_project")))
         else:
-            content += [wc.checkbox(ui, ui.t("ai.anonymous"), anonymous,
-                                    on_change=lambda e: self._anonymous(bool(e.control.value)),
-                                    data="ai-anonymous"),
+            content += [wc.check_line(ui, ui.t("ai.anonymous"), anonymous,
+                                      on_change=lambda e: self._anonymous(bool(e.control.value)),
+                                      data="ai-anonymous"),
                         wc.caption(ui, ui.t("ai.anonymous_note"))]
         if self.ai_feedback:
             content.append(wc.notice(ui, self.ai_feedback[0], self.ai_feedback[1],

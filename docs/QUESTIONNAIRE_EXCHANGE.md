@@ -32,7 +32,7 @@ JSON text in UTF-8, named `<title>_v<version>.questionnaire.json` (a draft has n
 
 - `identity` is the same for all versions of a questionnaire (32 hexadecimal digits). A draft gets it when it is first saved as a file.
 - `language` is the code of the language the questions are written in. A questionnaire has one language; translations are questionnaires of their own.
-- `read` says how a scanned or printed source was read: `pdf_text_layer`, `tesseract_tsv` or `plain_text`.
+- `read` says how the source was read: `pdf_text_layer`, `tesseract_tsv` (a scan), `plain_text`, or `word_structure` (since D53: the paragraphs and tables of a Word document, which has no pages of its own; `pages` then counts parts of the text).
 - `items` (since D53) says what became of the items of the document, as whole numbers: `read` by the program as items; `left_out` by the researcher, because they are none; `added` by the researcher; `taken` into the questionnaire (`read` − `left_out` + `added`); `compared` with the source one by one, and `not_compared`; `absent`, numbers that the sequence lacks and that the source leaves out too, as the researcher confirmed; `not_taken`, lines like questions without a number that the researcher saw and did not take. They describe the import. The questions can have been changed since, so `taken` need not be the number of `questions`.
 - The fingerprint shows that a file was changed or damaged after it was saved. **It does not prove who wrote it:** anyone who changes a file can seal it again.
 

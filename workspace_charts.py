@@ -251,10 +251,10 @@ class ChartStudioPage:
                             data="chart-outliers"),
             ], wrap=True, spacing=tk.SPACE_4))
         if kind != "heatmap" and kind != "scatter" and len(spec.variables) > 1:
-            rows.append(wc.checkbox(ui, ui.t("chart.standardize"), spec.standardize,
-                                    on_change=lambda e: self.change(
-                                        standardize=bool(e.control.value)),
-                                    data="chart-standardize"))
+            rows.append(wc.check_line(ui, ui.t("chart.standardize"), spec.standardize,
+                                      on_change=lambda e: self.change(
+                                          standardize=bool(e.control.value)),
+                                      data="chart-standardize"))
         return wc.card(ui, rows, title=ui.t("chart.variables"), data="chart-editor")
 
     def _labelled(self, key: str, control: ft.Control) -> ft.Control:

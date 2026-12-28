@@ -105,6 +105,7 @@ DEFAULTS: dict[str, Any] = {
     "window": None,                # {"width", "height", "left", "top", "maximized"}
     "recent_files": [],
     "export": {},                  # {"formats": {page: format}, "csv_layout", "csv_bom"}
+    "panes": {},                   # widths of panels that the researcher has set (D53)
 }
 
 _LOCK = threading.Lock()
@@ -159,6 +160,20 @@ def clean_export(value: Any) -> dict | None:
     return found
 
 
+# What a panel may have (workspace_panes): a share of the page, or pixels.
+PANES = {"import": (0.28, 0.72), "builder": (240, 640)}
+
+
+def clean_panes(value: Any) -> dict | None:
+    """The widths of panels that this version knows, or None when ``value`` is
+    no set of widths at all."""
+    if not isinstance(value, dict):
+        return None
+    return {name: value[name] for name, (least, most) in PANES.items()
+            if isinstance(value.get(name), (int, float)) and not isinstance(value.get(name), bool)
+            and least <= value[name] <= most}
+
+
 def _in(choices) -> Callable[[Any], Any]:
     return lambda value: value if isinstance(value, (str, int)) and not isinstance(value, bool) \
         and value in choices else None
@@ -187,6 +202,7 @@ VALIDATORS: dict[str, Callable[[Any], Any]] = {
     "window": _window,
     "recent_files": _recent,
     "export": clean_export,
+    "panes": clean_panes,
 }
 # Keys whose None is a meaningful value ("not chosen"), not an unknown one.
 NULLABLE = {"sidebar_expanded", "last_project", "last_task", "last_result", "window"}

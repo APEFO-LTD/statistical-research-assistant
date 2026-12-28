@@ -212,9 +212,9 @@ class LibraryPage:
                                               icon=ft.Icons.REFRESH, data="library-retry")],
                            data="library-failed")
         backup = wc.card(ui, [
-            wc.checkbox(ui, ui.t("library.backup"), travels,
-                        on_change=lambda e: self.set_travels(bool(e.control.value)),
-                        data="library-backup"),
+            wc.check_line(ui, ui.t("library.backup"), travels,
+                          on_change=lambda e: self.set_travels(bool(e.control.value)),
+                          data="library-backup"),
             wc.caption(ui, ui.t("library.failed_backup"), data="library-backup-note"),
         ], title=ui.t("library.documents"), data="library-documents")
         header = wc.page_header(ui, ui.t("library.title"),
@@ -245,9 +245,9 @@ class LibraryPage:
         add_row.append(version)
         options: list[ft.Control] = []
         if available:
-            options.append(wc.checkbox(ui, ui.t("library.ocr"), self.ocr,
-                                       on_change=lambda e: self._set_ocr(bool(e.control.value)),
-                                       data="library-ocr"))
+            options.append(wc.check_line(ui, ui.t("library.ocr"), self.ocr,
+                                         on_change=lambda e: self._set_ocr(bool(e.control.value)),
+                                         data="library-ocr"))
             offered = [code for code in OCR_CHOICES if code in languages] or ["eng"]
             chosen = self.ocr_language or self._language_of_ui()
             if chosen not in offered:
@@ -286,9 +286,9 @@ class LibraryPage:
             content.append(wc.notice(ui, ui.t("library.outdated", documents=count_text(
                 ui.language, len(outdated), "documents")), "info", data="library-outdated"))
         travels = rl.travels(self.app.projects.project.path)
-        content.append(wc.checkbox(ui, ui.t("library.backup"), travels,
-                                   on_change=lambda e: self.set_travels(bool(e.control.value)),
-                                   data="library-backup"))
+        content.append(wc.check_line(ui, ui.t("library.backup"), travels,
+                                     on_change=lambda e: self.set_travels(bool(e.control.value)),
+                                     data="library-backup"))
         content.append(wc.caption(ui, ui.t("library.backup_on" if travels else "library.backup_off"),
                                   data="library-backup-note"))
         return wc.card(ui, content, title=ui.t("library.documents"),
@@ -842,7 +842,7 @@ class LibraryPage:
             else:
                 content.append(wc.section_label(ui, ui.t("library.ask.passages")))
                 for hit in result.hits:
-                    content.append(wc.checkbox(
+                    content.append(wc.check_line(
                         ui, f"{hit.document.title} · {self.where(hit)}", hit.rank in state.selected,
                         on_change=lambda e, r=hit.rank: self._pick(r, bool(e.control.value)),
                         disabled=state.busy, data=f"library-ask-pick-{hit.rank}"))
@@ -1217,8 +1217,8 @@ def library_settings(page) -> list[ft.Control]:
             app.render()
 
     rows += [
-        wc.checkbox(ui, ui.t("library.backup"), travels, on_change=choose,
-                    data="settings-library-backup"),
+        wc.check_line(ui, ui.t("library.backup"), travels, on_change=choose,
+                      data="settings-library-backup"),
         wc.caption(ui, ui.t("library.backup_on" if travels else "library.backup_off"),
                    data="settings-library-backup-note"),
         wc.button(ui, ui.t("settings.library_open"), lambda e=None: app.navigate("library"),

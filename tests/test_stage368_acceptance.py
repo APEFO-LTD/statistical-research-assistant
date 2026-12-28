@@ -36,6 +36,7 @@ import flet as ft  # noqa: E402
 
 import stage36_fixtures as fx  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 from workspace_text import T as TABLE  # noqa: E402
 
@@ -57,8 +58,8 @@ def names(ws) -> list[str]:
     for control in ws.controls():
         if isinstance(control, (ft.Button, ft.TextButton)) and isinstance(control.content, str):
             found.append(control.content)
-        elif isinstance(control, ft.Checkbox) and isinstance(control.label, str):
-            found.append(control.label)
+        elif isinstance(control, ft.Checkbox) and label_of(control):
+            found.append(label_of(control))
     return found
 
 
@@ -470,7 +471,7 @@ def open_csv(ws, path: Path) -> None:
 
 def accept_levels_in_ui(ws) -> None:
     ws.click("nav-data")
-    assert ws.find("data-accept-confirm").label == T("data.accept_confirm")
+    assert label_of(ws.find("data-accept-confirm")) == T("data.accept_confirm")
     assert label(ws, "data-accept") == T("data.accept_suggestions")
     ws.check("data-accept-confirm")
     ws.click("data-accept")
@@ -542,7 +543,7 @@ class PsychometricsJourneyTests(unittest.TestCase):
             self.assertTrue(ws.has_text(T("design.levels_summary", count=len(fx.ITEMS),
                                           levels=T("level.ordinal"))))
             confirmations = e2e.scale_check_confirmations()
-            self.assertEqual([ws.find("design-confirm-one_construct").label], confirmations)
+            self.assertEqual([label_of(ws.find("design-confirm-one_construct"))], confirmations)
             ws.check("design-confirm-one_construct")
             self.assertTrue(label(ws, "guided-run").startswith(T("rec.run", method="")))
             with warnings.catch_warnings():
@@ -689,7 +690,7 @@ class ImportResumeJourneyTests(unittest.TestCase):
             self.assertFalse([t for t in ws.texts() if re.search(rf"(?:^|\n){e2e.RESUME_ITEM}\. ", t)
                               and t not in row_texts], "the journey's row pattern is unique")
             ws.click(f"imp-item-{index}")
-            self.assertEqual(ws.find("imp-item-reviewed").label, T("imp.item_reviewed"))
+            self.assertEqual(label_of(ws.find("imp-item-reviewed")), T("imp.item_reviewed"))
             ws.check("imp-item-reviewed")
             after = {k: int(v) for k, v in e2e.counts_pattern().search(
                 next(t for t in ws.texts() if e2e.counts_pattern().search(t))).groupdict().items()}
@@ -719,9 +720,9 @@ class ImportResumeJourneyTests(unittest.TestCase):
             if shown["attention"]:
                 self.assertTrue(on_screen(again, T("imp.filter.attention",
                                                    count=shown["attention"])))
-            self.assertTrue(on_screen(again, T("imp.state.review")))
+            self.assertTrue(on_screen(again, T("imp.state.next", step="").strip()))
             box = again.find("imp-item-reviewed")
-            self.assertEqual((box.label, box.value), (T("imp.item_reviewed"), True))
+            self.assertEqual((label_of(box), box.value), (T("imp.item_reviewed"), True))
             self.assertEqual(len(page.session.instrument.questions), 52)
 
             # Discard after another restart, from the offer at the top of
@@ -738,7 +739,7 @@ class ImportResumeJourneyTests(unittest.TestCase):
                 third.run(page.resume_review(sha))
             for key in ("restored", "read"):
                 self.assertTrue(on_screen(third, texts[key]), key)
-            self.assertEqual(label(third, "imp-discard"), T("imp.discard"))
+            self.assertEqual(third.find("imp-discard").tooltip, T("imp.discard"))
             third.click("imp-discard")
             self.assertEqual(label(third, "imp-discard-confirm"), T("imp.discard_confirm"))
             third.click("imp-discard-confirm")
@@ -846,7 +847,7 @@ class NegativePathsJourneyTests(unittest.TestCase):
             allows = [c for c in ws.controls() if isinstance(c, ft.Checkbox)
                       and str(c.data).startswith("ai-allow-")]
             self.assertEqual(allows[0].data, "ai-allow-overview")
-            self.assertEqual({c.label for c in allows}, {T("ai.allow")})
+            self.assertEqual({label_of(c) for c in allows}, {T("ai.allow")})
             ws.check("ai-allow-overview", True)
             self.assertEqual(e2e.permission(disk, e2e.NEGATIVE_PROJECT, "overview", 1), [1])
             chip = [c.value for c in ws.controls(ws.find("ai-status-overview"))

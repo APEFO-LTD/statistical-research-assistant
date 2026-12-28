@@ -569,7 +569,7 @@ class AnswersCard:
         if d.confirmed and not d.holds:
             parts.append(wc.text(ui, ui.t("answers.stale"), tk.TYPE_CAPTION, color=ui.p.warning,
                                  data="answers-stale"))
-        parts.append(wc.checkbox(
+        parts.append(wc.check_line(
             ui, engine_label(ui.language, METHODS[METHOD].confirmations[0].label), d.holds,
             on_change=lambda e: self._confirm(index, bool(e.control.value)),
             data="answers-confirm", disabled=bool(problems)))

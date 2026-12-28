@@ -22,6 +22,7 @@ import flet as ft  # noqa: E402
 
 from test_stage36_ux_baseline import CountingWorkspace  # noqa: E402
 from test_stage37_ui import H1, Case, run_correlations, title, write_plan  # noqa: E402
+from workspace_components import label_of  # noqa: E402
 from workspace_text import T  # noqa: E402
 
 NOTE = "Fictional: no pair reaches p (Holm) < .05; the intervals are wide."
@@ -43,7 +44,7 @@ class TaskReviewTests(Case):
         self.assertIn(ws.app.t("results.tests", h=1, text=H1),
                       texts(ws, "task-result-hypothesis"))
         boxes = [c for c in ws.find_all("task-review-") if isinstance(c, ft.Checkbox)]
-        self.assertEqual([b.label for b in boxes], list(entry.run.evidence().assumptions))
+        self.assertEqual([label_of(b) for b in boxes], list(entry.run.evidence().assumptions))
         for box in boxes:
             ws.check(box.data)
         with mock.patch.object(ws.app, "render", wraps=ws.app.render) as render:

@@ -1004,7 +1004,7 @@ class AnalyzePage:
         if chosen:
             needed = required_confirmations(METHODS[chosen[0]], chosen[1])
             for confirmation in needed:
-                controls.append(wc.checkbox(
+                controls.append(wc.check_line(
                     ui, engine_label(ui.language, confirmation.label),
                     confirmation.key in holding,
                     on_change=lambda e, k=confirmation.key: self._confirm(k, e.control.value),
@@ -1156,9 +1156,9 @@ class AnalyzePage:
             assumptions = ()
         controls.append(wc.section_label(ui, ui.t("task.review")))
         words = session.words(entry)
-        controls += [wc.checkbox(ui, words(assumption), assumption in entry.reviewed,
-                                 on_change=lambda e, a=assumption, i=entry.id: self._review(
-                                     i, a, e.control.value), data=f"task-review-{index}")
+        controls += [wc.check_line(ui, words(assumption), assumption in entry.reviewed,
+                                   on_change=lambda e, a=assumption, i=entry.id: self._review(
+                                       i, a, e.control.value), data=f"task-review-{index}")
                      for index, assumption in enumerate(assumptions)]
         controls.append(wc.text_field(
             ui, ui.t("results.notes"), entry.note, multiline=True,
@@ -1429,7 +1429,7 @@ class AnalyzePage:
         if totals:
             needed.append(ITEMS_NOT_TOTALS)
         holding = self._form_holding()
-        confirmations = [wc.checkbox(
+        confirmations = [wc.check_line(
             ui, engine_label(ui.language, c.label), c.key in holding,
             on_change=lambda e, k=c.key: self._form_confirm(k, e.control.value),
             data=f"form-confirm-{c.key}")
@@ -1867,9 +1867,9 @@ class ResultsPage:
                                                                   run_spacing=tk.SPACE_3)],
                                             title=ui.t("results.estimates"),
                                             data="result-estimates"))
-        checks = [wc.checkbox(ui, words(assumption), assumption in reviewed,
-                              on_change=lambda e, a=assumption, i=entry.id: self._review(
-                                  i, a, e.control.value), data=f"review-{index}")
+        checks = [wc.check_line(ui, words(assumption), assumption in reviewed,
+                                on_change=lambda e, a=assumption, i=entry.id: self._review(
+                                    i, a, e.control.value), data=f"review-{index}")
                   for index, assumption in enumerate(evidence.assumptions)]
         unreviewed = len([a for a in evidence.assumptions if a not in reviewed])
         cautions = [wc.text(ui, "• " + words(w), tk.TYPE_BODY, color=ui.p.text_secondary,
@@ -2708,9 +2708,9 @@ class ReportsPage:
             stale = [e for e in entries if e.stale_reasons]
             gate = [] if not stale else [wc.notice(
                 ui, ui.t("reports.stale_block", count=len(stale)), "warning", actions=[
-                    wc.checkbox(ui, ui.t("reports.include_stale"), self.include_stale,
-                                on_change=lambda e: self._include(bool(e.control.value)),
-                                data="reports-include-stale")], data="reports-stale")]
+                    wc.check_line(ui, ui.t("reports.include_stale"), self.include_stale,
+                                  on_change=lambda e: self._include(bool(e.control.value)),
+                                  data="reports-include-stale")], data="reports-stale")]
             self._preview_text(self.report_text())
             self.hosted_now.append(self._preview)
             preview = wc.expansion(
@@ -3022,10 +3022,10 @@ class ReportsPage:
             state = (count_text(ui.language, present[key], "parts") if key in present
                      else ui.t("reports.section_empty") if key in self.sections
                      else ui.t("reports.section_off"))
-            rows.append(wc.checkbox(ui, f"{label} · {state}", key in self.sections,
-                                    on_change=lambda e, k=key: self._toggle_section(
-                                        k, bool(e.control.value)),
-                                    data=f"reports-section-{key}"))
+            rows.append(wc.check_line(ui, f"{label} · {state}", key in self.sections,
+                                      on_change=lambda e, k=key: self._toggle_section(
+                                          k, bool(e.control.value)),
+                                      data=f"reports-section-{key}"))
         notes = []
         if len(plan.versions) > 1:
             notes.append(wc.notice(ui, ui.t("reports.versions", count=len(plan.versions)),

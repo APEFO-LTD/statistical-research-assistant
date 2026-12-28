@@ -33,6 +33,7 @@ on:
       - "pdf_tables.py"
       - "table_forms.py"
       - "item_numbers.py"
+      - "item_counts.py"
       - "item_levels.py"
       - "plain_questions.py"
       - "word_text.py"

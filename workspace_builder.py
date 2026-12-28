@@ -32,7 +32,8 @@ from workspace_questionnaires import (
 from workspace_text import count_text, source_name
 
 MODES = ("build", "logic", "preview", "responses")
-OUTLINE_WIDTH = 300
+OUTLINE_WIDTH, OUTLINE_WIDE = 300, 440       # of the list of questions; the edge can be moved
+EDITOR_WIDTH = 480           # what the editor beside it keeps
 NARROW = 860                 # below it the list and the editor take turns
 LINKED = 1000                # from here the link to the Handbook fits beside the views
 BESIDE = 1240                # from here the respondent's view fits beside the editor
@@ -40,6 +41,19 @@ FIND_FROM = 12               # so many questions have a search field
 KEPT = ("source", "based_on", "imported", "language")     # what a version knows of its draft
 ROW, HEAD = 36, 26           # heights in the list: a question, a page or section above it
 PHONE, DESKTOP = 390, 760    # the widths of the preview
+
+
+def unlike(text: str, above: str) -> str:
+    """``text`` as the list of questions shows it under ``above``: without the
+    words that both begin with. Statements with one beginning ("When I come
+    home in the evening …") looked all the same in a list that has room for a
+    few words (docs D53)."""
+    words, others = text.split(), above.split()
+    same = next((i for i, (one, other) in enumerate(zip(words, others)) if one != other),
+                min(len(words), len(others)))
+    if words == others or same == len(words) or same < 3 or len(" ".join(words[:same])) < 20:
+        return text
+    return "… " + " ".join(words[same:])
 
 
 class RespondentForm:
@@ -537,11 +551,26 @@ class QuestionnairesPage:
         outline, editor = self._outline(found), self._editor(found)
         if not wide:
             return outline if self.outline_shown else editor
-        panes = [ft.Container(outline, width=OUTLINE_WIDTH), ft.Container(editor, expand=True)]
+        width = self._outline_width()
+        panes = [ft.Container(outline, width=width), self.app.panes.edge("builder", width),
+                 ft.Container(editor, expand=True)]
         if self.beside and self.app.content_width >= BESIDE and self.selected is not None:
-            panes.append(ft.Container(self._question_beside(), width=PHONE))
-        return ft.Row(panes, spacing=tk.SPACE_3, expand=True,
+            panes += [ft.Container(width=tk.SPACE_3), ft.Container(self._question_beside(), width=PHONE)]
+        return ft.Row(panes, spacing=0, expand=True,
                       vertical_alignment=ft.CrossAxisAlignment.STRETCH)
+
+    def _outline_width(self) -> int:
+        """The list of questions: a quarter of a wide window, so that long
+        questions can be told apart, or what the researcher has set. The
+        editor keeps the room it needs."""
+        room = self.app.content_width
+        usual = min(OUTLINE_WIDE, max(OUTLINE_WIDTH, 0.26 * room))
+        return int(min(self.app.panes.get("builder", usual), room - EDITOR_WIDTH))
+
+    def _resize_outline(self, e=None) -> None:
+        wide = self._outline_width() > (OUTLINE_WIDTH + OUTLINE_WIDE) / 2
+        self.app.panes.set("builder", OUTLINE_WIDTH if wide else OUTLINE_WIDE)
+        self.app.render()
 
     def _question_beside(self) -> ft.Control:
         ui, q = self.app.ui, logic.usable([self.draft[self.selected]])[0]
@@ -561,7 +590,13 @@ class QuestionnairesPage:
                 menu_position=ft.PopupMenuPosition.UNDER, padding=0,
                 items=[ft.PopupMenuItem(content=ui.t(f"kind.{kind}"), data=f"q-add-{kind}",
                                         on_click=lambda e, k=kind: self._add(kind=k))
-                       for kind in KINDS])], spacing=tk.SPACE_1)]
+                       for kind in KINDS]),
+            *([ft.Container(expand=True), wc.icon_button(
+                ui, ft.Icons.WIDTH_NORMAL if self._outline_width() > (OUTLINE_WIDTH + OUTLINE_WIDE) / 2
+                else ft.Icons.WIDTH_WIDE,
+                ui.t("q.outline_narrower" if self._outline_width() > (OUTLINE_WIDTH + OUTLINE_WIDE) / 2
+                     else "q.outline_wider"), self._resize_outline, data="q-outline-size")]
+              if self.app.content_width >= NARROW + 60 else [])], spacing=tk.SPACE_1)]
         words = self.find.casefold().split()
         narrowed = bool(words) or self.only_problems
         if len(self.draft) >= FIND_FROM or narrowed:
@@ -576,6 +611,7 @@ class QuestionnairesPage:
                                     data="q-only-problems"))
         rows, tops, top = [], [], 0
         page = section = None
+        last = ""                   # the text of the question in the row above
         for index, q in enumerate(self.draft):
             text = f"{q.get('prompt', '')} {q.get('key', '')} {q.get('section', '')}".casefold()
             above = []
@@ -590,7 +626,9 @@ class QuestionnairesPage:
                 continue
             tops.append(top)
             top += ROW + HEAD * len(above) + 2
-            rows.append(self._outline_row(index, q, above, index in wrong, drag=not narrowed))
+            rows.append(self._outline_row(index, q, above, index in wrong, drag=not narrowed,
+                                          after="" if above else last))
+            last = q.get("prompt") or ""
         self._tops = tops if not narrowed else []
         listing: ft.Control
         if not rows:
@@ -645,8 +683,9 @@ class QuestionnairesPage:
                         semantics_label=ui.t("q.to_correct", count=""))] if wrong else []
 
     def _outline_row(self, index: int, q: dict, above: list[str], wrong: bool,
-                     drag: bool) -> ft.Control:
-        ui = self.app.ui
+                     drag: bool, after: str = "") -> ft.Control:
+        ui, prompt = self.app.ui, q.get("prompt") or ""
+        shown = unlike(prompt, after)
         flags = self._mark(wrong)
         for name, icon, label in (("condition", ft.Icons.CALL_SPLIT, "q.condition"),
                                   ("required", ft.Icons.EMERGENCY, "q.required")):
@@ -659,9 +698,9 @@ class QuestionnairesPage:
         return self._row([
             ft.Container(wc.text(ui, str(index + 1), tk.TYPE_LABEL, color=ui.p.text_muted),
                          width=26),
-            ft.Container(wc.text(ui, q.get("prompt") or ui.t("qcheck.prompt_short"), tk.TYPE_BODY,
-                                 max_lines=1,
-                                 color=None if q.get("prompt") else ui.p.text_muted), expand=True),
+            ft.Container(wc.text(ui, shown or ui.t("qcheck.prompt_short"), tk.TYPE_BODY,
+                                 max_lines=1, color=None if prompt else ui.p.text_muted),
+                         expand=True, tooltip=prompt if shown != prompt else None),
             *flags], index == self.selected, lambda e, i=index: self._go(i, clicked=True),
             data=f"q-item-{index}", above=above, key=f"q-{index}-{q.get('key')}")
 
@@ -1144,12 +1183,13 @@ class QuestionnairesPage:
             rows += [
                 ft.Row([self._field("scale_id", ui.t("q.scale_id"), q.get("scale_id"), width=220,
                                     hint=ui.t("q.scale_id_hint")),
-                        wc.checkbox(ui, ui.t("q.reverse"), bool(q.get("reverse_scored")),
-                                    on_change=lambda e: self._choose(
-                                        "reverse_scored", bool(e.control.value)),
-                                    data="editor-reverse")],
-                       wrap=True, spacing=tk.SPACE_3,
-                       vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                        # What "reverse" means is read to its end (docs D53).
+                        ft.Container(wc.check_line(
+                            ui, ui.t("q.reverse"), bool(q.get("reverse_scored")),
+                            on_change=lambda e: self._choose(
+                                "reverse_scored", bool(e.control.value)),
+                            data="editor-reverse"), expand=True)],
+                       spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER),
                 ft.Row([self._field(f"missing-{code}", ui.t(f"q.missing.{code}"), missing.get(code),
                                     width=340,
                                     change=lambda text, c=code: self._set_missing(c, text))

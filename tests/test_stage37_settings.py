@@ -32,6 +32,7 @@ import app_preferences  # noqa: E402
 import user_settings as us  # noqa: E402
 import window_state  # noqa: E402
 import workspace_tokens as tk  # noqa: E402
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 
 
@@ -446,10 +447,15 @@ class TypographyTests(unittest.TestCase):
             found = {}
             for route in ("home", "data", "settings"):
                 ws.app.navigate(route)
+                # The chips of the top bar say less when the letters are larger
+                # (D53): their texts are compared by the chip, not by the words.
+                chips = {id(c): name for name in ("context-project", "context-dataset")
+                         for c in ws.controls(ws.find(name))}
                 for control in ws.controls():
                     if isinstance(control, ft.Text) and control.size and isinstance(
                             control.value, str) and control.value:
-                        found.setdefault((route, control.value), control.size)
+                        found.setdefault((route, chips.get(id(control), control.value)),
+                                         control.size)
             return found
         finally:
             ws.close()
@@ -699,7 +705,7 @@ class ReviewFindingTests(unittest.TestCase):
         ws.run(ws.app.pages["analyze"]._execute("descriptive", {"variable": "stress_q1"}, {}, {}))
         ws.app.session.toggle_report(ws.app.session.results[-1].id)
         ws.app.navigate("reports")
-        labels = [c.label for c in ws.find_all("reports-section-") if isinstance(c, ft.Checkbox)]
+        labels = [label_of(c) for c in ws.find_all("reports-section-") if isinstance(c, ft.Checkbox)]
         self.assertFalse([label for label in labels if " 1 parts" in label])
         self.assertTrue(any(label.endswith(" · 1 part") for label in labels), labels)
         self.assertEqual(ws.find_all("reports-section-language"), [])

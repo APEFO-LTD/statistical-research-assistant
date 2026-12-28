@@ -50,6 +50,7 @@ from test_number_style import (  # noqa: E402
     COMMA, JOBS, calculate, document_texts, every_run, prepare, read_comma, read_point,
 )
 from test_result_language import LANGUAGES, NAMES, english_in, latin_in, wording  # noqa: E402
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 from workspace_methods import METHODS, default_options, required_confirmations  # noqa: E402
 from workspace_state import ResearchSession  # noqa: E402
@@ -383,8 +384,8 @@ class KeptTests(ScreenCase):
         checks = entry.run.evidence().assumptions
         self.show(ws, entry, "checks")
         box = ws.find("review-0", ft.Checkbox)
-        self.assertEqual(box.label, session.words(entry)(checks[0]))
-        self.assertIsNone(english_in(box.label))
+        self.assertEqual(label_of(box), session.words(entry)(checks[0]))
+        self.assertIsNone(english_in(label_of(box)))
         ws.check("review-0")
         self.assertEqual(entry.reviewed, frozenset({checks[0]}))
         for language, name in (("ru", session), ("en", session)):

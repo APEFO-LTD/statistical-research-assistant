@@ -74,7 +74,8 @@ class ShellTests(unittest.TestCase):
         self.ws.segment("context-language", "lv")
         self.assertTrue(self.ws.has_text("Analīze"))
         self.assertTrue(self.ws.app.session.has_data)
-        self.assertTrue(any("32 rindas" in t for t in self.ws.texts()))
+        # At 1280 px the counts are in the tooltip: the chips keep one row (D53).
+        self.assertIn("32 rindas", self.ws.find("context-dataset").tooltip)
 
     def test_dark_theme_uses_dark_tokens_everywhere(self):
         import workspace_tokens as tk

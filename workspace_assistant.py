@@ -242,8 +242,8 @@ class AssistantPanel:
         project = self.project()
         controls: list[ft.Control] = [
             wc.section_label(ui, ui.t("assistant.sources")),
-            wc.checkbox(ui, ui.t("assistant.source.result"), True, disabled=True,
-                        data="ai-source-result"),
+            wc.check_line(ui, ui.t("assistant.source.result"), True, disabled=True,
+                          data="ai-source-result"),
             ft.Container(wc.caption(ui, ui.t("assistant.source.result_detail")),
                          padding=ft.Padding.only(left=tk.SPACE_6)),
         ]
@@ -259,7 +259,7 @@ class AssistantPanel:
             if standing == "off":
                 continue
             source = labels[key]
-            controls.append(wc.checkbox(
+            controls.append(wc.check_line(
                 ui, ui.t(source.label), key in state.sources and standing == "on",
                 on_change=lambda e, i=entry.id, k=key: self._toggle_source(
                     i, k, bool(e.control.value)),

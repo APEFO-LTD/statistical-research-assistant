@@ -3743,8 +3743,8 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         counts = read_counts(gui)
         journey.facts["counts_after_restore"] = counts
         expect(counts == after, f"after the restart: {counts}; before it: {after}")
-        # The status line is a live region: Windows may expose it as one text.
-        find_text(gui, T("imp.state.review"), first="up")
+        # What is next stands at the foot of the page, always in sight (D53).
+        find_text(gui, T("imp.state.next", step="").strip())
         if counts["attention"]:
             find_text(gui, T("imp.filter.attention", count=counts["attention"]))
         # The restored review opens at the item last selected, its editor open.
@@ -3768,8 +3768,7 @@ def journey_import_resume(gui: Gui, work: Path, journey: Journey) -> None:
         gui.click(texts["offer"], control_type=("Button", "Text"))
         gui.wait_text(texts["read"], timeout=600, scroll=False)
         find_text(gui, texts["restored"], first="up")
-        find_text(gui, T("imp.discard"), exact=True, first="up")
-        gui.click(T("imp.discard"), control_type=("Button", "Text"))
+        gui.click(T("imp.discard"), control_type=ICON)      # in the row at the top (D53)
         gui.click(T("imp.discard_confirm"), control_type="Button")
         gui.wait_text(texts["discarded"], timeout=20)
         expect(saved_review(gui, sha) is None, "the saved review was kept after Discard")

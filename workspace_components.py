@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import copy
 from dataclasses import dataclass
+import contextlib
 import inspect
+from types import SimpleNamespace
 from typing import Callable, Iterable
 
 import flet as ft
@@ -623,6 +625,61 @@ def checkbox(ui: Ui, label: str, value: bool = False, on_change=None, *,
         label_style=ft.TextStyle(size=ui.size(14), color=ui.p.text),
         active_color=ui.p.accent, check_color=ui.p.on_accent,
     )
+
+
+def check_line(ui: Ui, label: str, value: bool = False, on_change=None, *,
+               data=None, disabled: bool = False) -> ft.MergeSemantics:
+    """A box to tick whose text takes as many lines as it needs (docs D53).
+
+    Flet puts the label of a check box on one line and cuts it at the edge:
+    what the researcher confirms could not be read to its end. Here the text
+    stands beside the box and breaks. For the keyboard and for a screen reader
+    it is one control with the whole text as its name, and a click on the text
+    ticks the box as well. It takes the width of its place: a line of a column
+    or a card, not a place in a row that wraps."""
+    box = checkbox(ui, "", value, on_change, data=data, disabled=disabled)
+    box.label = None
+    box._said = label                   # for tests and tools (label_of); not sent to the window
+
+    def ticked(e) -> SimpleNamespace:
+        """The event of the box itself, with the other value (see given())."""
+        return SimpleNamespace(control=box, data=not box.value, name="change",
+                               page=getattr(e, "page", None))
+
+    def shown(value: bool) -> None:
+        if not hasattr(box, "_frozen"):         # in a dialog, that no page draws again
+            box.value = value
+            with contextlib.suppress(RuntimeError):     # drawn again: another box shows it
+                box.update()
+
+    if inspect.iscoroutinefunction(box.on_change):
+        async def tap(e) -> None:
+            event = ticked(e)
+            await box.on_change(event)
+            shown(event.data)
+    else:
+        def tap(e) -> None:
+            event = ticked(e)
+            if box.on_change is not None:
+                box.on_change(event)
+            shown(event.data)
+
+    words = ft.Container(
+        ft.Text(label, size=ui.size(14), color=ui.p.text_muted if disabled else ui.p.text),
+        padding=ft.Padding.only(top=tk.SPACE_2 + 2, bottom=tk.SPACE_1))
+    beside = ft.Container(words, expand=True) if disabled else ft.GestureDetector(
+        words, on_tap=tap, exclude_from_semantics=True, expand=True,
+        mouse_cursor=ft.MouseCursor.CLICK)
+    return ft.MergeSemantics(ft.Row([box, beside], spacing=0,
+                                    vertical_alignment=ft.CrossAxisAlignment.START))
+
+
+def label_of(control) -> str:
+    """The text of a check box, wherever it stands."""
+    if said := getattr(control, "_said", None):
+        return said
+    label = getattr(control, "label", None)
+    return label if isinstance(label, str) else getattr(control, "semantics_label", None) or ""
 
 
 def readable(control: ft.Control) -> ft.Row:

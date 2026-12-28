@@ -26,6 +26,7 @@ from docx import Document  # noqa: E402
 import stage36_fixtures as fx  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
 from test_stage36_ux_baseline import prepared_workspace  # noqa: E402
+from workspace_components import label_of  # noqa: E402
 from workspace_text import T as TABLE  # noqa: E402
 
 
@@ -134,8 +135,8 @@ class GroupWordingTests(unittest.TestCase):
         for scale in fx.SCALES:
             ws.check(f"role-outcome-{scale}")
         box = ws.find("design-confirm-independent")
-        self.assertEqual(box.label, "I confirm the groups contain independent participants")
-        self.assertNotIn("two groups", box.label)
+        self.assertEqual(label_of(box), "I confirm the groups contain independent participants")
+        self.assertNotIn("two groups", label_of(box))
         ws.check("design-confirm-independent")
         ws.check("design-confirm-assumptions")
         ws.click("guided-run")

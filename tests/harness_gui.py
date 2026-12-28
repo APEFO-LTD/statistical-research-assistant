@@ -29,6 +29,7 @@ from workspace_harness import Workspace          # puts tools/ on the path
 import flet as ft
 
 from ux_inventory import _children
+from workspace_components import label_of
 import windows_gui_e2e as e2e
 
 # The numbers are those of the Windows runner (evidence of the CI runs 51411793588
@@ -102,6 +103,10 @@ def inside(control) -> list:
     return [c for c in _children(control) if id(c) not in closed]
 
 
+def _merged(control) -> list:
+    return [c for child in _children(control) for c in (child, *_merged(child))]
+
+
 def holds(control, one) -> bool:
     return any(child is one or holds(child, one) for child in _children(control))
 
@@ -158,6 +163,10 @@ def listed(control, line: int = 0, parts: dict | None = None) -> tuple[list[tupl
         over = [(line, control, "Group", tooltip)] if tooltip else []
         return [*over, (line, control, "Button", name)] if not name else \
             [(line, control, "Button", name), *over], line + 1
+    if isinstance(control, ft.MergeSemantics):      # a box and its text: one check box (D53)
+        box = next(c for c in _merged(control) if isinstance(c, ft.Checkbox))
+        said = label_of(box)
+        return [(line, box, "CheckBox", said)], line + 1 + len(said) // LONG
     found, end = [], line
     for of, (kind, name) in KINDS.items():
         if isinstance(control, of) and (said := getattr(control, name)):

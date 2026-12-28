@@ -39,13 +39,14 @@ from test_stage368_acceptance import (  # noqa: E402
     open_csv,
 )
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 
 
 def boxes(ws) -> dict[str, bool]:
     """The confirmation boxes on screen (a variable's box reads "Age · …")."""
-    return {c.label: bool(c.value) for c in ws.controls()
-            if isinstance(c, ft.Checkbox) and isinstance(c.label, str) and " · " not in c.label
+    return {label_of(c): bool(c.value) for c in ws.controls()
+            if isinstance(c, ft.Checkbox) and label_of(c) and " · " not in label_of(c)
             and str(c.data).startswith("design-confirm-")}
 
 
@@ -126,8 +127,8 @@ class ConfirmationsJourneyTests(unittest.TestCase):
                                  e2e.option_label(name, "scale"))
                 ws.check(f"role-outcome-{name}", False)
             self.assertTrue(on_screen(ws, "only when every group has at least five values"))
-            self.assertEqual(ws.find("design-confirm-independent").label, design)
-            self.assertEqual(ws.find("design-confirm-assumptions").label, data)
+            self.assertEqual(label_of(ws.find("design-confirm-independent")), design)
+            self.assertEqual(label_of(ws.find("design-confirm-assumptions")), data)
             ws.check("design-confirm-independent")
             ws.check("design-confirm-assumptions")
             self.assertRegex(label(ws, "guided-run"), e2e.run_button())
@@ -179,8 +180,8 @@ class ConfirmationsJourneyTests(unittest.TestCase):
             self.assertEqual(boxes(ws), {two["design"]: False, two["data"]: False})
             # The journey takes every box whose name lacks " · " (a variable's
             # box reads "Age · Quantitative"): exactly the confirmations.
-            unnamed_variables = [c.label for c in ws.controls() if isinstance(c, ft.Checkbox)
-                                 and " · " not in c.label]
+            unnamed_variables = [label_of(c) for c in ws.controls() if isinstance(c, ft.Checkbox)
+                                 and " · " not in label_of(c)]
             self.assertEqual(unnamed_variables, list(boxes(ws)))
             self.assertTrue(on_screen(ws, T("design.reconfirm")))
 
@@ -262,8 +263,8 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertEqual((ws.app.route, ws.app.session.selected_result),
                                  ("results", first.id))
                 self.assertTrue(on_screen(ws, batch))
-                self.assertEqual(ws.find("review-0").label, checks["reviewed"])
-                self.assertEqual(ws.find("review-1").label, checks["open"])
+                self.assertEqual(label_of(ws.find("review-0")), checks["reviewed"])
+                self.assertEqual(label_of(ws.find("review-1")), checks["open"])
                 ws.check("review-0", True)
                 tile = ws.find("result-interpretation-section", ft.ExpansionTile)
                 self.assertTrue(re.match("^" + re.escape(T("results.interpretation")) + r"(\n|$)",
@@ -281,15 +282,15 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 ws.type("reports-study-title", e2e.REPORT_TITLE)
                 ws.dispatch(field.on_blur, SimpleNamespace(control=field))
                 limitations = ws.find(f"reports-section-{e2e.LEFT_OUT}")
-                self.assertRegex(limitations.label, e2e.section_pattern("en"))
+                self.assertRegex(label_of(limitations), e2e.section_pattern("en"))
                 ws.check(f"reports-section-{e2e.LEFT_OUT}", False)
                 language = ws.find("reports-language", ft.Dropdown)
                 self.assertEqual(language.label, T("reports.language"))
                 self.assertEqual([o.text for o in language.options], e2e.REPORT_LANGUAGES)
                 ws.choose("reports-language", "lv")
                 limitations = ws.find(f"reports-section-{e2e.LEFT_OUT}")
-                self.assertRegex(limitations.label, e2e.section_pattern("lv"))
-                self.assertIn(T("reports.section_off"), limitations.label)
+                self.assertRegex(label_of(limitations), e2e.section_pattern("lv"))
+                self.assertIn(T("reports.section_off"), label_of(limitations))
                 settings = [json.loads(detail) for (detail,) in e2e.project_query(
                     disk, e2e.REPORT_PROJECT,
                     "SELECT detail FROM events WHERE kind = 'report_settings' ORDER BY id")]
@@ -325,9 +326,9 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertTrue(again.has_text(T("reports.layout.thesis.hint")))
                 limitations = again.find(f"reports-section-{e2e.LEFT_OUT}")
                 self.assertFalse(limitations.value)
-                self.assertRegex(limitations.label, e2e.section_pattern("lv"))
-                self.assertIn(T("reports.section_off"), limitations.label)
-                self.assertRegex(again.find("reports-section-descriptives").label,
+                self.assertRegex(label_of(limitations), e2e.section_pattern("lv"))
+                self.assertIn(T("reports.section_off"), label_of(limitations))
+                self.assertRegex(label_of(again.find("reports-section-descriptives")),
                                  e2e.section_pattern("lv", "descriptives"))
                 show = in_card(again, f"report-item-{restored[batch].id}", T("reports.open_result"))
                 again.dispatch(show.on_click, SimpleNamespace(control=show))
@@ -399,7 +400,7 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 again.click("guided-run")
                 self.assertTrue(on_screen(again, e2e.DESCRIPTIVE_UCLA))
                 described = [again.find(f"review-{i}") for i in range(3)]
-                self.assertEqual([box.label for box in described],
+                self.assertEqual([label_of(box) for box in described],
                                  list(METHOD_PROFILES["descriptive"].assumptions))
                 self.assertFalse(any(box.value for box in described))
                 self.assertEqual(notes_value(again), "")
@@ -411,8 +412,8 @@ class ReportCompositionJourneyTests(unittest.TestCase):
                 self.assertEqual(again.find("reports-study-title").value, "")
                 limitations = again.find(f"reports-section-{e2e.LEFT_OUT}")
                 self.assertTrue(limitations.value)
-                self.assertRegex(limitations.label, e2e.section_pattern("en"))
-                self.assertNotIn(T("reports.section_off"), limitations.label)
+                self.assertRegex(label_of(limitations), e2e.section_pattern("en"))
+                self.assertNotIn(T("reports.section_off"), label_of(limitations))
                 self.assertEqual(again.find("reports-language").value, "en")
             finally:
                 again.close()

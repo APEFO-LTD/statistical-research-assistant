@@ -218,7 +218,9 @@ class TogetherTests(Page):
         ws.click("imp-parts-all")
         self.assertEqual((page.parts, page.step, page.chosen), ([0, 1, 2], "scale", 1),
                          "the part with a scale that is not confirmed")
-        self.assertIn("частей: 3 · 8 вопросов", ws.find("imp-step-source").content)
+        step = ws.find("imp-step-source")
+        self.assertEqual(step.content, "1. Источник · частей: 3")
+        self.assertIn("частей: 3 · 8 вопросов", step.tooltip)
         page.apply_scale("s1", numeric=True)
         ws.click("imp-step-items")
         self.assertEqual(self.shown(), ["imp-part-0", "imp-item-0", "imp-item-1", "imp-part-1",

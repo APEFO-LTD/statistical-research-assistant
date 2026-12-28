@@ -237,9 +237,9 @@ class QuestionnaireFiles:
         ui, open_ = self.app.ui, set(self.builder.about.get("to_confirm") or ())
         return [ft.Container(ft.Column([
             wc.text(ui, ui.t("qfile.confirm_title"), tk.TYPE_BODY, weight=ft.FontWeight.W_600),
-            *(wc.checkbox(ui, ui.t(f"qfile.confirm.{key}"), key not in open_,
-                          on_change=lambda e, k=key: self._confirm(k, bool(e.control.value)),
-                          data=f"qfile-confirm-{key}") for key in asked)], spacing=0),
+            *(wc.check_line(ui, ui.t(f"qfile.confirm.{key}"), key not in open_,
+                            on_change=lambda e, k=key: self._confirm(k, bool(e.control.value)),
+                            data=f"qfile-confirm-{key}") for key in asked)], spacing=0),
             bgcolor=ui.p.warning_subtle if open_ else ui.p.success_subtle, padding=tk.SPACE_3,
             border_radius=ui.radius("control"), data="qfile-confirm")]
 

@@ -288,11 +288,11 @@ class ExportPanel:
             for name in de.SECTIONS:
                 if name == "results" and not s.results:
                     continue
-                controls.append(wc.checkbox(ui, ui.t(f"export.section.{name}"),
-                                            name in self.sections,
-                                            on_change=lambda e, n=name: self._set_section(
-                                                n, bool(e.control.value)),
-                                            data=f"export-section-{name}"))
+                controls.append(wc.check_line(ui, ui.t(f"export.section.{name}"),
+                                              name in self.sections,
+                                              on_change=lambda e, n=name: self._set_section(
+                                                  n, bool(e.control.value)),
+                                              data=f"export-section-{name}"))
         if fmt == "csv":
             controls.append(wc.dropdown(
                 ui, ui.t("export.csv.layout"),
@@ -300,9 +300,9 @@ class ExportPanel:
                  ("semicolon", ui.t("export.csv.layout.semicolon"))], self.layout,
                 on_select=lambda e: self._set_layout(e.control.value), width=420,
                 data="export-csv-layout"))
-            controls.append(wc.checkbox(ui, ui.t("export.csv.bom"), self.bom,
-                                        on_change=lambda e: self._set_bom(bool(e.control.value)),
-                                        data="export-csv-bom"))
+            controls.append(wc.check_line(ui, ui.t("export.csv.bom"), self.bom,
+                                          on_change=lambda e: self._set_bom(bool(e.control.value)),
+                                          data="export-csv-bom"))
         if fmt in ("results", "bundle") and self.context != "data":
             scopes = [("all", ui.t("export.scope.all"))]
             if self.context == "results":
@@ -313,10 +313,10 @@ class ExportPanel:
                                         on_select=lambda e: self._set_scope(e.control.value),
                                         width=360, data="export-scope"))
         if fmt == "bundle":
-            controls.append(wc.checkbox(ui, ui.t("export.bundle.report"), self.include_report,
-                                        on_change=lambda e: self._set_report(
-                                            bool(e.control.value)),
-                                        data="export-bundle-report"))
+            controls.append(wc.check_line(ui, ui.t("export.bundle.report"), self.include_report,
+                                          on_change=lambda e: self._set_report(
+                                              bool(e.control.value)),
+                                          data="export-bundle-report"))
         if fmt == "sav":
             controls.append(wc.caption(ui, ui.t("export.sav.names_hint")))
         if not controls:
@@ -550,9 +550,9 @@ def export_settings(page) -> list[ft.Control]:
         rows.append(wc.caption(ui, ui.t("settings.export_layout_default"),
                                data="settings-export-csv-layout-note"))
     bom = remembered.get("csv_bom")
-    rows.append(wc.checkbox(ui, ui.t("export.csv.bom"), bom if isinstance(bom, bool) else True,
-                            on_change=lambda e: keep(csv_bom=bool(e.control.value)),
-                            data="settings-export-csv-bom"))
+    rows.append(wc.check_line(ui, ui.t("export.csv.bom"), bom if isinstance(bom, bool) else True,
+                              on_change=lambda e: keep(csv_bom=bool(e.control.value)),
+                              data="settings-export-csv-bom"))
     rows.append(wc.caption(ui, ui.t("settings.export_privacy"), data="settings-export-privacy"))
     return rows
 

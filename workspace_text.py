@@ -1601,8 +1601,6 @@ T: dict[str, tuple[str, str, str]] = {
     "imp.step.scale": ("Shared response scale", "Kopīgā atbilžu skala", "Общая шкала ответов"),
     "imp.step.items": ("Items", "Jautājumi", "Пункты"),
     "imp.step.confirm": ("Confirm and create", "Apstiprināt un izveidot", "Подтвердить и создать"),
-    "imp.step_of": ("Step {number} of {total}: {title}", "{number}. solis no {total}: {title}",
-                    "Шаг {number} из {total}: {title}"),
     "imp.status.scales": ("{done} of {total} confirmed", "apstiprinātas {done} no {total}",
                           "подтверждено {done} из {total}"),
     "imp.status.no_scales": ("none found", "nav atrasta", "не найдена"),
@@ -2669,6 +2667,19 @@ _SAI_TEXTS = {
     "imp.drop.undo": ("Put back", "Atjaunot", "Вернуть"),
     "imp.drop.undone": ("Item {number} is in the questionnaire again.",
                         "Jautājums {number} atkal ir anketā.", "Пункт {number} снова в анкете."),
+    # D53: the edge between two panels.
+    "pane.edge": ("Drag to change the width. Double-click for the usual width.",
+                  "Velciet, lai mainītu platumu. Dubultklikšķis atjauno parasto platumu.",
+                  "Потяните, чтобы изменить ширину. Двойной щелчок вернёт обычную."),
+    "q.outline_wider": ("Wider list of questions", "Platāks jautājumu saraksts", "Шире список вопросов"),
+    "q.outline_narrower": ("Narrower list of questions", "Šaurāks jautājumu saraksts",
+                           "Уже список вопросов"),
+    # D53: four steps in one row; the whole sentence of each is its tooltip.
+    "imp.steps.source": ("Source", "Avots", "Источник"),
+    "imp.steps.scale": ("Scale", "Skala", "Шкала"),
+    "imp.steps.no_scale": ("none", "nav", "нет"),
+    "imp.steps.items": ("Items", "Jautājumi", "Пункты"),
+    "imp.steps.confirm": ("Confirmation", "Apstiprinājums", "Подтверждение"),
     # D53: from what was read to what goes into the questionnaire.
     "imp.status.compared": ("compared: {done} of {total}", "salīdzināti: {done} no {total}",
                             "сверено: {done} из {total}"),

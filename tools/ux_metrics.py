@@ -271,6 +271,7 @@ class Layout:
         if isinstance(c, ft.Dropdown):
             return 48.0 if getattr(c, "dense", False) else 56.0
         if isinstance(c, ft.Checkbox):
+            # The text of a wc.check_line stands beside the box: it is measured there.
             lines = math.ceil(_text_width(_label(c.label), 14) / max(40.0, width - 48))
             return max(40.0, 20.0 * lines)
         if isinstance(c, ft.IconButton) or isinstance(c, BUTTONS):

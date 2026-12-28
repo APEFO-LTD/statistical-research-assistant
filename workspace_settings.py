@@ -299,10 +299,9 @@ class SettingsPage:
             state["automatic"] = bool(e.control.value) if e is not None else True
             update_client.save_state(root, state)
 
-        rows.append(ft.Checkbox(label=update_ui.t(language, "automatic"),
-                                value=update_client.state(root).get("automatic", True),
-                                on_change=wc.given(ui, toggle),
-                                data="settings-updates-automatic"))
+        rows.append(wc.check_line(ui, update_ui.t(language, "automatic"),
+                                  update_client.state(root).get("automatic", True),
+                                  on_change=toggle, data="settings-updates-automatic"))
         rows.append(wc.caption(ui, update_ui.t(language, "privacy")))
         rows.append(wc.button(ui, update_ui.t(language, "check"),
                               lambda e=None: update_ui.open_dialog(app.page, Path(__file__)

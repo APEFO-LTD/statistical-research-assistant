@@ -881,3 +881,11 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.plain.take_all` | Take all ({count}) | Ņemt visas ({count}) | Взять все ({count}) |
 | `imp.plain.look` | Show in the list | Parādīt sarakstā | Показать в списке |
 | `imp.plain.taken` | Taken into the list: {count}. Compare each one with the source. | Paņemti sarakstā: {count}. Salīdziniet katru ar avotu. | Взято в список: {count}. Сверьте каждый с источником. |
+| `pane.edge` | Drag to change the width. Double-click for the usual width. | Velciet, lai mainītu platumu. Dubultklikšķis atjauno parasto platumu. | Потяните, чтобы изменить ширину. Двойной щелчок вернёт обычную. |
+| `q.outline_wider` | Wider list of questions | Platāks jautājumu saraksts | Шире список вопросов |
+| `q.outline_narrower` | Narrower list of questions | Šaurāks jautājumu saraksts | Уже список вопросов |
+| `imp.steps.source` | Source | Avots | Источник |
+| `imp.steps.scale` | Scale | Skala | Шкала |
+| `imp.steps.no_scale` | none | nav | нет |
+| `imp.steps.items` | Items | Jautājumi | Пункты |
+| `imp.steps.confirm` | Confirmation | Apstiprinājums | Подтверждение |

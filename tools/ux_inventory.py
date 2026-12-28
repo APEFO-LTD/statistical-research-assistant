@@ -152,9 +152,9 @@ def describe(control) -> dict | None:
             "options": [_text_of(o.text) or str(o.key) for o in control.options or []],
         }
     if isinstance(control, (ft.Checkbox, ft.Switch)):
-        return {"type": "confirmation" if "confirm" in _text_of(control.label).lower()
-                or "i reviewed" in _text_of(control.label).lower() else "toggle",
-                "control": kind, "label": _text_of(control.label)}
+        said = getattr(control, "_said", None) or _text_of(control.label)    # wc.check_line
+        return {"type": "confirmation" if "confirm" in said.lower()
+                or "i reviewed" in said.lower() else "toggle", "control": kind, "label": said}
     if isinstance(control, ft.TextField):
         return {"type": "input", "control": kind, "label": _text_of(control.label)}
     if isinstance(control, ft.RadioGroup):
