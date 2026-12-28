@@ -13,6 +13,7 @@ import asyncio
 import contextlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+import hashlib
 from pathlib import Path
 import re
 import shutil
@@ -95,8 +96,10 @@ def scale_library(language: str, draft: list[dict]) -> list[tuple[str, str, dict
             if signature not in seen and len(library) < 40:
                 seen.add(signature)
                 shown = " / ".join(list(labels.values())[:3]) + ("…" if len(labels) > 3 else "")
-                library.append((f"draft-{len(seen)}", t(language, "q.scale.from_draft",
-                                                        labels=shown),
+                # Named by its codes and labels: the same scale after the draft has
+                # changed, not the next one at its place (docs D53).
+                name = hashlib.sha256(repr(signature).encode()).hexdigest()[:12]
+                library.append((f"draft-{name}", t(language, "q.scale.from_draft", labels=shown),
                                 {"kind": q["kind"], "value_labels": dict(labels)}))
     return library
 

@@ -34,6 +34,7 @@ on:
       - "table_forms.py"
       - "item_numbers.py"
       - "item_counts.py"
+      - "question_groups.py"
       - "item_levels.py"
       - "plain_questions.py"
       - "word_text.py"

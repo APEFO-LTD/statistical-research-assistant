@@ -692,6 +692,7 @@ The card *Several answers* on the Data page, the form of the analysis, and what 
 | `qcheck.rule_kind` | A rule needs a question with a choice or a number; “{question}” has none. | Nosacījumam vajag jautājumu ar izvēli vai skaitli; “{question}” tāds nav. | Условию нужен вопрос с выбором или числом; «{question}» не такой. |
 | `qcheck.rule_operator` | For a choice only = and ≠ are possible. | Izvēlei iespējams tikai = un ≠. | Для выбора возможны только = и ≠. |
 | `qcheck.rule_value` | The rule needs an answer that the question has (now: “{value}”). | Nosacījumam vajag atbildi, kāda jautājumam ir (tagad: “{value}”). | Условию нужен ответ, который есть у вопроса (сейчас: «{value}»). |
+| `q.reversed` | Reverse-keyed | Apgrieztais | Обратный пункт |
 
 ## A questionnaire as a file (D46)
 
@@ -889,3 +890,35 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.steps.no_scale` | none | nav | нет |
 | `imp.steps.items` | Items | Jautājumi | Пункты |
 | `imp.steps.confirm` | Confirmation | Apstiprinājums | Подтверждение |
+| `q.several` | Choose several questions | Atlasīt vairākus jautājumus | Выбрать несколько вопросов |
+| `q.several.done` | Done | Gatavs | Готово |
+| `q.several.all` | All shown | Visi redzamie | Все показанные |
+| `q.several.actions` | Chosen: {count} | Atlasīti: {count} | Выбрано: {count} |
+| `q.several.title` | Chosen: {count} of {total} | Atlasīti: {count} no {total} | Выбрано: {count} из {total} |
+| `q.several.hint` | Click questions in the list. The search field narrows the list, also by the name of a section; “All shown” then takes what is left. | Klikšķiniet uz jautājumiem sarakstā. Meklēšana sašaurina sarakstu, arī pēc sadaļas nosaukuma; “Visi redzamie” tad atlasa atlikušos. | Щёлкайте вопросы в списке. Поиск сужает список, в том числе по названию раздела; «Все показанные» тогда выберет оставшиеся. |
+| `q.several.scale` | Answer scale | Atbilžu skala | Шкала ответов |
+| `q.several.apply` | Use for the chosen | Lietot atlasītajiem | Для выбранных |
+| `q.several.scale_note` | Replaces the codes and labels. Chosen questions with an answer scale: {count}. | Aizstāj kodus un etiķetes. Atlasītie jautājumi ar atbilžu skalu: {count}. | Заменит коды и подписи. Выбранных вопросов со шкалой ответов: {count}. |
+| `q.several.others` | Other kinds stay as they are: {count}. | Citu veidu jautājumi paliek, kā ir: {count}. | Вопросы других типов останутся как есть: {count}. |
+| `q.several.reverse` | Scoring | Punktu skaitīšana | Подсчёт баллов |
+| `q.several.reverse_on` | Reverse-keyed | Apgrieztie | Обратные |
+| `q.several.reverse_off` | Not reverse-keyed | Nav apgrieztie | Не обратные |
+| `q.several.reverse_now` | Reverse-keyed among them now: {numbers}. | Tagad starp tiem apgrieztie: {numbers}. | Сейчас среди них обратные: {numbers}. |
+| `q.several.reverse_none` | None of them is reverse-keyed now. | Tagad neviens no tiem nav apgriezts. | Сейчас среди них нет обратных. |
+| `q.several.set` | Set | Iestatīt | Задать |
+| `q.several.page` | Page | Lapa | Страница |
+| `q.several.page_which` | Move to | Pārvietot uz | Перенести на |
+| `q.several.page_new` | A new page at the end | Jauna lapa beigās | Новая страница в конце |
+| `q.several.move` | Move | Pārvietot | Перенести |
+| `q.several.copy` | Duplicate the chosen | Dublēt atlasītos | Дублировать выбранные |
+| `q.several.delete` | Delete the chosen | Dzēst atlasītos | Удалить выбранные |
+| `q.several.scales` | Scales of this questionnaire | Šīs anketas skalas | Шкалы этой анкеты |
+| `q.several.scale_line` | {name}: questions {items} · reverse-keyed: {reverse} | {name}: jautājumi {items} · apgrieztie: {reverse} | {name}: вопросы {items} · обратные: {reverse} |
+| `q.did.scale` | The answer scale was replaced: {questions}. | Atbilžu skala aizstāta: {questions}. | Шкала ответов заменена: {questions}. |
+| `q.did.scale_name` | The scale they belong to was set: {questions}. | Iestatīta skala, kurai tie pieder: {questions}. | Принадлежность к шкале задана: {questions}. |
+| `q.did.reverse` | Marked as reverse-keyed: {questions}. | Atzīmēti kā apgrieztie: {questions}. | Отмечены как обратные: {questions}. |
+| `q.did.straight` | No longer reverse-keyed: {questions}. | Vairs nav apgrieztie: {questions}. | Больше не обратные: {questions}. |
+| `q.did.page` | Moved: {questions}. | Pārvietoti: {questions}. | Перенесены: {questions}. |
+| `q.did.copy` | Duplicated: {questions}. The copies are chosen now. | Dublēti: {questions}. Tagad atlasītas kopijas. | Скопированы: {questions}. Теперь выбраны копии. |
+| `q.did.delete` | Deleted: {questions}. | Dzēsti: {questions}. | Удалены: {questions}. |
+| `q.did.nothing` | Nothing to change: the chosen questions are like that already. | Nav ko mainīt: atlasītie jautājumi jau ir tādi. | Менять нечего: выбранные вопросы уже такие. |

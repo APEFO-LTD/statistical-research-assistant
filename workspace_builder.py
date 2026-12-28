@@ -17,9 +17,11 @@ from datetime import datetime
 import json
 from pathlib import Path
 import re
+from typing import NamedTuple
 
 import flet as ft
 
+import question_groups as groups
 import questionnaire_drafts as drafts
 import questionnaire_logic as logic
 import workspace_components as wc
@@ -41,6 +43,15 @@ FIND_FROM = 12               # so many questions have a search field
 KEPT = ("source", "based_on", "imported", "language")     # what a version knows of its draft
 ROW, HEAD = 36, 26           # heights in the list: a question, a page or section above it
 PHONE, DESKTOP = 390, 760    # the widths of the preview
+
+
+class Undo(NamedTuple):
+    """The draft before the last action, and what that action was."""
+
+    draft: list[dict]
+    selected: int | None
+    chosen: set[int] | None
+    said: tuple[tuple[str, dict], ...] = ()     # texts and what they name
 
 
 def unlike(text: str, above: str) -> str:
@@ -115,7 +126,10 @@ class QuestionnairesPage:
         self.mode = "build"
         self.saved, self.save_error = False, ""
         self.published: int | None = None    # the version it is, unchanged since
-        self.undo: tuple | None = None       # the questions before a deletion
+        self.undo: Undo | None = None        # the way back from the last action
+        self.chosen: set[int] | None = None  # several questions at once (docs D53)
+        self.scale_name, self.page_choice = "", ""      # what is typed and chosen for them
+        self._listed: list[int] = []         # the questions that the list shows
         self.find, self.only_problems = "", False
         self.outline_shown = True            # in a narrow window
         self.beside = False
@@ -175,7 +189,8 @@ class QuestionnairesPage:
         self.selected = place if isinstance(place, int) and 0 <= place < len(self.draft) else None
         self.mode = draft.place.get("mode") if draft.place.get("mode") in MODES else "build"
         self.saved, self.save_error, self.published = False, "", None
-        self.undo = self.codes = self.rule_open = self._form = None
+        self.undo = self.codes = self.rule_open = self._form = self.chosen = None
+        self.scale_name = self.page_choice = ""
         self.find, self.only_problems, self.outline_shown = "", False, self.selected is None
         self.feedback, self.scale_choice, self.reveal = None, None, True
 
@@ -505,7 +520,7 @@ class QuestionnairesPage:
                                  on_click=lambda e: self._to_problem(found[0]), data="q-problems"))
         facts.append(wc.caption(ui, count_text(ui.language, len(self.draft), "questions"),
                                 data="q-size"))
-        if self.app.content_width >= BESIDE and self.mode == "build":
+        if self.app.content_width >= BESIDE and self.mode == "build" and self.chosen is None:
             facts.append(wc.checkbox(ui, ui.t("q.beside"), self.beside,
                                      on_change=lambda e: self._set_beside(bool(e.control.value)),
                                      data="q-beside"))
@@ -524,7 +539,7 @@ class QuestionnairesPage:
         self._typed()
 
     def _set_mode(self, mode: str) -> None:
-        self.mode, self.feedback, self.rule_open = mode, None, None
+        self.mode, self.feedback, self.rule_open, self.chosen = mode, None, None, None
         if self.saved:
             self._save()                            # the view it is opened at again
         self.app.render()
@@ -547,14 +562,16 @@ class QuestionnairesPage:
 
     # ================================================================ Build
     def _build_view(self, found) -> ft.Control:
-        wide = self.app.content_width >= NARROW
-        outline, editor = self._outline(found), self._editor(found)
+        wide, several = self.app.content_width >= NARROW, self.chosen is not None
+        outline = self._outline(found)
+        editor = self._several_pane() if several else self._editor(found)
         if not wide:
             return outline if self.outline_shown else editor
         width = self._outline_width()
         panes = [ft.Container(outline, width=width), self.app.panes.edge("builder", width),
                  ft.Container(editor, expand=True)]
-        if self.beside and self.app.content_width >= BESIDE and self.selected is not None:
+        if self.beside and self.app.content_width >= BESIDE and self.selected is not None \
+                and not several:
             panes += [ft.Container(width=tk.SPACE_3), ft.Container(self._question_beside(), width=PHONE)]
         return ft.Row(panes, spacing=0, expand=True,
                       vertical_alignment=ft.CrossAxisAlignment.STRETCH)
@@ -580,9 +597,9 @@ class QuestionnairesPage:
 
     # ------------------------------------------------------------- the list
     def _outline(self, found) -> ft.Control:
-        ui = self.app.ui
+        ui, several = self.app.ui, self.chosen is not None
         wrong = {p.index for p in found}
-        head = [ft.Row([
+        head = self._several_head() if several else [ft.Row([
             wc.button(ui, ui.t("q.add"), self._add, kind="primary", icon=ft.Icons.ADD,
                       data="q-add"),
             ft.PopupMenuButton(
@@ -591,7 +608,10 @@ class QuestionnairesPage:
                 items=[ft.PopupMenuItem(content=ui.t(f"kind.{kind}"), data=f"q-add-{kind}",
                                         on_click=lambda e, k=kind: self._add(kind=k))
                        for kind in KINDS]),
-            *([ft.Container(expand=True), wc.icon_button(
+            ft.Container(expand=True),
+            *([wc.icon_button(ui, ft.Icons.CHECKLIST, ui.t("q.several"), self._choose_several,
+                              data="q-several")] if len(self.draft) > 1 else []),
+            *([wc.icon_button(
                 ui, ft.Icons.WIDTH_NORMAL if self._outline_width() > (OUTLINE_WIDTH + OUTLINE_WIDE) / 2
                 else ft.Icons.WIDTH_WIDE,
                 ui.t("q.outline_narrower" if self._outline_width() > (OUTLINE_WIDTH + OUTLINE_WIDE) / 2
@@ -599,7 +619,7 @@ class QuestionnairesPage:
               if self.app.content_width >= NARROW + 60 else [])], spacing=tk.SPACE_1)]
         words = self.find.casefold().split()
         narrowed = bool(words) or self.only_problems
-        if len(self.draft) >= FIND_FROM or narrowed:
+        if len(self.draft) >= FIND_FROM or narrowed or several:
             field = wc.text_field(ui, ui.t("q.find"), self.find, expand=True, data="q-find",
                                   on_change=lambda e: self._set_find(e.control.value or ""))
             field.key, field.dense = "q-find", True
@@ -610,6 +630,7 @@ class QuestionnairesPage:
                                     on_change=lambda e: self._set_only(bool(e.control.value)),
                                     data="q-only-problems"))
         rows, tops, top = [], [], 0
+        self._listed = []
         page = section = None
         last = ""                   # the text of the question in the row above
         for index, q in enumerate(self.draft):
@@ -626,22 +647,25 @@ class QuestionnairesPage:
                 continue
             tops.append(top)
             top += ROW + HEAD * len(above) + 2
-            rows.append(self._outline_row(index, q, above, index in wrong, drag=not narrowed,
+            rows.append(self._outline_row(index, q, above, index in wrong,
+                                          drag=not (narrowed or several),
                                           after="" if above else last))
+            self._listed.append(index)
             last = q.get("prompt") or ""
         self._tops = tops if not narrowed else []
         listing: ft.Control
         if not rows:
             listing = ft.Container(wc.caption(ui, ui.t("q.no_match" if self.draft else "q.empty")),
                                    expand=True)
-        elif narrowed:
+        elif narrowed or several:
             listing = ft.ListView(rows, spacing=2, expand=True, data="q-list")
         else:
             listing = ft.ReorderableListView(controls=rows, on_reorder=self._reorder, spacing=2,
                                              expand=True, data="q-list",
                                              show_default_drag_handles=False)
         self._list = listing
-        return ft.Container(ft.Column([*head, self._start_row(None in wrong), listing],
+        start = [] if several else [self._start_row(None in wrong)]
+        return ft.Container(ft.Column([*head, *start, listing],
                                       spacing=tk.SPACE_2, expand=True,
                                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                             bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
@@ -652,7 +676,7 @@ class QuestionnairesPage:
         return any(q.get("page", 1) != 1 or q.get("page_title") for q in self.draft)
 
     def _row(self, content: list[ft.Control], selected: bool, on_click, *, data: str,
-             above: list[str] = (), key: str | None = None) -> ft.Control:
+             above: list[str] = (), key: str | None = None, box: bool = False) -> ft.Control:
         ui = self.app.ui
         row = ft.Container(
             ft.Row(content, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
@@ -660,7 +684,8 @@ class QuestionnairesPage:
             border=ft.Border.all(1, ui.p.accent if selected else ui.p.surface),
             border_radius=ui.radius("control"), ink=True, on_click=on_click, data=data,
             padding=ft.Padding.symmetric(horizontal=tk.SPACE_2))
-        row = ft.Semantics(content=row, button=True, selected=selected)
+        row = ft.Semantics(content=row, checked=selected) if box else \
+            ft.Semantics(content=row, button=True, selected=selected)
         if not above:
             row.key = key
             return row
@@ -686,8 +711,9 @@ class QuestionnairesPage:
                      drag: bool, after: str = "") -> ft.Control:
         ui, prompt = self.app.ui, q.get("prompt") or ""
         shown = unlike(prompt, after)
-        flags = self._mark(wrong)
+        flags, several = self._mark(wrong), self.chosen is not None
         for name, icon, label in (("condition", ft.Icons.CALL_SPLIT, "q.condition"),
+                                  ("reverse_scored", ft.Icons.SWAP_VERT, "q.reversed"),
                                   ("required", ft.Icons.EMERGENCY, "q.required")):
             if q.get(name):
                 flags.append(ft.Icon(icon, size=14, color=ui.p.text_muted, tooltip=ui.t(label)))
@@ -695,14 +721,20 @@ class QuestionnairesPage:
             flags.append(ft.ReorderableDragHandle(ft.Icon(
                 ft.Icons.DRAG_INDICATOR, size=18, color=ui.p.text_muted,
                 tooltip=ui.t("q.drag_hint"))))
+        taken = several and index in self.chosen
         return self._row([
+            *([ft.Icon(ft.Icons.CHECK_BOX if taken else ft.Icons.CHECK_BOX_OUTLINE_BLANK, size=20,
+                       color=ui.p.accent if taken else ui.p.text_secondary)] if several else []),
             ft.Container(wc.text(ui, str(index + 1), tk.TYPE_LABEL, color=ui.p.text_muted),
                          width=26),
             ft.Container(wc.text(ui, shown or ui.t("qcheck.prompt_short"), tk.TYPE_BODY,
                                  max_lines=1, color=None if prompt else ui.p.text_muted),
                          expand=True, tooltip=prompt if shown != prompt else None),
-            *flags], index == self.selected, lambda e, i=index: self._go(i, clicked=True),
-            data=f"q-item-{index}", above=above, key=f"q-{index}-{q.get('key')}")
+            *flags], taken if several else index == self.selected,
+            (lambda e, i=index: self._toggle(i)) if several else
+            (lambda e, i=index: self._go(i, clicked=True)),
+            data=f"q-item-{index}", above=above, key=f"q-{index}-{q.get('key')}",
+            box=several)
 
     def _set_find(self, value: str) -> None:
         self.find = value
@@ -715,6 +747,7 @@ class QuestionnairesPage:
     def _go(self, index: int | None, *, clicked: bool = False) -> None:
         """Another question (None: the title and the information)."""
         self.selected, self.codes, self.scale_choice = index, None, None
+        self.chosen = None
         self.outline_shown, self.feedback = False, None
         if self.saved:
             self._save()                            # the place it is opened at again
@@ -744,7 +777,8 @@ class QuestionnairesPage:
         """Alt+arrows: another question; with Shift: this one moves. (No key adds
         a question: letters typed before the program answers would be lost.)"""
         by = {"ARROW UP": -1, "ARROW DOWN": 1}.get(str(getattr(e, "key", "")).upper())
-        if not (self.open and self.mode == "build" and by and e.alt and not e.ctrl):
+        if not (self.open and self.mode == "build" and self.chosen is None and by and e.alt
+                and not e.ctrl):
             return False
         if e.shift:
             self._move(by)
@@ -796,21 +830,34 @@ class QuestionnairesPage:
         self._go(self.selected + 1)
 
     def _delete(self, e=None) -> None:
-        before = copy.deepcopy(self.draft)
-        removed = self.draft.pop(self.selected)
-        freed = logic.dependants(self.draft, removed.get("key"))
-        for index in freed:                         # its answer is not there any more
-            self.draft[index].pop("condition", None)
-        self._settle_pages()
-        self.undo = before, self.selected, removed.get("prompt", ""), [i + 1 for i in freed]
+        before = self._before()
+        prompt = self.draft[self.selected].get("prompt") or ""
+        freed = groups.delete(self.draft, {self.selected})
+        self.selected = min(self.selected, len(self.draft) - 1) if self.draft else None
+        self._did(before, ("q.deleted", {"prompt": prompt[:80]}), *self._freed(freed))
+
+    @staticmethod
+    def _freed(freed: list[int]) -> list[tuple[str, dict]]:
+        return [("q.deleted_rules", {"numbers": groups.numbers(freed)})] if freed else []
+
+    def _before(self) -> Undo:
+        """The draft as it is, for the way back."""
+        return Undo(copy.deepcopy(self.draft), self.selected,
+                    None if self.chosen is None else set(self.chosen))
+
+    def _did(self, before: Undo, *said: tuple[str, dict]) -> None:
+        """An action is done: it is saved, said, and can be undone until the
+        next change."""
+        self.undo = before._replace(said=said)
         self._changed(keep_undo=True)
         self.codes = None
-        self.selected = min(self.selected, len(self.draft) - 1) if self.draft else None
         self.app.render()
 
     def _take_back(self, e=None) -> None:
         if self.undo:
-            self.draft, self.selected, self.reveal = self.undo[0], self.undo[1], True
+            self.draft, self.selected, chosen = self.undo[:3]
+            self.chosen = None if self.chosen is None else chosen or set()
+            self.reveal, self.codes = True, None
             self._done()
 
     def _reorder(self, e) -> None:
@@ -832,18 +879,159 @@ class QuestionnairesPage:
         beside = self.draft[new - 1] if new else self.draft[1] if len(self.draft) > 1 else question
         question["page"] = beside.get("page", 1)
         question["page_title"] = beside.get("page_title", "")
-        self._settle_pages()
+        groups.settle_pages(self.draft)
         self.selected, self.codes = new, None
         self._done()
 
-    def _settle_pages(self) -> None:
-        """The pages follow one another from 1, also when one became empty."""
-        numbers: dict[int, int] = {}
-        for q in self.draft:
-            numbers.setdefault(q.get("page", 1), len(numbers) + 1)
-        if any(old != new for old, new in numbers.items()):
-            for q in self.draft:
-                q["page"] = numbers[q.get("page", 1)]
+    # --------------------------------------------- several questions at once
+    def _choose_several(self, e=None) -> None:
+        """The list has a box at every question now (docs D53)."""
+        self.chosen = set()
+        self.outline_shown = self.reveal = True     # at the question that was open
+        self.app.render()
+
+    def _end_several(self, e=None) -> None:
+        self.chosen, self.outline_shown = None, False
+        self.find, self.reveal = "", True
+        self.app.render()
+
+    def _toggle(self, index: int) -> None:
+        self.chosen ^= {index}
+        self.app.render()
+
+    def _choose_shown(self, e=None) -> None:
+        """All that the list shows now; again: none of them."""
+        shown = set(self._listed)
+        self.chosen = self.chosen - shown if shown <= self.chosen else self.chosen | shown
+        self.app.render()
+
+    def _several_head(self) -> list[ft.Control]:
+        ui = self.app.ui
+        head = [wc.button(ui, ui.t("q.several.done"), self._end_several, kind="primary",
+                          icon=ft.Icons.CHECK, data="q-several-done"),
+                wc.button(ui, ui.t("q.several.all"), self._choose_shown, kind="quiet",
+                          data="q-several-all")]
+        if self.app.content_width < NARROW:         # the list and the actions take turns
+            head.append(wc.button(ui, ui.t("q.several.actions", count=len(self.chosen)),
+                                  self._show_actions, disabled=not self.chosen,
+                                  data="q-several-actions"))
+        return [ft.Row(head, wrap=True, spacing=tk.SPACE_1, run_spacing=tk.SPACE_1)]
+
+    def _show_actions(self, e=None) -> None:
+        self.outline_shown = False
+        self.app.render()
+
+    def _several_pane(self) -> ft.Control:
+        """What can be done with the chosen questions."""
+        ui, chosen, count = self.app.ui, self.chosen, len(self.chosen)
+        t, rating = ui.t, groups.rating(self.draft, self.chosen)
+        head = [wc.heading(ui, t("q.several.title", count=count, total=len(self.draft)),
+                           tk.TYPE_TITLE_S)]
+        if self.app.content_width < NARROW:
+            head.insert(0, wc.icon_button(ui, ft.Icons.LIST, t("q.questions"), self._show_outline,
+                                          data="q-show-list"))
+        body: list[ft.Control] = [*self._undo_notice(), wc.caption(ui, t("q.several.hint"))]
+
+        def block(title: str, controls: list[ft.Control], note: str = "") -> None:
+            body.append(ft.Column([wc.section_label(ui, title),
+                                   ft.Row(controls, wrap=True, spacing=tk.SPACE_2,
+                                          vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                                   *([wc.caption(ui, note)] if note else [])],
+                                  spacing=tk.SPACE_2))
+
+        if rating:
+            others = count - len(rating)
+            block(t("q.several.scale"), [
+                wc.dropdown(ui, t("q.scales_library"),
+                            [(i, label) for i, label, _ in scale_library(ui.language, self.draft)],
+                            self.scale_choice, width=320, data="several-scale",
+                            on_select=lambda e: setattr(self, "scale_choice", e.control.value)),
+                wc.button(ui, t("q.several.apply"), lambda e: self._scale_for(chosen),
+                          data="several-scale-apply")],
+                t("q.several.scale_note", count=len(rating)) + (
+                    " " + t("q.several.others", count=others) if others else ""))
+            name = wc.text_field(ui, t("q.scale_id"), self.scale_name, width=220,
+                                 hint=t("q.scale_id_hint"), data="several-scale-name",
+                                 on_change=lambda e: setattr(self, "scale_name",
+                                                             e.control.value or ""))
+            name.key = "several-scale-name"
+            reverse = [i for i in rating if self.draft[i].get("reverse_scored")]
+            block(t("q.several.reverse"), [
+                wc.button(ui, t("q.several.reverse_on"), lambda e: self._reverse(True),
+                          icon=ft.Icons.SWAP_VERT, data="several-reverse"),
+                wc.button(ui, t("q.several.reverse_off"), lambda e: self._reverse(False),
+                          kind="quiet", disabled=not reverse, data="several-straight"),
+                name, wc.button(ui, t("q.several.set"), self._name_scale, kind="quiet",
+                                data="several-scale-name-apply")],
+                t("q.several.reverse_now", numbers=groups.numbers(reverse)) if reverse
+                else t("q.several.reverse_none"))
+        if count:
+            pages = groups.pages(self.draft)
+            block(t("q.several.page"), [
+                wc.dropdown(ui, t("q.several.page_which"),
+                            [(str(n), " · ".join(filter(None, (t("q.page", number=n), title))))
+                             for n, title in pages.items()] + [("", t("q.several.page_new"))],
+                            self.page_choice if self.page_choice in map(str, pages) else "",
+                            on_select=lambda e: setattr(self, "page_choice", e.control.value),
+                            width=320, data="several-page"),
+                wc.button(ui, t("q.several.move"), self._to_page, data="several-page-apply")])
+            body.append(ft.Row([
+                wc.button(ui, t("q.several.copy"), self._copy_several,
+                          icon=ft.Icons.CONTENT_COPY, data="several-copy"),
+                wc.button(ui, t("q.several.delete"), self._delete_several, kind="quiet",
+                          icon=ft.Icons.DELETE_OUTLINE, data="several-delete")],
+                wrap=True, spacing=tk.SPACE_2))
+        body += self._scales_overview()
+        return ft.Container(ft.Column([ft.Row(head, spacing=tk.SPACE_1), self._scrolling(
+            [ft.Column(body, spacing=tk.SPACE_4)])], spacing=tk.SPACE_3, expand=True,
+            horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+            bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
+            border_radius=ui.radius("card"), padding=tk.SPACE_4, expand=True,
+            data="q-several-pane")
+
+    def _scales_overview(self) -> list[ft.Control]:
+        """Every scale of the questionnaire with its reverse-keyed items, to
+        be compared with the instrument at one look."""
+        ui, found = self.app.ui, groups.scales(self.draft)
+        if not found:
+            return []
+        return [ft.Column([wc.section_label(ui, ui.t("q.several.scales")), *(
+            wc.text(ui, ui.t("q.several.scale_line", name=scale.name or "–",
+                             items=groups.numbers(scale.questions),
+                             reverse=groups.numbers(scale.reverse) or "–"), tk.TYPE_BODY)
+            for scale in found)], spacing=tk.SPACE_1, data="several-scales")]
+
+    def _reverse(self, on: bool) -> None:
+        before = self._before()
+        self._changed_by(before, "q.did.reverse" if on else "q.did.straight",
+                         groups.set_reverse(self.draft, self.chosen, on))
+
+    def _name_scale(self, e=None) -> None:
+        before = self._before()
+        self._changed_by(before, "q.did.scale_name",
+                         groups.set_scale_name(self.draft, self.chosen, self.scale_name))
+
+    def _to_page(self, e=None) -> None:
+        before = self._before()
+        page = int(self.page_choice) if self.page_choice.isdigit() \
+            and int(self.page_choice) in groups.pages(self.draft) else None
+        self.chosen = groups.to_page(self.draft, self.chosen, page)
+        self._changed_by(before, "q.did.page",
+                         len(self.chosen) if self.draft != before.draft else 0)
+
+    def _copy_several(self, e=None) -> None:
+        before = self._before()
+        self.chosen = groups.duplicate(self.draft, self.chosen, self._unique_key)
+        self._changed_by(before, "q.did.copy", len(self.chosen))
+
+    def _delete_several(self, e=None) -> None:
+        before, count = self._before(), len(self.chosen)
+        freed = groups.delete(self.draft, self.chosen)
+        self.chosen = set()
+        self.selected = None if not self.draft or self.selected is None \
+            else min(self.selected, len(self.draft) - 1)
+        self._did(before, ("q.did.delete", {"questions": count_text(
+            self.app.ui.language, count, "questions")}), *self._freed(freed))
 
     # ------------------------------------------------------------ the editor
     def _editor(self, found) -> ft.Control:
@@ -855,19 +1043,21 @@ class QuestionnairesPage:
         if mine:
             body.append(wc.notice(ui, "\n".join(ui.t(f"qcheck.{p.key}", **p.values) for p in mine),
                                   "warning", data="editor-problems"))
-        if self.undo:
-            _, _, prompt, freed = self.undo
-            text = ui.t("q.deleted", prompt=prompt[:80])
-            if freed:
-                text += " " + ui.t("q.deleted_rules", numbers=", ".join(map(str, freed)))
-            body.insert(0, wc.notice(ui, text, "info", data="q-undo", actions=[wc.button(
-                ui, ui.t("q.undo"), self._take_back, icon=ft.Icons.UNDO, data="q-undo-button")]))
+        body[:0] = self._undo_notice()
         return ft.Container(ft.Column([self._editor_head(), self._scrolling(body)],
                                       spacing=tk.SPACE_3, expand=True,
                                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                             bgcolor=ui.p.surface, border=ft.Border.all(1, ui.p.border),
                             border_radius=ui.radius("card"), padding=tk.SPACE_4, expand=True,
                             data="q-editor-pane")
+
+    def _undo_notice(self) -> list[ft.Control]:
+        """What was just done to one question or to several, and the way back."""
+        ui = self.app.ui
+        return [] if not self.undo else [wc.notice(
+            ui, " ".join(ui.t(key, **values) for key, values in self.undo.said), "info",
+            data="q-undo", actions=[wc.button(ui, ui.t("q.undo"), self._take_back,
+                                              icon=ft.Icons.UNDO, data="q-undo-button")])]
 
     def _editor_head(self) -> ft.Control:
         ui, place, count = self.app.ui, self.selected, len(self.draft)
@@ -1136,20 +1326,28 @@ class QuestionnairesPage:
         self._done()
 
     def _apply_scale(self, all_in_section: bool) -> None:
+        section = self.draft[self.selected].get("section", "")
+        self._scale_for([i for i, q in enumerate(self.draft) if q.get("section", "") == section]
+                        if all_in_section else [self.selected])
+
+    def _scale_for(self, places) -> None:
+        """The scale chosen in the library, for these questions. It takes the
+        place of the one they had: that can be undone (docs D53)."""
         library = {i: spec for i, _, spec in scale_library(self.app.ui.language, self.draft)}
         spec = library.get(self.scale_choice or "")
-        if spec is None:
-            return
-        target = self.draft[self.selected]
-        section = target.get("section", "")
-        self.codes = None
-        for q in self.draft if all_in_section else [target]:
-            if all_in_section and (q.get("kind") not in SCALE_KINDS
-                                   or q.get("section", "") != section):
-                continue
-            q["kind"] = spec["kind"]
-            q["value_labels"] = dict(spec["value_labels"])
-        self._done()
+        if spec is not None:
+            before = self._before()
+            self._changed_by(before, "q.did.scale", groups.set_scale(self.draft, places, spec))
+
+    def _changed_by(self, before: Undo, key: str, count: int) -> None:
+        """``count`` questions were changed; none: the page says so, and an
+        earlier step can still be undone."""
+        if count:
+            self._did(before, (key, {"questions": count_text(self.app.ui.language, count,
+                                                             "questions")}))
+        else:
+            self.app.status(self.app.t("q.did.nothing"))
+            self.app.render()
 
     # --------------------------------------------------------- more settings
     def _more_settings(self) -> list[ft.Control]:
