@@ -2385,6 +2385,7 @@ def parse_scientific_lines(
                 "scoring", "your score", "copyright",
             ))
             and not _reference_like(line)
+            and not reverse_items_said(line)
         ):
             begins = _begins_something(
                 line, above, room, [row.question["prompt"] for row in current["rows"][-20:]])

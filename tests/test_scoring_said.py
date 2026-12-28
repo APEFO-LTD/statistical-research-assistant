@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import flet as ft  # noqa: E402
 
 import table_questionnaires as tq  # noqa: E402
-from import_session import ImportSession  # noqa: E402
+from import_session import ImportSession, flags_of  # noqa: E402
 from item_levels import numbers_text  # noqa: E402
 from scoring_evidence import reverse_items_said  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
@@ -91,10 +91,13 @@ class DocumentTests(unittest.TestCase):
         form = self.open("ru", "Обратные пункты: 2, 40").instrument
         self.assertEqual(form.schemes[0].reverse_items, ())
 
-    def test_the_sentence_is_no_item(self):
-        session = self.open("lv", SAID["lv"][2])
-        self.assertEqual([q.question["prompt"] for q in session.instrument.questions],
-                         list(tq.STATEMENTS["lv"]))
+    def test_the_sentence_is_no_item_and_no_part_of_one(self):
+        for language, line in (("lv", SAID["lv"][2]), ("ru", SAID["ru"][0]), ("en", SAID["en"][0])):
+            with self.subTest(line):
+                form = self.open(language, line, make=tq.as_pdf, name="form.pdf").instrument
+                self.assertEqual([q.question["prompt"] for q in form.questions],
+                                 list(tq.STATEMENTS[language]))
+                self.assertEqual(flags_of(form), [], "the program knows what the line is")
 
 
 class PageTests(unittest.TestCase):
