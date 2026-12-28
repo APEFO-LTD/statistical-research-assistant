@@ -206,6 +206,7 @@ class TopBarTests(Page):
                     self.assertIsNone(ws.find("workspace-context").height,
                                       "the bar grows with a second row: nothing lies over the page")
             self.assertIn("32", dataset, "a wide window has room for the counts")
+            self.assertIn(self.NAME[language], project, "and for the whole name")
 
     def test_a_short_name_is_shown_whole(self):
         ws = self.workspace("en", width=1920)

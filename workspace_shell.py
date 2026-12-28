@@ -1218,8 +1218,10 @@ class WorkspaceApp:
             name = source_name(ui.language, s.source_name)
             counts = (f"{count_text(ui.language, len(s.df), 'rows')} · "
                       f"{count_text(ui.language, len(s.df.columns), 'variables')}")
-        for limit, counted in ((28, True), (28, False), (22, False), (16, False)):
-            dataset = " · ".join(filter(None, (shorten(name, limit), counts if counted else "")))
+        for limit, counted in ((80, True), (44, True), (28, True), (28, False), (22, False),
+                               (16, False)):
+            dataset = " · ".join(filter(None, (shorten(name, min(limit, 28)),
+                                               counts if counted else "")))
             if self.compact and counted:
                 continue
             if self._chips_fit([self._project_name(limit), dataset or ui.t("context.no_data"),
