@@ -1,7 +1,7 @@
 ---
 title: Building a questionnaire
-summary: Wording and order, a rule for some people, a trial, versions, and a file for a colleague.
-keywords: questionnaire builder, survey, survey question, wording, double-barreled, response options, question order, filter question, condition, branching, skip logic, preview, pilot, pretest, version, publish, draft, questionnaire file
+summary: Wording and order, a questionnaire from a PDF or Word file, a rule for some people, a trial, versions, and a file for a colleague.
+keywords: import a questionnaire, PDF, Word, scan, OCR, questionnaire builder, survey, survey question, wording, double-barreled, response options, question order, filter question, condition, branching, skip logic, preview, pilot, pretest, version, publish, draft, questionnaire file
 ---
 A question is easy to change before the first answer and impossible to change after it. Write it, try it, correct it, and only then collect.
 
@@ -30,9 +30,21 @@ Textbooks agree about the basics [@krosnick2010]:
 
 In a published instrument none of this is yours to change: keep its wording, order and answers. See [Choosing and adapting a questionnaire](choose-questionnaire.md).
 
+## From a PDF or Word file
+
+*Import PDF / Word…* reads the file on this computer and shows it beside what was read. What comes out is a draft that you check, in four steps:
+
+1. *Source*: which part of the document you take, and what the program could not place.
+2. *Scale*: the answers, their codes and the reversed items. What the document itself says about scoring stands above them.
+3. *Items*: compare each one with the page. Add an item that is missing, leave out a line that is none, and take the questions that have no number.
+4. *Confirmation*: how many items were read, left out, added and taken, and how many of them you compared.
+
+> [!IMPORTANT]
+> An item without a note from the program can still be wrong. An item that is missing at the beginning or at the end leaves no gap in the numbers: compare the first and the last one with the document.
+
 ## Codes and marks
 
-The code of an answer goes into the data; the person reads its label. Codes made for one question can be used in its whole section. The mark for a reversed item is a note in the codebook: the answers stay as they were given, and you confirm the reversal when you make the score. See [Scoring a scale](scale-scoring.md).
+The code of an answer goes into the data; the person reads its label. Codes made for one question can be used in its whole section. *Choose several questions* above the list gives one scale to the questions you tick, marks them as reversed, moves them to another page or copies them. The mark for a reversed item is a note in the codebook: the answers stay as they were given, and you confirm the reversal when you make the score. See [Scoring a scale](scale-scoring.md).
 
 ## Questions for some people only
 

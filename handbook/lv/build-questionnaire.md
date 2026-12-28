@@ -1,7 +1,7 @@
 ---
 title: Anketas veidošana
-summary: Formulējums un secība, nosacījums daļai cilvēku, izmēģinājums, versijas un fails kolēģim.
-keywords: anketas veidotājs, aptauja, jautājums, formulējums, divkāršs jautājums, atbilžu varianti, jautājumu secība, filtra jautājums, nosacījums, zarojums, priekšskatījums, izmēģinājums, pilotpētījums, versija, publicēt, melnraksts, anketas fails, questionnaire builder, skip logic, pretest
+summary: Formulējums un secība, anketa no PDF vai Word faila, nosacījums daļai cilvēku, izmēģinājums, versijas un fails kolēģim.
+keywords: anketas imports, PDF, Word, skenējums, OCR, anketas veidotājs, aptauja, jautājums, formulējums, divkāršs jautājums, atbilžu varianti, jautājumu secība, filtra jautājums, nosacījums, zarojums, priekšskatījums, izmēģinājums, pilotpētījums, versija, publicēt, melnraksts, anketas fails, questionnaire builder, skip logic, pretest
 ---
 Pirms pirmās atbildes jautājumu mainīt ir viegli, pēc tās – vairs nav iespējams. Uzrakstiet, izmēģiniet, izlabojiet un tikai tad vāciet atbildes.
 
@@ -30,9 +30,21 @@ Par pamatiem mācību grāmatas ir vienisprātis [@krosnick2010]:
 
 Publicētā instrumentā neko no tā nedrīkst mainīt: saglabājiet tā formulējumus, secību un atbildes. Skat. [Anketas izvēle un adaptēšana](choose-questionnaire.md).
 
+## No PDF vai Word faila
+
+*Importēt PDF / Word…* nolasa failu šajā datorā un parāda to līdzās nolasītajam. Iznāk melnraksts, kuru jūs pārbaudāt četros soļos:
+
+1. *Avots*: kuru dokumenta daļu jūs ņemat un ko programma nevarēja nekur ievietot.
+2. *Skala*: atbildes, to kodi un apgrieztie apgalvojumi. Virs tiem ir tas, ko par punktu skaitīšanu saka pats dokuments.
+3. *Jautājumi*: salīdziniet katru ar lappusi. Pievienojiet trūkstošu jautājumu, izslēdziet rindu, kas nav jautājums, un paņemiet jautājumus, kuriem nav numura.
+4. *Apstiprinājums*: cik jautājumu nolasīts, izslēgts, pievienots un paņemts un cik no tiem jūs salīdzinājāt.
+
+> [!IMPORTANT]
+> Arī jautājums bez programmas piezīmes var būt nepareizs. Ja jautājuma trūkst sākumā vai beigās, numuros nav pārrāvuma: pirmo un pēdējo salīdziniet ar dokumentu.
+
 ## Kodi un atzīmes
 
-Atbildes kods nonāk datos; cilvēks lasa tā etiķeti. Vienam jautājumam izveidotus kodus var lietot visā tā sadaļā. Atzīme par apgrieztu apgalvojumu ir piezīme kodu grāmatā: atbildes paliek tādas, kādas dotas, un apgriešanu jūs apstiprināt, kad veidojat rādītāju. Skat. [Skalas aprēķināšana](scale-scoring.md).
+Atbildes kods nonāk datos; cilvēks lasa tā etiķeti. Vienam jautājumam izveidotus kodus var lietot visā tā sadaļā. *Atlasīt vairākus jautājumus* virs saraksta piešķir atzīmētajiem jautājumiem vienu skalu, atzīmē tos kā apgrieztus, pārvieto uz citu lapu vai kopē. Atzīme par apgrieztu apgalvojumu ir piezīme kodu grāmatā: atbildes paliek tādas, kādas dotas, un apgriešanu jūs apstiprināt, kad veidojat rādītāju. Skat. [Skalas aprēķināšana](scale-scoring.md).
 
 ## Jautājumi tikai daļai cilvēku
 
