@@ -357,6 +357,17 @@ def _marked_as_head(block: DocxBlock, k: int, statements) -> bool:
         and not any(block.bold[n] for n in others)
 
 
+def _nearly_an_item(block: DocxBlock, k: int, row, statement: int, dominant) -> bool:
+    """A row above the first item with the usual answers that is one as well:
+    it has a statement, some of the usual cells, and no labels in the others."""
+    text, cells = _clean(row[statement]), [_clean(x) for x in row[statement + 1:]]
+    same = sum(bool(a) and a == b for a, b in zip(_compared(cells), dominant))
+    return (same >= 1 and _statement(text) and len(text.split()) >= 2 and not text.endswith(("?", ":"))
+            and not _column_title(text) and block.heads <= k
+            and not (len(block.bold) == len(block.rows) and block.bold[k])
+            and all(len(cell) <= 3 for cell, own in zip(cells, dominant) if cell != own))
+
+
 def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None:
     raw_rows = [tuple(block.rows[r]) for r in range(len(block.rows))]
     if len(raw_rows) < MIN_FORM_ROWS or max((len(r) for r in raw_rows), default=0) < 3:
@@ -379,9 +390,14 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
     if count < max(MIN_FORM_ROWS, SIGNATURE_SHARE * len(statements)):
         return None
     first_body = next(k for k, r in statements if _compared(r[stmt + 1:]) == dominant)
+    usual = raw_rows[first_body][stmt + 1:]
+    # The first statement can have a cell that is empty or was read wrongly
+    # ("al | 2 | sj | 4"); it is no head for that.
+    while first_body and _nearly_an_item(block, first_body - 1, raw_rows[first_body - 1], stmt, dominant):
+        first_body -= 1
     inline = [_INLINE_NUMBER.match(_clean(r[stmt])) for _, r in statements]
     numbered = number_column or sum(1 for m in inline if m) >= 0.8 * len(statements)
-    kind = _answers_are(raw_rows[first_body][stmt + 1:], dominant, numbered)
+    kind = _answers_are(usual, dominant, numbered)
     if not kind:
         return None
     # A row above the first item that has nothing over the answers names the
@@ -401,7 +417,7 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
     title, instruction = _title_and_instruction(before)
     sets = _sets_of_answers(dominant, header[stmt + 1:])
     scale = None if sets > 1 else _documented_scale(
-        raw_rows, header_rows, stmt, raw_rows[first_body][stmt + 1:], kind, instruction)
+        raw_rows, header_rows, stmt, usual, kind, instruction)
     if scale is None and kind == "empty" and sets < 2:
         return None   # nothing says that these cells are answers
     rows, issues, headings, left_out, order = [], [], [], [], 0

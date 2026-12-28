@@ -131,7 +131,7 @@ class FormCardTests(Base):
         self.assertIn(SITUATIONAL, second)
         for text in (first, second):
             self.assertIn("60 items", text)
-            self.assertIn("page 1", text)
+            self.assertNotIn("page 1", text, "a Word document has no pages before it is printed")
             self.assertIn("not confirmed yet", text)
         self.assertIn(f"Response options: {GENERAL_OPTIONS}", first)
         self.assertIn("header row of the table", first)
@@ -805,7 +805,7 @@ class KeyboardTests(KeyboardFlow):
         ws.key("F9")
         ws.key("F9")
         self.assertEqual(page.session.reviewed, {4, 11, 20})
-        self.assertIn("Every item that needed attention is checked", ws.app.status_text.value)
+        self.assertIn("Not compared with the source yet: 27.", ws.app.status_text.value)
         self.assertNotIn("unreviewed", dict(page.session.blocker_keys()))
         self.assertIn(" 3 compared with the source", texts_in(ws, "imp-counts"))
 

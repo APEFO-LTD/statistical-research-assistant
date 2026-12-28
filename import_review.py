@@ -45,7 +45,7 @@ SESSION_VERSION = 1
 FOLDER = "import_sessions"
 STEPS = ("source", "scale", "items", "confirm")
 CONFIRMATIONS = ("version", "rights", "items")
-ACTIONS = ("wording", "scale", "not_shared", "add", "remove", "drop", "put_back")
+ACTIONS = ("wording", "scale", "not_shared", "add", "remove", "drop", "put_back", "plain")
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _LANGUAGE = re.compile(r"^[a-z]{3}(\+[a-z]{3}){0,3}$")
 
@@ -128,7 +128,7 @@ def _clean_action(action) -> dict | None:
                 **({"source_number": source} if isinstance(source, str) and source else {})}
     if kind in ("remove", "drop"):
         return {"do": kind, "index": action["index"]} if _int(action.get("index")) else None
-    if kind == "put_back":
+    if kind in ("put_back", "plain"):
         return {"do": kind, "place": action["place"]} if _int(action.get("place")) else None
     if not isinstance(action.get("scheme"), str):
         return None
@@ -160,7 +160,7 @@ class FormReview:
     @property
     def read(self) -> int:
         """How many items were read; ``count`` is how many there are now."""
-        steps = {"add": 1, "remove": -1, "drop": -1, "put_back": 1}
+        steps = {"add": 1, "plain": 1, "remove": -1, "drop": -1, "put_back": 1}
         return self.count - sum(steps.get(action["do"], 0) for action in self.actions)
 
     def to_json(self) -> dict:

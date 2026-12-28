@@ -813,7 +813,6 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.drop.row` | Not an item: {text} | Nav jautājums: {text} | Не пункт: {text} |
 | `imp.drop.undo` | Put back | Atjaunot | Вернуть |
 | `imp.drop.undone` | Item {number} is in the questionnaire again. | Jautājums {number} atkal ir anketā. | Пункт {number} снова в анкете. |
-| `imp.drop.count` | Lines that you left out because they are no items: {count}. | Rindas, kuras neiekļāvāt, jo tās nav jautājumi: {count}. | Строк, которые Вы не взяли, потому что это не пункты: {count}. |
 | `imp.asides.add` | Add as an item… | Pievienot kā jautājumu… | Добавить как пункт… |
 
 ## The parts of a document as one questionnaire (D52)
@@ -842,3 +841,43 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `imp.part.scale_done` | scale confirmed | skala apstiprināta | шкала подтверждена |
 | `impblock.too_many` | Together the parts have {count} questions, and a questionnaire can have {most}. Leave a part out (step 1). | Jautājumi visās daļās kopā: {count}, bet anketā var būt ne vairāk kā {most}. Kādu daļu neņemiet (1. solis). | Вопросов во всех частях вместе: {count}, а в анкете может быть не больше {most}. Не берите какую-нибудь часть (шаг 1). |
 | `impblock.too_many_parts` | Parts taken: {count}. A questionnaire can have {most} pages, one for each part. Leave some out (step 1). | Paņemtas daļas: {count}. Anketā var būt ne vairāk kā {most} lapas, katrai daļai viena. Dažas neņemiet (1. solis). | Взято частей: {count}. В анкете может быть не больше {most} страниц, по одной на часть. Уберите лишние (шаг 1). |
+
+## Every item accounted for (D53)
+
+| Key | English | Latviešu (draft) | Русский (draft) |
+|---|---|---|---|
+| `imp.add.place` | Place in the list | Vieta sarakstā | Место в списке |
+| `imp.add.place_hint` | 1 to {count}. The source prints no numbers: the items from this place on move down by one. | No 1 līdz {count}. Avotā numuru nav: jautājumi no šīs vietas pārvietojas par vienu uz leju. | От 1 до {count}. В источнике нет номеров: пункты с этого места сдвинутся на один вниз. |
+| `imp.status.compared` | compared: {done} of {total} | salīdzināti: {done} no {total} | сверено: {done} из {total} |
+| `imp.notes_done` | No item has an open note any more. Not compared with the source yet: {count}. | Nevienam jautājumam vairs nav neizskatītas piezīmes. Vēl nav salīdzināti ar avotu: {count}. | Пунктов с непросмотренными примечаниями больше нет. Ещё не сверено с источником: {count}. |
+| `imp.all_compared` | Every item is compared with the source. | Visi jautājumi ir salīdzināti ar avotu. | Все пункты сверены с источником. |
+| `imp.no_notes` | No item has an open note of the program. Compare the others with the source as well. | Nevienam jautājumam nav neizskatītas programmas piezīmes. Arī pārējos salīdziniet ar avotu. | Пунктов с непросмотренными примечаниями программы нет. Остальные тоже сверьте с источником. |
+| `imp.ready` | You have given all the confirmations that are needed. Create the editable draft. | Visi vajadzīgie apstiprinājumi ir doti. Izveidojiet rediģējamu melnrakstu. | Все нужные подтверждения даны. Создайте редактируемый черновик. |
+| `imp.form.evidence_word` | Documented in the {evidence} | Dokumentēts: {evidence} | Указано: {evidence} |
+| `imp.sum.title` | What goes into the questionnaire | Kas nonāks anketā | Что войдёт в анкету |
+| `imp.sum.read` | read by the program as items | programma nolasīja kā jautājumus | программа прочитала как пункты |
+| `imp.sum.left_out` | left out by you, because they are no items | jūs neiekļāvāt, jo tie nav jautājumi | Вы убрали, потому что это не пункты |
+| `imp.sum.added` | added by you | jūs pievienojāt | Вы добавили |
+| `imp.sum.taken` | go into the questionnaire | nonāks anketā | войдёт в анкету |
+| `imp.sum.compared` | compared by you with the source, one by one | jūs salīdzinājāt ar avotu pa vienam | Вы сверили с источником по одному |
+| `imp.sum.not_compared` | not compared one by one yet | vēl nav salīdzināti pa vienam | ещё не сверены по одному |
+| `imp.sum.to_check` | of these, with a note of the program | no tiem ar programmas piezīmi | из них с примечанием программы |
+| `imp.sum.missing` | numbers are missing in the sequence | numuru trūkst secībā | номеров не хватает по порядку |
+| `imp.sum.absent` | numbers are not in the source either, as you confirmed | numuru nav arī avotā, kā apstiprinājāt | номеров нет и в источнике, как Вы подтвердили |
+| `imp.sum.unnumbered` | lines like questions without a number, not taken | rindas, kas līdzīgas jautājumiem bez numura, nav paņemtas | строк, похожих на вопросы без номера, не взято |
+| `imp.sum.hint` | The notes of the program are hints. An item without a note can be wrong too: only you can compare it with the document. | Programmas piezīmes ir tikai norādes. Kļūda var būt arī jautājumā bez piezīmes: ar dokumentu to varat salīdzināt tikai jūs. | Примечания программы – только подсказки. Ошибка может быть и в пункте без примечания: сверить его с документом можете только Вы. |
+| `imp.ends.hint` | An item that is missing at the beginning or at the end leaves no gap in the numbers. Compare the first and the last one with the document: | Ja jautājuma trūkst sākumā vai beigās, numuros nav pārrāvuma. Pirmo un pēdējo jautājumu salīdziniet ar dokumentu: | Если пункт пропущен в начале или в конце, пропуска в номерах не видно. Сверьте с документом первый и последний пункт: |
+| `imp.ends.first` | First | Pirmais | Первый |
+| `imp.ends.last` | Last | Pēdējais | Последний |
+| `imp.word_part` | Part {page} of {count} | {page}. daļa no {count} | Часть {page} из {count} |
+| `imp.word_ref` | part {part} | {part}. daļa | часть {part} |
+| `imp.word_short` | Word text | Word teksts | Текст Word |
+| `imp.word_tip` | The text of the Word document with its list numbers. Its pages look different. | Word dokumenta teksts ar sarakstu numuriem. Dokumenta lappuses izskatās citādi. | Текст документа Word с номерами списков. Страницы документа выглядят иначе. |
+| `q.origin.items` | Taken from the document: {taken} (read {read}, left out {left_out}, added {added}). Compared with it one by one: {compared}. | No dokumenta paņemti: {taken} (nolasīti {read}, izslēgti {left_out}, pievienoti {added}). Pa vienam ar to salīdzināti: {compared}. | Из документа взято: {taken} (прочитано {read}, убрано {left_out}, добавлено {added}). По одному с ним сверено: {compared}. |
+| `q.origin.now` | The questionnaire has {count} questions now. | Tagad anketā jautājumu skaits: {count}. | Сейчас в анкете вопросов: {count}. |
+| `imp.plain.found` | Lines that look like questions without a number, and are not in the questionnaire: {count}. | Rindas, kas izskatās pēc jautājumiem bez numura un nav anketā: {count}. | Строк, похожих на вопросы без номера, которых нет в анкете: {count}. |
+| `imp.plain.row` | Not in the questionnaire. Is this a question without a number? | Nav anketā. Vai tas ir jautājums bez numura? | Нет в анкете. Это вопрос без номера? |
+| `imp.plain.take` | Take it | Ņemt | Взять |
+| `imp.plain.take_all` | Take all ({count}) | Ņemt visas ({count}) | Взять все ({count}) |
+| `imp.plain.look` | Show in the list | Parādīt sarakstā | Показать в списке |
+| `imp.plain.taken` | Taken into the list: {count}. Compare each one with the source. | Paņemti sarakstā: {count}. Salīdziniet katru ar avotu. | Взято в список: {count}. Сверьте каждый с источником. |

@@ -45,7 +45,10 @@ RULE = ("question", "operator", "value")
 ABOUT = {"title": str, "instructions": str, "language": str, "identity": str, "version": int,
          "status": str, "published_at": str}
 SOURCE = {"instrument": str, "document_sha256": str, "pages": list, "read": str, "ocr_language": str,
-          "confirmed": list, "confirmed_at": str}
+          "items": dict, "confirmed": list, "confirmed_at": str}
+# What became of the items of the document (docs D53, item_counts).
+COUNTS = {"read": int, "left_out": int, "added": int, "taken": int, "compared": int,
+          "not_compared": int, "absent": int, "not_taken": int}
 _SHA, _ID = re.compile(r"[0-9a-f]{64}"), re.compile(r"[0-9a-f]{32}")
 
 
@@ -248,6 +251,9 @@ def read(source: str | Path | bytes) -> Reading:
     origin = _take(top.get("source") or {}, SOURCE, left, None, "source")
     if not _SHA.fullmatch(origin.get("document_sha256", "")):
         origin.pop("document_sha256", None)
+    if "items" in origin:
+        counts = _take(origin["items"], COUNTS, left, None, "source: items")
+        origin["items"] = {name: count for name, count in counts.items() if count >= 0}
     reading.source = origin
     reading.questions = _questions(top.get("questions"), left)
     if "fingerprint" in top:

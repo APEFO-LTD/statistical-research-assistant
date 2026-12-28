@@ -110,6 +110,19 @@ class PdfTests(unittest.TestCase):
                     self.assertEqual(session.page_count, 2)
                     self.assert_the_form(session, "ru")
 
+    def test_a_first_statement_with_a_misread_cell_is_no_head(self):
+        """OCR read "1 | 2 | 3 | 4" as "al | 2 | sj | 4" in the first row: the
+        statement went with the head of the table, and nothing said so."""
+        said = tq.STATEMENTS["lv"][:9]
+        for first in (("al", "2", "sj", "4"), ("1", "2", "3", "")):
+            rows = [("", *tq.LABELS["lv"]), (said[0], *first), *((x, "1", "2", "3", "4") for x in said[1:])]
+            (form,) = find_forms([DocxBlock(0, "table", rows=tuple(rows))])
+            self.assertEqual([row.statement for row in form.rows], list(said))
+            self.assertTrue(any("prints different answer cells" in issue for issue in form.issues))
+        rows = [("How often does this happen to you?", "1", "2", "3", "4+"), *((x, "1", "2", "3", "4") for x in said)]
+        (form,) = find_forms([DocxBlock(0, "table", rows=tuple(rows))])
+        self.assertEqual([row.statement for row in form.rows], list(said), "a question over the codes is one")
+
     def test_a_question_over_the_codes_is_the_head(self):
         """"How often …? | 1 | 2 | 3 | 4" prints the codes of the items."""
         blocks = [tq.Block("text", "1 = never   2 = rarely   3 = often   4 = always"),

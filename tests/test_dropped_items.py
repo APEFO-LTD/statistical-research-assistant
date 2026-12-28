@@ -377,8 +377,8 @@ class LeftOutOnThePageTests(Page):
         ws.click("imp-item-20")
         ws.click("imp-drop")
         ws.click("imp-step-confirm")
-        self.assertEqual(self.said("imp-dropped-count"),
-                         "Строк, которые Вы не взяли, потому что это не пункты: 1.")
+        self.assertEqual(self.said("imp-sum-left_out"), "− 1 Вы убрали, потому что это не пункты")
+        self.assertEqual(self.said("imp-sum-taken"), "= 20 войдёт в анкету")
         for key in ("version", "rights", "items"):
             ws.check(f"imp-check-{key}")
         self.assertEqual([q["prompt"] for q in page.create_draft()], sd.strain_statements(20))

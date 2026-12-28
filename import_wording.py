@@ -79,6 +79,22 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "You added this item; compare it with the source.",
         "Jūs pievienojāt šo jautājumu; salīdziniet to ar avotu.",
         "Вы добавили этот пункт; сверьте его с источником."),
+    "The source prints no number at this question.": (
+        "The source prints no number at this question.",
+        "Avotā pie šī jautājuma nav numura.",
+        "В источнике у этого вопроса нет номера."),
+    "The source prints no numbers at its {n:n} questions: they were found by the place for the "
+    "answer and numbered 1–{last:n} in their order.": (
+        "The source prints no numbers. The program found {n} questions by the place left for the "
+        "answer and numbered them 1–{last} in their order.",
+        "Avotā numuru nav. Programma atrada jautājumus ({n}) pēc atbildei atstātās vietas un "
+        "sanumurēja tos secīgi no 1 līdz {last}.",
+        "В источнике номеров нет. Программа нашла вопросы ({n}) по месту для ответа и "
+        "пронумеровала их по порядку от 1 до {last}."),
+    "Check that no question is missing, and compare each one with the source.": (
+        "Check that no question is missing, and compare each one with the source.",
+        "Pārbaudiet, vai netrūkst neviena jautājuma, un salīdziniet katru ar avotu.",
+        "Проверьте, что ни один вопрос не пропущен, и сверьте каждый с источником."),
     "Letter-spacing of the PDF text layer was repaired in {n:n} source line(s) of this item "
     "(whitespace only); the original text is kept in the import review.": (
         "Spaces between letters of the PDF were repaired in the lines of this item ({n}). "
@@ -584,6 +600,22 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "šo pārbaudi.",
         "Это последний пункт формы. Если это не анкета, выберите другую форму или удалите эту "
         "проверку."),
+    "Item {n:own} is there already.": (
+        "Item {n} is in the list already.",
+        "Jautājums {n} sarakstā jau ir.",
+        "Пункт {n} в списке уже есть."),
+    "No item of this form has the number {n:own}.": (
+        "No item of this form has the number {n}.",
+        "Šajā formā nav jautājuma ar numuru {n}.",
+        "В этой форме нет пункта с номером {n}."),
+    "This question is there already.": (
+        "This question is in the list already.",
+        "Šis jautājums sarakstā jau ir.",
+        "Этот вопрос в списке уже есть."),
+    "Only a line of the document can be taken as a question.": (
+        "Only a line of the document can be taken as a question.",
+        "Kā jautājumu var ņemt tikai dokumenta rindu.",
+        "Взять как вопрос можно только строку документа."),
     "Only an item that you added can be taken out.": (
         "Izņemt var tikai jautājumu, ko pievienojāt jūs.",
         "Убрать можно только пункт, который добавили вы."),

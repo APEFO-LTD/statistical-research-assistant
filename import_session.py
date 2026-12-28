@@ -136,7 +136,7 @@ class ImportSession:
         """
         from ocr_profile import stage
         from visual_survey_review import (
-            attach_docx_matrices, attach_text_layer_geometry, pdf_page_count,
+            attach_docx_matrices, attach_text_layer_geometry, attach_word_places, pdf_page_count,
             word_structure_page_count,
         )
 
@@ -184,6 +184,8 @@ class ImportSession:
                         parsed = attach_text_layer_geometry(parsed, binary)
                     elif suffix == ".docx":
                         parsed = attach_docx_matrices(parsed, binary)
+                    if suffix != ".pdf":
+                        parsed = attach_word_places(parsed, binary, suffix)
             except Exception:
                 pass  # spatial evidence is optional; never block import
         if suffix == ".pdf":
@@ -389,12 +391,26 @@ class ImportSession:
 
     @property
     def evidence_source(self) -> str:
-        """'pdf_text_layer', 'tesseract_tsv', 'plain_text' or '' (no geometry)."""
+        """'pdf_text_layer', 'tesseract_tsv', 'word_structure', 'plain_text' or
+        '' (no geometry)."""
         spatial = getattr(self.review, "spatial", None)
         sources = {getattr(page, "source", "") for page in getattr(spatial, "pages", ())}
         if "tesseract_tsv" in sources:
             return "tesseract_tsv"
         return next(iter(sorted(sources)), "")
+
+    @property
+    def is_word(self) -> bool:
+        """A Word document has no pages; its text is shown in parts."""
+        return Path(self.filename).suffix.lower() in (".docx", ".doc")
+
+    def place_of(self, part: int, index: int) -> int:
+        """The page of an item, or the part of a Word document that shows it."""
+        from ocr_layout import question_ref
+
+        spatial = getattr(self.review, "spatial", None)
+        regions = spatial.regions(question_ref(part, index)) if spatial is not None else ()
+        return regions[0].page if regions else self.instruments[part].questions[index].page
 
     # --------------------------------------------------------- instrument
     @property
@@ -454,7 +470,18 @@ class ImportSession:
         self.review, at = add_item(self.review, self.instrument_index, number, prompt,
                                    source_number)
         self.reviewed = {i + (i >= at) for i in self.reviewed}
-        self.count_again()
+        self._list_changed()
+        return at
+
+    def add_plain(self, which: int) -> int:
+        """Take a question that the source prints without a number (docs D53),
+        one of ``review.plain``; the place it has now."""
+        from added_items import add_plain
+
+        self.review, form, at = add_plain(self.review, which)
+        if form == self.instrument_index:
+            self.reviewed = {i + (i >= at) for i in self.reviewed}
+        self._list_changed()
         return at
 
     def remove_item(self, index: int) -> None:
@@ -463,7 +490,7 @@ class ImportSession:
 
         self.review = remove_item(self.review, self.instrument_index, index)
         self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
-        self.count_again()
+        self._list_changed()
 
     def drop_item(self, index: int) -> int:
         """Take out a line that was read as an item and is none (docs D51);
@@ -472,7 +499,7 @@ class ImportSession:
 
         self.review, place = drop_item(self.review, self.instrument_index, index)
         self.reviewed = {i - (i > index) for i in self.reviewed if i != index}
-        self.count_again()
+        self._list_changed()
         return place
 
     def put_back(self, place: int) -> int:
@@ -481,8 +508,14 @@ class ImportSession:
 
         self.review, at = put_back(self.review, self.instrument_index, place)
         self.reviewed = {i + (i >= at) for i in self.reviewed}
-        self.count_again()
+        self._list_changed()
         return at
+
+    def _list_changed(self) -> None:
+        """There are other items now: that their number and order match the
+        source was said of the list as it was, and has to be said again."""
+        self.checks["items"] = False
+        self.count_again()
 
     def count_again(self) -> None:
         """What is said about the number of items, after it has changed."""
@@ -501,6 +534,15 @@ class ImportSession:
 
     def low_confidence(self) -> list[int]:
         return unsure_items(self.instrument) if self.instrument else []
+
+    def plain_left(self, part: int | None = None) -> list[tuple[int, int]]:
+        """The questions without a number beside a form that are not in it:
+        ``(which of review.plain, the place where it stands)``."""
+        from added_items import plain_left
+
+        if self.instrument is None:
+            return []
+        return plain_left(self.review, self.instrument_index if part is None else part)
 
     def mark_reviewed(self, index: int, value: bool = True) -> None:
         """The researcher compared a low-confidence item with the source."""

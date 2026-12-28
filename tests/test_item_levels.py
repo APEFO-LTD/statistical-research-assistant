@@ -54,6 +54,13 @@ class TextTests(unittest.TestCase):
                 self.assertEqual(form.evidence.missing_items, ())
                 self.assertEqual(len([w for w in form.warnings if "in two levels (1.1 to 2.4)" in w]), 1)
 
+    def test_a_short_question_at_the_beginning(self):
+        for first in ("Jūsu dzimums:", "Vecums: ____"):
+            form, = read("Anketa", "1. Par Jums", f"1.1. {first}", "□ sieviete", "□ vīrietis",
+                         "1.2. Jūsu pilsēta: ____", "1.3. Kur Jūs strādājat?").instruments
+            self.assertEqual([(number, text) for number, text, _ in shown(form)], [
+                ("1.1", first), ("1.2", "Jūsu pilsēta: ____"), ("1.3", "Kur Jūs strādājat?")])
+
     def test_questions_of_the_first_level_between_them(self):
         (form,) = read("Survey of days", "1. How often do you do this?", *(
             f"1.{k}. {t}{CELLS}" for k, t in enumerate(SAID, 1)), "2. Do you work?", "3. About the evening",

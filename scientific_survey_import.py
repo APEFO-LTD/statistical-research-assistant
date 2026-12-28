@@ -26,12 +26,16 @@ from form_parts import (
     marked_answers,
 )
 from form_titles import document_title, heading_above, is_column_head, title_of_the_whole
-from item_levels import LevelLine, missing_name, numbered_in_levels, with_levels
+from item_levels import LevelLine, counted_in, missing_name, numbered_in_levels, with_levels
 from item_numbers import (
     MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
     unread_items,
 )
 from letter_spacing import SpacingRepair, pdf_page_lines, repair_pdf_text, repair_summary
+from plain_questions import (
+    MIN_ALONE, PlainQuestion, asks_by_itself, begins_a_question, by_place, option_line,
+    printed_choices, questions_of, tells_how,
+)
 from repeated_choices import (
     BlockItemLine, ChoiceBlock, printed_label, segment_repeated_choices,
 )
@@ -138,6 +142,9 @@ class Candidate:
     # The number that the source prints when it is not that of the sequence:
     # "2.1" (docs D53). ``number`` counts the items in their order then.
     source_number: str = ""
+    # The number it was read with, once an item before it was put in or left
+    # out: the notes of the importer name it.
+    read_as: int = 0
 
 
 @dataclass(frozen=True)
@@ -309,6 +316,9 @@ class ScientificDocumentReview:
     title: str = ""
     # Where the rows of tables without item numbers stand (RowPlace, D53).
     row_places: tuple = ()
+    # Lines without a number that wait for an answer and are in no form
+    # (plain_questions.PlainQuestion, D53).
+    plain: tuple = ()
 
 
 def _title(line: str) -> str | None:
@@ -418,7 +428,7 @@ def _explains_answers(line: str) -> bool:
 
 def _title_line(line: str) -> bool:
     return (_heading_like(line) and not _scale_or_legend_line(line) and "=" not in line
-            and not is_column_head(line))
+            and not is_column_head(line) and not _ROOM_TO_ANSWER.search(line))
 
 
 def is_title_line(line: str) -> bool:
@@ -458,6 +468,8 @@ _NUMBERED_ENTRY = re.compile(r"^\s*(?:\[\d{1,3}\]|\d{1,3}\s*[.):]|\d{1,3}(?=\s{2
 _FIRST_LETTER = re.compile(r"[^\W\d_]")
 _WAITS_FOR_ANSWER = re.compile(r"[?:]\s*$|_{3,}|\.{5,}")
 _TO_FILL_IN = re.compile(r"(?:_{3,}|\.{5,}|…)\s*$")   # "Your age: ______"
+# No heading leaves room for an answer; a scan has "[]" or "1)" for a box.
+_ROOM_TO_ANSWER = re.compile(r"_{2,}|…{2,}|[□☐◯○]|[:?].*(?:[\[\]]|\s\d\)\s)")
 _TICK_CELLS = re.compile(r"(?:[□☐◯○●◻▢]\s*){2,}$")
 _REFERENCES_HEADING = re.compile(
     r"(?:(?:list\s+of|cited|notes\s+and)\s+)?(?:references?|bibliography|literature|sources)"
@@ -540,6 +552,69 @@ def _left_over(lines, instruments, cited) -> list[tuple[int, str, int]]:
     if len(rows) >= 3:
         found += rows
     return [(page, line, form) for _, page, line, form in sorted(found)][:MAX_NON_ITEMS]
+
+
+def _plain_questions(lines, instruments, cited, scanned=()) -> tuple[PlainQuestion, ...]:
+    """The questions without a number that are in no form, each with the form
+    that it stands in, before or after, and its place among its items.
+    ``scanned``: the pages that OCR has read."""
+    scanned = {row.page for form in instruments for row in form.questions} & set(scanned)
+    said = {_fold_text(row.question["prompt"]) for form in instruments for row in form.questions}
+    items: dict[tuple[int, str], list[tuple[int, int]]] = {}
+    for k, form in enumerate(instruments):
+        for i, row in enumerate(form.questions):
+            items.setdefault((row.page, row.excerpt[:240]), []).append((k, i))
+    own, places, at = [], [], (0, 0)
+    below = False                       # under an item, where its answers stand
+    for page, raw in lines:
+        line = _clean(getattr(raw, "printed", raw))
+        following = instruments[at[0] + 1:at[0] + 2]
+        if following and (isinstance(raw, PartStart) or line[:75] == following[0].title):
+            at, below = (at[0] + 1, 0), False
+        excerpt = _clean(getattr(raw, "excerpt", "") or line)
+        place = next((x for x in items.get((page, excerpt[:240]), ()) if x >= at), None)
+        if place is not None:
+            at, below = (place[0], place[1] + 1), True
+        folded = _fold_text(line)
+        answer = option_line(line) is not None
+        told = below and not answer and tells_how(line)     # "Please tick one box:"
+        own.append(
+            place is not None or isinstance(raw, (PartHeading, PartStart, StructuredItemLine, BlockItemLine))
+            or (page, line[:300]) in cited or (page, line[:240]) in cited or _reference_like(line)
+            or not answer and (_scale_or_legend_line(line) or folded in said or len(folded) >= 12
+                               and any(folded in other for other in said)) or not folded
+            or below and (answer or told or _OTHER_ANSWER.match(line) is not None))
+        places.append(at)
+        below = below and (place is not None or answer or told or not folded)
+    return tuple(PlainQuestion(page, text[:300], prompt[:300], options, *places[k])
+                 for k, page, text, prompt, options in questions_of(
+                     lines, own.__getitem__, scanned.__contains__))[:MAX_QUESTIONS]
+
+
+_OTHER_ANSWER = re.compile(r"\W*(?:other|another|cits|cita|cits variants|друг\w+|ино\w+|сво[йё]\w*)\b", re.I)
+
+
+def _form_of_plain(plain, source_name: str, lines) -> InstrumentCandidate | None:
+    """A form made of questions without numbers, for a document that has no
+    other: every one has to be compared with the source."""
+    if len(plain) < MIN_ALONE:
+        return None
+    rows = []
+    for k, found in enumerate(plain, 1):
+        question = {"key": f"import_q{k:03d}", "prompt": found.prompt, "kind": "short_text",
+                    "required": False, "section": DEFAULT_SECTION, "page": 1}
+        if found.options:
+            question.update(kind="multiple_choice" if MULTIPLE.search(found.prompt) else "single_choice",
+                            options=list(found.options))
+        rows.append(Candidate(k, question, found.page, found.text, "low"))
+    above = []
+    for _, line in lines:
+        if _clean(line)[:300] == plain[0].text:
+            break
+        above.append(_clean(line))
+    return InstrumentCandidate(
+        _stem_title(source_name, above), tuple(rows), ProposedScoring(), (by_place(len(rows)),),
+        rows[0].page, evidence=ReviewEvidence(by_order=True))
 
 
 @dataclass
@@ -1548,9 +1623,14 @@ def _build_schemes(current: dict, scoring: "ProposedScoring"):
 def _review_evidence(current: dict, rows, evidence_for) -> ReviewEvidence:
     """Documented scoring, missing item numbers and per-item flags (review only)."""
     numbers = [row.number for row in rows]
-    groups, statements, issues = parse_scoring_evidence(
-        current["evidence_lines"], numbers, evidence_for=evidence_for,
-    )
+    lines, printed = current["evidence_lines"], {}
+    if any(row.source_number for row in rows):      # "items 2.1 and 2.3" by their numbers here
+        counted = [(page, counted_in(_clean(line), rows)) for page, line in lines]
+        printed = {text[:240]: _clean(line)[:240] for (_, text), (_, line) in zip(counted, lines)}
+        lines = counted
+    groups, statements, issues = parse_scoring_evidence(lines, numbers, evidence_for=evidence_for)
+    groups = tuple(replace(x, source_line=printed.get(x.source_line, x.source_line)) for x in groups)
+    statements = tuple(replace(x, text=printed.get(x.text, x.text)) for x in statements)
     top = max(numbers) if numbers else 0
     missing = set(sequence_gaps(numbers)) | (current["skipped"] - set(numbers)) | {
         n for n in referenced_missing(groups, numbers) if n <= top + 5
@@ -1802,6 +1882,8 @@ def parse_scientific_lines(
                 opts = binary
             else:
                 link = scale_link(pending)
+                if link is None and (choices := printed_choices(prompt)):
+                    prompt, opts = choices[0], list(choices[1])
         kind = (
             "multiple_choice" if MULTIPLE.search(prompt)
             else "single_choice"
@@ -1837,10 +1919,12 @@ def parse_scientific_lines(
             # Reject bibliographic runs and numbering far from 1.
             if current["rows"][0].number != 1:
                 current["warnings"].append(LATE_START)
+            context, count = current["context"], len(current["rows"])
+            if any(row.source_number for row in current["rows"]):
+                context = [counted_in(line, current["rows"]) for line in context]
+                count = current["rows"][-1].number
             scoring = _scoring_from_lines(
-                current["context"], current["codes"],
-                current["reverse"], set(), len(current["rows"]),
-            )
+                context, current["codes"], current["reverse"], set(), count)
             formats = []
             for (kind, labels, evidence), entry in current["formats"].items():
                 formats.append(ResponseFormat(
@@ -2188,7 +2272,8 @@ def parse_scientific_lines(
             current["context"].append(line)
 
         expected = expected_number()
-        detected = _numbered(numbered_text, expected, sure=isinstance(raw, SureItem))
+        # An item of two levels was found by its list: it may be short.
+        detected = _numbered(numbered_text, expected, sure=isinstance(raw, (SureItem, LevelLine)))
         if detected is None and ahead is not None:
             detected = _numbered(numbered_text, ahead)
             if detected is not None:
@@ -2257,6 +2342,13 @@ def parse_scientific_lines(
             return
         current["pending"]["lines"] += 1
         answer = CHOICE.match(line)
+        if not answer and not current["pending"]["options"] and begins_a_question(line) and (
+                current["pending"]["row_tokens"] or current["pending"]["binary"]
+                or current["pending"]["prompt"].endswith("?") or _TO_FILL_IN.search(current["pending"]["prompt"])):
+            current["pending"]["closed"] = True     # what is under this line answers it
+            return
+        if answer and current["pending"].get("closed"):
+            return
         if answer:
             if len(current["pending"]["options"]) < 12:
                 current["pending"]["options"].append(answer.group(1).strip())
@@ -2272,6 +2364,8 @@ def parse_scientific_lines(
         # One word goes on when it ends the sentence ("week?"), or when the
         # line above it is full.
         above, room = current["pending"]["above"], current["pending"]["printed"]
+        if (current["pending"]["row_tokens"] or current["pending"]["binary"]) and asks_by_itself(line):
+            return                  # it has its answers, and this line has its own
         if (
             not current["pending"]["prompt"].endswith(("?", ".", "!"))
             and not _TO_FILL_IN.search(current["pending"]["prompt"])
@@ -2559,6 +2653,9 @@ def parse_scientific_lines(
     flush()
     finish_instrument()
 
+    plain = _plain_questions(lines, instruments, set(non_items), ocr_pages)
+    if not instruments and (form := _form_of_plain(plain, source_name, lines)) is not None:
+        instruments, plain = [form], ()
     expected = stated
     language = _ocr_language_hint(text for _, text in lines)
     if non_items:
@@ -2602,7 +2699,7 @@ def parse_scientific_lines(
         source_name, tuple(instruments), tuple(document_notes),
         page_count, image_pages, non_items=tuple(non_items),
         asides=tuple((page, line) for page, line, _ in asides),
-        asides_after=tuple(form for *_, form in asides),
+        asides_after=tuple(form for *_, form in asides), plain=plain,
         expected_count=expected, ocr_language=language, choice_layout=choice_layout,
         title=title_of_the_whole(
             title_of_all, (raw for _, raw in lines), numbered, instruments[0].title,

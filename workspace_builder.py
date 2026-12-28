@@ -874,10 +874,23 @@ class QuestionnairesPage:
         if self.origin:
             found.append(wc.chip(ui, self.origin, "info", icon=ft.Icons.SOURCE_OUTLINED,
                                  data="q-origin"))
+        if said := self._origin_counts():
+            found.append(wc.caption(ui, said, data="q-origin-items"))
         if not self.draft:
             found.append(ft.Row([wc.button(ui, ui.t("q.add"), self._add, icon=ft.Icons.ADD,
                                            data="q-add-first")]))
         return found
+
+    def _origin_counts(self) -> str:
+        """What became of the items of the document that it was made from; the
+        questions can have been changed since."""
+        items = (self.about.get("source") or {}).get("items") or {}
+        if not all(isinstance(items.get(name), int) for name in ("read", "left_out", "added", "taken", "compared")):
+            return ""
+        t, now = self.app.t, len(self.draft)
+        said = t("q.origin.items", **{name: items[name] for name in (
+            "read", "left_out", "added", "taken", "compared")})
+        return said if now == items["taken"] else f"{said} {t('q.origin.now', count=now)}"
 
     def _describe(self, value) -> None:
         self.description = value or ""

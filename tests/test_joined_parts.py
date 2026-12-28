@@ -342,7 +342,9 @@ class EachPartHasItsReviewTests(Page):
         ws.click("imp-part-2")
         self.assertFalse(self.has("imp-dropped-0"))
         ws.click("imp-step-confirm")
-        self.assertIn("1", self.said("imp-dropped-count"))
+        self.assertEqual(self.said("imp-sum-read").split()[0], "8")
+        self.assertIn("− 1 ", self.said("imp-sum-left_out"))
+        self.assertIn("= 7 ", self.said("imp-sum-taken"))
         self.assertIn("3 пункта", self.said("imp-part-taken-1"))
 
     def test_a_line_that_the_import_missed_is_added_to_its_part(self):
@@ -485,7 +487,8 @@ class KeysTests(Page):
         self.key("F9")
         self.assertEqual((page.chosen, page.selected), (0, 1))
         self.key("F9")
-        self.assertEqual(ws.app.status_text.value, ws.app.t("imp.all_checked"))
+        self.assertEqual(ws.app.status_text.value, ws.app.t("imp.notes_done", count=6),
+                         "six of the eight items have no note, and nobody has compared them")
         self.assertEqual(page._status()["attention"], 0)
 
 

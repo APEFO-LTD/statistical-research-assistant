@@ -101,6 +101,7 @@ class DroppedItem:
     scheme: object | None = None    # its scale as it was then
     alone: bool = False             # no other item was on that scale
     links: tuple = ()               # its places in the source
+    number: int = 0                 # the number it would have now; 0: that of its row
 
 
 @dataclass(frozen=True)

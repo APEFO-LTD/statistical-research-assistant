@@ -16,6 +16,7 @@ from dataclasses import replace
 import re
 
 from added_items import _keyed, _stored, is_added
+from item_levels import shown_number
 from scientific_survey_import import (
     InstrumentCandidate, ScientificDocumentReview, proposed_scheme_question,
     renewed_scheme_notes,
@@ -64,13 +65,21 @@ def put_back(review: ScientificDocumentReview, form_index: int,
         raise ValueError("Only an item that was taken out can be put back.")
     item = form.evidence.dropped[place]
     row, at = item.row, item.before
+    read_as = row.read_as or row.number
     if form.evidence.by_order:
         number = form.questions[at].number if at < len(form.questions) else \
             form.questions[-1].number + 1
-        form, row = renumbered(form, number - 1, at, 1), replace(row, number=number)
-    elif any(x.number == row.number for x in form.questions):
-        raise ValueError(f"Item {row.number} is there already.")
-    schemes = (*form.schemes, item.scheme) if item.alone else form.schemes
+        form = renumbered(form, number - 1, at, 1)
+    else:
+        number = item.number or row.number
+        if any(x.number == number for x in form.questions):
+            raise ValueError(f"Item {shown_number(row)} is there already.")
+    if number != row.number:                    # items before it were put in or left out
+        named = "" if form.evidence.by_order or shown_number(row) == str(number) else shown_number(row)
+        row = replace(row, number=number, source_number=named,
+                      read_as=0 if number == read_as else read_as)
+    schemes = (*form.schemes, replace(item.scheme, items=(), reverse_items=())) if item.alone \
+        else form.schemes
     scheme = next((x for x in schemes if x.id == row.scheme_id), None)
     if scheme is not None:
         row = replace(row, question=proposed_scheme_question(row.question, scheme),
@@ -116,24 +125,32 @@ def renumbered(form: InstrumentCandidate, number: int, index: int,
                step: int) -> InstrumentCandidate:
     """The items from ``index`` on moved by ``step`` places; ``number`` is
     the one before which nothing changes."""
-    rows = tuple(replace(row, number=row.number + step) if k >= index else row
+    rows = tuple(row if k < index else replace(row, number=row.number + step, read_as=_read_as(row, step))
                  for k, row in enumerate(form.questions))
     form = replace(form, questions=rows)
     return _on_scales(form, lambda n: n + step if n > number else (
         None if step < 0 and n == number else n))
 
 
+def _read_as(row, step: int) -> int:
+    """The number an item was read with, for one that moves; 0 when it is that
+    of the item again, or when it was not read."""
+    number = row.read_as or row.number
+    return 0 if is_added(row) or number == row.number + step else number
+
+
 def _on_scales(form: InstrumentCandidate, now) -> InstrumentCandidate:
     """The scales with the numbers that their items have ``now`` (None: it is
-    no item any more). What the source says about reverse items counts the
-    items as they are; what the researcher has confirmed goes with them."""
+    no item any more). Where the source prints no numbers, what it says about
+    reverse items counts the items as they are; what the researcher has
+    confirmed goes with them."""
     schemes = []
     for scheme in form.schemes:
         items = tuple(n for n in map(now, scheme.items) if n is not None)
         said = form.scoring.reverse_numbers
         unchanged = scheme.reverse_items == tuple(n for n in said if n in scheme.items)
         reverse = tuple(n for n in said if n in items) if (
-            unchanged and not scheme.reverse_confirmed) else tuple(
+            form.evidence.by_order and unchanged and not scheme.reverse_confirmed) else tuple(
                 n for n in map(now, scheme.reverse_items) if n is not None)
         schemes.append(replace(scheme, items=items, reverse_items=reverse))
     return replace(form, schemes=tuple(schemes))
@@ -146,8 +163,7 @@ _SEVERAL = re.compile(r"(?<=item\(s\) )\d+(?:, \d+)*")
 def said_now(form: InstrumentCandidate, text: str) -> str | None:
     """A note of the importer with the numbers that the items have now; None
     if it is about nothing but lines that were taken out."""
-    if not form.evidence.dropped and not (
-            form.evidence.by_order and any(map(is_added, form.questions))):
+    if not form.evidence.dropped and not any(row.read_as for row in form.questions):
         return text
     now = _numbers_now(form)
     one = _ONE.match(text)
@@ -164,15 +180,6 @@ def said_now(form: InstrumentCandidate, text: str) -> str | None:
 
 def _numbers_now(form: InstrumentCandidate):
     """From the number an item was read with to the one it has."""
-    gone = form.evidence.dropped
-    if not form.evidence.by_order:
-        there = {row.number for row in form.questions}
-        numbers = {x.row.number for x in gone} - there
-        return lambda n: None if n in numbers else n
-    # The place that each line had when it was read, and the item that it is.
-    now: list[int | None] = []
-    for k in range(len(form.questions) + 1):
-        now += [None for x in gone if x.before == k]
-        if k < len(form.questions) and not is_added(form.questions[k]):
-            now.append(form.questions[k].number)
-    return lambda n: now[n - 1] if 1 <= n <= len(now) else n
+    now: dict[int, int | None] = {x.row.read_as or x.row.number: None for x in form.evidence.dropped}
+    now |= {row.read_as or row.number: row.number for row in form.questions if not is_added(row)}
+    return lambda n: now.get(n, n)

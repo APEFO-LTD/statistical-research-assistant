@@ -82,7 +82,7 @@ def is_plain_heading(line: str, above: str = "", below: str = "") -> bool:
             and first is not None and first.group().isupper()
             and not (next_one is not None and next_one.group()[-1].islower())
             and not text.endswith(_ENDS) and not re.match(r"^\W*\d", text)
-            and not re.search(r"[=_|□☐◯○●]|\.{3}", text) and not _CELLS.search(text)
+            and not re.search(r"[=_|□☐◯○●\[\]]|\.{3}|\s\d\)\s", text) and not _CELLS.search(text)
             and not is_column_head(text) and not _TELLS.search(text)
             and not _ABOUT_ANSWERS.search(text) and not _is_institution(text)
             and not (len(above) > 60 and not _FINISHED.search(above)))

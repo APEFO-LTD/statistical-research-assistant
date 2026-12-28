@@ -212,18 +212,93 @@ def numbered_in_levels(first: str, last: str) -> str:
             "their order here, and each keeps the number of the source.")
 
 
+NO_NUMBER = "–"             # an item without a number among numbered ones
+
+
 def shown_number(row) -> str:
     """The number of an item as the source prints it."""
     return row.source_number or str(row.number)
 
 
+def titled(row, text: str) -> str:
+    """"2.1. I sleep well"; an item without a number has only its text."""
+    return text if row.source_number == NO_NUMBER else f"{shown_number(row)}. {text}"
+
+
+def _counted(name: str) -> tuple[int, ...] | None:
+    """"2.1" as (2, 1), to compare numbers; None for an item without one."""
+    return tuple(map(int, name.split("."))) if re.fullmatch(r"\d+(\.\d+)?", name) else None
+
+
 def missing_name(rows, number: int) -> str:
     """The number that the source has for a missing item: "1.3" after "1.2"."""
-    before = max((row for row in rows if row.number < number), key=lambda row: row.number, default=None)
-    if before is None or "." not in before.source_number:
+    named = [(row, own) for row in rows if (own := _counted(shown_number(row))) is not None]
+    before = max((x for x in named if x[0].number < number), key=lambda x: x[0].number, default=None)
+    near = before or min((x for x in named if x[0].number > number), key=lambda x: x[0].number, default=None)
+    if near is None:
         return str(number)
-    part, item = before.source_number.split(".")
-    return f"{part}.{int(item) + number - before.number}"
+    row, own = near
+    # Items without a number between the two take no number of the source.
+    between = sum(1 for x in rows if x.source_number == NO_NUMBER
+                  and min(row.number, number) < x.number < max(row.number, number))
+    step = number - row.number + (between if number < row.number else -between)
+    return ".".join(map(str, (*own[:-1], own[-1] + step)))
+
+
+def numbers_text(rows, numbers: Iterable[int]) -> str:
+    """"2.2, 2.4" for the items 5 and 7, as the source numbers them."""
+    names = {row.number: shown_number(row) for row in rows}
+    return ", ".join(names.get(number, str(number)) for number in numbers)
+
+
+def numbers_from(rows, text: str) -> list[int]:
+    """The items that the researcher names: "2.2; 2.4" as 5 and 7."""
+    numbers = {shown_number(row): row.number for row in rows if row.source_number != NO_NUMBER}
+    said = [name.strip().rstrip(".") for name in text.replace(";", ",").split(",") if name.strip()]
+    for name in said:
+        if name not in numbers:
+            raise ValueError(f"No item of this form has the number {name[:20]}.")
+    return [numbers[name] for name in said]
+
+
+_NAMED = re.compile(r"\b(?:items?(?: number)?(?:\(s\))?|questions?)\s+(?P<numbers>\d{1,3}(?:, \d{1,3})*)(?![\d.]*\d)", re.I)
+_MARK = 700                 # more than a form can have, and no number of a page
+
+
+def in_words(rows, note: str, words: Callable[[str], str]) -> str:
+    """A note of the importer in the language of ``words``, with the numbers
+    of the items as the source prints them."""
+    names = {row.number: shown_number(row) for row in rows if row.source_number}
+    if not names:
+        return words(note)
+
+    def marked(match) -> str:
+        said = re.sub(r"\d+", lambda x: str(_MARK + int(x[0])) if int(x[0]) in names else x[0], match["numbers"])
+        return match[0][:match.start("numbers") - match.start()] + said
+
+    return re.sub(r"(?<![\d.])[7-9]\d\d(?!\d)", lambda x: names.get(int(x[0]) - _MARK, x[0]),
+                  words(_NAMED.sub(marked, note)))
+
+
+_ITEM_LIST = re.compile(
+    r"(?P<word>\b(?:items?|questions?|statements?|пункт\w*|вопрос\w*|утвержден\w*|jautājum\w*|apgalvojum\w*)\s*"
+    r"(?:no\.?\s*|nr\.?\s*|№\s*)?:?\s*)(?P<list>\d{1,2}(?:\.\d{1,2})?(?:\s*(?:[-–,;&]|\band\b|\bи\b|\bun\b)\s*"
+    r"\d{1,2}(?:\.\d{1,2})?)*)(?![\d.]*\d)", re.I)
+
+
+def counted_in(line: str, rows) -> str:
+    """What a document says about "items 2.2 and 2.4", with the numbers that
+    its items have here ("items 5 and 7"). A list with a number that no item
+    has says nothing that could be used, and loses its numbers."""
+    numbers = {shown_number(row): row.number for row in rows}
+
+    def counted(match) -> str:
+        said = re.findall(r"\d{1,2}(?:\.\d{1,2})?", match["list"])
+        if any(name not in numbers for name in said):
+            return f"{match['word']}(…)"
+        return match["word"] + re.sub(r"\d{1,2}(?:\.\d{1,2})?", lambda x: str(numbers[x[0]]), match["list"])
+
+    return _ITEM_LIST.sub(counted, line)
 
 
 def long_heading(text: str) -> str:
@@ -237,20 +312,20 @@ def place_for(rows, text: str) -> tuple[int, str] | None:
     its place among ``rows``, which another item can have; None if the text is
     no number."""
     text = text.strip().rstrip(".)")
-    if not re.fullmatch(r"\d{1,2}(\.\d{1,2})?", text):
+    own = _counted(text)
+    if own is None or any(len(part) > 3 for part in text.split(".")):
         return None
-    levels = lambda name: tuple(map(int, name.split(".")))  # noqa: E731
-    own = levels(text)
-    before = [row for row in rows if row.source_number and levels(row.source_number) < own]
-    after = [row.number for row in rows if row.source_number and levels(row.source_number) >= own]
-    if not before:
-        return 1, text
-    last = max(before, key=lambda row: row.number)
-    said = levels(last.source_number)
-    skipped = own[1] - said[1] - 1 if len(own) == len(said) == 2 and own[0] == said[0] else 0
+    named = [(row, said) for row in rows if (said := _counted(shown_number(row))) is not None]
+    before = max((x for x in named if x[1] < own), key=lambda x: x[0].number, default=None)
+    after = [row.number for row, said in named if said >= own]
+    if before is None:
+        return (min(after) if after else 1), text
+    last, said = before
+    skipped = own[-1] - said[-1] - 1 if len(own) == len(said) and own[:-1] == said[:-1] else 0
     number = last.number + 1 + skipped
     return (min(number, min(after)) if after else number), text
 
 
-__all__ = ["LevelLine", "counts_up", "in_order", "level_cell", "level_text", "long_heading",
-           "missing_name", "numbered_in_levels", "place_for", "shown_number", "with_levels"]
+__all__ = ["NO_NUMBER", "LevelLine", "counted_in", "counts_up", "in_order", "in_words", "level_cell",
+           "level_text", "long_heading", "missing_name", "numbered_in_levels", "numbers_from",
+           "numbers_text", "place_for", "shown_number", "titled", "with_levels"]
