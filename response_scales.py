@@ -298,6 +298,48 @@ def _valid_run(pairs) -> tuple[tuple[str, str], ...]:
     return tuple((str(code), label) for code, (_, label) in zip(codes, pairs))
 
 
+_PAIR = re.compile(r"(?:^|(?<=\s))[(]?(\d{1,2})[)]?\s*(?:=|–|—|-(?=\s))\s*(?=[^\W\d_])")
+_OPEN_PAIR = re.compile(r"(?:^|\s)[(]?(\d{1,2})[)]?\s*(?:=|–|—|-)?\s*$")
+
+
+def whole_legends(lines: list[tuple[int, str]]) -> list[tuple[int, str]]:
+    """The lines of a document with every legend of codes on one line.
+
+    "1 = never  2 = rarely … 5 =" goes on on the next line with "always", and
+    so does one that ends between two codes. A label that is cut goes on when
+    its line is about as long as the longest one and the next begins small.
+    """
+    if not any(len(_PAIR.findall(text)) >= 2 for _, text in lines):
+        return lines
+    longest: dict[int, int] = {}
+    for page, text in lines:
+        longest[page] = max(longest.get(page, 0), len(_clean(text)))
+    out: list[tuple[int, str]] = []
+    k = 0
+    while k < len(lines):
+        page, text = lines[k]
+        joined = 0
+        while type(text) is str and joined < 3 and k + 1 < len(lines):
+            codes = [int(code) for code in _PAIR.findall(_clean(text))]
+            follows, after = lines[k + 1]
+            after = _clean(after)
+            if len(codes) < 2 or follows != page or type(lines[k + 1][1]) is not str or not after:
+                break
+            first = _PAIR.match(after)
+            last = _OPEN_PAIR.search(_clean(text))
+            if not (first and int(first[1]) == codes[-1] + 1
+                    or last and int(last[1]) == codes[-1] + 1 and re.match(r"[=–—-]?\s*[^\W\d_]", after)
+                    or not first and after[:1].islower() and not last
+                    and len(_clean(text)) >= 0.75 * longest[page] and len(after.split()) <= 6):
+                break
+            text = f"{text.rstrip()} {after}"
+            k += 1
+            joined += 1
+        out.append((page, text))
+        k += 1
+    return out
+
+
 def legend_run(entries) -> tuple[tuple[str, str], ...]:
     """A legend printed one option per line: ``[("1", "never"), ("2", "rarely")]``."""
     return _valid_run(entries)

@@ -513,7 +513,8 @@ def line_segments(line: OCRLine) -> list[tuple[str, BBox]]:
     return [(" ".join(w.text for w in part), union_box(w.box for w in part)) for part in parts]
 
 
-def link_candidates(review, pages: Iterable[OCRPage]) -> SpatialEvidence:
+def link_candidates(review, pages: Iterable[OCRPage], known: dict[str, tuple[int, BBox]] | None = None
+                    ) -> SpatialEvidence:
     """Conservatively link scientific-import candidates to page lines.
 
     A candidate is linked only when one line on its recorded page matches
@@ -521,18 +522,31 @@ def link_candidates(review, pages: Iterable[OCRPage]) -> SpatialEvidence:
     one column-separated part of a line (prompt beside its answer labels).
     Following lines are attached only when they occur verbatim inside the
     candidate's (wrapped) prompt. Each line is used once; unmatched
-    candidates remain unlinked.
+    candidates remain unlinked. ``known``: the page and the box of questions
+    whose place the reader has kept (rows of a table), by their references.
     """
+    known = known or {}
     page_list = tuple(sorted(pages, key=lambda p: p.page_number))
     by_number = {p.page_number: p for p in page_list}
     used: set[str] = set()
     links = []
     counter = 1
+    held: dict[str, tuple[str, ...]] = {}
+    for ref, (number, box) in known.items():
+        if number in by_number:
+            held[ref] = tuple(line.id for line in by_number[number].lines if any(
+                box_contains(box, *box_center(word.box)) for word in line.words))
+            used.update(held[ref])
     for i, instrument in enumerate(review.instruments):
         cursor: dict[int, int] = {}
         for j, candidate in enumerate(instrument.questions):
             page = by_number.get(candidate.page)
             ref = question_ref(i, j)
+            if ref in held:
+                links.append((ref, (Region(f"r{counter}", known[ref][0], known[ref][1], held[ref],
+                                           "detected"),)))
+                counter += 1
+                continue
             if page is None or not page.has_geometry:
                 links.append((ref, ()))
                 continue

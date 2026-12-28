@@ -59,11 +59,11 @@ SENTENCES: dict[str, tuple[str, ...]] = {
     "Shared scale {id:own} (labels missing) from {where:evidence} evidence on page {page:n}"
     " — proposed, not verified.": (
         "A shared scale without labels is proposed ({where}, page {page}). Enter its labels "
-        "in step 2.",
+        "in the step for the scale.",
         "Piedāvāta kopīga skala bez etiķetēm ({where}, {page}. lappuse). Ierakstiet etiķetes "
-        "2. solī.",
+        "skalas solī.",
         "Предложена общая шкала без подписей ({where}, страница {page}). Впишите подписи на "
-        "шаге 2."),
+        "шаге со шкалой."),
     "Linked to matrix {matrix:own} row {row:own}; shared scale {id:own} proposed, not verified.": (
         "Read from a row of a table. A shared scale is proposed; you have not confirmed it yet.",
         "Nolasīts no tabulas rindas. Piedāvāta kopīga skala; tā vēl nav apstiprināta.",
@@ -273,8 +273,47 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "secībā.",
         "В таблице {table} документа Word нет номеров пунктов. Её строки пронумерованы "
         "1–{last} по порядку."),
+    "The table on page {page:n} prints no item numbers: its {n:n} statement rows were numbered "
+    "1–{last:n} in their order (the header row is not an item).": (
+        "The table on page {page} prints no item numbers. Its rows were numbered 1–{last} in "
+        "their order.",
+        "{page}. lappuses tabulā jautājumu numuru nav. Tās rindas numurētas 1–{last} to secībā.",
+        "В таблице на странице {page} нет номеров пунктов. Её строки пронумерованы 1–{last} по "
+        "порядку."),
     "Check the order against the source.": (
         "Salīdziniet secību ar avotu.", "Сверьте порядок с источником."),
+    "Words of the column labels stand divided between two lines of a narrow column; they were "
+    "joined.": (
+        "A narrow column splits some words of the answer labels between two lines. They were "
+        "joined.",
+        "Šaurā kolonnā daži atbilžu etiķešu vārdi ir sadalīti divās rindās. Tie ir savienoti.",
+        "В узкой колонке некоторые слова в подписях ответов разорваны на две строки. Они "
+        "соединены."),
+    "Compare the labels with the source page.": (
+        "Salīdziniet etiķetes ar avota lappusi.", "Сверьте подписи со страницей источника."),
+    "This row is much shorter than the others and has no answers printed; it may be a heading "
+    "of the rows under it.": (
+        "This row is much shorter than the others, and no answers are printed in it. It may be a "
+        "heading of the rows under it.",
+        "Šī rinda ir daudz īsāka par citām, un atbilžu tajā nav. Tas var būt nākamo rindu "
+        "virsraksts.",
+        "Эта строка намного короче других, и ответов в ней нет. Возможно, это заголовок "
+        "следующих строк."),
+    "The answer columns of this table repeat: it asks more than one question about every "
+    "statement.": (
+        "The answer columns of this table repeat. The table asks more than one question about "
+        "every statement.",
+        "Atbilžu kolonnas šajā tabulā atkārtojas. Par katru apgalvojumu tabulā ir vairāki "
+        "jautājumi.",
+        "Столбцы ответов в этой таблице повторяются. О каждом утверждении таблица задаёт "
+        "несколько вопросов."),
+    "No scale was proposed.": ("Skala nav piedāvāta.", "Шкала не предложена."),
+    "Compare the form with the source page.": (
+        "Salīdziniet formu ar avota lappusi.", "Сверьте форму со страницей источника."),
+    "Table row {k:n} is a row of sums (“{cells:own}”); it was not counted as an item.": (
+        "Row {k} of the table is a total (“{cells}”) and not an item.",
+        "Tabulas rinda {k} ir kopsumma (“{cells}”), nevis jautājums.",
+        "Строка {k} таблицы – итог («{cells}»), а не пункт."),
     "Table row {k:n} prints no answer cells; it was not counted as an item.": (
         "Row {k} of the table has no answers; it was not counted as an item.",
         "Tabulas rindā {k} atbilžu nav; tā nav skaitīta kā jautājums.",

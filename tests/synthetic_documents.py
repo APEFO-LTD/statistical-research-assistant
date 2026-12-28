@@ -833,7 +833,8 @@ def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 
                        unprinted=(), above=(), note: str = "", below=()) -> bytes:
     """Text-layer form: ``count`` numbered items, ONE shared 4-point code
     legend on page 1, printed 1–4 codes on every row; optional references.
-    ``unprinted``: items that stand there without their number; ``above``:
+    ``unprinted``: items that stand there without their number and their
+    codes (with its codes the row is read: docs D53); ``above``:
     lines before the form; ``note``: a line under its last item; ``below``:
     lines after the form."""
     statements = strain_statements(count)
@@ -855,7 +856,7 @@ def numbered_items_pdf(count: int, *, references: bool = False, per_page: int = 
         for n in range(start, min(start + per_page, count)):
             mark = "" if n + 1 in unprinted else f"{n + 1}. "
             entries.append((0.08, y, mark + statements[n], 8))
-            entries += [(x, y, code, 8) for x, code in zip(columns, "1234")]
+            entries += [(x, y, code, 8) for x, code in zip(columns, "1234") if mark]
             y -= 0.028
         if start + per_page >= count:
             entries += [(0.08, y - 0.02 - 0.024 * k, line, 8)

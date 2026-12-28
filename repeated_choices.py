@@ -101,9 +101,9 @@ def item_start(line: str) -> tuple[int, str, str] | None:
     if circled and _circled_value(circled.group(1)) is not None:
         return _circled_value(circled.group(1)), circled.group(2).strip(), "circled"
     match = _INLINE_ITEM.match(text)
-    if match and re.search(r"[^\W\d_]{2}", match.group(2)):
+    if match and re.search(r"[^\W\d_]{2}", match.group(2)) and match.group(2)[0] != "=":
         return int(match.group(1)), match.group(2).strip(), "inline"
-    return None
+    return None                                 # "0 = never  1 = rarely" explains codes
 
 
 def _noise(line: str) -> bool:

@@ -188,15 +188,34 @@ class WordFormDetectionTests(unittest.TestCase):
                          (("Never", "Sometimes", "Often"), (None, None, None), "row"))
 
     def test_binary_marker_and_code_label_cells_keep_their_own_readers(self):
+        """Of a table that prints item numbers: the line parser reads those."""
         layouts = {
-            "true/false": [(s, "True", "False") for s in self.STATEMENTS],
-            "markers": [(s, "○", "○", "○") for s in self.STATEMENTS],
-            "code + label": [(s, "1\nNEVER", "2\nOFTEN") for s in self.STATEMENTS],
-            "blank boxes": [(s, "", "", "") for s in self.STATEMENTS],
+            "true/false": [(f"{n}.", s, "True", "False") for n, s in enumerate(self.STATEMENTS, 1)],
+            "code + label": [(f"{n}.", s, "1\nNEVER", "2\nOFTEN")
+                             for n, s in enumerate(self.STATEMENTS, 1)],
         }
         for name, rows in layouts.items():
             with self.subTest(name):
                 self.assertEqual(self.forms(lambda d, rows=rows: table(d, rows)), ())
+
+    def test_the_same_cells_without_item_numbers_make_a_form(self):
+        """Nothing else reads such a table: every item of it was lost (D53)."""
+        layouts = {
+            "true/false": ([(s, "True", "False") for s in self.STATEMENTS],
+                           (("True", "False"), (None, None))),
+            "markers": ([(s, "○", "○", "○") for s in self.STATEMENTS], None),
+            "code + label": ([(s, "1\nNEVER", "2\nOFTEN") for s in self.STATEMENTS],
+                             (("NEVER", "OFTEN"), ("1", "2"))),
+        }
+        for name, (rows, scale) in layouts.items():
+            with self.subTest(name):
+                (form,) = self.forms(lambda d, rows=rows: table(d, rows))
+                self.assertEqual([row.statement for row in form.rows], list(self.STATEMENTS))
+                self.assertFalse(form.numbered)
+                self.assertEqual(form.scale and (form.scale.labels, form.scale.codes), scale)
+
+    def test_empty_cells_that_nothing_names_are_no_answers(self):
+        self.assertEqual(self.forms(lambda d: table(d, [(s, "", "", "") for s in self.STATEMENTS])), ())
 
     def test_an_unnumbered_form_without_documented_options_says_so(self):
         def build(document):
@@ -704,7 +723,7 @@ class RealScanPatternTests(unittest.TestCase):
         self.assertIn("ZT vārds cits 5- vienmēr", [str(line) for line in tables.lines[2]])
 
     def test_5_answer_area_marks_left_out_are_named_in_the_flags(self):
-        from ocr_table_rows import _structured
+        from ocr_table_rows import structured_row
 
         page = RealLayout(1)
         page.legend()
@@ -713,10 +732,10 @@ class RealScanPatternTests(unittest.TestCase):
             page.row(f"{n}.", invented(n), tokens_at(tokens, x=0.76))
         rows, _ = rows_of([page.ocr_page()])
         self.assertEqual(rows[3].prompt, invented(3))
-        line = _structured(rows[3], {}, {}, {})
+        line = structured_row(rows[3], {}, {}, {})
         self.assertIn("answer-area marks left out of the wording: Ll 2%", line.flags)
         self.assertTrue(any("left out of the item wording" in note for note in line.notes))
-        clean = _structured(rows[2], {}, {}, {})
+        clean = structured_row(rows[2], {}, {}, {})
         self.assertFalse([f for f in clean.flags if f.startswith("answer-area marks")])
 
     def test_7_rows_without_answer_digits_count_when_their_number_fits(self):

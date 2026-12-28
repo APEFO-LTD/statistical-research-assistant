@@ -29,6 +29,9 @@ on:
       - "import_session.py"
       - "import_review.py"
       - "import_wording.py"
+      - "page_tables.py"
+      - "pdf_tables.py"
+      - "table_forms.py"
       - "item_numbers.py"
       - "added_items.py"
       - "form_parts.py"
@@ -47,6 +50,7 @@ on:
       - "pyproject.toml"
       - "tools/windows_gui_e2e.py"
       - "tests/synthetic_documents.py"
+      - "tests/table_questionnaires.py"
       - "tests/stage36_fixtures.py"
       - "tests/fixtures/stage36/generate_fixtures.py"
       # Stage 37 (#67): the export journey's modules and its fixture.

@@ -20,7 +20,8 @@ import re
 from item_numbers import UnreadItem
 from scientific_survey_import import (
     LATE_START, MAX_QUESTIONS, Candidate, InstrumentCandidate, ScientificDocumentReview,
-    missing_warning, not_recognized, numbered_by_order, proposed_scheme_question, sequence_gaps,
+    missing_warning, not_recognized, numbered_by_order, proposed_scheme_question, rows_by_order,
+    sequence_gaps,
 )
 from survey_storage import validate_questions
 
@@ -188,8 +189,10 @@ def _stored(review: ScientificDocumentReview, form_index: int, form: InstrumentC
 
 def _counted_anew(warning: str, count: int) -> str:
     """How many rows of a table have the number of their place."""
-    table = re.match(r"Word table (\d+) prints no item numbers: ", warning)
-    return numbered_by_order(int(table[1]), count) if table else warning
+    table = re.match(r"(?:Word table|The table on page) (\d+) prints no item numbers: ", warning)
+    if table is None:
+        return warning
+    return (numbered_by_order if warning.startswith("Word") else rows_by_order)(int(table[1]), count)
 
 
 def _warnings(form: InstrumentCandidate) -> tuple[str, ...]:

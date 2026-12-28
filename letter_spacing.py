@@ -513,6 +513,124 @@ class _PageGeometry:
         return places
 
 
+class _Places(_PageGeometry):
+    """The glyphs of a page, each given to one line only. A table prints the
+    same answers in every row, and an extractor can list them in another
+    order than PDFium does."""
+
+    def __init__(self, glyph_lines: list[GlyphLine]):
+        super().__init__(glyph_lines)
+        self.taken = bytearray(len(self.text))
+        self.line: tuple[int, int] | None = None        # the first and the last glyph of a line
+
+    def _free(self, start: int, length: int) -> bool:
+        return not any(self.taken[start:start + length])
+
+    def _find(self, key: str) -> int:
+        for begin in (self.cursor, 0):
+            found = self.text.find(key, begin)
+            while found >= 0:
+                if self._free(found, len(key)):
+                    return found
+                found = self.text.find(key, found + 1)
+        return -1
+
+    def _nearest(self, key: str, last: int) -> int:
+        """The free place of a text that stands nearest to glyph ``last``."""
+        x, y = self.boxes[last][2], self.boxes[last][1]
+        best, found, count = (0.0, -1), self.text.find(key), 0
+        while found >= 0 and count < 200:
+            if self._free(found, len(key)):
+                box = self.boxes[found]
+                far = abs(box[1] - y) + 0.2 * abs(box[0] - x)
+                if best[1] < 0 or far < best[0]:
+                    best = (far, found)
+            found, count = self.text.find(key, found + 1), count + 1
+        return best[1]
+
+    def of(self, chars: str) -> list[int] | None:
+        """The glyphs of a line, from the place where the line before ended.
+        A line of several pieces has them near each other on the page."""
+        key = "".join(_norm_char(c) for c in chars)
+        beside = self._before_the_text(key) if len(key) == 1 and not key.isalnum() else None
+        if beside is not None:                          # what comes next goes on from the text
+            self.taken[beside] = 1
+            return [beside]
+        free = [s for s in self.lines.get(key, ()) if self._free(s, len(key))]
+        start = next((s for s in free if s >= self.cursor), free[0]) if free else self._find(key)
+        places = list(range(start, start + len(key))) if start >= 0 else self._pieces(key)
+        if places is None:
+            return None
+        for place in places:
+            self.taken[place] = 1
+        self.line = (places[0], places[-1])
+        self.cursor = places[-1] + 1
+        return places
+
+    def _before_the_text(self, mark: str) -> int | None:
+        """The box that stands to the left of the line before, in the same
+        line of the page: some programs print it after its text."""
+        if self.line is None:
+            return None
+        first, last = (self.boxes[k] for k in self.line)
+        middle, high = (first[1] + first[3]) / 2, first[3] - first[1]
+        if abs((last[1] + last[3]) / 2 - middle) > high:
+            return None
+        found, start = None, self.text.find(mark)
+        while start >= 0:
+            box = self.boxes[start]
+            if self._free(start, 1) and abs((box[1] + box[3]) / 2 - middle) <= 0.6 * high \
+                    and -0.5 * high <= first[0] - box[2] <= 3 * high \
+                    and (found is None or box[0] > self.boxes[found][0]):
+                found = start
+            start = self.text.find(mark, start + 1)
+        return found
+
+    def _pieces(self, key: str) -> list[int] | None:
+        places: list[int] = []
+        while len(places) < len(key):
+            rest = key[len(places):]
+            low, high, best = 1, len(rest), None
+            while low <= high:                      # the longest beginning that is on the page
+                middle = (low + high) // 2
+                found = self._nearest(rest[:middle], places[-1]) if places else self._find(rest[:middle])
+                if found >= 0:
+                    best, low = (middle, found), middle + 1
+                else:
+                    high = middle - 1
+            if best is None or len(places) > 4 * len(key):
+                return None
+            length, found = best
+            if length < len(rest):                  # not beyond the end of a line of the page
+                cut = [i for i in range(1, length) if self.classes[found + i] == "break"]
+                if cut and found + length < len(self.classes) and self.classes[found + length] != "break":
+                    length = cut[-1]
+            places += range(found, found + length)
+        return places
+
+
+def places_of_lines(lines: list[str], geometry: list[GlyphLine]
+                    ) -> list[list[tuple[str, list[int]]] | None]:
+    """The words of an extractor's lines, each with the places of its
+    characters among the glyphs of the page (counted over all its lines).
+    None for a line that does not stand on the page."""
+    page = _Places(geometry)
+    found = []
+    for line in lines:
+        chars, runs = _segments(line)
+        places = page.of(chars) if chars else []
+        if places is None:
+            found.append(None)
+            continue
+        words: list[tuple[str, list[int]]] = []
+        for char, run, place in zip(chars, runs, places):
+            if run or not words:
+                words.append(("", []))
+            words[-1] = (words[-1][0] + char, [*words[-1][1], place])
+        found.append(words)
+    return found
+
+
 def repair_page_lines(
     page: int, lines: list[str], geometry: list[GlyphLine] | None,
 ) -> tuple[list[str], list[SpacingRepair]]:
@@ -604,12 +722,14 @@ def pdf_page_lines(page) -> list[str]:
     return (page.extract_text() or "").translate(LIGATURES).splitlines()
 
 
-def repair_pdf_text(source, pages: list[tuple[int, list[str]]]) -> tuple[
+def repair_pdf_text(source, pages: list[tuple[int, list[str]]], *,
+                    glyphs: dict[int, list[GlyphLine]] | None = None) -> tuple[
     list[tuple[int, list[str]]], tuple[SpacingRepair, ...]
 ]:
     """Repair the extracted lines of PDF pages using PDFium glyph geometry.
 
-    ``source`` is a path or bytes; ``pages`` holds ``(page number, lines)``.
+    ``source`` is a path or bytes; ``pages`` holds ``(page number, lines)``;
+    ``glyphs`` takes the classified glyph lines of every page, for its tables.
     If PDFium cannot read the document, the text-only rule is used for
     letter-spaced pages and nothing else changes.
     """
@@ -628,6 +748,8 @@ def repair_pdf_text(source, pages: list[tuple[int, list[str]]]) -> tuple[
                     geometry = pdf_page_glyph_lines(pdf, number)
                 except Exception:
                     geometry = None
+            if glyphs is not None and geometry:
+                glyphs[number] = geometry
             fixed, found = repair_page_lines(number, lines, geometry)
             out.append((number, fixed))
             repairs += found
@@ -656,7 +778,7 @@ def repair_summary(repairs) -> str:
 __all__ = [
     "SpacingRepair", "Glyph", "GlyphLine", "classify_lines", "letter_spaced_line",
     "letter_spaced_page", "page_direction", "pdf_page_glyph_lines", "pdf_page_lines",
-    "pdfium_glyph_lines", "repair_letter_spaced_line", "repair_page_lines",
+    "pdfium_glyph_lines", "places_of_lines", "repair_letter_spaced_line", "repair_page_lines",
     "repair_pdf_text", "repair_summary", "sideways_labels", "spurious_space_indices",
     "turned_box",
 ]

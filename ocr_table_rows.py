@@ -71,6 +71,7 @@ import re
 from ocr_layout import (
     BBox, OCRLine, OCRPage, OCRWord, Region, SpatialEvidence, question_ref, union_box,
 )
+from page_tables import without_specks
 from response_scales import code_label_pairs, legend_run, line_code_label, normalize_tokens
 from scientific_survey_import import (
     DocumentedScale, StructuredItemLine, is_reference_line, is_title_line,
@@ -438,7 +439,7 @@ def _split_answers(words, geo: PageGeometry):
     takes the answer-area marks inside it, tokens OCR misread there with a
     digit or a score below 60 (``Ll``, ``Ss``, ``du``). A run without any
     digit keeps them as read, and a confidently read word always stays.
-    The marks taken out are named in the item's flags (``_structured``)."""
+    The marks taken out are named in the item's flags (``structured_row``)."""
     if geo.answer_floor is None:
         return list(words), []
     k = len(words)
@@ -752,7 +753,7 @@ def _assemble(pages, entries, kinds, rows, geometries) -> TableReconstruction:
         for line, kind in plan:
             if kind == "row":
                 row = row_at[id(line)]
-                out.append(_structured(built[id(row)], scales, titles, notes))
+                out.append(structured_row(built[id(row)], scales, titles, notes))
             elif kind == "continuation":
                 continue
             elif kind == "noise" and band is not None and band[0] <= _cy(line.box) <= band[1]:
@@ -850,8 +851,9 @@ def _group_notes(rows, scales, legends) -> dict[str, tuple[str, ...]]:
     return notes
 
 
-def _structured(row: TableRow, scales, titles, notes) -> StructuredItemLine:
+def structured_row(row: TableRow, scales, titles, notes) -> StructuredItemLine:
     flags, remarks = [], []
+    prompt = " ".join(without_specks((row.prompt,))) or row.prompt
     if row.number_source == "normalised":
         flags.append(f"check this number: OCR read “{row.number_text}”")
         remarks.append(f"OCR read the item number as “{row.number_text}”; it was taken as "
@@ -880,7 +882,7 @@ def _structured(row: TableRow, scales, titles, notes) -> StructuredItemLine:
                        "marks were left out of the item wording. Compare the item with the "
                        "source page.")
     return StructuredItemLine(
-        f"{row.number}. {row.prompt}", number=row.number, prompt=row.prompt,
+        f"{row.number}. {prompt}", number=row.number, prompt=prompt,
         excerpt=row.excerpt, group=row.group, title=titles.get(row.group, ""),
         number_source=row.number_source, flags=flags, notes=remarks,
         scale=scales.get(row.group), row_tokens=clean, group_notes=notes.get(row.group, ()),
@@ -913,4 +915,5 @@ def attach_row_regions(evidence: SpatialEvidence | None, review, rows) -> Spatia
 __all__ = [
     "Legend", "PageGeometry", "TableReconstruction", "TableRow", "answer_like",
     "attach_row_regions", "page_geometry", "read_number", "reconstruct_tables",
+    "structured_row",
 ]

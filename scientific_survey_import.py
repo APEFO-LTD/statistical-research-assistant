@@ -37,7 +37,7 @@ from repeated_choices import (
 from response_scales import (
     codes_line, match_legend_header, match_scale_header,
     normalize_tokens, parse_code_legend, parse_legend, split_row_tokens,
-    strip_trailing_scale_tokens,
+    strip_trailing_scale_tokens, whole_legends,
 )
 from scoring_evidence import (
     ReviewEvidence, parse_scoring_evidence, referenced_missing, sequence_gaps,
@@ -301,6 +301,8 @@ class ScientificDocumentReview:
     choice_layout: object | None = None
     # The title at the beginning of the document, or "".
     title: str = ""
+    # Where the rows of tables without item numbers stand (RowPlace, D53).
+    row_places: tuple = ()
 
 
 def _title(line: str) -> str | None:
@@ -825,7 +827,7 @@ def _scoring_from_lines(
     )
 
 
-def _read_pdf_pages(path: Path):
+def _read_pdf_pages(path: Path, glyphs: dict | None = None):
     from pypdf import PdfReader
     reader = PdfReader(str(path))
     if reader.is_encrypted:
@@ -846,7 +848,7 @@ def _read_pdf_pages(path: Path):
     # Letter-spaced text layers ("sched ule", "s c h e d u l e") are
     # repaired conservatively from PDFium glyph geometry (whitespace only).
     with_text = [(i, page_lines) for i, page_lines in pages if any(s.strip() for s in page_lines)]
-    fixed, repairs = repair_pdf_text(path, with_text)
+    fixed, repairs = repair_pdf_text(path, with_text, glyphs=glyphs)
     by_page = dict(fixed)
     lines = [(i, s) for i, page_lines in pages for s in by_page.get(i, page_lines)]
     return lines, len(reader.pages), tuple(image_pages), repairs
@@ -857,31 +859,47 @@ def _read_pdf(path: Path) -> tuple[list[tuple[int, str]], int, tuple[int, ...]]:
     return lines, pages, images
 
 
+def _with_pdf_tables(path: Path, lines, glyphs):
+    """The lines of a PDF with the rows of its unnumbered tables (D53). What
+    goes wrong here never keeps a document from being read by its lines."""
+    from pdf_tables import with_forms
+
+    try:
+        return with_forms(str(path), lines, glyphs)
+    except Exception:
+        return lines, (), (), ()
+
+
 def _read_docx(path: Path):
-    """Structure-first DOCX reading: ``(lines, 1, (), forms)``.
+    """Structure-first DOCX reading: ``(lines, 1, (), forms, left)``.
 
     Paragraphs, headings and tables are read in document order
     (:mod:`table_forms`). Rows of a questionnaire table WITHOUT printed item
     numbers become :class:`StructuredItemLine` items numbered by row order;
     every other table keeps the established row flattening.
     """
-    from table_forms import find_forms, read_docx_blocks
+    from table_forms import find_forms, read_docx_blocks, rows_in_no_form
 
     blocks = read_docx_blocks(path)
     forms = find_forms(blocks)
     unnumbered = {form.block_index: form for form in forms if not form.numbered}
+    headings = {(form.block_index, k) for form in forms if form.numbered for k in form.headings}
     lines = []
     for block in blocks:
         if block.kind == "paragraph":
             lines.extend((1, line) for line in block.text.splitlines())
         elif block.index in unnumbered:
-            lines.extend((1, line) for line in _form_lines(block, unnumbered[block.index]))
+            form = unnumbered[block.index]
+            lines.extend((1, line) for _, line in _form_lines(
+                block.rows, form, (numbered_by_order(form.table_number, len(form.rows)),)))
         else:
             lines.extend(
                 (1, line if isinstance(line, PartHeading) else
                  TableLine(line, table=block.index, answered=_answered_row(row)))
-                for row in block.rows for line in _table_row_lines(row))
-    return lines, 1, (), forms
+                for k, row in enumerate(block.rows, 1)
+                for line in _table_row_lines(row, (block.index, k) in headings))
+    left = tuple((1, text) for _, _, text in rows_in_no_form(blocks, forms))
+    return lines, 1, (), forms, left
 
 
 def _answered_row(row) -> bool:
@@ -890,11 +908,13 @@ def _answered_row(row) -> bool:
     return len(row) - number >= 3
 
 
-def _table_row_lines(row) -> list[str]:
+def _table_row_lines(row, names_the_rows_below: bool = False) -> list[str]:
     """One Word table row as text lines (the established flattening)."""
     from table_forms import one_cell
 
     heading = one_cell(row)
+    if not heading and names_the_rows_below:
+        heading = next(text for text in map(_clean, row) if text)
     if heading:
         # One cell across the table names the rows under it, unless it is a
         # sentence that explains them.
@@ -931,23 +951,40 @@ def numbered_by_order(table: int, count: int) -> str:
             "Check the order against the source.")
 
 
-def _form_lines(block, form) -> list[str]:
-    """Rows of an unnumbered questionnaire table as structured items."""
-    notes = (numbered_by_order(form.table_number, len(form.rows)), *form.issues)
+WORDS_WERE_DIVIDED = ("Words of the column labels stand divided between two lines of a narrow column; "
+                      "they were joined. Compare the labels with the source page.")
+MAY_BE_A_HEADING = ("This row is much shorter than the others and has no answers printed; it may be a "
+                    "heading of the rows under it. Check the source page.")
+
+
+def rows_by_order(page: int, count: int) -> str:
+    """The note of a table without item numbers in a PDF or a scan."""
+    return (f"The table on page {page} prints no item numbers: its {count} statement rows "
+            f"were numbered 1–{count} in their order (the header row is not an item). "
+            "Check the order against the source.")
+
+
+def _form_lines(rows, form, notes, excerpt=None) -> list[tuple[int, str]]:
+    """Rows of an unnumbered questionnaire table as structured items, each
+    with the number of its table row (from 1)."""
+    notes = (*notes, *form.issues)
     items = {row.table_row: row for row in form.rows}
-    out = []
-    for k, raw in enumerate(block.rows, 1):
+    out: list[tuple[int, str]] = []
+    for k, raw in enumerate(rows, 1):
         row = items.get(k)
-        if row is None:
-            if form.header and form.header == tuple(_clean(c) for c in raw):
-                continue  # the header row is evidence (DocumentedScale), not text
-            out.extend(_table_row_lines(raw))
-            continue
-        out.append(StructuredItemLine(
-            row.statement, number=row.number, prompt=row.statement, excerpt=row.cell_text,
-            group=form.id, title=form.title, number_source="row_order",
-            scale=form.scale, row_tokens=row.answers, group_notes=notes,
-        ))
+        if row is not None:
+            out.append((k, StructuredItemLine(
+                row.statement, number=row.number, prompt=row.statement,
+                excerpt=excerpt(k) if excerpt else row.cell_text,
+                group=form.id, title=form.title, number_source="row_order",
+                notes=(MAY_BE_A_HEADING,) if row.may_be_heading else (),
+                scale=form.scale, row_tokens=row.answers, group_notes=notes,
+            )))
+        elif k in form.headings:
+            out += [(k, line) for line in _table_row_lines(raw, True)]
+        elif k not in form.header_rows or form.header != tuple(map(_clean, raw)):
+            # The header row is evidence (DocumentedScale), not text.
+            out += [(k, line) for line in dict.fromkeys(_table_row_lines(raw))]
     return out
 
 
@@ -988,22 +1025,98 @@ def read_scientific_document(path: str | Path) -> ScientificDocumentReview:
     if size < 1 or size > MAX_BYTES:
         raise ValueError("Source must be nonempty and at most 20 MB.")
     repairs: tuple[SpacingRepair, ...] = ()
-    forms = ()
+    forms, places, left, glyphs = (), (), (), {}
     if ext == ".pdf":
-        lines, pages, images, repairs = _read_pdf_pages(file)
+        lines, pages, images, repairs = _read_pdf_pages(file, glyphs)
+        lines, forms, places, left = _with_pdf_tables(file, whole_legends(lines), glyphs)
         source = "pdf_text_layer"
     elif ext == ".docx":
-        lines, pages, images, forms = _read_docx(file)
+        lines, pages, images, forms, left = _read_docx(file)
         source = "docx"
     else:
         lines, pages, images = _read_legacy_doc(file)
         source = "doc"
-    review = parse_scientific_lines(
-        lines, file.name, page_count=pages, image_pages=images, text_source=source,
-    )
-    if forms:
-        review = attach_form_scales(review, forms)
-    return with_spacing_repairs(review, repairs)
+    def read(said) -> ScientificDocumentReview:
+        return parse_scientific_lines(said, file.name, page_count=pages, image_pages=images,
+                                      text_source=source)
+
+    if ext == ".pdf" and forms:
+        review = _checked_by_tables(read, lines, forms)
+    else:
+        review = read(lines)
+        if forms:
+            review = attach_form_scales(review, forms)
+    return with_spacing_repairs(
+        with_rows_left_out(replace(review, row_places=places), left), repairs)
+
+
+def with_rows_left_out(review: ScientificDocumentReview, rows) -> ScientificDocumentReview:
+    """The review with those table rows (``(page, text)``) that look like
+    items and are in no form among the lines that the researcher looks at."""
+    said = [_fold_text(q.question.get("prompt", "")) for form in review.instruments
+            for q in form.questions]
+    said += [_fold_text(text) for _, text in review.asides]
+    said += [_fold_text(u.text) for form in review.instruments for u in form.evidence.unread]
+    found = []
+    for page, text in rows:
+        own = _fold_text(text)
+        if own and not any(own in other for other in said):
+            said.append(own)
+            found.append((page, text[:240]))
+    if not found:
+        return review
+    after = [max((k for k, form in enumerate(review.instruments) if form.first_page <= page), default=0)
+             for page, _ in found]
+    together = sorted([*zip(review.asides, review.asides_after), *zip(found, after)],
+                      key=lambda x: x[0][0])
+    return replace(review, asides=tuple(line for line, _ in together),
+                   asides_after=tuple(k for _, k in together))
+
+
+_BOX = re.compile(r"[○◯◦□☐▢◻◽⬜❍]")
+
+
+def gives_whole(review: ScientificDocumentReview, table) -> bool:
+    """A form of the review has every row of this table (:class:`NumberedTable`),
+    word for word and without its answers."""
+    rows = {row.number: row for row in table.form.rows}
+
+    def whole(question) -> bool:
+        prompt, row = str(question.question["prompt"]), rows[question.number]
+        more = _fold_text(prompt).removeprefix(_fold_text(row.statement)).strip()
+        return (len(_BOX.findall(prompt)) == len(_BOX.findall(row.statement))
+                and _fold_text(prompt).startswith(_fold_text(row.statement))
+                and (not more or more != _fold_text(" ".join(row.answers))))
+
+    for instrument in review.instruments:
+        found = [instrument.questions[k] for k in _form_matches(instrument, table.form)]
+        if len(found) == len(rows) and all(map(whole, found)):
+            return True
+    return False
+
+
+def _checked_by_tables(read, lines, tables) -> ScientificDocumentReview:
+    """The review of a PDF whose tables print item numbers: read by its
+    lines, or by the rows of those tables that the lines do not give whole."""
+    from pdf_tables import with_rows_of
+
+    review, failure = None, None
+    try:
+        review = read(lines)
+    except NoQuestionsFound as error:
+        failure = error
+    broken = [table for table in tables if review is None or not gives_whole(review, table)]
+    if broken:
+        try:
+            again = read(with_rows_of(lines, broken))
+        except NoQuestionsFound:
+            again = None
+        if again is not None and (review is None or sum(gives_whole(again, t) for t in tables)
+                                  > sum(gives_whole(review, t) for t in tables)):
+            review = again
+    if review is None:
+        raise failure
+    return attach_form_scales(review, [table.form for table in tables])
 
 
 def _fold_text(text: str) -> str:
@@ -1051,12 +1164,23 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
         index, matched = best
         instrument = instruments[index]
         whole = form.title[:75] == review.title         # it names the whole document
-        if form.title and not (index and whole) and (
+        if form.title and not (index and whole) and len(matched) >= 0.8 * len(instrument.questions) and (
                 instrument.title == review.title
                 or named_by_its_file(instrument.title, review.source_name)):
             instrument = replace(instrument, title=form.title[:75])
         if form.scale is not None:
-            instrument = _with_documented_scale(instrument, form.scale, matched)
+            read_with = [s for s in instrument.schemes if s.id in {
+                instrument.questions[k].scheme_id for k in matched}]
+            codes = {s.codes for s in read_with if s.has_codes}
+            instrument = _named_by_its_table(instrument, form.scale, matched)
+            scale = form.scale
+            if not any(scale.codes) and len(codes) == 1 and len(min(codes)) == len(scale.labels):
+                scale = replace(scale, codes=min(codes))    # printed in the rows of the table
+            blank = {row.number for row in form.rows if not any(row.answers)}
+            instrument = _with_documented_scale(
+                instrument, scale, matched,
+                next((s.reverse_evidence for s in read_with if s.reverse_evidence), ""),
+                blank if len(blank) < len(form.rows) else ())
         instruments[index] = instrument
     return replace(review, instruments=tuple(instruments))
 
@@ -1091,16 +1215,24 @@ def renewed_scheme_notes(notes: tuple[str, ...], scheme: ResponseScheme) -> tupl
 
 
 def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedScale,
-                           indices) -> InstrumentCandidate:
-    """Link items without answer options to a documented (unconfirmed) scale."""
+                           indices, reverse_evidence: str = "", blank=()) -> InstrumentCandidate:
+    """Link items without answer options to a documented (unconfirmed) scale.
+    ``reverse_evidence``: what the document says about reversed items;
+    ``blank``: the numbers of rows whose answer cells are empty, unlike those
+    of the others."""
     eligible = [k for k in indices
                 if instrument.questions[k].scheme_id is None
                 and instrument.questions[k].question.get("kind") == "short_text"]
     shared = {instrument.questions[k].scheme_id for k in indices} - {None}
     if eligible and len(shared) == 1:
-        return _on_scale_of_the_table(instrument, shared.pop(), eligible)
+        return _on_scale_of_the_table(instrument, shared.pop(), eligible,
+                                      {instrument.questions[k].number for k in eligible})
     if len(eligible) < 2:
         return instrument
+    same = next((s for s in instrument.schemes if not s.structure_confirmed and s.codes == scale.codes
+                 and [_fold_text(x) for x in s.labels] == [_fold_text(x) for x in scale.labels]), None)
+    if same is not None:                    # the table goes on on another page
+        return _on_scale_of_the_table(instrument, same.id, eligible, blank)
     taken = {scheme.id for scheme in instrument.schemes}
     number = len(instrument.schemes) + 1
     while f"s{number}" in taken:
@@ -1110,7 +1242,8 @@ def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedSca
         f"s{number}", scale.labels, scale.printed, scale.codes, scale.evidence, scale.page,
         scale.source_text[:160], numbers,
         tuple(n for n in instrument.scoring.reverse_numbers if n in numbers),
-        next((w for w in instrument.scoring.warnings if "revers" in w.lower()), "")[:200],
+        (next((w for w in instrument.scoring.warnings if "revers" in w.lower()), "")
+         or reverse_evidence)[:200],
         issues=scale.issues,
     )
     questions = list(instrument.questions)
@@ -1118,7 +1251,8 @@ def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedSca
         row = questions[k]
         questions[k] = replace(row, scheme_id=scheme.id,
                                question=proposed_scheme_question(row.question, scheme),
-                               notes=(*row.notes, _scheme_note(scheme)))
+                               notes=(*row.notes, *((NO_ANSWERS_IN_ROW,) if row.number in blank else ()),
+                                      _scheme_note(scheme)))
     warnings = instrument.warnings
     if SHARED_SCALE_WARNING not in warnings:
         warnings = (*warnings, SHARED_SCALE_WARNING)
@@ -1126,18 +1260,55 @@ def _with_documented_scale(instrument: InstrumentCandidate, scale: DocumentedSca
                    schemes=(*instrument.schemes, scheme), warnings=warnings)
 
 
-def _on_scale_of_the_table(instrument: InstrumentCandidate, scheme_id: str,
-                           indices) -> InstrumentCandidate:
-    """The rows of a table whose answer cells are empty, on its scale."""
+def _named_by_its_table(instrument: InstrumentCandidate, scale: DocumentedScale,
+                        indices) -> InstrumentCandidate:
+    """The items of a table on the one scale that its own columns name: not
+    on one without labels, on that of another table, or on several."""
+    said = [_fold_text(x) for x in scale.labels]
+    if all(re.fullmatch(r"[A-ZА-ЯĀ-Ž]{1,3}", label.strip()) for label in scale.labels):
+        return instrument                       # abbreviations, which a legend may explain
+    rows = [instrument.questions[k] for k in indices]
+    schemes = {s.id: s for s in instrument.schemes}
+    own = [schemes[key] for key in dict.fromkeys(row.scheme_id for row in rows) if key in schemes]
+    named = [s for s in own if any(label.strip() for label in s.labels)]
+    if named and scale.evidence != "header":
+        return instrument                       # the instruction before the table says less
+    if len(own) == 1 and named and [_fold_text(x) for x in own[0].labels] == said:
+        return instrument
+    if any(s.structure_confirmed for s in own):
+        return instrument
+    questions, off = list(instrument.questions), set()
+    for k in indices:
+        row = questions[k]
+        if row.scheme_id is None and row.question["kind"] not in ("rating_scale", "short_text"):
+            continue                            # answers of its own
+        off.add(row.number)
+        question = {name: value for name, value in row.question.items()
+                    if name not in ("options", "value_labels", "scale_id")}
+        questions[k] = replace(row, scheme_id=None, question={**question, "kind": "short_text"},
+                               notes=tuple(note for note in row.notes if not any(
+                                   note.startswith(f"Shared scale {s.id} (") for s in own)))
+    left = tuple(replace(s, items=tuple(n for n in s.items if n not in off))
+                 if s in own else s for s in instrument.schemes)
+    return replace(instrument, questions=tuple(questions), schemes=tuple(s for s in left if s.items))
+
+
+def _on_scale_of_the_table(instrument: InstrumentCandidate, scheme_id: str, indices,
+                           blank) -> InstrumentCandidate:
+    """More rows of a table on its scale: those on another page, and those
+    (``blank``, by their numbers) whose answer cells are empty."""
     scheme = next(s for s in instrument.schemes if s.id == scheme_id)
     questions = list(instrument.questions)
     for k in indices:
         row = questions[k]
         questions[k] = replace(
             row, scheme_id=scheme.id, question=proposed_scheme_question(row.question, scheme),
-            notes=(*row.notes, NO_ANSWERS_IN_ROW, _scheme_note(scheme)))
+            notes=(*row.notes, *((NO_ANSWERS_IN_ROW,) if row.number in blank else ()),
+                   _scheme_note(scheme)))
     items = tuple(sorted({*scheme.items, *(questions[k].number for k in indices)}))
-    schemes = tuple(replace(s, items=items) if s is scheme else s for s in instrument.schemes)
+    reverse = tuple(n for n in items if n in {*scheme.reverse_items, *instrument.scoring.reverse_numbers})
+    schemes = tuple(replace(s, items=items, reverse_items=reverse) if s is scheme else s
+                    for s in instrument.schemes)
     return replace(instrument, questions=tuple(questions), schemes=schemes)
 
 

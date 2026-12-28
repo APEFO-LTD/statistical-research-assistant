@@ -11,6 +11,7 @@ from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import difflib
 import shutil
 import subprocess
 import textwrap
@@ -24,13 +25,15 @@ from letter_spacing import (
     sideways_labels, spurious_space_indices, turned_box,
 )
 from ocr_layout import (
-    OCRPage, PSYCHOMETRIC_NOTICE, aggregate_confidence, link_candidates,
-    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv, union_box,
+    OCRPage, PSYCHOMETRIC_NOTICE, aggregate_confidence, link_candidates, normalize_box,
+    page_from_plain_text, page_from_positioned_words, parse_tesseract_tsv, question_ref, union_box,
 )
 from matrix_reconstruction import (
     choice_cell_grid, choice_grid_lines, docx_matrices, geometric_matrices,
 )
 from ocr_table_rows import attach_row_regions, page_geometry, reconstruct_tables
+from page_tables import PageRules, rules_on
+from pdf_tables import Scan, with_forms, with_rows_of
 from ocr_runtime import (
     OCRCancelled, OCRConfigurationError, resolve_tesseract, run_tesseract,
     tesseract_available as _runtime_available,
@@ -38,8 +41,9 @@ from ocr_runtime import (
 
 from scientific_survey_import import (
     InstrumentCandidate, LEGACY_DOC_FAILED, LEGACY_DOC_UNREADABLE,
-    LegacyDocUnavailable, ScientificDocumentReview, MAX_BYTES, MAX_PAGES,
-    parse_scientific_lines, with_spacing_repairs,
+    LegacyDocUnavailable, NoQuestionsFound, ScientificDocumentReview, StructuredItemLine,
+    MAX_BYTES, MAX_PAGES, parse_scientific_lines, with_rows_left_out,
+    with_spacing_repairs,
 )
 from survey_storage import validate_questions
 
@@ -441,6 +445,8 @@ def pdf_text_layer_page(
                 # get_size() is the displayed size; character boxes use the
                 # page's unrotated user space.
                 width, height = height, width
+            # The shown part of the sheet need not begin at 0, 0 (docs D53).
+            origin_x, origin_y, *_ = page.get_bbox()
             view = (page_rotation + rotation) % 360
             textpage = page.get_textpage()
             try:
@@ -470,8 +476,27 @@ def pdf_text_layer_page(
                 def reading_box(char_box):
                     """A box as fractions of the page in its reading direction."""
                     left, bottom, right, top = char_box
-                    return _rotate_box((left / width, 1 - top / height,
-                                        right / width, 1 - bottom / height), 90 * direction)
+                    return _rotate_box((
+                        (left - origin_x) / width, 1 - (top - origin_y) / height,
+                        (right - origin_x) / width, 1 - (bottom - origin_y) / height), 90 * direction)
+
+                def same_word_after(index):
+                    """PDFium can end a line between two letters of a word
+                    that is drawn letter by letter: the next one touches the
+                    one before, on the same line."""
+                    after = next((k for k in range(index + 1, min(count, index + 4))
+                                  if not chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, k) or 32).isspace()), None)
+                    before = next((k for k in range(index - 1, max(-1, index - 4), -1)
+                                   if not chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, k) or 32).isspace()), None)
+                    if after is None or before is None:
+                        return False
+                    try:
+                        a, b = (turned_box(textpage.get_charbox(k, loose=True), direction)
+                                for k in (before, after))
+                    except TypeError:
+                        return False
+                    high = max(a[3] - a[1], 0.1)
+                    return abs(a[1] - b[1]) <= 0.1 * high and -0.1 * high <= b[0] - a[2] <= 0.06 * high
 
                 for text, indices in labels:
                     words.append((text, union_box(
@@ -484,7 +509,7 @@ def pdf_text_layer_page(
                         continue
                     char = chr(pdfium_c.FPDFText_GetUnicode(textpage.raw, index) or 32)
                     if char.isspace() or char == "\x00":
-                        if index in spurious and current:
+                        if current and (index in spurious or char in "\r\n" and same_word_after(index)):
                             rejoined = True
                             continue
                         flush()
@@ -580,9 +605,26 @@ def attach_text_layer_geometry(
     from shared_scales import link_matrices
 
     return link_matrices(replace(
-        review, spatial=link_candidates(review, pages),
+        review, spatial=link_candidates(review, pages, places_of_rows(review)),
         matrices=geometric_matrices(pages),
     ))
+
+
+def places_of_rows(review: ScientificDocumentReview) -> dict[str, tuple[int, tuple]]:
+    """The questions that are rows of a table whose place the reader has kept
+    (docs D53): the page and the box of each, by its reference."""
+    rows: dict[tuple, list] = {}
+    for row in review.row_places:
+        rows.setdefault((row.page, row.number, " ".join(row.prompt.split())[:300]), []).append(row)
+    found = {}
+    for i, instrument in enumerate(review.instruments):
+        for j, candidate in enumerate(instrument.questions):
+            said = " ".join(candidate.question.get("prompt", "").split())
+            same = rows.get((candidate.page, candidate.number, said))
+            if same:
+                row = same.pop(0) if len(same) > 1 else same[0]
+                found[question_ref(i, j)] = (row.page, normalize_box(row.box))
+    return found
 
 
 def attach_docx_matrices(
@@ -611,6 +653,79 @@ def ocr_confidence_warning(review: ScientificDocumentReview) -> str | None:
         f"Page OCR word confidence: {overall.describe()}. "
         + PSYCHOMETRIC_NOTICE
     )
+
+
+def _rules_of_scan(layout: OCRPage, png: bytes, dpi: float) -> PageRules:
+    """The rules on the picture of a page that OCR read."""
+    import numpy as np
+    from PIL import Image
+
+    if not layout.has_geometry:
+        return PageRules()
+    try:
+        with Image.open(BytesIO(png)) as image:
+            return rules_on(layout, np.array(image.convert("L")), dpi, scanned=True)
+    except Exception:                       # the page is read by its lines
+        return PageRules()
+
+
+def _read_with_tables(source: bytes, page_lines, glyphs, scans, read) -> ScientificDocumentReview:
+    """The review of a document of which some pages were read by OCR (docs
+    D53). A form whose rows the readers of lines and of number columns do not
+    give is read by the cells of its table; all others stay as they were."""
+    review, failure = None, None
+    try:
+        review = read([(n, line) for n, text in page_lines for line in text])
+    except NoQuestionsFound as error:
+        failure = error
+    plain = [(n, line) for n, text in page_lines
+             for line in ([line.text for line in scans[n].layout.lines] if n in scans else text)]
+    try:
+        own, numbered, places, left = with_forms(source, plain, glyphs, scans)
+    except Exception:
+        own, numbered, places, left = plain, (), (), ()
+    # The rows of every form with their pages; those without numbers by their group.
+    forms: dict[object, list[tuple[int, str]]] = {
+        table.table: [(row.page, row.prompt) for row in places
+                      if any(row.prompt == r.statement for r in table.form.rows)] for table in numbered}
+    for n, line in own:
+        if isinstance(line, StructuredItemLine):
+            forms.setdefault(line.group, []).append((n, line.prompt))
+    lost = [key for key, rows in forms.items() if _share_given(review, rows) < 0.8]
+    pages = {n for key in lost for n, _ in forms[key]}
+    while more := {n for rows in forms.values() if any(n in pages for n, _ in rows)
+                   for n, _ in rows} - pages:
+        pages |= more                       # a table that goes on on such a page
+    if pages:
+        rows = with_rows_of(own, [t for t in numbered if any(n in pages for n, _ in t.lines)])
+        old = dict(page_lines)
+        try:
+            again = read([(n, line) for number, text in page_lines for n, line in (
+                rows if number in pages else [(number, line) for line in old[number]]) if n == number])
+        except NoQuestionsFound:
+            again = None
+        if again is not None and (review is None or sum(
+                _share_given(again, rows) * len(rows) for rows in forms.values()) > sum(
+                _share_given(review, rows) * len(rows) for rows in forms.values())):
+            review = replace(again, row_places=tuple(row for row in places if row.page in pages))
+    if review is None:
+        raise failure
+    return with_rows_left_out(review, left)
+
+
+def _share_given(review: ScientificDocumentReview | None, rows) -> float:
+    """The share of the rows of a table that a review has among its items,
+    but for a few letters that OCR read differently."""
+    if review is None or not rows:
+        return 0.0
+    said = [" ".join(q.question.get("prompt", "").casefold().split())
+            for form in review.instruments for q in form.questions]
+    known, given = set(said), 0
+    for _, text in rows:
+        own = " ".join(text.casefold().split())
+        given += own in known or any(own in x for x in said) or bool(
+            difflib.get_close_matches(own, said, n=1, cutoff=0.85))
+    return given / len(rows)
 
 
 def ocr_scientific_pdf(
@@ -646,6 +761,7 @@ def ocr_scientific_pdf(
     if reader.is_encrypted:
         raise ValueError("Cannot OCR an encrypted PDF.")
     page_lines: list[tuple[int, list[str]]] = []
+    scans: dict[int, Scan] = {}
     text_pages: list[tuple[int, list[str]]] = []
     geometry: list[OCRPage] = []
     table_pages: list[OCRPage] = []
@@ -675,6 +791,7 @@ def ocr_scientific_pdf(
                 page_layout = page_from_plain_text(n, str(result))
             geometry.append(page_layout)
             with stage("table_reconstruction"):
+                scans[n] = Scan(page_layout, _rules_of_scan(page_layout, png, dpi))
                 # OCR reads a row of labelled answer cells together with the item
                 # text; restore "item, then its printed choices" from the boxes.
                 grid = choice_cell_grid(page_layout)
@@ -704,9 +821,10 @@ def ocr_scientific_pdf(
                     except (ValueError, RuntimeError):
                         pass
     repairs = ()
+    glyphs: dict[int, list] = {}
     with stage("table_reconstruction"):
         if text_pages:
-            fixed, repairs = repair_pdf_text(source, text_pages)
+            fixed, repairs = repair_pdf_text(source, text_pages, glyphs=glyphs)
             repaired = dict(fixed)
             page_lines = [(n, repaired.get(n, text)) for n, text in page_lines]
         # A scanned table (number column, statement column, answer digits) is
@@ -714,14 +832,13 @@ def ocr_scientific_pdf(
         tables = reconstruct_tables(table_pages)
         if tables is not None:
             page_lines = [(n, tables.lines.get(n, text)) for n, text in page_lines]
-        lines = [(n, line) for n, text in page_lines for line in text]
         matrices = geometric_matrices([g for g in geometry if g.page_number not in grid_overridden])
     try:
         with stage("question_reconstruction"):
-            review = parse_scientific_lines(
-                lines, filename, page_count=count, ocr_pages=tuple(pages),
-                text_source="pdf_text_layer",
-            )
+            review = _read_with_tables(
+                source, page_lines, glyphs, scans, lambda lines: parse_scientific_lines(
+                    lines, filename, page_count=count, ocr_pages=tuple(pages),
+                    text_source="pdf_text_layer"))
             review = with_spacing_repairs(review, repairs)
     except ValueError as error:
         if not matrices:
@@ -737,7 +854,7 @@ def ocr_scientific_pdf(
     from shared_scales import link_matrices
 
     with stage("review_model"):
-        spatial = link_candidates(review, geometry)
+        spatial = link_candidates(review, geometry, places_of_rows(review))
         if tables is not None:
             spatial = attach_row_regions(spatial, review, tables.rows)
         review = link_matrices(replace(review, spatial=spatial, matrices=matrices))

@@ -28,6 +28,7 @@ sys.path.insert(0, str(ROOT / "tests"))
 import flet as ft  # noqa: E402
 
 import synthetic_documents as sd  # noqa: E402
+import table_questionnaires as tq  # noqa: E402
 from import_session import ImportSession  # noqa: E402
 from import_wording import SENTENCES, TITLES, WORDS, import_wording  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
@@ -349,6 +350,23 @@ class SentenceTests(unittest.TestCase):
 class DocumentTests(unittest.TestCase):
     """What the importer writes for whole documents."""
 
+    @staticmethod
+    def tables() -> dict[str, bytes]:
+        """Questionnaires that are tables (docs D53), with what is no item in
+        them and with what the importer cannot tell."""
+        said = tq.STATEMENTS["ru"]
+        rows = [tq.Heading("Дома"), *said[:5], tq.Heading("В пути"), "Чай", *said[5:], tq.Total("Сумма баллов")]
+        narrow = ("Unimportant", "Extraordinarily important", "Important", "Unimportant too")
+        twice = tq.table("en", labels=("Low", "High") * 2, cells=("",) * 4)
+        return {
+            "table.pdf": tq.as_pdf(tq.form("ru", rows=rows, cells=("",) * 4)),
+            "table.docx": tq.as_docx(tq.form("ru", rows=rows, cells=("□",) * 4), spans=True),
+            "narrow.pdf": tq.as_pdf([tq.Block("text", "Unimportant or extraordinarily important?"),
+                                     tq.table("en", labels=narrow)], size=12),
+            "twice.docx": tq.as_docx([twice]), "codes.docx": tq.as_docx([tq.table("en", labels=("",) * 4)]),
+            "odd.docx": tq.as_docx([tq.table("en", rows=[*tq.STATEMENTS["en"][:4], tq.Heading(
+                "What stands in this row has no answers, and it is a sentence.")])])}
+
     def test_nothing_of_the_synthetic_documents_stays_english(self):
         documents = {
             "coping.pdf": sd.coping_text_pdf(missing=(14,)),
@@ -358,6 +376,8 @@ class DocumentTests(unittest.TestCase):
             "habits.pdf": sd.true_false_text_pdf(), "habits.docx": sd.true_false_docx(),
             "weekly.pdf": sd.matrix_text_pdf(), "weekly.docx": sd.docx_matrix(),
             "strain.pdf": sd.numbered_items_pdf(30, references=True),
+            "gaps.pdf": sd.numbered_items_pdf(30, unprinted=(7, 30)),
+            **self.tables(),
         }
         texts: dict[str, None] = {}
         for name, binary in documents.items():

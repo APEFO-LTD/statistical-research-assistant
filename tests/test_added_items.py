@@ -78,7 +78,7 @@ class EngineTests(unittest.TestCase):
         added = rows[13]
         self.assertTrue(is_added(added))
         self.assertEqual((added.page, added.excerpt),
-                         (1, "Pretend classmates leave me feeling hurried. 1 2 3 4"))
+                         (1, "Pretend classmates leave me feeling hurried."))
         self.assertEqual((added.question["kind"], added.question["options"], added.scheme_id),
                          (rows[12].question["kind"], rows[12].question["options"], "s1"))
         self.assertEqual(missing_numbers(s.instrument), ())
@@ -90,7 +90,7 @@ class EngineTests(unittest.TestCase):
         before = lines_of(self.s)
         self.s.add_item(14, "Pretend classmates leave me feeling hurried.")
         after = lines_of(self.s)
-        self.assertEqual(after.pop(14), "Pretend classmates leave me feeling hurried. 1 2 3 4")
+        self.assertEqual(after.pop(14), "Pretend classmates leave me feeling hurried.")
         self.assertEqual(after, before)
 
     def test_a_wording_that_was_typed_finds_its_line(self):
@@ -98,7 +98,7 @@ class EngineTests(unittest.TestCase):
         self.s.store(replace(self.s.instrument, evidence=evidence))
         self.s.add_item(14, "Pretend classmates leave me feeling hurried")
         self.assertEqual(self.s.instrument.questions[13].excerpt,
-                         "Pretend classmates leave me feeling hurried. 1 2 3 4")
+                         "Pretend classmates leave me feeling hurried.")
 
     def test_taken_out_again_the_review_is_as_it_was(self):
         s, before = self.s, self.s.instrument
