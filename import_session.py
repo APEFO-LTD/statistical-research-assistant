@@ -21,6 +21,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from item_levels import shown_number
 from scientific_survey_import import (
     InstrumentCandidate, LegacyDocUnavailable, NoQuestionsFound,
     ScientificDocumentReview, acknowledge_missing_items, linked_questions,
@@ -64,7 +65,7 @@ def open_points(form: InstrumentCandidate, reviewed, checks) -> list[tuple[str, 
         problems.append(("scale", {}))
     unreviewed = [i for i in unsure_items(form) if i not in reviewed]
     if unreviewed:
-        numbers = ", ".join(str(form.questions[i].number) for i in unreviewed[:12])
+        numbers = ", ".join(shown_number(form.questions[i]) for i in unreviewed[:12])
         problems.append(("unreviewed", {
             "count": len(unreviewed), "items": numbers + ("…" if len(unreviewed) > 12 else "")}))
     return problems + [(key, {}) for key in CONFIRMATIONS if not checks.get(key)]
@@ -445,12 +446,13 @@ class ImportSession:
             required=bool(row.question.get("required", False)),
         ))
 
-    def add_item(self, number: int, prompt: str) -> int:
+    def add_item(self, number: int, prompt: str, source_number: str = "") -> int:
         """Put in an item that the source has and the import missed (docs
         D50); the place it has now. What was compared stays compared."""
         from added_items import add_item
 
-        self.review, at = add_item(self.review, self.instrument_index, number, prompt)
+        self.review, at = add_item(self.review, self.instrument_index, number, prompt,
+                                   source_number)
         self.reviewed = {i + (i >= at) for i in self.reviewed}
         self.count_again()
         return at

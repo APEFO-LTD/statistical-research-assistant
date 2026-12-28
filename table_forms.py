@@ -45,6 +45,7 @@ from binary_responses import match_header
 from response_scales import code_label_pairs
 from form_parts import is_part_heading
 from form_titles import is_plain_heading
+from item_levels import counts_up, in_order, level_cell, level_text
 from scientific_survey_import import DocumentedScale, is_title_line
 
 MIN_FORM_ROWS = 3
@@ -90,6 +91,7 @@ class FormRow:
     table_row: int         # 1-based row of the table
     answers: tuple[str, ...]
     may_be_heading: bool = False
+    source_number: str = ""        # "2.1" when the source numbers in two levels
 
 
 @dataclass(frozen=True)
@@ -284,6 +286,19 @@ def _number_column(rows) -> bool:
                                                    if len(answered) >= MIN_FORM_ROWS else len(rows)))
 
 
+def _levels(rows) -> tuple[int, dict[int, tuple[int, str]]]:
+    """``(1, {row: (3, "2.1")})`` for a table that numbers its items 1.1, 1.2,
+    2.1 in a column of their own, with 0 for numbers before the statements;
+    the first number is that of the order."""
+    column = {k: named for k, r in enumerate(rows) if len(r) >= 4 and _statement(r[1])
+              and (named := level_cell(r[0]))}
+    inline = {k: said[0] for k, r in enumerate(rows) if (said := level_text(r[0]))}
+    for place, found in ((1, column), (0, inline)):
+        if len(found) >= MIN_FORM_ROWS and counts_up(found.values()):
+            return place, dict(zip(found, zip(in_order(found.values()), found.values())))
+    return 0, {}
+
+
 def _answers_are(cells, dominant: tuple[str, ...], numbered: bool) -> str:
     """What most rows have in their answer cells: "printed" codes or labels,
     "coded" labels, "boxes", nothing ("empty"), or "" where another reader
@@ -347,7 +362,10 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
     width = max(len(r) for r in raw_rows)
     raw_rows = [r + ("",) * (width - len(r)) for r in raw_rows]
     number_column = _number_column(raw_rows)
-    stmt = 1 if number_column else 0
+    levels_in, levels = _levels(raw_rows)
+    if levels and not levels_in:                # "2.1. I sleep well" in one cell
+        raw_rows = [(level_text(r[0])[1], *r[1:]) if k in levels else r for k, r in enumerate(raw_rows)]
+    stmt = 1 if number_column or levels_in else 0
     answer_count = width - stmt - 1
     if not 2 <= answer_count <= MAX_ANSWER_COLUMNS:
         return None
@@ -399,7 +417,7 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
         answers = tuple(_clean(c) for c in raw[stmt + 1:])
         if not _statement(cell):
             continue
-        number, printed, statement = order + 1, False, cell
+        number, printed, statement = levels.get(k, (order + 1, ""))[0], k in levels, cell
         if number_column and _NUMBER_CELL.match(raw[0] or ""):
             number, printed = int(_NUMBER_CELL.match(raw[0]).group(1)), True
         elif numbered:
@@ -429,11 +447,12 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
             issues.append(f"Table row {k + 1} prints no answer cells; it was not counted as an item.")
             left_out.append(k + 1)
             continue
-        order += 1
+        order = max(order + 1, number)
         if _compared(answers) != dominant:
             issues.append(f"Table row {k + 1} prints different answer cells ("
                           + " | ".join(a or "—" for a in answers) + ").")
-        rows.append(FormRow(number, printed, statement, cell, k + 1, answers))
+        rows.append(FormRow(number, printed, statement, cell, k + 1, answers,
+                            source_number=levels.get(k, (0, ""))[1]))
     if len(rows) < MIN_FORM_ROWS:
         return None
     if not any(dominant) and not numbered:

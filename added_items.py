@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import replace
 import re
 
+from item_levels import missing_name
 from item_numbers import UnreadItem
 from scientific_survey_import import (
     LATE_START, MAX_QUESTIONS, Candidate, InstrumentCandidate, ScientificDocumentReview,
@@ -98,17 +99,46 @@ def source_place(review: ScientificDocumentReview, form_index: int,
     return page, (left, min(box[1] for box in around), right, max(box[3] for box in around))
 
 
-def add_item(review: ScientificDocumentReview, form_index: int, number: int,
-             prompt: str) -> tuple[ScientificDocumentReview, int]:
-    """The review with an item put in, and the place it has now."""
+def counts_places(form: InstrumentCandidate) -> bool:
+    """The numbers of the items are those of their places: the source prints
+    none, or prints others (2.1). An item can be put in between two of them."""
+    return form.evidence.by_order or any(row.source_number for row in form.questions)
+
+
+def _moved(form: InstrumentCandidate, number: int, step: int) -> InstrumentCandidate:
+    """The items from ``number`` on one place further (``step`` 1), or one
+    back; and the missing numbers after it with them."""
+    from dropped_items import renumbered
+
+    at = next((k for k, row in enumerate(form.questions) if row.number >= number), len(form.questions))
+    form = renumbered(form, number - 1 if step > 0 else number, at, step)
+    now = lambda n: n + step if n >= number else n  # noqa: E731
+    return replace(form, evidence=replace(
+        form.evidence, missing_items=tuple(map(now, form.evidence.missing_items)),
+        unread=tuple(replace(x, number=now(x.number)) for x in form.evidence.unread)))
+
+
+def add_item(review: ScientificDocumentReview, form_index: int, number: int, prompt: str,
+             source_number: str = "") -> tuple[ScientificDocumentReview, int]:
+    """The review with an item put in, and the place it has now. Where the
+    numbers are those of the places, the items from ``number`` on move down.
+    ``source_number``: what the source prints for it, "2.5"."""
     form = review.instruments[form_index]
     if isinstance(number, bool) or not isinstance(number, int) or \
             not 1 <= number <= HIGHEST_NUMBER:
         raise ValueError("The number of an item is 1 to 999.")
-    if any(row.number == number for row in form.questions):
-        raise ValueError(f"Item {number} is there already.")
+    if source_number and any(row.source_number == source_number for row in form.questions):
+        raise ValueError(f"Item {source_number} is there already.")
     if len(form.questions) >= MAX_QUESTIONS:
         raise ValueError("One instrument exceeds the 200-item limit.")
+    if form.evidence.by_order:                  # there is no place 30 after 12 items
+        number = min(number, max(row.number for row in form.questions) + 1)
+    if any(row.number == number for row in form.questions):
+        if not counts_places(form):
+            raise ValueError(f"Item {number} is there already.")
+        form = _moved(form, number, 1)
+    source_number = source_number or (
+        named if "." in (named := missing_name(form.questions, number)) else "")
     at = place_of(form, number)
     known, like = offered(form, number), answers_like(form, number)
     before, after = form.questions[at - 1:at] or form.questions[:1], form.questions[at:at + 1]
@@ -125,7 +155,7 @@ def add_item(review: ScientificDocumentReview, form_index: int, number: int,
             question["reverse_scored"] = False
     row = Candidate(number, question, known.page if known else (before or after)[0].page,
                     known.printed if known else "", "review", (ADDED,),
-                    scheme.id if scheme else None)
+                    scheme.id if scheme else None, source_number=source_number)
     rows = _keyed([*form.questions[:at], row, *form.questions[at:]])
     validate_questions([x.question for x in rows])
     spatial = review.spatial
@@ -163,15 +193,25 @@ def remove_item(review: ScientificDocumentReview, form_index: int,
         spatial = remove_question(spatial, form_index, index)
     schemes = tuple(replace(x, items=tuple(n for n in x.items if n != number))
                     for x in form.schemes)
+    dropped = tuple(replace(x, before=x.before - (x.before > index)) for x in form.evidence.dropped)
+    form = replace(form, questions=tuple(rows), schemes=schemes,
+                   evidence=replace(form.evidence, dropped=dropped))
+    if counts_places(form) and not _leaves_a_gap(rows, index):
+        return _stored(review, form_index, _moved(form, number, -1), spatial)
     missing = {*form.evidence.missing_items, *sequence_gaps([row.number for row in rows])}
     if number < max((row.number for row in rows), default=0):
         missing.add(number)
-    evidence = replace(
-        form.evidence, missing_items=tuple(sorted(missing)),
-        dropped=tuple(replace(x, before=x.before - (x.before > index))
-                      for x in form.evidence.dropped))
-    return _stored(review, form_index, replace(
-        form, questions=tuple(rows), schemes=schemes, evidence=evidence), spatial)
+    return _stored(review, form_index, replace(form, evidence=replace(
+        form.evidence, missing_items=tuple(sorted(missing)))), spatial)
+
+
+def _leaves_a_gap(rows, index: int) -> bool:
+    """The numbers of the source leave one out between the items around the
+    place ``index``: 1.2 and 1.4."""
+    if not 0 < index < len(rows):
+        return False
+    before, after = (row.source_number.split(".") for row in rows[index - 1:index + 1])
+    return len(before) == len(after) == 2 and before[0] == after[0] and int(after[1]) > int(before[1]) + 1
 
 
 def _keyed(rows) -> list[Candidate]:
@@ -198,7 +238,8 @@ def _counted_anew(warning: str, count: int) -> str:
 def _warnings(form: InstrumentCandidate) -> tuple[str, ...]:
     """The warnings of a form, those about its numbers as they are now. The
     number of a line that was taken out is not missing: it was looked at."""
-    numbers = [row.number for row in (*form.questions, *(x.row for x in form.evidence.dropped))]
+    rows = (*form.questions, *(x.row for x in form.evidence.dropped))
+    numbers = [row.number for row in rows]
     about = {not_recognized(n) for n in range(1, HIGHEST_NUMBER + 1)} | {LATE_START}
     others = [_counted_anew(w, len(form.questions)) if form.evidence.by_order else w
               for w in form.warnings if w not in about and not w.startswith("Item number(s) ")]
@@ -206,5 +247,5 @@ def _warnings(form: InstrumentCandidate) -> tuple[str, ...]:
                if w in about or w.startswith("Item number(s) ")), len(others))
     now = [LATE_START] if numbers and min(numbers) > 1 else []
     if form.evidence.missing_items:
-        now.append(missing_warning(numbers, form.evidence.missing_items))
+        now.append(missing_warning(rows, form.evidence.missing_items))
     return (*others[:at], *now, *others[at:])

@@ -35,6 +35,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 import hashlib
+from itertools import product
 import json
 import os
 from pathlib import Path
@@ -82,9 +83,32 @@ def form_fingerprint(instrument) -> str:
 def read_the_same(instrument, saved: "FormReview") -> bool:
     """The form is read as it was when it was reviewed. Its title alone may be
     another one: a later version finds headings that this one had not
-    recognized (docs D52)."""
-    return saved.fingerprint in (form_fingerprint(instrument),
-                                 form_fingerprint(replace(instrument, title=saved.title)))
+    recognized (docs D52). So may be where a scale was found: over the columns
+    of a table instead of in its rows (docs D53)."""
+    return any(saved.fingerprint in (form_fingerprint(form),
+                                     form_fingerprint(replace(form, title=saved.title)))
+               for form in _found_elsewhere(instrument))
+
+
+# Where the versions before D53 found a scale.
+_PLACES = tuple(place + more for place in (
+    "row", "header", "item_block", "item_block+legend", "item_block+header", "instruction",
+    "codebook", "matrix") for more in ("", "+matrix") if place + more != "matrix+matrix")
+
+
+def _found_elsewhere(instrument):
+    """The form as it is, and with other places for the evidence of its
+    scales; the scales themselves, their labels and codes, are the same."""
+    yield instrument
+    schemes = instrument.schemes
+    if 0 < len(schemes) <= 2:
+        for places in product(_PLACES, repeat=len(schemes)):
+            yield replace(instrument, schemes=tuple(
+                replace(scheme, evidence=place) for scheme, place in zip(schemes, places)))
+    elif schemes:
+        for place in _PLACES:
+            yield replace(instrument, schemes=tuple(
+                replace(scheme, evidence=place) for scheme in schemes))
 
 
 def _clean_action(action) -> dict | None:
@@ -99,7 +123,9 @@ def _clean_action(action) -> dict | None:
     if kind == "add":
         if not _int(action.get("number")) or not isinstance(action.get("prompt"), str):
             return None
-        return {"do": kind, "number": action["number"], "prompt": action["prompt"]}
+        source = action.get("source_number")        # "2.5", from D53 on
+        return {"do": kind, "number": action["number"], "prompt": action["prompt"],
+                **({"source_number": source} if isinstance(source, str) and source else {})}
     if kind in ("remove", "drop"):
         return {"do": kind, "index": action["index"]} if _int(action.get("index")) else None
     if kind == "put_back":

@@ -29,6 +29,7 @@ from import_review import (
 )
 from import_session import CONFIRMATIONS, ImportSession, flags_of, fresh_checks, open_points
 from import_wording import ImportWording, evidence_text, import_wording, message
+from item_levels import missing_name, place_for, shown_number
 from workspace_text import count_text
 
 IMPORT_SUFFIXES = (".pdf", ".docx", ".doc")
@@ -682,7 +683,7 @@ class ImportPage:
                 elif action["do"] == "not_shared":
                     s.not_shared(action["scheme"])
                 elif action["do"] == "add":
-                    s.add_item(action["number"], action["prompt"])
+                    s.add_item(action["number"], action["prompt"], action.get("source_number", ""))
                 elif action["do"] == "remove":
                     s.remove_item(action["index"])
                 elif action["do"] == "drop":
@@ -1941,7 +1942,7 @@ class ImportPage:
                                     f"{ui.t('kind.' + kind)}"),
                      *([wc.chip(ui, ui.t("imp.reviewed"), "success")] if index in s.reviewed else
                        [wc.chip(ui, ui.t("imp.flags"), "warning")] if index in flags else [])]
-            wording = wc.text(ui, f"{row.number}. {row.question.get('prompt', '')}", tk.TYPE_BODY,
+            wording = wc.text(ui, f"{shown_number(row)}. {row.question.get('prompt', '')}", tk.TYPE_BODY,
                               max_lines=2)
             items.append(ft.Container(
                 content=ft.Row([ft.Container(wording, expand=True), *facts], spacing=tk.SPACE_2,
@@ -2019,7 +2020,7 @@ class ImportPage:
         ui, row = self.app.ui, self.session.instrument.evidence.dropped[place].row
         text = row.question.get("prompt", "")
         if not self.session.instrument.evidence.by_order:
-            text = f"{row.number}. {text}"
+            text = f"{shown_number(row)}. {text}"
         said = wc.caption(ui, ui.t("imp.drop.row", text=text), max_lines=2)
         return [ft.Container(
             ft.Row([ft.Icon(ft.Icons.REMOVE_CIRCLE_OUTLINE, color=ui.p.text_muted, size=18),
@@ -2040,15 +2041,16 @@ class ImportPage:
 
         ui = self.app.ui
         known = offered(self.session.instrument, number)
+        named = missing_name(self.session.instrument.questions, number)
         opened = self.adding is not None and self.adding["number"] == number
         said = ft.Column([
-            wc.text(ui, ui.t("imp.gap", number=number), tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+            wc.text(ui, ui.t("imp.gap", number=named), tk.TYPE_BODY, weight=ft.FontWeight.W_600),
             wc.caption(ui, ui.t("imp.gap.found", text=known.text) if known else
                        ui.t("imp.gap.unknown"), max_lines=2)], spacing=2, expand=True)
         row = ft.Container(
             ft.Row([ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ui.p.warning, size=18), said,
                     *([] if opened else [wc.button(
-                        ui, ui.t("imp.gap.add_number", number=number),
+                        ui, ui.t("imp.gap.add_number", number=named),
                         lambda e: self.open_adding(number), dense=self.fills,
                         icon=ft.Icons.ADD, data=f"imp-gap-add-{number}")])],
                    spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
@@ -2077,12 +2079,13 @@ class ImportPage:
         form = self.session.instrument
         likely = next_number(form) if number is None else number
         known = offered(form, likely)
-        self.adding = {"number": number, "value": str(likely), "text": known.text if known else "",
-                       "known": known is not None, "error": None}
+        self.adding = {"number": number, "value": missing_name(form.questions, likely),
+                       "text": known.text if known else "", "known": known is not None, "error": None}
         if line:
             said = re.match(r"\W*(\d{1,3})\s*[.):]\s*(?=\S)", line)
-            self.adding.update(text=line[said.end():] if said else line,
-                               value=said[1] if said else str(likely))
+            self.adding.update(text=line[said.end():] if said else line)
+            if said and not form.evidence.by_order:
+                self.adding["value"] = said[1]
         self.step, self.selected, self._show_place = "items", None, True
         self.page_number = self._source_place()[0] or self.page_number
         pages = self._window(self._visible())[2]
@@ -2107,15 +2110,20 @@ class ImportPage:
         number = adding["number"]
         fields: list[ft.Control] = []
         if number is None:
+            # A source without numbers has places: the items after it move down.
             fields.append(wc.text_field(
-                ui, ui.t("imp.add.number"), adding["value"], width=180, data="imp-add-number",
+                ui, ui.t("imp.add.place" if form.evidence.by_order else "imp.add.number"),
+                adding["value"], width=180, data="imp-add-number",
                 on_change=lambda e: adding.__setitem__("value", e.control.value or "")))
+            if form.evidence.by_order:
+                fields.append(wc.caption(ui, ui.t("imp.add.place_hint", count=len(form.questions) + 1),
+                                         data="imp-add-place-hint"))
         wording = wc.text_field(ui, ui.t("imp.add.wording"), adding["text"], multiline=True,
                                 expand=True, data="imp-add-wording",
                                 on_change=lambda e: adding.__setitem__("text",
                                                                        e.control.value or ""))
         wording.min_lines = 2                   # its button stays in sight
-        like = answers_like(form, int(adding["value"]) if adding["value"].isdigit() else 0)
+        like = answers_like(form, self._place_of(adding["value"])[0])
         answers = list((like.question.get("value_labels") or {}).values()
                        or like.question.get("options") or ()) if like is not None else []
         said = (ui.t("imp.add.no_answers") if like is None else
@@ -2132,39 +2140,53 @@ class ImportPage:
                     wc.button(ui, ui.t("common.cancel"), self._close_adding, kind="quiet",
                               data="imp-add-cancel")], wrap=True, spacing=tk.SPACE_2),
         ], title=ui.t("imp.add.title_any") if number is None else
-            ui.t("imp.add.title", number=number),
+            ui.t("imp.add.title", number=missing_name(form.questions, number)),
             padding=tk.SPACE_4, border=ui.p.accent, data="imp-adding")
         card.key = ft.ScrollKey("imp-adding")
         return card
 
+    def _place_of(self, value: str) -> tuple[int, str]:
+        """What the researcher typed for the number of an item: the number it
+        gets, and the one the source prints ("2.5"), if that is another."""
+        value, rows = value.strip(), self.session.instrument.questions
+        if any(row.source_number for row in rows):
+            return place_for(rows, value) or (0, "")
+        return (int(value) if value.isdigit() else 0), ""
+
     def _add(self) -> None:
         """Put the item in, open it, and keep that for the next start."""
-        adding = self.adding
+        adding, rows = self.adding, self.session.instrument.questions
         try:
-            value = adding["value"].strip()
-            number = int(value) if value.isdigit() else 0
-            at = self.session.add_item(number, adding["text"])
+            number, named = self._place_of(adding["value"])
+            at = self.session.add_item(number, adding["text"], named)
         except ValueError as error:
             adding["error"] = message(error)
             self.app.status(self.words.reason(error), "danger")
             self.app.render()
             return
         self.adding = None
+        now = self.session.instrument.questions
         self._typed = {i + (i >= at): text for i, text in self._typed.items()}
-        self._log({"do": "add", "number": number, "prompt": adding["text"]})
-        self.app.status(self.app.t("imp.add.done", number=number), "success")
+        self._numbers_moved({row.number: now[k + (k >= at)].number for k, row in enumerate(rows)})
+        self._log({"do": "add", "number": number, "prompt": adding["text"],
+                   **({"source_number": named} if named else {})})
+        self.app.status(self.app.t("imp.add.done", number=shown_number(now[at])), "success")
         self._select(at, reveal=True)
 
     def _take_out(self, index: int) -> None:
         """An added item is taken out again; one that was read cannot be."""
-        number = self.session.instrument.questions[index].number
+        rows = self.session.instrument.questions
+        number = shown_number(rows[index])
         try:
             self.session.remove_item(index)
         except ValueError as error:
             self.app.status(self.words.reason(error), "danger")
             self.app.render()
             return
+        now = self.session.instrument.questions
         self._typed = {i - (i > index): text for i, text in self._typed.items() if i != index}
+        self._numbers_moved({row.number: now[k - (k > index)].number
+                             for k, row in enumerate(rows) if k != index})
         self.selected = None
         self._log({"do": "remove", "index": index})
         self.app.status(self.app.t("imp.add.removed", number=number), "info")
@@ -2184,7 +2206,7 @@ class ImportPage:
         self._numbers_moved({row.number: now.questions[k - (k > index)].number
                              for k, row in enumerate(rows) if k != index})
         self._log({"do": "drop", "index": index})
-        self.app.status(self.app.t("imp.drop.done", number=rows[index].number), "info")
+        self.app.status(self.app.t("imp.drop.done", number=shown_number(rows[index])), "info")
         self._select(min(index, len(now.questions) - 1))
         self.app.reveal(f"imp-dropped-{place}")
 
@@ -2201,7 +2223,7 @@ class ImportPage:
         self._typed = {i + (i >= at): text for i, text in self._typed.items()}
         self._numbers_moved({row.number: now[k + (k >= at)].number for k, row in enumerate(rows)})
         self._log({"do": "put_back", "place": place})
-        self.app.status(self.app.t("imp.drop.undone", number=now[at].number), "success")
+        self.app.status(self.app.t("imp.drop.undone", number=shown_number(now[at])), "success")
         self._select(at, reveal=True)
 
     def _numbers_moved(self, numbers: dict[int, int]) -> None:
@@ -2223,8 +2245,8 @@ class ImportPage:
                 wc.icon_button(ui, ft.Icons.CHEVRON_LEFT, ui.t("imp.list_prev"),
                                lambda e: self._list_page(page - 1), disabled=page <= 0,
                                data=f"imp-list-prev{suffix}"),
-                wc.text(ui, ui.t("imp.list_page", first=questions[window[0]].number,
-                                 last=questions[window[-1]].number, page=page + 1, pages=pages),
+                wc.text(ui, ui.t("imp.list_page", first=shown_number(questions[window[0]]),
+                                 last=shown_number(questions[window[-1]]), page=page + 1, pages=pages),
                         tk.TYPE_LABEL, data=f"imp-list-page{suffix}"),
                 wc.icon_button(ui, ft.Icons.CHEVRON_RIGHT, ui.t("imp.list_next"),
                                lambda e: self._list_page(page + 1), disabled=page >= pages - 1,
@@ -2233,8 +2255,8 @@ class ImportPage:
             wc.button(ui, ui.t("imp.list_prev"), lambda e: self._list_page(page - 1),
                       kind="quiet", icon=ft.Icons.CHEVRON_LEFT, disabled=page <= 0,
                       data=f"imp-list-prev{suffix}"),
-            wc.text(ui, ui.t("imp.list_page", first=questions[window[0]].number,
-                             last=questions[window[-1]].number, page=page + 1, pages=pages),
+            wc.text(ui, ui.t("imp.list_page", first=shown_number(questions[window[0]]),
+                             last=shown_number(questions[window[-1]]), page=page + 1, pages=pages),
                     tk.TYPE_LABEL, data=f"imp-list-page{suffix}"),
             wc.button(ui, ui.t("imp.list_next"), lambda e: self._list_page(page + 1),
                       kind="quiet", icon=ft.Icons.CHEVRON_RIGHT, disabled=page >= pages - 1,
@@ -2305,7 +2327,7 @@ class ImportPage:
                          on_open=self.app.render, build=lambda: [ft.Container(
                              respondent_question(ui, question, None, lambda k, v: None,
                                                  number=row.number), padding=tk.SPACE_3)]),
-        ], title=f"{row.number}. {ui.t('q.editor')}", padding=tk.SPACE_4,
+        ], title=f"{shown_number(row)}. {ui.t('q.editor')}", padding=tk.SPACE_4,
             border=ui.p.accent, data="imp-editor")
         # A stable key: the editor moves with the selection, keeping its
         # identity (and the keyboard focus of its field) across re-renders.
@@ -2481,7 +2503,8 @@ class ImportPage:
         return [wc.notice(ui, f"{self._title(form)}: {said}" if several else said, "warning",
                           data=f"imp-missing-items-{part}" if several else "imp-missing-items",
                           actions=[wc.button(
-                              ui, ui.t("imp.gap.add_number", number=number),
+                              ui, ui.t("imp.gap.add_number",
+                                       number=missing_name(form.questions, number)),
                               lambda e, n=number: add(n), icon=ft.Icons.ADD,
                               data=f"imp-missing-add-{part}-{number}" if several
                               else f"imp-missing-add-{number}")
@@ -2554,7 +2577,7 @@ class ImportPage:
         self._typed.pop(index, None)
         self._log({"do": "wording", "index": index, "prompt": prompt or ""})
         self.app.status(self.app.t("imp.wording_applied",
-                                   number=self.session.instrument.questions[index].number),
+                                   number=shown_number(self.session.instrument.questions[index])),
                         "success")
         self._changed()
 

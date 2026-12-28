@@ -26,6 +26,7 @@ from form_parts import (
     marked_answers,
 )
 from form_titles import document_title, heading_above, is_column_head, title_of_the_whole
+from item_levels import LevelLine, missing_name, numbered_in_levels, with_levels
 from item_numbers import (
     MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
     unread_items,
@@ -134,6 +135,9 @@ class Candidate:
     # and to the reconstructed matrix row ("<matrix id>:<row id>"), if any.
     scheme_id: str | None = None
     matrix_row: str | None = None
+    # The number that the source prints when it is not that of the sequence:
+    # "2.1" (docs D53). ``number`` counts the items in their order then.
+    source_number: str = ""
 
 
 @dataclass(frozen=True)
@@ -236,22 +240,24 @@ class StructuredItemLine(str):
     excerpt: str
     group: str
     title: str
-    number_source: str              # "printed" | "row_order" | "normalised" | "inferred"
+    number_source: str              # "printed" | "row_order" | "normalised" | "inferred" | "levels"
     flags: tuple[str, ...]
     notes: tuple[str, ...]
     scale: DocumentedScale | None
     row_tokens: tuple[str, ...]
     group_notes: tuple[str, ...]
+    source_number: str              # "2.1" when the source numbers in two levels
 
     def __new__(cls, text: str, *, number: int, prompt: str, excerpt: str, group: str,
                 title: str = "", number_source: str = "printed", flags=(), notes=(),
-                scale: DocumentedScale | None = None, row_tokens=(), group_notes=()):
+                scale: DocumentedScale | None = None, row_tokens=(), group_notes=(),
+                source_number: str = ""):
         line = super().__new__(cls, text)
         line.number, line.prompt, line.excerpt = int(number), str(prompt), str(excerpt)
         line.group, line.title, line.number_source = str(group), str(title), number_source
         line.flags, line.notes = tuple(flags), tuple(notes)
         line.scale, line.row_tokens = scale, tuple(row_tokens)
-        line.group_notes = tuple(group_notes)
+        line.group_notes, line.source_number = tuple(group_notes), str(source_number)
         return line
 
 
@@ -891,7 +897,7 @@ def _read_docx(path: Path):
         elif block.index in unnumbered:
             form = unnumbered[block.index]
             lines.extend((1, line) for _, line in _form_lines(
-                block.rows, form, (numbered_by_order(form.table_number, len(form.rows)),)))
+                block.rows, form, numbered_by_order(form.table_number, len(form.rows))))
         else:
             lines.extend(
                 (1, line if isinstance(line, PartHeading) else
@@ -964,10 +970,12 @@ def rows_by_order(page: int, count: int) -> str:
             "Check the order against the source.")
 
 
-def _form_lines(rows, form, notes, excerpt=None) -> list[tuple[int, str]]:
+def _form_lines(rows, form, by_order: str, excerpt=None) -> list[tuple[int, str]]:
     """Rows of an unnumbered questionnaire table as structured items, each
-    with the number of its table row (from 1)."""
-    notes = (*notes, *form.issues)
+    with the number of its table row (from 1). ``by_order``: the note that the
+    source prints no item numbers."""
+    counted = any(row.source_number for row in form.rows)
+    notes = (*(() if counted else (by_order,)), *form.issues)
     items = {row.table_row: row for row in form.rows}
     out: list[tuple[int, str]] = []
     for k, raw in enumerate(rows, 1):
@@ -976,9 +984,11 @@ def _form_lines(rows, form, notes, excerpt=None) -> list[tuple[int, str]]:
             out.append((k, StructuredItemLine(
                 row.statement, number=row.number, prompt=row.statement,
                 excerpt=excerpt(k) if excerpt else row.cell_text,
-                group=form.id, title=form.title, number_source="row_order",
+                group=form.id, title=form.title,
+                number_source="levels" if row.source_number else "row_order",
                 notes=(MAY_BE_A_HEADING,) if row.may_be_heading else (),
                 scale=form.scale, row_tokens=row.answers, group_notes=notes,
+                source_number=row.source_number,
             )))
         elif k in form.headings:
             out += [(k, line) for line in _table_row_lines(raw, True)]
@@ -1150,6 +1160,8 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
     the name of the file or of the document takes the heading of its table.
     """
     instruments = list(review.instruments)
+    # The rows of tables with the same answers, by the instrument that has them.
+    tables: dict[tuple, list[tuple]] = {}
     for form in forms:
         if not form.numbered:
             continue
@@ -1167,21 +1179,25 @@ def attach_form_scales(review: ScientificDocumentReview, forms) -> ScientificDoc
         if form.title and not (index and whole) and len(matched) >= 0.8 * len(instrument.questions) and (
                 instrument.title == review.title
                 or named_by_its_file(instrument.title, review.source_name)):
-            instrument = replace(instrument, title=form.title[:75])
+            instruments[index] = replace(instrument, title=form.title[:75])
         if form.scale is not None:
-            read_with = [s for s in instrument.schemes if s.id in {
-                instrument.questions[k].scheme_id for k in matched}]
-            codes = {s.codes for s in read_with if s.has_codes}
-            instrument = _named_by_its_table(instrument, form.scale, matched)
-            scale = form.scale
-            if not any(scale.codes) and len(codes) == 1 and len(min(codes)) == len(scale.labels):
-                scale = replace(scale, codes=min(codes))    # printed in the rows of the table
-            blank = {row.number for row in form.rows if not any(row.answers)}
-            instrument = _with_documented_scale(
-                instrument, scale, matched,
-                next((s.reverse_evidence for s in read_with if s.reverse_evidence), ""),
-                blank if len(blank) < len(form.rows) else ())
-        instruments[index] = instrument
+            same = (index, form.scale.labels, form.scale.codes, form.scale.evidence)
+            tables.setdefault(same, []).append((form, matched))
+    for (index, *_), parts in tables.items():
+        instrument, scale = instruments[index], parts[0][0].scale
+        matched = sorted({k for _, rows in parts for k in rows})
+        read_with = [s for s in instrument.schemes if s.id in {
+            instrument.questions[k].scheme_id for k in matched}]
+        codes = {s.codes for s in read_with if s.has_codes}
+        instrument = _named_by_its_table(instrument, scale, matched)
+        if not any(scale.codes) and len(codes) == 1 and len(min(codes)) == len(scale.labels):
+            scale = replace(scale, codes=min(codes))    # printed in the rows of the table
+        rows = [row for form, _ in parts for row in form.rows]
+        blank = {row.number for row in rows if not any(row.answers)}
+        instruments[index] = _with_documented_scale(
+            instrument, scale, matched,
+            next((s.reverse_evidence for s in read_with if s.reverse_evidence), ""),
+            blank if len(blank) < len(rows) else ())
     return replace(review, instruments=tuple(instruments))
 
 
@@ -1583,6 +1599,10 @@ def parse_scientific_lines(
     def evidence_for(page: int) -> str:
         return "ocr" if page in ocr_set else text_source
 
+    # Items that are numbered 1.1, 1.2, 2.1 count in their order (D53).
+    lines = with_levels(lines, is_reference=_no_item, has_cells=_has_cells,
+                        explains_answers=_explains_answers)
+    levels = {(page, _clean(line)): line for page, line in lines if isinstance(line, LevelLine)}
     # Answer choices repeated after every item (coping-inventory layouts):
     # each item becomes ONE line carrying its parsed block of choices.
     lines, choice_layout = segment_repeated_choices(list(lines), fuzzy_pages=ocr_pages)
@@ -1802,7 +1822,7 @@ def parse_scientific_lines(
         current["rows"].append(
             Candidate(pending["number"], question, pending["page"],
                       pending["excerpt"], pending["confidence"],
-                      tuple(pending["notes"]))
+                      tuple(pending["notes"]), source_number=pending.get("source_number", ""))
         )
         current["pending"] = None
 
@@ -1898,10 +1918,7 @@ def parse_scientific_lines(
                     question["value_labels"] = dict(scoring.code_labels)
                     question["scale_id"] = "import_scale"
                     question["reverse_scored"] = False
-                rows.append(Candidate(
-                    row.number, question, row.page, row.excerpt,
-                    row.confidence, notes, scheme_id,
-                ))
+                rows.append(replace(row, question=question, notes=notes, scheme_id=scheme_id))
             if schemes:
                 current["warnings"].append(SHARED_SCALE_WARNING)
             try:
@@ -1919,9 +1936,11 @@ def parse_scientific_lines(
                         row.question["section"] = current["part"]
                 current["title"] = current["whole"]
             evidence = _review_evidence(current, rows, evidence_for)
+            named = [row.source_number for row in rows if row.source_number]
+            if named:
+                current["warnings"].append(numbered_in_levels(named[0], named[-1]))
             if evidence.missing_items:
-                current["warnings"].append(
-                    missing_warning([r.number for r in rows], evidence.missing_items))
+                current["warnings"].append(missing_warning(rows, evidence.missing_items))
             current["warnings"].extend(evidence.issues)
             instruments.append(InstrumentCandidate(
                 current["title"], tuple(rows), scoring,
@@ -1996,11 +2015,13 @@ def parse_scientific_lines(
         notes = list(item.notes)
         if item.deviations:
             notes.append("Printed answer choices differ: " + "; ".join(item.deviations) + ".")
+        level = levels.get((item.page, _clean(item.excerpt)))
         current["pending"] = {
             "number": item.number, "prompt": item.prompt[:300], "page": item.page,
-            "excerpt": item.excerpt[:300], "confidence": "review",
-            "options": [], "notes": notes, "binary": None, "lines": 0,
-            "row_tokens": (), "block_item": item,
+            "excerpt": (level.printed if level else item.excerpt)[:300], "confidence": "review",
+            "options": [], "notes": [*notes, *(level.notes if level else ())], "binary": None,
+            "lines": 0, "row_tokens": (), "block_item": item,
+            "source_number": level.source_number if level else "",
         }
         finish_question()  # the printed choices end the item: no wrapped text follows
 
@@ -2019,6 +2040,7 @@ def parse_scientific_lines(
             "excerpt": raw.excerpt[:300], "confidence": "review",
             "options": [], "notes": list(raw.notes), "binary": None, "lines": 0,
             "row_tokens": tuple(raw.row_tokens), "structured": raw,
+            "source_number": raw.source_number,
         }
         finish_question()  # wrapped lines were already joined from the structure
 
@@ -2201,12 +2223,19 @@ def parse_scientific_lines(
                     "continues the numbered sequence. Check this number on the source page."
                 )
                 current["flags"].setdefault(n, []).append(f"check this number: “{raw.mark}”")
+            level = levels.get((page, line))
+            if level is not None:
+                line = _clean(level.printed)
+                notes += level.notes
+                if "." not in level.source_number:      # "2. Do you work?" is in no part
+                    current["section"] = ""
             current["pending"] = {
                 "number": n, "prompt": prompt, "page": page,
                 "above": numbered_text.strip(), "unsure": False, "printed": printed[place["item"]],
                 "excerpt": line[:300], "confidence": "review",
                 "options": [], "notes": notes, "binary": row_scale, "lines": 0,
                 "row_tokens": row_tokens,
+                "source_number": level.source_number if level is not None else "",
             }
             # Inline checkbox on antiword table row.
             if "|" in raw and "[ " in raw:
@@ -2561,6 +2590,7 @@ def parse_scientific_lines(
             f"Found {len(instruments)} different candidate instruments. "
             "Select ONE instrument/version; never merge them automatically."
         )
+    lines = [(page, levels.get((page, _clean(raw)), raw)) for page, raw in lines]
     asides = _left_over(lines, instruments, non_items)
     _explains_answers.cache_clear()                 # nothing of the document is kept
     if asides:
@@ -2637,8 +2667,13 @@ def not_recognized(number: int) -> str:
     return f"Item {number} was not recognized; check the source page."
 
 
-def missing_warning(numbers, missing) -> str:
-    """The warning that names every number missing from the sequence."""
+def missing_warning(rows, missing) -> str:
+    """The warning that names every number missing from the sequence, as the
+    source has it."""
+    numbers = [row.number for row in rows]
+    if any(row.source_number for row in rows):
+        return ("Item number(s) " + ", ".join(missing_name(rows, n) for n in missing)
+                + " missing from the numbers of the source; check the source page.")
     return ("Item number(s) " + ", ".join(map(str, missing))
             + f" missing from the numbered sequence {min(numbers)}–"
             f"{max([*numbers, *missing])}; check the source page.")
@@ -2652,10 +2687,12 @@ def missing_items_banner(candidate: InstrumentCandidate) -> str | None:
     numbers = [row.number for row in candidate.questions]
     last = max([*numbers, *evidence.missing_items]) if numbers else max(evidence.missing_items)
     first = min([*numbers, *evidence.missing_items])
-    missing = ", ".join(map(str, evidence.missing_items))
+    missing = ", ".join(missing_name(candidate.questions, n) for n in evidence.missing_items)
+    sequence = "the numbers of the source" if any(row.source_number for row in candidate.questions) \
+        else f"the numbered sequence {first}–{last}"
     return (
         f"Item {missing} {'is' if len(evidence.missing_items) == 1 else 'are'} missing "
-        f"from the numbered sequence {first}–{last}. Check the source page, add the "
+        f"from {sequence}. Check the source page, add the "
         "item(s) or confirm that the source omits them before importing."
     )
 

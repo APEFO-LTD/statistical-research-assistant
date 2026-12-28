@@ -49,7 +49,7 @@ def drop_item(review: ScientificDocumentReview, form_index: int,
         form, questions=(*form.questions[:index], *form.questions[index + 1:]),
         schemes=tuple(x for x in form.schemes if not (alone and x is scheme)),
         evidence=replace(form.evidence, dropped=(*earlier, dropped, *later)))
-    form = _renumbered(form, row.number, index, -1) if form.evidence.by_order else \
+    form = renumbered(form, row.number, index, -1) if form.evidence.by_order else \
         _on_scales(form, lambda n: None if n == row.number else n)
     return _stored(review, form_index, replace(form, questions=tuple(_keyed(form.questions))),
                    spatial), len(earlier)
@@ -67,7 +67,7 @@ def put_back(review: ScientificDocumentReview, form_index: int,
     if form.evidence.by_order:
         number = form.questions[at].number if at < len(form.questions) else \
             form.questions[-1].number + 1
-        form, row = _renumbered(form, number - 1, at, 1), replace(row, number=number)
+        form, row = renumbered(form, number - 1, at, 1), replace(row, number=number)
     elif any(x.number == row.number for x in form.questions):
         raise ValueError(f"Item {row.number} is there already.")
     schemes = (*form.schemes, item.scheme) if item.alone else form.schemes
@@ -112,8 +112,8 @@ def _with_item(scheme, number: int, reverse: bool, then):
         reverse_confirmed=scheme.reverse_confirmed and (then.reverse_confirmed or not reverse))
 
 
-def _renumbered(form: InstrumentCandidate, number: int, index: int,
-                step: int) -> InstrumentCandidate:
+def renumbered(form: InstrumentCandidate, number: int, index: int,
+               step: int) -> InstrumentCandidate:
     """The items from ``index`` on moved by ``step`` places; ``number`` is
     the one before which nothing changes."""
     rows = tuple(replace(row, number=row.number + step) if k >= index else row
@@ -146,7 +146,8 @@ _SEVERAL = re.compile(r"(?<=item\(s\) )\d+(?:, \d+)*")
 def said_now(form: InstrumentCandidate, text: str) -> str | None:
     """A note of the importer with the numbers that the items have now; None
     if it is about nothing but lines that were taken out."""
-    if not form.evidence.dropped:
+    if not form.evidence.dropped and not (
+            form.evidence.by_order and any(map(is_added, form.questions))):
         return text
     now = _numbers_now(form)
     one = _ONE.match(text)
@@ -168,6 +169,10 @@ def _numbers_now(form: InstrumentCandidate):
         there = {row.number for row in form.questions}
         numbers = {x.row.number for x in gone} - there
         return lambda n: None if n in numbers else n
-    # The place that each line had when it was read.
-    read = {x.before + k + 1 for k, x in enumerate(gone)}
-    return lambda n: None if n in read else n - sum(1 for x in read if x < n)
+    # The place that each line had when it was read, and the item that it is.
+    now: list[int | None] = []
+    for k in range(len(form.questions) + 1):
+        now += [None for x in gone if x.before == k]
+        if k < len(form.questions) and not is_added(form.questions[k]):
+            now.append(form.questions[k].number)
+    return lambda n: now[n - 1] if 1 <= n <= len(now) else n

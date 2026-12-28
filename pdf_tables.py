@@ -594,7 +594,7 @@ def _in_place(lines, pages: list[_Page], tables: list[_Table]):
                 if not (k + 1 in form.header_rows and scale and scale.evidence == "header")
                 for said in _table_row_lines(row, k + 1 in form.headings))))
         else:
-            rows = _form_lines(table.texts, form, (rows_by_order(first, len(form.rows)),))
+            rows = _form_lines(table.texts, form, rows_by_order(first, len(form.rows)))
             out += [(table.rows[k - 1][0], row) for k, row in rows]
         for row in form.rows:
             where, at = table.rows[row.table_row - 1]

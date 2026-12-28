@@ -241,6 +241,28 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Item numbers {items} are missing between {first} and {last}; check the source page.",
         "Numerācijā {first}–{last} trūkst jautājumu: {items}; pārbaudiet avota lappusi.",
         "В нумерации {first}–{last} нет пунктов: {items}; проверьте страницу источника."),
+    "Item number(s) {items:own} missing from the numbers of the source; check the source page.": (
+        "Items {items} are missing between the numbers of the source; check the source page.",
+        "Starp avota numuriem trūkst jautājumu: {items}; pārbaudiet avota lappusi.",
+        "Среди номеров источника нет пунктов: {items}; проверьте страницу источника."),
+    "The source numbers its items in two levels ({first:own} to {last:own}); they are counted in "
+    "their order here, and each keeps the number of the source.": (
+        "The source numbers its items in two levels ({first} to {last}). They are counted in "
+        "their order here, and each keeps the number that the source prints.",
+        "Avotā jautājumi numurēti divos līmeņos ({first} līdz {last}). Šeit tie skaitīti pēc "
+        "kārtas, un katram ir saglabāts avota numurs.",
+        "В источнике пункты пронумерованы в два уровня (от {first} до {last}). Здесь они "
+        "считаются по порядку, и у каждого сохранён номер источника."),
+    "The source introduces this item and those after it with “{text:own}”; a name in the "
+    "questionnaire has only its beginning.": (
+        "The source introduces this item and those after it with “{text}”. The questionnaire "
+        "has only its beginning as a name.",
+        "Avotā pirms šī un nākamajiem jautājumiem ir teksts “{text}”. Anketas nosaukumā ir tikai "
+        "tā sākums.",
+        "В источнике перед этим пунктом и следующими стоит «{text}». В названии здесь только "
+        "начало этого текста."),
+    "Compare it with the source page.": (
+        "Salīdziniet to ar avota lappusi.", "Сверьте его со страницей источника."),
     "Review copyright/licensing before reproducing this scale.": (
         "Pirms šīs skalas izmantošanas pārbaudiet autortiesības un licenci.",
         "Перед использованием этой шкалы проверьте авторские права и лицензию."),
@@ -612,6 +634,22 @@ SENTENCES: dict[str, tuple[str, ...]] = {
         "Numerācijā {first}–{last} trūkst jautājumu {items}. Pārbaudiet avotu: ja jautājumi tur "
         "ir, pievienojiet tos; ja nav, apstipriniet jautājumu skaitu.",
         "В нумерации {first}–{last} нет пунктов {items}. Сверьтесь с источником: если пункты там "
+        "есть, добавьте их; если нет, подтвердите число пунктов."),
+    "Item {items:own} is missing from the numbers of the source. Check the source "
+    "page, add the item(s) or confirm that the source omits them before importing.": (
+        "Item {items} is missing between the numbers of the source. Check the source: if the "
+        "item is there, add it; if not, confirm the item count.",
+        "Starp avota numuriem trūkst jautājuma {items}. Pārbaudiet avotu: ja jautājums tur ir, "
+        "pievienojiet to; ja nav, apstipriniet jautājumu skaitu.",
+        "Среди номеров источника нет пункта {items}. Сверьтесь с источником: если пункт там "
+        "есть, добавьте его; если нет, подтвердите число пунктов."),
+    "Item {items:own} are missing from the numbers of the source. Check the source "
+    "page, add the item(s) or confirm that the source omits them before importing.": (
+        "Items {items} are missing between the numbers of the source. Check the source: if the "
+        "items are there, add them; if not, confirm the item count.",
+        "Starp avota numuriem trūkst jautājumu {items}. Pārbaudiet avotu: ja jautājumi tur ir, "
+        "pievienojiet tos; ja nav, apstipriniet jautājumu skaitu.",
+        "Среди номеров источника нет пунктов {items}. Сверьтесь с источником: если пункты там "
         "есть, добавьте их; если нет, подтвердите число пунктов."),
     # --------------------------------------------------- why a file is not read
     "Failed to load document (PDFium: Data format error).": (

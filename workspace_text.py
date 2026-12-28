@@ -2634,6 +2634,11 @@ _SAI_TEXTS = {
                       "Добавить пункт {number}"),
     "imp.add.title_any": ("Add an item", "Pievienot jautājumu", "Добавить пункт"),
     "imp.add.number": ("Number in the source", "Numurs avotā", "Номер в источнике"),
+    "imp.add.place": ("Place in the list", "Vieta sarakstā", "Место в списке"),
+    "imp.add.place_hint": (
+        "1 to {count}. The source prints no numbers: the items from this place on move down by one.",
+        "No 1 līdz {count}. Avotā numuru nav: jautājumi no šīs vietas pārvietojas par vienu uz leju.",
+        "От 1 до {count}. В источнике нет номеров: пункты с этого места сдвинутся на один вниз."),
     "imp.add.wording": ("Wording, as the source has it", "Formulējums, kā avotā",
                         "Формулировка, как в источнике"),
     "imp.add.from_source": (
