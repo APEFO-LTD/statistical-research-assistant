@@ -45,7 +45,8 @@ from response_scales import (
     strip_trailing_scale_tokens, whole_legends,
 )
 from scoring_evidence import (
-    ReviewEvidence, parse_scoring_evidence, referenced_missing, sequence_gaps,
+    ReviewEvidence, about_reverse, parse_scoring_evidence, referenced_missing, reverse_items_said,
+    sequence_gaps,
 )
 from survey_storage import validate_questions
 
@@ -863,6 +864,10 @@ def named_by_its_file(title: str, source_name: str) -> bool:
         re.escape(stem[:60]) + r" — part \d+", title) is not None
 
 
+def _about_reverse(line: str) -> bool:
+    return bool(re.search(r"revers|circled number", line, re.I)) or about_reverse(line)
+
+
 def _scoring_from_lines(
     context: list[str], codes: dict[str, str], explicit_reverse: set[int],
     star_reverse: set[int], count: int,
@@ -891,11 +896,13 @@ def _scoring_from_lines(
             f"The source scores some items as {m.group(1)} minus the circled "
             "number (reverse keying); confirm it before applying."
         )
+    for line in context:                    # in the words of the three languages (docs D53)
+        reverse.update(reverse_items_said(line))
     if reverse and (min(reverse) < 1 or max(reverse) > count):
         notes.append("Scoring text refers to items outside this candidate; "
                      "reverse-key proposal has been suppressed.")
         reverse = set()
-    if "reverse" in combined.lower() and not reverse:
+    if not reverse and ("reverse" in combined.lower() or any(map(about_reverse, context))):
         notes.append("Reverse coding is mentioned but could not be bound "
                      "safely to item numbers; review the original.")
     if "index" in combined.lower() and "raw score" in combined.lower():
@@ -1507,7 +1514,7 @@ def _block_scheme(scheme_id: str, group: dict, rows, scoring, context,
     source = " · ".join(f"{c} {l}".strip() for c, l in zip(template.codes, labels))
     reverse = tuple(n for n in scoring.reverse_numbers if n in numbers)
     reverse_text = next((line for line in context
-                         if re.search(r"revers|circled number", line, re.I)), "")
+                         if _about_reverse(line)), "")
     return ResponseScheme(
         scheme_id, labels, tuple(template.labels) if any(template.labels) else tuple(template.codes),
         tuple(template.codes), evidence,
@@ -1535,7 +1542,7 @@ def _build_schemes(current: dict, scoring: "ProposedScoring"):
                 documented.source_text[:160], numbers,
                 tuple(n for n in scoring.reverse_numbers if n in numbers),
                 next((line for line in current["context"]
-                      if re.search(r"revers|circled number", line, re.I)), "")[:200],
+                      if _about_reverse(line)), "")[:200],
                 issues=documented.issues,
             )
             schemes.append(scheme)
@@ -1608,7 +1615,7 @@ def _build_schemes(current: dict, scoring: "ProposedScoring"):
                           + ", ".join(map(str, odd[:12])) + "; check them on the source page.")
         reverse = tuple(n for n in scoring.reverse_numbers if n in numbers)
         reverse_text = next((line for line in current["context"]
-                             if re.search(r"revers|circled number", line, re.I)), "")
+                             if _about_reverse(line)), "")
         scheme = ResponseScheme(
             f"s{len(schemes) + 1}", tuple(labels), tuple(printed), codes, evidence,
             group["page"], source[:160], numbers, reverse, reverse_text[:200],

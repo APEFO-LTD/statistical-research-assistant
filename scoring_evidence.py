@@ -59,9 +59,54 @@ _COUNT = re.compile(
 _RANGE = re.compile(r"(?<![\d.])(-?\d{1,3})\s*[–-]\s*(\d{1,3})(?![\d.])")
 _SCORING_WORDS = re.compile(
     r"\b(?:scor\w*|subscale\w*|total|average|mean|sum|summed|norms?|cut-?offs?|"
-    r"vērtē\w*|apakšskal\w*|kopsumm\w*|балл\w*|шкал\w*|подшкал\w*|сумм\w*)\b",
+    r"vērtē\w*|kopvērtē\w*|apakšskal\w*|kopsumm\w*|saskait\w*|балл\w*|шкал\w*|подшкал\w*|"
+    r"сумм\w*|подсч[её]т\w*)\b",
     re.I,
 )
+
+# A sentence that names the reverse-keyed items, as instruments print it: the
+# words for "reversed", for an item, and a list of numbers ("2. un 4.", "2-й и
+# 4-й"). The whole line has to be such a sentence.
+_ITEM = r"(?:items?|questions?|statements?|пункт\w*|вопрос\w*|утверждени\w*|jautājum\w*|apgalvojum\w*)"
+_REVERSED = r"(?:reverse[ds]?|apgriezt\w*|обратн\w*|инвертир\w*|перев[её]рнут\w*)"
+_SCORED = (r"(?:scor\w*|key(?:ed|ing)|cod(?:ed|ing)|word(?:ed|ing)|vērtē\w*|kodē\w*|skait\w*|punkt\w*|"
+           r"сч[её]т\w*|подсч\w*|балл\w*|оцен\w*|шкал\w*|код\w*|порядк\w*)")
+_NUMBER = r"\d{1,3}(?:\.(?!\d)|-?(?:й|я|е|ый|ая|ое|м|х))?"
+_NUMBERS = rf"(?P<items>{_NUMBER}(?:\s*(?:,|;|and\b|и\b|un\b|&|–|-)\s*{_NUMBER})*)"
+_SIGN = r"(?:no\.?|nr\.?|№)?\s*"
+_REVERSE_SAID = tuple(re.compile(text, re.I) for text in (
+    # Reverse-scored items: 2, 4 · Обратный подсчёт баллов: 2, 4 · Items to be reversed: 2, 4
+    rf"(?:{_ITEM}\s+(?:to\s+be\s+)?)?{_REVERSED}(?:[-\s]+{_SCORED}){{0,2}}(?:\s+{_ITEM})?"
+    rf"\s*(?:\(\w\))?\s*[:–—-]\s*(?:{_ITEM}\s*)?{_SIGN}{_NUMBERS}\s*[.;]?",
+    # Items 2 and 4 are scored in reverse. · Пункты 2 и 4 – обратные.
+    rf"{_ITEM}\s*{_SIGN}{_NUMBERS}\s*[–—-]?\s*(?:[^\W\d]+\s+){{0,3}}?{_REVERSED}"
+    rf"(?:[-\s]+{_SCORED})?\s*[.;]?",
+    # 2. un 4. jautājums tiek vērtēts apgriezti. · 2-й и 4-й вопросы обратные.
+    rf"{_NUMBERS}\s*{_ITEM}\s*[–—-]?\s*(?:[^\W\d]+\s+){{0,3}}?{_REVERSED}"
+    rf"(?:[-\s]+{_SCORED})?\s*[.;]?"))
+_ABOUT_KEYS = re.compile(rf"(?:\b{_ITEM}|\b{_SCORED})", re.I)
+_NOT = re.compile(r"\b(?:not|never|nav|не|нет|no\s+items)\b", re.I)
+_REVERSED_WORD = re.compile(rf"\b{_REVERSED}\b", re.I)
+
+
+def reverse_items_said(line: str) -> tuple[int, ...]:
+    """The items that ``line`` names as reverse-keyed; none when the line is
+    not just that sentence. What it says is proposed to the researcher with
+    the sentence beside it, and never applied."""
+    line = " ".join(str(line).split())
+    if _NOT.search(line) or not _ABOUT_KEYS.search(line):
+        return ()
+    for pattern in _REVERSE_SAID:
+        if match := pattern.fullmatch(line):
+            numbers = re.sub(r"(?<=\d)(?:\.|-?(?:й|я|е|ый|ая|ое|м|х)\b)", "", match["items"])
+            return item_numbers(numbers)
+    return ()
+
+
+def about_reverse(line: str) -> bool:
+    """Whether the line may name reverse-keyed items: it speaks of something
+    reversed, of items or of scoring, and has a number."""
+    return bool(re.search(r"\d", line) and _REVERSED_WORD.search(line) and _ABOUT_KEYS.search(line))
 
 
 @dataclass(frozen=True)
@@ -238,8 +283,11 @@ def parse_scoring_evidence(
         if group is not None and len(groups) < MAX_GROUPS:
             groups.append(group)
             continue
-        if _SCORING_WORDS.search(line) and len(statements) < MAX_STATEMENTS:
+        if _SCORING_WORDS.search(line) or about_reverse(line):
             statements.append(ScoringStatement(page, line[:240], evidence_for(page)))
+    if len(statements) > MAX_STATEMENTS:    # what may name reversed items is never left out for the rest
+        first = sorted(statements, key=lambda x: not about_reverse(x.text))[:MAX_STATEMENTS]
+        statements = [x for x in statements if any(x is y for y in first)]
     seen: dict[int, list[str]] = {}
     checked = []
     for group in groups:
@@ -289,6 +337,6 @@ def sequence_gaps(numbers) -> tuple[int, ...]:
 
 
 __all__ = [
-    "ReviewEvidence", "ScoringGroup", "ScoringStatement", "item_numbers",
-    "parse_scoring_evidence", "referenced_missing", "sequence_gaps",
+    "ReviewEvidence", "ScoringGroup", "ScoringStatement", "about_reverse", "item_numbers",
+    "parse_scoring_evidence", "referenced_missing", "reverse_items_said", "sequence_gaps",
 ]

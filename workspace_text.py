@@ -2667,6 +2667,15 @@ _SAI_TEXTS = {
     "imp.drop.undo": ("Put back", "Atjaunot", "Вернуть"),
     "imp.drop.undone": ("Item {number} is in the questionnaire again.",
                         "Jautājums {number} atkal ir anketā.", "Пункт {number} снова в анкете."),
+    # D53: what the document says about scoring, over the scale.
+    "imp.scoring.title": ("What the document says about scoring",
+                          "Ko dokuments saka par punktu skaitīšanu",
+                          "Что в документе сказано о подсчёте баллов"),
+    "imp.scoring.hint": (
+        "Nothing of it is applied by itself. Numbers of reverse-keyed items that the program understood stand in the field below, for you to confirm.",
+        "Nekas no tā netiek piemērots automātiski. Apgriezti vērtējamo jautājumu numuri, kurus programma saprata, ir laukā zemāk; apstiprināt tos varat tikai jūs.",
+        "Само собой ничего из этого не применяется. Номера обратных пунктов, которые программа поняла, стоят в поле ниже; подтвердить их можете только Вы."),
+    "imp.scoring.more": ("{count} more lines", "Vēl rindas: {count}", "Ещё строк: {count}"),
     # D53: the edge between two panels.
     "pane.edge": ("Drag to change the width. Double-click for the usual width.",
                   "Velciet, lai mainītu platumu. Dubultklikšķis atjauno parasto platumu.",

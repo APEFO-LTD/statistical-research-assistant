@@ -1992,14 +1992,56 @@ class ImportPage:
     def _step_scale(self) -> ft.Control:
         """Step 2: each shared response scale, confirmed on its own."""
         ui, instrument = self.app.ui, self.session.instrument
+        said = self._scoring_said()
         if not instrument.schemes:
-            return self._with_parts(wc.card(
-                ui, [wc.text(ui, ui.t("imp.no_scales"), tk.TYPE_BODY)],
-                title=ui.t("imp.step.scale"), data="imp-step-body"))
+            none = wc.card(ui, [wc.text(ui, ui.t("imp.no_scales"), tk.TYPE_BODY)],
+                           title=ui.t("imp.step.scale"), data="imp-step-body")
+            return self._with_parts(ft.Column([*said, none], spacing=tk.SPACE_3) if said else none)
         return self._with_parts(ft.Column(
-            [wc.heading(ui, ui.t("imp.step.scale"), tk.TYPE_TITLE_S),
+            [wc.heading(ui, ui.t("imp.step.scale"), tk.TYPE_TITLE_S), *said,
              *[self._scale_card(scheme) for scheme in instrument.schemes]],
             spacing=tk.SPACE_3, data="imp-step-body"))
+
+    SCORING_LINES = 6            # so many are shown at once
+
+    def _scoring_said(self) -> list[ft.Control]:
+        """What the document says about scoring, each line with its page
+        (docs D53). The program noticed such lines and applied none of them,
+        and nobody saw them."""
+        ui, evidence = self.app.ui, self.session.instrument.evidence
+        lines = [*((x.page, x.source_line) for x in evidence.scoring_groups),
+                 *((x.page, x.text) for x in evidence.scoring_statements)]
+        if not lines:
+            return []
+        rows = [self._source_line(page, text, f"imp-scoring-{k}")
+                for k, (page, text) in enumerate(lines)]
+        shown, more = rows[:self.SCORING_LINES], rows[self.SCORING_LINES:]
+        if more:
+            shown.append(wc.expansion(
+                ui, wc.text(ui, ui.t("imp.scoring.more", count=len(more)), tk.TYPE_BODY),
+                [ft.Container(ft.Column(more, spacing=0), padding=tk.SPACE_2)],
+                key=f"imp-scoring-more-{self.session.instrument_index}", opened=self.opened))
+        return [wc.card(ui, [wc.caption(ui, ui.t("imp.scoring.hint")),
+                             ft.Column(shown, spacing=0)],
+                        title=ui.t("imp.scoring.title"), padding=tk.SPACE_4, data="imp-scoring")]
+
+    def _source_line(self, page: int, text: str, data: str) -> ft.Control:
+        """A line of the document in its own words; a click shows its page.
+        A Word document has no pages."""
+        ui = self.app.ui
+        words = [wc.text(ui, text, tk.TYPE_BODY)]
+        if self.session.is_word:
+            return ft.Container(words[0], padding=ft.Padding.symmetric(vertical=tk.SPACE_1), data=data)
+
+        def show(e=None) -> None:
+            self.page_number, self._source_top = page, True
+            self.app.render()
+
+        return ft.Semantics(button=True, content=ft.Container(
+            ft.Row([ft.Container(words[0], expand=True),
+                    wc.caption(ui, ui.t("handbook.page_ref", page=page))], spacing=tk.SPACE_2,
+                   vertical_alignment=ft.CrossAxisAlignment.START),
+            padding=tk.SPACE_1, border_radius=ui.radius("control"), ink=True, on_click=show, data=data))
 
     # ------------------------------------------------------------- items
     def _attention(self, part: int | None = None) -> list[int]:
