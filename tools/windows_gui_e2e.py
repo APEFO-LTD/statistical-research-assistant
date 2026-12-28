@@ -2286,6 +2286,91 @@ def journey_import_whole(gui: Gui, work: Path, journey: Journey) -> None:
         expect(len({q["key"] for q in questions}) == 17, "two questions have the same name")
 
 
+def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
+    """D53 on the packaged program: three ordinary questions and a table of
+    eight statements, none of them with a number, and a last row of the table
+    that is no statement. The program reads nine rows and offers the three
+    questions; the researcher takes them, leaves the last row out and compares
+    two items with the source. The confirmation, the draft on disk, the page
+    and the questionnaire file have the same counts, and the draft has exactly
+    the eleven questions. Then two questions are changed at once, and back."""
+    import table_questionnaires as tq
+
+    word, pdf = work / "synthetic_without_numbers.docx", work / "synthetic_without_numbers.pdf"
+    word.write_bytes(tq.as_docx(tq.eleven()))
+    pdf.write_bytes(tq.as_pdf(tq.eleven()))
+    intended = tq.intended()
+    counts = {"read": 9, "left_out": 1, "added": 3, "taken": 11, "compared": 2}
+    import_document(gui, journey, word, expected_items=9)
+    with journey.step("Word: the questions beside the table are offered, not lost"):
+        gui.wait_text(T("imp.plain.found", count=3))
+    import_document(gui, journey, pdf, expected_items=9)
+    with journey.step("PDF: the questions beside the table are offered, and taken"):
+        gui.wait_text(T("imp.plain.found", count=3))
+        gui.click(T("imp.plain.take_all", count=3), control_type="Button")
+        gui.wait_text(T("imp.plain.taken", count=3), scroll=False)
+    with journey.step("the last row of the table is no statement: left out"):
+        row, _ = find_text(gui, regex=r"(?:^|\n)12\. ")
+        row.click_input()
+        gui.click(T("imp.drop"), control_type="Button")
+        gui.wait_text(T("imp.drop.done", number=12), scroll=False)
+        gui.wait_text(T("imp.drop.row", text=tq.THANKS["en"]))
+    with journey.step("the first and the last item are compared with the source"):
+        for number in (1, 11):
+            row, _ = find_text(gui, f"{number}. {intended[number - 1][0]}", first="up")
+            row.click_input()
+            gui.wait_text(f"{number}. {T('q.editor')}")
+            gui.check(T("imp.item_reviewed"))
+        seen = read_counts(gui)
+        journey.facts["counts"] = seen
+        expect((seen["total"], seen["checked"]) == (11, 2), f"the counts at the foot: {seen}")
+    with journey.step("the confirmation says what became of every item"):
+        wizard_step(gui, 4)
+        for name in (*counts, "not_compared"):
+            gui.wait_text(T(f"imp.sum.{name}"))
+        gui.wait_text(T("imp.sum.hint"))
+    finish_import(gui, journey)
+    builder_holds(gui, journey, 11, intended[-1][0])
+    with journey.step("the draft has the eleven questions, and the same counts"):
+        draft = saved_drafts(gui)[0]
+        found = [(q["prompt"], tq.answers(q)) for q in draft["questions"]]
+        journey.facts["draft"] = {"questions": len(found), "items": draft["about"]["source"]["items"]}
+        expect(found == intended, f"the draft differs from the source: {found}")
+        kept = {name: draft["about"]["source"]["items"].get(name) for name in counts}
+        expect(kept == counts, f"the counts of the draft: {kept}")
+        gui.click(T("q.start_item"), control_type=("Button", "Text"))
+        gui.wait_text(T("q.origin.items", **counts))
+    with journey.step("so has the questionnaire file"):
+        path = work / "without_numbers.questionnaire.json"
+        path.unlink(missing_ok=True)
+        gui.click(T("qfile.save"), control_type=ICON)
+        gui.wait_text(T("qfile.rights_warning"))
+        gui.click(T("qfile.rights.own"), control_type="RadioButton")
+        gui.click(T("qfile.save"), control_type="Button")
+        gui.file_dialog(path, save=True)
+        gui.wait_text(path.name, timeout=40)
+        data = json.loads(path.read_text(encoding="utf-8"))
+        kept = {name: data["source"]["items"].get(name) for name in counts}
+        expect((len(data["questions"]), kept) == (11, counts),
+               f"the file: {len(data['questions'])} questions, {kept}")
+    with journey.step("two questions at once are marked as reverse-keyed, and that is undone"):
+        gui.click(T("q.several"), control_type=ICON)
+        for number in (4, 7):
+            row, _ = find_text(gui, intended[number - 1][0])
+            row.click_input()
+            gui.wait_text(T("q.several.title", count=1 if number == 4 else 2, total=11))
+        gui.click(T("q.several.reverse_on"), control_type="Button")
+        gui.wait_text(T("q.did.reverse", questions="2 questions"))
+        marked = [i for i, q in enumerate(saved_drafts(gui)[0]["questions"], 1)
+                  if q.get("reverse_scored")]
+        expect(marked == [4, 7], f"reverse-keyed on disk: {marked}")
+        gui.click(T("q.undo"), control_type="Button")
+        gui.click(T("q.several.done"), control_type="Button")
+        gui.wait_text(T("q.state.saved"))
+        expect(saved_drafts(gui)[0]["questions"] == draft["questions"],
+               "the questions are not as they were")
+
+
 def journey_import_scan_lv(gui: Gui, work: Path, journey: Journey) -> None:
     """Spec §14 journey 6 on the packaged EXE: a scanned Latvian 52-item
     table without a text layer is detected, read with the bundled local OCR
@@ -6337,6 +6422,8 @@ JOURNEYS = {
     # D51: a questionnaire in parts, and a line that is no item.
     "import-parts": journey_import_parts,
     "import-whole": journey_import_whole,
+    # D53: a table without item numbers, and what became of every item.
+    "import-unnumbered": journey_import_unnumbered,
 }
 
 

@@ -34,33 +34,10 @@ from scientific_survey_import import parse_scientific_lines  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
 from workspace_text import T, t  # noqa: E402
 
-ASKED = {"en": ("Your age: ______ years", "Your gender: □ female □ male □ other",
-                "What do you study? ____________"),
-         "lv": ("Jūsu vecums: ______ gadi", "Jūsu dzimums: □ sieviete □ vīrietis □ cits",
-                "Kurā fakultātē Jūs studējat? ____________"),
-         "ru": ("Ваш возраст: ______ лет", "Ваш пол: □ женский □ мужской □ другой",
-                "На каком факультете Вы учитесь? ____________")}
-THANKS = {"en": "Thank you all very much", "lv": "Liels paldies par Jūsu laiku",
-          "ru": "Большое спасибо за Ваше время"}
 CELLS = "   1   2   3   4"
 
 
-def form(language: str, *, numbers: bool = False) -> list[tq.Block]:
-    """Three questions without numbers, and a table of eight statements whose
-    last row is none."""
-    return [tq.Block("title", tq.TITLES[language]), *(tq.Block("text", x) for x in ASKED[language]),
-            tq.table(language, rows=[*tq.STATEMENTS[language][:8], THANKS[language]], numbers=numbers)]
-
-
-def intended(language: str) -> list[tuple[str, tuple[str, ...]]]:
-    """The wording of the eleven questions and their answers."""
-    gender, *options = [x.strip() for x in ASKED[language][1].split("□")]
-    return [(ASKED[language][0], ()), (gender, tuple(options)), (ASKED[language][2], ()),
-            *((text, tq.LABELS[language]) for text in tq.STATEMENTS[language][:8])]
-
-
-def answers(question: dict) -> tuple[str, ...]:
-    return tuple(question.get("options") or (question.get("value_labels") or {}).values())
+ASKED, THANKS, form, intended, answers = tq.ASKED, tq.THANKS, tq.eleven, tq.intended, tq.answers
 
 
 class Page(unittest.TestCase):

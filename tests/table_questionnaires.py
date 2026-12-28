@@ -46,6 +46,15 @@ PARTS = {"en": ("At home", "On the way"), "lv": ("Mājās", "Ceļā"), "ru": ("�
 TITLES = {"en": "A made-up form about ordinary days", "lv": "Izdomāta anketa par ikdienu",
           "ru": "Вымышленная анкета об обычных днях"}
 TOTAL = {"en": "Total score", "lv": "Punktu summa", "ru": "Сумма баллов"}
+# Ordinary questions before the table, and a last row of it that is no statement.
+ASKED = {"en": ("Your age: ______ years", "Your gender: □ female □ male □ other",
+                "What do you study? ____________"),
+         "lv": ("Jūsu vecums: ______ gadi", "Jūsu dzimums: □ sieviete □ vīrietis □ cits",
+                "Kurā fakultātē Jūs studējat? ____________"),
+         "ru": ("Ваш возраст: ______ лет", "Ваш пол: □ женский □ мужской □ другой",
+                "На каком факультете Вы учитесь? ____________")}
+THANKS = {"en": "Thank you all very much", "lv": "Liels paldies par Jūsu laiku",
+          "ru": "Большое спасибо за Ваше время"}
 
 
 @dataclass(frozen=True)
@@ -89,6 +98,24 @@ LEFT, RIGHT, TOP, FOOT = 60.0, 535.0, 60.0, 790.0
 
 
 @lru_cache(maxsize=4)
+def eleven(language: str = "en", *, numbers: bool = False) -> list[Block]:
+    """Three questions without numbers, and a table of eight statements whose
+    last row is none."""
+    return [Block("title", TITLES[language]), *(Block("text", x) for x in ASKED[language]),
+            table(language, rows=[*STATEMENTS[language][:8], THANKS[language]], numbers=numbers)]
+
+
+def intended(language: str = "en") -> list[tuple[str, tuple[str, ...]]]:
+    """The wording of the eleven questions and their answers."""
+    gender, *options = [x.strip() for x in ASKED[language][1].split("□")]
+    return [(ASKED[language][0], ()), (gender, tuple(options)), (ASKED[language][2], ()),
+            *((text, LABELS[language]) for text in STATEMENTS[language][:8])]
+
+
+def answers(question: dict) -> tuple[str, ...]:
+    return tuple(question.get("options") or (question.get("value_labels") or {}).values())
+
+
 def _type(bold: bool):
     path = sd._matplotlib_font()
     return ImageFont.truetype(path.replace("DejaVuSans.ttf", "DejaVuSans-Bold.ttf") if bold else path, 200)

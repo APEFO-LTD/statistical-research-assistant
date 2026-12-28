@@ -41,7 +41,7 @@ class QuestionnairePageJourneysTests(unittest.TestCase):
             walked = {name: run_journey(name, gui, work) for name in (
                 "project-a", "import-30", "responses", "import-cope-docx",
                 "portable-questionnaire", "import-damaged", "import-gap", "import-parts",
-                "import-whole")}
+                "import-whole", "import-unnumbered")}
         for name, journey in walked.items():
             self.assertEqual([s["step"] for s in journey.steps if not s["ok"]], [], name)
         self.assertEqual(walked["responses"].facts["stored_answers"],
@@ -56,6 +56,8 @@ class QuestionnairePageJourneysTests(unittest.TestCase):
         self.assertEqual(walked["import-whole"].facts["draft"], {
             "questions": 17, "names": ["import_p1_q001", "import_p3_q002"],
             "pages": [["About You", 3], ["Synthetic Daily Strain Form", 12], ["Your Day", 2]]})
+        self.assertEqual(walked["import-unnumbered"].facts["draft"]["questions"], 11)
+        self.assertEqual(walked["import-unnumbered"].facts["draft"]["items"]["not_compared"], 9)
 
     def test_an_icon_is_listed_as_windows_lists_it(self):
         """A group with the tooltip's text, and a button without a name."""
