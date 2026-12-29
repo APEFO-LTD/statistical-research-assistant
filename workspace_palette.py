@@ -106,6 +106,8 @@ class CommandPalette:
                              app.open_data_dialog))
         found.append(Command("page-handbook", ui.t("nav.handbook"), page, "",
                              lambda: app.pages["handbook"].read()))
+        found.append(Command("page-requirements", ui.t("req.page.title"), page, "",
+                             lambda: app.navigate("requirements")))
         return found
 
     def articles(self) -> list[Command]:

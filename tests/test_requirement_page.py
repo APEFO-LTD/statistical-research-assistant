@@ -399,6 +399,18 @@ class ConflictPageTests(PageCase):
 
 
 class ProfileListTests(PageCase):
+    def test_the_page_is_in_the_list_of_commands(self):
+        from workspace_palette import CommandPalette
+
+        for language, word in (("en", "requirements"), ("lv", "prasības"), ("ru", "требования")):
+            with self.subTest(language):
+                ws = self.workspace(language=language)
+                palette = CommandPalette(ws.app)
+                palette.query = word
+                command = next(c for c in palette.shown() if c.id == "page-requirements")
+                command.run()
+                self.assertEqual(ws.app.route, "requirements")
+
     def test_an_empty_profile_a_copy_and_a_built_in_programme(self):
         ws = self.workspace()
         page = self.page(ws)

@@ -122,6 +122,19 @@ class ConflictTests(unittest.TestCase):
         self.assertTrue(ra.conflicts(made)[0].open)
         self.assertEqual(len(made.decisions), 2)
 
+    def test_two_thousand_rules_about_one_thing(self):
+        """A document made to be slow: the same twice, or another number each time."""
+        import time
+
+        begun = time.perf_counter()
+        made = profile(*(rule("margin_left", 10 + n % 3, state=PROPOSED) for n in range(2_000)))
+        self.assertEqual([len(c.rules) for c in ra.conflicts(made)], [2_000])
+        made = profile(*(rule("margin_left", 10 + n / 50, state=PROPOSED) for n in range(2_000)))
+        self.assertEqual(len(ra.conflicts(made)[0].rules), 2_000)
+        made = profile(*(rule("font_size", 12, state=PROPOSED) for n in range(2_000)))
+        self.assertEqual(ra.conflicts(made), [])
+        self.assertLess(time.perf_counter() - begun, 5)
+
     def test_what_contradicts_nothing(self):
         for one, other, why in (
                 (rule("length", [40, 60], BETWEEN, works=["bachelor"]),
@@ -330,6 +343,51 @@ class ProjectTests(unittest.TestCase):
         self.projects.create("Later")
         reference = self.session.report.profile
         self.assertTrue(self.projects.project.requirement_profile(reference.id, reference.fingerprint))
+
+    def test_a_backup_and_a_copy_for_an_older_version_keep_the_profile(self):
+        """On another computer, without the profile and its document there."""
+        from project_session import ProjectBinding
+        from workspace_state import ResearchSession
+
+        info = self.projects.create("Thesis")
+        made = profile(rule("margin_left", 30), rule("ai_use", "disclose"))
+        self.apply(made)
+        self.projects.project.record_report_export(["a"], "docx", self.session.report.to_dict())
+        report, copy = self.session.report, self.projects.project.requirement_profile(made.id, self.session.report.profile.fingerprint)
+        self.projects.close()
+        backup = self.projects.store.export_package(info.id, self.root / "thesis.sra")
+        older, _ = self.projects.store.export_for_format(info.id, self.root / "older.sra")
+        for number, package in enumerate((backup, older)):
+            with self.subTest(package.name):
+                session = ResearchSession()
+                there = ProjectBinding(session, self.root / f"elsewhere-{number}")
+                restored, _ = there.store.import_package(package)
+                there.open(restored.id)
+                self.addCleanup(there.close)
+                self.assertEqual(session.report, report)
+                self.assertEqual(there.project.requirement_profile(made.id, report.profile.fingerprint), copy)
+                self.assertEqual(session.profile_copy, copy)
+                self.assertEqual([r["words"] for r in copy["rules"]], ["margin_left 30", "ai_use disclose"])
+                self.assertEqual(ReportSettings.from_dict(there.project.last_report_export()["settings"]), report)
+
+    def test_an_older_program_leaves_the_copy_of_the_profile_alone(self):
+        """A build that does not know the entry opens the project, saves its
+        own settings beside it, and the copy is still there afterwards."""
+        import sqlite3
+        from contextlib import closing
+
+        info = self.projects.create("Thesis")
+        made = profile(rule("margin_left", 30))
+        self.apply(made)
+        fingerprint = self.session.report.profile.fingerprint
+        self.projects.close()
+        with closing(sqlite3.connect(info.path / "project.sqlite3")) as db, db:
+            before = db.execute("SELECT detail FROM events WHERE kind = 'requirement_profile'").fetchall()
+            db.execute("INSERT INTO events (at, kind, detail) VALUES ('2026-01-01T00:00:00', 'report_settings', '{}')")
+        self.projects.open(info.id)
+        self.assertEqual(len(before), 1)
+        self.assertTrue(self.projects.project.requirement_profile(made.id, fingerprint))
+        self.assertEqual(self.session.report.profile, None)
 
     def test_an_export_remembers_its_settings(self):
         self.projects.create("Thesis")

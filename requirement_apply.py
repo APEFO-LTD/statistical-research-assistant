@@ -19,7 +19,6 @@ looks and how its numbers are written.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from itertools import combinations
 import math
 from typing import Any
 
@@ -150,6 +149,21 @@ def _same_works(one: Rule, other: Rule) -> bool:
     return not one.works or not other.works or bool(set(one.works) & set(other.works))
 
 
+def _against(rules: list[Rule]) -> set[str]:
+    """The rules that contradict another one. A long document can say a thing
+    a thousand times: what is said is compared once, and two that contradict
+    something already are not compared again."""
+    same: dict[tuple, list[Rule]] = {}
+    for rule in rules:
+        same.setdefault((tuple(sorted(rule.works)), rule.relation, str(rule.value)), []).append(rule)
+    ones, against = [group[0] for group in same.values()], set()
+    for place, one in enumerate(ones):
+        for other in ones[place + 1:]:
+            if not (one.id in against and other.id in against) and _same_works(one, other) and not agree(one, other):
+                against |= {one.id, other.id}
+    return {rule.id for group in same.values() if group[0].id in against for rule in group}
+
+
 def conflicts(profile: Profile) -> list[Conflict]:
     """Every contradiction between rules that were not rejected: one nobody
     has looked at yet can be the right one."""
@@ -160,9 +174,7 @@ def conflicts(profile: Profile) -> list[Conflict]:
             groups.setdefault((rule.kind, place), []).append(rule)
     found = []
     for (kind, place), rules in groups.items():
-        against = {rule.id for one, other in combinations(rules, 2)
-                   if _same_works(one, other) and not agree(one, other) for rule in (one, other)}
-        if against:
+        if against := _against(rules):
             conflict = Conflict(kind, place, [rule for rule in rules if rule.id in against])
             conflict.decision = next((d for d in reversed(profile.decisions)
                                       if d.about == conflict.key), None)
