@@ -452,6 +452,79 @@ class ScreenSearchTests(unittest.TestCase):
         self.assertEqual(key, "counts")
 
 
+class ListInSightTests(unittest.TestCase):
+    """A list is opened when all of it is in sight, not a strip of it. On
+    Windows a control that is scrolled half away is reported as the part that
+    still shows (run 52584380159: 15 of 53 points)."""
+
+    class Page(e2e.Gui):
+        """A page of ``height`` points behind a view from 118 to 984, as the
+        Reports page has it; a notch of the wheel moves it by 100 points."""
+
+        def __init__(self, fields, *, offset=0, height=2400):
+            self.fields, self.offset, self.height = fields, offset, height
+            self.region, self.wheels, self._footer_cache = None, [], (10 ** 12, None)
+            self.view = SimpleNamespace(name="", control_type="Group", parent=None,
+                                        rectangle=Rect(264, 118, 1900, 984))
+
+        def window_box(self):
+            return -8, -8, 1928, 1048
+
+        def rest_pointer(self):
+            return None
+
+        def query(self, *args, **kwargs):
+            return []
+
+        def wheel(self, clicks, at=None):
+            self.wheels.append(clicks)
+            self.offset = min(max(0, self.offset - 100 * clicks), self.height - 866)
+
+        def field(self, name):
+            """The element, whose place is read anew each time, as in UI Automation."""
+            page, (left, y, width, high) = self, self.fields[name]
+
+            class Info:
+                control_type, automation_id, parent = "Button", "", page.view
+
+                @property
+                def rectangle(self):
+                    top = max(118, 118 + y - page.offset)
+                    bottom = min(984, 118 + y + high - page.offset)
+                    return Rect(left, top, left + width, bottom) if bottom > top else Rect(0, 0, 0, 0)
+
+            Info.name = name
+            return SimpleNamespace(element_info=Info())
+
+        def heights(self, name):
+            return self.field(name).element_info.rectangle.height()
+
+    def in_full(self, page, name):
+        with mock.patch.object(e2e, "time", SimpleNamespace(monotonic=Clock().monotonic,
+                                                            sleep=lambda seconds: None)):
+            element = page.in_full(page.scroll_into_view(page.field(name)))
+            self.assertTrue(page.clickable(element))
+        return element.element_info.rectangle
+
+    def test_a_strip_at_the_upper_or_the_lower_edge_is_scrolled_to_the_whole_list(self):
+        page = self.Page({"Layout": (264, 355, 500, 53)}, offset=393)
+        self.assertEqual(page.heights("Layout"), 15, "what the journey met")
+        self.assertEqual(self.in_full(page, "Layout").height(), 53)
+        self.assertEqual(page.wheels, [1])
+        page = self.Page({"Layout": (264, 1000, 500, 53)}, offset=154)
+        self.assertEqual(page.heights("Layout"), 20)
+        self.assertEqual(self.in_full(page, "Layout").height(), 53)
+        self.assertEqual(page.wheels, [-1])
+
+    def test_a_list_in_sight_and_a_low_control_stay_where_they_are(self):
+        page = self.Page({"Layout": (264, 355, 500, 53)}, offset=100)
+        self.assertEqual(self.in_full(page, "Layout").height(), 53)
+        self.assertEqual(page.wheels, [], "nothing to do")
+        page = self.Page({"Label": (264, 0, 300, 16)})
+        self.assertEqual(self.in_full(page, "Label").top, 118)
+        self.assertEqual((page.offset, page.wheels), (0, [1]), "the page begins here")
+
+
 def create_project_in_ui(ws, title: str) -> None:
     """create_project: Home → the title typed → Create project."""
     ws.click("nav-home")

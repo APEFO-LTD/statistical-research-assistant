@@ -939,6 +939,8 @@ class Gui:
     CONTEXT_BAR = 100
     # A group without a name that is lower than this only holds controls together.
     LEAST_LIST = 200
+    # A field that is lower than this and ends at the edge of its page is cut.
+    LEAST_FIELD = 40
     WINDOW_FRAME = 8
     TITLE_BAR = 30
     _footer_cache = (0.0, None)
@@ -1054,6 +1056,22 @@ class Gui:
                 # another part of the page, which scrolls by itself (D45).
                 at = min(max(rect.left + 20, left + 20), right - 20), (top + bottom) // 2
         return element
+
+    def in_full(self, element):
+        """Scroll on until a field stands in sight with its whole height, as a
+        person does before opening a list. Windows gives the part of a control
+        that shows as if it were all of it, so the last 15 points of a list
+        below the context bar passed for the list (run 52584380159)."""
+        for _ in range(3):
+            rect = element.element_info.rectangle
+            first, last = self.area(element)
+            up, down = rect.top <= first + 2, rect.bottom >= last - 2
+            if rect.height() >= self.LEAST_FIELD or up == down:
+                break
+            self.wheel(1 if up else -1)
+            if element.element_info.rectangle.height() <= rect.height():
+                break                             # it is no higher than this
+        return self.scroll_into_view(element)
 
     def find(self, name=None, *, regex=None, control_type=None, timeout: float = 15,
              scroll: bool = True, index: int = 0, visible: bool = True,
@@ -1240,7 +1258,7 @@ class Gui:
                     break
             if field is None:
                 field = self.find(label, index=index)
-            if self.placed(self.scroll_into_view(field)):
+            if self.placed(self.in_full(self.scroll_into_view(field))):
                 break
         expect(self.placed(field), f"the dropdown {label!r} has no place on screen")
         before = {self.element_id(e) for e in self.query(option)}
