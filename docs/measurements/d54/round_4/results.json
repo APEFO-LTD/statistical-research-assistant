@@ -1,0 +1,959 @@
+{
+ "round": 4,
+ "reader": 4,
+ "reader_sha256": "9bee978409e67d049a24a82288053fae80015bc34a87a5ba30d9e7dbf6055b20",
+ "collections": {
+  "invented": {
+   "total": {
+    "listed": 85,
+    "found": 58,
+    "wrong_value": 0,
+    "wrong_scope": 1,
+    "missed": 26,
+    "wrong_strength": 2,
+    "lost_limits": 4,
+    "wrong_place": 0,
+    "repeat": 0,
+    "right_not_listed": 0,
+    "false": 0,
+    "right_optional": 2,
+    "words_only": 0,
+    "share_found": 0.682,
+    "share_right": 0.984
+   },
+   "documents": [
+    {
+     "document": "en_society",
+     "language": "en",
+     "pages": 1,
+     "seconds": 0.1,
+     "numbers": {
+      "listed": 18,
+      "found": 3,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 15,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 1,
+       "unsupported": 1,
+       "setting": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 1,
+       "kind": "font_size",
+       "place": "text",
+       "value": 12,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "line_spacing",
+       "place": "text",
+       "value": 1.5,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "margin_left",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "margin_right",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "margin_top",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "margin_bottom",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "alignment",
+       "value": "justify",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "first_line",
+       "value": 5,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "table_title",
+       "value": "above",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "figure_title",
+       "value": "below",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "figure_colours",
+       "value": "black_and_white",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "decimals",
+       "relation": "at_most",
+       "value": 3,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "sample_size",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "descriptives",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "citation_style",
+       "value": [
+        "Harvard"
+       ],
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "en_sheet",
+     "language": "en",
+     "pages": 1,
+     "seconds": 0.7,
+     "numbers": {
+      "listed": 15,
+      "found": 12,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 3,
+      "wrong_strength": 1,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 3,
+       "always": 1,
+       "setting": 8
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 1,
+       "kind": "font_size",
+       "place": "text",
+       "value": 11,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "table_title",
+       "value": "above",
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "figure_title",
+       "value": "below",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 1,
+       "kind": "length",
+       "works": "any",
+       "relation": "between",
+       "value": [
+        25,
+        30
+       ],
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "uncertain"
+      },
+      {
+       "page": 1,
+       "kind": "decimals",
+       "value": 2,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_order",
+     "language": "lv",
+     "pages": 3,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 23,
+      "found": 18,
+      "wrong_value": 0,
+      "wrong_scope": 1,
+      "missed": 4,
+      "wrong_strength": 0,
+      "lost_limits": 2,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 4,
+       "always": 3,
+       "setting": 9,
+       "unsupported": 2
+      },
+      "wrong": {
+       "setting": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "line_spacing",
+       "place": "footnotes",
+       "value": 1,
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 2,
+        "kind": "line_spacing",
+        "place": "text",
+        "relation": "is",
+        "value": 1
+       }
+      },
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "footnotes",
+       "value": 10,
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "decimals",
+       "relation": "at_most",
+       "value": 2,
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "plagiarism",
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "personal_data",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 2,
+       "kind": "length",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        40,
+        50
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 2,
+       "kind": "length",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        60,
+        80
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_chair",
+     "language": "lv",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 8,
+      "found": 6,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 2,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 2,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 3,
+       "check": 3
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "kind": "margin_left",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "kind": "software",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "ru_faculty",
+     "language": "ru",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 21,
+      "found": 19,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 2,
+      "wrong_strength": 1,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "unsupported": 3,
+       "setting": 11,
+       "check": 4,
+       "always": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "kind": "line_spacing",
+       "place": "footnotes",
+       "value": 1,
+       "outcome": "missed"
+      },
+      {
+       "kind": "plagiarism",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "kind": "informed_consent",
+       "faults": [
+        "wrong_strength",
+        "lost_limits"
+       ],
+       "proposed_strength": "optional"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    }
+   ]
+  },
+  "real": {
+   "total": {
+    "listed": 77,
+    "found": 59,
+    "wrong_value": 1,
+    "wrong_scope": 3,
+    "missed": 14,
+    "wrong_strength": 3,
+    "lost_limits": 4,
+    "wrong_place": 1,
+    "repeat": 0,
+    "right_not_listed": 3,
+    "false": 7,
+    "right_optional": 6,
+    "words_only": 13,
+    "share_found": 0.766,
+    "share_right": 0.861
+   },
+   "documents": [
+    {
+     "document": "lu_izglitiba_2025",
+     "language": "lv",
+     "pages": 34,
+     "seconds": 1.1,
+     "numbers": {
+      "listed": 27,
+      "found": 21,
+      "wrong_value": 0,
+      "wrong_scope": 2,
+      "missed": 4,
+      "wrong_strength": 1,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 3,
+      "false": 2,
+      "right_optional": 3,
+      "words_only": 6
+     },
+     "support": {
+      "found": {
+       "check": 8,
+       "always": 2,
+       "setting": 8,
+       "unsupported": 3
+      },
+      "wrong": {
+       "unsupported": 3,
+       "check": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 7,
+       "kind": "references_in_text",
+       "place": "tables",
+       "outcome": "missed"
+      },
+      {
+       "page": 7,
+       "kind": "references_in_text",
+       "place": "figures",
+       "outcome": "missed"
+      },
+      {
+       "page": 10,
+       "kind": "line_spacing",
+       "place": "text",
+       "value": 1.5,
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 10,
+        "kind": "line_spacing",
+        "place": "headings",
+        "relation": "is",
+        "value": 1.5
+       }
+      },
+      {
+       "page": 10,
+       "kind": "page_number",
+       "value": "bottom_center",
+       "outcome": "missed"
+      },
+      {
+       "page": 10,
+       "kind": "font_size",
+       "place": "captions",
+       "value": 11,
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 10,
+        "kind": "font_size",
+        "place": "tables",
+        "relation": "is",
+        "value": 11
+       }
+      },
+      {
+       "page": 12,
+       "kind": "plagiarism",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 9,
+       "kind": "ai_use",
+       "value": "forbidden",
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "uncertain"
+      }
+     ],
+     "false": [
+      {
+       "page": 11,
+       "kind": "font_size",
+       "place": "figures",
+       "relation": "is",
+       "value": 11
+      },
+      {
+       "page": 11,
+       "kind": "table_title",
+       "place": "tables",
+       "relation": "is",
+       "value": "below"
+      }
+     ],
+     "right_not_listed": [
+      {
+       "page": 6,
+       "kind": "page_number",
+       "place": "whole",
+       "relation": "is"
+      },
+      {
+       "page": 8,
+       "kind": "citation_style",
+       "place": "references",
+       "relation": "one_of",
+       "value": [
+        "Oxford",
+        "Harvard",
+        "Chicago"
+       ]
+      },
+      {
+       "page": 33,
+       "kind": "table_split",
+       "place": "tables",
+       "relation": "is",
+       "value": "may_continue"
+      }
+     ]
+    },
+    {
+     "document": "lu_lincs6",
+     "language": "en",
+     "pages": 5,
+     "seconds": 0.2,
+     "numbers": {
+      "listed": 18,
+      "found": 10,
+      "wrong_value": 1,
+      "wrong_scope": 1,
+      "missed": 6,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 1,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 1,
+      "right_optional": 1,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 7,
+       "always": 1,
+       "check": 2
+      },
+      "wrong": {
+       "check": 1,
+       "setting": 2
+      }
+     },
+     "not_found": [
+      {
+       "page": 1,
+       "kind": "length_signs",
+       "works": "any",
+       "relation": "between",
+       "value": [
+        20000,
+        35000
+       ],
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 1,
+        "kind": "length_signs",
+        "place": "abstract",
+        "works": [
+         "article"
+        ],
+        "relation": "between",
+        "value": [
+         20000,
+         35000
+        ]
+       }
+      },
+      {
+       "page": 2,
+       "kind": "length_words",
+       "place": "abstract",
+       "relation": "at_most",
+       "value": 200,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "text",
+       "value": 12,
+       "outcome": "wrong_value",
+       "proposed": {
+        "page": 2,
+        "kind": "font_size",
+        "place": "text",
+        "relation": "is",
+        "value": 11
+       }
+      },
+      {
+       "page": 2,
+       "kind": "first_line",
+       "value": 10,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "captions",
+       "value": 11,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "table_title",
+       "value": "above",
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "figure_title",
+       "value": "below",
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "font_size",
+       "place": "references",
+       "value": 11,
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "headings",
+       "value": 12,
+       "faults": [
+        "wrong_place"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [
+      {
+       "page": 2,
+       "kind": "alignment",
+       "place": "text",
+       "relation": "is",
+       "value": "left"
+      }
+     ],
+     "right_not_listed": []
+    },
+    {
+     "document": "lu_rrss",
+     "language": "en",
+     "pages": 1,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 6,
+      "found": 5,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 1,
+      "wrong_strength": 2,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 3,
+       "setting": 2
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 1,
+       "kind": "line_spacing",
+       "place": "text",
+       "value": 1.5,
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 1,
+       "kind": "length_signs",
+       "works": "any",
+       "relation": "at_most",
+       "value": 15000,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "recommended"
+      },
+      {
+       "page": 1,
+       "kind": "font",
+       "place": "text",
+       "value": [
+        "Times New Roman"
+       ],
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "recommended"
+      },
+      {
+       "page": 1,
+       "kind": "font_size",
+       "place": "text",
+       "value": 12,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "recommended"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "rtu_projekts_2024",
+     "language": "lv",
+     "pages": 38,
+     "seconds": 0.7,
+     "numbers": {
+      "listed": 26,
+      "found": 23,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 3,
+      "wrong_strength": 0,
+      "lost_limits": 3,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 4,
+      "right_optional": 2,
+      "words_only": 7
+     },
+     "support": {
+      "found": {
+       "check": 7,
+       "always": 5,
+       "setting": 9,
+       "unsupported": 2
+      },
+      "wrong": {
+       "check": 2,
+       "unsupported": 1,
+       "setting": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 15,
+       "kind": "page_number",
+       "value": "bottom_right",
+       "outcome": "missed"
+      },
+      {
+       "page": 18,
+       "kind": "decimals",
+       "relation": "at_most",
+       "value": 2,
+       "outcome": "missed"
+      },
+      {
+       "page": 20,
+       "kind": "citation_style",
+       "value": [
+        "APA"
+       ],
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 10,
+       "kind": "length",
+       "works": "any",
+       "relation": "between",
+       "value": [
+        55,
+        60
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 18,
+       "kind": "font_size",
+       "place": "tables",
+       "value": 10,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "recommended"
+      },
+      {
+       "page": 19,
+       "kind": "font_size",
+       "place": "figures",
+       "value": 10,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "recommended"
+      }
+     ],
+     "false": [
+      {
+       "page": 10,
+       "kind": "length",
+       "place": "whole",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        35,
+        40
+       ]
+      },
+      {
+       "page": 10,
+       "kind": "length",
+       "place": "whole",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        20,
+        25
+       ]
+      },
+      {
+       "page": 16,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 16
+      },
+      {
+       "page": 16,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 14
+      }
+     ],
+     "right_not_listed": []
+    }
+   ]
+  }
+ },
+ "contradictions": [
+  {
+   "name": "a university and one of its chairs",
+   "expected": [
+    "font/text",
+    "line_spacing/text",
+    "margin_left/whole"
+   ],
+   "found": [
+    "font/text",
+    "line_spacing/text"
+   ],
+   "missed": [
+    "margin_left/whole"
+   ],
+   "false": [],
+   "reached_a_report_undecided": 0
+  }
+ ]
+}

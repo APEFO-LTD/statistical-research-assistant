@@ -26,5 +26,7 @@
   {"page": 3, "kind": "font_size", "value": 11, "strength": ["required"], "place": "references"},
   {"page": 4, "kind": "ai_use", "value": "disclose", "strength": ["required"]}
  ],
- "judged": []
+ "judged": [
+  {"page": 2, "kind": "alignment", "place": "text", "value": "left", "verdict": "wrong", "why": "the text of the abstract"}
+ ]
 }

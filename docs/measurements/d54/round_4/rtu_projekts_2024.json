@@ -36,5 +36,10 @@
   {"page": 19, "kind": "font_size", "value": 10, "strength": ["recommended"], "place": "figures", "limits": "Lieliem"},
   {"page": 20, "kind": "citation_style", "value": ["APA"], "strength": ["required"]}
  ],
- "judged": []
+ "judged": [
+  {"page": 10, "kind": "length", "value": [35, 40], "verdict": "wrong", "why": "one part of the work"},
+  {"page": 10, "kind": "length", "value": [20, 25], "verdict": "wrong", "why": "one part of the work"},
+  {"page": 16, "kind": "font_size", "place": "text", "value": 16, "verdict": "wrong", "why": "words in a picture of headings"},
+  {"page": 16, "kind": "font_size", "place": "text", "value": 14, "verdict": "wrong", "why": "words in a picture of headings"}
+ ]
 }

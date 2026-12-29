@@ -39,5 +39,11 @@
   {"page": 11, "kind": "numbering", "value": "by_chapter", "strength": ["required"], "place": "figures"},
   {"page": 12, "kind": "plagiarism", "strength": ["required"]}
  ],
- "judged": []
+ "judged": [
+  {"page": 6, "kind": "page_number", "verdict": "right", "why": "pages are numbered with Arabic numerals; the sentence does not say where"},
+  {"page": 8, "kind": "citation_style", "value": ["Oxford", "Harvard", "Chicago"], "verdict": "right", "why": "other styles that may be agreed upon; proposed as an example"},
+  {"page": 33, "kind": "table_split", "value": "may_continue", "verdict": "right", "why": "an appendix with a sample repeats the rule about long tables; overlooked in the list"},
+  {"page": 11, "kind": "font_size", "place": "figures", "value": 11, "verdict": "wrong", "why": "the size of the caption, not of the text in a figure"},
+  {"page": 11, "kind": "table_title", "value": "below", "verdict": "wrong", "why": "where a reference to a source stands"}
+ ]
 }
