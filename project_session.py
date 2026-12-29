@@ -115,6 +115,15 @@ def same_report(saved, now) -> bool:
     return bool(saved.report) and any(tiny == _TINY.sub("p < 0.001", report) for report in known)
 
 
+def as_saved(saved, now):
+    """The recalculated run (``now``) in the words of the version that saved the
+    result, or None when it is another result. A later version may tell more of
+    the same result (docs D55: an interval of its effect size); a saved result
+    does not get that by being opened, only by a new calculation."""
+    before = getattr(now, "as_before", lambda: None)()
+    return next((run for run in (before, now) if run is not None and same_report(saved, run)), None)
+
+
 @dataclass(frozen=True)
 class Recalculation:
     """Everything needed to calculate one saved result again; no database handle."""
@@ -508,7 +517,8 @@ class ProjectBinding:
         run = await asyncio.to_thread(recalculate, plan)
         if run is None or generation != self.generation or entry not in self.session.results:
             return False
-        if not same_report(entry.run, run):
+        run = as_saved(entry.run, run)
+        if run is None:
             self._mark_different(entry)
             return False
         entry.run = run
@@ -539,7 +549,8 @@ class ProjectBinding:
             run = await asyncio.to_thread(recalculate, plan, language)
             if generation != self.generation or entry not in self.session.results:
                 return False
-            if run is not None and same_report(entry.run, run):
+            run = None if run is None else as_saved(entry.run, run)
+            if run is not None:
                 entry.run = run
                 self._saved_runs[entry.id] = id(run)
                 return True

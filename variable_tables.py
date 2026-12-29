@@ -13,7 +13,10 @@
   (``batch_correlation._pair``): Pearson r with SciPy's t-test p and the
   Fisher z interval; Spearman ρ with SciPy's t-approximation p (as SPSS
   reports it) and a percentile bootstrap interval with a fixed seed
-  (Fisher z is not applied to ρ).
+  (Fisher z is not applied to ρ). Since docs D55 with *n*, *M* and *SD* of
+  each variable, as Table 7.10 of APA 7 has them, and for the people of each
+  pair (pairwise) or only for those with every variable (listwise). The two
+  are never mixed: the notes say whom a mean and whom a correlation describes.
 
 Both return a :class:`stat_results.StructuredResult` (stored and restored
 as every structured result) and need no Flet.
@@ -21,6 +24,7 @@ as every structured result) and need no Flet.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from itertools import combinations
 
 import pandas as pd
@@ -92,10 +96,28 @@ COLUMNS_BEFORE_D41 = ("Variable 1", "Variable 2", "N", "Coefficient", "95% CI", 
                       "p (adjusted)")
 
 
+MISSING = ("pairwise", "listwise")
+DESCRIBED = "Descriptive statistics of the variables"
+# How the notes about the means begin: a result of a version before docs D55
+# has neither them nor the table.
+_MEANS = "M, SD and n of a variable are"
+
+
+def before_d55(result: StructuredResult) -> StructuredResult:
+    """A table of all pairs as a version before docs D55 wrote it."""
+    return replace(
+        result, diagnostics=(), tables=result.tables[:1],
+        warnings=tuple(w for w in result.warnings if not w.startswith(_MEANS)),
+        inputs={key: value for key, value in result.inputs.items() if key != "missing"})
+
+
 def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
                       adjust: str = "holm", resamples: int = 2000, seed: int = 37,
-                      pearson_confirmed: bool = False) -> StructuredResult:
-    """Every pair of ``names`` with N, coefficient, 95% CI, raw and adjusted p."""
+                      pearson_confirmed: bool = False,
+                      missing: str = "pairwise") -> StructuredResult:
+    """Every pair of ``names`` with N, coefficient, 95% CI, raw and adjusted p,
+    and n, M and SD of each variable. ``missing``: the people of a pair are
+    those with both variables, or those with every variable of the table."""
     from batch_correlation import MIN_PAIRS, _pair
     from multiple_comparisons import INDIVIDUAL, PROCEDURES, adjust as adjust_family, p_heads
 
@@ -105,7 +127,15 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
         raise ValueError(f"Unknown adjustment: {adjust}")
     if method == "pearson" and not pearson_confirmed:
         raise ValueError("Confirm the Pearson linearity and outlier review first.")
+    if missing not in MISSING:
+        raise ValueError("Choose pairwise or listwise exclusion.")
     names = _check(df, names, 2, MAX_CORRELATED)
+    rows_total = int(len(df))
+    if missing == "listwise":
+        df = df[names].apply(pd.to_numeric, errors="coerce").dropna()
+        if len(df) < MIN_PAIRS:
+            raise ValueError(f"Only {len(df)} rows have every variable of the table; at least "
+                             f"{MIN_PAIRS} are needed.")
     pairs = [_pair(df, a, b, method, CI_LEVEL, resamples, seed, "none", spearman_p="asymptotic")
              for a, b in combinations(names, 2)]
     family = adjust_family([row.p_raw if row.status == "ok" else None for row in pairs], adjust)
@@ -132,7 +162,8 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
     warnings = [
         f"Every p of the table is one family: {family.description}; {family.family_size} "
         "tests. Raw p-values are reported next to the adjusted ones.",
-        "N is counted per pair (pairwise-complete cases).",
+        "N is counted per pair (pairwise-complete cases)." if missing == "pairwise" else
+        f"Only people with every variable were used (listwise): n = {len(df)} of {rows_total}.",
         "Correlation does not establish causation; p at or above α is not evidence of no "
         "association.",
     ]
@@ -141,15 +172,31 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
     if any(row.status != "ok" for row in pairs):
         warnings.append(f"Pairs with fewer than {MIN_PAIRS} complete cases or without "
                         "variation are not calculated and not part of the family.")
+    described, own = [], []
+    for name in names:
+        single = describe_quantitative(df[name], name)
+        cells = {key: single.quantity(key) for key in ("n", "mean", "sd")}
+        own.append((name, *(_cell(q) for q in cells.values())))
+        described += [Quantity(f"{name}:{key}", f"{name}: {q.label}", q.value, q.status, q.note,
+                               integer=q.integer) for key, q in cells.items()]
+    counts = sorted({row.n for row in pairs} | {int(row[1]) for row in own})
+    if missing == "listwise" or len(counts) == 1:
+        warnings.append(f"{_MEANS} of the same people as the correlations: n = {counts[0]}.")
+    else:
+        warnings.append(f"{_MEANS} of all its values; a correlation is of the people who have both "
+                        f"variables. The two groups of people differ, because values are missing: n "
+                        f"is between {counts[0]} and {counts[-1]}.")
     label = "Pearson’s r" if method == "pearson" else "Spearman’s ρ"
     table = Table(f"Correlations ({label}) with 95% CI and adjusted p",
                   (*CORRELATION_COLUMNS, *heads), tuple(rows))
     return StructuredResult(
         "correlation_table", f"Correlation matrix of {len(names)} variables ({label})",
-        {"n_total": int(len(df))},
+        {"n_total": rows_total},
         {"variables": names, "method": method, "adjust": adjust, "seed": seed,
-         "resamples": resamples}, tuple(quantities), warnings=tuple(warnings),
-        tables=(table,), provenance=_provenance())
+         "resamples": resamples, "missing": missing}, tuple(quantities),
+        diagnostics=tuple(described), warnings=tuple(warnings),
+        tables=(table, Table(DESCRIBED, ("Variable", "n", "M", "SD"), tuple(own))),
+        provenance=_provenance())
 
 
 def _p(value) -> str:

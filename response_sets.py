@@ -772,10 +772,12 @@ def register_from_json(stored: dict | None) -> list[ResponseSet]:
 
 # ----------------------------------------------------------------- the analysis
 def analyze(df: pd.DataFrame, definition: ResponseSet, *, base: str = "answered",
-            order: str = "listed", group: str | None = None, labels: dict | None = None):
+            order: str = "listed", group: str | None = None, labels: dict | None = None,
+            compare: str = "none", adjust: str = "holm"):
     """The frequencies of a question with several answers as a
     :class:`stat_results.StructuredResult`; for each group of the column
-    ``group`` too, named by ``labels`` (its codes' labels)."""
+    ``group`` too, named by ``labels`` (its codes' labels). ``compare``: test
+    the groups as well (``response_tests``, docs D55), else describe them."""
     from stat_results import Quantity, StructuredResult, Table, _provenance
 
     if base not in BASES or order not in ORDERS:
@@ -836,8 +838,19 @@ def analyze(df: pd.DataFrame, definition: ResponseSet, *, base: str = "answered"
         by_group = _by_group(df, definition, group, base, labels, answers, found)
         title = f"Answers to “{definition.label}”, by “{group}”"
         tables, more = (*tables, *by_group["tables"]), more + by_group["quantities"]
-        notes[-1:] = [*by_group["notes"], notes[-1]]
         inputs |= {"group": group, "groups": by_group["groups"]}
+        if compare != "none":
+            from response_tests import compare as compare_groups
+
+            tested = compare_groups(df, definition, group, base, group_labels(df[group], labels),
+                                    method=compare, adjust=adjust)
+            by_group["notes"][0] = by_group["notes"][0].removesuffix(" " + GROUPS_DESCRIBED)
+            tables, more = (*tables, *tested["tables"]), more + tested["quantities"]
+            by_group["notes"] += tested["notes"]
+            inputs |= tested["inputs"]
+        notes[-1:] = [*by_group["notes"], notes[-1]]
+    elif compare != "none":
+        raise ValueError("Choose the variable whose groups are compared.")
     return StructuredResult(
         "multiple_response", title,
         # Of those who were asked: nobody else could have answered.
@@ -913,7 +926,11 @@ def interpretation(result) -> list[str]:
     found.append(f"A respondent selected {result.quantity('mean').value:.2f} answers on average.")
     found.append("The numbers describe the people in this table. They do not say why an answer was "
                  "selected, and differences between answers were not tested.")
-    if result.inputs.get("group"):
+    if result.inputs.get("compare", "none") != "none":
+        from response_tests import sentences
+
+        found += sentences(result)
+    elif result.inputs.get("group"):
         found.append(GROUPS_DESCRIBED)
     return found
 

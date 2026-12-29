@@ -111,6 +111,9 @@ TEXT = {
         "no_assumptions": "No assumption to review was recorded for this result.",
         "effects_columns": ("Result", "Estimate", "Value", "95% CI", "p"),
         "matrix_n": "N = {n} (complete pairs).",
+        "matrix_same_n": "M and SD are of the same people as the correlations.",
+        "matrix_own_n": "n, M and SD are of all values of a variable; each correlation is of the "
+                        "people who have both variables.",
         "matrix_stars": "{levels}; p adjusted for all pairs of the table: {adjust}.",
         "matrix_none": "No coefficient has an adjusted p below .05. Adjustment for all pairs of "
                        "the table: {adjust}.",
@@ -282,6 +285,9 @@ TEXT = {
         "no_assumptions": "Šim rezultātam nav reģistrētu pārbaudāmu pieņēmumu.",
         "effects_columns": ("Rezultāts", "Novērtējums", "Vērtība", "95% TI", "p"),
         "matrix_n": "N = {n} (pilni pāri).",
+        "matrix_same_n": "M un SD attiecas uz tiem pašiem cilvēkiem kā korelācijas.",
+        "matrix_own_n": "n, M un SD attiecas uz visām mainīgā vērtībām; katra korelācija – uz "
+                        "cilvēkiem, kuriem ir abi mainīgie.",
         "matrix_stars": "{levels}; p koriģēts visiem tabulas pāriem: {adjust}.",
         "matrix_none": "Nevienam koeficientam koriģētais p nav mazāks par .05. Korekcija visiem "
                        "tabulas pāriem: {adjust}.",
@@ -451,6 +457,9 @@ TEXT = {
         "no_assumptions": "Для этого результата не записано допущений для проверки.",
         "effects_columns": ("Результат", "Оценка", "Значение", "95% ДИ", "p"),
         "matrix_n": "N = {n} (полные пары).",
+        "matrix_same_n": "M и SD относятся к тем же людям, что и корреляции.",
+        "matrix_own_n": "n, M и SD относятся ко всем значениям переменной; каждая корреляция — к "
+                        "людям, у которых есть обе переменные.",
         "matrix_stars": "{levels}; p скорректирован для всех пар таблицы: {adjust}.",
         "matrix_none": "Ни у одного коэффициента скорректированный p не меньше .05. Поправка для "
                        "всех пар таблицы: {adjust}.",
@@ -845,6 +854,9 @@ def _parts(result: ResultInfo, words: Wording) -> tuple:
     pairs with their intervals and exact p follow it."""
     parts = []
     for part in rt.parts(result.report, result.tables):
+        if result.triangle is not None and result.triangle.described and \
+                isinstance(part, rt.ReportTable) and part.columns == rt.DESCRIBED:
+            continue                            # n, M and SD stand in the triangle
         if isinstance(part, str):
             parts.append(words(part))
         else:
@@ -863,7 +875,7 @@ def _triangle(result: ResultInfo, words: Wording) -> rt.ReportTable:
     found, language = result.triangle, words.language
     options = {option.key: dict(option.choices) for option in METHODS[result.method].options}
     kind = options["method"].get(str(result.options.get("method")), "Pearson’s r")
-    title, (head,), _ = words.table(f"Correlations ({kind})", ("Variable",), ())
+    title, (head, *described), _ = words.table(f"Correlations ({kind})", rt.DESCRIBED, ())
     notes = [text(language, "matrix_n", n="–".join(map(str, dict.fromkeys(found.n))))
              if found.n else ""]
     if result.method == "matrix":
@@ -875,8 +887,10 @@ def _triangle(result: ResultInfo, words: Wording) -> rt.ReportTable:
         notes.append(_sentence(words.numbers, language, "matrix_stars" if levels else
                                "matrix_none", levels=words.numbers(levels),
                                adjust=label(language, options["adjust"].get(adjust, adjust))))
+    if found.described:
+        notes.append(text(language, "matrix_same_n" if found.one_n else "matrix_own_n"))
     table = rt.written(found, title=title, head=head, note=" ".join(filter(None, notes)),
-                       number="{}" if language == "en" else "{}.")
+                       number="{}" if language == "en" else "{}.", described=tuple(described))
     return replace(table, rows=tuple((row[0], *map(words.cell, row[1:])) for row in table.rows))
 
 

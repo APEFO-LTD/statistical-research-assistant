@@ -4,10 +4,12 @@
 #
 # Nothing of the program is used here, and the program uses nothing of this:
 # the file with the results is what tests/test_one_sample.py,
-# tests/test_categorical_tests.py, tests/test_proportions.py and
-# tests/test_effect_intervals.py compare the engine with. The data are written
-# out in the file, so the tests need no R. Packages: jsonlite, coin,
-# contingencytables, exact2x2, nparcomp (versions are in the output).
+# tests/test_categorical_tests.py, tests/test_proportions.py,
+# tests/test_effect_intervals.py, tests/test_partial_correlation.py and
+# tests/test_response_tests.py compare the engine with. The data are written
+# out in the file (or are examples/handbook_study.csv), so the tests need no R.
+# Packages: jsonlite, coin, contingencytables, exact2x2, nparcomp, ppcor, MRCV
+# (versions are in the output).
 
 if (nzchar(Sys.getenv("R_REFERENCE_LIB"))) .libPaths(c(Sys.getenv("R_REFERENCE_LIB"), .libPaths()))
 suppressMessages({
@@ -140,7 +142,38 @@ for (case in list(list(t = matrix(c(20, 10, 12, 25, 14, 9), 2)), list(t = matrix
        low = sqrt(chi_limit(x, df, .975) / (n * k)), high = sqrt(chi_limit(x, df, .025) / (n * k)))
 }
 
-packages <- c("jsonlite", "coin", "contingencytables", "exact2x2", "nparcomp", "effectsize")
+# -------------------------------------------------------- partial correlation
+# The data are the example study of the program: Rscript is run in its folder.
+study <- read.csv("examples/handbook_study.csv")
+for (case in list(list(x = "exam_1", y = "exam_2", z = "study_hours"), list(x = "exam_1", y = "exam_2", z = c("study_hours", "age")),
+                  list(x = "sleep_hours", y = "exam_2", z = c("study_hours", "age", "stress_1", "works")),
+                  list(x = "stress_1", y = "stress_2", z = c("engagement_1", "sleep_hours")))) for (method in c("pearson", "spearman")) {
+  d <- na.omit(study[, c(case$x, case$y, case$z)]); k <- length(case$z); n <- nrow(d)
+  p <- ppcor::pcor.test(d[[1]], d[[2]], d[, case$z, drop = FALSE], method = method)
+  z <- atanh(p$estimate); half <- qnorm(.975) / sqrt(n - k - 3)
+  used <- if (method == "spearman") as.data.frame(lapply(d, rank)) else d
+  left <- function(v) resid(lm(used[[v]] ~ as.matrix(used[, case$z])))
+  keep(test = "partial", method = method, x = case$x, y = case$y, controls = as.list(case$z), n = n, r = p$estimate, t = p$statistic,
+       p = p$p.value, low = tanh(z - half), high = tanh(z + half), again = cor(left(case$x), left(case$y)), plain = cor(used[[1]], used[[2]]),
+       share_y = summary(lm(used[[case$y]] ~ as.matrix(used[, case$z])))$r.squared)
+}
+
+# ------------------------------------------- groups and questions with several answers
+# The farmers of Bilder & Loughin (2004) and Agresti & Liu (1999), as the package has
+# them: education (5 groups) by the sources of veterinary information (5 answers).
+suppressMessages(library(MRCV))
+data(farmer1)
+several <- function(d, name, draws) {
+  invisible(capture.output(m <- MI.test(d, I = 1, J = ncol(d) - 1, type = "all", B = draws, add.constant = FALSE, plot.hist = FALSE)))
+  keep(test = "several_answers", data = name, group = d[[1]], chosen = as.matrix(d[, -1]), each = as.vector(m$general$X.sq.S.ij),
+       total = m$general$X.sq.S, corrected = m$rs2$X.sq.S.rs2, df = m$rs2$df.rs2, p = m$rs2$p.value.rs2,
+       bootstrap = m$boot$p.value.boot, bonferroni = m$bon$p.value.bon)
+}
+set.seed(102211); several(farmer1, "farmers", 1999)
+set.seed(2); two <- data.frame(g = rep(1:2, c(70, 45)), a = rbinom(115, 1, .4), b = rbinom(115, 1, .6))
+two$c <- ifelse(runif(115) < .7, two$a, rbinom(115, 1, .3)); several(two, "two groups", 999)
+
+packages <- c("MRCV", "ppcor", "jsonlite", "coin", "contingencytables", "exact2x2", "nparcomp", "effectsize")
 cat(toJSON(list(
   made_by = "tests/reference/d55_reference.R", r = R.version.string,
   packages = sapply(packages, function(p) as.character(packageVersion(p)), simplify = FALSE),

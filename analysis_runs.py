@@ -104,6 +104,11 @@ class AnalysisRun:
     # The report of the same result as an earlier version wrote it, where this
     # one writes a number more exactly: a saved run may have that.
     earlier: str = field(default="", repr=False, compare=False)
+    # Writes the run as the version before docs D55 did, where this one tells
+    # more (an interval of the effect size, means beside correlations). A
+    # result saved by such a version stays word for word what it was; the new
+    # numbers come with a new calculation that the researcher asks for.
+    older: Callable[[], AnalysisRun] | None = field(default=None, repr=False, compare=False)
 
     def evidence(self) -> AnalysisEvidence:
         """Interpretation evidence pulled from the verified result object."""
@@ -119,7 +124,15 @@ class AnalysisRun:
         if self.write is None or most == self.decimals:
             return self
         with at_most(most):
-            return _written(self.write)
+            return _written(self.write, self.older)
+
+    def as_before(self) -> AnalysisRun | None:
+        """This result as the version before docs D55 wrote it, or None where
+        nothing was added since."""
+        if self.older is None:
+            return None
+        with at_most(self.decimals):
+            return _written(self.older)
 
 
 def _drawn(make: Callable[..., bytes], *args) -> tuple[bytes, Callable[[], bytes]]:
@@ -128,9 +141,11 @@ def _drawn(make: Callable[..., bytes], *args) -> tuple[bytes, Callable[[], bytes
     return draw(), draw
 
 
-def _written(write: Callable[[], AnalysisRun]) -> AnalysisRun:
-    """The run that ``write`` makes of a result, and the way to write it again."""
-    return replace(write(), write=write, decimals=wanted())
+def _written(write: Callable[[], AnalysisRun],
+             older: Callable[[], AnalysisRun] | None = None) -> AnalysisRun:
+    """The run that ``write`` makes of a result, and the way to write it again
+    (``older``: as the version before docs D55 wrote it)."""
+    return replace(write(), write=write, decimals=wanted(), older=older)
 
 
 def _join_warnings(warnings) -> str:
@@ -432,8 +447,10 @@ def run_matrix(df: pd.DataFrame, items: list[str], method: str, confirmed: bool)
 
 
 def _table_report(result, lines=()) -> str:
-    table = result.tables[0]
+    table, *others = result.tables
     rows = ["\t".join(table.columns)] + ["\t".join(row) for row in table.rows]
+    for other in others:
+        rows += ["", other.title, "\t".join(other.columns), *("\t".join(row) for row in other.rows)]
     return "\n".join([result.title, *lines, "", *rows, "", *result.warnings])
 
 
@@ -456,29 +473,35 @@ def run_descriptives_many(df: pd.DataFrame, variables: list[str]) -> AnalysisRun
 
 
 def run_correlation_table(df: pd.DataFrame, items: list[str], method: str, adjust: str,
-                          pearson_confirmed: bool) -> AnalysisRun:
+                          pearson_confirmed: bool, missing: str = "pairwise") -> AnalysisRun:
     """Stage 37 (Fable review §4 item 5): every pair of the variables, with N,
-    95% CI and p adjusted as one family (variable_tables.correlation_table)."""
-    from multiple_comparisons import INDIVIDUAL
-    from variable_tables import COLUMNS_BEFORE_D41, correlation_table
+    95% CI and p adjusted as one family, and n, M and SD of each variable
+    (variable_tables.correlation_table)."""
+    from variable_tables import before_d55, correlation_table
 
     result = correlation_table(df, list(items), method=method, adjust=adjust,
-                               pearson_confirmed=pearson_confirmed)
+                               pearson_confirmed=pearson_confirmed, missing=missing)
+    return _written(partial(_pairs_written, result, list(items)),
+                    partial(_pairs_written, before_d55(result), list(items))
+                    if missing == "pairwise" else None)
 
-    def write() -> AnalysisRun:
-        table = result.tables[0]
-        report = _table_report(result)
-        return AnalysisRun(
-            "batch_correlation", result.title, report, None, result,
-            summary=result.title, guide="\n".join(result.warnings),
-            warnings=tuple(result.warnings),
-            earlier=report.replace("\t".join(table.columns), "\t".join(COLUMNS_BEFORE_D41))
-            .replace(f"; {INDIVIDUAL}.", "."),
-            tables=(ResultTable(table.title, table.columns, table.rows),),
-            inputs={"items": list(items), "method": method, "adjust": adjust,
-                    "seed": result.inputs["seed"], "resamples": result.inputs["resamples"]})
 
-    return _written(write)
+def _pairs_written(result, items: list[str]) -> AnalysisRun:
+    from multiple_comparisons import INDIVIDUAL
+    from variable_tables import COLUMNS_BEFORE_D41, before_d55
+
+    table, given = result.tables[0], result.inputs
+    before = _table_report(before_d55(result)) if given.get("missing") != "listwise" else ""
+    return AnalysisRun(
+        "batch_correlation", result.title, _table_report(result), None, result,
+        summary=result.title, guide="\n".join(result.warnings),
+        warnings=tuple(result.warnings),
+        earlier=before.replace("\t".join(table.columns), "\t".join(COLUMNS_BEFORE_D41))
+        .replace(f"; {INDIVIDUAL}.", "."),
+        tables=tuple(ResultTable(x.title, x.columns, x.rows) for x in result.tables),
+        inputs={"items": items, "method": given["method"], "adjust": given["adjust"],
+                **({"missing": given["missing"]} if "missing" in given else {}),
+                "seed": given["seed"], "resamples": given["resamples"]})
 
 
 def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered",

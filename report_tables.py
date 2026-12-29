@@ -24,6 +24,7 @@ import re
 GAPS = ("\t", " | ")
 DASH = "–"
 LEVELS = ((0.001, "***"), (0.01, "**"), (0.05, "*"))
+DESCRIBED = ("Variable", "n", "M", "SD")        # the second table of a correlation table (D55)
 # The eigenvalues of a factor analysis are the one table without heads.
 EIGENVALUES = ("Component", "Eigenvalue", "Simulated 95th percentile")
 # What a regression says of itself: "Multiple linear regression: y ~ a + b".
@@ -132,6 +133,14 @@ class Triangle:
     cells: dict                       # {(row, column): (coefficient, "**")}
     levels: tuple[tuple[float, str], ...] = ()       # the levels in the table, * first
     n: tuple[int, ...] = ()           # the smallest and the largest number of pairs
+    # n, M and SD of each variable, as the engine wrote them (docs D55).
+    described: tuple[tuple[str, str, str], ...] = ()
+
+    @property
+    def one_n(self) -> bool:
+        """Whether every mean and every correlation is of the same number of
+        people, so that one N says it for the whole table."""
+        return len({*map(str, self.n), *(row[0] for row in self.described)}) == 1
 
 
 def _level(p: float | None) -> str:
@@ -174,16 +183,24 @@ def triangle(method: str, tables, quantities=()) -> Triangle | None:
         cells[names.index(y), names.index(x)] = coefficient, _level(p)
     counts = [int(row[2]) for row in rows if row[2].isdigit()]
     used = {stars for _, stars in cells.values()}
+    own = {str(row[0]): tuple(map(str, row[1:])) for other in tables[1:]
+           if tuple(other.columns) == DESCRIBED for row in other.rows}
     return Triangle(names, cells, tuple(level for level in reversed(LEVELS) if level[1] in used),
-                    (min(counts), max(counts)) if counts else ())
+                    (min(counts), max(counts)) if counts else (),
+                    tuple(own[name] for name in names) if set(names) <= set(own) else ())
 
 
 def written(found: Triangle, *, title: str, head: str, number: str = "{}",
-            note: str = "") -> ReportTable:
-    """The triangle as a table: ``1. stress | –``, ``2. exam | -0.16* | –``."""
+            note: str = "", described: tuple[str, ...] = ()) -> ReportTable:
+    """The triangle as a table: ``1. stress | –``, ``2. exam | -0.16* | –``.
+    ``described``: the heads of n, M and SD, which then stand between the name
+    and the coefficients (APA 7, Table 7.10); n is left out where one N is
+    said for the whole table."""
     size = range(len(found.names))
+    first = 1 if found.one_n else 0
+    shown = described[first:] if found.described else ()
     return ReportTable(
-        title, (head, *(number.format(i + 1) for i in size)),
-        tuple((f"{i + 1}. {found.names[i]}",
+        title, (head, *shown, *(number.format(i + 1) for i in size)),
+        tuple((f"{i + 1}. {found.names[i]}", *(found.described[i][first:] if shown else ()),
                *("".join(found.cells.get((i, j), ("—", ""))) if j < i else DASH if j == i else ""
                  for j in size)) for i in size), note)
