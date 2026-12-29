@@ -43,6 +43,9 @@
  ],
  "judged": [
   {"page": 20, "kind": "font_size", "place": "text", "value": 10, "verdict": "wrong", "why": "the size of the references at the foot of the page; the list above had overlooked it"},
-  {"page": 20, "kind": "line_spacing", "place": "text", "value": 1, "verdict": "wrong", "why": "the same sentence"}
+  {"page": 20, "kind": "line_spacing", "place": "text", "value": 1, "verdict": "wrong", "why": "the same sentence"},
+  {"page": 20, "kind": "font_size", "place": "footnotes", "value": 10, "verdict": "right", "why": "the references at the foot of the page"},
+  {"page": 20, "kind": "font", "place": "footnotes", "value": ["Times New Roman"], "verdict": "right", "why": "the same sentence"},
+  {"page": 20, "kind": "line_spacing", "place": "footnotes", "value": 1, "verdict": "right", "why": "the same sentence"}
  ]
 }

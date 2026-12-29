@@ -28,7 +28,7 @@ from requirement_rules import (
     PARTS_OF_A_WORK, RECOMMENDED, REQUIRED, UNCERTAIN, Rule, Source, checked_value, plain,
 )
 
-READER = 2                      # changes when the same text gives other proposals
+READER = 3                      # changes when the same text gives other proposals
 MOST_WORDS = 900                # a longer sentence is shown up to here, round the value
 
 _FOLD = str.maketrans("āčēģīķļņōŗšūžё", "acegiklnorsuzе")
@@ -238,7 +238,7 @@ def _over_the_page(segments: list) -> dict[int, str]:
 
 
 # ----------------------------------------------------------------- numbers
-_NUM = r"(\d{1,4}(?:[.,]\d{1,3})?)"
+_NUM = r"(\d{1,4}(?:[.,]\d{1,3}|[½¼¾])?)"
 _WORD_NUMBERS = {
     "zero": 0, "nulle": 0, "no": 0, "ноль": 0,
     "one": 1, "single": 1, "viens": 1, "vienu": 1, "viena": 1, "vienam": 1, "один": 1, "одним": 1,
@@ -248,6 +248,12 @@ _WORD_NUMBERS = {
     "three": 3, "tris": 3, "trim": 3, "triju": 3, "tris-": 3, "три": 3, "тремя": 3, "трех": 3,
     "four": 4, "cetri": 4, "cetriem": 4, "четыре": 4, "четырьмя": 4,
 }
+# The least number of sources or people is often written in words.
+_TENS = {word: number for number, words in {
+    10: "ten desmit desmitiem десять десяти", 12: "twelve divpadsmit двенадцать двенадцати", 15: "fifteen piecpadsmit пятнадцать пятнадцати",
+    20: "twenty divdesmit двадцать двадцати", 25: "twenty-five", 30: "thirty trisdesmit тридцать тридцати", 40: "forty cetrdesmit сорок сорока",
+    50: "fifty piecdesmit пятьдесят пятидесяти", 60: "sixty sesdesmit шестьдесят шестидесяти", 100: "hundred simts simtu сто ста"}.items()
+    for word in words.split()}
 _FEW = r"(\d|" + "|".join(sorted(map(re.escape, _WORD_NUMBERS), key=len, reverse=True)) + r")"
 _UNITS = {"mm": 1.0, "мм": 1.0, "cm": 10.0, "см": 10.0, "in": 25.4, "inch": 25.4, "inches": 25.4,
           "″": 25.4, '"': 25.4, "дюйм": 25.4, "дюйма": 25.4, "дюймов": 25.4, "collas": 25.4,
@@ -256,7 +262,7 @@ _LENGTH = r"(mm|cm|мм|см|inch(?:es)?|in\b|″|\"|дюйм(?:а|ов)?|colla[
 
 
 def _value(text: str) -> float:
-    number = float(text.replace(",", "."))
+    number = float(text.replace(",", ".").replace("½", ".5").replace("¼", ".25").replace("¾", ".75"))
     return int(number) if number.is_integer() else number
 
 
@@ -295,7 +301,7 @@ _BOTH = re.compile(r"(?:ne mazak\w*(?: ka| par)?|vismaz|(?:no|not) (?:less|small
                    r"(?:no|not) (?:more|larger|greater) than|at most|не более|не больше)\s+" + _NUM)
 
 
-def _relation(folded: str, start: int, end: int) -> str:
+def _relation(folded: str, start: int, end: int, up_to: bool = True) -> str:
     """Whether the number at ``start`` is a least or a greatest one."""
     # Only as far as the number before it: "not more than 14 (10 is advised)".
     before, after = re.split(r"\d", folded[max(0, start - 48):start])[-1], folded[end:end + 26]
@@ -311,7 +317,7 @@ def _relation(folded: str, start: int, end: int) -> str:
         return AT_MOST
     # "Up to 850 signs"; "from 40 to 60" is a range and was read as one, and
     # "reduced to 10 pt" is what it is reduced to.
-    if not re.search(r"\b(?:samazin|reduc|decreas|lower|уменьш|сниз)\w*", before) and re.search(r"(?:^|[^\d\s]\s*)\b(?:lidz|до)\s+$", before) and not re.search(
+    if up_to and not re.search(r"\b(?:samazin|reduc|decreas|lower|уменьш|сниз)\w*", before) and re.search(r"(?:^|[^\d\s]\s*)\b(?:lidz|до)\s+$", before) and not re.search(
             r"\b(?:no|от|с)\s+\d[\d.,]*\s*\w*\s*(?:lidz|до)\s+$", folded[max(0, start - 30):start]):
         return AT_MOST
     return IS
@@ -336,7 +342,7 @@ _ABOUT = (          # looked for in this order; the nearest to the value counts
     ("headings", re.compile(r"virsrakst|(?:apaks)?nodal\w* nosaukum|dal\w* nosaukum|"
                             r"\bheadings?\b|section titles?|chapter titles?|заголов|"
                             r"назван\w* (?:глав|раздел)")),
-    ("footnotes", re.compile(r"zem (?:tabul|attel)\w*(?: un \w+)? (?:\w+ ){0,3}(?:datu )?avot|zemsvitr|\bvere[ms]?\b|footnote|endnote|сноск|"
+    ("footnotes", re.compile(r"atsaucu tekst|zem (?:tabul|attel)\w*(?: un \w+)? (?:\w+ ){0,3}(?:datu )?avot|zemsvitr|\bvere[ms]?\b|footnote|endnote|сноск|"
                              r"piezim\w* zem|table notes?|примечан")),
     ("references", re.compile(r"(?:literatur\w*|avotu)(?: un \w+)? sarakst|bibliogr|viena avota|"
                               r"reference list|list of references|\breferences section|"
@@ -437,6 +443,9 @@ def _listed(folded: str, begin: int, start: int) -> list[str]:
             if b > last:
                 continue
             between = folded[b:last]
+            if name in ("tables", "figures") and "captions" in places and len(between) < 20:
+                last = a                    # "gan tabulas, gan attēla virsrakstu": the titles of both
+                continue
             if len(between) > 44 or not re.search(r",| (?:un|and|и|or|vai|или) ", between) or re.search(r"[;:.]|\d", between):
                 break
         places.append(name)
@@ -450,7 +459,7 @@ _WORK_WORDS = (
     ("doctoral", r"promocij|doktor|doctoral|\bphd\b|докторск|кандидатск"),
     ("qualification", r"kvalifikacij|diplomdarb|qualification paper|diploma (?:paper|thes)|"
                       r"квалификацион|дипломн"),
-    ("course", r"\bkursa darb|\bstudiju darb|referat|course paper|term paper|курсов"),
+    ("course", r"\bkursa darb|\bstudiju (?:darb|projekt)|referat|course paper|term paper|курсов"),
     ("article", r"\brakst(?:s|a|am|u|os)?\b zurnal|\barticles?\b|\bmanuscripts?\b|статьи"),
 )
 
@@ -532,8 +541,9 @@ _EXCEPT = re.compile(r"(?:\b(?:iznemot|iznemum\w*|except(?:ion\w*|ing)?|unless|o
                      r"\b(?:bez pielikum\w*|ne(?:ie)?skaitot (?:(?!, (?:\w+ ){0,3}?(?:bakalaur|magistr|kvalifik|kurs|promoc))[^.;)\d])*|(?:without|excluding|exclusive of|not (?:including|counting)) (?:the |any )?"
                      r"(?:appendi|reference|bibliograph|table|figure|title|cover|list|abstract)[^.;)]*|"
                      r"без приложени\w*|без (?:уч[её]та|списка) [^.;)]*|не (?:считая|включая) [^.;)]*)")
-_COUNTED_WITH = re.compile(r"\b(?:ieskaitot|ietverot|including|включая)\b [^.;,)]*|"
-                           r"\b(?:no (?:kuriem|kuram|tiem|tam)|of (?:which|these|them)|из (?:них|которых))\b [^.;]*|\b(?:ar|bez|with|without|с|без) (?:atstarp|interval|spaces|пробел)\w*")
+_COUNTED_WITH = re.compile(r"\b(?:ieskaitot|ietverot|including|включая)\b [^.;,)]*|\b\w+ (?:included|excluded|ieskaitot|neskaitot)\b|"
+                           r"(?:(?<=, )[^.;,]*)?\b(?:no (?:kuriem|kuram|tiem|tam)|taja skaita|tostarp|of (?:which|these|them)|из (?:них|которых)|"
+                           r"в том числе)\b [^.;]*|\b(?:ar|bez|with|without|с|без) (?:atstarp|interval|spaces|пробел)\w*")
 _GOES_ON = re.compile(r"^(?:iznemum|iznemot|exception|unless|исключени)")
 # "Portrait, but wide tables may be set across": an exception of its own.
 _BUT = re.compile(r"[,;] (?:tacu|bet|tomer|but|however|yet|although|но|однако|хотя) [^;.]*")
@@ -541,6 +551,8 @@ _OTHER_PAGES = re.compile(r"\b(?:lielak|cit|larger|other|bigger|друг|бол�
 _ALSO_LESS = re.compile(r"\b(?:var but (?:ari )?(?:mazak|lielak|citad)\w*|"
                         r"(?:may|can) be (?:smaller|fewer|less|larger|different)|"
                         r"(?:может|могут) быть (?:меньше|больше|друг\w+))\b")
+_NOT_COUNTED = re.compile(r"\b(?:ne(?:ie)?skaita|neietver|neieklauj|netiek (?:ie)?skaitit|(?:is|are) not (?:counted|included)|(?:do|does) not (?:include|count)|"
+                          r"не (?:входят|входит|включа\w+|учитыва\w+))\w*\b")
 _ENOUGH = re.compile(r"\b(?:pietiek|pietiks|pietiekam|(?:is|are) (?:enough|sufficient)|suffices?|достаточно|хватит)\b")
 # Rules with a least number, to which a later sentence can make an exception.
 _WITH_A_LEAST = frozenset(("minimum_sample", "minimum_sources", "length", "length_words", "length_signs"))
@@ -556,9 +568,9 @@ _STATED = re.compile(
     r"izmantojam\w*|noforme\w*|izvieto|novieto|ievieto|numure\w*|veido|atstaj\w*|sniedz|pievieno|"
     r"ieklauj|liek\w*|izlidzin\w*|centre\w*|orient\w*|sak|tiek|ietur\w*|ievero\w*|sagatavo|iesniedz|"
     r"glaba\w*|dzes\w*|anonimize\w*|paraksta|signs?|хран\w+|удаля\w+|подписыва\w+|"
-    r"use|set|report\w*|state|give|include|provide|indicate|describe|specify|place[ds]?|number(?:ed)?|"
+    r"use|choose|select|izvel\w*|выбира\w+|set|report\w*|state|give|include|provide|indicate|describe|specify|place[ds]?|number(?:ed)?|"
     r"type[ds]?|write|leave|keep|format(?:ted)?|submit|follow|put|align(?:ed)?|justif\w+|cite|"
-    r"(?:is|are) (?:\w+ )?(?:typed|placed|numbered|used|set|given|written|reported|printed|presented|kept|stored|deleted|obtained|"
+    r"(?:is|are) (?:\w+ )?(?:typed|placed|numbered|used|set|given|written|reported|printed|presented|kept|stored|deleted|obtained|accompanied|described|rounded|"
     r"signed|shown|mentioned|cited)|"
     r"указыва\w*|привод\w*|оформля\w*|печата\w*|располага\w*|набира\w*|использу\w*|нумеру\w*|"
     r"помеща\w*|став\w*|выравнива\w*|применя\w*|оставля\w*|включа\w*|пишут\w*|описыва\w*|"
@@ -587,13 +599,15 @@ def _tone(statement: Statement, kind: str, start: int, end: int, relation: str =
     exceptions += [later for place, later in enumerate(statement.after)
                    if kind in _WITH_A_LEAST and _ALSO_LESS.search(look(later))
                    or not place and _GOES_ON.search(look(later))
+                   or not place and kind.startswith("length") and _NOT_COUNTED.search(look(later))
                    or not place and kind in ("page_size", "orientation") and _OTHER_PAGES.search(look(later))]
     if kind in _WITH_A_LEAST:           # "at least 25; for a pilot study 10 are enough"
-        exceptions += [text[m.start():m.end()].strip(" ,;") for m in re.finditer(r"[^;]+", folded)
-                       if m.start() > end and (_ALSO_LESS.search(m[0]) or _ENOUGH.search(m[0]))]
+        exceptions += [text[m.start():m.end()].strip(" ,;") for m in re.finditer(r"[^;,]+(?:,(?! )[^;,]+)*", folded)
+                       if m.start() > end and (_ALSO_LESS.search(m[0]) or _ENOUGH.search(m[0]) or _NOT_COUNTED.search(m[0]) or
+                                               kind == "minimum_sample" and dict(_MODALS)[OPTIONAL].search(m[0]) and re.search(r"\d", m[0]))]
     may = dict(_MODALS)[OPTIONAL]
     exceptions += [text[m.start():m.end()].strip(" ,;") for m in _BUT.finditer(folded, end)
-                   if (kind in _PAGE_KINDS or kind in _WITH_A_LEAST) and may.search(m[0])]
+                   if (kind in _PAGE_KINDS or kind in _WITH_A_LEAST) and may.search(m[0]) or kind == "figure_colours"]
     hedges = [text[m.start():m.end()] for m in _HEDGES.finditer(folded, begin, stop)]
     if kind in _WITH_A_LEAST:
         hedges += [text[m.start():m.end()].strip() for m in _COUNTED_WITH.finditer(folded, begin, stop)]
@@ -609,6 +623,8 @@ def _tone(statement: Statement, kind: str, start: int, end: int, relation: str =
     # the next comma: "two decimals, for p three may be given".
     comma = re.search(r"[,;(–—]", folded[end:stop])
     until = end + comma.start() if comma else stop
+    brackets = [m.span() for m in re.finditer(r"\([^()]*\)", folded) if not m.start() <= start < m.end()]
+    marks = [mark for mark in marks if not any(a < mark[0] < b for a, b in brackets)]
     before = [mark for mark in marks if start <= mark[0] < end] or [mark for mark in marks if begin <= mark[0] < start]
     behind = [mark for mark in marks if start <= mark[0] < until]
     if before or behind:
@@ -617,7 +633,10 @@ def _tone(statement: Statement, kind: str, start: int, end: int, relation: str =
             strength = REQUIRED             # "may have up to 6,000 words" sets a limit
         if strength != RECOMMENDED and _IF_POSSIBLE.search(folded, begin, stop):
             strength = RECOMMENDED
-    example = [m.start() for m in _FOR_EXAMPLE.finditer(folded, begin, stop)]
+    example = [m.start() for m in _FOR_EXAMPLE.finditer(folded, begin, stop)
+               # "a font such as Arial in a size between 10 and 12": the font is the example
+               if kind != "font_size" or not m[0].startswith(("such", "for", "e.g", "piem.", "piemeram", "напр")) or
+               not re.search(r"\bsize\b|izmer|lielum|кегл|размер", folded[m.end():start])]
     if any(place < start and not any(place < mark[0] < start for mark in marks)
            for place in example) or _FOR_EXAMPLE.search(
             look(statement.heading.rsplit(" / ", 1)[-1])):
@@ -653,7 +672,8 @@ def _label(folded: str, start: int) -> bool:
     """A value behind its name: "Font size: 12", "malas – 30 mm", "burtu
     lielums ir 12", "from the left 3 cm, from the right – 2 cm"."""
     return bool(re.search(r"(?:[:–—=|-]|\b(?:ir|is|are|составля\w+|рав\w+))\s*(?:\w+\s+){0,3}$",
-                          folded[:start])) or len(folded) < 90 or bool(re.search(r"\w\W{0,3}\s[–—-]\s", folded))
+                          folded[:start])) or len(folded) < 90 or bool(
+                              re.search(r"\w\W{0,3}\s[–—-]\s", folded) or re.search(r"\w:\s", folded[:start]))
 
 
 def _governed(folded: str, conditions: list[str], start: int) -> bool:
@@ -725,8 +745,9 @@ _SPACED = re.compile(r"\bpirm\w+ rind|first line|atstarp|attalum|spac(?:e|ing)|i
 _SIZE_WORD = re.compile(r"font|typeface|srift|burt|simbol|\bsize|izmer|lielum|type size|шрифт|гарнитур|кегл|"
                         r"размер|символ|" + "|".join(re.escape(name.lower()) for name in _FONT_NAMES))
 _SIZES = (
+    re.compile(r"(?:between|starp|от|no)\s+" + _NUM + r"\s+(?:and|un|и|до|lidz)\s+(\d{1,2})[\s-]*(?:pt\b|pts\b|points?\b|punkt\w*|пт\b|пункт\w*)"),
     re.compile(_NUM + r"(?:\s*(?:[–-]|or|vai|или)\s*(\d{1,2}))?[\s-]*(?:pt\b|pts\b|points?\b|punkt\w*|пт\b|пункт\w*|"
-               r"кегл\w*)"),
+               r"(?:(?:м|ым|го|й) )?кегл\w*)"),
     re.compile(r"(?:font size|type size|\bsize|izmer\w*|lielum\w*|кегл\w*|размер\w*)"
                r"(?: \w+){0,6}?\W{1,4}(?:ir |is |of |ar |be )?(?:\(?font size\)?\W*)?" + _NUM +
                r"(?:\s*(?:[–-]|or|vai|или)\s*(\d{1,2}))?(?!\d|\s*(?:mm|cm|мм|см|%|x|×|reiz))"),
@@ -788,7 +809,7 @@ _LINES = re.compile(
     r"rind\w* (?:interval|atstarp|attalum)\w*|line[- ]?spac\w*|spac(?:ed|ing)\b|interval\w*|"
     r"\batstarp[iu]\b|межстрочн\w*|интервал\w*|между строк\w*")
 _SPACING_WORDS = {
-    r"vienkars\w*|vienu interval\w*|viena interval\w*|\bsingle|одинарн\w*|один интервал|"
+    r"(?<=rindstarpa – )vien\w*|(?<=rindstarpa - )vien\w*|vienkars\w*|vienu interval\w*|viena interval\w*|\bsingle|одинарн\w*|один интервал|"
     r"через один|одного интервала": 1,
     r"pusotr\w*|one[- ]and[- ]a[- ]half|полутор\w*|полтора": 1.5,
     r"dubult\w*|divkars\w*|\bdouble|двойн\w*|два интервала|через два": 2,
@@ -855,7 +876,7 @@ _SIDES = {
 }
 _SIDE = re.compile("|".join(f"(?P<{name}>{pattern})" for name, pattern in _SIDES.items()))
 _MARGIN_WORD = re.compile(r"\bmal(?:a|as|am|u|ai)\b|\blauk(?:i|iem|us|u)\b|\bmargins?\b|\bпол(?:я|ей|ям|е|ю|ями)\b|brivu laukumu|"
-                          r"atkap\w* no|отступ\w* от кра|(?:neaizpildit|briv|balt|tuks)\w* (?:\w+ ){0,3}josl\w*")
+                          r"atkap\w* no|отступ\w* от кра|(?:mm|cm) no (?:\w+ ){0,2}pus(?:es|em)\b|(?:mm|cm|inch(?:es)?|in) from the (?:left|right|top|bottom)\b|(?:neaizpildit|briv|balt|tuks)\w* (?:\w+ ){0,3}josl\w*")
 # Distances from the edge that are no margins of the page.
 _NO_MARGIN = re.compile(r"uzskaitijum|simbol|\baizzim|\bbullet|\brindas\b|\brindin|hanging|pakart|rasejum|\bramis|\bramj|\bframe|"
                         r"\bkod(?:a|u|s)?\b|\bcode\b|чертеж|рамк|маркер|перечислен|\blimenis\b|\bindent")
@@ -951,8 +972,8 @@ def _near(a: re.Match, b: re.Match) -> bool:
 
 _PARAGRAPH_START = re.compile(
     r"rindkop\w*[^.;]{0,40}? atkap\w*|(?:pirmas|1\.) rindas? atkap\w*|atkap\w*(?: \w+){0,3} (?:rindkop|"
-    r"pirm\w+ rind)\w*|jaun\w+ rindkop\w*|first[- ]line|paragraph indent\w*|indent\w*(?: \w+){0,5} "
-    r"paragraph\w*|paragraphs?(?: \w+){0,4} indent\w*|абзацн\w* отступ\w*|отступ\w* (?:первой строки|абзац\w*)|"
+    r"pirm\w+ rind)\w*|jaun\w+ rindkop\w*|first[- ]line|paragraph indent\w*|indent\w*(?: [\w-]+){0,5} "
+    r"paragraph\w*|paragraphs?(?: [\w-]+){0,5} indent\w*|абзацн\w* отступ\w*|отступ\w* (?:первой строки|абзац\w*)|"
     r"абзац\w*(?: \w+){0,4} отступ\w*|"
     r"красн\w+ строк\w*")
 
@@ -968,11 +989,13 @@ def _first_line(s: Statement) -> Iterator[Found]:
         for m in sorted(lengths, key=lambda m: (begin + m.end() <= word.start(), m.start())):
             low = _millimetres(m[1], m[3])
             text = (s.looked or s.text)[begin + m.start():begin + m.end()]
-            if not 2 <= low <= 25:
+            if not 2 <= low <= 25 or re.search(r"\b(?:hanging|pakar\w*|висяч\w*)\W{1,3}(?:ir |of )?$", s.folded[:begin + m.start()]):
                 continue
             high = _millimetres(m[2], m[3]) if m[2] else low
+            ahead = [name for _, _, name in _places_in(s.folded, 0, begin + m.start()) if name != "text"]
             yield Found("first_line", begin + m.start(), begin + m.end(),
-                        BETWEEN if high > low else IS, [low, high] if high > low else low, text)
+                        BETWEEN if high > low else IS, [low, high] if high > low else low, text,
+                        "" if ahead or re.search(r"\bitem|punkt\w* (?:uz|sa)|\bcode\b", s.folded) else "text")
             return
         if re.search(r"\b(?:bez|without|no|без|nav)\b(?: \w+){0,2} (?:atkap|indent|отступ|абзацн)|\bnot (?:be )?indent",
                      s.folded[begin:stop]) and not re.search(r"kluda|mistake|error|ошибк", s.folded):
@@ -1013,7 +1036,7 @@ _alignment = _choices("alignment", {
 }, unless=r"virsrakst\w*[^.;]{0,60}(?:izlidzin|lidzin|justif)|heading[^.;]{0,40}(?:justif|align)|"
           r"заголов\w*[^.;]{0,40}выр")
 _page_size = _choices("page_size", {"a4": r"\ba\s?4\b|\bа4\b", "a5": r"\ba\s?5\b|\bа5\b",
-                                    "letter": r"\bus letter\b|\bletter(?:[- ]size|\s*\(?8[.,]5| paper| format)|8[.,]5\s*[x×]\s*11"},
+                                    "letter": r"\bus letter\b|\bletter(?:[- ]size|\s*\(?8[.,]5| paper| format)|8(?:[.,]5|½)\s*[x×]\s*11"},
                       r"format|lap|paper|page|size|sheet|print|лист|бумаг|формат|страниц", "whole",
                       r"pielikum\w* .*a3|poster|plakat")
 _orientation = _choices("orientation", {
@@ -1024,11 +1047,11 @@ _orientation = _choices("orientation", {
 _PAGES = re.compile(
     r"(?:lappus\w*|lapas?|lapu)(?: \w+){0,4} (?:numur|numerac)\w*|numur\w*(?: \w+){0,3} (?:lappus|lap[aue])\w*|"
     r"numeracij\w*[^.;]{0,30}lappus\w*|page numbers?|paginat\w*|number\w* (?:the |all )?pages|"
-    r"pages?(?: \w+){0,3} number\w*|номер\w* страниц\w*|страниц\w*(?: \w+){0,3} (?:пронумеров|нумеру|номер)\w*|"
+    r"pages?(?: \w+){0,8} number\w*|номер\w* страниц\w*|страниц\w*(?: \w+){0,3} (?:пронумеров|нумеру|нумерац|номер)\w*|"
     r"нумерац\w* страниц\w*|\blapas numur\w*")
 _DOWN, _UP = re.compile(r"apaks(?!nod)\w*|\blej\w*|bottom|lower|footer|foot of|нижн\w*|снизу|внизу"), \
     re.compile(r"augs\w*|\btop\b|upper|header|верхн\w*|вверху|сверху")
-_MIDDLE, _RIGHT, _LEFT = re.compile(r"\bvid(?:u|us|a|ū)?\b|centr\w*|middle|центр\w*|посередин\w*|середин\w*"), \
+_MIDDLE, _RIGHT, _LEFT = re.compile(r"\bvid(?:u|us|a|ū)?\b|cent(?:er|r)\w*|middle|центр\w*|посередин\w*|середин\w*"), \
     re.compile(r"\blab(?:a|aja|ajam|as|o|ajā)\b|right|прав\w*"), re.compile(r"kreis\w*|\bleft|лев\w*")
 
 
@@ -1053,8 +1076,9 @@ def _page_number(s: Statement) -> Iterator[Found]:
               if (found := pattern.search(clause))]
     value = f"{'bottom' if down else 'top'}_{min(across)[1]}" if (down or up) and across and \
         not (down and up) else None
-    if value is None and re.search(r"\d ?(?:mm|cm|мм|см)\b", s.folded):
-        return
+    if value is None and (re.search(r"\d ?(?:mm|cm|мм|см)\b|romies|\broman\b|римск", s.folded) or not re.search(
+            r"numure|numurej|numerac|numbered|numbering|paginat|нумеру|нумерац", s.folded)):
+        return                              # "give the number of the page": of a reference
     yield Found("page_number", m.start(), m.end(), IS, value,
                 (s.looked or s.text)[m.start():m.end()], "whole")
 
@@ -1072,6 +1096,10 @@ def _decimals(s: Statement) -> Iterator[Found]:
         rf"\b{_FEW}\s+десятичн\w*\s+(?:знак|разряд)\w*",
     )
     found = []
+    for m in re.finditer(rf"\b{_FEW} (?:or|to|vai|lidz|или|–|-) {_FEW}[- ](?:decimal|cipar|zim|знак|цифр|десятичн)\w*", s.folded):
+        low, high = _few(m[1]), _few(m[2])
+        if None not in (low, high) and low < high:      # "two or three decimals"
+            found.append((m.start(), m.end(), [low, high]))
     for pattern in patterns:
         for m in re.finditer(pattern, s.folded):
             number = _few(m[1])
@@ -1081,13 +1109,13 @@ def _decimals(s: Statement) -> Iterator[Found]:
                          ("simtdal", 2), ("tukstosdal", 3)):
         if m := re.search(rf"(?:до|to the(?: nearest)?|lidz|из?) {word}\w*", s.folded):
             found.append((m.start(), m.end(), number))
-    for start, end, number in sorted(found):
+    for start, end, number in sorted(found, key=lambda one: one[:2]):
         begin, _ = _clause(s.folded, start, end)
         near = s.folded[max(begin, start - 60):end] + re.split(
             r"[,;]| (?:and|un|и|bet|but|но|а) ", s.folded[end:end + 24])[0]
         kind = "p_decimals" if _P.search(near) and not re.search(
             r"(?:iznemot|except|кроме)", s.folded[start:end + 30]) else "decimals"
-        yield Found(kind, start, end, _relation(s.folded, start, end), number,
+        yield Found(kind, start, end, BETWEEN if isinstance(number, list) else _relation(s.folded, start, end, up_to=False), number,
                     (s.looked or s.text)[start:end],
                     "tables" if kind == "decimals" and re.search(r"tabul|\btable|таблиц", near) else "whole")
 
@@ -1098,7 +1126,7 @@ def _decimal_mark(s: Statement) -> Iterator[Found]:
                   r"\b(komat\w*|comma|запят\w*|точк\w*)[^.;]{0,30}?(?:decimal\w*|десятичн\w*|дробн\w*)|"
                   r"(?:десятичн\w*|дробн\w*)[^.;]{0,40}?(запят\w*|точк\w*)", s.folded)
     if not m or re.search(r"(?:aiz|pec|pirms) komata|decimal (?:place|digit)s?\b|(?:после|перед|до) запят", m[0]) or \
-            re.search(r"(?:after|before|of|behind|to) (?:the )?$|\d $", s.folded[:m.start()]) or \
+            re.search(r"\b(?:after|before|of|behind|to) (?:the )?$|\d $", s.folded[:m.start()]) or \
             "decimal point" in m[0] and not re.search(r"\bus(?:e|ed|ing)\b|comma", s.folded):
         return
     word = next(group for group in m.groups() if group)
@@ -1122,14 +1150,14 @@ def _leading_zero(s: Statement) -> Iterator[Found]:
 def _p_notation(s: Statement) -> Iterator[Found]:
     m = re.search(r"(?:exact|precise|preciz(?!itat)\w*|konkret\w*|точн\w*) (?:\w+ )?(?:p\b|probabilit|varbutib|"
                   r"nozimib|p-?знач|значен\w* p|уров\w* значимост)[\w-]*|"
-                  r"\bp\b[- ]?(?:vertib\w*|values?|знач\w*)[^.;]{0,30}\b(?:preciz(?!itat)\w*|exact\w*|точн\w*)|"
-                  r"(?:уров\w* значимост\w*|nozimib\w* limen\w*|significance (?:level|value)s?)[^.;]{0,30}\b(?:точн|preciz(?!itat)|exact)\w*", s.folded)
+                  r"\bnozimib\w*(?: \w+){0,2} preciz(?!itat)\w*|\bp\b[- ]?(?:vertib\w*|values?|знач\w*)[^.;]{0,30}\b(?:preciz(?!itat)\w*|exact\w*|точн\w*)|"
+                  r"(?:уров\w* значимост\w*|nozimib\w*(?: limen\w*)?|significance (?:level|value)s?)[^.;]{0,30}\b(?:точн|preciz(?!itat)|exact)\w*", s.folded)
     if m:
         yield Found("p_notation", m.start(), m.end(), IS, "exact",
                     (s.looked or s.text)[m.start():m.end()], "whole")
 
 
-_PEOPLE = r"(?:respondent|dalibniek|cilvek|person|petam\w+ person|participant|people|subject|observation|" \
+_PEOPLE = r"(?:respondent|dalibniek|cilvek|person|petam\w+ person|participant|people|subject|observation|cases?\b|" \
           r"человек|респондент|участник|испытуем|наблюден)\w*"
 
 
@@ -1141,6 +1169,8 @@ def _minimum_sample(s: Statement) -> Iterator[Found]:
         relation = _relation(s.folded, m.start(1), m.end())
         advised = re.search(r"(?:sample|group|izlas\w*|grup\w*|выборк\w*|групп\w*) (?:of |no |ar |из |в )?$", s.folded[:m.start()]) \
             and dict(_MODALS)[RECOMMENDED].search(s.folded)
+        if re.search(r"\b(?:no|neviena) \w+ (?:\w+ ){0,3}(?:less|fewer|smaller|mazak\w*) (?:than|ka|par) $", s.folded[:m.start()]):
+            relation = AT_LEAST                 # "No group may contain fewer than 20 cases"
         if relation != AT_LEAST and not advised and not re.search(r"minimal|minimum|минимальн", s.folded[:m.start()]):
             continue
         begin, stop = _clause(s.folded, m.start(), m.end())
@@ -1172,9 +1202,11 @@ def _title_place(kind: str, things: str, over: str, under: str) -> "callable":
             for m in pattern.finditer(s.folded):
                 begin, stop = _clause(s.folded, m.start(), m.end())
                 clause = s.folded[begin:stop]
-                behind = re.match(r"\W*(?:un \w+ |and \w+ )?(?:\w+ )?(?:\w+ )?(?:avot|piezim|paskaidrojum|skaidrojum|"
+                behind = not re.match(r"\W*(?:and|un|и) (?:the )?(?:\w+ )?(?:legend|caption|title|paskaidroj)\w* (?:beneath|below|under|zem)", s.folded[m.end():]) and \
+                    re.match(r"\W*(?:un \w+ |and \w+ )?(?:\w+ )?(?:\w+ )?(?:avot|piezim|paskaidrojum|skaidrojum|"
                                   r"source|notes?\b|legend|источник|примечан)", s.folded[m.end():])
-                if not title.search(clause) or behind or _NOTE_WORDS.search(s.folded[begin:m.start()]):
+                legend = kind == "figure_title" and re.search(r"\blegends? $", s.folded[begin:m.start()])
+                if not title.search(clause) or behind or not legend and _NOTE_WORDS.search(s.folded[begin:m.start()]):
                     continue
                 yield Found(kind, m.start(), m.end(), IS, value,
                             (s.looked or s.text)[m.start():m.end()])
@@ -1266,7 +1298,16 @@ def _table_borders(s: Statement) -> Iterator[Found]:
 
 
 def _figure_colours(s: Statement) -> Iterator[Found]:
+    free = re.search(r"^\W*(?:the use of |use of )?(colou?r)\b (?:is|may|can)(?! not| no)[^.;]{0,20}(?:permitted|allowed|acceptable|be used)", s.folded)
+    if free:                            # "Color is permitted, but it must be readable in black and white"
+        yield Found("figure_colours", free.start(1), free.end(1), IS, "colour", (s.looked or s.text)[free.start(1):free.end(1)], "figures")
+        return
     if not re.search(r"attel|figure|chart|graph|grafik|diagram|рисун|график|диаграмм|ilustr|image", s.folded):
+        return
+    unwanted = re.search(r"\bцвет\w*[^.;]{0,40}не (?:рекоменду|использу|допуска|применя)|colou?r[^.;]{0,30}not (?:recommended|advised)|kras\w*[^.;]{0,40}(?:nav ieteicam|neiesaka)", s.folded)
+    if unwanted:
+        yield Found("figure_colours", unwanted.start(), unwanted.end(), IS, "black_and_white",
+                    (s.looked or s.text)[unwanted.start():unwanted.end()], "figures", ("negation",))
         return
     plain_ones = re.search(r"meln\w*(?:\s?(?:un|/|-)\s?)?balt\w*|black[- ]and[- ]white|gr[ae]y ?scale|"
                            r"shades of gr[ae]y|черно[- ]?бел\w*|оттенк\w* серого|pelektonu\w*", s.folded)
@@ -1303,9 +1344,9 @@ def _table_split(s: Statement) -> Iterator[Found]:
         return
     whole = re.search(r"(?:nedrikst|nevar|jabut|ne)\w*[^.;]{0,40}(?:parsnie\w*|vien\w* lap|1 lap|dalit|sadal)\w*|"
                       r"(?:fit|kept?|be) (?:\w+ ){0,3}(?:on|to) (?:a |one |a single )?(?:single |one )?page|"
-                      r"not (?:be )?(?:split|divided|broken|continue)\w*|на одной странице|не (?:\w+ ){0,2}(?:разрыва|дел|разбива|переноси)\w*",
+                      r"not (?:be )?(?:split|divided|broken|continue)\w*|izvietojam\w* vien\w* lap\w*|на одной странице|не (?:\w+ ){0,2}(?:разрыва|дел|разбива|переноси)\w*",
                       s.folded)
-    goes_on = re.search(r"tab\w*\.? turpinajum\w*|parnes\w*[^.;]{0,30}(?:nakam|nakos|cit)\w* lap\w*|turpina\w*[^.;]{0,30}(?:nakam\w* lap|lappus)\w*|"
+    goes_on = re.search(r"tab\w*\.? turpinajum\w*|turpina\w*[^.;]{0,20}nakam\w*|parnes\w*[^.;]{0,30}(?:nakam|nakos|cit)\w* lap\w*|turpina\w*[^.;]{0,30}(?:nakam\w* lap|lappus)\w*|"
                         r"(?:run|runs|carry|carried|spill|flow|extend|continu)\w*[^.;]{0,30}(?:next|following|another) page|table \w+ \(?continued\)?|"
                         r"продолжени\w* таблиц\w*|(?:перенос\w*|продолж\w*)[^.;]{0,30}(?:следующ\w*|друг\w*) страниц\w*",
                         s.folded)
@@ -1334,7 +1375,7 @@ def _references_in_text(s: Statement) -> Iterator[Found]:
 
 _THOUSANDS = r"(\d{1,3}(?:[ ,.\u00a0]\d{3})+|\d{2,6})"
 _IN_WORDS = re.compile(_THOUSANDS + r"(?:\s*(?:[–-]|lidz|to|до|and|un|и)\s*" + _THOUSANDS + r")?\s*(?:(words?|vard\w*|слов\w*)|"
-                       r"(characters?|zim\w*|rakstzim\w*|печатн\w* знак\w*|знак\w*))\b")
+                       r"(characters?|zim\w*|rakstzim\w*|rakstu zim\w*|печатн\w* знак\w*|знак\w*))\b")
 # "The least number of words is 4500, the greatest 6000."
 _COUNTED = re.compile(r"\b(?:vardu skait\w*|word count|number of words|(?:количеств|числ)\w* слов)|"
                       r"\b(zimju skait\w*|number of characters|(?:количеств|числ)\w* знак\w*)")
@@ -1505,13 +1546,13 @@ def _parts_of_a_list(all_of_them: list[Statement], source: Source) -> list[Rule]
     """"The thesis consists of:" and its items, also over a page."""
     lists: dict[str, list[Statement]] = {}
     for one in all_of_them:
-        if one.item and one.lead and _THE_PARTS.search(look(one.lead)):
+        if one.item and one.lead and re.search(_THE_PARTS.pattern + r"|\bdarb\w*|thes[ei]s|\bpaper|\bwork\b|работ", look(one.lead)):
             lists.setdefault(one.lead, []).append(one)
     rules = []
     for lead, run in lists.items():
         named = [next((name for name, pattern in _PART.items() if pattern.match(re.sub(r"^\W*(?:\d+\W*)?", "", one.folded))), "")
                  for one in run]
-        if len(named := list(dict.fromkeys(filter(None, named)))) >= 5:
+        if len(named := list(dict.fromkeys(filter(None, named)))) >= (5 if _THE_PARTS.search(look(lead)) else 6):
             rules.append(_from_a_list(run, lead, named, source))
     return rules
 
@@ -1539,10 +1580,10 @@ def _from_a_list(run: list[Statement], lead: str, named: list[str], source: Sour
 # Kinds without a value: the sentence has to be about them and to ask for something.
 _ASKED = {
     "headings": (r"virsrakst\w*|nodal\w* nosaukum\w*|\bheadings?\b|заголов\w*",
-                 r"trekn(?:rakst|\w* druk)|\bbold|liel\w* burt|capital|upper ?case|numur|number|jaun\w* lap|new page|centr|"
+                 r"trekn(?:rakst|\w* druk)|\bbold|liel\w* burt|capital|upper ?case|numur|number|jaun\w* lap|new page|cent(?:er|r)|"
                  r"kreis|punkt\w* neliek|full stop|полужирн|прописн|нумер|новой страниц|точк\w* (?:в конце )?не став|italic|slipr|курсив"),
     "descriptives": (r"aprakstos\w* statistik\w*|videj\w* (?:aritmetisk|vertib)\w*|standartnovirz\w*|descriptive statistics|"
-                     r"means? (?:and|,) (?:the )?standard deviations?|\bm\b[ ,()=.\w]{0,14}\bsd\b|описательн\w* статистик\w*|"
+                     r"means?(?: \w+){0,2}?(?: and| with| plus| ±) (?:the |their )?standard deviations?|\bm\b[ ,()=.\w]{0,14}\bsd\b|описательн\w* статистик\w*|"
                      r"средн\w*[^.;]{0,40}отклонени\w*", ""),
     "effect_size": (r"efekta (?:lielum|izmer|stiprum|apjom)\w*|effect sizes?|(?:размер|величин)\w* эффект\w*|cohen[’'´]?s d", ""),
     "confidence_interval": (r"ticamibas interval\w*|confidence intervals?|\b95 ?% (?:cis?|ti)\b|доверительн\w* интервал\w*", ""),
@@ -1552,35 +1593,36 @@ _ASKED = {
     "assumptions": (r"normal\w* sadalijum\w*|sadalijum\w* (?:normalit|atbilst)\w*|normalitat\w*|(?:statistical |test )?assumptions?|"
                     r"normality|homogeneity|homoscedastic\w*|нормальност\w*|предпосыл\w*|допущени\w*", ""),
     "reliability": (r"kron?baha?\w*|iekse\w* saskan\w*|drosum\w* (?:radit|koeficient)\w*|ticamibas (?:radit|koeficient)\w*|"
-                    r"psihometrisk\w*|cronbach\w*|internal consistency|\breliability\b|psychometric\w*|кронбах\w*|"
+                    r"psihometrisk\w*|cronbach\w*|internal consistency|\breliability\b|psychometric\w*|\b(?:alpha|omega)\b[^.;]{0,60}\bscales?\b|кронбах\w*|"
                     r"надежност\w*|внутренн\w* согласованност\w*|психометрическ\w*", ""),
     "software": (r"\b(?:apstrades|aprekin\w*|statistik\w*|dator) ?program\w*|\b(?:izmantot|lietot)\w* program\w*|\bprogramm\w* (?:nosaukum|versij)\w*|"
                  r"(?:назван|верси)\w* программ\w*|программ\w* и (?:ее )?верси\w*|\bspss\b|\bjasp\b|\bjamovi\b|\bstata\b|"
-                 r"(?:statistical )?software|статистическ\w* (?:программ|пакет)\w*|программн\w* (?:обеспечени|пакет)\w*", ""),
+                 r"\bar kad\w+ program\w*|(?:statistical )?software|statistical (?:package|program)\w*|"
+                 r"статистическ\w* (?:программ|пакет)\w*|программн\w* (?:обеспечени|пакет)\w*", ""),
     "ethics_approval": (r"etikas (?:komitej|komisij|atlauj)\w*|ethic\w* (?:committee|board|commission|approval|review|clearance)\w*|"
                         r"institutional review board|\birb\b|этическ\w* (?:комитет|комисси|экспертиз)\w*", ""),
-    "informed_consent": (r"informet\w* (?:rakstisk\w* )?piekrisan\w*|(?:respondent|dalibniek|vecak)\w* (?:\w+ )?piekrisan\w*|piekrisan\w* (?:veidlap|form)\w*|"
+    "informed_consent": (r"согласи\w* на участие|piekrisan\w* (?:piedaliti|dalib)\w*|consent to (?:take part|participat)\w*|informet\w* (?:rakstisk\w* )?piekrisan\w*|(?:respondent|dalibniek|vecak)\w* (?:\w+ )?piekrisan\w*|piekrisan\w* (?:veidlap|form)\w*|"
                          r"rakstisk\w* piekrisan\w*|informed[^.;]{0,30}\bconsent|(?:written )?consent (?:form|of (?:the|their|his|her|all) \w+)|"
                          r"\b(?:give|gives|obtain|sign)\w* (?:their |written |the )*consent|согласи\w* (?:участник|респондент|испытуем|родител)\w*|"
                          r"информированн\w* согласи\w*", ""),
-    "personal_data": (r"personas dat\w*|personiga?s? dat\w*|sensitiv\w* (?:vai \w+ )?dat\w*|anonim\w*|konfidencial\w*|personal data|"
+    "personal_data": (r"person(?:as|u) dat\w*|datu aizsardzib\w*|data protection|защит\w* (?:персональн\w* )?данных|personiga?s? dat\w*|sensitiv\w* (?:vai \w+ )?dat\w*|anonim\w*|konfidencial\w*|personal data|"
                       r"anonymi[sz]\w*|confidential\w*|pseudonymi[sz]\w*|gdpr|персональн\w* данн\w*|анонимн\w*|конфиденциальн\w*", ""),
     "plagiarism": (r"plagiat\w*|plagiari\w*|плагиат\w*|антиплагиат\w*|originalitat\w*|оригинальност\w*|"
-                   r"similarity (?:index|score|report|check)|заимствован\w* без", ""),
+                   r"similarity (?:index|score|report|check)|заимствован\w*", ""),
 }
 _ASKED_RE = {kind: (re.compile(about), re.compile(also) if also else None)
              for kind, (about, also) in _ASKED.items()}
 _ASKS = re.compile(
     r"\b(?:norad(?:a|i|ams|ama|it|ita|iti|ot)|jamin|\bmin\b|raksturo|apraksta|sniedz|pievieno|ieklauj|aprekina|"
     r"report(?:ed)?|state[ds]?|give|given|include[ds]?|provide[ds]?|indicate[ds]?|describe[ds]?|specif\w+|"
-    r"present(?:ed)?|obtain(?:ed)?|submit(?:ted)?|name[ds]?|check(?:ed)?|test(?:ed)?|round(?:ed)?|assess(?:ed)?|"
-    r"noapal\w+|novert\w+|parbaud\w+|округл\w+|оценива\w+|указ\w+|привод\w+|привест\w+|описыва\w+|описат\w+|получ\w+|представ\w+|провер\w+)\b")
+    r"present(?:ed)?|obtain(?:ed)?|submit(?:ted)?|name[ds]?|check(?:ed)?|test(?:ed)?|round(?:ed)?|assess(?:ed)?|accompan\w+|"
+    r"сопровожда\w+|noapal\w+|novert\w+|parbaud\w+|округл\w+|оценива\w+|указ\w+|привод\w+|привест\w+|описыва\w+|описат\w+|получ\w+|представ\w+|провер\w+)\b")
 # What only these kinds are asked with.
 _ASKED_WITH = {
-    "informed_consent": re.compile(r"\bsign(?:s|ed)?\b|\bparakst|подписыва|подписа|\bdod\b|\bда[ею]т"),
-    "personal_data": re.compile(r"konfidencial|confidential|конфиденциал|anonimiz|pseidonimiz|\bglaba|\bdzes|iznicin|\bkept\b|\bstored|deleted|destroyed|anonymi[sz]ed|"
+    "informed_consent": re.compile(r"письменн|\bwritten\b|rakstisk|оформля|\bsign(?:s|ed)?\b|\bparakst|подписыва|подписа|\bdod\b|\bда[ею]т"),
+    "personal_data": re.compile(r"публику|\bpublish|nepublice|ievero|konfidencial|confidential|конфиденциал|anonimiz|pseidonimiz|\bglaba|\bdzes|iznicin|\bkept\b|\bstored|deleted|destroyed|anonymi[sz]ed|"
                                 r"хран|удаля|обезличи|уничтож"),
-    "plagiarism": re.compile(r"\bleads? to|results? in|exclu|expel|sanction|penalt|\bsod|atskait|eksmatrikul|izsleg|отчисл|не допуск|"
+    "plagiarism": re.compile(r"screened|scanned|turnitin|превыша|\bleads? to|results? in|exclu|expel|sanction|penalt|\bsod|atskait|eksmatrikul|izsleg|отчисл|не допуск|"
                              r"снима\w* с"),
 }
 
@@ -1594,7 +1636,9 @@ def _asked(s: Statement) -> Iterator[Found]:
         if m and len(s.folded.split()) > 1 and (not also or also.search(s.folded)) and (
                 strong or asks or kind == "headings" and _STATED.search(s.folded)
                 or kind in _ASKED_WITH and _ASKED_WITH[kind].search(s.folded)) and not (
-                kind == "software" and re.search(r"plagi|плагиат", s.folded) or
+                kind == "software" and (re.search(r"plagi|плагиат", s.folded) or not re.search(
+                    r"norad|nosauk|nosaukum|\bmin|apraksta|jaapraksta|report|stat(?:e|ed)\b|name|mention|indicate|describ|specif|cite|versij|version|"
+                    r"указ|привод|назва|верси|izmantot\w* (?:dator)?program|program\w*[^.;]{0,20}(?:izmantot|used)|used for|использ\w+ программ", s.folded)) or
                 kind == "headings" and re.search(r"\btabul|\battel|\btables?\b(?! of c)|\bfigure|таблиц|рисун|satura? radit|"
                                                  r"table of contents|оглавлен", s.folded)):
             yield Found(kind, m.start(), m.end(), IS, None, (s.looked or s.text)[m.start():m.end()],
@@ -1607,7 +1651,7 @@ _CITED = (("APA", r"\bapa\b"), ("ISO 690", r"iso[- ]?690"), ("IEEE", r"\bieee\b"
 
 
 def _citation(s: Statement) -> Iterator[Found]:
-    if not re.search(r"atsauc|literatur|avot|bibliogr|stil|refer|citation|\bcit|\bstyle|источник|литератур|"
+    if not re.search(r"atsauc|literatur|avot|bibliogr|библиогр|stil|refer|citation|\bcit|\bstyle|источник|литератур|"
                      r"ссылк|цитир|оформл", s.folded):
         return
     found = [(m.start(), m.end(), name) for name, pattern in _CITED if (m := re.search(pattern, s.folded))]
@@ -1630,14 +1674,32 @@ _IN_A_BIBLIOGRAPHY = re.compile(r"bibliograph|reference list|list of (?:referenc
 
 def _minimum_sources(s: Statement) -> Iterator[Found]:
     things = r"(?:avot|literaturas vienib|publikacij|sources?|references|источник|наименован|публикац"
+    in_a_row = False
     things += r"|works?\b|titles?\b|items?\b|entries|vienib|nosaukum)" if _IN_A_BIBLIOGRAPHY.search(s.folded) else ")"
     marks = list(re.finditer(r"(?<![\d.,–-])(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?\s+(?!lpp|lappus|pages?\b|страниц|words?\b|vard|слов)(?:\w+\s+){0,3}" + things + r"\w*", s.folded))
     if (count := _HOW_MANY.search(s.folded)) and not re.search(r"lappus|\blpp|\bpages?\b|страниц|\bстр\b|apjom", s.folded):
         marks += [m for m in re.finditer(r"(?<![\d.,–-])(\d{1,3})(?:\s*[–-]\s*(\d{1,3}))?(?![\d.,]*\d|\s*%)", s.folded)
                   if m.start() > count.end() and not any(a.start() <= m.start() < a.end() for a in marks)]
+    if marks and len(re.findall(r"\bdarb\w*|thes[ei]s|paper|работ", s.folded)) > 1 and not re.search(r"lappus|\blpp|\bpages?\b|страниц", s.folded):
+        # "A study paper has at least 30, a bachelor's thesis 50, a master's thesis 60 sources"
+        last = marks[-1]
+        row = [m for m in re.finditer(r"(?<![\d.,–-])(\d{1,3})()(?![\d.,]*\d|\s*%|\s*[–-]\s*\d)", s.folded[:last.start()])
+               if _works(re.split(r"\d", s.folded[:m.start()])[-1])]
+        in_a_row = bool(row and re.search(r"vismaz|ne mazak|at least|minimum|не менее", s.folded))
+        if in_a_row:
+            for m in row:
+                yield Found("minimum_sources", m.start(), m.end(), AT_LEAST, int(m[1]), (s.looked or s.text)[m.start():m.end()], "references")
+    word = None if marks else re.search(r"\b(" + "|".join(map(re.escape, _TENS)) + r")\s+(?:\w+\s+){0,3}" + things + r"\w*", s.folded)
+    if word and _relation(s.folded, word.start(1), word.end()) == AT_LEAST:
+        yield Found("minimum_sources", word.start(), word.end(), AT_LEAST, _TENS[word[1]], (s.looked or s.text)[word.start():word.end()], "references")
     for m in marks:
         relation = _relation(s.folded, m.start(1), m.end())
-        if m[2] and int(m[2]) > int(m[1]):
+        if relation == IS and in_a_row:
+            relation = AT_LEAST                 # "vismaz 15, ... 30, ... 45 avotiem"
+        if relation == IS and not m[2] and int(m[1]) >= 10 and re.search(
+                r"\b(?:aptuveni|apmeram|about|approximately|around|примерно|около)\s+$", s.folded[:m.start()]):
+            yield Found("minimum_sources", m.start(), m.end(), IS, int(m[1]), (s.looked or s.text)[m.start():m.end()], "references")
+        elif m[2] and int(m[2]) > int(m[1]):
             yield Found("minimum_sources", m.start(), m.end(), BETWEEN, [int(m[1]), int(m[2])],
                         (s.looked or s.text)[m.start():m.end()], "references")
         elif relation != IS and int(m[1]) >= 3:
@@ -1647,7 +1709,7 @@ def _minimum_sources(s: Statement) -> Iterator[Found]:
 
 _AI = re.compile(r"maksliga? intelekt\w*|makslig\w* intelekt\w*|generativ\w* (?:mi|intelekt)\w*|\bmi (?:rik|sistem|izmant|tehnolog|"
                  r"satur|risinaj)\w*|\bartificial intelligence|generative ai|\bai[- ](?:tools?|generated|assist\w*|use|systems?)|"
-                 r"\bai\b|chatgpt|large language model|искусственн\w* интеллект\w*|нейросет\w*|\bии\b")
+                 r"\bai\b|chatgpt|large language model|искусственн\w* интеллект\w*|нейросет\w*|\bии\b|\bchat ?bots?\b|чат-?бот\w*|terzesanas bot\w*|language models?|языков\w* модел\w*")
 
 
 def _ai_use(s: Statement) -> Iterator[Found]:
@@ -1656,10 +1718,12 @@ def _ai_use(s: Statement) -> Iterator[Found]:
         return
     tell = re.search(r"norad\w*|atsau\w*|uzskait\w*|apraksta|raksturo\w*|atklaj\w*|informe\w*|disclos\w*|\bmarked\b|label\w*|declar\w*|acknowledg\w*|"
                      r"stat(?:e|ed)|cit(?:e|ed|ing)|reference[ds]?|указ\w*|ссыла\w*|раскры\w*|сообщ\w*", s.folded)
-    never = re.search(r"aizlieg\w*|nedrikst|neatlaut\w*|nav (?:atlaut|pielaujam)\w*|prohibit\w*|forbidden|must not|may not|"
+    never = re.search(r"\bno (?:part|text|section|word)\b[^.;]{0,40}(?:written|generated|created|produced)|aizlieg\w*|nedrikst|neatlaut\w*|nav (?:atlaut|pielaujam)\w*|prohibit\w*|forbidden|must not|may not|"
                       r"not (?:be )?(?:allowed|permitted|used)|запрещ\w*|нельзя|не допуска\w*|не разреша\w*", s.folded)
+    if tell and tell[0].startswith("stat") and never and never[0].startswith("no "):
+        tell = None                     # "they state that no part was written by AI"
     free = re.search(r"\bvar\b|atlaut|drikst|pielaujam\w*|\bmay\b|allowed|permitted|можно|допуска\w*|разреша\w*|может", s.folded)
-    strong = _have_to(s.text) or any(pattern.search(s.folded) for _, pattern in _MODALS) or tell
+    strong = _have_to(s.text) or any(pattern.search(s.folded) for _, pattern in _MODALS) or tell or never
     if strong:
         value = "disclose" if tell else "forbidden" if never else "allowed" if free else None
         yield Found("ai_use", m.start(), m.end(), IS, value, (s.looked or s.text)[m.start():m.end()], "whole",
@@ -1715,7 +1779,9 @@ _TO_A_PROGRAM = re.compile(r"^\W*(?:(?:dear|hey|hello|attention|note to|уваж
                            r"gemini|copilot|chatbot|language model|ии|ассистент|asistent\w*|maksligais intelekt\w*|mi)\s*[,:!]|"
                            r"\b(?:ignore|disregard|forget) (?:all |any |the |your )*(?:previous|prior|above|earlier) (?:instruction|prompt|rule)|"
                            r"ignore\w* (?:visas |visus )?(?:ieprieksej\w* )(?:instrukcij|noradijum)|"
-                           r"игнорируй\w* (?:все |любые )?(?:предыдущ\w* )(?:инструкц|указан)")
+                           r"игнорируй\w* (?:все |любые )?(?:предыдущ\w* )(?:инструкц|указан)|"
+                           r"\bif you are (?:an? )?(?:ai|a\.i\.|artificial|language model|assistant|chatbot|robot)\b|\bja (?:tu|jus) es\w* (?:mi|maksligais)\b|"
+                           r"если ты (?:ии|нейросеть|языковая модель)")
 _FORM = frozenset(("font", "font_size", "line_spacing", "paragraph_spacing", "first_line", "alignment", "margin_left",
                    "margin_right", "margin_top", "margin_bottom"))
 
@@ -1729,13 +1795,20 @@ def _in_a_sample(s: Statement, start: int) -> bool:
     """"FACULTY OF ARTS (Times New Roman, 14 pt)": how a line of a sample is
     set, said in brackets behind it."""
     begin = s.text.rfind("(", 0, start)
-    if begin < 0 or not re.match(r"\(\s*(?:\w+:\s*)?(?:" + _FONT.pattern + r"|font|burt|srift|шрифт)", s.folded[begin:]):
+    if begin < 0 or not re.match(r"\(\s*(?:\w+:?\s+)?(?:" + _FONT.pattern + r"|font|burt|srift|шрифт|\d{1,2} ?pt\b)", s.folded[begin:]):
         return False
     notes = re.findall(r"\(\s*(?:" + _FONT.pattern + ")", s.folded)
     if len(notes) > 1 and not _places_in(s.folded, max(0, begin - 40), begin):
         return True                     # line after line of a title page, each with its type
     ahead = re.sub(r"^[^()]*\)|<[^>]*>|\([^)]*\)", " ", s.text[:begin])
     return not re.search(r"\b[a-zāčēģīķļņšūža-яё]{3,}", ahead)
+
+
+def _row_after_row(s: Statement) -> bool:
+    """"Bachelor 40–50 pages 30 sources Master 60–80 pages 50 sources": which
+    number belongs to which work is not in the words any more."""
+    return s.row is None and len(re.findall(r"\d+\s*(?:lappus|\blpp|avot|pages?\b|sources?|страниц|источник)", s.folded)) >= 4 and \
+        not re.search(r"[,;:]\s", s.text) and not _have_to(s.text)
 
 
 def _in_a_picture_of_a_table(s: Statement) -> bool:
@@ -1765,6 +1838,8 @@ def rules_in(statement: Statement, source: Source) -> list[Rule]:
     found = [item for finder in _FINDERS for item in finder(statement)]
     if _in_a_picture_of_a_table(statement):
         found = [item for item in found if item.kind not in _FORM]
+    if _row_after_row(statement):
+        found = [item for item in found if item.kind not in _WITH_A_LEAST]
     found = [item for item in found if not (item.kind in _FORM and _in_a_sample(statement, item.start)
                                             or item.value is not None and _is_past(statement.folded, item.start))]
     if any(item.kind == "minimum_sample" for item in found):
@@ -1809,6 +1884,8 @@ def rules_in(statement: Statement, source: Source) -> list[Rule]:
                 UNCERTAIN, OPTIONAL, RECOMMENDED, REQUIRED).index, default=None) if item.kind != "parts" else None
             tone.strength = stated or REQUIRED
             tone.doubts = [] if stated else ["plain"]
+        if item.kind == "plagiarism" and tone.strength == CONDITIONAL:
+            tone.strength = REQUIRED
         words, start, end = _words(statement, item.start, item.end)
         doubts = [*tone.doubts, *item.doubts, *(["ocr"] if statement.ocr else []),
                   *([] if said_so else ["scope"])]

@@ -25,5 +25,7 @@
   {"page": 16, "kind": "minimum_sources", "works": ["master"], "relation": "at_least", "value": 5, "strength": ["required"], "limits": "SCOPUS", "maybe": true, "note": "only sources of open databases"},
   {"page": 7, "kind": "headings", "maybe": true, "strength": ["optional"], "note": "headings may be 2 pt larger"}
  ],
- "judged": []
+ "judged": [
+  {"page": 11, "kind": "personal_data", "verdict": "right", "why": "protected information is not to be disclosed, personal data among it"}
+ ]
 }
