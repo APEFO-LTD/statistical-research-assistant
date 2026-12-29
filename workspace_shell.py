@@ -152,6 +152,8 @@ class WorkspaceApp:
                                  or (self.survey_root.parent / "projects"))
         # Saves every change of the session into the open project; subscribed
         # before the chrome so the context bar shows the saved state.
+        # D54: own requirement profiles, beside the projects and questionnaires.
+        self.requirement_root = self.project_root.parent / "requirements"
         self.projects = ProjectBinding(self.session, self.project_root)
         # Before an in-app update closes the program, close the open project.
         import update_ui
@@ -239,6 +241,7 @@ class WorkspaceApp:
         from workspace_projects import ProjectHub, ProjectPage
         from workspace_builder import QuestionnairesPage
         from workspace_questionnaires import ImportPage
+        from workspace_requirements_page import RequirementsPage
         from workspace_review import ReviewPage
         from workspace_settings import SettingsPage
 
@@ -259,6 +262,8 @@ class WorkspaceApp:
             "review": ReviewPage(self),
             # SAI (D29): the Research Handbook (from Help and every page).
             "handbook": workspace_handbook.HandbookPage(self),
+            # SAI (D54): requirements from the researcher's own documents (from Reports).
+            "requirements": RequirementsPage(self),
         }
         self.session.subscribe(self._on_session_change)
         from survey_storage import get_survey
@@ -582,7 +587,7 @@ class WorkspaceApp:
     CONTINUE_ROUTES = {"project": "project", "data": "data", "analyze": "analyze",
                        "results": "results", "reports": "reports",
                        "questionnaires": "questionnaires", "import": "questionnaires",
-                       "charts": "results"}
+                       "charts": "results", "requirements": "reports"}
 
     def _remember_place(self) -> None:
         """Keep the open project and its page for the next start (D2). Pages
@@ -754,7 +759,7 @@ class WorkspaceApp:
     # Pages that belong to an area of the sidebar (Chart Studio is part of Results,
     # the research library of the open project is part of its Project page).
     SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project",
-                  "review": "home", "handbook": "help"}
+                  "review": "home", "handbook": "help", "requirements": "reports"}
     SECTION_KEYS = {("data", "data"): "data-top", ("data", "variables"): "data-variables",
                     ("analyze", "design"): "step-design", ("analyze", "method"): "step-method",
                     ("analyze", "variables"): "step-variables",

@@ -2676,7 +2676,10 @@ class ReportsPage:
             body = [wc.empty_state(ui, ft.Icons.DESCRIPTION_OUTLINED, ui.t("reports.empty.title"),
                                    ui.t("reports.empty.body"), actions=[
                                        wc.button(ui, ui.t("nav.results"),
-                                                 lambda e: app.navigate("results"))],
+                                                 lambda e: app.navigate("results")),
+                                       wc.button(ui, ui.t("req.from_documents"),
+                                                 self.requirements.open_documents, kind="quiet",
+                                                 icon=ft.Icons.RULE, data="reports-own-requirements")],
                                    data="reports-empty")]
         else:
             items = []
@@ -2816,6 +2819,7 @@ class ReportsPage:
                                 figure_title=e.control.value)),
             ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3,
                 vertical_alignment=ft.CrossAxisAlignment.START, data="reports-layout-own"))
+            rows.append(self._type_fields(layout))
         rows.append(ft.Column([
             wc.caption(ui, ui.t(f"reports.layout.{name}.hint", **({
                 "top": rl.written(layout.top, ui.language),
@@ -2825,6 +2829,26 @@ class ReportsPage:
             *([wc.caption(ui, ui.t("reports.figures.hint"), data="reports-figures-hint")]
               if grey else [])], spacing=2, tight=True))
         return ft.Column([*rows, *self._numbers()], spacing=tk.SPACE_3)
+
+    def _type_fields(self, layout) -> ft.Control:
+        """The type, the alignment, the first line and the place of the page
+        number, for the researcher's own layout (docs D54)."""
+        ui, t = self.app.ui, self.app.ui.t
+
+        def choice(name: str, kind: str, options, value, width: int, read=str):
+            return wc.dropdown(ui, t(f"req.kind.{kind}"), options, value, width=width, data=f"reports-{name}",
+                               on_select=lambda e: self._change_layout(**{name.replace("-", "_"): read(e.control.value)}))
+
+        return ft.Row([
+            choice("font", "font", [(font, font) for font in rl.FONTS], layout.font, 220),
+            choice("size", "font_size", [(str(size), t("req.unit.pt", n=size)) for size in rl.SIZES],
+                   str(layout.size), 150, int),
+            choice("align", "alignment", [(key, t(f"req.value.{key}")) for key in rl.ALIGNMENTS], layout.align, 200),
+            self._margin_field("indent", layout),
+            choice("page-number", "page_number", [(key, t(f"req.value.{key}")) for key in rl.PAGE_NUMBERS],
+                   layout.page_number, 240),
+        ], wrap=True, spacing=tk.SPACE_3, run_spacing=tk.SPACE_3,
+            vertical_alignment=ft.CrossAxisAlignment.START, data="reports-layout-type")
 
     def _numbers(self) -> list[ft.Control]:
         """How the report writes numbers: point or comma, and how many
@@ -2859,9 +2883,13 @@ class ReportsPage:
             on_change=lambda e: self._margins.update({side: e.control.value or ""}),
             data=f"reports-margin-{side}")
         field.on_blur = field.on_submit = self._margins_left
-        if typed is not None and rl.margin(typed) is None:
-            field.error = ui.t("reports.layout.invalid")
+        if typed is not None and self._typed(side, typed) is None:
+            field.error = ui.t("reports.layout.invalid_indent" if side == "indent" else "reports.layout.invalid")
         return field
+
+    @staticmethod
+    def _typed(side: str, text: str) -> float | None:
+        return rl.indent(text) if side == "indent" else rl.margin(text)
 
     def leave_own_layout(self) -> None:
         """A ready layout takes the place of the values typed here."""
@@ -2885,7 +2913,7 @@ class ReportsPage:
         reason, and the last margin holds."""
         typed = dict(self._margins)
         margins = {side: value for side, text in typed.items()
-                   if (value := rl.margin(text)) is not None}
+                   if (value := self._typed(side, text)) is not None}
         for side in margins:
             del self._margins[side]
         self.app.session.update_report(
@@ -3130,7 +3158,7 @@ class ReportsPage:
             return
         runs = [e.record_id for e in app.session.report_entries() if e.record_id]
         try:
-            app.projects.project.record_report_export(runs, kind)
+            app.projects.project.record_report_export(runs, kind, app.session.report.to_dict())
         except (ProjectError, OSError):
             pass        # the file is written; only the next-action hint is not updated
 

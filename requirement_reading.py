@@ -228,6 +228,16 @@ def _value(text: str) -> float:
     return int(number) if number.is_integer() else number
 
 
+def _window(folded: str, begin: int, stop: int) -> tuple[int, int]:
+    """A part of the sentence that cuts no word and no number."""
+    begin, stop = max(0, begin), min(len(folded), stop)
+    while begin and not folded[begin - 1].isspace():
+        begin -= 1
+    while stop < len(folded) and not folded[stop].isspace():
+        stop += 1
+    return begin, stop
+
+
 def _few(word: str) -> int | None:
     return int(word) if word.isdigit() else _WORD_NUMBERS.get(word)
 
@@ -342,6 +352,14 @@ def _works(folded: str) -> list[str]:
     return [work for work, pattern in _WORK_WORDS if re.search(pattern, folded)]
 
 
+def _works_at(statement: Statement, start: int) -> list[str]:
+    """For which works a number is: those named since the number before it,
+    else in the sentence, in the ones before it, or over them."""
+    since = re.split(r"\d[\d.,–-]*", statement.folded[:start])[-1]
+    return next((works for words in (since, statement.folded, *map(fold, (
+        *statement.before, statement.lead, statement.heading))) if (works := _works(words))), [])
+
+
 # ----------------------------------------------- how strong a sentence is
 _HAVE_TO = re.compile(r"\bjā[a-zāčēģīķļņšūž]{3,}", re.I)       # Latvian: jānorāda, jābūt
 _LIKE_HAVE_TO = frozenset("jāņi jānis jāņa jāņu jānim jāšana jāšanas".split())
@@ -381,7 +399,9 @@ _EXCEPT = re.compile(r"(?:\b(?:iznemot|iznemum\w*|except(?:ion\w*|ing)?|unless|o
 _GOES_ON = re.compile(r"^(?:iznemum|iznemot|exception|unless|исключени)")
 _ALSO_LESS = re.compile(r"\b(?:var but (?:ari )?(?:mazak|lielak|citad)\w*|"
                         r"(?:may|can) be (?:smaller|fewer|less|larger|different)|"
-                        r"может быть (?:меньше|больше|друг\w+))\b")
+                        r"(?:может|могут) быть (?:меньше|больше|друг\w+))\b")
+# Rules with a least number, to which a later sentence can make an exception.
+_WITH_A_LEAST = frozenset(("minimum_sample", "minimum_sources", "length"))
 _HEDGES = re.compile(r"\b(?:parasti|velam\w*|ieteicam\w*|iesaka\w*|vismaz|aptuveni|apmeram|"
                      r"ne (?:vairak|mazak)\w*(?: ka| par)?|optimal\w*|ja (?:tas )?iespejams|pec iespejas|"
                      r"usually|normally|typically|generally|preferabl\w*|preferred|recommended|"
@@ -414,13 +434,14 @@ def _have_to(text: str) -> list[int]:
     return [m.start() for m in _HAVE_TO.finditer(text) if m[0].lower() not in _LIKE_HAVE_TO]
 
 
-def _tone(statement: Statement, start: int, end: int) -> Tone:
+def _tone(statement: Statement, kind: str, start: int, end: int) -> Tone:
     """The strength of what is said at ``start``, in the sentence's words."""
     text, folded = statement.looked or statement.text, statement.folded
     begin, stop = _clause(folded, start, end)
     exceptions = [text[m.start():m.end()].strip(" ,") for m in _EXCEPT.finditer(folded)
                   if not m.start() <= start < m.end()]
-    exceptions += [later for place, later in enumerate(statement.after) if _ALSO_LESS.search(fold(later))
+    exceptions += [later for place, later in enumerate(statement.after)
+                   if kind in _WITH_A_LEAST and _ALSO_LESS.search(fold(later))
                    or not place and _GOES_ON.search(fold(later))]
     hedges = [text[m.start():m.end()] for m in _HEDGES.finditer(folded, begin, stop)]
     conditions = [text[m.start(1):m.end(1)].strip() for m in _IF.finditer(folded)
@@ -613,7 +634,7 @@ def _line_spacing(s: Statement) -> Iterator[Found]:
         return
     found: dict[tuple[int, int], tuple[float, str]] = {}
     for word in words:
-        begin, stop = max(0, word.start() - 26), min(len(s.folded), word.end() + 34)
+        begin, stop = _window(s.folded, word.start() - 26, word.end() + 34)
         for m in re.finditer(r"(?<![\d.,])([1-3](?:[.,]\d{1,2})?)(?![\d]|[.,]\d|\s*(?:pt|punkt|пт|пункт|"
                              r"cm|mm|см|мм|%|\.? (?:tabul|attel|piel|nod|lap)))", s.folded[begin:stop]):
             at = begin + m.start(1)
@@ -737,7 +758,7 @@ _PARAGRAPH_START = re.compile(
 
 def _first_line(s: Statement) -> Iterator[Found]:
     for word in _PARAGRAPH_START.finditer(s.folded):
-        begin, stop = max(0, word.start() - 24), min(len(s.folded), word.end() + 60)
+        begin, stop = _window(s.folded, word.start() - 24, word.end() + 60)
         for m in re.finditer(_NUM + r"(?:\s*[–-]\s*" + _NUM + r")?(?:\s*\([^)]*\))?\s*" + _LENGTH,
                              s.folded[begin:stop]):
             low = _millimetres(m[1], m[3])
@@ -1291,7 +1312,7 @@ def rules_in(statement: Statement, source: Source) -> list[Rule]:
                 continue                        # how a heading or a caption is aligned
             place = kind.places[0]
         value = checked_value(kind, item.relation, item.value)
-        tone = _tone(statement, item.start, item.end)
+        tone = _tone(statement, item.kind, item.start, item.end)
         if value is None and tone.strength == EXAMPLE and not _FOR_EXAMPLE.match(statement.folded) or \
                 item.kind == "parts" and tone.strength in (OPTIONAL, UNCERTAIN, EXAMPLE):
             stated = max((strength for _, strength in _marks(statement, statement.text)), key=(
@@ -1313,9 +1334,8 @@ def rules_in(statement: Statement, source: Source) -> list[Rule]:
             where["row"] = statement.row
         rules.append(Rule(
             source=source.id, fingerprint=source.sha256, kind=item.kind, place=place,
-            works=next((works for words in (statement.text, *statement.before, statement.lead, statement.heading)
-                        if (works := _works(fold(words)))), []) if item.kind in (
-                "length", "minimum_sample", "minimum_sources", "parts", "questions") else [],
+            works=_works_at(statement, item.start) if item.kind in _WITH_A_LEAST or item.kind in (
+                "parts", "questions") else [],
             relation=item.relation if value is not None else IS, value=value, said=plain(item.said, 300),
             strength=tone.strength, qualifiers=tone.qualifiers, conditions=tone.conditions,
             exceptions=tone.exceptions, words=plain(words), where=where, doubts=list(dict.fromkeys(doubts))))
@@ -1363,7 +1383,7 @@ def propose(extracted, source: Source, cancel=None) -> list[Rule]:
     """The rules of a document, in its order, all of them *proposed*."""
     rules: list[Rule] = []
     for number, statement in enumerate(statements(extracted.segments, extracted.ocr_pages)):
-        if cancel is not None and not number % 200 and cancel():
+        if cancel is not None and not number % 200 and cancel.is_set():
             from research_library import LibraryError
 
             raise LibraryError("cancelled")

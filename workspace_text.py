@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 import app_identity as _identity
+from requirement_text import TEXTS as _REQUIREMENTS
 
 LANGS = ("en", "lv", "ru")
 
@@ -3908,6 +3909,9 @@ _SAI_TEXTS = {
     "reports.layout.figure_title": ("Figure title", "Attēla nosaukums", "Название рисунка"),
     "reports.layout.above": ("Above the figure", "Virs attēla", "Над рисунком"),
     "reports.layout.below": ("Below the figure", "Zem attēla", "Под рисунком"),
+    "reports.layout.indent": ("First line of a paragraph, mm", "Pirmās rindas atkāpe, mm",
+                              "Абзацный отступ, мм"),
+    "reports.layout.invalid_indent": ("From 0 to 20", "No 0 līdz 20", "От 0 до 20"),
     "reports.layout.invalid": ("From 10 to 50", "No 10 līdz 50", "От 10 до 50"),
     "prov.export_layout": ("layout: {name}", "noformējums: {name}", "оформление: {name}"),
     # D38: figures in black and white, and the requirements of a programme.
@@ -4041,7 +4045,7 @@ _SAI_TEXTS = {
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 # app.long_name: what the program is, in the words of its website (D44).
-SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS) | {"app.long_name"}
+SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -7549,6 +7553,10 @@ T.update({
 # replace older ones, including those of tables later in this module
 # (plan.q.from_project, Stage 37.0b).
 T.update(_SAI_TEXTS)
+
+
+# Own requirement profiles (docs D54): a table of their own.
+T.update(_REQUIREMENTS)
 
 
 def _name_the_product(table: dict) -> None:

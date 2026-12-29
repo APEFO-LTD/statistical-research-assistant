@@ -38,6 +38,8 @@ SCENARIOS = (
     "handbook-beside", "import-busy", "collect-form",
     "questionnaire-start", "questionnaire-logic", "questionnaire-responses", "import-item",
     "questionnaire-file-save", "questionnaire-file-open", "questionnaire-file-confirm",
+    "requirements", "requirements-documents", "requirements-conflicts", "requirements-report",
+    "requirements-applied", "requirements-list",
 )
 
 
@@ -414,6 +416,46 @@ async def apply(app, name: str) -> None:
         page._go("items")
         if name == "import-item":        # one item open, its place marked in the source
             page._select(46, reveal=True)
+        return
+    if name.startswith("requirements"):
+        # Two invented guides, one of a faculty and one of a journal (D54).
+        from requirement_fixtures import journal_guide, thesis_guide
+        from requirement_rules import CONFIRMED
+
+        if name in {"requirements-applied", "requirements-report"}:
+            await apply(app, "reports")
+        page, language = app.pages["requirements"], app.ui.language
+        app.navigate("requirements")
+        await page.read("thesis_guide.pdf", thesis_guide(language))
+        thesis = page.profile.sources[0]
+        thesis.level, thesis.dated = "faculty", "12.03.2025"
+        thesis.institution = thesis.found["institution"]["text"].split(",")[0]
+        page.commit()
+        if name == "requirements":              # a rule open, its sentence marked in the guide
+            page.feedback = None
+            page.select(next(rule for rule in page.visible() if rule.kind == "margin_left"))
+            return
+        for rule in page.profile.rules:
+            rule.decide(CONFIRMED)
+        if name == "requirements-report":
+            page.commit()
+            page.go("report")
+            return
+        if name == "requirements-applied":
+            page.go("report")
+            page.report.apply()
+            app.pages["reports"].requirements.opened.add("reports-requirements")
+            app.navigate("reports")
+            return
+        await page.read("journal_instructions.pdf", journal_guide())
+        journal = page.profile.sources[1]
+        journal.level, journal.dated = "journal", "2026"
+        page.commit()
+        if name == "requirements-list":
+            page.create("", "programme:rsu-psychology-bachelor-2022")
+            page.leave()
+            return
+        page.go("documents" if name == "requirements-documents" else "conflicts")
         return
     raise ValueError(f"Unknown scenario: {name}")
 

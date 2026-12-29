@@ -161,7 +161,7 @@ def clean_export(value: Any) -> dict | None:
 
 
 # What a panel may have (workspace_panes): a share of the page, or pixels.
-PANES = {"import": (0.28, 0.72), "builder": (240, 640)}
+PANES = {"import": (0.28, 0.72), "builder": (240, 640), "requirements": (0.28, 0.72)}
 
 
 def clean_panes(value: Any) -> dict | None:

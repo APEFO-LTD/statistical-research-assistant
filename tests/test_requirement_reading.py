@@ -67,6 +67,10 @@ class FormattingTests(unittest.TestCase):
                 found = short(text, "line_spacing")
                 self.assertEqual([(r[2], r[3]) for r in found], [("is", value)])
 
+    def test_another_number_nearby_is_not_taken_apart(self):
+        found = short("The manuscript must be double-spaced, in Times New Roman or Calibri, 12 pt.", "line_spacing")
+        self.assertEqual([r[3] for r in found], [2])
+
     def test_margins_in_both_orders_and_in_every_unit(self):
         want = {"margin_left": 30, "margin_right": 15, "margin_top": 20, "margin_bottom": 20}
         for text in ("Margins: left 30 mm, right 15 mm, top and bottom 20 mm.",
@@ -230,10 +234,19 @@ class StructureAndIntegrityTests(unittest.TestCase):
     def test_the_length_belongs_to_a_work(self):
         cases = (("A bachelor's thesis is 40 to 60 pages long.", (["bachelor"], "between", [40, 60])),
                  ("Maģistra darba apjoms ir vismaz 60 lappuses.", (["master"], "at_least", 60)),
-                 ("Объём курсовой работы – не более 30 страниц.", (["course"], "at_most", 30)))
+                 ("Объём курсовой работы – не более 30 страниц.", (["course"], "at_most", 30)),
+                 ("Bakalaura un maģistra darba apjoms ir vismaz 40 lappuses.", (["bachelor", "master"], "at_least", 40)))
         for text, want in cases:
             with self.subTest(text):
                 self.assertEqual([(r.works, r.relation, r.value) for r in rules(text) if r.kind == "length"], [want])
+
+    def test_two_works_in_one_sentence_have_their_own_lengths(self):
+        for text in ("A bachelor's thesis is 40 to 50 pages long, a master's thesis is 60 to 80 pages long.",
+                     "Bakalaura darba apjoms ir 40–50 lappuses, maģistra darba – 60–80 lappuses.",
+                     "Объём бакалаврской работы – 40–50 страниц, магистерской – 60–80 страниц."):
+            with self.subTest(text):
+                self.assertEqual([(r.works, r.value) for r in rules(text) if r.kind == "length"],
+                                 [(["bachelor"], [40, 50]), (["master"], [60, 80])])
 
     def test_the_parts_of_a_work(self):
         rule = next(r for r in rules("The structure of the thesis: title page, abstract, introduction, literature "

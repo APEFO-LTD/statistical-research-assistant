@@ -36,7 +36,7 @@ PLACES = ("text", "headings", "tables", "figures", "captions", "footnotes", "ref
           "group", "correlation")
 WORKS = ("bachelor", "master", "doctoral", "qualification", "course", "article")
 # Why a proposal needs a second look; ``req.doubt.<key>`` says it in words.
-DOUBTS = ("plain", "ocr", "negation", "several", "heading", "unit", "unusual", "scope")
+DOUBTS = ("plain", "ocr", "negation", "several", "unit", "unusual", "scope")
 SOURCE_KINDS = ("pdf", "docx", "txt", "md", "manual", "programme", "file")
 LEVELS = ("institution", "faculty", "programme", "supervisor", "journal", "organisation", "own")
 NUMBER, CHOICE, NAMES, PARTS, WORDS = "number", "choice", "names", "parts", "words"
@@ -424,6 +424,7 @@ class Decision:
     chosen: str = ""                # the id of a rule
     reason: str = ""
     at: str = field(default_factory=now)
+    sent: bool = False              # by the person whose profile file was opened
 
     @classmethod
     def from_dict(cls, data) -> "Decision":
@@ -432,7 +433,8 @@ class Decision:
                    [i for i in (data.get("between") or [])[:50] if isinstance(i, str)
                     and _ID.fullmatch(i)] if isinstance(data.get("between"), list) else [],
                    plain(data.get("seen"), 64), plain(data.get("chosen"), 32),
-                   plain(data.get("reason"), 1_000), plain(data.get("at"), 40))
+                   plain(data.get("reason"), 1_000), plain(data.get("at"), 40),
+                   data.get("sent") is True)
 
 
 @dataclass

@@ -107,6 +107,7 @@ class Store:
 
     def __init__(self, root: str | Path):
         self.root = Path(root).expanduser()
+        self._names: dict[str, tuple] = {}
 
     # ---------------------------------------------------------- documents
     def _original(self, source: Source) -> Path | None:
@@ -183,15 +184,34 @@ class Store:
                 unread.append(path.name)
         return sorted(found, key=lambda p: (p.name.casefold(), p.created_at)), unread
 
+    def names(self) -> list[tuple[str, str]]:
+        """(id, name) of every profile by name; a file is read again only when
+        it has changed."""
+        seen = {}
+        for path in (self.root / PROFILES).glob("*.json"):
+            try:
+                state = path.stat()
+                stamp = (state.st_mtime_ns, state.st_size)
+                known = self._names.get(path.stem)
+                seen[path.stem] = known if known and known[0] == stamp else (stamp, self.load(path.stem).name)
+            except (RequirementError, OSError):
+                continue
+        self._names = seen
+        return sorted(((key, name) for key, (_, name) in seen.items()), key=lambda pair: pair[1].casefold())
+
     def remove(self, profile: Profile) -> None:
         """A profile, and the documents that no other profile has. While a
         file cannot be read the documents stay: it may need them."""
         self._file(profile.id).unlink(missing_ok=True)
-        others, unread = self.profiles()
+        self.tidy(profile.sources)
+
+    def tidy(self, sources) -> None:
+        """Remove the stored copies of these documents that no profile has."""
+        profiles, unread = self.profiles()
         if unread:
             return
-        needed = {source.sha256 for other in others for source in other.sources}
-        for source in profile.sources:
+        needed = {source.sha256 for profile in profiles for source in profile.sources}
+        for source in sources:
             if source.sha256 and source.sha256 not in needed and (path := self._original(source)):
                 path.unlink(missing_ok=True)
 
