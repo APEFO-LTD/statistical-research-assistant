@@ -35,5 +35,8 @@
   {"page": 4, "kind": "personal_data", "strength": ["required"], "maybe": true},
   {"page": 28, "kind": "informed_consent", "strength": ["required", "conditional"], "maybe": true},
   {"page": 5, "kind": "sample_size", "strength": ["required"], "maybe": true}
+ ],
+ "judged": [
+  {"page": 27, "kind": "page_number", "verdict": "right", "why": "no value; the sentence says which pages of the appendices get no number"}
  ]
 }

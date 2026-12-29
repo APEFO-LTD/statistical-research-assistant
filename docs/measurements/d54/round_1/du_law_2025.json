@@ -24,5 +24,6 @@
   {"page": 16, "kind": "minimum_sources", "works": ["bachelor"], "relation": "at_least", "value": 3, "strength": ["required"], "limits": true, "maybe": true, "note": "only sources of open databases"},
   {"page": 16, "kind": "minimum_sources", "works": ["master"], "relation": "at_least", "value": 5, "strength": ["required"], "limits": true, "maybe": true, "note": "only sources of open databases"},
   {"page": 7, "kind": "headings", "maybe": true, "strength": ["optional"], "note": "headings may be 2 pt larger"}
- ]
+ ],
+ "judged": []
 }

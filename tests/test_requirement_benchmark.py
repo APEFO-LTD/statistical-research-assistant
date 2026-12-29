@@ -4,7 +4,7 @@ by hand-made rules. What it says about the reader is in
 
 from __future__ import annotations
 
-import json
+import importlib
 import os
 from pathlib import Path
 import sys
@@ -16,9 +16,10 @@ for _path in (ROOT, ROOT / "tests", ROOT / "tools"):
 os.environ.setdefault("MPLBACKEND", "Agg")
 
 import requirement_benchmark as bench  # noqa: E402
-import requirement_corpus as corpus  # noqa: E402
 from requirement_corpus import rule  # noqa: E402
 from requirement_rules import KINDS, STRENGTHS, WORKS, Rule  # noqa: E402
+
+GUIDES = [guide for name in bench.ROUNDS.values() for guide in importlib.import_module(name).GUIDES]
 
 
 def proposed(kind, value=None, page=1, **more) -> Rule:
@@ -100,15 +101,13 @@ class ListTests(unittest.TestCase):
     """The lists themselves: only kinds, strengths and works the program knows."""
 
     def test_the_lists_can_be_compared(self):
-        lists = [(guide.name, guide.rules) for guide in corpus.GUIDES]
-        for path in sorted(bench.REAL.glob("*.json")):
-            sheet = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(sheet["document"], path.stem)
+        lists = [(guide.name, guide.rules) for guide in GUIDES]
+        for sheet in (sheet for number in bench.ROUNDS for sheet in bench.sheets(number)):
             self.assertRegex(sheet["sha256"], r"\A[0-9a-f]{64}\Z")
-            self.assertTrue(sheet["url"].startswith("https://"), path.name)
+            self.assertTrue(sheet["url"].startswith("https://"), sheet["document"])
             for entry in sheet["rules"]:
                 self.assertLessEqual(entry["page"], sheet["pages"])
-            lists.append((path.stem, sheet["rules"]))
+            lists.append((sheet["document"], sheet["rules"]))
         self.assertEqual(len({name for name, _ in lists}), len(lists))
         for name, rules in lists:
             for entry in rules:
@@ -121,7 +120,7 @@ class ListTests(unittest.TestCase):
                     self.assertTrue("value" in entry or kind.value in ("words", "parts") or entry.get("maybe"))
 
     def test_an_invented_guide_is_the_same_every_time(self):
-        for guide in corpus.GUIDES:
+        for guide in GUIDES:
             if guide.form in ("text", "pages", "columns", "grid"):
                 self.assertEqual(guide.data(), guide.data(), guide.name)
 

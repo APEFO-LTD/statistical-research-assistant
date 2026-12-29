@@ -44,5 +44,11 @@
   {"page": 27, "kind": "plagiarism", "strength": ["required"], "pages": [27, 28]},
   {"page": 28, "kind": "ai_use", "value": "allowed", "strength": ["conditional", "optional"], "limits": true},
   {"page": 29, "kind": "ai_use", "value": "disclose", "strength": ["required"], "pages": [27, 28, 29]}
+ ],
+ "judged": [
+  {"page": 8, "kind": "paragraph_spacing", "place": "headings", "value": 12, "verdict": "right", "why": "the same for all three levels"},
+  {"page": 12, "kind": "paragraph_spacing", "place": "captions", "value": 6, "verdict": "right", "why": "the space before a figure's caption"},
+  {"page": 28, "kind": "ai_use", "value": "forbidden", "verdict": "right", "why": "its last sentence forbids it for the aim, the tasks and the conclusions"},
+  {"page": 29, "kind": "ai_use", "verdict": "right", "why": "no value; the answer of the tool goes into the appendices"}
  ]
 }

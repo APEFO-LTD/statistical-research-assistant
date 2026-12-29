@@ -1,14 +1,19 @@
 """How well does the reader of requirements find rules? (docs D54)
 
-    python tools/requirement_benchmark.py [--documents FOLDER] [--json out.json] [--show]
+    python tools/requirement_benchmark.py [--round N] [--documents FOLDER] [--json out.json] [--show]
 
-Two collections, and neither was used while ``requirement_reading`` was written:
+A round has two collections, and the reader it was made for had never been run
+on either of them:
 
-* invented guides in English, Latvian and Russian (``tests/requirement_corpus.py``);
-* public guides of four universities of Latvia. The documents are not ours, so
-  the repository has only their address, their SHA-256 and what a person found
-  in them (``docs/measurements/d54/real/*.json``: page, kind and value, no
+* invented guides in English, Latvian and Russian (``ROUNDS``: a module of
+  ``tests``);
+* public guides of universities of Latvia. The documents are not ours, so the
+  repository has only their address, their SHA-256 and what a person found in
+  them (``docs/measurements/d54/round_N/*.json``: page, kind and value, no
   words of the document). ``--documents`` names the folder they were saved to.
+
+After its round a collection is an exercise: the next reader is written with
+it, and is measured with the documents of the next round.
 
 A person's list is compared with what the reader proposes. Every rule of the
 list ends in one class: *found* (kind, place, kind of work and value are
@@ -29,6 +34,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass, field
 import hashlib
+import importlib
 import json
 import os
 from pathlib import Path
@@ -53,7 +59,8 @@ from requirement_rules import (  # noqa: E402
     STATISTICS, WORDS, Profile,
 )
 
-REAL = ROOT / "docs" / "measurements" / "d54" / "real"
+MEASUREMENTS = ROOT / "docs" / "measurements" / "d54"
+ROUNDS = {1: "requirement_corpus"}
 FOUND, WRONG_VALUE, WRONG_SCOPE, MISSED = OUTCOMES = ("found", "wrong_value", "wrong_scope", "missed")
 STRENGTH, LIMITS, PLACE = FAULTS = ("wrong_strength", "lost_limits", "wrong_place")
 REPEAT, UNLISTED, FALSE = EXTRAS = ("repeat", "right_not_listed", "false")
@@ -267,20 +274,24 @@ def measure(name: str, file_name: str, data: bytes, listed, *, ocr: str = "", ju
     return result
 
 
-def invented(names=()) -> list[Measured]:
-    import requirement_corpus as corpus
-
+def invented(number: int, names=()) -> list[Measured]:
+    corpus = importlib.import_module(ROUNDS[number])
     return [measure(guide.name, guide.file_name, guide.data(), guide.rules, ocr=guide.ocr,
                     judged=corpus.JUDGED.get(guide.name, ()), language=guide.language, collection="invented")
             for guide in corpus.GUIDES if not names or guide.name in names]
 
 
-def real(folder: Path, annotations: Path = REAL) -> tuple[list[Measured], list[str]]:
+def sheets(number: int) -> list[dict]:
+    """What a person found in the public guides of a round."""
+    return [json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted((MEASUREMENTS / f"round_{number}").glob("*.json")) if path.stem != "results"]
+
+
+def real(number: int, folder: Path) -> tuple[list[Measured], list[str]]:
     """The public guides that are in the folder, and the names of the others."""
     saved = {hashlib.sha256(path.read_bytes()).hexdigest(): path for path in sorted(folder.glob("*.pdf"))}
     results, absent = [], []
-    for path in sorted(annotations.glob("*.json")):
-        sheet = json.loads(path.read_text(encoding="utf-8"))
+    for sheet in sheets(number):
         if sheet["sha256"] not in saved:
             absent.append(sheet["document"])
             continue
@@ -290,11 +301,10 @@ def real(folder: Path, annotations: Path = REAL) -> tuple[list[Measured], list[s
     return results, absent
 
 
-def contradictions() -> list[dict]:
+def contradictions(number: int) -> list[dict]:
     """Guides used together: what the program says contradicts itself, and
     whether anything about it could reach a report without a decision."""
-    import requirement_corpus as corpus
-
+    corpus = importlib.import_module(ROUNDS[number])
     results = []
     for name, (guides, expected) in corpus.TOGETHER.items():
         profile = Profile(name=name)
@@ -366,15 +376,16 @@ def show(results: list[Measured]) -> None:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--round", type=int, choices=sorted(ROUNDS), default=max(ROUNDS))
     parser.add_argument("--documents", type=Path, help="the folder with the public guides")
     parser.add_argument("--json", type=Path)
     parser.add_argument("--show", action="store_true", help="show every difference with the document's words")
     arguments = parser.parse_args(argv)
-    data = {"reader": reading.READER,
+    data = {"round": arguments.round, "reader": reading.READER,
             "reader_sha256": hashlib.sha256(Path(reading.__file__).read_bytes()).hexdigest(), "collections": {}}
-    collections = {"invented": invented()}
+    collections = {"invented": invented(arguments.round)}
     if arguments.documents:
-        collections["real"], absent = real(arguments.documents)
+        collections["real"], absent = real(arguments.round, arguments.documents)
         if absent:
             print("Not in the folder:", ", ".join(absent))
     for name, results in collections.items():
@@ -382,7 +393,7 @@ def main(argv=None) -> int:
         print(name, json.dumps(data["collections"][name]["total"]))
         if arguments.show:
             show(results)
-    data["contradictions"] = contradictions()
+    data["contradictions"] = contradictions(arguments.round)
     print("contradictions", json.dumps(data["contradictions"], ensure_ascii=False))
     if arguments.json:
         arguments.json.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
