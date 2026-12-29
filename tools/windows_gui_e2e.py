@@ -937,6 +937,8 @@ class Gui:
     # above the screen when it is maximized. A page that fills the window has
     # its first row 107 px below it (D45).
     CONTEXT_BAR = 100
+    # A group without a name that is lower than this only holds controls together.
+    LEAST_LIST = 200
     WINDOW_FRAME = 8
     TITLE_BAR = 30
     _footer_cache = (0.0, None)
@@ -990,7 +992,29 @@ class Gui:
         # Content scrolled under the title bar and the context bar is reported
         # on screen, but a click there lands on the bar.
         _, top, _, _ = self.window_box()
-        return rect.bottom <= limit and rect.top >= top + self.CONTEXT_BAR
+        if rect.bottom > limit or rect.top < top + self.CONTEXT_BAR:
+            return False
+        first, last = self.area(element)
+        if rect.height() > last - first:        # higher than its list: the middle is clicked
+            return first <= (rect.top + rect.bottom) // 2 <= last
+        return first - 2 <= rect.top and rect.bottom <= last + 2     # places are rounded
+
+    def area(self, element) -> tuple[int, int]:
+        """The top and the bottom of what shows ``element``: of the page, and
+        of a list that scrolls by itself under a head of its own (D45). Each
+        is a group without a name around its rows. UI Automation lists a row
+        behind that head as if it were on screen, and a click there opens
+        nothing (run 52424769322)."""
+        first, last = -10 ** 6, 10 ** 6
+        with contextlib.suppress(Exception):
+            above = element.element_info.parent
+            while above is not None:
+                rect = above.rectangle
+                if above.control_type == "Group" and not above.name \
+                        and rect.height() >= self.LEAST_LIST:
+                    first, last = max(first, rect.top), min(last, rect.bottom)
+                above = above.parent
+        return first, last
 
     @staticmethod
     def banner_actions() -> set[str]:
@@ -1016,7 +1040,7 @@ class Gui:
                 return element
             rect = element.element_info.rectangle
             left, top, right, bottom = self.content_box()
-            self.wheel(2 if rect.top < top else -2, at=at)
+            self.wheel(2 if rect.top < max(top, self.area(element)[0]) else -2, at=at)
             if at is None and element.element_info.rectangle.top == rect.top:
                 # The wheel in the middle does not move it: it stands in
                 # another part of the page, which scrolls by itself (D45).
@@ -2179,7 +2203,7 @@ def in_sight(gui: Gui, text: str, timeout: float = 5) -> bool:
     looked for."""
     deadline = time.monotonic() + timeout
     while True:
-        if any(text in shown.split("\n") and gui.on_screen(element)
+        if any(text in shown.split("\n") and gui.clickable(element)
                for element, shown in screen_texts(gui)):
             return True
         if time.monotonic() > deadline:
@@ -2319,7 +2343,8 @@ def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
         for number in (1, 11):
             row, _ = find_text(gui, f"{number}. {intended[number - 1][0]}", first="up")
             row.click_input()
-            gui.wait_text(f"{number}. {T('q.editor')}")
+            # Exactly: "1. Question editor" is in "11. Question editor" too.
+            find_text(gui, f"{number}. {T('q.editor')}", exact=True)
             gui.check(T("imp.item_reviewed"))
         seen = read_counts(gui)
         journey.facts["counts"] = seen

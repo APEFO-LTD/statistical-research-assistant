@@ -82,6 +82,14 @@ class Shown:
         up = self.part.offset if self.part is not None else 0
         return Rect(left=left, top=top - up, right=right, bottom=bottom - up)
 
+    @property
+    def parent(self):
+        """The part of the page it stands in: a group without a name, as in
+        the trees of run 52424769322."""
+        part = self.part
+        return None if part is None else Shown(
+            self.gui, part.control, "Group", "", (part.left, part.top, part.right, self.gui.bottom))
+
     def click_input(self, coords=None):
         assert self.gui.on_screen(self), f"a click on {self.name!r}, which is not on screen"
         assert self.part is None or self.rectangle.top >= self.part.top, \
@@ -126,6 +134,15 @@ class Part(SimpleNamespace):
     fills the window. ``offset``: how far it is scrolled."""
 
 
+def width_of(control) -> float | None:
+    """A fixed width: the control's own, or that of what the edge between two
+    panels holds."""
+    if isinstance(control, ft.GestureDetector):
+        control = control.content
+    width = getattr(control, "width", None)
+    return width if isinstance(width, (int, float)) else None
+
+
 def scrolling(control, left: float, right: float) -> list[Part]:
     """The parts of ``control`` that scroll by themselves, with their edges."""
     if getattr(control, "visible", True) is False:
@@ -136,8 +153,7 @@ def scrolling(control, left: float, right: float) -> list[Part]:
                      length=0)]
     if not isinstance(control, ft.Row) or control.wrap:
         return [part for child in inside(control) for part in scrolling(child, left, right)]
-    widths = [child.width if isinstance(getattr(child, "width", None), (int, float)) else None
-              for child in control.controls]
+    widths = [width_of(child) for child in control.controls]
     free = (right - left - sum(w or 0 for w in widths)) / max(1, widths.count(None))
     found = []
     for child, width in zip(control.controls, widths):

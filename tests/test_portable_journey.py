@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest import mock
 
@@ -21,9 +22,12 @@ for _path in (ROOT, ROOT / "tests", ROOT / "tools"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from harness_gui import HarnessGui, run_journey  # noqa: E402
+import harness_gui  # noqa: E402
+from harness_gui import HarnessGui, Rect, run_journey  # noqa: E402
 import questionnaire_file as qf  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
+
+EDGES = ("left", "top", "right", "bottom")
 
 
 class QuestionnairePageJourneysTests(unittest.TestCase):
@@ -73,6 +77,64 @@ class QuestionnairePageJourneysTests(unittest.TestCase):
                              if e.control is group.control])
             e2e.questionnaires(gui)
             self.assertTrue(gui.has_text(e2e.T("q.start.title")))
+
+
+class ListUnderItsOwnHeadTests(unittest.TestCase):
+    """A list that scrolls by itself hides rows behind its own head. Windows
+    lists such a row as if it were on screen; the driver clicked it, the item
+    that was open before stayed open and was ticked in place of the one asked
+    for (run 52424769322). The numbers are those of that run."""
+
+    LIST = ("Group", "", (958, 235, 1888, 935))
+    PAGE = ("Group", "", (0, 23, 1920, 1032))
+
+    def element(self, name: str, box: tuple, *above, kind: str = "Text"):
+        """An element as pywinauto gives it, with the groups that hold it."""
+        parent = None
+        for of, called, place in reversed(above):
+            parent = SimpleNamespace(control_type=of, name=called, parent=parent,
+                                     rectangle=Rect(**dict(zip(EDGES, place))))
+        return SimpleNamespace(element_info=SimpleNamespace(
+            control_type=kind, name=name, automation_id="", parent=parent,
+            rectangle=Rect(**dict(zip(EDGES, box)))))
+
+    def gui(self, folder: str) -> HarnessGui:
+        gui = HarnessGui(Path(folder))
+        self.addCleanup(lambda: gui.ws.close())
+        return gui
+
+    def test_a_row_behind_the_head_is_not_in_view(self):
+        row = "1. Your age: ______ years"
+        with tempfile.TemporaryDirectory() as folder:
+            gui = self.gui(folder)
+            for top, in_view in ((141, False), (220, False), (234, True), (600, True)):
+                with self.subTest(top=top):
+                    shown = self.element(row, (959, top, 1887, top + 42), self.LIST, self.PAGE)
+                    self.assertEqual(gui.clickable(shown), in_view)
+            filters = self.element("Needs attention (3)", (1054, 191, 1226, 223), self.PAGE,
+                                   kind="Button")
+            self.assertTrue(gui.clickable(filters), "the head itself")
+
+    def test_an_element_without_a_parent_is_judged_by_the_page(self):
+        class Gone(SimpleNamespace):
+            @property
+            def parent(self):
+                raise OSError("the element is gone")
+
+        with tempfile.TemporaryDirectory() as folder:
+            gui = self.gui(folder)
+            box = Rect(**dict(zip(EDGES, (959, 141, 1887, 183))))
+            info = Gone(control_type="Text", name="a line", automation_id="", rectangle=box)
+            self.assertTrue(gui.clickable(SimpleNamespace(element_info=info)))
+
+    def test_the_items_are_opened_whatever_the_height_of_the_window(self):
+        for bottom in (640, 720, 850, 900):
+            with self.subTest(bottom=bottom), tempfile.TemporaryDirectory() as folder, \
+                    mock.patch.object(harness_gui, "BOTTOM", bottom):
+                work = Path(folder) / "work"
+                work.mkdir()
+                journey = run_journey("import-unnumbered", self.gui(folder), work)
+                self.assertEqual(journey.facts["counts"]["checked"], 2)
 
 
 class PortableQuestionnaireJourneyTests(unittest.TestCase):
