@@ -14,7 +14,7 @@ Synthetic data only.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import fields
+from dataclasses import fields, replace
 from datetime import datetime
 from io import BytesIO
 import os
@@ -278,6 +278,103 @@ class WordTests(unittest.TestCase):
             self.assertTrue(all(blank[cut:cut + 9]) and not all(blank[:cut]))
             self.assertEqual(sum(not row for row in apa_figures._blank(plot.convert("RGB"))),
                              sum(not row for row in blank[cut:]), "the plot and its note are whole")
+
+
+# Every value that D54 added, none of them APA's.
+TYPED = ReportLayout(30, 20, 20, 20, 1.5, BELOW, "Arial", 11, "justify", 12.5, "top_right")
+
+
+class TypeTests(unittest.TestCase):
+    """The type, the alignment, the first line and the page number (docs D54)."""
+
+    TEXT = ("Grupu vidējie atšķīrās, F(2, 152) = 5,21, p = 0,006. " * 4 + "\nOtrā rinda.").strip()
+
+    def written(self, layout):
+        report = rr.ReportPlan("Darbs", "", "lv", (rr.Section("tests", "Testi", (
+            rr.Item("heading", "Virsraksts"), rr.Item("paragraph", self.TEXT),
+            rr.Item("list", "viens\ndivi"),
+            rr.Item("table", title="Tabula", columns=("A", "B"), rows=(("1,5", "x"),), note="Punkti."),
+            rr.Item("figure", image=picture(900, 400), title="Divas grupas", note="Punkti.", studio=True),
+            rr.Item("table", title="Plata", columns=tuple(f"Kolonna {n}" for n in range(16)),
+                    rows=(tuple(f"{n},123" for n in range(16)),)))),), (), 1)
+        output = BytesIO()
+        report_docx.build_research_docx(report, version="1", generated=WHEN, page_layout=layout).save(output)
+        return Document(BytesIO(output.getvalue())), output.getvalue()
+
+    def test_the_type_of_the_text_and_its_heads(self):
+        document, _ = self.written(TYPED)
+        for name in ("Normal", "Title", "Heading 1", "Heading 2", "Heading 3"):
+            style = document.styles[name]
+            self.assertEqual((style.font.name, style.font.size.pt), ("Arial", 11), name)
+
+    def test_only_running_text_is_justified_and_indented(self):
+        document, _ = self.written(TYPED)
+        kinds = {}
+        for paragraph in document.paragraphs:
+            indent = paragraph.paragraph_format.first_line_indent
+            kinds[paragraph.text[:12]] = (paragraph.alignment, round(indent / MM, 1) if indent else 0)
+        justified, centred = WD_ALIGN_PARAGRAPH.JUSTIFY, WD_ALIGN_PARAGRAPH.CENTER
+        self.assertEqual({key: kinds[key] for key in (
+            "Grupu vidēji", "viens", "Darbs", "1. Testi", "Virsraksts", "1. tabula", "Tabula", "1. attēls. D",
+            "Piezīme. Pun")}, {
+            "Grupu vidēji": (justified, 12.5), "viens": (justified, 0), "Darbs": (centred, 0),
+            "1. Testi": (None, 0), "Virsraksts": (None, 0), "1. tabula": (None, 0), "Tabula": (None, 0),
+            "1. attēls. D": (centred, 0), "Piezīme. Pun": (justified, 0)})
+        for table in document.tables:
+            for cell in table._cells:
+                for paragraph in cell.paragraphs:
+                    self.assertNotEqual(paragraph.alignment, justified)
+                    self.assertIsNone(paragraph.paragraph_format.first_line_indent)
+
+    def test_a_line_that_ends_in_a_break_is_not_stretched(self):
+        for layout, there in ((TYPED, True), (THESIS, False)):
+            _, data = self.written(layout)
+            with zipfile.ZipFile(BytesIO(data)) as package:
+                self.assertEqual(b"doNotExpandShiftReturn" in package.read("word/settings.xml"), there)
+
+    def test_where_the_page_number_stands(self):
+        for place in ("bottom_center", "bottom_right", "bottom_left", "top_center", "top_right", "top_left"):
+            document, _ = self.written(replace(THESIS, page_number=place))
+            section = document.sections[0]
+            head, foot = section.header.paragraphs[0], section.footer.paragraphs[0]
+            edge, side = place.split("_")
+            number, other = (foot, head) if edge == "bottom" else (head, foot)
+            with self.subTest(place):
+                self.assertEqual(number._p.xml.count("PAGE"), 1)
+                self.assertNotIn("PAGE", other._p.xml)
+                self.assertEqual(head.text.startswith("DARBS"), edge == "bottom" or side == "right")
+                if place == "top_right":
+                    self.assertIn('w:ptab w:relativeTo="margin" w:alignment="right"', head._p.xml)
+                else:
+                    self.assertEqual(number.alignment, getattr(WD_ALIGN_PARAGRAPH, side.upper()))
+                self.assertTrue(all(s.header.is_linked_to_previous for s in document.sections[1:]))
+
+    def test_tables_are_no_larger_than_the_text_and_fit_in_wider_letters(self):
+        from table_layout import layout as fit
+
+        columns, rows = ("Kolonna", "Standartnovirze", "Ticamības intervāls"), (("a", "0,12", "[0,31; 0,62]"),)
+        for size in (10, 11, 12, 14):
+            found = fit(columns, rows, portrait=6.3, landscape=9, size=size, wider=1.12)
+            self.assertEqual(found.size, min(size, 12))
+        times, arial = (fit(columns * 2, (rows[0] * 2,), portrait=6.3, landscape=9, wider=wider)
+                        for wider in (1.0, 1.12))
+        self.assertLessEqual(arial.size, times.size)
+        self.assertAlmostEqual(sum(arial.widths), 6.3, 3)
+
+    def test_values_of_another_version_are_apas(self):
+        self.assertEqual(ReportLayout.from_dict(TYPED.to_dict()), TYPED)
+        self.assertEqual(APA7.to_dict(), {"left": 25.4, "right": 25.4, "top": 25.4, "bottom": 25.4,
+                                          "spacing": 2.0, "figure_title": "above"})
+        for bad in ({"font": "Comic Sans MS"}, {"font": ["Arial"]}, {"size": 40}, {"size": True}, {"align": "x"},
+                    {"indent": 99}, {"indent": "5"}, {"page_number": "middle"}, {"page_number": {}}):
+            self.assertEqual(ReportLayout.from_dict(bad), APA7, bad)
+
+    def test_the_file_of_one_result_has_it_too(self):
+        run = next(run for key, _, _, run in jobs() if key == "groups")
+        document = build_apa_docx(run.evidence(), figure_section="groups", page_layout=TYPED)
+        self.assertEqual(document.styles["Normal"].font.name, "Arial")
+        running = [p for p in document.paragraphs if p.alignment == WD_ALIGN_PARAGRAPH.JUSTIFY]
+        self.assertGreater(len(running), 3)
 
 
 class PageTests(unittest.TestCase):

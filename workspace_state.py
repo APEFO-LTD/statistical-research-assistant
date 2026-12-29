@@ -13,7 +13,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime
 import itertools
 from typing import TYPE_CHECKING, Callable
@@ -203,6 +203,29 @@ class ResearchTask:
 
 
 @dataclass(frozen=True)
+class AppliedProfile:
+    """D54: the own profile whose rules a report follows, in the version it
+    had then. Its rules and their places are in the project as a copy
+    (``ProjectStore.requirement_profile``)."""
+
+    id: str
+    version: int
+    fingerprint: str
+    name: str = ""
+    applied_at: str = ""
+
+    @classmethod
+    def from_dict(cls, data) -> "AppliedProfile | None":
+        data = data if isinstance(data, dict) else {}
+        if not (data.get("id") and data.get("fingerprint")):
+            return None
+        version = data.get("version")
+        return cls(str(data["id"]), version if isinstance(version, int) else 0,
+                   str(data["fingerprint"]), str(data.get("name") or ""),
+                   str(data.get("applied_at") or ""))
+
+
+@dataclass(frozen=True)
 class ReportSettings:
     """Stage 36.8 (K2): the researcher's choices for the research report,
     kept in the project rather than on the page."""
@@ -222,6 +245,8 @@ class ReportSettings:
     # D38: the programme whose guide the settings were taken from, and the day
     # that guide was read: (id, "2026-12-22").
     programme: tuple[str, str] | None = None
+    # D54: the researcher's own profile whose rules were applied, instead.
+    profile: AppliedProfile | None = None
 
     def to_dict(self) -> dict:
         chosen = {"numbers": self.numbers} if self.numbers else {}
@@ -233,6 +258,8 @@ class ReportSettings:
             chosen["grey"] = True
         if self.programme:
             chosen["programme"] = dict(zip(("id", "read_on"), self.programme))
+        if self.profile:
+            chosen["profile"] = asdict(self.profile)
         return {"title": self.title, "sections_off": sorted(self.sections_off),
                 "language": self.language, **chosen}
 
@@ -256,7 +283,8 @@ class ReportSettings:
                    layout=ReportLayout.from_dict(data.get("layout")),
                    grey=data.get("grey") is True,
                    programme=(str(programme["id"]), str(programme.get("read_on") or ""))
-                   if programme.get("id") else None)
+                   if programme.get("id") else None,
+                   profile=AppliedProfile.from_dict(data.get("profile")))
 
 
 @dataclass
@@ -286,6 +314,9 @@ class ResearchSession:
     response_sets: list = field(default_factory=list)
     # Stage 36.8 (K2): the report's title, sections and language.
     report: ReportSettings = field(default_factory=ReportSettings)
+    # D54: the copy of the own profile that ``report.profile`` names, as the
+    # project keeps it (``requirement_apply.snapshot``).
+    profile_copy: dict = field(default_factory=dict)
     language: str = "en"
     theme: str = "light"
     corners: str = "windows"
@@ -320,6 +351,7 @@ class ResearchSession:
         self.pending_transformations = []
         self.response_sets = []
         self.report = ReportSettings()
+        self.profile_copy = {}
         self._digest = None
         self.notify("dataset")
         self.notify("results")

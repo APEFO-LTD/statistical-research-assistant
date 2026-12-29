@@ -32,15 +32,16 @@ from pathlib import Path
 from docx import Document
 from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.table import WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Inches, Pt
+from docx.shared import Inches, Pt, Twips
 from docx.text.paragraph import Paragraph
 
 import app_identity
 from interpretation_docx import (
-    CAPTION_ROOM, _figure_body, _note, _style, _table_borders, _title, place_figure, set_language,
+    CAPTION_ROOM, _figure_body, _note, _style, _table_borders, _title, place_figure, running_text,
+    set_language,
 )
 from number_style import PROGRAM
 from report_layout import APA7, ReportLayout
@@ -187,27 +188,50 @@ def _page_field(paragraph) -> None:
         run._r.append(element)
 
 
-def _header_footer(document, running_head: str, labels: dict) -> None:
+_SIDES = {"center": WD_ALIGN_PARAGRAPH.CENTER, "right": WD_ALIGN_PARAGRAPH.RIGHT,
+          "left": WD_ALIGN_PARAGRAPH.LEFT}
+
+
+def _header_footer(document, running_head: str, labels: dict,
+                   place: str = APA7.page_number) -> None:
+    """The running head and the page number, where ``place`` has it. At the
+    top right the two share the line; elsewhere at the top the number stands
+    alone, as the guides that want it there show it."""
     section = document.sections[0]
+    edge, side = place.split("_")
     header = section.header.paragraphs[0]
-    header.text = running_head[:60].upper()
-    header.alignment = WD_ALIGN_PARAGRAPH.LEFT
-    footer = section.footer.paragraphs[0]
-    footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    if edge == "bottom" or side == "right":
+        header.text = running_head[:60 if edge == "bottom" else 40].upper()
+        header.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    number = section.footer.paragraphs[0] if edge == "bottom" else header
+    if edge == "bottom" or side != "right":
+        number.alignment = _SIDES[side]
+    else:
+        # Word takes it to the right margin of a turned page as well. A program
+        # that knows only tab stops finds one at the margin of an upright page.
+        stops = number.paragraph_format.tab_stops
+        for place_of_style in (4680, 9360):
+            stops.add_tab_stop(Twips(place_of_style), WD_TAB_ALIGNMENT.CLEAR)
+        stops.add_tab_stop(section.page_width - section.left_margin - section.right_margin,
+                           WD_TAB_ALIGNMENT.RIGHT)
+        tab = OxmlElement("w:ptab")
+        for name, value in (("relativeTo", "margin"), ("alignment", "right"), ("leader", "none")):
+            tab.set(qn(f"w:{name}"), value)
+        number.add_run()._r.append(tab)
     before, after = labels["page"].split("{number}")
     if before:
-        footer.add_run(before)
-    _page_field(footer)
+        number.add_run(before)
+    _page_field(number)
     if after:
-        footer.add_run(after)
+        number.add_run(after)
 
 
 class _Pages:
     """The pages of a document: portrait, turned on their side for a table
     that needs it and back for what comes after it."""
 
-    def __init__(self, document):
-        self.document, self.turned = document, False
+    def __init__(self, document, page_layout: ReportLayout = APA7):
+        self.document, self.turned, self.text = document, False, page_layout
 
     def _width(self, turned: bool) -> float:
         section = self.document.sections[-1]
@@ -229,10 +253,10 @@ class _Pages:
         """The caption, the table and its note under it, on a page they fit
         on. Returns the last of them, for :func:`_apart`."""
         fit = layout(table.columns, table.rows, portrait=self._width(False),
-                     landscape=self._width(True))
+                     landscape=self._width(True), size=self.text.size, wider=self.text.wider)
         self.turn(fit.landscape)
         _title(self.document, label, str(table.title), apart=True)
-        word = _word_table(self.document, table, fit)
+        word = _word_table(self.document, table, fit, self.text.size)
         section = self.document.sections[-1]
         page = (section.page_height - section.top_margin - section.bottom_margin) / Inches(1)
         if height(table.columns, table.rows, fit) < page - CAPTION_ROOM:
@@ -252,7 +276,7 @@ def _apart(table_end, document) -> None:
 LONG_TEXT = 24          # characters; a column with a longer cell reads better from the left
 
 
-def _word_table(document, table, fit: Layout):
+def _word_table(document, table, fit: Layout, text_size: int = APA7.size):
     """Heads and cells stand in the middle of their columns, and the names of
     the rows, or long texts, begin at the left; no head is bold. So APA has it
     ("Table setup" on its site) and so do the guides of RSU and DU (D38)."""
@@ -284,7 +308,7 @@ def _word_table(document, table, fit: Layout):
                 if n not in left:
                     paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
     _table_borders(word)
-    _fit(word, fit)
+    _fit(word, fit, text_size)
     return word
 
 
@@ -297,7 +321,7 @@ def _hold_together(word, *, with_next: bool) -> None:
             Paragraph(paragraph, word).paragraph_format.keep_with_next = True
 
 
-def _fit(word, fit: Layout) -> None:
+def _fit(word, fit: Layout, text_size: int = APA7.size) -> None:
     """The widths and the type size of the layout; no row is torn between two
     pages."""
     word.autofit = False
@@ -309,7 +333,7 @@ def _fit(word, fit: Layout) -> None:
         row._tr.get_or_add_trPr().append(whole)
         for cell, width in zip(row.cells, fit.widths):
             cell.width = Inches(width)
-            if fit.size != 12:                           # the type of the document
+            if fit.size != text_size:                    # the type of the document
                 for paragraph in cell.paragraphs:
                     for run in paragraph.runs:
                         run.font.size = Pt(fit.size)
@@ -354,7 +378,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
     document.core_properties.subject = "Research report (editable draft)"
     document.core_properties.keywords = "statistics; research report; editable"
     document.core_properties.author = ""
-    _header_footer(document, title, labels)
+    _header_footer(document, title, labels, page_layout.page_number)
 
     heading = document.add_paragraph(style="Title")
     heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -372,7 +396,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
         document.add_paragraph(f"{number}. {block.title}{marker}")
 
     table_number = figure_number = 0
-    pages = _Pages(document)
+    pages = _Pages(document, page_layout)
     for number, block in enumerate(blocks, start=1):
         if not pages.turn(False):
             document.add_page_break()
@@ -431,6 +455,7 @@ def build_report_docx(blocks: list[ReportBlock], *, title: str = "", language: s
                 for run in paragraph.runs:
                     run.font.size = Pt(9)
     _table_borders(provenance)
+    running_text(document, page_layout)
     return document
 
 
@@ -453,7 +478,7 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
     document.core_properties.subject = "Research report (editable draft)"
     document.core_properties.keywords = "statistics; research report; editable"
     document.core_properties.author = ""
-    _header_footer(document, title, labels)
+    _header_footer(document, title, labels, page_layout.page_number)
     heading = document.add_paragraph(style="Title")
     heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
     heading.add_run(title)
@@ -465,7 +490,7 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
         project=plan.project or title))
     note.runs[0].italic = True
     table_number = figure_number = 0
-    pages = _Pages(document)
+    pages = _Pages(document, page_layout)
     for number, section in enumerate(plan.sections, start=1):
         pages.turn(False)
         document.add_heading(f"{number}. {section.title}", level=1)
@@ -506,6 +531,7 @@ def build_research_docx(plan, *, version: str = "", generated: datetime | None =
             if table_end is not None and item.kind in ("paragraph", "list", "note", "warning"):
                 _apart(table_end, document)
             table_end = None
+    running_text(document, page_layout)
     return document
 
 

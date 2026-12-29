@@ -26,7 +26,7 @@ from interpretation_wizard import (
 )
 from figure_page import WIDTH, Page, parts, size_of, smallest_letters
 from output_workspace import PNG_SIGNATURE
-from report_layout import APA7, BELOW, SIDES, ReportLayout
+from report_layout import APA7, BELOW, JUSTIFY, SIDES, ReportLayout
 
 if TYPE_CHECKING:
     from result_language import Wording
@@ -57,16 +57,16 @@ def _style(document: Document, layout: ReportLayout = APA7):
     section.footer_distance = min(Mm(12.7), Emu(section.bottom_margin // 2))
 
     normal = document.styles["Normal"]
-    normal.font.name = "Times New Roman"
-    normal.font.size = Pt(12)
+    normal.font.name = layout.font
+    normal.font.size = Pt(layout.size)
     normal.font.color.rgb = RGBColor(0, 0, 0)
     normal.paragraph_format.line_spacing = layout.spacing
     normal.paragraph_format.space_after = Pt(0)
 
     for style_name in ("Title", "Heading 1", "Heading 2"):
         style = document.styles[style_name]
-        style.font.name = "Times New Roman"
-        style.font.size = Pt(12)
+        style.font.name = layout.font
+        style.font.size = Pt(layout.size)
         style.font.bold = True
         style.font.color.rgb = RGBColor(0, 0, 0)
         style.paragraph_format.line_spacing = layout.spacing
@@ -79,8 +79,8 @@ def _style(document: Document, layout: ReportLayout = APA7):
         document.styles["Title"].element.pPr.remove(line)
     # APA level 3: flush left, bold italic (every result title of a report).
     third = document.styles["Heading 3"]
-    third.font.name = "Times New Roman"
-    third.font.size = Pt(12)
+    third.font.name = layout.font
+    third.font.size = Pt(layout.size)
     third.font.bold = True
     third.font.italic = True
     third.font.color.rgb = RGBColor(0, 0, 0)
@@ -95,7 +95,30 @@ def _style(document: Document, layout: ReportLayout = APA7):
         if fonts is not None:
             for attribute in ("w:asciiTheme", "w:hAnsiTheme", "w:eastAsiaTheme", "w:cstheme"):
                 fonts.attrib.pop(qn(attribute), None)
-            fonts.set(qn("w:cs"), "Times New Roman")
+            fonts.set(qn("w:cs"), layout.font)
+
+
+def running_text(document: Document, layout: ReportLayout) -> None:
+    """The alignment and the first line the researcher chose, on the running
+    text of a finished document (docs D54). Heads, captions, notes under a
+    table, pictures and cells keep their own; APA's layout changes nothing."""
+    if layout.align != JUSTIFY and not layout.indent:
+        return
+    for paragraph in document.paragraphs:
+        form = paragraph.paragraph_format
+        if paragraph.style.name not in ("Normal", "List Bullet") or form.keep_with_next or \
+                paragraph.alignment is not None or paragraph._p.xpath(".//w:drawing"):
+            continue
+        if layout.align == JUSTIFY:
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        if layout.indent and paragraph.style.name == "Normal" and form.line_spacing != 1 and \
+                form.first_line_indent is None and paragraph.text.strip():
+            form.first_line_indent = Mm(layout.indent)
+    compat = document.settings.element.find(qn("w:compat"))
+    if layout.align == JUSTIFY and compat is not None:
+        # Word also stretches a line that ends in a line break, unless told
+        # otherwise; the results have such lines.
+        compat.insert(0, OxmlElement("w:doNotExpandShiftReturn"))
 
 
 def _table_borders(table):
@@ -389,6 +412,7 @@ def build_apa_docx(
             if line.strip():
                 document.add_paragraph(line)
 
+    running_text(document, page_layout)
     return document
 
 

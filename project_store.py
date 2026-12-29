@@ -2381,14 +2381,64 @@ class Project:
             detail = {}
         return detail if isinstance(detail, dict) else {}
 
+    REQUIREMENT_PROFILE = "requirement_profile"
+
+    def save_requirement_profile(self, snapshot: dict) -> None:
+        """Keep a full copy of the own requirement profile a report follows
+        (docs D54), as an entry of the activity log like the settings: format
+        6 is unchanged and a program that does not know the kind ignores it.
+        A copy never changes; another version is another entry."""
+        if self.requirement_profile(snapshot.get("id"), snapshot.get("fingerprint")):
+            return
+        with self._write() as db:
+            _log(db, self.REQUIREMENT_PROFILE, dict(snapshot))
+            self._touch(db)
+
+    def requirement_profile(self, profile_id: str | None, fingerprint: str | None) -> dict:
+        """The copy with this fingerprint ({}: the project has none)."""
+        with self._db() as db:
+            rows = db.execute("SELECT detail FROM events WHERE kind = ? ORDER BY id DESC",
+                              (self.REQUIREMENT_PROFILE,)).fetchall()
+        for row in rows:
+            try:
+                detail = json.loads(row["detail"] or "{}")
+            except ValueError:
+                continue
+            if isinstance(detail, dict) and (detail.get("id"), detail.get("fingerprint")) == (
+                    profile_id, fingerprint):
+                return detail
+        return {}
+
     REPORT_EXPORTED = "report_exported"
 
-    def record_report_export(self, run_ids: Iterable[str], fmt: str) -> None:
+    def record_report_export(self, run_ids: Iterable[str], fmt: str,
+                             settings: dict | None = None) -> None:
         """Remember that the report, with these results, was exported (Stage
-        37.0a: the next action knows the report as composed was written)."""
+        37.0a: the next action knows the report as composed was written), and
+        with which settings (D54), so that it can be made again."""
         with self._write() as db:
             _log(db, self.REPORT_EXPORTED, {"format": str(fmt)[:10],
-                                            "runs": [str(r) for r in run_ids]})
+                                            "runs": [str(r) for r in run_ids],
+                                            **({"settings": dict(settings)} if settings else {})})
+
+    def report_exports(self, limit: int = 20) -> list[dict]:
+        """The latest exports, newest first: ``{"at", "format", "runs",
+        "settings"}``; ``settings`` is {} for one written before D54."""
+        with self._db() as db:
+            rows = db.execute("SELECT at, detail FROM events WHERE kind = ? ORDER BY id DESC LIMIT ?",
+                              (self.REPORT_EXPORTED, int(limit))).fetchall()
+        found = []
+        for row in rows:
+            try:
+                detail = json.loads(row["detail"] or "{}")
+            except ValueError:
+                continue
+            if isinstance(detail, dict):
+                found.append({"at": row["at"], "format": str(detail.get("format") or ""),
+                              "runs": [str(run) for run in detail.get("runs") or ()],
+                              "settings": detail["settings"] if isinstance(
+                                  detail.get("settings"), dict) else {}})
+        return found
 
     def last_report_export(self) -> dict | None:
         """``{"format", "runs"}`` of the latest export, or None."""

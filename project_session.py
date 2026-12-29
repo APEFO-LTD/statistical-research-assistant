@@ -388,6 +388,8 @@ class ProjectBinding:
                                           dict(t.state)) for t in project.tasks()]
             session.report = ReportSettings.from_dict(project.report_settings())
             self._saved_report = session.report
+            if (profile := session.report.profile) is not None:
+                session.profile_copy = project.requirement_profile(profile.id, profile.fingerprint)
             session.notify("results")
         finally:
             self._restoring = False
@@ -645,6 +647,8 @@ class ProjectBinding:
         """The report's title, sections and language belong to the project."""
         report = self.session.report
         if report != self._saved_report:
+            if report.profile is not None and self.session.profile_copy:
+                self.project.save_requirement_profile(self.session.profile_copy)
             self.project.save_report_settings(report.to_dict())
             self._saved_report = report
 

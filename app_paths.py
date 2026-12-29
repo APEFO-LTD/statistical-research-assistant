@@ -61,6 +61,11 @@ def surveys_root(source_root: Path) -> Path:
     return data_root(source_root) / "surveys"
 
 
+def requirements_root(source_root: Path) -> Path:
+    """Own profiles of requirements and the documents behind them (D54)."""
+    return data_root(source_root) / "requirements"
+
+
 def updates_root(source_root: Path) -> Path:
     """Downloaded and verified updates; a cache, safe to delete."""
     return data_root(source_root) / "updates"

@@ -7,9 +7,9 @@ the columns whose cells would otherwise need several lines. A table too wide
 for that is set in smaller type, and one that is still too wide goes on a
 page turned on its side.
 
-The widths of the letters are those of Times New Roman, the type of the
-report. They only have to be right enough to choose a width: Word sets the
-text itself.
+The widths of the letters are those of Times New Roman, the usual type of a
+report; another one is ``wider`` by a factor. They only have to be right
+enough to choose a width: Word sets the text itself.
 """
 
 from __future__ import annotations
@@ -48,6 +48,7 @@ class Layout:
     widths: tuple[float, ...]         # inches
     size: int                         # points
     landscape: bool = False
+    wider: float = 1.0                # than Times New Roman
 
 
 def text_width(text: str, size: float) -> float:
@@ -70,7 +71,8 @@ def measure(columns, rows) -> list[tuple[float, float]]:
 
 
 def _lines(text: str, width: float, size: float) -> int:
-    """How many lines a cell of this width needs, its words set one by one."""
+    """How many lines a cell of this width needs, its words set one by one;
+    ``size`` is that of Times New Roman with letters as wide."""
     count, used = 1, 0.0
     for word in _BREAK.split(text):
         needed = text_width(word, size)
@@ -82,7 +84,8 @@ def _lines(text: str, width: float, size: float) -> int:
 
 def height(columns, rows, fit: Layout) -> float:
     """About how tall the table is, in inches, single-spaced."""
-    return sum(max(_lines(str(cell), width, fit.size) for cell, width in zip(row, fit.widths))
+    return sum(max(_lines(str(cell), width, fit.size * fit.wider)
+                   for cell, width in zip(row, fit.widths))
                for row in (columns, *rows)) * fit.size * _LINE / 72
 
 
@@ -94,20 +97,22 @@ def needs(measured: list[tuple[float, float]], size: float) -> tuple[list[float]
     return least, [max(pair) for pair in zip(least, ample)]
 
 
-def layout(columns, rows, *, portrait: float, landscape: float) -> Layout:
+def layout(columns, rows, *, portrait: float, landscape: float, size: int = 12,
+           wider: float = 1.0) -> Layout:
     """Widths and type size for a table on a page ``portrait`` inches wide
-    between its margins (``landscape`` when it is turned)."""
+    between its margins (``landscape`` when it is turned), in a type no larger
+    than the text's (``size``)."""
     if not columns:
-        return Layout((), PORTRAIT_SIZES[0])
-    measured = measure(columns, rows)
+        return Layout((), min(size, PORTRAIT_SIZES[0]), wider=wider)
+    measured = [(word * wider, cell * wider) for word, cell in measure(columns, rows)]
     for width, sizes, turned in ((portrait, PORTRAIT_SIZES, False),
                                  (landscape, LANDSCAPE_SIZES, True)):
-        for size in sizes:
-            least, ample = needs(measured, size)
+        for tried in (known for known in sizes if known <= size):
+            least, ample = needs(measured, tried)
             if sum(least) <= width:
-                return Layout(_shared(least, ample, width), size, turned)
+                return Layout(_shared(least, ample, width), tried, turned, wider)
     scale = landscape / sum(least)              # so many columns that a word must break
-    return Layout(tuple(value * scale for value in least), LANDSCAPE_SIZES[-1], True)
+    return Layout(tuple(value * scale for value in least), LANDSCAPE_SIZES[-1], True, wider)
 
 
 def _shared(least: list[float], ample: list[float], width: float) -> tuple[float, ...]:
