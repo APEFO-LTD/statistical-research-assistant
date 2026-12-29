@@ -75,8 +75,8 @@ def structure_report(review, *, source: str, items: bool = False) -> list[str]:
         )
     else:
         out.append("    Spacing repairs: none")
-    layout = getattr(review, "choice_layout", None)
-    if layout is not None:
+    layouts = getattr(review, "choice_layout", None)
+    for layout in layouts.every if layouts is not None else ():
         template = layout.template
         sizes = _counts(len(item.block.labels) for item in layout.items)
         differing = [item.number for item in layout.items if item.deviations]
@@ -89,7 +89,7 @@ def structure_report(review, *, source: str, items: bool = False) -> list[str]:
         )
         out.append("    Item numbers printed as: "
                    + _counts(item.number_source for item in layout.items))
-    else:
+    if layouts is None:
         out.append("    Repeated answer blocks: not detected")
     if not review.instruments:
         out.append("    No candidate instrument (no numbered items were recognized).")

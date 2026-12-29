@@ -63,6 +63,17 @@ _SCORING_WORDS = re.compile(
     r"сумм\w*|подсч[её]т\w*)\b",
     re.I,
 )
+# A row of sums: "Total", "Kopā", "Punktu summa: ____", "Общая сумма баллов".
+_SUMS = re.compile(
+    r"[\W_]*(?:(?:grand|sub)?-?\s*total|sum|score|(?:total|sum)\s+(?:of\s+)?(?:score|points?)s?|"
+    r"kopā|pavisam\s+kopā|summa|(?:kopējais\s+|kopējā\s+)?(?:punktu|ballu)\s+(?:skaits|summa)|"
+    r"kopējā\s+summa|итого|всего|(?:общая\s+)?сумма(?:\s+баллов)?|общий\s+балл)[\W_]*", re.I)
+
+
+def is_sum(text: str) -> bool:
+    """Whether a line or a cell names the sum of the answers above it."""
+    return _SUMS.fullmatch(text) is not None
+
 
 # A sentence that names the reverse-keyed items, as instruments print it: the
 # words for "reversed", for an item, and a list of numbers ("2. un 4.", "2-й и
@@ -337,6 +348,6 @@ def sequence_gaps(numbers) -> tuple[int, ...]:
 
 
 __all__ = [
-    "ReviewEvidence", "ScoringGroup", "ScoringStatement", "about_reverse", "item_numbers",
+    "ReviewEvidence", "ScoringGroup", "ScoringStatement", "about_reverse", "is_sum", "item_numbers",
     "parse_scoring_evidence", "referenced_missing", "reverse_items_said", "sequence_gaps",
 ]

@@ -31,10 +31,13 @@ Nothing is scored here.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 import re
 import unicodedata
+
+from form_titles import is_column_head
+from response_scales import code_label_pairs
 
 MAX_CATEGORIES = 11
 MAX_LABEL_LINES = 4
@@ -184,8 +187,10 @@ class BlockItem:
 
 
 class BlockItemLine(str):
-    """A rewritten item line (``"N. prompt"``) carrying its :class:`BlockItem`."""
+    """A rewritten item line (``"N. prompt"``) carrying its :class:`BlockItem`
+    and the :class:`ChoiceLayout` of its list."""
     item: BlockItem
+    layout: "ChoiceLayout | None" = None
 
     def __new__(cls, item: BlockItem):
         line = super().__new__(cls, f"{item.number}. {item.prompt}")
@@ -200,10 +205,15 @@ class ChoiceLayout:
     items: tuple[BlockItem, ...]
     fuzzy: bool = False
     issues: tuple[str, ...] = field(default=())
+    others: tuple["ChoiceLayout", ...] = ()     # of further lists, each numbered from 1
 
     @property
     def numbers(self) -> tuple[int, ...]:
         return tuple(item.number for item in self.items)
+
+    @property
+    def every(self) -> tuple["ChoiceLayout", ...]:
+        return (self, *self.others)
 
 
 def _similar(a: str, b: str) -> float:
@@ -450,6 +460,27 @@ def _is_another_list(labels: list[str], template: ChoiceBlock) -> bool:
     return any(_WAITS.search(label) or len(label.split()) > MAX_LABEL_WORDS for label in labels)
 
 
+def _begins_again(reader: _Reader, blocks, k: int, end: int, number: int) -> bool:
+    """Whether another list begins with block ``k``, after item ``number``
+    whose answers end before line ``end``: the item above the block has the
+    number 1, and the one above the next block the number 2 (docs D53)."""
+    def above(k: int, end: int) -> int | None:
+        start = blocks[k][0].start
+        for back in range(start - 1, max(end, start - MAX_PROMPT_LINES) - 1, -1):
+            if found := item_start(reader.text[back]):
+                return found[0]
+        return None
+
+    return number > 1 and k + 1 < len(blocks) and above(k, end) == 1 \
+        and above(k + 1, blocks[k][0].end) == 2
+
+
+def _together(one: ChoiceLayout | None, two: ChoiceLayout | None) -> ChoiceLayout | None:
+    if one is None or two is None:
+        return one or two
+    return replace(one, others=(*one.others, *(replace(x, others=()) for x in two.every)))
+
+
 def segment_repeated_choices(
     lines: list[tuple[int, str]], *, fuzzy_pages=(),
 ) -> tuple[list[tuple[int, str]], ChoiceLayout | None]:
@@ -461,6 +492,10 @@ def segment_repeated_choices(
     A question with other answers than the common ones becomes a line with its
     own answers under it ("☐ yes"). ``fuzzy_pages`` (OCR pages) tolerate small
     label differences, which are still reported.
+
+    A document can have several such lists, each numbered from 1 and with
+    answers of its own: every one is read by itself. The rows of the second
+    table were taken for more items of a longer first one.
     """
     reader = _Reader(lines)
     if reader.n < 3 * MIN_REPEATS:
@@ -485,7 +520,11 @@ def segment_repeated_choices(
     read: list[tuple[int, int, BlockItem]] = []         # its first line, and that after it
     previous_end, previous_number = 0, 0
     numbered = 0
-    for block, deviations in blocks:
+    for k, (block, deviations) in enumerate(blocks):
+        if _begins_again(reader, blocks, k, previous_end, previous_number):
+            first, one = segment_repeated_choices(lines[:previous_end], fuzzy_pages=fuzzy_pages)
+            rest, two = segment_repeated_choices(lines[previous_end:], fuzzy_pages=fuzzy_pages)
+            return [*first, *rest], _together(one, two)
         segment = range(previous_end, block.start)
         start = None
         for back in range(block.start - 1, max(previous_end, block.start - MAX_PROMPT_LINES) - 1, -1):
@@ -499,9 +538,16 @@ def segment_repeated_choices(
             break
         if start is None:
             prompt_lines = [k for k in segment if reader.text[k]][-3:]
-            if not read or not prompt_lines:
-                previous_end = block.end
-                continue  # cannot anchor an unnumbered first item safely
+            others = not fuzzy and len(deviations) > 0.5 * block.size
+            if not read or not prompt_lines or others or any(
+                    is_column_head(reader.text[k]) or len(code_label_pairs(reader.text[k])) > 1
+                    for k in prompt_lines):
+                # An unnumbered first item cannot be anchored safely. The head
+                # of a table is none, and neither is what stands over quite
+                # other answers: "1. Work 2. Family" are rows of a table.
+                if not others:
+                    previous_end = block.end
+                continue
             back, number, rest, kind = prompt_lines[0], previous_number + 1, "", "inferred"
             body = [reader.text[k] for k in prompt_lines]
         else:
@@ -555,7 +601,11 @@ def segment_repeated_choices(
             + ", ".join(map(str, differing[:15]))
             + "; check them on the source page."
         )
-    return out, ChoiceLayout(template, tuple(items), fuzzy, tuple(issues))
+    layout = ChoiceLayout(template, tuple(items), fuzzy, tuple(issues))
+    for _, line in out:
+        if isinstance(line, BlockItemLine):
+            line.layout = layout
+    return out, layout
 
 
 __all__ = [

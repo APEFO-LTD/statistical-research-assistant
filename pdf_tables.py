@@ -257,6 +257,19 @@ def _running(pages: list[_Page], page: _Page, table: PageTable, below: bool) -> 
     return True
 
 
+def _rest_above(page: _Page) -> bool:
+    """Only the end of a statement of the page before stands above the first
+    table of this one: in its column, and not as a sentence begins."""
+    table = page.tables[0]
+    k = len(table.columns) - table.answers - 1
+    if not table.answers or k < 0:
+        return False
+    left, right = table.columns[k]
+    lines = lines_of(w for w in page.layout.words if 0.02 < box_center(w.box)[1] < table.box[1])
+    return (0 < len(lines) <= 3 and lines[0][0].text[:1].islower()
+            and all(line[0].box[0] >= left - 0.004 and line[-1].box[2] <= right + 0.002 for line in lines))
+
+
 def _alike(a: PageTable, b: PageTable) -> bool:
     """The rows of both have the same answers, or have none."""
     x, y = usual_answers(a), usual_answers(b)
@@ -290,10 +303,12 @@ def _joined(pages: list[_Page]) -> list[_Table]:
             last = tables[-1] if tables else None
             before = last.parts[-1] if last else None
             heading = _heading_at_foot(pages, _page(pages, before[0]), before[1]) if before else None
+            alike = before is not None and _alike(before[1], found)
             if (last is not None and k == 0 and before[0] == page.number - 1
                     and before[1] is _page(pages, before[0]).tables[-1]
-                    and (_same_columns(before[1], found) and _alike(before[1], found)
-                         or len(before[1].columns) == len(found.columns)
+                    and (alike and _same_columns(before[1], found)
+                         # The same head over other answers begins another table.
+                         or (alike or page.scanned) and len(before[1].columns) == len(found.columns)
                          and _all(last.rows[0][1]) == _all(found.rows[0]) != "")
                     and heading is not None and _running(pages, page, found, False)):
                 last.parts.append((page.number, found))
@@ -366,12 +381,15 @@ def _printed_the_same(a: TableRow, b: TableRow, scanned: bool) -> bool:
 def _go_on(table: _Table, page: int, rows: list[TableRow], scanned: bool = False) -> None:
     """The rows of a table on its next page: without the header that is
     printed again, and with the end of a statement at its beginning."""
+    # A title right above the table can have become its first row.
+    first = next((k for k, (_, row) in enumerate(table.rows[:3]) if _printed_the_same(
+        rows[0], row, scanned)), 0)
     k = 0
-    while k < min(len(rows), len(table.rows), 4) and _printed_the_same(
-            rows[k], table.rows[k][1], scanned):
+    while k < min(len(rows), len(table.rows) - first, 4) and _printed_the_same(
+            rows[k], table.rows[first + k][1], scanned):
         k += 1
-    rows, table.heads = rows[k:], max(k, table.heads)
-    if rows and _is_rest(table.rows[-1][1], rows[0], [r for _, r in table.rows]):
+    rows, table.heads = rows[k:], max(first + k if k else 0, table.heads)
+    if rows and _is_rest(table.rows[-1][1], rows[0], [*(r for _, r in table.rows), *rows]):
         where, last = table.rows[-1]
         table.rows[-1] = (where, _one_row(last, rows[0]))
         rows = rows[1:]
@@ -465,15 +483,21 @@ def with_forms(source, lines: list[tuple[int, str]], glyphs: dict[int, list],
                 page.tables = tables_on(page.layout, page.rules, before=before, bold=page.bold)
                 pages.append(page)
         for page, after in zip(pages, pages[1:]):
-            # A table can begin with one or two rows at the foot of a page.
-            if after.number == page.number + 1 and after.tables and _running(
-                    pages, after, after.tables[0], False) and not (
+            # A table can begin with one or two rows at the foot of a page,
+            # and the last of them can end on the next one.
+            if after.number != page.number + 1 or not after.tables:
+                continue
+            rest = _rest_above(after)
+            if (rest or _running(pages, after, after.tables[0], False)) and not (
                     page.tables and _same_columns(page.tables[-1], after.tables[0])
                     and _alike(page.tables[-1], after.tables[0])):
                 earlier = next((p for p in pages if p.number == page.number - 1), None)
                 page.tables = tables_on(page.layout, page.rules, after=after.tables[:1], bold=page.bold,
                                         before=earlier.tables[-1:] if earlier is not None else (),
                                         scanned=page.scanned)
+                if rest and page.tables:
+                    after.tables = tables_on(after.layout, after.rules, before=page.tables[-1:],
+                                             bold=after.bold, scanned=after.scanned)
         tables = _joined(pages)
         for table in tables:
             _end_on_next_page(pages, table)

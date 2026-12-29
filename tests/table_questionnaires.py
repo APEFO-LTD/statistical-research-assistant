@@ -136,12 +136,14 @@ def _lines(text: str, wide: float, size: float, bold: bool = False) -> list[str]
 
 
 def as_pdf(blocks, *, rules: str = "grid", size: float = 9.0, repeat: bool = True, divide: bool = True,
-           start: float = TOP, middle: bool = False) -> bytes:
+           start: float = TOP, middle: bool = False, pad: float = 4.0, aside: bool = False) -> bytes:
     """The blocks on A4 pages. ``rules``: "grid", "level" (between the rows
     only), "shaded" (every second row) or "none". ``repeat``: the head of a
     table is printed again on every page; ``divide``: a statement may go on
-    on the next page; ``middle``: the answers stand in the middle of a row."""
-    step, pad = size * 1.3, 4.0
+    on the next page; ``middle``: the numbers and the answers stand in the
+    middle of a row; ``pad``: the room around the text of a cell; ``aside``:
+    the answers stand at the left of their cells."""
+    step = size * 1.3
     pages: list[list[tuple]] = [[]]
     y = start
 
@@ -188,14 +190,15 @@ def as_pdf(blocks, *, rules: str = "grid", size: float = 9.0, repeat: bool = Tru
             if rules == "shaded" and shade:
                 pages[-1].append(("fill", LEFT, y, RIGHT, bottom))
             bold = kind != "item"
+            at = y + pad + ((len(lines) - 1) * step / 2 if middle and kind == "item" else 0)
             if number:
-                write(LEFT + pad, y + pad, number, bold)
+                write(LEFT + pad, at, number, bold)
             for k, line in enumerate(lines):
                 write(first + pad, y + pad + k * step, line, bold)
-            at = y + pad + ((len(lines) - 1) * step / 2 if middle and kind == "item" else 0)
             for k, own in enumerate(labels):
                 for m, line in enumerate(own):
-                    x = limit + narrow * (k + 0.5) - _length(line, size, bold) / 2
+                    x = limit + narrow * k + pad if aside else (
+                        limit + narrow * (k + 0.5) - _length(line, size, bold) / 2)
                     write(x, (y + pad if kind == "head" else at) + m * step, line, bold)
             if rules in ("grid", "level"):
                 pages[-1] += [("line", LEFT, y, RIGHT, y), ("line", LEFT, bottom, RIGHT, bottom)]
@@ -214,7 +217,7 @@ def as_pdf(blocks, *, rules: str = "grid", size: float = 9.0, repeat: bool = Tru
                     draw(kind, number, lines[:room], answers, place % 2)
                     number, lines, answers = "", lines[room:], ("",) * count
                 new_page()
-                if head and repeat:
+                if head and repeat and kind != "head":
                     draw(*head, 0)
         y += 14
 

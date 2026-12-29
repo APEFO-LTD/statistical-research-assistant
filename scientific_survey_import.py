@@ -28,8 +28,8 @@ from form_parts import (
 from form_titles import document_title, heading_above, is_column_head, title_of_the_whole
 from item_levels import LevelLine, counted_in, missing_name, numbered_in_levels, with_levels
 from item_numbers import (
-    MAX_UNREAD, RenumberedLine, item_positions, restore_numbers, running_on, starts_anew,
-    unread_items,
+    MAX_UNREAD, RenumberedLine, item_positions, numbers_with_text, restore_numbers, running_on,
+    starts_anew, unread_items,
 )
 from letter_spacing import SpacingRepair, pdf_page_lines, repair_pdf_text, repair_summary
 from plain_questions import (
@@ -45,8 +45,8 @@ from response_scales import (
     strip_trailing_scale_tokens, whole_legends,
 )
 from scoring_evidence import (
-    ReviewEvidence, about_reverse, parse_scoring_evidence, referenced_missing, reverse_items_said,
-    sequence_gaps,
+    ReviewEvidence, about_reverse, is_sum, parse_scoring_evidence, referenced_missing,
+    reverse_items_said, sequence_gaps,
 )
 from survey_storage import validate_questions
 
@@ -1175,16 +1175,35 @@ def gives_whole(review: ScientificDocumentReview, table) -> bool:
 
     def whole(question) -> bool:
         prompt, row = str(question.question["prompt"]), rows[question.number]
-        more = _fold_text(prompt).removeprefix(_fold_text(row.statement)).strip()
         return (len(_BOX.findall(prompt)) == len(_BOX.findall(row.statement))
-                and _fold_text(prompt).startswith(_fold_text(row.statement))
-                and (not more or more != _fold_text(" ".join(row.answers))))
+                and _fold_text(prompt) == _fold_text(row.statement))
 
     for instrument in review.instruments:
         found = [instrument.questions[k] for k in _form_matches(instrument, table.form)]
         if len(found) == len(rows) and all(map(whole, found)):
             return True
     return False
+
+
+def _more_said(by_lines: ScientificDocumentReview, by_rows: ScientificDocumentReview, tables
+               ) -> list[tuple[int, str]]:
+    """What the reading by lines has after a statement and the rows of the
+    tables have not, each with its page. Usually it is no part of the
+    statement ("Please check every row"). The researcher sees it, so that no
+    end of a sentence is lost without a word."""
+    prompt = lambda question: str(question.question["prompt"])  # noqa: E731
+    cells = {_fold_text(" ".join(row.answers)) for table in tables for row in table.form.rows}
+    statements = {_fold_text(prompt(q)): len(prompt(q).split()) for form in by_rows.instruments
+                  for q in form.questions if q.number in {row.number for t in tables for row in t.form.rows}}
+    found = []
+    for form in by_lines.instruments:
+        for question in form.questions:
+            said = _fold_text(prompt(question))
+            begun = max((s for s in statements if s and said.startswith(s + " ")), key=len, default="")
+            more = " ".join(prompt(question).split()[statements.get(begun, 0):]) if begun else ""
+            if re.search(r"[^\W\d_]{2}", more) and not is_sum(more) and _fold_text(more) not in cells:
+                found.append((question.page, more))
+    return found
 
 
 def _checked_by_tables(read, lines, tables) -> ScientificDocumentReview:
@@ -1205,7 +1224,7 @@ def _checked_by_tables(read, lines, tables) -> ScientificDocumentReview:
             again = None
         if again is not None and (review is None or sum(gives_whole(again, t) for t in tables)
                                   > sum(gives_whole(review, t) for t in tables)):
-            review = again
+            review = again if review is None else with_rows_left_out(again, _more_said(review, again, broken))
     if review is None:
         raise failure
     return attach_form_scales(review, [table.form for table in tables])
@@ -1693,6 +1712,9 @@ def parse_scientific_lines(
     # Answer choices repeated after every item (coping-inventory layouts):
     # each item becomes ONE line carrying its parsed block of choices.
     lines, choice_layout = segment_repeated_choices(list(lines), fuzzy_pages=ocr_pages)
+    layouts = list({id(raw.layout): raw.layout for _, raw in lines
+                    if isinstance(raw, BlockItemLine)}.values())
+    lines = numbers_with_text(lines, is_reference=_no_item)
     stated = expected_item_count(_count_evidence(lines))
     # Numbers a font or a scan has spoiled (D50), every numbered list in its
     # place (D51), and where the numbers of a list go on.
@@ -1711,12 +1733,11 @@ def parse_scientific_lines(
     # What stands under many items is an answer or a heading, not a statement.
     times = Counter(_clean(line) for _, line in lines)
     recurring = {line for line, count in times.items() if count >= 3}
-    if choice_layout is not None:
-        document_notes.append(
-            f"Answer choices printed after every item were recognized "
-            f"({len(choice_layout.items)} items, {choice_layout.template.size} choices "
-            "each); item numbers were joined with their prompts. Verify against the source."
-        )
+    document_notes += dict.fromkeys(
+        f"Answer choices printed after every item were recognized "
+        f"({len(layout.items)} items, {layout.template.size} choices "
+        "each); item numbers were joined with their prompts. Verify against the source."
+        for layout in layouts)
     current = None
     # A references section: from its heading until the questionnaire
     # visibly resumes, numbered lines are bibliography, never items.
@@ -1778,24 +1799,22 @@ def parse_scientific_lines(
     # A differing block printed identically after two or more items is a
     # different scale; a one-off difference stays on the common scale and is
     # reported as an issue of that scale (never silently replaced).
-    other_scales = {}
-    if choice_layout is not None:
-        counts: dict = {}
-        for item in choice_layout.items:
-            if (item.block.size == choice_layout.template.size
-                    and any("OCR variant" not in d for d in item.deviations)):
-                counts[item.block.key] = counts.get(item.block.key, 0) + 1
-        other_scales = {key for key, count in counts.items() if count >= 2}
+    other_scales: dict[int, set] = {}
+    for layout in layouts:
+        counts = Counter(item.block.key for item in layout.items
+                         if item.block.size == layout.template.size
+                         and any("OCR variant" not in d for d in item.deviations))
+        other_scales[id(layout)] = {key for key, count in counts.items() if count >= 2}
 
     def block_link(pending):
         """Shared-scale key for an item whose answer choices follow it."""
-        item = pending["block_item"]
-        own = item.block.key in other_scales
-        template = item.block if own else choice_layout.template
+        item, layout = pending["block_item"], pending["layout"]
+        own = item.block.key in other_scales[id(layout)]
+        template = item.block if own else layout.template
         key = ("block", template.key)
         group = current["scale_groups"].setdefault(key, {
             "header": None, "page": pending["page"], "scale": None, "tokens": [],
-            "template": template, "deviations": [], "fuzzy": choice_layout.fuzzy,
+            "template": template, "deviations": [], "fuzzy": layout.fuzzy,
         })
         group["deviations"].append((item.number, () if own else item.deviations))
         return key
@@ -2111,7 +2130,7 @@ def parse_scientific_lines(
             "number": item.number, "prompt": item.prompt[:300], "page": item.page,
             "excerpt": (level.printed if level else item.excerpt)[:300], "confidence": "review",
             "options": [], "notes": [*notes, *(level.notes if level else ())], "binary": None,
-            "lines": 0, "row_tokens": (), "block_item": item,
+            "lines": 0, "row_tokens": (), "block_item": item, "layout": raw.layout,
             "source_number": level.source_number if level else "",
         }
         finish_question()  # the printed choices end the item: no wrapped text follows
@@ -2386,6 +2405,7 @@ def parse_scientific_lines(
             ))
             and not _reference_like(line)
             and not reverse_items_said(line)
+            and (line[:1].islower() or not is_sum(line))   # "we work / kopā" goes on
         ):
             begins = _begins_something(
                 line, above, room, [row.question["prompt"] for row in current["rows"][-20:]])

@@ -239,19 +239,24 @@ def _with_ends(level, upright, reach: int):
     return found
 
 
-def _with_sides(level, upright, reach: int):
-    """The rules, with the left and right sides that a table is often drawn
-    without: three or more level rules of the same width, one below the other,
-    and no upright rule at their ends."""
-    height, width = level.shape
+def _of_one_width(level, reach: int) -> list[list[tuple[int, int, int, int]]]:
+    """The level rules that begin and end at the same places, from the top."""
     groups: list[list[tuple[int, int, int, int]]] = []
-    for s in _segments(level, int(width * 0.2)):
+    for s in _segments(level, int(level.shape[1] * 0.2)):
         for group in groups:
             if abs(group[-1][1] - s[1]) <= reach and abs(group[-1][3] - s[3]) <= reach:
                 group.append(s)
                 break
         else:
             groups.append([s])
+    return groups
+
+
+def _with_sides(level, upright, reach: int):
+    """The rules, with the left and right sides that a table is often drawn
+    without: three or more level rules of the same width, one below the other,
+    and no upright rule at their ends."""
+    groups = _of_one_width(level, reach)
     mask = level | upright
     for group in groups:
         if len(group) < 3:
@@ -778,13 +783,16 @@ def _in_head(words, answers_from: float, room: float, high: float) -> bool:
     if len(_LEGEND.findall(" ".join(w.text for w in words))) >= 2:
         return False
     tail = _tail(words)
-    if len(tail) >= 2 and (len(words) - len(tail) > 4 or not any(_CODE.match(w.text) for w in tail)):
+    if len(tail) >= 2 and (len(words) - len(tail) > 4 or not any(_CODE.match(w.text) for w in tail)
+                           or len(words) > len(tail) and _NUMBER.match(words[0].text)):
         return False                                # a row of the table above
     over = [k for k, w in enumerate(words) if box_center(w.box)[0] > answers_from - room / 2]
     high = max(high, median(w.box[3] - w.box[1] for w in words))
+    # Where the answers stand at the left of their columns, the last words
+    # over the statements can be as near as a label: the room is after them.
+    last = next((k for k in over if box_center(words[k].box)[0] > answers_from), over[-1]) if over else 0
     return bool(over) and (over[0] == 0 or max(
-        b.box[0] - a.box[2] for a, b in zip(words[:over[0] + 1], words[1:over[0] + 1])
-        ) >= 0.7 * high)
+        b.box[0] - a.box[2] for a, b in zip(words[:last + 1], words[1:last + 1])) >= 0.7 * high)
 
 
 def _above(lines, first: int, answers_from: float, room: float, high: float) -> tuple[int, int]:
@@ -800,9 +808,12 @@ def _above(lines, first: int, answers_from: float, room: float, high: float) -> 
         k -= 1
     start = end = k + 1
     # Labels of more lines than others stand between their lines, and so do
-    # the words over the statements.
-    while k >= max(0, end - 12) and near(k):
+    # the words over the statements. In narrow columns a label is broken into
+    # syllables, and the head has many lines.
+    while k >= max(0, end - 24) and near(k):
         if _in_head(lines[k], answers_from, room, high):
+            if start < end and len(_tail(lines[k])) >= 2 and _top(lines[start]) - _foot(lines[k]) > 1.2 * high:
+                break                   # a row of the table that ends above the heading of this one
             start = k
         elif not inside(k) or start - k > 2:
             break
@@ -928,17 +939,21 @@ def _stretches(lines, family: _Family, high: float) -> list[_Family]:
     return [replace(family, rows={k: family.rows[k] for k in part}) for part in parts if part]
 
 
-def _numbers(held: list[_Line], rows: int = 0, scanned: bool = False) -> tuple[list[OCRWord], float]:
+def _numbers(held: list[_Line], rows: int = 0, scanned: bool = False, titled: bool = False
+             ) -> tuple[list[OCRWord], float]:
     """The item numbers in a column of their own, and where the text begins.
-    Of "1. I feel rested" the next line begins below the number: no column."""
+    Of "1. I feel rested" the next line begins below the number: no column.
+    ``titled``: the head says that there is one ("No."), or the page before
+    has it, so one number is enough."""
     start = min(x.words[0].box[0] for x in held if x.words)
+    titled = titled or any(x.words and _NUMBERS.fullmatch(x.words[0].text.rstrip(".")) for x in held[:2])
     if scanned:
         found, left = _short_column(held, start)
         if len(found) >= 0.6 * (rows or _answered(held)):
             return found, left
     found = [x.words[0] for x in held if x.words and _NUMBER.match(x.words[0].text)
              and x.words[0].box[0] <= start + 0.015]
-    if len(found) < 0.6 * (rows or _answered(held)):
+    if len(found) < (1 if titled else 0.6 * (rows or _answered(held))) or not found:
         return [], start
     ids, right = {w.id for w in found}, max(w.box[2] for w in found)
     beside = [x.words[1].box[0] for x in held if len(x.words) > 1 and x.words[0].id in ids]
@@ -1006,10 +1021,18 @@ def _width(held: list[_Line], limit: float, bold: frozenset[str]) -> float:
 
 
 def _goes_on_from(page: OCRPage, family: _Family, near: Iterable[PageTable]) -> PageTable | None:
-    """The table of the page before that has the same columns."""
+    """The table of the page before that has the same columns. One whose rows
+    have nothing where these have answers is another table: two questionnaires
+    of one width can follow each other."""
     size = len(family.centres)
+
+    def prints_none(table: PageTable) -> bool:
+        said = [[cell.text.strip() for cell in row.cells[-size:]] for row in table.rows]
+        return any(not any(row) for row in said) and not any(all(map(is_answer, row)) for row in said)
+
     return next((t for t in near if t.page == page.page_number - 1 and len(t.columns) > size and all(
-        abs((a + b) / 2 - c) <= 0.012 for (a, b), c in zip(t.columns[-size:], family.centres))), None)
+        abs((a + b) / 2 - c) <= 0.012 for (a, b), c in zip(t.columns[-size:], family.centres))
+        and not prints_none(t)), None)
 
 
 def _printed_again(lines, first: int, table: PageTable) -> tuple[int, int] | None:
@@ -1028,13 +1051,42 @@ def _printed_again(lines, first: int, table: PageTable) -> tuple[int, int] | Non
     return None
 
 
-def _rest_from(lines, first: int, table: PageTable, size: int, limit: float, high: float) -> int:
+def _ruled(lines, k: int, limit: float, separators) -> bool:
+    """A rule over the column of the statements stands between line ``k`` and
+    the one above it."""
+    left = min(lines[k - 1][0].box[0], lines[k][0].box[0])
+    return any(_foot(lines[k - 1]) - 0.002 <= y <= _top(lines[k]) + 0.002 and x0 <= left + 0.02
+               and x1 >= limit - 0.05 for y, x0, x1 in separators)
+
+
+def _begun_above(lines, first: int, held: list[_Line], limit: float) -> bool:
+    """The first line with answers is not the first one of its statement: it
+    has nothing but a number, or goes on in the middle of a sentence. The
+    answers in the middle of a statement of two lines stand beside either."""
+    if first == 0:
+        return False
+    above, *said = [line[1:] if line and _NUMBER.match(line[0].text) else line      # without its number
+                    for line in (lines[first - 1], *(x.words for x in held))]
+    if not said[0]:
+        return True
+    wide = max(line[-1].box[2] - line[0].box[0] for line in (above, *said) if line and line[-1].box[2] <= limit)
+    return bool(above) and said[0][0].text[:1].islower() and goes_on(above, said[0], wide)
+
+
+def _rest_from(lines, first: int, table: PageTable, size: int, limit: float, high: float,
+               separators=()) -> int:
     """The line at the top of a page with which the last statement of the page
     before goes on (``first`` when it was whole). The table has no head here."""
     left, _ = table.columns[-size - 1]
     k = first
-    while k and first - k < 6 and lines[k - 1][0].box[0] >= left - 0.004 \
-            and lines[k - 1][-1].box[2] <= limit and _top(lines[k]) - _foot(lines[k - 1]) <= 1.2 * high:
+
+    def near() -> bool:
+        """A row of the table stands above: close by, or behind a rule."""
+        return _top(lines[k]) - _foot(lines[k - 1]) <= high * (
+            2.5 if _ruled(lines, k, limit, separators) else 1.2)
+
+    while k and first - k < 10 and lines[k - 1][0].box[0] >= left - 0.004 \
+            and lines[k - 1][-1].box[2] <= limit and near():
         k -= 1
     last = lines_of(table.rows[-1].cells[-size - 1].words)
     if k == first or not last or k and _top(lines[k]) - _foot(lines[k - 1]) <= 2 * high:
@@ -1057,11 +1109,12 @@ def _answer_table(page: OCRPage, lines, family: _Family, separators, high: float
     goes_on_here = False
     if before is not None:
         again = _printed_again(lines, rows[0], before)
-        if again is not None and again[1] <= rows[-1]:
+        # A head of its own nearer to the rows: that one belongs to another table.
+        if again is not None and again[1] <= rows[-1] and not again[1] <= head < body:
             head, body = again
             rows, goes_on_here = [k for k in rows if k >= body], True
         elif head == body:
-            head = _rest_from(lines, body, before, size, limit, high)
+            head = _rest_from(lines, body, before, size, limit, high, separators)
             goes_on_here, body = head < body, head
     held = []
     for k in range(body, rows[-1] + 1):
@@ -1069,10 +1122,11 @@ def _answer_table(page: OCRPage, lines, family: _Family, separators, high: float
         ids = {w.id for w in answers if w is not None}
         held.append(_Line(tuple(w for w in lines[k] if w.id not in ids), answers,
                           _top(lines[k]), _foot(lines[k])))
-    if body == rows[0] and head == body and all(_NUMBER.match(w.text) for w in held[0].words):
+    if body == rows[0] and head == body and _begun_above(lines, body, held, limit):
         # The answers stand below the first line of their statement.
         while body > max(0, rows[0] - 6) and lines[body - 1][-1].box[2] <= limit \
-                and _top(lines[body]) - _foot(lines[body - 1]) <= 0.75 * high:
+                and _top(lines[body]) - _foot(lines[body - 1]) <= 0.75 * high \
+                and not _ruled(lines, body, limit, separators):
             body -= 1
             held.insert(0, _Line(tuple(lines[body]), (), _top(lines[body]), _foot(lines[body])))
         head = body
@@ -1154,6 +1208,10 @@ def _banded(page: OCRPage, bands: list[BBox], high: float,
         if len(_LEGEND.findall(" ".join(w.text for line in lines_of(words) for w in line))) >= 2:
             return []
         cells = _columns_of(lines_of(words), high)
+        if len(cells) > 2 and (_NUMBER.match(cells[0][0].text) and min(w.box[0] for w in cells[0]) < band[0]
+                               + 0.05 * (band[2] - band[0]) or all(
+                                   set(w.text) <= MARKS for cell in cells[-2:] for w in cell)):
+            return []           # a row with its number, or with its empty boxes, names nothing
         if cells and min(w.box[0] for w in cells[0]) > band[0] + 0.12 * (band[2] - band[0]):
             cells.insert(0, [])
         if len(cells) > 3 and cells[0] and _NUMBERS.match(cells[0][0].text) and max(
@@ -1161,6 +1219,11 @@ def _banded(page: OCRPage, bands: list[BBox], high: float,
                 cells[1], [w for _, below in inside[k + 1:k + 4] for w in below]):
             cells[:2] = [cells[0] + cells[1]]           # "Nr." stands over the numbers
         return cells if 3 <= len(cells) <= MAX_COLUMNS else []
+
+    def printed_again(labels: list[list[OCRWord]]) -> bool:
+        said = sorted(w.text for cell in labels for w in cell)
+        return any(said == sorted(w.text for cell in dict.fromkeys(table.rows[0].cells) for w in cell.words)
+                   for table in near)
 
     def rows_from(k: int, limit: float) -> int:
         end = k
@@ -1183,8 +1246,9 @@ def _banded(page: OCRPage, bands: list[BBox], high: float,
     while k < len(inside):
         labels = head(k)
         end = rows_from(k + 1, min(w.box[0] for w in labels[1])) if labels else k
-        # At the foot of the page the rows can be on the next one.
-        if labels and (end - k > MIN_ROWS or end == len(inside)):
+        # At the foot of the page the rows can be on the next one, and under
+        # the head that is printed again there can be the last row alone.
+        if labels and (end - k > MIN_ROWS or end == len(inside) or k == 0 and end > 1 and printed_again(labels)):
             found.append(_band_table(page, inside[k:end], labels, scanned=scanned))
             k = end
         else:
@@ -1209,7 +1273,8 @@ def _band_table(page: OCRPage, inside, cells, columns=(), answers: int = 0,
                                 for k, words in enumerate([title, *beside])), first[1], first[3])]
     held = [_Line(tuple(line), (), _top(line), _foot(line)) for _, words in rows
             for line in lines_of(words)]
-    numbers, start = _numbers(held, len(rows), scanned) if held else ([], 0.0)
+    titled = bool(_NUMBERS.match(cells[0][0].text)) if cells and cells[0] else len(columns) > answers + 1
+    numbers, start = _numbers(held, len(rows), scanned, titled) if held else ([], 0.0)
     if numbers and cells:
         columns = ((columns[0][0], start - 0.004), (start - 0.004, columns[0][1]), *columns[1:])
         head = found[0].cells
@@ -1276,6 +1341,24 @@ class PageRules:
     bands: tuple[tuple[BBox, ...], ...] = ()                   # between level rules only
 
 
+def _between_two(level, upright, reach: int, taken: Iterable[BBox]) -> list[BBox]:
+    """What stands between two level rules of one width that have no third:
+    the head of a table at the foot of a page, or its last row at the top of
+    the next one. No frame around a text, and nothing as high as a page."""
+    height, width = level.shape
+    found = []
+    for group in _of_one_width(level, reach):
+        if len(group) != 2:
+            continue
+        top, bottom, left, right = group[0][2], group[1][0], group[0][1], group[0][3]
+        sides = upright[top:bottom, max(0, left - reach):left + reach + 1]
+        box = (left / width, top / height, right / width, bottom / height)
+        if 2 * reach < bottom - top <= 0.12 * height and (sides > 0).any(axis=1).mean() < 0.5 and not any(
+                b[1] < box[3] and b[3] > box[1] for b in taken):
+            found.append(box)
+    return found
+
+
 def rules_on(page: OCRPage, gray, dpi: float, *, letters: Iterable[BBox] = (),
              scanned: bool = False) -> PageRules:
     """The rules of a page and the tables that they enclose. ``gray``: its
@@ -1294,7 +1377,8 @@ def rules_on(page: OCRPage, gray, dpi: float, *, letters: Iterable[BBox] = (),
             ruled.append(table)
         elif len(cells) > 1:
             bands.append(tuple(cells))
-    return PageRules(tuple(ruled), separators, tuple(bands))
+    alone = _between_two(level, upright, reach, (*(t.box for t in ruled), *(b for x in bands for b in x)))
+    return PageRules(tuple(ruled), separators, (*bands, *((band,) for band in alone)))
 
 
 def tables_on(page: OCRPage, rules: PageRules = PageRules(), *, before: Iterable[PageTable] = (),

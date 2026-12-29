@@ -47,6 +47,7 @@ from form_parts import is_part_heading
 from form_titles import is_plain_heading
 from item_levels import counts_up, in_order, level_cell, level_text
 from scientific_survey_import import DocumentedScale, is_title_line
+from scoring_evidence import is_sum
 
 MIN_FORM_ROWS = 3
 MAX_ANSWER_COLUMNS = 11
@@ -57,11 +58,6 @@ _INLINE_NUMBER = re.compile(r"^\s*(\d{1,3})\s*[.)]\s*(\S.*)$", re.S)
 _MARKER_CHARS = set("○◯◦●□☐■▢◻◽⬜❍·•[]() ")
 _MARK = "☐"             # stands for any empty box in what is compared
 _CODE_CELL = re.compile(r"[(\[]?(-?\d{1,2})[)\].]?")
-# A row of sums: "Total", "Kopā", "Punktu summa", "Общая сумма баллов".
-_SUMS = re.compile(
-    r"\W*(?:(?:grand|sub)?-?\s*total|sum|score|(?:total|sum)\s+(?:of\s+)?(?:score|points?)s?|"
-    r"kopā|pavisam\s+kopā|summa|(?:kopējais\s+|kopējā\s+)?(?:punktu|ballu)\s+(?:skaits|summa)|"
-    r"kopējā\s+summa|итого|всего|(?:общая\s+)?сумма(?:\s+баллов)?|общий\s+балл)\W*", re.I)
 _COLUMN_TITLE_WORDS = {
     "statement", "statements", "item", "items", "question", "questions", "prompt",
     "no", "no.", "nr", "nr.", "#", "№", "apgalvojums", "apgalvojumi", "jautājums",
@@ -284,8 +280,15 @@ def _number_column(rows) -> bool:
                 and _statement(r[1])]
     # A row that names the rows under it has no number, nor any answers.
     answered = [r for r in rows if len(r) >= 3 and any(_clean(c) for c in r[2:]) and not one_cell(r)]
-    return len(numbered) >= max(MIN_FORM_ROWS, min(0.8 * len(rows) - 1, 0.8 * len(answered) - 1
-                                                   if len(answered) >= MIN_FORM_ROWS else len(rows)))
+    if len(numbered) >= max(MIN_FORM_ROWS, min(0.8 * len(rows) - 1, 0.8 * len(answered) - 1
+                                               if len(answered) >= MIN_FORM_ROWS else len(rows))):
+        return True
+    # Where the answer cells are empty the headings cannot be told by theirs:
+    # numbers that count up without a gap say it (docs D53).
+    values = [int(_NUMBER_CELL.match(r[0])[1]) for r in numbered]
+    others = [r for r in answered if not _NUMBER_CELL.match(r[0] or "")]
+    return len(values) >= max(MIN_FORM_ROWS, 0.8 * (len(values) + len(others)) - 1) \
+        and values == list(range(values[0], values[0] + len(values)))
 
 
 def _levels(rows) -> tuple[int, dict[int, tuple[int, str]]]:
@@ -387,7 +390,11 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
     if not signatures:
         return None
     dominant, count = signatures.most_common(1)[0]
-    if count < max(MIN_FORM_ROWS, SIGNATURE_SHARE * len(statements)):
+    # A heading or a note across the table, a row of sums and the title of the
+    # column say nothing against it: in a small table they were too many.
+    others = [r for _, r in statements if not one_cell(r) and not _column_title(r[stmt])
+              and not is_sum(_clean(r[stmt]))]
+    if count < max(MIN_FORM_ROWS, SIGNATURE_SHARE * len(others)):
         return None
     first_body = next(k for k, r in statements if _compared(r[stmt + 1:]) == dominant)
     usual = raw_rows[first_body][stmt + 1:]
@@ -442,7 +449,7 @@ def _table_form(block: DocxBlock, table_number: int, before) -> TableForm | None
             match = _INLINE_NUMBER.match(cell)
             if match:
                 number, printed, statement = int(match.group(1)), True, _clean(match.group(2))
-        if not printed and _SUMS.fullmatch(cell) and (k == last or _compared(answers) != dominant):
+        if not printed and is_sum(cell) and (k == last or _compared(answers) != dominant):
             issues.append(f"Table row {k + 1} is a row of sums (“{cell[:80]}”); it was not counted "
                           "as an item.")
             continue

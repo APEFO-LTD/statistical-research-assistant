@@ -33,6 +33,7 @@ _WITHOUT_STOP = re.compile(rf"^\s*(?P<mark>(?P<number>{_DIGIT}{{1,3}}))\s+{_WORD
 _LIKE_DIGITS = str.maketrans("lI|OoSBZ", "11100582")
 _PRINTED = re.compile(r"^[\s_]*\*?\s*(\d{1,3})(?:\s*[.):]|(?=\s{2,}))\s*\S")
 _WORD = re.compile(r"[^\W\d_]{3}")
+_ALONE = re.compile(r"^\s*(\d{1,3})\s*[.)]\s*$")
 _BOXES = re.compile(r"(?:\s*[□☐◯○●◻▢])+\s*$")
 _FIRST_LETTER = re.compile(r"[^\W\d_]")
 
@@ -102,6 +103,39 @@ def item_positions(lines: Iterable[tuple[int, str]], *,
     found = ((position, _printed_number(line, is_reference))
              for position, (_, line) in enumerate(lines))
     return [(position, number) for position, number in found if number is not None]
+
+
+def numbers_with_text(lines: Iterable[tuple[int, str]], *,
+                      is_reference: Callable[[str], bool]) -> list[tuple[int, str]]:
+    """An item number that has a line of its own, together with the line after
+    it: a table that prints its numbers in the middle of the rows gives "10."
+    and then the first words of the statement (docs D53). Only a number that
+    has its neighbour before or after it in the text; a line that was made
+    from a table already stays as it is."""
+    lines = list(lines)
+    alone: dict[int, int] = {}
+    found: list[tuple[int, int]] = []
+    for position, (_, line) in enumerate(lines):
+        if match := _ALONE.match(line):
+            following = lines[position + 1][1] if position + 1 < len(lines) else ""
+            if _WORD.search(following) and spoiled_number(following) is None \
+                    and _printed_number(following, is_reference) is None:
+                alone[position] = int(match[1])
+                found.append((position, alone[position]))
+        elif (number := _printed_number(line, is_reference)) is not None:
+            found.append((position, number))
+    joined = set()
+    for k, (position, value) in enumerate(found):
+        around = [v for _, v in found[max(0, k - 1):k]] + [v - 2 for _, v in found[k + 1:k + 2]]
+        if position in alone and value - 1 in around:
+            joined.add(position)
+    out: list[tuple[int, str]] = []
+    for position, (page, line) in enumerate(lines):
+        if position - 1 in joined:
+            continue
+        out.append((page, f"{alone[position]}. {lines[position + 1][1]}") if position in joined
+                   else (page, line))
+    return out
 
 
 def restore_numbers(lines: Iterable[tuple[int, str]], *, is_reference: Callable[[str], bool],
