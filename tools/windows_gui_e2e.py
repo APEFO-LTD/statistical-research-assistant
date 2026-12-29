@@ -1033,6 +1033,14 @@ class Gui:
             return rect.width() > 0 and rect.height() > 0
         return False
 
+    @staticmethod
+    def place(element) -> str:
+        """Where an element is, for the log: it explains a click that missed."""
+        with contextlib.suppress(Exception):
+            rect = element.element_info.rectangle
+            return f"{rect.left},{rect.top} {rect.width()}x{rect.height()}"
+        return "no place"
+
     def scroll_into_view(self, element, attempts: int = 30):
         at = None
         for _ in range(attempts):
@@ -1256,8 +1264,10 @@ class Gui:
             how = "click"
             appeared = entries()
         if appeared:
-            print(f"  [choose] {label!r}: opened by {how}; picking {option!r}", flush=True)
-            self.activate(appeared[-1])
+            at, entry = self.place(field), self.place(appeared[-1])
+            pressed = self.activate(appeared[-1])
+            print(f"  [choose] {label!r} ({at}): opened by {how}; "
+                  f"picked {option!r} ({entry}) by {pressed}", flush=True)
             time.sleep(1.0)
             return
         new = [e for e in self.elements() if self.element_id(e) not in everything_before
