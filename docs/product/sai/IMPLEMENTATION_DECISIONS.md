@@ -1268,3 +1268,118 @@ Two small faults on the way: the search field of the questionnaire builder had 4
 - The rows of a PDF table without item numbers are named, not read, as before.
 
 **Pinned by** `tests/test_form_titles.py`, `tests/test_form_parts.py`, `tests/test_joined_parts.py` and the Windows journey *import-whole*.
+
+## D53. The import closed for now, every item accounted for, and pages that can be worked with (owner)
+
+The owner asked to finish the import of questionnaires, without turning it into a development of its own: tables without item numbers, numbers of two levels, and an account of what became of every item. Beside that: the pages of the questionnaire workspace, the comparison of the website with the program as a button, and a roadmap that agrees with the program.
+
+**What there was at the start** (the registry, `docs/product/capabilities.json`, read against the code and the tests)
+
+| | |
+|---|---|
+| Compared with something independent, or walked through on the packaged Windows program | plan and traceability, offline library, questionnaire builder, drafts and versions, questionnaire file, questions with several answers, opening data, SPSS files, measurement levels, preparation, scales, method advice, batch analyses, checks, charts, Word report, provenance, reproducibility package; 25 analyses |
+| There, with tests of their own only | checks of the plan, interpretation, numbers of the report's language, layout of the Word files, supervisor review, Handbook, three levels of presentation, updates |
+| Partly there | responses (on this computer only); import (layouts differ); intervals of effect sizes; the report's and the interface's Latvian and Russian (no native review); three programme profiles; R code; accessibility (no Narrator); Windows (no manual acceptance) |
+| Experimental | the AI assistant: no real provider was tried |
+| Planned, nothing to use | sample size, offline form, online survey, selecting and weighting cases, further models, web version, macOS |
+
+Of what this milestone is about: rows of a PDF table without numbers and items numbered 1.1, 2.1 were named on the page and not read (D51), and unnumbered Word tables were read only when their answer cells had digits. Items could be added, left out and put back (D50, D51), but no place said how many had become what. The four steps of the import took two or three rows. Flet keeps the label of a check box on one line and cuts it. One question could be changed at a time, or the scale of a whole section, without a way back.
+
+**Decisions, the import** (`page_tables.py`, `pdf_tables.py`, `table_forms.py`, `item_levels.py`, `word_text.py`, `plain_questions.py`)
+
+- **A row of a table is an item for what stands in it,** not for a number: words on the left, answers or empty cells under answer labels on the right. The words get their places from the page, the cells from its rules or, without rules, from the answers that stand under each other. The head of the table, the same head on the next page, headings, sums and notes are no items; each of them is named with its reason.
+- **No number is said to be printed that is not.** The items of such a table have places, and the page, the messages and the draft say so.
+- **Numbers of two levels are kept as the source prints them,** beside the number that the program counts by. They are numbers only when they follow each other as such and something is asked after them; dates, versions, decimals and numbered headings are none.
+- **An ordinary question without a number is offered, never taken.** It is named with its page, stands at its place in the list, and is taken with one click, or all of them with one button. Its answers go to it; they had gone to the statement above.
+- **Word files are read as Word prints them:** automatic numbers and bullets, boxes of symbol fonts, content controls, blanks made of underlined tabs. None of these is in the plain text that was read before.
+- **What a document says about scoring is shown over the scale.** The program had noticed such lines and shown them to nobody. A line that is nothing but a sentence about reverse-keyed items puts their numbers into the field, in three languages; the researcher confirms them, as before.
+- **Bounded.** Scans of such tables are proposed with what OCR gives. Pairs of opposite words, and in Word files the lines of text boxes and of tables inside a cell, are named and not read; two sets of answers for one row get no scale.
+
+**Decisions, the account of the items** (`item_counts.py`)
+
+- **It has to come out even:** read, minus left out, plus added, is what goes into the questionnaire. Beside it: compared with the source by the researcher, not compared, with a note, missing, confirmed as absent, lines like questions that were not taken.
+- ***Compared* counts only what the researcher marked.** That the program has no note on an item is not shown as a check anywhere.
+- **The first and the last item are shown,** because an item that is missing there leaves no gap in the numbers. An item can be added at any place, also at both ends.
+- **The same numbers are kept** in the draft, the published version and the questionnaire file (`source.items`), and stand on the first page of the questionnaire, with the number of questions there now when that differs.
+
+**Decisions, the pages**
+
+- **The four steps have one row,** each with a mark (done, something to look at, nothing to do, open) and how far it is; the sentence is the tooltip. What is next and the counts stand at the foot of the page, always in sight.
+- **A text to confirm is read to its end** (`wc.check_line`): it breaks, a click on it ticks the box, and it is one stop for the keyboard and one check box for a screen reader. No text was shortened. Used for every confirmation, consent and privacy statement. In Russian the statement that the research data identify nobody had ended in the middle of a word.
+- **The edge between two panels can be dragged** (`workspace_panes.py`); a double click or a button gives the usual width back, and the width is kept. Tried in a browser and in the desktop window of the same toolkit on a virtual screen; kept because it follows the pointer to within 12 pixels while it moves and exactly when it is let go.
+- **A question that begins like the one above it shows what differs** in the list. A battery of statements with one beginning had looked like one question sixty times.
+- **The top bar keeps one row:** a long project name lay over the page.
+
+**Decisions, several questions at once** (`question_groups.py`)
+
+- The list gets a box at every question. The chosen ones get one answer scale, the name of their scale, the mark for reverse-keyed items or another page, are copied with the rules between them, or are deleted. The panel shows every scale with its reverse-keyed items.
+- **Every such step can be undone,** and so can *Use in the whole section*, which had replaced typed labels for good.
+- Left for later, because each is more than a small change: codes edited in one place for all questions that share them, a library of one's own scales, more than one step back.
+
+**Decisions, the website** (its repository, `docs/SYNC.md`): *Compare with the program* is a workflow that a person starts with a commit or a tag. It may read and nothing else, looks up the checks of that commit before anything of it is run, and ends with a report, a patch, pictures and the built pages for a person to look at. It deploys nothing and approves nothing. It was tried on copies with a version that looks the same and one that does not; it has not run on GitHub.
+
+**How well the import works now.** The questionnaires are invented and put together at random in three languages, printed by LibreOffice and by Chromium; the numbers are items. *Before* is `a100a35`. The first table is a set of 80 questionnaires at its first reading, with a version that had not seen it; the one fault that it shows was repaired after that.
+
+| | Word | PDF of LibreOffice | PDF of Chromium |
+|---|---|---|---|
+| files, items | 80, 1,637 | 80, 1,637 | 80, 1,637 |
+| **read right** | **1,084** → **1,637** | **769** → **1,636** | **750** → **1,637** |
+| missing without a word | 553 → 0 | 542 → 0 | 568 → 0 |
+| missing, named on the page | 0 → 0 | 319 → 0 | 312 → 0 |
+| wrong text | 0 → 0 | 7 → 1 | 7 → 0 |
+| taken for an item and none | 2 → 0 | 18 → 0 | 17 → 0 |
+| in the wrong order | 0 → 0 | 1 → 0 | 1 → 0 |
+| without its answers | 0 → 0 | 265 → 1 | 300 → 0 |
+| with wrong answers | 24 → 0 | 127 → 0 | 59 → 0 |
+| tables in several forms | 0 → 0 | 3 → 0 | 3 → 0 |
+| no place in the source | 0 → 0 | 0 → 0 | 1 → 0 |
+| a wrong place in the source | 0 → 0 | 1 → 0 | 1 → 0 |
+| files without a fault | 37 → 80 | 2 → 79 | 1 → 80 |
+| seconds a file | 0.09 → 0.15 | 0.07 → 0.22 | 0.09 → 0.25 |
+
+*The second table* are the sets that were used while the reader was written, or whose faults were repaired after they had been read once.
+
+| | Word, eight sets | PDF, six sets, both printers | scans, one set |
+|---|---|---|---|
+| files, items | 640, 14,115 | 840, 18,468 | 24, 454 |
+| **read right** | **8,020** → **14,115** | **6,623** → **18,468** | **102** → **427** |
+| missing without a word | 6,084 → 0 | 6,515 → 0 | 311 → 10 |
+| missing, named on the page | 0 → 0 | 5,259 → 0 | 17 → 3 |
+| wrong text | 11 → 0 | 71 → 0 | 24 → 14 |
+| taken for an item and none | 11 → 0 | 65 → 0 | 4 → 6 |
+| in the wrong order | 0 → 0 | 5 → 0 | 0 → 0 |
+| without its answers | 98 → 0 | 1,523 → 21 | 6 → 4 |
+| with wrong answers | 349 → 0 | 952 → 0 | 13 → 160 |
+| tables in several forms | 0 → 0 | 4 → 1 | 0 → 0 |
+| no place in the source | 0 → 0 | 12 → 0 | 0 → 0 |
+| a wrong place in the source | 0 → 0 | 113 → 0 | 0 → 0 |
+| files without a fault | 224 → 640 | 21 → 838 | 0 → 1 |
+| seconds a file | 0.10 → 0.16 | 0.08 → 0.21 | 1.88 → 1.93 |
+
+- **Where a page ends.** Tables drawn by another program, with the end of the page, the rules, the room and the place of the answers at random: 600 files read for the first time by the final version, 15,189 statements. Right with their answers: 2,571 before, 14,979 now; wording wrong 157 → 6, missing 7,816 → 10, answers missing or wrong 4,645 → 194. 3,600 files of this kind, read while the reader was repaired: 87,098 of 88,027.
+- **Numbers of two levels:** 7,595 items of 900 questionnaires, none right before, all right now with the number of the source, and so are the 7,773 of 900 others.
+- **Lists that Word numbers by itself,** its symbols and controls: 0 of 691 entries before, 691 now; in another set 705 of 705.
+- **Ordinary questions beside a table:** of 241, 163 were lost before and 74 read with their answers; now 163 are offered and 78 read, and all 426 statements beside them are right (315 before). In another set none of 242 is lost.
+- **The 117 documents of the earlier milestones** were read after every repair. The last ones changed one of them, for the better: an item that had ended after two words is whole. Of 175 reviews that the former version saved 161 open; for the others the program says that the document reads differently now, and that these forms have to be reviewed again.
+
+**Defects found on the way and repaired,** each with a test that failed before:
+- A second table that counts from 1 again was glued to a longer first one, with its numbers and its head in the wording of the items.
+- The explanation of the codes between two tables ("1 = never 2 = seldom") became an item, with a number that the document does not print.
+- At the end of a page the first or the last row of a table could be lost, or the first or the last line of a statement; two tables with one head were taken for one. What the lines of a page have and the rows of its table have not is named now.
+- A row of sums became the end of the last statement.
+- Lines about scoring were found and shown nowhere; Latvian and Russian sentences about reverse-keyed items were not understood.
+- The text boxes of a Word file were left out without a word.
+- In the builder a scale was named by its place in the list and meant another one after a change.
+- A long project name in the top bar lay over the page.
+
+**Not done, and known**
+
+- A scan of a table without numbers: the statements are read, the answer labels often need correction.
+- A table with neither rules nor anything in its answer cells is not found. Where the rows have no rules and stand as close as the lines of one statement, two statements can be read as one.
+- A sentence about scoring inside a longer text is shown and not understood.
+- A statement that a page divides is one item, and only its first part is marked in the source. Where a page ends, rare layouts can still cost the end of a statement; every item is compared with the source by the researcher, as before.
+- Two sets of answers for one row get no scale. Pairs of opposite words, text boxes and tables inside a cell are only named.
+- The builder takes back one step.
+- Nobody has used any of this on a Windows desktop, and no real questionnaire was tried. The checklist is `docs/OWNER_ACCEPTANCE.md`.
+
+**Pinned by** `tests/test_table_questionnaires.py`, `test_tables_that_meet.py`, `test_item_levels.py`, `test_word_text.py`, `test_item_reconciliation.py`, `test_scoring_said.py`, `test_question_groups.py`, `test_workspace_panes.py`, `test_acceptance_files.py` and the Windows journey *import-unnumbered*.
