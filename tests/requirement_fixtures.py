@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from io import BytesIO
 import textwrap
+import time
 
 STYLE = {"pdf.fonttype": 42, "font.family": "DejaVu Sans", "text.parse_math": False}
 
@@ -49,7 +50,8 @@ def scan(pages, *, width: int = 82, dpi: int = 200) -> bytes:
             _figure(lines, not number, width).savefig(stream, format="png", dpi=dpi)
             pictures.append(Image.open(stream).convert("RGB"))
     stream = BytesIO()
-    pictures[0].save(stream, "PDF", resolution=dpi, save_all=True, append_images=pictures[1:])
+    pictures[0].save(stream, "PDF", resolution=dpi, save_all=True, append_images=pictures[1:],
+                     creationDate=time.gmtime(0), modDate=time.gmtime(0))
     return stream.getvalue()
 
 

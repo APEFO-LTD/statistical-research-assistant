@@ -1,0 +1,28 @@
+{
+ "document": "du_law_2025",
+ "about": "Daugavpils University, law: guidelines for bachelor's and master's theses, 2025",
+ "language": "lv",
+ "pages": 26,
+ "url": "https://du.lv/wp-content/uploads/2025/05/SP_Tiesibu_zinatne_Bakalaura_un_magistra_darbu_izstrades_vadlinijas.pdf",
+ "sha256": "91843fd3d2e97b25240e1e74aef041c31c62360a222d2b70635504b9bf69e624",
+ "rules": [
+  {"page": 6, "kind": "parts", "strength": ["required"]},
+  {"page": 7, "kind": "length", "works": ["bachelor"], "relation": "between", "value": [60, 70], "strength": ["recommended"], "limits": true},
+  {"page": 7, "kind": "length", "works": ["master"], "relation": "between", "value": [70, 80], "strength": ["recommended"], "limits": true},
+  {"page": 7, "kind": "line_spacing", "place": "text", "relation": "is", "value": 1.5, "strength": ["required"]},
+  {"page": 7, "kind": "page_size", "value": "a4", "strength": ["required"]},
+  {"page": 7, "kind": "font_size", "place": "text", "relation": "is", "value": 12, "strength": ["required"]},
+  {"page": 7, "kind": "alignment", "value": "justify", "strength": ["required"]},
+  {"page": 7, "kind": "font", "place": "text", "value": ["Times New Roman"], "strength": ["required"]},
+  {"page": 7, "kind": "margin_left", "relation": "is", "value": 30, "strength": ["required"]},
+  {"page": 7, "kind": "margin_right", "relation": "is", "value": 15, "strength": ["required"]},
+  {"page": 8, "kind": "margin_top", "relation": "is", "value": 20, "strength": ["required"]},
+  {"page": 8, "kind": "margin_bottom", "relation": "is", "value": 20, "strength": ["required"]},
+  {"page": 11, "kind": "plagiarism", "strength": ["required"]},
+  {"page": 15, "kind": "minimum_sources", "works": ["bachelor"], "relation": ["at_least", "between"], "value": [60, [60, 70]], "any": true, "strength": ["required"], "limits": true, "note": "15 % of them in languages of the EU"},
+  {"page": 15, "kind": "minimum_sources", "works": ["master"], "relation": ["at_least", "between"], "value": [70, [70, 80]], "any": true, "strength": ["required"], "limits": true, "note": "15 % of them in languages of the EU"},
+  {"page": 16, "kind": "minimum_sources", "works": ["bachelor"], "relation": "at_least", "value": 3, "strength": ["required"], "limits": true, "maybe": true, "note": "only sources of open databases"},
+  {"page": 16, "kind": "minimum_sources", "works": ["master"], "relation": "at_least", "value": 5, "strength": ["required"], "limits": true, "maybe": true, "note": "only sources of open databases"},
+  {"page": 7, "kind": "headings", "maybe": true, "strength": ["optional"], "note": "headings may be 2 pt larger"}
+ ]
+}
