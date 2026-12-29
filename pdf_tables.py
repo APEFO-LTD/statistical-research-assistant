@@ -27,7 +27,7 @@ import re
 
 from ocr_layout import BBox, OCRBlock, OCRLine, OCRPage, OCRWord, box_center, union_box
 from page_tables import (
-    PICTURE_DPI, Cell, PageRules, PageTable, TableRow, goes_on, lines_of, rules_on, tables_on,
+    PICTURE_DPI, Cell, PageRules, PageTable, TableRow, goes_on, is_answer, lines_of, rules_on, tables_on,
     usual_answers, with_whole_words,
 )
 
@@ -273,7 +273,13 @@ def _rest_above(page: _Page) -> bool:
 def _alike(a: PageTable, b: PageTable) -> bool:
     """The rows of both have the same answers, or have none."""
     x, y = usual_answers(a), usual_answers(b)
-    return x[-2:] == y[-2:] or len(a.rows) < 3 or len(b.rows) < 3
+    if x[-2:] == y[-2:] or len(a.rows) < 3 or len(b.rows) < 3:
+        return True
+    # On the last page there can be the end of a statement, one more row and
+    # the row of sums: most of them have no answers, and the one has them.
+    few, usual = (b, x) if len(b.rows) <= len(a.rows) else (a, y)
+    said = {tuple(cell.text.strip() for cell in row.cells)[-len(usual):] for row in few.rows}
+    return len(few.rows) < 6 and any(usual) and {s for s in said if s and all(map(is_answer, s))} == {usual}
 
 
 def _heading_at_foot(pages: list[_Page], page: _Page, table: PageTable) -> list[TableRow] | None:

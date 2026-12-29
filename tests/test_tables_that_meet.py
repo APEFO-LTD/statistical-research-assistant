@@ -230,6 +230,21 @@ class TwoPagesTests(unittest.TestCase):
                 self.assertEqual([row.page for row in form.questions[:2]], [1, 2])
                 self.assertEqual(wording(form), self.LONG[:9])
 
+    def test_the_last_page_with_one_row_and_the_sums(self):
+        """The end of a statement and the row of sums have no answers. Most
+        rows of the page had none, so it was taken for another table: the end
+        was lost, and the last item had no scale."""
+        rows = [*self.LONG[:10], tq.Total("Total score")]
+        for rules in ("grid", "level"):
+            for start in (442, 448, 454):
+                with self.subTest(rules, start=start):
+                    form, = read([tq.Block("title", "Survey of days"), tq.table(rows=rows, numbers=True)],
+                                 lambda x: tq.as_pdf(x, rules=rules, start=start, repeat=False),
+                                 "form.pdf").instruments
+                    self.assertEqual(wording(form), self.LONG[:10])
+                    self.assertEqual([(scale.labels, len(scale.items)) for scale in form.schemes],
+                                     [(tq.LABELS["en"], 10)])
+
     def test_what_a_row_leaves_out_is_named(self):
         """The rows of a table are read in place of its lines where these do
         not give them whole. Words that only the lines have are shown."""
