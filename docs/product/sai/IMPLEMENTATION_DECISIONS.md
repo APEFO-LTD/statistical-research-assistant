@@ -1316,7 +1316,7 @@ Of what this milestone is about: rows of a PDF table without numbers and items n
 - **Every such step can be undone,** and so can *Use in the whole section*, which had replaced typed labels for good.
 - Left for later, because each is more than a small change: codes edited in one place for all questions that share them, a library of one's own scales, more than one step back.
 
-**Decisions, the website** (its repository, `docs/SYNC.md`): *Compare with the program* is a workflow that a person starts with a commit or a tag. It may read and nothing else, looks up the checks of that commit before anything of it is run, and ends with a report, a patch, pictures and the built pages for a person to look at. It deploys nothing and approves nothing. It was tried on copies with a version that looks the same and one that does not; it has not run on GitHub.
+**Decisions, the website** (its repository, `docs/SYNC.md`): *Compare with the program* is a workflow that a person starts with a commit or a tag. It may read and nothing else, looks up the checks of that commit before anything of it is run, and ends with a report, a patch, pictures and the built pages for a person to look at. It deploys nothing and approves nothing. It was tried on copies with a version that looks the same and one that does not, and ran twice on GitHub: `6d63e18`, whose checks were still running, was refused before anything of it was run, and `a734227` went through to a report that is word for word the one made on a computer. The website's repository has that update; nothing is published.
 
 **How well the import works now.** The questionnaires are invented and put together at random in three languages, printed by LibreOffice and by Chromium; the numbers are items. *Before* is `a100a35`. The first table is a set of 80 questionnaires at its first reading, with a version that had not seen it; the one fault that it shows was repaired after that.
 
@@ -1372,6 +1372,11 @@ Of what this milestone is about: rows of a PDF table without numbers and items n
 - In the builder a scale was named by its place in the list and meant another one after a change.
 - A long project name in the top bar lay over the page.
 
+**What the checks on GitHub found,** in the tools and not in the program. Their first run on the finished code (`6d63e18`) passed 11 of 14 checks.
+- One picture of 44 was the loading screen, twelve seconds after the page was opened. Most likely the browser without a graphics card had stopped drawing; that was not seen, it is concluded: the page is drawn within 4.3 s in each of 130 starts here, and once the same browser needed two minutes for a picture and nothing said so. The tool waits up to a minute for a page now, tries a second browser and says so; a program that had not finished its page fails as before (`bc414d5`).
+- The new journey counted one compared item instead of two, in both Windows runs. Its driver had clicked item 1 while the head of the list covered it, where Windows lists it as if it were on screen, and had then ticked the item that was open before. It asks now whether the list shows the item (`6147b17`). The failure was reproduced on the stand-in window of the tests before the repair.
+- One journey can be started by hand now (`a734227`): ten minutes instead of fifty.
+
 **Not done, and known**
 
 - A scan of a table without numbers: the statements are read, the answer labels often need correction.
@@ -1382,4 +1387,4 @@ Of what this milestone is about: rows of a PDF table without numbers and items n
 - The builder takes back one step.
 - Nobody has used any of this on a Windows desktop, and no real questionnaire was tried. The checklist is `docs/OWNER_ACCEPTANCE.md`.
 
-**Pinned by** `tests/test_table_questionnaires.py`, `test_tables_that_meet.py`, `test_item_levels.py`, `test_word_text.py`, `test_item_reconciliation.py`, `test_scoring_said.py`, `test_question_groups.py`, `test_workspace_panes.py`, `test_acceptance_files.py` and the Windows journey *import-unnumbered*.
+**Pinned by** `tests/test_table_questionnaires.py`, `test_tables_that_meet.py`, `test_item_levels.py`, `test_word_text.py`, `test_item_reconciliation.py`, `test_scoring_said.py`, `test_question_groups.py`, `test_workspace_panes.py`, `test_acceptance_files.py`, `test_portable_journey.py`, `test_screenshot_suite.py` and the Windows journey *import-unnumbered*.
