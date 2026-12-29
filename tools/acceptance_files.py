@@ -1,0 +1,64 @@
+"""The invented documents of the owner's manual checklist (docs/OWNER_ACCEPTANCE.md).
+
+    python tools/acceptance_files.py <folder>
+
+Every file is made here from the fixtures of the tests; no wording is taken
+from a published instrument, and there are no data of any person in them.
+``tests/test_acceptance_files.py`` opens each one and compares it with what
+the checklist says the researcher will see.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+
+import synthetic_documents as sd  # noqa: E402
+import table_questionnaires as tq  # noqa: E402
+
+CELLS = "   1   2   3   4"
+REVERSED = "Apgriezti vērtējamie jautājumi: 2, 4"
+TWO_LEVELS = (
+    "1. О Вас", "1.1. Ваш возраст полных лет: ______", "1.2. Город, в котором Вы живёте: ______",
+    "2. Ваши дни", "1 = никогда   2 = редко   3 = часто   4 = всегда")
+
+
+def _two_levels() -> list[tq.Block]:
+    days = [f"2.{k}. {text}{CELLS}" for k, text in enumerate(tq.STATEMENTS["ru"][:6], 1)]
+    return [tq.Block("title", tq.TITLES["ru"]), *(tq.Block("text", x) for x in (*TWO_LEVELS, *days))]
+
+
+def _with_reversed() -> list[tq.Block]:
+    return [tq.Block("title", tq.TITLES["lv"]), tq.table("lv", numbers=True),
+            tq.Block("text", REVERSED),
+            tq.Block("text", "Kopvērtējumu iegūst, saskaitot visus punktus.")]
+
+
+FILES = {
+    "1_table_without_numbers_ru.pdf": lambda: tq.as_pdf(tq.eleven("ru")),
+    "1_table_without_numbers_ru.docx": lambda: tq.as_docx(tq.eleven("ru")),
+    "2_two_items_without_a_number_en.pdf": lambda: sd.numbered_items_pdf(28, unprinted=(9, 21)),
+    "3_three_parts_en.pdf": lambda: sd.numbered_items_pdf(
+        12, above=sd.ABOUT_THE_RESPONDENT, below=sd.ABOUT_THE_DAY),
+    "4_reverse_keyed_items_lv.docx": lambda: tq.as_docx(_with_reversed()),
+    "5_numbers_of_two_levels_ru.docx": lambda: tq.as_docx(_two_levels()),
+}
+
+
+def write(folder: Path) -> list[Path]:
+    folder.mkdir(parents=True, exist_ok=True)
+    made = []
+    for name, make in FILES.items():
+        (path := folder / name).write_bytes(make())
+        made.append(path)
+    return made
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__.split("\n\n")[1].strip())
+    for path in write(Path(sys.argv[1])):
+        print(path.name, path.stat().st_size)

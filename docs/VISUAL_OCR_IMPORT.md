@@ -173,8 +173,36 @@ numbers. The importer handles this layout as follows:
   The researcher takes several forms together; each becomes a page with its
   heading. `ImportSession.together` holds them, `joined_draft()` gives the
   questions, and the saved review keeps the choice.
-* **Lines in no form** (`review.asides`). Numbered lines, and rows of a table
-  without item numbers, that became no item are named with their page.
+* **Tables without item numbers** (`table_forms`, `page_tables`,
+  `matrix_reconstruction`, D53). A row of a Word table, or of a table in a
+  digital PDF, is an item when it has words on the left and answers, or empty
+  cells under answer labels, on the right. The rows are told apart by the
+  rules of the table or, without rules, by its answer cells. The head of the
+  table, the same head on the next page, a heading over several columns, a
+  row for the total and notes are none. `evidence.by_order` says that the
+  numbers are places; the page shows them so.
+* **Numbers of two levels** (`item_levels`, D53). `1.1`, `1.2`, `2.1` are item
+  numbers when they follow each other as such and stand before something that
+  is asked. The item then counts by its place (`number`) and keeps the number
+  of the source (`source_number`), which the page, the messages and the
+  sentences about scoring use. Dates, versions, decimals and numbered headings
+  are none.
+* **Word documents as Word prints them** (`word_text`, D53): automatic
+  numbers and bullets, boxes in symbol fonts, content controls with their
+  choices, blanks made of underlined tabs, and accepted text of tracked
+  changes.
+* **Questions without a number** (`plain_questions`, `review.plain`, D53).
+  A line that asks something, or waits for an answer, and has no number while
+  others have one, or stands beside a table, is named with its page. It is
+  taken only by the researcher, to the place where it stands, and shown as
+  "–" where the others have numbers. Its answers go to it and not to the item
+  above.
+* **What became of every item** (`item_counts`, D53): read − left out + added
+  = taken, and how many of them the researcher compared with the source. The
+  last step shows it, and the draft, the version and the questionnaire file
+  keep it (`source.items`).
+* **Lines in no form** (`review.asides`). Numbered lines, and rows of a table,
+  that became no item are named with their page.
 * **A line that is no item** is left out with one click (`dropped_items`,
   D51). It stays in the list and can be put back as it was.
 * **Form fields are not items.** Lines such as *PARTICIPANT NAME · DATE ·
@@ -270,6 +298,14 @@ word (mean/sum), stated number of values, printed range, page, source line
 and whether it came from the text layer, a Word file or OCR. It never
 infers subscale pairings, totals, reverse keys or norms, and nothing is
 applied to questions, codes or exports — not even after approval.
+
+The page shows these lines over the answer scale, each with its page (D53). A
+line that is nothing but a sentence about reverse-scored items ("Reverse-scored
+items: 2, 4", "Apgrieztie jautājumi: 2 un 4", "Пункты 2 и 4 обратные",
+`scoring_evidence.reverse_items_said`) puts their numbers into the field for
+reverse-keyed items, which the researcher confirms separately. With "not" in
+it, with an item that the form does not have, or as a part of a longer text it
+is shown and not used.
 
 #### Interface for the Stage 33 review UI
 
@@ -431,6 +467,10 @@ If no text is detected in a scanned PDF, the original source is still displayed.
 - Letter-spacing repair only changes whitespace and never guesses words: a space the text layer does not encode at all (a word gap no wider than the letter tracking) cannot be restored from geometry, and widely tracked title lines may keep extra spaces. Text drawn rotated inside an upright page is not repaired; whole pages with a `/Rotate` entry are supported.
 - Matrix reconstruction is conservative: printed codes/markers or clear header labels are required to find columns; transposed grids (items as columns), the sideways labels of a scan and hand-drawn tables are not reconstructed and must be entered manually. Ticked answers on filled-in forms are not interpreted.
 - Matrix rows become ordinary questions sharing one scale (rating scale or single choice); a dedicated respondent-facing grid control is not part of this stage.
+- **Tables without item numbers (D53)** need either rules between the rows or something in the answer cells. A table with neither is not found. On a scan the statements are read, and the answer labels often need correction; about one item in sixteen of the invented scans was missing or had a wrong letter. A box to tick on a scan can be read as "[]", "0" or "П"; the question is then offered with the boxes in its text.
+- A statement that is divided between two pages is one item, and only its first part is marked in the source. Two sets of answer columns for the same rows (importance and satisfaction) get no scale. Pairs of opposite words with a line between them are named as lines in no form.
+- A sentence about reverse-scored items is understood when it is a line of its own that says nothing else. Any other sentence about scoring is shown and not understood.
+- Text boxes, and tables inside a cell of another table, are not read from Word files.
 - OCR quality depends on scan resolution, skew, image contrast and language packs; full fidelity is not guaranteed. Small skew is handled by Tesseract; larger skew is not corrected automatically. Some multi-page questionnaires need all relevant pages OCRed in sequence.
 - Word previews have no positional overlay (they are reconstructions); Word tables use the matrix editor instead.
 - Region edits are review metadata for the import session; they are not saved with the published survey.

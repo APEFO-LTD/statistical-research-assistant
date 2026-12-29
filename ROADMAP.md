@@ -40,17 +40,32 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] A questionnaire workspace with room to work: build, logic, preview, responses; drafts that stay; the import beside its source (D45)
 - [x] A questionnaire as a file for another installation, opened as a draft after a summary (D46, `docs/QUESTIONNAIRE_EXCHANGE.md`)
 - [x] The program describes itself with statuses and evidence, and the website is compared with it (D47, `docs/product/PRODUCT_FACTS.md`)
+- [x] The import of questionnaires, step by step: a current PDF library (D48), its notes in the interface's language (D49), items that it missed (D50), lines that are none, with every numbered list read in its place (D51), the parts of a document as one questionnaire (D52)
+- [x] The import closed for now (D53): tables without item numbers in PDF and Word, numbers of two levels, ordinary questions without a number, and what became of every item, from the document to the questionnaire file. Scans of such tables stay a proposal with many labels to correct
+- [x] The pages of the questionnaire workspace (D53): the import steps in one row, confirmations that are read to their end, panels whose edge can be moved, several questions changed at once with a way back
 - [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a test of such a question between groups
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
-**Reconciled on 2026-12-23.** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section.
+**Reconciled on 2026-12-23, and again on 2026-12-28 (D53).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
 
 ### Future directions (owner, 2026-12-23 and 2026-12-24)
 
 Recorded, **not started**. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
-**1. Research Requirements Assistant**
+Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
+
+| Number | Milestone | Direction |
+|---|---|---|
+| D54 | Research Requirements Assistant | 1 |
+| D55 | Statistical Expansion | 2 |
+| D56 | Web Survey and Respondent Portal | 3 |
+| D57 | AI Research Assistant 2.0 | 4 |
+| D58 | SAYVIQ Academy | 6 |
+| D59 | Internationalization | 7 |
+| D60 | Cross-platform and Web Research Workspace, in parts of its own | 5 |
+
+**1. Research Requirements Assistant** (D54)
 
 - What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`: psychology at RSU, bachelor's and master's, and at Daugavpils University), local reading of PDF, DOCX and scans, and the offline library with page numbers. The profiles stay.
 - What it needs: the researcher opens the guide of a university, a faculty, a study programme or a journal as PDF, DOCX, text or scan. The program proposes rules for fonts, margins, spacing, figures, tables, the structure of the work, citations and reporting. Every rule keeps its source, the version or date of the source, the page or paragraph, the original wording, what it applies to, whether it is required, recommended or an example, how certain the reading is, and whether a person confirmed it.
@@ -58,7 +73,7 @@ Recorded, **not started**. Each needs the owner's word before work begins. The o
 - Not: a rule applied while it is uncertain or not confirmed, a judgement that a thesis meets the requirements, or a hint that a university endorses the program.
 - *Needs first:* the profile layers of D38; a set of public guides whose rules were read by hand, to measure the extraction. *Done when:* on that set every proposed rule leads to its page and wording, missed and wrong rules are counted and published, and no rule changes a report without a person's confirmation.
 
-**2. Statistical expansion**, practical methods first
+**2. Statistical expansion**, practical methods first (D55)
 
 Compared with the catalogue of today (25 analyses, `docs/product/capabilities.json`):
 
@@ -77,39 +92,41 @@ Compared with the catalogue of today (25 analyses, `docs/product/capabilities.js
 - Not: a formula added to make the list longer.
 - *Needs first:* nothing for the essential ones. *Done when:* a method has all of the above, and the Windows journeys still pass.
 
-**3. Web Survey: a separate page for respondents**
+**3. Web Survey and Respondent Portal: a separate page for respondents** (D56)
 
 - What exists: the questionnaire workspace with published versions that never change (D45), a questionnaire file with identity, version and fingerprint, and the outline of a response file (`docs/QUESTIONNAIRE_EXCHANGE.md`, D46). A respondent answers on the researcher's computer only.
-- What it needs: forms made for a phone first; links and QR codes; a version with every response; opening and closing; anonymous or pseudonymous answers; tokens or sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; a way to recognise duplicates; roles; rules for how long data are kept, withdrawal and deletion that works, for a person and for a study; CSV, XLSX and export into a project; hosting by the researcher or an institution.
+- What it needs: forms made for a phone first; public or restricted links and QR codes; a version with every response; opening and closing; anonymous or pseudonymous answers; tokens or sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; a way to recognise duplicates; roles; rules for how long data are kept, withdrawal and deletion that works, for a person and for a study; CSV and XLSX; an import into a project of the desktop program that is checked like a questionnaire file; hosting by the researcher or an institution.
+- **The questionnaire and the responses travel separately.** The questionnaire file of today carries a definition and never a response; a file with responses is another format with other rules, and the program never offers one where the other is meant.
 - A link is not a secure service, and the program will not say so.
-- The offline form for respondents (one HTML file) is decided together with this: the page, the response file and the rules in a second language would be shared.
+- The offline form for respondents (one HTML file, evaluated and deferred in D46) is decided together with this: the page, the response file and the rules in a second language would be shared. Whether the questionnaire file is enough as the definition for a server is the first question of the work.
 - *Needs first:* a privacy and threat model, and the decision who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. *Done when:* it works with synthetic data against that threat model and an independent security review; real people come only after a legal review.
 
-**4. AI Research Assistant 2.0**
+**4. AI Research Assistant 2.0** (D57)
 
 - What exists: optional drafts from the engine's own text, numbers checked against it, permissions per project, an exact preview, the offline library with citations (Stages 36.6 and 37.3; `docs/STAGE36_AI_ASSISTANT.md`, `docs/STAGE37_RAG.md`). It is extended, not replaced.
-- Next: explanations of a method grounded in the Handbook, places in the literature with citations that can be opened, assumptions and diagnostics in words, what a report lacks, the requirements of direction 1, checks for repeating an analysis, a model on the researcher's own computer, one interface for all providers, and a preview of the request and its cost.
+- Next: explanations of a method grounded in the Handbook, places in the literature with citations that can be opened, assumptions and diagnostics in words, what a report lacks, whether its text agrees with its numbers and its plan, the requirements of direction 1, checks for repeating an analysis, a model on the researcher's own computer, one interface for all providers, and a preview of the request, of what it gives away and of its cost.
 - Always: the validated engine calculates. AI never changes a hypothesis, a method, a number, a dataset or a scoring rule, silently or otherwise. What it says is a proposal and never a verified result. Text in an imported document is data, not an instruction.
 - *Needs first:* a real provider tried with synthetic data (so far they are simulated); direction 1 for requirements. *Done when:* a fixed set of questions, with documents that try to give instructions among them, shows no invented citation, no changed number and no instruction followed.
 
-**5. Web Research Workspace, macOS, Linux**
+**5. Cross-platform and Web Research Workspace** (D60)
 
-- One validated Python engine for all of them; no second one. Work on the researcher's own computer stays the main way. Wherever something is calculated, the program says where.
+- One validated Python engine for all of them; no second one, and no rewrite in Rust. Work on the researcher's own computer stays the main way. Wherever something is calculated, the program says where.
+- Four pieces of work, each a milestone with its own security and validation requirements: a macOS package; Linux; a workspace that an institution hosts itself; a hosted service for many customers.
 - Three places to run: on the researcher's computer, on a machine of theirs, at an institution. A service for many customers is a later question with its own security, isolation and operations. The browser version today is an experiment.
 - macOS packaging is a feasibility study of its own: Flet, the scientific packages, local OCR, signing and notarisation. Linux after it.
 - *Needs first:* sign-in, separate projects and a security review for anything that is not on one computer; for macOS a machine to build and try it on. *Done when:* the reference results agree in every place to the precision of the tests, and each installer was walked through as the Windows one is.
 
-**6. SAYVIQ Academy and video tutorials**
+**6. SAYVIQ Academy and video tutorials** (D58)
 
 - What exists: five tutorials in the Handbook on a synthetic study. The owner's earlier screen-recording work (CasiBits) has lessons to reuse.
 - What it needs: short videos of the real program with synthetic data; scripts first; narration in English and Latvian that sounds like a person, Russian where it is worth it; captions, transcripts, chapters; links from the page of the program and of the website to the lesson.
 - Ten to begin with: the first research project; build a questionnaire; import PDF and Word questionnaires; scoring and reverse-coded items; selecting a method; reliability and item diagnostics; correlation and regression; scientific reporting and Word export; migrating from SPSS; marketing survey analysis.
-- Each lesson has a record: identifier, language, script and transcript, the capabilities it shows, version and commit, date, the synthetic data, state of review, address of the video, known limits. The comparison of the website with the program (D47) reads it and names the lessons that a change concerns; the others are not recorded again.
+- Each lesson has a record in one manifest with a version: identifier that never changes, language, script, transcript and captions, the capabilities it shows, version and commit of the program, date, the synthetic data, state of review, address of the video, known limits. The comparison of the website with the program (D47) reads it and names the lessons that a change concerns; the others are not recorded again.
 - *Needs first:* the owner's acceptance of the interface (issue #80), so that lessons do not show pages that change. *Done when:* one lesson went the whole way, in two languages and with captions, and the owner approved it. No generated video is published without that.
 
-**7. Languages**
+**7. Internationalization** (D59)
 
-- Primary: English and Latvian. Russian is maintained. Candidates, none begun: German, Lithuanian, Estonian, Polish.
+- Primary: English and Latvian. Russian is maintained. Candidates, none begun: German next, then Lithuanian, Estonian and Polish, each after the owner's approval and with a native reader who knows the methods.
 - What a language needs: one list of terms; every text by its key, with its placeholders and plural forms checked; decimal signs and the notation of statistics; room for longer words; reports, Handbook and website to the same extent; a native reader who knows the methods.
 - The language of the program, of the respondent, of the source and of the report stay four separate things.
 - Never: the wording of an instrument or a validated scale translated by itself, without a researcher who reviews the translation.
@@ -155,7 +172,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [ ] Builder parity: pages/page titles, DK/PNA, value-label editor, clone published, multi-page respondent flow, response table, matrix grid, regions, OCR batch inside the import workspace (33-C)
 - [x] Combined Word report from several results (33-D; the *Reports* page)
 - [ ] Remove classic routes after sign-off (33-F)
-- [ ] Secure web respondent interface (architecture proposal only in Stage 33) — *Future directions*, 1
+- [ ] Secure web respondent interface (architecture proposal only in Stage 33) — *Future directions*, 3
 
 ## Stage 32 — spatial OCR, confidence, matrices and bundled Windows OCR
 
@@ -345,8 +362,8 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] Safe working-copy preparation; new columns only, protected source file and new CSV + JSON transformation log
 - [ ] Reuse or import existing transformation recipes and manually audit all steps before reuse
 - [x] Import SPSS `.sav` (optional `pyreadstat`) without remote uploads — Stages 36 and 37; export too
-- [ ] McNemar for paired binary classifications; chi-square goodness-of-fit for one categorical variable — *Future directions*, 3
-- [ ] Partial correlations — *Future directions*, 3
+- [ ] McNemar for paired binary classifications; chi-square goodness-of-fit for one categorical variable — *Future directions*, 2
+- [ ] Partial correlations — *Future directions*, 2
 - [x] **One-factor standardized McDonald's ω**, ML Pearson factor loadings, uniqueness, corrected item-rest r, item mean/SD/missingness, PNG and cautious APA report
 - [x] Optional 95% case-resampling percentile bootstrap CI for one-factor omega, deterministic seed and inadequate-fit rejection; Pearson/Spearman item-rest diagnostics
 - [ ] Omega extensions: BCa/model-based intervals, polychoric/ordinal reliability, multi-factor ω total/hierarchical and formal fit assessment
@@ -363,6 +380,8 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 - [x] **P0 - Reduce visual clutter**: consistent field widths, compact panels, constrained content width and separate workflows
 - [ ] Verify final survey spacing, keyboard focus and accessibility manually on Windows
 - [x] **P0 - Basic editing**: reorder, duplicate, remove and edit draft questions; preview without storing responses; clone published survey to a new draft
+- [x] Several questions at once: one answer scale, reverse-keyed or not, another page, copies, deletion, each with a way back (D53)
+- [ ] Open after D53: the codes of one scale edited in one place for all questions that share it; a library of the researcher's own scales for all questionnaires; more than one step back; several questions dragged together
 - [x] **P0 - Response usability**: submission confirmation, response count, first-ten-rows table, direct Dataset loading and CSV + JSON codebook export
 - [x] Keep the statistical/data-processing engine independent of Flet so a future dedicated browser-based respondent interface remains feasible — `analysis_runs`, Stage 33
 
@@ -384,7 +403,7 @@ A bilingual EN/LV website, kept outside this repository and its release pipeline
 
 - [x] **Drag and drop for individual questions** using Flet ReorderableListView, with safe dependency checks and Move up/down keyboard fallback
 - [x] Drag-and-drop rearrangement of **whole sections within a page** with fallback move controls and dependency checks
-- [ ] Cross-page section moves with controlled reassignment of page metadata
+- [x] Cross-page section moves with controlled reassignment of page metadata: the questions of a section are chosen by its name and moved to another page together (D53)
 - [x] **Value-label mappings for Likert 1–5 and 1–7**: complete editable Unicode labels and preset wording, while storing **stable numeric scores** in the dataset; old endpoint-only surveys remain compatible
 - [x] Custom integer-coded ordinal rating / semantic differential scales (2–11 scores) with labeled endpoints, including negative and nonconsecutive codes
 - [ ] Localized per-language label dictionaries and in-form language switching
@@ -402,8 +421,8 @@ Done in Stages 30–32 without AI, for PDF, Word and scans in a PDF, with local 
 - [ ] Accept an **image/photo, scanned PDF or digital PDF**; prefer extracting text directly from digital PDFs and use OCR/vision on scanned pages
 - [x] Detect question blocks, item wording, numbering, Likert anchors, choices, required fields and possible reversed-key markers, then generate a **draft survey schema (JSON)** rather than publishing a form automatically
 - [x] Open a **side-by-side source image/PDF and editable questionnaire draft** with uncertain items highlighted; researcher must review and approve each question, coding and skip rule
-- [ ] Check for omitted/duplicated questions, broken page order, wrong answer scales, ambiguous instructions and inconsistent key names before finalizing
-- [ ] Offer an optional local OCR/vision pathway; any cloud AI document processing requires explicit consent and clear disclosure of what is uploaded, with **local-only as the default**
+- [ ] Check for omitted/duplicated questions, broken page order, wrong answer scales, ambiguous instructions and inconsistent key names before finalizing. Missing numbers, lines without a number, rows with other answers, two versions of one form, and the first and the last item are pointed out (D50–D53); ambiguous instructions are not
+- [x] Local OCR is the only pathway for scans (Stage 32), and a document goes to no cloud service. Any AI service for documents would need explicit consent and a clear disclosure of what is uploaded
 - [x] Respect permissions and copyright/licensing of published psychological instruments; a photograph does **not** establish the right to reproduce or deploy a questionnaire (the import asks for the right of use before a draft is made)
 - [ ] Test with clean scans, skewed phone photos, multilingual EN/LV/RU forms, tables, multi-page instruments and deliberately ambiguous layouts
 - [x] Do not infer scale validity, reliability or scoring/reverse coding from an image alone. Require the official scoring manual or researcher confirmation.

@@ -208,6 +208,8 @@ jobs:
           # uses: generated here from tests/fixtures/stage36, synthetic only.
           New-Item -ItemType Directory -Force acceptance-files | Out-Null
           python -c "import sys, shutil; sys.path.insert(0, 'tests'); import stage36_fixtures as fx; [shutil.copy(fx.fixture(n), 'acceptance-files') for n in (fx.CSV, fx.DOCX_UNNUMBERED, fx.SCAN_TABLE_LV, fx.ITEMS_CSV)]"
+          # And those of docs/OWNER_ACCEPTANCE.md (D53).
+          python tools/acceptance_files.py acceptance-files
           Get-ChildItem acceptance-files | ForEach-Object { "$($_.Name) $($_.Length)" }
       - name: Upload the synthetic acceptance files
         if: always()
