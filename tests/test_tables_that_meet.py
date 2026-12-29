@@ -252,8 +252,9 @@ class TwoPagesTests(unittest.TestCase):
                                                          for k, said in enumerate(SAID[:5], 1)))
         form, = find_forms([DocxBlock(0, "table", rows=rows)])
         table = NumberedTable(form, 0, tuple((1, f"{k}. {said}") for k, said in enumerate(SAID[:5], 1)))
-        for more, named in (("and the way home", ("and the way home",)), ("Total score ____", ()),
-                            ("□ □ □ □", ())):
+        # "the exams" ends another statement too: that is no reason to be silent.
+        for more, named in (("and the way home", ("and the way home",)), ("and the exams", ("and the exams",)),
+                            ("the exams", ("the exams",)), ("Total score ____", ()), ("□ □ □ □", ())):
             with self.subTest(more):
                 lines = [(1, "Survey of days"), *((1, OwnLine(line, table=0)) for k, said in enumerate(SAID[:5], 1)
                                                   for line in (f"{k}. {said} {more if k == 5 else ''}".strip(),))]

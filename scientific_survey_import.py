@@ -1142,11 +1142,13 @@ def read_scientific_document(path: str | Path) -> ScientificDocumentReview:
         with_rows_left_out(replace(review, row_places=places), left), repairs)
 
 
-def with_rows_left_out(review: ScientificDocumentReview, rows) -> ScientificDocumentReview:
+def with_rows_left_out(review: ScientificDocumentReview, rows, ends: bool = False
+                       ) -> ScientificDocumentReview:
     """The review with those table rows (``(page, text)``) that look like
-    items and are in no form among the lines that the researcher looks at."""
-    said = [_fold_text(q.question.get("prompt", "")) for form in review.instruments
-            for q in form.questions]
+    items and are in no form among the lines that the researcher looks at.
+    ``ends``: they are ends of statements, which others can have too."""
+    said = [] if ends else [_fold_text(q.question.get("prompt", "")) for form in review.instruments
+                            for q in form.questions]
     said += [_fold_text(text) for _, text in review.asides]
     said += [_fold_text(u.text) for form in review.instruments for u in form.evidence.unread]
     found = []
@@ -1199,7 +1201,8 @@ def _more_said(by_lines: ScientificDocumentReview, by_rows: ScientificDocumentRe
     for form in by_lines.instruments:
         for question in form.questions:
             said = _fold_text(prompt(question))
-            begun = max((s for s in statements if s and said.startswith(s + " ")), key=len, default="")
+            begun = "" if said in statements else max(
+                (s for s in statements if s and said.startswith(s + " ")), key=len, default="")
             more = " ".join(prompt(question).split()[statements.get(begun, 0):]) if begun else ""
             if re.search(r"[^\W\d_]{2}", more) and not is_sum(more) and _fold_text(more) not in cells:
                 found.append((question.page, more))
@@ -1224,7 +1227,8 @@ def _checked_by_tables(read, lines, tables) -> ScientificDocumentReview:
             again = None
         if again is not None and (review is None or sum(gives_whole(again, t) for t in tables)
                                   > sum(gives_whole(review, t) for t in tables)):
-            review = again if review is None else with_rows_left_out(again, _more_said(review, again, broken))
+            review = again if review is None else with_rows_left_out(
+                again, _more_said(review, again, broken), ends=True)
     if review is None:
         raise failure
     return attach_form_scales(review, [table.form for table in tables])
