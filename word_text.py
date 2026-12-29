@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import re
 
+_WORD = re.compile(r"[^\W\d_]{2,}")
 BLANK = "______"
 BOX = "☐"
 
@@ -87,6 +88,22 @@ class WordText:
                 found += [self.paragraph(p, alone=True) for p in content.iter(self._qn("w:p"))] \
                     if content is not None else []
         return "\n".join(found)
+
+    def set_apart(self) -> tuple[str, ...]:
+        """The lines in text boxes, and in tables inside a cell of another
+        table. They have no place in the order of the text and are not read
+        as questions, so the researcher has to know of them."""
+        body, inside, tag = self.document.element.body, [], self._qn
+        for box in body.iter(tag("w:txbxContent")):
+            # Word keeps a text box twice, the second time for old versions.
+            if not any(str(x.tag).endswith("}Fallback") for x in box.iterancestors()):
+                inside += [self.paragraph(p) for p in box.iter(tag("w:p"))]
+        for table in body.iter(tag("w:tbl")):
+            if any(x.tag == tag("w:tc") for x in table.iterancestors()):
+                inside += [" ".join(self.paragraph(p, alone=True) for p in row.iter(tag("w:p")))
+                           for row in table.iterfind(tag("w:tr"))]
+        lines = (" ".join(line.split()) for line in inside)
+        return tuple(dict.fromkeys(line for line in lines if len(_WORD.findall(line)) >= 2))
 
     def _typed(self, paragraph) -> str:
         """The text of a paragraph with its boxes and lines to write on."""

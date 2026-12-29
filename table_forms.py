@@ -121,15 +121,16 @@ def _heading_level(style: str) -> int | None:
 
 
 def read_docx_blocks(source) -> tuple[DocxBlock, ...]:
-    """Paragraphs and tables of a DOCX file (path or bytes) in document order,
-    with the numbers and boxes that Word prints (:mod:`word_text`)."""
+    """Paragraphs and tables of a DOCX file (path, bytes or
+    :class:`word_text.WordText`) in document order, with the numbers and boxes
+    that Word prints."""
     from docx import Document
     from docx.table import Table
     from docx.text.paragraph import Paragraph
     from word_text import WordText
 
-    word = WordText(Document(BytesIO(source) if isinstance(source, (bytes, bytearray))
-                             else str(Path(source))))
+    word = source if isinstance(source, WordText) else WordText(Document(
+        BytesIO(source) if isinstance(source, (bytes, bytearray)) else str(Path(source))))
     blocks = []
     for index, part in enumerate(word.blocks()):
         if isinstance(part, Paragraph):

@@ -189,6 +189,47 @@ class SignsTests(unittest.TestCase):
         self.assertEqual(self.one("I drink tea ", deleted, inserted), "I drink tea in the morning")
 
 
+class SetApartTests(unittest.TestCase):
+    """Text boxes and tables in a cell have no place in the order of the text."""
+
+    BOX = ('<w:r {ns}><w:pict><v:shape xmlns:v="urn:schemas-microsoft-com:vml"><v:textbox><w:txbxContent>{rows}'
+           "</w:txbxContent></v:textbox></v:shape></w:pict></w:r>")
+
+    def document(self, boxed=(), nested=()):
+        document = docx.Document()
+        for text in ("Survey of days", "1. I plan the weekend", "2. I like a quiet morning",
+                     "3. I remember the exams", "4. I walk home"):
+            document.add_paragraph(text)
+        if boxed:
+            rows = "".join(f"<w:p><w:r><w:t>{line}</w:t></w:r></w:p>" for line in boxed)
+            document.add_paragraph()._p.append(parse_xml(self.BOX.format(ns=nsdecls("w"), rows=rows)))
+        if nested:
+            inner = document.add_table(rows=1, cols=2).cell(0, 1).add_table(rows=len(nested), cols=2)
+            for row, line in zip(inner.rows, nested):
+                row.cells[0].text = line
+        return document
+
+    def opened(self, document) -> ImportSession:
+        out = BytesIO()
+        document.save(out)
+        session = ImportSession()
+        session.open(out.getvalue(), "form.docx")
+        return session
+
+    def test_they_are_named_and_not_read(self):
+        session = self.opened(self.document(("5. I read in the library", "Name"), ("6. I meet my friends",)))
+        self.assertEqual([row.number for row in session.instrument.questions], [1, 2, 3, 4])
+        self.assertEqual([text for _, text in session.asides],
+                         ["5. I read in the library", "6. I meet my friends"])
+
+    def test_nothing_is_named_without_them(self):
+        document = self.document()
+        document.add_table(rows=2, cols=2).cell(0, 0).text = "Place of the study"
+        document.add_table(rows=2, cols=2).cell(0, 0).text = "Date of the study"
+        self.assertEqual(WordText(document).set_apart(), ())
+        self.assertEqual(self.opened(document).asides, ())
+
+
 class QuestionnaireTests(unittest.TestCase):
     def test_numbers_that_word_counts(self):
         """The questions are a numbered list, their answers its second level,

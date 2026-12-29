@@ -470,7 +470,7 @@ If no text is detected in a scanned PDF, the original source is still displayed.
 - **Tables without item numbers (D53)** need either rules between the rows or something in the answer cells. A table with neither is not found. On a scan the statements are read, and the answer labels often need correction; about one item in sixteen of the invented scans was missing or had a wrong letter. A box to tick on a scan can be read as "[]", "0" or "П"; the question is then offered with the boxes in its text.
 - A statement that is divided between two pages is one item, and only its first part is marked in the source. Two sets of answer columns for the same rows (importance and satisfaction) get no scale. Pairs of opposite words with a line between them are named as lines in no form.
 - A sentence about reverse-scored items is understood when it is a line of its own that says nothing else. Any other sentence about scoring is shown and not understood.
-- Text boxes, and tables inside a cell of another table, are not read from Word files.
+- Text boxes, and tables inside a cell of another table, are not read from Word files. Their lines are named among those in no form, so that nobody takes the list of items for complete.
 - OCR quality depends on scan resolution, skew, image contrast and language packs; full fidelity is not guaranteed. Small skew is handled by Tesseract; larger skew is not corrected automatically. Some multi-page questionnaires need all relevant pages OCRed in sequence.
 - Word previews have no positional overlay (they are reconstructions); Word tables use the matrix editor instead.
 - Region edits are review metadata for the import session; they are not saved with the published survey.

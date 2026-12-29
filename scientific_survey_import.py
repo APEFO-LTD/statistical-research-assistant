@@ -966,9 +966,12 @@ def _read_docx(path: Path):
     numbers become :class:`StructuredItemLine` items numbered by row order;
     every other table keeps the established row flattening.
     """
+    from docx import Document
     from table_forms import find_forms, read_docx_blocks, rows_in_no_form
+    from word_text import WordText
 
-    blocks = read_docx_blocks(path)
+    word = WordText(Document(str(path)))
+    blocks = read_docx_blocks(word)
     forms = find_forms(blocks)
     unnumbered = {form.block_index: form for form in forms if not form.numbered}
     headings = {(form.block_index, k) for form in forms if form.numbered for k in form.headings}
@@ -987,7 +990,7 @@ def _read_docx(path: Path):
                 for k, row in enumerate(block.rows, 1)
                 for line in _table_row_lines(row, (block.index, k) in headings))
     left = tuple((1, text) for _, _, text in rows_in_no_form(blocks, forms))
-    return lines, 1, (), forms, left
+    return lines, 1, (), forms, left + tuple((1, text) for text in word.set_apart())
 
 
 def _answered_row(row) -> bool:
