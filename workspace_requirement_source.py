@@ -56,7 +56,7 @@ class SourceView:
         else:
             self.number = max(0, where.get("paragraph", 0) - AROUND[0])
 
-    def turn(self, step: int) -> None:
+    def leaf(self, step: int) -> None:
         self.number += step
         self._scroll = 0
         self.app.render()
@@ -155,10 +155,10 @@ class SourceView:
             first, last, said = self.number <= 0, self.number + sum(AROUND) >= whole, ui.t("req.view.text")
         large = app.panes.get("requirements", self.page.SHARE) > (self.page.SHARE + self.page.LARGE) / 2
         tools: list[ft.Control] = [
-            wc.icon_button(ui, ft.Icons.CHEVRON_LEFT, ui.t(back), lambda e: self.turn(-step), disabled=first,
+            wc.icon_button(ui, ft.Icons.CHEVRON_LEFT, ui.t(back), lambda e: self.leaf(-step), disabled=first,
                            data="req-view-back"),
             wc.text(ui, said, tk.TYPE_LABEL, data="req-view-page"),
-            wc.icon_button(ui, ft.Icons.CHEVRON_RIGHT, ui.t(forward), lambda e: self.turn(step), disabled=last,
+            wc.icon_button(ui, ft.Icons.CHEVRON_RIGHT, ui.t(forward), lambda e: self.leaf(step), disabled=last,
                            data="req-view-forward")]
         if self.page.fills:
             tools.append(wc.icon_button(

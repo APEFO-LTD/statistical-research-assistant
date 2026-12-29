@@ -34,7 +34,13 @@ Every round went the same way, and the commits show the order:
 
 The lists of round 4 needed two corrections of form after the first commit (a
 missing title and a missing comma stopped the tool before the reader had read
-anything). After round 4 the reader was not changed again.
+anything).
+
+After round 4 the reader was not changed in what it does. One line was written
+in another way, a sort key that a scan of the program's event handlers had
+taken for one of them, so the file that ships has another fingerprint
+(`6eacc934…`). Both files were run on 69 documents, those of the four rounds
+and of the development: all 1,435 proposals are the same, field by field.
 
 A round has two collections. **Invented guides** (37 in English, Latvian and
 Russian: PDF with a text layer, scans read by local OCR, Word, text, two

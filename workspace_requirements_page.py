@@ -199,7 +199,7 @@ class RequirementsPage:
         tools = [
             wc.button(ui, ui.t("req.list.open"), lambda e: self.open_profile(profile.id), kind="primary", dense=True,
                       data=f"req-open-{profile.id}"),
-            wc.icon_button(ui, ft.Icons.CONTENT_COPY, ui.t("req.list.copy"), lambda e: self.copy(profile),
+            wc.icon_button(ui, ft.Icons.CONTENT_COPY, ui.t("req.list.copy"), lambda e: self.copy_profile(profile),
                            data=f"req-copy-{profile.id}"),
             wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("req.list.save"), lambda e: self.dialogs.ask_save(profile),
                            data=f"req-save-{profile.id}"),
@@ -231,7 +231,7 @@ class RequirementsPage:
         self.open_profile(profile.id)
         return profile
 
-    def copy(self, profile: Profile) -> None:
+    def copy_profile(self, profile: Profile) -> None:
         self.create(self.app.t("req.copy_name", name=profile.name), f"own:{profile.id}")
 
     def delete(self, profile: Profile) -> None:
@@ -732,9 +732,9 @@ class RequirementsPage:
                 self.feedback = (self.app.t("req.read.failed", name=name, reason=str(error)), "danger")
                 self.app.render()
                 return
-        await self.read(name, data or b"", replacing=replacing)
+        await self.read_in(name, data or b"", replacing=replacing)
 
-    async def read(self, name: str, data: bytes, *, replacing: str | None = None, ocr: bool = False,
+    async def read_in(self, name: str, data: bytes, *, replacing: str | None = None, ocr: bool = False,
                    ocr_language: str = "eng", without_ocr: bool = False) -> None:
         from research_library import LibraryError
 
@@ -841,13 +841,13 @@ class RequirementsPage:
     async def with_ocr(self, e=None) -> None:
         wait = self.pending
         if wait is not None:
-            await self.read(wait["name"], wait["data"], replacing=wait["replacing"], ocr=True,
+            await self.read_in(wait["name"], wait["data"], replacing=wait["replacing"], ocr=True,
                             ocr_language=wait.get("language", "eng"))
 
     async def without_pictures(self, e=None) -> None:
         wait = self.pending
         if wait is not None:
-            await self.read(wait["name"], wait["data"], replacing=wait["replacing"], without_ocr=True)
+            await self.read_in(wait["name"], wait["data"], replacing=wait["replacing"], without_ocr=True)
 
     # ----------------------------------------------------------- contradictions
     def _contradictions(self) -> ft.Control:

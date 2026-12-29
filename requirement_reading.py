@@ -977,7 +977,7 @@ def _margins(s: Statement) -> Iterator[Found]:
         if not 5 <= _millimetres(m[1], unit) <= 60 or _is_past(folded, m.start()):
             continue
         tokens.append(("value", m))
-        tokens.sort(key=lambda token: token[1].start())
+        tokens.sort(key=lambda token: token[1].span())
     values = [t for t in tokens if t[0] == "value"]
     if not values or not any(t[0] == "side" for t in tokens):
         return

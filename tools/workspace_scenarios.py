@@ -426,7 +426,7 @@ async def apply(app, name: str) -> None:
             await apply(app, "reports")
         page, language = app.pages["requirements"], app.ui.language
         app.navigate("requirements")
-        await page.read("thesis_guide.pdf", thesis_guide(language))
+        await page.read_in("thesis_guide.pdf", thesis_guide(language))
         thesis = page.profile.sources[0]
         thesis.level, thesis.dated = "faculty", "12.03.2025"
         thesis.institution = thesis.found["institution"]["text"].split(",")[0]
@@ -447,7 +447,7 @@ async def apply(app, name: str) -> None:
             app.pages["reports"].requirements.opened.add("reports-requirements")
             app.navigate("reports")
             return
-        await page.read("journal_instructions.pdf", journal_guide())
+        await page.read_in("journal_instructions.pdf", journal_guide())
         journal = page.profile.sources[1]
         journal.level, journal.dated = "journal", "2026"
         page.commit()
