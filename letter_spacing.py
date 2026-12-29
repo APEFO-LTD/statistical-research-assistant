@@ -347,6 +347,15 @@ def sideways_labels(lines: list[GlyphLine], direction: int) -> list[tuple[str, t
 
 # ------------------------------------------------------------ text-only rule
 
+def marks_apart(text: str) -> bool:
+    """Whether the letters with marks stand apart from their words ("Ma ģistra
+    darba tehnisk ās"): files of older word processors draw them in another
+    font, and an extractor takes the change for a gap. In a text that is
+    whole, few words begin with such a letter."""
+    marked = sum(char.isalpha() and "À" <= char <= "ž" for char in text)
+    return marked >= 20 and len(re.findall(r"(?<=[^\W\d_]) (?=[À-ÖØ-öø-ž])", text)) > marked / 2
+
+
 def letter_spaced_page(text: str) -> bool:
     """An extractor put a space between most glyphs of this page."""
     words = text.split()
@@ -777,7 +786,7 @@ def repair_summary(repairs) -> str:
 
 __all__ = [
     "SpacingRepair", "Glyph", "GlyphLine", "classify_lines", "letter_spaced_line",
-    "letter_spaced_page", "page_direction", "pdf_page_glyph_lines", "pdf_page_lines",
+    "letter_spaced_page", "marks_apart", "page_direction", "pdf_page_glyph_lines", "pdf_page_lines",
     "pdfium_glyph_lines", "places_of_lines", "repair_letter_spaced_line", "repair_page_lines",
     "repair_pdf_text", "repair_summary", "sideways_labels", "spurious_space_indices",
     "turned_box",

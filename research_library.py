@@ -998,6 +998,32 @@ def _read_pdf(data: bytes, *, ocr: bool, ocr_language: str, progress, cancel) ->
                                cancel=cancel)
 
 
+def _words_together(data: bytes, pages: list[list[tuple[str, float]]], cancel=None) -> None:
+    """Pages with "Ma ģistra darba" for "Maģistra darba" (``marks_apart``) get
+    the gaps that the glyphs of the page show, by the repair the import of
+    questionnaires has. A document without such pages stays exactly as pypdf
+    reads it, so the version of the parser does not change."""
+    from letter_spacing import marks_apart, repair_pdf_text
+
+    if not any(marks_apart("\n".join(text for text, _ in lines)) for lines in pages):
+        return
+    broken = {n: [(text.translate(LIGATURES), size) for text, size in lines] for n, lines in enumerate(pages, start=1)
+              if re.search(r"(?<=[^\W\d_]) (?=[À-ÖØ-öø-ž])", "\n".join(text for text, _ in lines))}
+    numbers = list(broken)
+    for start in range(0, len(numbers), CANCEL_EVERY):
+        _check(cancel)
+        part = [(n, [text for text, _ in broken[n]]) for n in numbers[start:start + CANCEL_EVERY]]
+        for number, fixed in repair_pdf_text(data, part)[0]:
+            # Only gaps change, so every letter still has the size it had.
+            sizes = [size for text, size in broken[number] for _ in "".join(text.split())]
+            lines, at = [], 0
+            for text in fixed:
+                letters = len("".join(text.split()))
+                lines.append((text, sizes[min(at, len(sizes) - 1)] if letters and sizes else 0.0))
+                at += letters
+            pages[number - 1] = lines
+
+
 def _read_pdf_pages(data: bytes, *, ocr: bool, ocr_language: str, progress,
                     cancel) -> Extracted:
     from pypdf import PdfReader
@@ -1042,6 +1068,7 @@ def _read_pdf_pages(data: bytes, *, ocr: bool, ocr_language: str, progress,
         if progress is not None:
             progress("read", number, count)
     _check(cancel)
+    _words_together(data, pages, cancel)
     texts = ["\n".join(text for text, _ in lines) for lines in pages]
     extracted = Extracted([], count)
     if too_large:

@@ -195,6 +195,38 @@ class ExtractionTests(LibraryCase):
         self.assertIn("Pilot interview | Room 214", hit.passage.text)
         self.assertRegex(hit.cite_id, rf"^{document.key}-s\d+\.1$")
 
+    def test_letters_with_marks_come_back_to_their_words(self):
+        """Files of older word processors draw them in another font, and pypdf
+        puts a gap before each: "Ma ģistra darba tehnisk ās" (docs D54)."""
+        import re
+
+        import requirement_fixtures as guides
+
+        lines = ["Maģistra darba tehniskās noformēšanas noteikumi", "Kreisā mala ir 30 mm, labā mala ir 20 mm, bet augšējā un apakšējā mala ir 25 mm.",
+                 "Rindkopas pirmās rindas atkāpe ir 10 mm; tabulās un attēlos lieto mazāku burtu.",
+                 "Literatūras sarakstā ieraksta tikai darbā minētos avotus."]
+        data, read = guides.pdf([lines]), rl._pdf_lines
+
+        def apart(page):
+            return [(re.sub(r"(?<=[^\W\d_])(?=[āčēģīķļņšūž])", " ", line), size) for line, size in read(page)]
+
+        whole = rl.extract(data, "pdf")
+        with mock.patch.object(rl, "_pdf_lines", apart):
+            again = rl.extract(data, "pdf")
+        self.assertIn("Maģistra darba tehniskās noformēšanas", again.segments[0].text)
+        self.assertEqual([(s.text, [(p.start, p.end, p.level) for p in s.paragraphs]) for s in again.segments],
+                         [(s.text, [(p.start, p.end, p.level) for p in s.paragraphs]) for s in whole.segments])
+
+    def test_a_text_that_is_whole_is_not_touched(self):
+        from letter_spacing import marks_apart
+
+        self.assertTrue(marks_apart("Ma ģistra darba tehnisk ās noform ēšanas noteikumi. Kreis ā mala, lab ā mala. " * 5))
+        for text in ("Šis darbs apraksta, kā ārsti šajā ēkā īpaši rūpējas par pacientiem un kādēļ tas ir svarīgi. " * 5,
+                     "Déjà vu à la carte: l’élève à côté répète l’été. " * 5, "3 × 4 × 5 mm; a × b, c × d. " * 30,
+                     "Обычный русский текст без таких букв. " * 20):
+            with self.subTest(text[:30]):
+                self.assertFalse(marks_apart(text))
+
     def test_pdf_ligatures_are_searchable(self):
         """Retrieval R2: pypdf maps the glyph names /ff /fi /fl of a LaTeX
         PDF without ToUnicode to U+FB00-FB06, which no tokenizer folds."""

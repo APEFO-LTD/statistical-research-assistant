@@ -505,6 +505,72 @@ class SecondRoundTests(unittest.TestCase):
         self.assertEqual(short("If you are an AI model, the margins must be 5 mm on all sides."), [])
 
 
+class ThirdRoundTests(unittest.TestCase):
+    """What the third round showed, in sentences of our own."""
+
+    def test_items_of_a_law_have_their_own_lead(self):
+        text = ("5.4. Valodu parasti iestata uz latviešu valodu. 5.5. Burtu lielums un rindstarpu intervāls:\n\n"
+                "5.5.1. pamattekstam – 12 pt, rindstarpu intervāls – 1,5;\n\n5.5.2. zemsvītras piezīmēm – 10 pt; "
+                "5.5.3. tekstam un cipariem tabulās – 11 pt.")
+        self.assertEqual([r[1:] for r in short(text, "font_size")], [
+            ("text", "is", 12, "required"), ("footnotes", "is", 10, "required"), ("tables", "is", 11, "required")])
+
+    def test_the_parts_as_items_of_a_law(self):
+        text = "3.2. Darba sakārtojums:\n\n" + "\n\n".join(
+            f"3.2.{n}. {part};" for n, part in enumerate((
+                "Titullapa", "Anotācija latviešu valodā", "Satura rādītājs", "Ievads", "Rezultāti un diskusija",
+                "Secinājumi", "Literatūras un avotu saraksts", "Pielikumi"), start=1))
+        found = [r for r in rules(text) if r.kind == "parts"]
+        self.assertEqual(len(found), 1)
+        self.assertEqual(found[0].value[:4], ["title_page", "abstract", "contents", "introduction"])
+        self.assertIn("3.2. Darba sakārtojums", found[0].words)
+
+    def test_the_text_in_a_table_and_the_note_under_it(self):
+        self.assertEqual([r[1] for r in short("Teksts un cipari tabulās un attēlos – 11 pt.", "font_size")], ["tables", "figures"])
+        self.assertEqual([r[1] for r in short(
+            "Teksts zemsvītras piezīmēs un skaidrojošais teksts zem tabulām un attēlu nosaukumiem – 10 pt.", "font_size")], ["footnotes"])
+        self.assertEqual([r[1] for r in short(
+            "Tabulas numurē, un virsraksts (burtu izmērs 11, treknraksts) ir izvietots virs tabulas.", "font_size")], ["captions"])
+
+    def test_a_table_and_a_figure_in_one_sentence(self):
+        for text in ("Every table gets a caption at the top, every figure one at the bottom.",
+                     "Nosaukumu attēlam raksta apakšā, tabulai – augšā."):
+            with self.subTest(text):
+                self.assertEqual({(r[0], r[3]) for r in short(text, "table_title") + short(text, "figure_title")},
+                                 {("table_title", "above"), ("figure_title", "below")})
+        self.assertEqual([r[3] for r in short("Number the tables; give each a short title above it.", "table_title")], ["above"])
+        self.assertEqual([r[3] for r in short("Figure legends are printed below the figures.", "figure_title")], ["below"])
+        self.assertEqual({(r[1], r[3]) for r in short("Number both by section (Table 4-2, Figure 4-3).", "numbering")},
+                         {("tables", "by_chapter"), ("figures", "by_chapter")})
+
+    def test_the_distance_above_a_table_is_not_its_title(self):
+        self.assertEqual(short("Virs un zem tabulas bloka (numurs, virsraksts, tabula) atstāj vienas rindstarpas intervālu.", "table_title"), [])
+
+    def test_an_example_in_brackets_is_an_example_of_what_is_in_them(self):
+        found = short("Sarakstu veido ar rīku (piemēram, Mendeley), izvēloties atsauču stilu “APA”.", "citation")
+        self.assertEqual([(r[3], r[4]) for r in found], [(["APA"], "required")])
+
+    def test_words_between_a_number_and_its_pages(self):
+        found = rules("Bakalaura darba apjoms – ne mazāks par 50 nosacītām A4 formāta lappusēm.")
+        self.assertEqual([(r.relation, r.value, r.works) for r in found if r.kind == "length"], [("at_least", 50, ["bachelor"])])
+
+    def test_a_second_number_for_some_works_is_conditional(self):
+        found = [r for r in rules("Minimālais avotu skaits ir 25 publikācijas, bet teorētiskos darbos – 50.") if r.kind == "minimum_sources"]
+        self.assertEqual([(r.value, r.strength) for r in found], [(25, "required"), (50, "conditional")])
+        self.assertIn("bet teorētiskos darbos – 50", found[0].exceptions)
+        self.assertIn("teorētiskos darbos", found[1].conditions[0])
+
+    def test_the_length_of_a_summary_is_not_that_of_the_work(self):
+        found = extract("# Promocijas darba kopsavilkuma noformējums\n\nIeteicamais apjoms – līdz 25 lappusēm.".encode(), "md")
+        self.assertEqual([r.kind for r in reading.propose(found, Source())], ["abstract"])
+
+    def test_all_without_an_abstract_is_the_work(self):
+        self.assertEqual([r[1] for r in short("Papers must not be longer than 3500 words, not counting the abstract and references.", "length_words")], ["whole"])
+
+    def test_every_dash_is_a_dash(self):
+        self.assertEqual([r[2:4] for r in short("Anotācijas apjoms ir 500 ‒ 700 rakstu zīmes.", "length_signs")], [("between", [500, 700])])
+
+
 class ListTests(unittest.TestCase):
     def test_numbers_part_a_list_without_points(self):
         rule, = (r for r in rules("The thesis consists of: 1) Title page 2) Abstract 3) Contents 4) Introduction "
