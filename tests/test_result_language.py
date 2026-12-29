@@ -563,7 +563,7 @@ class EngineSourceTests(unittest.TestCase):
         # shown by the classic interface only
         "=ALPHA_GUIDE", "ALPHA_GUIDE", "paired_descriptives",
         # styles of a Word document and what a picture file says of itself
-        "_style", "=title_paragraph", "()fig.savefig",
+        "_style", "running_text", "=title_paragraph", "()fig.savefig",
         # what the program says before a method runs: advice, refusals, choices
         "recommend_method", "recommend_group_test", "recommend_omnibus_test",
         "recommend_paired_test", "=CONSTRUCT_MESSAGE", "=LINEAR_MODEL_MESSAGE",

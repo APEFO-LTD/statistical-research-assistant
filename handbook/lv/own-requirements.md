@@ -1,7 +1,7 @@
 ---
 title: Prasības no jūsu dokumenta
 summary: Izveidojiet profilu no savas studiju programmas vai žurnāla norādījumiem, pārbaudiet katru noteikumu blakus tā teikumam un redziet, ko tas maina atskaitē.
-keywords: savas prasības, noslēguma darba norādījumi, norādījumi autoriem, savs profils, žurnāla prasības, noformējuma noteikumi, importēt prasības, pretrunas, darba vadītājs, own requirements
+keywords: savas prasības, noslēguma darba norādījumi, norādījumi autoriem, savs profils, žurnāla prasības, noformējuma noteikumi, importēt prasības, pretrunas, own requirements
 ---
 Jūsu studiju programmai vai žurnālam ir savi norādījumi, un šeit iebūvēto vidū to var nebūt. Pievienojiet dokumentu, un programma meklēs tajā noteikumus. Par katru izlemjat jūs, un atskaiti var mainīt tikai jūsu apstiprinātie. Dokuments paliek jūsu datorā un nekur netiek sūtīts.
 

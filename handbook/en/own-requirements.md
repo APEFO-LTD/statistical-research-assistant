@@ -1,7 +1,7 @@
 ---
 title: Requirements from your own document
 summary: Make a profile from the guide of your programme or journal, check every rule beside its sentence, and see what it changes in the report.
-keywords: own requirements, thesis guide, author guidelines, instructions for authors, custom profile, journal requirements, formatting rules, import requirements, contradictions, supervisor
+keywords: own requirements, thesis guide, author guidelines, instructions for authors, custom profile, journal requirements, formatting rules, import requirements, contradictions
 ---
 Your study programme or journal has its own guide, and it may not be among those built in here. Add the document, and the program looks for rules in it. You decide about each of them, and only the ones you confirmed can change a report. The document stays on your computer and is sent nowhere.
 
