@@ -120,7 +120,7 @@ def same_scope(listed: dict, rule) -> bool:
     place = listed.get("place", kind.places[0])
     works = listed.get("works", [])
     return (rule.place == place or listed["kind"] == "decimals") and (
-        works == "any" or set(works) == set(rule.works))
+        works == "any" or listed["kind"] == "parts" or set(works) == set(rule.works))
 
 
 def on_page(listed: dict, rule) -> bool:
@@ -163,10 +163,17 @@ class Measured:
                 "right_optional": len(self.maybe), "words_only": self.counted}
 
 
+def _lost(listed: dict, rule) -> bool:
+    """Is the limit of its sentence among what was kept with the rule? The
+    list has a word of it."""
+    kept = reading.fold(" ".join([*rule.conditions, *rule.exceptions, *rule.qualifiers]))
+    return "limits" in listed and reading.fold(listed["limits"]) not in kept
+
+
 def faults_of(listed: dict, rule, misplaced) -> list[str]:
     return [name for name, wrong in (
         (STRENGTH, rule.strength not in listed["strength"]),
-        (LIMITS, bool(listed.get("limits")) and not (rule.conditions or rule.exceptions or rule.qualifiers)),
+        (LIMITS, _lost(listed, rule)),
         (PLACE, not on_page(listed, rule) or rule.id in misplaced)) if wrong]
 
 
@@ -184,7 +191,8 @@ def compare(name: str, listed: list[dict], rules: list, *, judged=(), misplaced=
     open_ = []
     for entry in sorted(listed, key=lambda entry: bool(entry.get("maybe"))):
         rule = best([rule for rule in left if rule.kind == entry["kind"]
-                     and same_value(entry, rule) and same_scope(entry, rule)])
+                     and same_value(entry, rule) and same_scope(entry, rule)
+                     and ("value" in entry or not entry.get("maybe") or rule.id not in used and on_page(entry, rule))])
         if rule is None:
             open_ += [] if entry.get("maybe") else [entry]
             continue

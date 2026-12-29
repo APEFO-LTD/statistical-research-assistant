@@ -65,16 +65,18 @@ class CompareTests(unittest.TestCase):
                                   proposed("font", ["Courier"])).numbers()["wrong_value"], 1)
 
     def test_a_found_rule_can_be_at_fault(self):
-        listed = rule(1, "length", 60, relation="at_most", limits=True, strength="recommended")
+        listed = rule(1, "length", 60, relation="at_most", limits="appendices", strength="recommended")
         for right, faults in ((proposed("length", 60, relation="at_most"), ["wrong_strength", "lost_limits"]),
                               (proposed("length", 60, relation="at_most", strength="recommended",
                                         exceptions=["without appendices"]), []),
+                              (proposed("length", 60, relation="at_most", strength="recommended",
+                                        qualifiers=["usually"]), ["lost_limits"]),
                               (proposed("length", 60, relation="at_most", strength="recommended", page=3,
-                                        qualifiers=["usually"]), ["wrong_place"])):
+                                        exceptions=["without Appendices"]), ["wrong_place"])):
             with self.subTest(faults):
                 (_, outcome, _, found), = self.one(listed, right).listed
                 self.assertEqual((outcome, found), ("found", faults))
-        right = proposed("length", 60, relation="at_most", strength="recommended", exceptions=["x"])
+        right = proposed("length", 60, relation="at_most", strength="recommended", exceptions=["no appendices"])
         self.assertEqual(self.one(listed, right, misplaced={right.id}).fault("wrong_place"), 1)
 
     def test_what_is_not_in_the_list(self):

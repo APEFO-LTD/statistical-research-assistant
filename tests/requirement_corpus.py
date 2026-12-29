@@ -23,8 +23,8 @@ MARGINS = ("margin_left", "margin_right", "margin_top", "margin_bottom")
 
 def rule(page, kind, value=None, **more) -> dict:
     """One rule of a guide. ``strength`` is a list of what a person would
-    accept; ``limits``: its sentence has a condition, an exception or another
-    limit that must not get lost; ``maybe``: finding it is right, not finding
+    accept; ``limits``: a word of the condition, the exception or another
+    limit in its sentence that must not get lost; ``maybe``: finding it is right, not finding
     it too."""
     strength = more.pop("strength", REQ)
     return {"page": page, "kind": kind, **({} if value is None else {"value": value}),
@@ -169,7 +169,7 @@ EN_HANDBOOK = Guide(
         rule(2, "font_size", 11, place="text"), rule(2, "line_spacing", 1.5, place="text"),
         *margins(2, 40, 25, 25, 25), rule(2, "first_line", 0), rule(2, "alignment", "left"),
         rule(2, "page_number", "top_right"),
-        rule(3, "length_words", 12000, relation="at_most", limits=True),
+        rule(3, "length_words", 12000, relation="at_most", limits="reference list"),
         rule(3, "length_words", 300, relation="at_most", place="abstract"),
         rule(3, "references_in_text", place="tables"), rule(3, "references_in_text", place="figures"),
         rule(3, "numbering", "continuous", place="tables"),
@@ -177,7 +177,7 @@ EN_HANDBOOK = Guide(
         rule(3, "figure_colours", "colour", strength=OPT),
         rule(4, "citation_style", ["Harvard"]),
         rule(4, "minimum_sources", 35, relation="at_least", strength=(REC, REQ)),
-        rule(4, "plagiarism"), rule(4, "ethics_approval", strength=(REQ, COND), limits=True),
+        rule(4, "plagiarism"), rule(4, "ethics_approval", strength=(REQ, COND), limits="people take part"),
         rule(4, "informed_consent"), rule(4, "personal_data")))
 
 EN_JOURNAL = Guide(
@@ -214,7 +214,7 @@ EN_JOURNAL = Guide(
         rule(None, "effect_size"), rule(None, "confidence_interval"), rule(None, "assumptions"),
         rule(None, "software"), rule(None, "reliability"),
         rule(None, "table_borders", "horizontal"),
-        rule(None, "figure_colours", "black_and_white", limits=True),
+        rule(None, "figure_colours", "black_and_white", limits="cover the cost"),
         rule(None, "ai_use", "disclose"), rule(None, "ethics_approval"),
         rule(None, "citation_style", ["Vancouver"])))
 
@@ -312,7 +312,7 @@ EN_SCAN = Guide(
         rule(2, "font", ["Times New Roman"], place="text"), rule(2, "font_size", 13, place="text"),
         rule(2, "line_spacing", 1.5, place="text"), *margins(2, 30, 10, 20, 25),
         rule(2, "page_number", "bottom_right"),
-        rule(2, "length", 35, relation="at_least", limits=True)))
+        rule(2, "length", 35, relation="at_least", limits="appendices")))
 
 LV_UNIVERSITY = Guide(
     "lv_university", "lv", "pages", "the rules of a whole university, the first of three layers",
@@ -370,7 +370,7 @@ LV_TABLE = Guide(
         rule(None, "font_size", 11, place="text"), rule(None, "font_size", 9, place="tables"),
         rule(None, "line_spacing", 1.15, place="text"), *margins(None, 30, 15, 20, 20),
         rule(None, "alignment", "justify"), rule(None, "first_line", 10),
-        rule(None, "length", 30, relation="at_least", works="any", limits=True)))
+        rule(None, "length", 30, relation="at_least", works="any", limits="pielikumiem")))
 
 LV_STATISTICS = Guide(
     "lv_statistics", "lv", "pages", "numbers, tests and the people who take part",
@@ -399,7 +399,7 @@ LV_STATISTICS = Guide(
         rule(2, "minimum_sample", 80, relation="at_least", place="whole", strength=REC),
         rule(2, "assumptions", maybe=True, strength=(COND, REQ)),
         rule(3, "informed_consent"), rule(3, "personal_data"),
-        rule(3, "ai_use", "forbidden"), rule(3, "ethics_approval", strength=(REQ, COND), limits=True),
+        rule(3, "ai_use", "forbidden"), rule(3, "ethics_approval", strength=(REQ, COND), limits="pacienti"),
         rule(3, "citation_style", ["APA"])))
 
 LV_SCAN = Guide(
@@ -447,9 +447,9 @@ RU_GUIDE = Guide(
         rule(3, "numbering", "by_chapter", place="tables"), rule(3, "numbering", "by_chapter", place="figures"),
         rule(3, "table_title", "above"), rule(3, "figure_title", "below"),
         rule(3, "table_split", "may_continue", strength=(REQ, COND, OPT)),
-        rule(3, "length", [25, 30], relation="between", works=["course"], limits=True),
+        rule(3, "length", [25, 30], relation="between", works=["course"], limits="приложений"),
         rule(3, "length", 70, relation="at_most", works="any"),
-        rule(3, "minimum_sources", 25, relation="at_least", limits=True), rule(3, "plagiarism")))
+        rule(3, "minimum_sources", 25, relation="at_least", limits="иностранных"), rule(3, "plagiarism")))
 
 RU_CONDITIONS = Guide(
     "ru_conditions", "ru", "text", "conditions, what is not obligatory, an example and an old rule",
@@ -474,7 +474,7 @@ RU_CONDITIONS = Guide(
         rule(None, "p_notation", "exact"), rule(None, "p_decimals", 3),
         rule(None, "effect_size", strength=REC),
         rule(None, "confidence_interval", strength=OPT, maybe=True),
-        rule(None, "minimum_sample", 25, relation="at_least", place="group", limits=True),
+        rule(None, "minimum_sample", 25, relation="at_least", place="group", limits="пилотного"),
         rule(None, "software"), rule(None, "assumptions"), rule(None, "ai_use", "forbidden"),
         rule(None, "informed_consent"),
         rule(None, "font_size", 10, place="text", works="any", strength=(EX, OPT), maybe=True),
