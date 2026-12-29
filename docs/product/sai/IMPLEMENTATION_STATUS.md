@@ -422,6 +422,7 @@ A preview from this branch is **unsigned**: no signing keys are configured, and 
 - The questionnaire builder takes back the last step, not the ones before it (D53).
 - The requirements assistant does not find every rule (about three of four on a new guide) and proposes some that are none (D54). Tables that a PDF gives as one line of words, sample pages and rules in pictures are missed; heading sizes by level, numbers by chapter and paper other than A4 are named and cannot be set. A profile is no proof that a work meets the requirements.
 - Accessibility: in one Windows CI run, UI Automation listed no control of a just-started window while a tooltip under the pointer was open (see *Tests and CI*). Not checked with Narrator yet.
+- Accessibility: when a list is opened while its upper part is scrolled out of sight, Windows is told that its entries stand lower than they are drawn, by the hidden height. Seen in run 52594003783: with about 15 of the list's 53 points in sight, an entry drawn at about 181 was reported at 220. The engine of Flutter 3.47.9 adds the hidden part once more for what hangs below a clipped control (`AXTree::RelativeToTreeBounds`). The mouse and the keyboard are not affected, and a list in full sight is reported where it is; a tool that clicks at reported places can take the entry below. It made the journey *report-composition* fail in two checks of `256e8a7`; the test driver scrolls the list into full sight now, as a person does.
 
 ## Next action
 

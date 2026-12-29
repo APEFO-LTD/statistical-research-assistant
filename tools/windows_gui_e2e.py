@@ -1061,7 +1061,9 @@ class Gui:
         """Scroll on until a field stands in sight with its whole height, as a
         person does before opening a list. Windows gives the part of a control
         that shows as if it were all of it, so the last 15 points of a list
-        below the context bar passed for the list (run 52584380159)."""
+        below the context bar passed for the list; and what opens below such a
+        strip it gives lower than it is drawn, by the part that is hidden, so
+        the click took the next entry (runs 52584380159 and 52594003783)."""
         for _ in range(3):
             rect = element.element_info.rectangle
             first, last = self.area(element)
@@ -1275,6 +1277,7 @@ class Gui:
                     return found
                 time.sleep(0.5)
 
+        at = self.place(field)              # an open list hides the page from the tree
         how = self.activate(field)
         appeared = entries()
         if not appeared and how == "invoke":
@@ -1282,7 +1285,7 @@ class Gui:
             how = "click"
             appeared = entries()
         if appeared:
-            at, entry = self.place(field), self.place(appeared[-1])
+            entry = self.place(appeared[-1])
             pressed = self.activate(appeared[-1])
             print(f"  [choose] {label!r} ({at}): opened by {how}; "
                   f"picked {option!r} ({entry}) by {pressed}", flush=True)
