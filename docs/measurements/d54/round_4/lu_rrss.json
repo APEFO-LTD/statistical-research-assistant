@@ -11,11 +11,7 @@
   {"page": 1, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text"},
   {"page": 1, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
   {"page": 1, "kind": "line_spacing", "value": 1.5, "strength": ["required"], "place": "text"},
-  {"page": 1, "kind": "citation_style", "value": ["APA"], "strength": ["required", "recommended"]},
-  {"page": 1, "kind": "abstract", "strength": ["required"], "maybe": true},
-  {"page": 1, "kind": "methodology", "strength": ["required", "recommended"], "maybe": true},
-  {"page": 1, "kind": "literature", "strength": ["required", "recommended"], "maybe": true},
-  {"page": 1, "kind": "results", "strength": ["required", "recommended"], "maybe": true}
+  {"page": 1, "kind": "citation_style", "value": ["APA"], "strength": ["required", "recommended"]}
  ],
  "judged": []
 }

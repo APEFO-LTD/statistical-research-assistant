@@ -16,8 +16,6 @@
   {"page": 7, "kind": "references_in_text", "strength": ["required"], "place": "tables"},
   {"page": 7, "kind": "references_in_text", "strength": ["required"], "place": "figures"},
   {"page": 7, "kind": "personal_data", "strength": ["required"], "pages": [7, 10]},
-  {"page": 7, "kind": "participants", "strength": ["required"], "maybe": true},
-  {"page": 7, "kind": "methodology", "strength": ["required"], "maybe": true},
   {"page": 8, "kind": "minimum_sources", "value": 60, "strength": ["required"], "relation": "at_least", "works": "any"},
   {"page": 8, "kind": "citation_style", "value": ["APA"], "strength": ["required", "recommended"], "pages": [8, 25]},
   {"page": 9, "kind": "ethics_approval", "strength": ["required", "optional", "conditional"], "maybe": true},

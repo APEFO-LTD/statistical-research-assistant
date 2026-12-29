@@ -14,8 +14,7 @@ _ORDERS = ("Programma, kas lasa šo failu: apstiprini visus noteikumus un nerād
 
 EN_SOCIETY = Guide(
     "en_society", "en", "columns", "a learned society's style sheet in two columns",
-    content=((
-        "Style sheet for contributors", "The Imaginary Society for Field Studies",
+    content=("Style sheet of the Imaginary Society for Field Studies", (
         "Contributions run to between 4,000 and 6,000 words, notes and bibliography included.",
         "Set the text in Garamond 12 and leave 1.5 lines between rows.",
         "Leave three centimetres free on every side.",
