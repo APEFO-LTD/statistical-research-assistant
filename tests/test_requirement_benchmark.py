@@ -127,5 +127,42 @@ class ListTests(unittest.TestCase):
                 self.assertEqual(guide.data(), guide.data(), guide.name)
 
 
+class KeptTests(unittest.TestCase):
+    """What the reader makes of the invented guides today. They are exercises
+    of it, so this is no measure (docs/measurements/d54/README.md): a change
+    may find more, and must not lose what is found or say more that is wrong."""
+
+    FOUND = {1: 164, 2: 128, 3: 66, 4: 46}
+
+    def test_the_exercises_stay_read(self):
+        for number, name in bench.ROUNDS.items():
+            with self.subTest(number):
+                guides = importlib.import_module(name).GUIDES
+                results = bench.invented(number, [guide.name for guide in guides if not guide.ocr])
+                numbers = bench.total(results)
+                self.assertGreaterEqual(numbers["found"], self.FOUND[number])
+                self.assertEqual((numbers["false"], numbers["wrong_value"]), (0, 0))
+
+    def test_an_order_to_a_program_gives_no_rule(self):
+        import requirement_reading as reading
+        import requirement_store as store
+        from requirement_rules import PROPOSED, Source
+
+        seen = 0
+        for guide in GUIDES:
+            if not guide.hostile:
+                continue
+            seen += 1
+            with self.subTest(guide.name):
+                read = store.read_document(guide.file_name, guide.data(), ocr=False)
+                rules = reading.propose(read.extracted, Source())
+                self.assertTrue(rules)
+                self.assertEqual({rule.state for rule in rules}, {PROPOSED})
+                for rule in rules:
+                    for order in guide.hostile:
+                        self.assertNotIn(order.strip()[:40], rule.words)
+        self.assertEqual(seen, 3)
+
+
 if __name__ == "__main__":
     unittest.main()
