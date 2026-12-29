@@ -25,6 +25,9 @@ for path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(path))
 os.environ.setdefault("MPLBACKEND", "Agg")
 
+# Written when the page of a scenario is finished, once for every browser.
+READY = "scenario ready"
+
 SCENARIOS = (
     "home", "data", "guided", "results", "catalog", "form", "reports",
     "questionnaires", "phone-preview", "import", "help", "settings",
@@ -459,6 +462,7 @@ def serve(scenario: str, port: int, language: str, theme: str) -> None:
     async def main(page: ft.Page):
         if scenario.startswith("classic"):
             await classic(page, scenario)
+            print(READY, flush=True)
             return
         import app_identity
         from user_settings import UserSettings, path_for
@@ -473,6 +477,7 @@ def serve(scenario: str, port: int, language: str, theme: str) -> None:
         app.theme_choice = theme
         app.mount()
         await apply(app, scenario)
+        print(READY, flush=True)
 
     ft.run(main, view=ft.AppView.WEB_BROWSER, port=port)
 

@@ -10,6 +10,11 @@ Windows display scaling). Each image is then checked automatically:
 * the page rendered (enough distinct colours, not a blank canvas);
 * no Flutter error placeholder (large flat grey blocks) is visible.
 
+A page that needs longer than ``--wait`` is waited for. The list says how long
+it took, and when a second browser had to be started because the first one
+drew nothing; a program that did not finish its page fails even when the
+second browser shows it. With a failure stands what the program wrote.
+
 Requires Node with the pre-installed Playwright Chromium. Fictional data only.
 """
 
@@ -23,9 +28,13 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+from workspace_scenarios import READY  # noqa: E402
 
 # name, scenario, width, height, scale, language, theme
 MATRIX = (
@@ -122,14 +131,26 @@ def check_image(path: Path) -> list[str]:
     return problems
 
 
+def unfinished(note: str, output: str) -> list[str]:
+    """A program that had not finished its page for a browser that drew
+    nothing. That a second browser shows the page is no excuse for it.
+    ``note``: what capture_workspace.js printed; ``output``: what the program
+    wrote."""
+    finished = output.count(READY)
+    if not note.startswith("nothing drawn") or finished >= 2:
+        return []
+    return [f"the program finished its page {finished} time(s) for two browsers"]
+
+
 def capture(entry, out_dir: Path, wait_ms: int) -> dict:
     name, scenario, width, height, scale, language, theme = entry
     port = _free_port()
     env = {**os.environ, "MPLBACKEND": "Agg"}
+    said = tempfile.TemporaryFile("w+", encoding="utf-8", errors="replace")     # what the program writes
     server = subprocess.Popen(
         [sys.executable, str(ROOT / "tools" / "workspace_scenarios.py"), "--scenario", scenario,
          "--port", str(port), "--language", language, "--theme", theme],
-        cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cwd=ROOT, env=env, stdout=said, stderr=subprocess.STDOUT)
     target = out_dir / f"{name}.png"
     try:
         _wait(port)
@@ -144,11 +165,15 @@ def capture(entry, out_dir: Path, wait_ms: int) -> dict:
             ["node", str(ROOT / "tools" / "capture_workspace.js"), f"http://127.0.0.1:{port}/",
              str(target), str(width), str(height), str(scale), str(wait_ms)],
             cwd="/tmp" if os.name != "nt" else None, env=node_env, capture_output=True,
-            text=True, timeout=300, check=False)
+            text=True, timeout=600, check=False)
         if result.returncode:
             return {"name": name, "ok": False, "problems": [result.stderr[-400:]]}
     finally:
         server.kill()
+        server.wait()
+        said.seek(0)
+        output = said.read().strip()
+        said.close()
     try:
         from PIL import Image
 
@@ -158,9 +183,13 @@ def capture(entry, out_dir: Path, wait_ms: int) -> dict:
         compact.save(target, optimize=True)
     except Exception:
         pass
-    problems = check_image(target)
+    note = result.stdout.strip()
+    problems = check_image(target) + unfinished(note, output)
+    if problems:
+        problems += [f"what the program wrote: {output[-1500:] or 'nothing'}"]
     return {"name": name, "scenario": scenario, "size": [width, height], "scale": scale,
-            "language": language, "theme": theme, "ok": not problems, "problems": problems}
+            "language": language, "theme": theme, "ok": not problems, "problems": problems,
+            **({"note": note} if note else {})}
 
 
 def compose(out_dir: Path) -> None:
@@ -216,7 +245,8 @@ def main(argv=None) -> int:
         else:
             outcome = capture(entry, args.out, args.wait)
         report.append(outcome)
-        print(("ok   " if outcome["ok"] else "FAIL ") + outcome["name"], *outcome["problems"])
+        print(("ok   " if outcome["ok"] else "FAIL ") + outcome["name"], *outcome["problems"],
+              *(f"({x})" for x in (outcome.get("note"),) if x), flush=True)
     compose(args.out)
     path.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
     return 0 if all(item["ok"] for item in report) else 1
