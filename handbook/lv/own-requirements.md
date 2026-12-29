@@ -1,9 +1,9 @@
 ---
 title: Prasības no jūsu dokumenta
-summary: Izveidojiet profilu no savas programmas vai žurnāla norādījumiem, pārbaudiet katru noteikumu blakus tā teikumam un redziet, ko tas maina atskaitē.
+summary: Izveidojiet profilu no savas studiju programmas vai žurnāla norādījumiem, pārbaudiet katru noteikumu blakus tā teikumam un redziet, ko tas maina atskaitē.
 keywords: savas prasības, noslēguma darba norādījumi, norādījumi autoriem, savs profils, žurnāla prasības, noformējuma noteikumi, importēt prasības, pretrunas, darba vadītājs, own requirements
 ---
-Jūsu programmai vai žurnālam ir savi norādījumi, un programma tos var nepazīt. Pievienojiet dokumentu, un programma meklēs tajā noteikumus. Par katru izlemjat jūs, un atskaiti var mainīt tikai jūsu apstiprinātie. Dokuments paliek jūsu datorā un nekur netiek sūtīts.
+Jūsu studiju programmai vai žurnālam ir savi norādījumi, un šeit iebūvēto vidū to var nebūt. Pievienojiet dokumentu, un programma meklēs tajā noteikumus. Par katru izlemjat jūs, un atskaiti var mainīt tikai jūsu apstiprinātie. Dokuments paliek jūsu datorā un nekur netiek sūtīts.
 
 > [!IMPORTANT]
 > Programma neatrod visus noteikumus. Pārbaudēs ar norādījumiem, kurus tā iepriekš nebija redzējusi, tā atrada apmēram trīs noteikumus no četriem, un īstos norādījumos aptuveni viens priekšlikums no septiņiem bija nepareizs. Izlasiet norādījumus arī paši. Profils nav pierādījums, ka noslēguma darbs vai manuskripts atbilst prasībām.

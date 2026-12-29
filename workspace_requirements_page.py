@@ -313,6 +313,7 @@ class RequirementsPage:
         rules = self.visible()
         after = [other for other in rules[rules.index(rule) + 1:] if other.state == PROPOSED] if rule in rules else []
         rule.decide(state)
+        self.feedback = None                # "found rules: 26" has said its part
         self.commit()
         if state == PROPOSED:
             self.app.render()

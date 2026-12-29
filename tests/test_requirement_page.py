@@ -217,7 +217,9 @@ class ReviewTests(PageCase):
         self.add(ws)
         page = self.page(ws)
         first, second, third, fourth = page.visible()[:4]
+        self.assertTrue(ws.find("req-feedback"), "how many rules were found")
         ws.click(f"req-confirm-{first.id}")
+        self.assertEqual(ws.find_all("req-feedback"), [], "it makes room for the rules after the first decision")
         self.assertEqual((first.state, page.selected), (CONFIRMED, second.id))
         ws.click(f"req-reject-{second.id}")
         ws.click(f"req-defer-{third.id}")
