@@ -53,6 +53,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from proportions import wilson
+
 FORMAT = 1
 DICHOTOMY, CATEGORY = "dichotomy", "category"
 KINDS = (DICHOTOMY, CATEGORY)
@@ -63,7 +65,6 @@ SOURCES = ("user", "questionnaire", "spss", "codebook")
 MAX_COLUMNS = 60
 MAX_ANSWERS = 60
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,62}")
-Z95 = 1.959963984540054         # scipy.stats.norm.ppf(0.975)
 MAX_GROUPS = 12                 # more groups are not read beside one another
 IN_COLUMNS = 6                  # so many stand side by side in a table and the figure
 FEW = 10                        # below it one person is more than 10 percentage points
@@ -496,16 +497,6 @@ def group_counts(df: pd.DataFrame, definition: ResponseSet, group: str, base: st
                         tuple(int(n) for n in picked[here].sum(axis=0)))
              for code, name in names.items()]
     return found, int((inside & (codes == "")).sum())
-
-
-def wilson(count: int, n: int, z: float = Z95) -> tuple[float, float]:
-    """Wilson's (1927) score interval of a proportion: unlike the one of the
-    textbook, it stays between 0 and 1 and holds for small numbers too."""
-    share, square = count / n, z * z
-    middle = (share + square / (2 * n)) / (1 + square / n)
-    half = z * math.sqrt(share * (1 - share) / n + square / (4 * n * n)) / (1 + square / n)
-    return (0.0 if count == 0 else max(0.0, middle - half),
-            1.0 if count == n else min(1.0, middle + half))
 
 
 # --------------------------------------------------------------- a suggestion
