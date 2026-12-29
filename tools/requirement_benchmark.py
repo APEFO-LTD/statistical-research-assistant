@@ -60,7 +60,7 @@ from requirement_rules import (  # noqa: E402
 )
 
 MEASUREMENTS = ROOT / "docs" / "measurements" / "d54"
-ROUNDS = {1: "requirement_corpus"}
+ROUNDS = {1: "requirement_corpus", 2: "requirement_corpus_second"}
 FOUND, WRONG_VALUE, WRONG_SCOPE, MISSED = OUTCOMES = ("found", "wrong_value", "wrong_scope", "missed")
 STRENGTH, LIMITS, PLACE = FAULTS = ("wrong_strength", "lost_limits", "wrong_place")
 REPEAT, UNLISTED, FALSE = EXTRAS = ("repeat", "right_not_listed", "false")
