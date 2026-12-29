@@ -43,5 +43,10 @@
   {"page": 8, "kind": "figure_title", "value": "below", "strength": ["required"]},
   {"page": 8, "kind": "figure_colours", "value": "black_and_white", "strength": ["recommended"]}
  ],
- "judged": []
+ "judged": [
+  {"page": 4, "kind": "line_spacing", "place": "headings", "value": 1, "verdict": "right", "why": "said of the headings of every level"},
+  {"page": 4, "kind": "paragraph_spacing", "place": "tables", "value": 6, "verdict": "right", "why": "before and after the number of a table"},
+  {"page": 4, "kind": "paragraph_spacing", "place": "captions", "value": 6, "verdict": "right", "why": "before and after the caption of a figure"},
+  {"page": 4, "kind": "paragraph_spacing", "place": "captions", "value": 0, "verdict": "right", "why": "before the title of a table"}
+ ]
 }

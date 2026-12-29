@@ -33,5 +33,7 @@
   {"page": 19, "kind": "references_in_text", "strength": ["required"], "place": "figures"},
   {"page": 27, "kind": "length_signs", "value": 850, "strength": ["required"], "relation": ["is", "at_most"], "place": "abstract", "limits": "atstarpes"}
  ],
- "judged": []
+ "judged": [
+  {"page": 19, "kind": "font_size", "place": "headings", "value": 14, "verdict": "right", "why": "chapter headings; its sentence says so"}
+ ]
 }
