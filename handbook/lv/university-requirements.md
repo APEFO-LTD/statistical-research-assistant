@@ -21,6 +21,8 @@ Lapā *Atskaites* izvēlnē *Manas programmas prasības* ir psiholoģijas norād
 
 Analīzes un rezultāti nemainās, un katru iestatījumu varat mainīt. Programma jūsu darbu nevērtē. Norādījumos ir vārdi *parasti* un *vēlams*, tāpēc mazāks skaitlis ir iemesls aprunāties ar vadītāju, nevis kļūda.
 
+Jūsu programmas nav sarakstā? Izveidojiet profilu no tās dokumenta: [Prasības no jūsu dokumenta](own-requirements.md).
+
 ## Malas, rindstarpa un nosaukumi citām programmām
 
 Lapā *Atskaites* izvēlne *Word faila noformējums* nosaka, kā izskatās Word faili. Izvēlei *Noslēguma darbs* ir vērtības, ko turpmāk minētie dokumenti prasa visbiežāk: kreisā mala 30 mm, pārējās 20 mm, rindstarpa 1,5, attēla numurs un nosaukums zem attēla. Tās neder katrai fakultātei, tāpēc salīdziniet ar savējām un, ja tās atšķiras, izvēlieties *Savas vērtības*. Izvēle glabājas projektā un nemaina nevienu skaitli.

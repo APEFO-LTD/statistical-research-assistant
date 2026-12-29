@@ -254,7 +254,7 @@ class ContextTests(_Case):
         seen = set()
         ws = self.workspace()
         for page in ("home", "data", "questionnaires", "import", "analyze", "results", "reports",
-                     "charts", "review"):
+                     "charts", "review", "requirements"):
             ws.app.navigate(page)
             place = "data/empty" if page == "data" else page
             self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places[place]))

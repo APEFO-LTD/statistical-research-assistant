@@ -53,6 +53,7 @@ on:
       - "dropped_items.py"
       - "scientific_survey_import.py"
       - "visual_survey_review.py"
+      - "letter_spacing.py"
       - "ocr_*.py"
       - "survey_*.py"
       - "questionnaire_*.py"
@@ -88,7 +89,7 @@ on:
       - "figure_page.py"
       - "report_layout.py"
       - "report_tables.py"
-      - "requirement_profiles.py"
+      - "requirement_*.py"
       - "interpretation_docx.py"
       - "report_docx.py"
       - "analysis_runs.py"
@@ -116,6 +117,7 @@ on:
       - "ai_context.py"
       - "ai_providers.py"
       - "tests/library_fixtures.py"
+      - "tests/requirement_fixtures.py"
       - ".github/workflows/windows-gui-e2e.yml"
 
 permissions:

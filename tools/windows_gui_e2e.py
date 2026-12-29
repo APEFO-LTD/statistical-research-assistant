@@ -6395,6 +6395,166 @@ def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> No
         expect(confirmed == ["rights", "scoring", "version"], f"confirmed: {confirmed}")
 
 
+OWN_PROJECT = "Fictional thesis with its guide"
+OWN_PROFILE = "Guide for theses"
+OWN_REASON = "The thesis goes to the faculty first (fictional)."
+
+
+def own_profile(gui: Gui) -> dict:
+    """The profile of the fictional guide, as the program keeps it on disk."""
+    folder = data_folder(gui) / "requirements" / "profiles"
+    found = [data for path in folder.glob("*.json")
+             if (data := json.loads(path.read_text(encoding="utf-8")))["name"] == OWN_PROFILE]
+    expect(len(found) == 1, f"profiles called {OWN_PROFILE!r} on disk: {len(found)}")
+    return found[0]
+
+
+def own_rule(profile: dict, kind: str, value) -> dict:
+    found = [r for r in profile["rules"] if (r["kind"], r["value"]) == (kind, value)]
+    expect(len(found) == 1, f"rules {kind} {value}: {len(found)}")
+    return found[0]
+
+
+def stored_results(gui: Gui, title: str) -> list[tuple]:
+    """Everything the project holds of its results: text, tables, checks."""
+    return project_query(gui, title, "SELECT id, method, options, report_sha256, report, summary, tables, "
+                                     "descriptives, figure FROM runs ORDER BY id")
+
+
+def journey_requirements_own(gui: Gui, work: Path, journey: Journey) -> None:
+    """D54 on the packaged program: the guide of a (fictional) faculty is added
+    and its rules wait as proposals beside their sentences; one is confirmed,
+    one corrected; a journal's instructions contradict two of them, and the
+    researcher chooses with a reason; the preview says what would change, only
+    then the report changes, and only where a rule is confirmed and settled.
+    The driver reads the profile, the project and the Word file itself: the
+    results are untouched, and after a restart everything is there again."""
+    import hashlib
+
+    import requirement_fixtures as guides
+    from stage36_fixtures import generator
+
+    thesis, paper = work / "thesis_guide.pdf", work / "journal_instructions.pdf"
+    thesis.write_bytes(guides.thesis_guide())
+    paper.write_bytes(guides.journal_guide())
+    create_project(gui, journey, OWN_PROJECT)
+    open_data(gui, journey, generator().create_csv(work))
+    accept_levels(gui, journey)
+    with journey.step("eight correlations: a result in the report"):
+        run_eight_correlations(gui)
+        gui.click(T("results.add_report"), control_type="Button")
+        gui.find(T("results.in_report"), control_type="Button", timeout=20)
+        results = stored_results(gui, OWN_PROJECT)
+        expect(results, "the project holds no result")
+    with journey.step("the guide is added: every rule is a proposal beside its sentence"):
+        nav(gui, "nav.reports")
+        gui.click(T("req.from_documents"), control_type="Button")
+        gui.wait_text(T("req.empty.title"))
+        gui.click(T("req.add_document"), control_type="Button")
+        gui.file_dialog(thesis, save=False)
+        gui.wait_text(T("req.read.done", name=thesis.name, count=26), timeout=90)
+        profile = own_profile(gui)
+        states = sorted({rule["state"] for rule in profile["rules"]})
+        journey.facts["read"] = {"rules": len(profile["rules"]), "states": states}
+        expect((len(profile["rules"]), states) == (26, ["proposed"]), f"as read: {journey.facts['read']}")
+        source, = profile["sources"]
+        sha = hashlib.sha256(thesis.read_bytes()).hexdigest()
+        stored = data_folder(gui) / "requirements" / "sources" / f"{sha}.pdf"
+        expect(source["sha256"] == sha and stored.read_bytes() == thesis.read_bytes(),
+               "the stored document is not the one that was added")
+    with journey.step("one rule: its page, its sentence, then confirmed"):
+        row, _ = find_text(gui, "Left margin: 30 mm")
+        row.click_input()
+        gui.wait_text(T("imp.page", page=2, count=4))
+        gui.wait_text(T("req.words") + ", p. 2")
+        gui.wait_text(T("req.why.setting", now="25.4 mm"))
+        gui.click(T("req.confirm"), control_type="Button")
+        gui.wait_text(T("req.footer", open=25, confirmed=1, rejected=0, deferred=0))
+        expect(own_rule(own_profile(gui), "margin_left", 30)["state"] == "confirmed", "it is not confirmed on disk")
+    with journey.step("the next rule is corrected: what the document says stays beside it"):
+        gui.click(T("req.correct"), control_type="Button")
+        gui.wait_text(T("req.edit.title"))
+        gui.type_into(T("req.edit.value"), "20")
+        gui.click(T("req.edit.save"), control_type="Button")
+        gui.wait_text(T("req.footer", open=24, confirmed=2, rejected=0, deferred=0))
+        rule = own_rule(own_profile(gui), "margin_right", 20)
+        journey.facts["corrected"] = {"state": rule["state"], "read": rule["read"].get("value"), "words": rule["words"]}
+        expect((rule["state"], rule["read"].get("value")) == ("confirmed", 15) and "right margin 15 mm" in rule["words"],
+               f"the corrected rule: {journey.facts['corrected']}")
+    with journey.step("a second document: its contradictions stand side by side"):
+        gui.click(T("req.add_document"), control_type="Button")
+        gui.file_dialog(paper, save=False)
+        gui.wait_text(T("req.read.done", name=paper.name, count=12), timeout=90)
+        gui.click(T("req.tab.conflicts", count=5), control_type="Button")
+        gui.wait_text(T("req.conflict.intro"))
+        gui.wait_text("Line spacing (text)")
+        gui.wait_text(T("req.conflict.no_date"))
+    with journey.step("two of them are settled, each with a reason"):
+        for value in ("1.5", "30 mm"):
+            gui.click(T("req.conflict.choose"), control_type="Button", index=0)
+            gui.type_into(T("req.conflict.reason"), OWN_REASON)
+            gui.click(T("req.conflict.decide"), control_type="Button", index=0)
+            find_text(gui, regex=re.escape(value) + r".{0,30}" + re.escape(OWN_REASON), first="up")
+        decisions = own_profile(gui)["decisions"]
+        journey.facts["decisions"] = [(d["about"], d["reason"]) for d in decisions]
+        expect(journey.facts["decisions"] == [("line_spacing/text", OWN_REASON), ("margin_left/whole", OWN_REASON)],
+               f"the decisions on disk: {journey.facts['decisions']}")
+    with journey.step("the preview: now, by the profile, and what waits; nothing has changed yet"):
+        gui.click(T("req.tab.report"), control_type="Button")
+        gui.wait_text(T("req.report.intro"))
+        gui.wait_text("now 2, by the profile 1.5")
+        gui.wait_text("now 25.4 mm, by the profile 30 mm")
+        gui.wait_text(T("req.report.held", count=1))        # the corrected margin: 20 against 25
+        gui.wait_text(T("req.report.open", count=35))
+        saved = project_query(gui, OWN_PROJECT, "SELECT detail FROM events WHERE kind = 'report_settings'")
+        expect(not saved, f"the report changed before the button: {saved}")
+    with journey.step("the confirmed and settled rules are applied"):
+        gui.click(T("req.report.apply", count=2), control_type="Button")
+        gui.wait_text(T("req.report.done", version=1, count=2))
+        (saved,), = project_query(gui, OWN_PROJECT, "SELECT detail FROM events WHERE kind = 'report_settings' "
+                                                    "ORDER BY id DESC LIMIT 1")
+        layout = json.loads(saved)["layout"]
+        journey.facts["layout"] = {name: layout.get(name) for name in ("left", "right", "top", "bottom", "spacing")}
+        expect(journey.facts["layout"] == {"left": 30, "right": 25.4, "top": 25.4, "bottom": 25.4, "spacing": 1.5},
+               f"the settings in the project: {journey.facts['layout']}")
+        copies = project_query(gui, OWN_PROJECT, "SELECT detail FROM events WHERE kind = 'requirement_profile'")
+        expect(len(copies) == 1 and json.loads(copies[0][0])["name"] == OWN_PROFILE,
+               f"copies of the profile in the project: {len(copies)}")
+        expect(stored_results(gui, OWN_PROJECT) == results, "a result changed with the profile")
+    with journey.step("the Reports page names the profile"):
+        gui.click(T("req.report.go"), control_type="Button")
+        gui.wait_text(f"“{OWN_PROFILE}”, version 1")
+    first = work / "own_requirements.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), first, kind="docx")
+    with journey.step("the Word file has the applied values, and the others as they were"):
+        from docx import Document
+
+        document = Document(str(first))
+        pages = word_layout(document)
+        journey.facts["word_report"] = {name: pages[name] for name in ("margins", "spacing")}
+        expect(journey.facts["word_report"] == {"margins": [30, 25.4, 25.4, 25.4], "spacing": 1.5},
+               f"the Word file: {journey.facts['word_report']}")
+    before = own_profile(gui)
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, OWN_PROJECT)
+    with journey.step("after the restart: the profile, its decisions and the report are there"):
+        nav(gui, "nav.reports")
+        gui.wait_text(f"“{OWN_PROFILE}”, version 1")
+        gui.click(T("req.from_documents"), control_type="Button")
+        gui.wait_text(OWN_PROFILE)
+        gui.wait_text(T("req.list.applied"))
+        expect(own_profile(gui) == before, "the profile on disk is not the one of before the restart")
+        expect(stored_results(gui, OWN_PROJECT) == results, "the results are not those of before the restart")
+        nav(gui, "nav.reports")
+    second = work / "own_requirements_again.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), second, kind="docx")
+    with journey.step("the same report can be made again"):
+        expect(word_layout(Document(str(second))) == pages and docx_tables(second) == docx_tables(first),
+               "the report after the restart is another one")
+
+
 JOURNEYS = {
     "stage36-tasks": journey_stage36_tasks,
     "stage36-charts": journey_stage36_charts,
@@ -6449,6 +6609,8 @@ JOURNEYS = {
     "import-whole": journey_import_whole,
     # D53: a table without item numbers, and what became of every item.
     "import-unnumbered": journey_import_unnumbered,
+    # D54: a guide becomes a profile of one's own, and the profile a report.
+    "requirements-own": journey_requirements_own,
 }
 
 

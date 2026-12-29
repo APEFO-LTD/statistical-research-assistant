@@ -82,6 +82,13 @@ MATRIX = (
     ("handbook_article_lv_dark", "handbook-article", 1280, 1500, 1.25, "lv", "dark"),
     ("handbook_search_ru", "handbook-search", 1100, 1200, 1, "ru", "light"),
     ("handbook_beside", "handbook-beside", 1440, 1100, 1, "en", "light"),
+    ("requirements_rule", "requirements", 1440, 900, 1, "en", "light"),
+    ("requirements_rule_ru_dark", "requirements", 1280, 900, 1.25, "ru", "dark"),
+    ("requirements_documents", "requirements-documents", 1440, 1100, 1, "en", "light"),
+    ("requirements_conflicts_lv", "requirements-conflicts", 1440, 1000, 1, "lv", "light"),
+    ("requirements_report", "requirements-report", 1440, 1200, 1, "en", "light"),
+    ("requirements_applied", "requirements-applied", 1440, 1400, 1, "en", "light"),
+    ("requirements_list_ru", "requirements-list", 1100, 900, 1, "ru", "light"),
     ("classic_home", "classic-home", 1440, 900, 1, "en", "light"),
     ("classic_groups", "classic-groups", 1440, 2200, 1, "en", "light"),
 )

@@ -21,6 +21,8 @@ On *Reports*, *Requirements of my programme* offers the guides of psychology at 
 
 It changes no analysis and no result, and you can change every setting. It does not judge your thesis. The guides say *usually* and *preferably*, so a number below theirs is something to discuss with your supervisor, not an error.
 
+Your programme is not in the list? Make a profile from its document: [Requirements from your own document](own-requirements.md).
+
 ## Margins, spacing and titles for any other programme
 
 On *Reports*, *Layout of the Word file* sets how the Word files look. *Thesis* has the values that the documents below name most often: left margin 30 mm, the others 20 mm, line spacing 1.5, the number and title of a figure below it. They do not suit every faculty, so compare them with yours and take *My own values* where they differ. The choice is kept with the project and never changes a number.

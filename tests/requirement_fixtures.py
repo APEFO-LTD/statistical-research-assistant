@@ -149,7 +149,7 @@ _JOURNAL = (
 
 
 def thesis_guide(language: str = "en", **options) -> bytes:
-    return pdf(_THESIS[language], **options)
+    return pdf(_THESIS[language], **{"width": 74 if language == "ru" else 82, **options})    # Cyrillic is wider
 
 
 def journal_guide(**options) -> bytes:

@@ -317,7 +317,7 @@ class CitationTests(unittest.TestCase):
         book = rh.load("en")
         silent = {a for part in book.parts for a in part.articles
                   if part.id not in (rh.TUTORIALS, "reference") and not book.article(a).sources}
-        self.assertEqual(silent, {"prepare-file", "university-requirements", "spss-checklist"})
+        self.assertEqual(silent, {"prepare-file", "university-requirements", "own-requirements", "spss-checklist"})
 
     def test_every_term_of_the_program_names_a_source_about_it(self):
         """D41: χ², V, VIF, the odds ratio and others used to cite works on
