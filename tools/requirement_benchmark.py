@@ -317,7 +317,8 @@ def contradictions(number: int) -> list[dict]:
     for name, (guides, expected) in corpus.TOGETHER.items():
         profile = Profile(name=name)
         for guide in guides:
-            read = store.read_document(guide.file_name, guide.data())
+            read = store.read_document(guide.file_name, guide.data(), ocr=bool(guide.ocr),
+                                       ocr_language=guide.ocr or "eng")
             profile.sources.append(read.source)
             profile.rules += read.rules
         found = {conflict.key for conflict in apply.conflicts(profile)}

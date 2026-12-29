@@ -11,7 +11,7 @@
     "wrong_scope": 10,
     "missed": 25,
     "wrong_strength": 2,
-    "lost_limits": 0,
+    "lost_limits": 1,
     "wrong_place": 0,
     "repeat": 0,
     "right_not_listed": 0,
@@ -433,7 +433,7 @@
      "document": "en_scan",
      "language": "en",
      "pages": 2,
-     "seconds": 1.2,
+     "seconds": 1.1,
      "numbers": {
       "listed": 9,
       "found": 8,
@@ -715,7 +715,7 @@
      "document": "lv_scan",
      "language": "lv",
      "pages": 2,
-     "seconds": 0.6,
+     "seconds": 0.8,
      "numbers": {
       "listed": 7,
       "found": 7,
@@ -839,7 +839,7 @@
       "wrong_scope": 0,
       "missed": 2,
       "wrong_strength": 0,
-      "lost_limits": 0,
+      "lost_limits": 1,
       "wrong_place": 0,
       "repeat": 0,
       "right_not_listed": 0,
@@ -867,7 +867,18 @@
        "outcome": "missed"
       }
      ],
-     "faults": [],
+     "faults": [
+      {
+       "kind": "minimum_sample",
+       "place": "group",
+       "relation": "at_least",
+       "value": 25,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
      "false": [
       {
        "kind": "line_spacing",
@@ -983,23 +994,23 @@
     "wrong_value": 2,
     "wrong_scope": 2,
     "missed": 24,
-    "wrong_strength": 7,
-    "lost_limits": 3,
-    "wrong_place": 6,
-    "repeat": 0,
+    "wrong_strength": 6,
+    "lost_limits": 5,
+    "wrong_place": 2,
+    "repeat": 2,
     "right_not_listed": 6,
     "false": 47,
-    "right_optional": 7,
+    "right_optional": 3,
     "words_only": 18,
     "share_found": 0.717,
-    "share_right": 0.622
+    "share_right": 0.611
    },
    "documents": [
     {
      "document": "du_law_2025",
      "language": "lv",
      "pages": 26,
-     "seconds": 0.6,
+     "seconds": 1.0,
      "numbers": {
       "listed": 15,
       "found": 7,
@@ -1119,20 +1130,20 @@
      "document": "lu_geologija_2025",
      "language": "lv",
      "pages": 26,
-     "seconds": 0.8,
+     "seconds": 1.1,
      "numbers": {
       "listed": 28,
       "found": 21,
       "wrong_value": 1,
       "wrong_scope": 1,
       "missed": 5,
-      "wrong_strength": 7,
-      "lost_limits": 1,
-      "wrong_place": 1,
+      "wrong_strength": 6,
+      "lost_limits": 3,
+      "wrong_place": 0,
       "repeat": 0,
       "right_not_listed": 1,
       "false": 8,
-      "right_optional": 1,
+      "right_optional": 0,
       "words_only": 7
      },
      "support": {
@@ -1219,6 +1230,38 @@
      ],
      "faults": [
       {
+       "page": 6,
+       "kind": "length",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        40,
+        50
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "recommended"
+      },
+      {
+       "page": 6,
+       "kind": "length",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        35,
+        50
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "recommended"
+      },
+      {
        "page": 8,
        "kind": "minimum_sources",
        "works": [
@@ -1291,15 +1334,6 @@
         "wrong_strength"
        ],
        "proposed_strength": "uncertain"
-      },
-      {
-       "page": 14,
-       "kind": "citation_style",
-       "faults": [
-        "wrong_strength",
-        "wrong_place"
-       ],
-       "proposed_strength": "required"
       }
      ],
      "false": [
@@ -1421,11 +1455,11 @@
       "missed": 7,
       "wrong_strength": 0,
       "lost_limits": 0,
-      "wrong_place": 3,
-      "repeat": 0,
+      "wrong_place": 0,
+      "repeat": 2,
       "right_not_listed": 1,
       "false": 9,
-      "right_optional": 3,
+      "right_optional": 0,
       "words_only": 3
      },
      "support": {
@@ -1497,35 +1531,7 @@
        "outcome": "missed"
       }
      ],
-     "faults": [
-      {
-       "page": 19,
-       "kind": "references_in_text",
-       "place": "tables",
-       "faults": [
-        "wrong_place"
-       ],
-       "proposed_strength": "required"
-      },
-      {
-       "page": 20,
-       "kind": "references_in_text",
-       "place": "figures",
-       "faults": [
-        "wrong_place"
-       ],
-       "proposed_strength": "required"
-      },
-      {
-       "page": 18,
-       "kind": "references_in_text",
-       "place": "tables",
-       "faults": [
-        "wrong_place"
-       ],
-       "proposed_strength": "required"
-      }
-     ],
+     "faults": [],
      "false": [
       {
        "page": 4,

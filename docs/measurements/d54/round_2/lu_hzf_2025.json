@@ -32,5 +32,7 @@
   {"page": 14, "kind": "font_size", "value": 11, "strength": ["required"], "place": "captions"},
   {"page": 14, "kind": "length_signs", "value": 850, "strength": ["required"], "place": "abstract", "maybe": true, "note": "said again as an exact length"}
  ],
- "judged": []
+ "judged": [
+  {"page": 13, "kind": "font_size", "place": "headings", "value": 14, "verdict": "right", "why": "chapter headings; its sentence says so"}
+ ]
 }

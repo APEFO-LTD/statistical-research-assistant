@@ -41,5 +41,8 @@
   {"page": 21, "kind": "references_in_text", "strength": ["required", "recommended"], "place": "figures", "maybe": true},
   {"page": 24, "kind": "citation_style", "value": ["OSCOLA"], "strength": ["example", "optional"], "maybe": true, "note": "an example of a style"}
  ],
- "judged": []
+ "judged": [
+  {"page": 20, "kind": "font_size", "place": "text", "value": 10, "verdict": "wrong", "why": "the size of the references at the foot of the page; the list above had overlooked it"},
+  {"page": 20, "kind": "line_spacing", "place": "text", "value": 1, "verdict": "wrong", "why": "the same sentence"}
+ ]
 }
