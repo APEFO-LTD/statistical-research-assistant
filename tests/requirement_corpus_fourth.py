@@ -49,7 +49,7 @@ EN_SHEET = Guide(
          "Use no fewer than 15 sources.",
          "Titles of tables are placed above, titles of figures below.",
          "Round percentages to whole numbers and means to two decimals.",
-         "Interviews are recorded only with the written consent of the person."]),
+         "Interviews are recorded only with the written consent of the person."],),
     rules=(
         rule(1, "length", [25, 30], relation="between", works="any"), rule(1, "page_size", "a4"),
         rule(1, "font", ["Arial"], place="text"), rule(1, "font_size", 11, place="text"),
