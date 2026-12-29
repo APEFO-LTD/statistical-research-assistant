@@ -43,21 +43,22 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] The import of questionnaires, step by step: a current PDF library (D48), its notes in the interface's language (D49), items that it missed (D50), lines that are none, with every numbered list read in its place (D51), the parts of a document as one questionnaire (D52)
 - [x] The import closed for now (D53): tables without item numbers in PDF and Word, numbers of two levels, ordinary questions without a number, and what became of every item, from the document to the questionnaire file. Scans of such tables stay a proposal with many labels to correct
 - [x] The pages of the questionnaire workspace (D53): the import steps in one row, confirmations that are read to their end, panels whose edge can be moved, several questions changed at once with a way back
+- [x] Requirements from one's own documents (D54, `docs/REQUIREMENT_PROFILES.md`): the guide of a university, a programme or a journal is read on the computer, every rule waits beside its sentence for a person, contradictions between documents are settled with a reason, and confirmed rules fill in the settings of a report after a preview. On documents it had not seen the reader finds about three rules of four
 - [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a test of such a question between groups
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
-**Reconciled on 2026-12-23, and again on 2026-12-28 (D53).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
+**Reconciled on 2026-12-23, and again on 2026-12-28 (D53) and 2026-12-29 (D54).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
 
 ### Future directions (owner, 2026-12-23 and 2026-12-24)
 
-Recorded, **not started**. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
+Recorded, **not started**, except the first, which is done (D54). Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
 Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
 
 | Number | Milestone | Direction |
 |---|---|---|
-| D54 | Research Requirements Assistant | 1 |
+| D54 | Research Requirements Assistant: **done** | 1 |
 | D55 | Statistical Expansion | 2 |
 | D56 | Web Survey and Respondent Portal | 3 |
 | D57 | AI Research Assistant 2.0 | 4 |
@@ -65,13 +66,14 @@ Seven of them are proposed as milestones of their own (owner, 2026-12-28), with 
 | D59 | Internationalization | 7 |
 | D60 | Cross-platform and Web Research Workspace, in parts of its own | 5 |
 
-**1. Research Requirements Assistant** (D54)
+**1. Research Requirements Assistant** (D54): done on 2026-12-29
 
-- What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`: psychology at RSU, bachelor's and master's, and at Daugavpils University), local reading of PDF, DOCX and scans, and the offline library with page numbers. The profiles stay.
-- What it needs: the researcher opens the guide of a university, a faculty, a study programme or a journal as PDF, DOCX, text or scan. The program proposes rules for fonts, margins, spacing, figures, tables, the structure of the work, citations and reporting. Every rule keeps its source, the version or date of the source, the page or paragraph, the original wording, what it applies to, whether it is required, recommended or an example, how certain the reading is, and whether a person confirmed it.
+- What exists: three profiles read page by page and kept by hand (`docs/ACADEMIC_REQUIREMENTS.md`: psychology at RSU, bachelor's and master's, and at Daugavpils University), and since D54 profiles that the researcher makes from documents of their own: `docs/REQUIREMENT_PROFILES.md`.
+- What it was to be: the researcher opens the guide of a university, a faculty, a study programme or a journal as PDF, DOCX, text or scan. The program proposes rules for fonts, margins, spacing, figures, tables, the structure of the work, citations and reporting. Every rule keeps its source, the version or date of the source, the page or paragraph, the original wording, what it applies to, whether it is required, recommended or an example, how certain the reading is, and whether a person confirmed it.
 - Local extraction comes first. An external AI service is optional, off, and uses the preview and permission that exist. The text of a guide is data: nothing in it is followed as an instruction.
 - Not: a rule applied while it is uncertain or not confirmed, a judgement that a thesis meets the requirements, or a hint that a university endorses the program.
-- *Needs first:* the profile layers of D38; a set of public guides whose rules were read by hand, to measure the extraction. *Done when:* on that set every proposed rule leads to its page and wording, missed and wrong rules are counted and published, and no rule changes a report without a person's confirmation.
+- *Done when:* on a set of public guides whose rules were read by hand every proposed rule leads to its page and wording, missed and wrong rules are counted and published, and no rule changes a report without a person's confirmation. So it is: `docs/measurements/d54/README.md`.
+- Open after D54, each only with the owner's word: tables that a PDF gives as one line of words; heading sizes by level and numbers by chapter as settings of a report; a second person who reads the guides, to measure how far two people agree; more programmes built in (each from its own guide).
 
 **2. Statistical expansion**, practical methods first (D55)
 

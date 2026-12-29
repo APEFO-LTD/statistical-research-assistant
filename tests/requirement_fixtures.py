@@ -152,5 +152,29 @@ def thesis_guide(language: str = "en", **options) -> bytes:
     return pdf(_THESIS[language], **{"width": 74 if language == "ru" else 82, **options})    # Cyrillic is wider
 
 
+_NEWER = {
+    "en": (("12.03.2025", "15.09.2026"), ("left margin must be 30 mm", "left margin must be 35 mm"),
+           ("Figures should be black and white.", "A table that fits on one page must not be divided.")),
+    "lv": (("12.03.2025", "15.09.2026"), ("Kreisajai malai jābūt 30 mm", "Kreisajai malai jābūt 35 mm"),
+           ("Attēliem vēlams būt melnbaltiem.", "Tabulu, kas ietilpst vienā lappusē, nedrīkst dalīt.")),
+    "ru": (("12.03.2025", "15.09.2026"), ("Левое поле должно быть 30 мм", "Левое поле должно быть 35 мм"),
+           ("Рисунки рекомендуется делать чёрно-белыми.", "Таблицу, которая помещается на одной странице, нельзя переносить."))}
+
+
+def newer_guide(language: str = "en") -> bytes:
+    """The same guide a year later: one value changed, one rule gone, one new."""
+    pages = []
+    for lines in _THESIS[language]:
+        for before, after in _NEWER[language]:
+            lines = [line.replace(before, after) for line in lines]
+        pages.append(lines)
+    return pdf(pages, width=74 if language == "ru" else 82)
+
+
+def scanned_guide(language: str = "lv") -> bytes:
+    """The page about the form of the text, as a picture."""
+    return scan([_THESIS[language][0], _THESIS[language][1]], width=74 if language == "ru" else 82)
+
+
 def journal_guide(**options) -> bytes:
     return pdf(_JOURNAL, **options)

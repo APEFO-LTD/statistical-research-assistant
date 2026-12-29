@@ -1388,3 +1388,52 @@ Of what this milestone is about: rows of a PDF table without numbers and items n
 - Nobody has used any of this on a Windows desktop, and no real questionnaire was tried. The checklist is `docs/OWNER_ACCEPTANCE.md`.
 
 **Pinned by** `tests/test_table_questionnaires.py`, `test_tables_that_meet.py`, `test_item_levels.py`, `test_word_text.py`, `test_item_reconciliation.py`, `test_scoring_said.py`, `test_question_groups.py`, `test_workspace_panes.py`, `test_acceptance_files.py`, `test_portable_journey.py`, `test_screenshot_suite.py` and the Windows journey *import-unnumbered*.
+
+## D54. Requirements from one's own documents, checked by a person (owner)
+
+The owner asked for a research requirements assistant: a researcher imports the requirements of an institution, a programme or a journal and makes a reusable profile of rules that a person has confirmed. No further list of universities written into the program, no claim of compliance, and the built-in programmes (D38) unchanged. The full description is `docs/REQUIREMENT_PROFILES.md`.
+
+**What was there and is used again.** The reading of PDF, Word and text with local OCR and its limits (the library), page pictures and word boxes, the settings and the layout of a report (D37 to D40), the section on *Reports* for a programme (D38), panes, footer and filling pages (D45, D53), a file format of one's own (D46). The importer of questionnaires was not copied.
+
+**Decisions, the data** (`requirement_rules.py`, `requirement_store.py`)
+
+- **A profile belongs to the researcher, not to a project.** It stands beside the projects and the questionnaires, with its documents byte for byte. A project that uses one keeps a full copy of the version, so it depends on nothing outside. The project format stays 6: the copy is an entry of its log, which an older program leaves alone.
+- **The document's words and what the program made of them are two things.** A rule has the sentence, its page and place, and beside them the kind, the value in one unit, what it holds for, how strong it is, and the words that limit it. A correction keeps what had been read.
+- **Doubts are words, never a percentage.** There is no measure that would make a number honest.
+- **Nothing about a document is guessed.** Title, date and institution are shown as the document says them, with the page, and become facts when the researcher takes them.
+
+**Decisions, the reading** (`requirement_reading.py`)
+
+- **Fixed patterns, on the computer,** for English, Latvian and Russian: 57 kinds of rules in five groups. No external service; the place where the assistant of D57 may help later is described and empty.
+- **Text is data.** An order inside a document is a sentence. The reader has no way to confirm, send or change anything.
+- **What it cannot name is left for the person,** who can write a rule by hand with its document and page.
+- **Old PDFs:** letters with marks that stood apart from their words ("Ma ģistra darba") are put back by the repair the importer has had since stage 36, now also in the shared reading. Files without that fault are read as before.
+
+**Decisions, the review and contradictions** (`workspace_requirements_page.py`, `requirement_apply.py`)
+
+- **One rule at a time, beside its sentence on the page.** Confirm, correct, reject, put off. There is no button for several rules at once and no sign that everything is in order: a rule that no check complains about is still a proposal.
+- **The program names no winner.** Neither the newer nor the more detailed document counts by itself. Rules that no report can follow at once stand side by side with document, date and words; the researcher chooses one and says why, and until then the report uses none of them. When a rule changes, the question is open again.
+- **A newer document confirms nothing.** Its rules are proposals; each says whether the former document had it.
+
+**Decisions, the report**
+
+- **A preview, then a click.** Now, by the profile, where it is written; beside it what is for the researcher, what waits for a decision, what the program cannot do, and how many rules nobody has looked at.
+- **Every kind has one of four answers:** a setting of the report, something every report has, something to check, or not supported. A value the program does not have is never replaced by a similar one.
+- **A few settings were added** to the layout of the Word file, in a part of its own (`report_layout.py`): typeface, type size, alignment, first line, place of the page number. The usual file is the one of before, part for part.
+- **A report stays as it was made.** Applying freezes a version; an exported file remembers its settings and results and can be made again.
+- **A profile never touches a result.** Tests compare text, tables and pictures of the results before and after.
+
+**Decisions, passing it on** (`requirement_file.py`): a profile can be saved as a file of its own, from a list of fields. Not in it: documents, file names, notes, projects, data, responses, keys. What the sender confirmed is a proposal for the receiver.
+
+**How well it reads** (`docs/measurements/d54/README.md`). Four rounds; in each the reader was frozen, a person's list of the rules was committed, and only then the reader was run once on documents it had not seen. After a round its documents became exercises.
+
+| Round, reader | Invented guides: found, right of the proposals | Public guides: found, right of the proposals |
+|---|---|---|
+| 1 | 141 of 180 (78 %), 90 % | 71 of 99 (72 %), 61 % |
+| 2 | 115 of 148 (78 %), 94 % | 60 of 78 (77 %), 83 % |
+| 3 | 52 of 67 (78 %), 96 % | 47 of 73 (64 %), 72 % |
+| **4, the one that ships** | **58 of 85 (68 %), 98 %** | **59 of 77 (77 %), 86 %** |
+
+What it proposes became more reliable; the share it finds did not grow, because every author has words of his own. So about one rule in four has to be written by hand on a new guide, and the page, the Handbook and the registry say so. Of 19 contradictions expected between two documents 14 were shown; none was settled by the program, and no undecided rule reached a report.
+
+**Not done, and why.** No crawling of websites and no download of a guide: the researcher adds the file. No numbers by chapter, no heading sizes by level, no page size other than A4: a report has none of them, and the page says so. No bulk confirmation, on purpose.

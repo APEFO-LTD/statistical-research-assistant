@@ -36,3 +36,24 @@ For every scenario write **works** or **problem**. For a problem write three thi
 | **13. Reading comfort** | Look at the import, the builder and *Settings → AI assistance* with the display scale you normally use, in light and dark | No text is cut off. Every sentence that you confirm can be read to its end |
 
 What this list does not cover: real published instruments and their rights, scans of poor quality, Narrator, and the Latvian and Russian wording, which native speakers have to read.
+
+## Requirements from one's own documents (D54)
+
+About half an hour more, with the same installer and the invented documents 6 to 9 of the same folder. A project with one result in its report is needed: the one of scenarios 10 and 11 above will do.
+
+| # | Do this | You should see |
+|---|---|---|
+| **14. A guide becomes proposals** | *Reports → Requirements from my documents → Add a document*: `6_guide_of_a_faculty_ru.pdf` | 26 rules to check, none of them confirmed. Beside the list stands page 2 of the document, and the sentence of the open rule is marked on it |
+| **15. One rule at a time** | Open the left margin (30 mm) and press *Confirm*. For the right margin press *Correct…*, write 20 and press *Save and confirm*. *Reject* the rule about the colours of figures and *Put off* the one about the number of sources | The counts at the foot follow. The corrected rule keeps the sentence and says that the program had read 15 mm |
+| **16. What the document says of itself** | Open the documents of the profile | Title, date and university are shown with the words of the document. A field is filled in only when you press *Take it* or write it yourself |
+| **17. Two documents that disagree** | *Add a document*: `7_instructions_of_a_journal_en.pdf`, then open the contradictions | Five pairs side by side, with document, date and sentence. For the left margin choose 30 mm: *Keep the decision* without a reason is not accepted, and after one with a reason the choice and the reason stay in sight. Leave the others open |
+| **18. What the report would change** | Open *Report* on the same page | The left margin: now 25.4 mm, by the profile 30 mm, with its place in the document. The corrected right margin is held back while its contradiction is open. The rules that nobody has looked at are only counted. Nothing in the report has changed yet |
+| **19. Apply and export** | *Apply to the report*, *Open the report*, *Export Word report…*, open the file in Word | The left margin in Word is 3 cm, the right one is still 2.54 cm. The numbers, the tables and the *p* values are those of the earlier report |
+| **20. A profile that changes later** | Correct the left margin of the profile to 35 mm. Look at *Report* again, then at *Exported reports* there | The page says that the profile is newer and the report has stayed as it was. *As it was then* brings back the settings of the exported file |
+| **21. A newer guide** | In the documents: *Replace with a newer one*, `9_newer_guide_of_the_faculty_ru.pdf` | 24 rules the same, 1 changed, 1 new, 1 no longer there, and none confirmed. The changed one says what the former document had |
+| **22. A scan** | In a new profile: *Add a document*, `8_scanned_guide_lv.pdf`, then *Read them with OCR* in Latvian | About ten rules, each with the note that its words were read from a picture |
+| **23. A profile for a colleague** | *Save as a file*, then *Open a profile file* | Before saving you read what is in the file and what is not. Opened again, every rule waits to be checked |
+| **24. After closing the program** | Close it, start it again, open the project | The profile, your decisions with their reasons and the settings of the report are there |
+| **25. A real guide** | Add a public guide that you know, for example that of your own programme, and compare it with the list | Count what the program missed and what it proposed wrongly. In our measure it found about three rules of four. Write the missing ones by hand |
+
+What to look at with a critical eye: whether you always know which document a rule comes from, whether anything looks confirmed that you did not confirm, and whether any sentence promises that a work meets the requirements. None should.

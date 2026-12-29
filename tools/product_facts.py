@@ -136,11 +136,15 @@ def questionnaires() -> dict:
 
 def formats() -> dict:
     import chart_studio
+    import requirement_file
     import workspace_export
+    import workspace_requirements_page
     import workspace_shell
 
     return {"open_data": list(workspace_shell.DATA_EXTENSIONS),
             "open_documents": list(workspace_shell.DOCUMENT_EXTENSIONS),
+            "open_requirements": list(workspace_requirements_page.DOCUMENTS),
+            "requirement_profile": [requirement_file.SUFFIX.removeprefix(".")],
             "save": {what: list(kinds) for what, kinds in workspace_export.FORMATS.items()},
             "figures": list(chart_studio.FORMATS), "report": ["docx"]}
 

@@ -16,6 +16,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
+import requirement_fixtures as guides  # noqa: E402
 import synthetic_documents as sd  # noqa: E402
 import table_questionnaires as tq  # noqa: E402
 
@@ -45,6 +46,11 @@ FILES = {
         12, above=sd.ABOUT_THE_RESPONDENT, below=sd.ABOUT_THE_DAY),
     "4_reverse_keyed_items_lv.docx": lambda: tq.as_docx(_with_reversed()),
     "5_numbers_of_two_levels_ru.docx": lambda: tq.as_docx(_two_levels()),
+    # Requirements from one's own documents (D54): a faculty, a journal, a scan, the faculty a year later.
+    "6_guide_of_a_faculty_ru.pdf": lambda: guides.thesis_guide("ru"),
+    "7_instructions_of_a_journal_en.pdf": guides.journal_guide,
+    "8_scanned_guide_lv.pdf": lambda: guides.scanned_guide("lv"),
+    "9_newer_guide_of_the_faculty_ru.pdf": lambda: guides.newer_guide("ru"),
 }
 
 

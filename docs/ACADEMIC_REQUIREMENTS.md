@@ -100,6 +100,8 @@ None of the gaps is a missing statistical method.
 
 ## 4. Optional Academic Requirements Profiles
 
+Since D54 a researcher can also make a profile from a document of their own, for any university, programme or journal; built-in programmes can be copied into one. The rules below hold for both. See [`REQUIREMENT_PROFILES.md`](REQUIREMENT_PROFILES.md).
+
 ### Principles
 
 1. **Off until chosen.** No profile is active by default, none is guessed from the language, the country or the data.
