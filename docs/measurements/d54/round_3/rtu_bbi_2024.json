@@ -1,0 +1,30 @@
+{
+ "document": "rtu_bbi_2024",
+ "about": "Riga Technical University, Institute of Biomaterials and Bioengineering: guidelines for qualification papers, 2024",
+ "language": "lv",
+ "pages": 25,
+ "url": "https://bbi.rtu.lv/wp-content/uploads/sites/46/2024/05/BBI-metodiskie-noradijumi-2024.pdf",
+ "sha256": "cf1be1f4a683e09087ec0d710503a7d007f047e3a242c26d8843e50f137c4665",
+ "rules": [
+  {"page": 7, "kind": "length", "value": 50, "strength": ["recommended"], "relation": "at_least", "works": ["bachelor"]},
+  {"page": 7, "kind": "length", "value": 60, "strength": ["recommended"], "relation": "at_least", "works": ["master"]},
+  {"page": 7, "kind": "parts", "strength": ["required"], "pages": [7, 8]},
+  {"page": 9, "kind": "length_signs", "value": [500, 700], "strength": ["required"], "relation": "between", "place": "abstract"},
+  {"page": 12, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text"},
+  {"page": 12, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
+  {"page": 12, "kind": "line_spacing", "value": 1.5, "strength": ["required"], "place": "text"},
+  {"page": 12, "kind": "page_size", "value": "a4", "strength": ["required"], "pages": [7, 12]},
+  {"page": 12, "kind": "margin_left", "value": 30, "strength": ["required"]},
+  {"page": 12, "kind": "margin_right", "value": 25, "strength": ["required"]},
+  {"page": 12, "kind": "margin_top", "value": 25, "strength": ["required"]},
+  {"page": 12, "kind": "margin_bottom", "value": 25, "strength": ["required"]},
+  {"page": 12, "kind": "headings", "strength": ["required"]},
+  {"page": 12, "kind": "page_number", "strength": ["required"], "maybe": true, "note": "at the top or at the bottom, in the middle"},
+  {"page": 13, "kind": "numbering", "value": "continuous", "strength": ["optional", "required", "conditional"], "place": "tables", "maybe": true, "note": "either is allowed"},
+  {"page": 13, "kind": "numbering", "value": "by_chapter", "strength": ["optional", "required", "conditional"], "place": "tables", "maybe": true, "note": "either is allowed"},
+  {"page": 13, "kind": "table_title", "value": "above", "strength": ["required"], "maybe": true, "note": "the number stands above the title"},
+  {"page": 14, "kind": "numbering", "value": "by_chapter", "strength": ["required", "conditional"], "place": "figures", "limits": "vairākas"},
+  {"page": 14, "kind": "figure_title", "value": "below", "strength": ["required"]}
+ ],
+ "judged": []
+}
