@@ -18,7 +18,7 @@ _KIND_OF = {"size": "font_size", "spacing": "line_spacing", "align": "alignment"
 
 def number(value, language: str) -> str:
     """1.5 as a person writes it: ``1,5`` in Latvian and Russian."""
-    text = f"{value:g}"
+    text = f"{value:,}".replace(",", "\u00a0") if isinstance(value, int) and value >= 10_000 else f"{value:g}"
     return text if language == "en" else text.replace(".", ",")
 
 

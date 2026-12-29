@@ -127,6 +127,25 @@ class FormattingTests(unittest.TestCase):
             with self.subTest(text):
                 self.assertIn(want, [(r.kind, r.value) for r in rules(text)])
 
+    def test_a_not_before_the_value(self):
+        for text in ("Do not justify the text.", "Tekstu nedrīkst izlīdzināt gar abām malām."):
+            with self.subTest(text):
+                rule = next(r for r in rules(text) if r.kind == "alignment")
+                self.assertEqual((rule.relation, rule.value), ("not", "justify"))
+                self.assertIn("negation", rule.doubts)
+        self.assertEqual(short("Align text to the left margin; do not use full justification.", "align"),
+                         [("alignment", "text", "is", "left", "required")])
+
+    def test_one_side_has_its_own_width_in_brackets(self):
+        found = {r.kind: r.value for r in rules("Margins should be 2.5 cm on all sides (left margin 3.5 cm for binding).")}
+        self.assertEqual(found, {"margin_left": 35, "margin_right": 25, "margin_top": 25, "margin_bottom": 25})
+
+    def test_the_levels_of_headings_stay_one_rule_in_words(self):
+        for text in ("Level 1 headings: 16 pt bold; level 2 headings: 14 pt bold.",
+                     "Pirmā līmeņa virsrakstiem izmanto 16 pt burtus, otrā līmeņa virsrakstiem – 14 pt."):
+            with self.subTest(text):
+                self.assertEqual(short(text), [("headings", "headings", "is", None, "required")])
+
     def test_what_is_no_part_of_a_report_is_left_out(self):
         for text in ("On the title page the title is set in 16 pt bold.",
                      "Titullapā darba nosaukumu raksta ar 16 punktu burtiem.",
@@ -248,6 +267,17 @@ class StructureAndIntegrityTests(unittest.TestCase):
                 self.assertEqual([(r.works, r.value) for r in rules(text) if r.kind == "length"],
                                  [(["bachelor"], [40, 50]), (["master"], [60, 80])])
 
+    def test_a_length_in_words_or_characters(self):
+        cases = (("The thesis should not exceed 10,000 words.", ("length_words", "whole", "at_most", 10_000)),
+                 ("Abstracts are limited to 250 words.", ("length_words", "abstract", "at_most", 250)),
+                 ("Anotācijas apjoms ir 150–200 vārdi.", ("length_words", "abstract", "between", [150, 200])),
+                 ("Raksta apjoms nepārsniedz 40 000 zīmes.", ("length_signs", "whole", "at_most", 40_000)),
+                 ("Объём статьи – не более 40 000 знаков с пробелами.", ("length_signs", "whole", "at_most", 40_000)))
+        for text, want in cases:
+            with self.subTest(text):
+                self.assertEqual([r[:4] for r in short(text, "length")], [want])
+        self.assertEqual(short("Give three to five keywords of at most 100 words.", "length"), [])
+
     def test_the_parts_of_a_work(self):
         rule = next(r for r in rules("The structure of the thesis: title page, abstract, introduction, literature "
                                      "review, methods, results, discussion, conclusions, references, appendices.")
@@ -309,6 +339,10 @@ class StrengthTests(unittest.TestCase):
             with self.subTest(text):
                 rule = next(r for r in rules(text) if r.kind == "margin_left")
                 self.assertEqual((rule.value, rule.strength, rule.conditions), (30, "conditional", [words]))
+
+    def test_if_so_is_no_condition(self):
+        rule, = rules("Authors must state whether generative AI was used and, if so, how.")
+        self.assertEqual((rule.kind, rule.value, rule.strength, rule.conditions), ("ai_use", "disclose", "required", []))
 
     def test_exceptions_are_kept_with_the_rule(self):
         for text, part in (

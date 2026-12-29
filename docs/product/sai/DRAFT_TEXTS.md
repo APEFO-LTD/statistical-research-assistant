@@ -1333,3 +1333,8 @@ The new sentences about it that the importer writes are in `import_wording.py`, 
 | `req.file.error.size` | it is too large. | tas ir pārāk liels. | он слишком большой. |
 | `req.file.error.damaged` | its content is damaged. | tā saturs ir bojāts. | его содержимое повреждено. |
 | `req.file.changed` | The file was changed after it was saved. Look at its rules with more care. | Fails pēc saglabāšanas ir mainīts. Aplūkojiet tā noteikumus rūpīgāk. | Файл изменён после сохранения. Смотрите его правила внимательнее. |
+| `req.kind.length_words` | Length in words | Apjoms vārdos | Объём в словах |
+| `req.kind.length_signs` | Length in characters | Apjoms zīmēs | Объём в знаках |
+| `req.place.abstract` | abstract | anotācija | аннотация |
+| `req.unit.words` | {n} words | {n} vārdi | {n} слов |
+| `req.unit.signs` | {n} characters | {n} zīmes | {n} знаков |

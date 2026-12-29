@@ -31,9 +31,10 @@ PROPOSED, CONFIRMED, REJECTED, DEFERRED = STATES = (
     "proposed", "confirmed", "rejected", "deferred")
 IS, AT_LEAST, AT_MOST, BETWEEN, ONE_OF, NOT = RELATIONS = (
     "is", "at_least", "at_most", "between", "one_of", "not")
-# What a rule is about inside the work; the last two are for a minimum sample.
+# What a rule is about inside the work; a group and correlations are for a
+# minimum sample, the abstract for a length.
 PLACES = ("text", "headings", "tables", "figures", "captions", "footnotes", "references", "whole",
-          "group", "correlation")
+          "group", "correlation", "abstract")
 WORKS = ("bachelor", "master", "doctoral", "qualification", "course", "article")
 # Why a proposal needs a second look; ``req.doubt.<key>`` says it in words.
 DOUBTS = ("plain", "ocr", "negation", "several", "unit", "unusual", "scope")
@@ -106,6 +107,8 @@ KINDS: dict[str, Kind] = {kind.key: kind for kind in (
     Kind("references_in_text", TABLES, places=("tables", "figures")),
     Kind("parts", STRUCTURE, PARTS, choices=PARTS_OF_A_WORK),
     Kind("length", STRUCTURE, NUMBER, "pages", least=2, most=400),
+    Kind("length_words", STRUCTURE, NUMBER, "words", least=50, most=150_000, places=("whole", "abstract")),
+    Kind("length_signs", STRUCTURE, NUMBER, "signs", least=300, most=900_000, places=("whole", "abstract")),
     *(Kind(part, STRUCTURE) for part in PARTS_OF_A_WORK
       if part not in ("title_page", "contents", "introduction", "references")),
     Kind("citation_style", INTEGRITY, NAMES, places=("references",)),
