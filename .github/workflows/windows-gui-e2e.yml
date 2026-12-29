@@ -6,9 +6,17 @@ name: Windows packaged GUI journeys (UI Automation)
 # Automation through pywinauto). Exports are opened and checked; numbers
 # are compared with the validated engine. Screenshots, recordings (GIF) and
 # the UI Automation tree of any missing control are kept as an artifact.
+#
+# Started by hand, `only` names the journeys to run: a changed journey is
+# tried in a quarter of an hour instead of a whole one.
 
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: "Journeys to run, separated by spaces (empty: all of them)"
+        required: false
+        default: ""
   pull_request:
     paths:
       - "app.py"
@@ -159,8 +167,12 @@ jobs:
       - name: Researcher journeys on the packaged application
         shell: pwsh
         timeout-minutes: 75
+        env:
+          ONLY: ${{ inputs.only }}
         run: |
-          python tools/windows_gui_e2e.py "$env:EXE_PATH" gui-e2e --probe
+          $only = @("$env:ONLY".Split(" ", [StringSplitOptions]::RemoveEmptyEntries))
+          if ($only) { $only = @("--only") + $only }
+          python tools/windows_gui_e2e.py "$env:EXE_PATH" gui-e2e --probe @only
           if ($LASTEXITCODE -ne 0) { throw "Packaged GUI journeys failed (see gui-e2e/gui-e2e-result.json)" }
       - name: Upload screenshots, recordings and verdict
         if: always()
