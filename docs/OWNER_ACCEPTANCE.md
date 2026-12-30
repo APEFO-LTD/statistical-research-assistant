@@ -112,7 +112,7 @@ What to look at with a critical eye: whether anything sounds like an online surv
 
 ## How a questionnaire looks to participants, and the care of the answers (D57, D56C, experimental)
 
-About an hour. **Invented answers only.** It needs an installer newer than preview 191, as the part before. The trial with people and phones has a list of its own: [`USABILITY_TRIAL_D57.md`](./USABILITY_TRIAL_D57.md).
+About an hour. **Invented answers only.** It needs preview 193 or newer, as the part before. The trial with people and phones has a list of its own: [`USABILITY_TRIAL_D57.md`](./USABILITY_TRIAL_D57.md).
 
 | # | Do this | You should see |
 |---|---|---|
