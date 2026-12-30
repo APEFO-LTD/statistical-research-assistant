@@ -7,6 +7,9 @@ through ``keyring`` elsewhere. It is never written to a project, a ``.sra``
 backup, the preferences, a log or a report, and the application contains no
 key of its own. Without an OS-protected store, keys are not kept at all:
 there is no plain-text fallback.
+
+The same place keeps the private keys of collections (docs D56B,
+``survey_keys``), as ``StatisticalResearchAssistant/collection/<identifier>``.
 """
 
 from __future__ import annotations
@@ -161,6 +164,27 @@ def has_key(provider: str) -> bool:
 
 def remove_key(provider: str) -> bool:
     return backend().remove(_target(provider))
+
+
+def _collection(identifier: str) -> str:
+    if len(identifier) != 32 or set(identifier) - set("0123456789abcdef"):
+        raise ValueError("Not an identifier of a collection.")
+    return f"{SERVICE}/collection/{identifier}"
+
+
+def set_collection_key(identifier: str, secret: str) -> None:
+    target = _collection(identifier)
+    backend().set(target, secret)
+
+
+def get_collection_key(identifier: str) -> str | None:
+    target = _collection(identifier)
+    return backend().get(target)
+
+
+def remove_collection_key(identifier: str) -> bool:
+    target = _collection(identifier)
+    return backend().remove(target)
 
 
 def redact(text: str, *secrets: str) -> str:
