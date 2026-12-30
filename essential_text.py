@@ -9,6 +9,8 @@ LV/RU drafts: they need a native review before a release.
 from __future__ import annotations
 
 TEXTS: dict[str, tuple[str, str, str]] = {
+    "sample.workshop": ("Before and after a workshop", "Pirms un pēc semināra",
+                        "До и после семинара"),
     # ------------------------------------------------------------ the question
     "goal.known": ("Compare with a known value", "Salīdzināt ar zināmu vērtību",
                    "Сравнить с известным значением"),

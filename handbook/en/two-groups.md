@@ -21,7 +21,7 @@ They answer different questions. Welch asks whether the means differ. Mann–Whi
 
 Did students of the on-site course reach a different second exam mark from students of the online course? The *Handbook study*: outcome `exam_2`, groups `course_format`.
 
-> On-site students (*n* = {{welch.n_a}}, *M* = {{welch.mean_a|local}}, *SD* = {{welch.sd_a|local}}) scored higher than online students (*n* = {{welch.n_b}}, *M* = {{welch.mean_b|local}}, *SD* = {{welch.sd_b|local}}), *t*({{welch.df|local}}) = {{welch.t|local}}, *p* {{welch.p|local}}, mean difference {{welch.diff|local}} points, 95% CI [{{welch.low|local}}, {{welch.high|local}}], Hedges’ *g* = {{welch.g|local}}.
+> On-site students (*n* = {{welch.n_a}}, *M* = {{welch.mean_a|local}}, *SD* = {{welch.sd_a|local}}) scored higher than online students (*n* = {{welch.n_b}}, *M* = {{welch.mean_b|local}}, *SD* = {{welch.sd_b|local}}), *t*({{welch.df|local}}) = {{welch.t|local}}, *p* {{welch.p|local}}, mean difference {{welch.diff|local}} points, 95% CI [{{welch.low|local}}, {{welch.high|local}}], Hedges’ *g* = {{welch.g|local}}, 95% CI [{{welch.g_low|local}}, {{welch.g_high|local}}].
 
 ## How to read it
 
@@ -31,7 +31,7 @@ Did students of the on-site course reach a different second exam mark from stude
 - **Degrees of freedom:** the number in brackets after *t*. In Welch’s test it is not a whole number, and that is correct.
 - **Direction:** the program names the group it subtracts. A positive value means that the first group is higher.
 
-For Mann–Whitney report *U*, *p*, the medians and the rank-biserial *r* [@kerby2014]: *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}} for the same data.
+For Mann–Whitney report *U*, *p*, the medians and the rank-biserial *r* [@kerby2014]: *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}}, 95% CI [{{mwu.r_low}}, {{mwu.r_high}}] for the same data. For an outcome of two categories see [Percentages: one share, or two groups](proportions.md).
 
 > [!NOTE]
 > The students chose their course format themselves. The result shows a difference, not an effect of the format; see [Study designs](study-designs.md).

@@ -41,15 +41,27 @@ Izņēmums ir pāru salīdzinājumi pēc ANOVA: Tjūkija un Games–Howell inter
 |---|---|
 | Vidējo starpība, vidējā izmaiņa | Pēc *t* sadalījuma |
 | Pāru starpības pēc ANOVA | Tjūkija, Games–Howell: vienlaicīgi |
-| Pīrsona *r* | Fišera *z* |
+| Pīrsona *r*, parciālā korelācija | Fišera *z* |
+| Viena procentu vērtība | Vilsona intervāls [@wilson1927] |
+| Divu procentu starpība | Ņūkomba metode [@newcombe1998] |
+| Vienas izlases mediāna | Eksakts, pēc sakārtotajām vērtībām |
 | Spīrmena, Kendala (*viens mainīgais ar vairākiem*) | Butstrapa metode |
 | Kronbaha α | Feldta metode [@feldt1987] |
 | Makdonalda ω | Butstrapa metode |
 | Regresijas koeficienti | Pēc *t* sadalījuma |
 | Izredžu attiecības | Valda metode |
 | Netiešie efekti | Butstrapa metode, 5000 izlases |
+| Hedžesa *g*, Koena *d*, *d*z | Apgriezts necentrālais *t* sadalījums |
+| Klasiskās ANOVA η² | Necentrālais *F* sadalījums [@steiger2004] |
+| Kramēra *V*, Koena *w* | Necentrālais χ² sadalījums; lielas izlases |
+| Rangu biseriālais *r*, divas grupas | Dispersija pēc DeLong [@delong1988] logita skalā |
+| Rangu biseriālais *r*, pāri vai viena izlase | *Jackknife*: katrreiz izlaiž vienu pāri |
 
-Hedžesa *g*, rangu biseriālais *r*, η² un Kramēra *V* šajā versijā ir bez intervāla. Ja jūsu studiju programma to prasa, aprēķiniet to ar citu rīku un pasakiet, ar kuru.
+Bez intervāla ir Velča ANOVA η², Kraskela–Volisa η²H, daļējais η² un Kendala *W*, jo neviena metode tiem šeit nav pārbaudīta. Rezultāts to pasaka. Ja jūsu studiju programma to prasa, aprēķiniet to ar citu rīku un pasakiet, ar kuru.
+
+*g* intervāls pieņem, ka abās grupās izkliede ir vienāda. Ja mazākajā grupā tā ir daudz lielāka, intervāls ir par šauru. Tad rakstiet par vidējo starpību: tās intervāls ir pēc Velča metodes, un tam vienāda izkliede nav vajadzīga.
+
+η² un *V* intervāls nevar būt zem 0, un η² ir .00 vai lielāks arī tad, ja grupas neatšķiras. Intervāls no .00 tātad saka, ka dati atbilst arī tam, ka *efekta nav*, nevis ka tas ir.
 
 > [!TIP]
 > Ja divu grupu intervāli pārklājas, tas nepierāda, ka grupas ir vienādas. Skatieties uz *starpības* intervālu [@uncertainty].

@@ -1,6 +1,6 @@
 ---
 title: Jautājumi ar vairākām atbildēm
-summary: Kolonnas un kodi, “nav izvēlēta” vai nav atbildes, un kurus procentus norādīt.
+summary: Kolonnas un kodi, “nav izvēlēta” vai nav atbildes, kurus procentus norādīt un kā salīdzināt grupas.
 keywords: vairākas atbildes, vairākatbilžu jautājums, daudzizvēles jautājums, atzīmējiet visu, procenti no respondentiem, procenti no atbildēm, bāze, saucējs, multiple response, check all that apply, multiple dichotomy, percent of cases, MRSETS
 ---
 *Kur jūs meklējāt literatūru? Atzīmējiet visu, kas atbilst.* Viens cilvēks var neizvēlēties nevienu, izvēlēties vienu vai piecas atbildes. Tāds jautājums tabulā aizņem vairākas kolonnas, un tam ir divējādi procenti.
@@ -44,14 +44,31 @@ Parauga datu kopa *Studenti* (`sample_students.csv`), kolonnas `sources_1` līdz
 
 *Arī katrai grupai pēc* pievieno kolonnu katrai grupai, šeit – katrai studiju programmai (`programme`). Katrai grupai ir sava bāze: pirmā rinda rāda, cik tās cilvēku atbildēja, un procenti ir no viņiem. Pie katras procentu vērtības ir intervāls. Grupa, kurā ir mazāk nekā desmit cilvēku, tiek nosaukta, jo tajā viens cilvēks maina procentus vairāk nekā par desmit punktiem.
 
-> Universitātes bibliotēku izmantoja {{mr.psychology_pct|local}}% psiholoģijas studentu (*n* = {{mr.psychology_n}}) un {{mr.business_pct|local}}% uzņēmējdarbības studentu (*n* = {{mr.business_n}}), kas atbildēja uz jautājumu. Atšķirība nav pārbaudīta ar testu.
+> Universitātes bibliotēku izmantoja {{mr.psychology_pct|local}}% psiholoģijas studentu (*n* = {{mr.psychology_n}}) un {{mr.business_pct|local}}% uzņēmējdarbības studentu (*n* = {{mr.business_n}}), kas atbildēja uz jautājumu.
 
-Tabula grupas apraksta, nevis salīdzina. Divi intervāli līdzās nav tests. Lai pārbaudītu atšķirību, ņemiet vienu atbildi: tās kolonna ir mainīgais ar divām vērtībām. Skatiet [Divi kategoriāli mainīgie](chi-square.md) un, ja pārbaudāt vairākas atbildes, [Daudzi testi uzreiz](multiple-tests.md). Visa jautājuma pārbaudei vajadzīgas citas metodes [@bilder2004], kuru programmā nav.
+Tabula grupas apraksta, nevis salīdzina. Divi intervāli līdzās nav tests.
+
+## Grupu pārbaude
+
+Izvēlieties testu sadaļā *Grupu salīdzinājums*. Tas atbild uz diviem jautājumiem:
+
+- **Katra atbilde:** vai to visās grupās izvēlas vienlīdz bieži? Katrai atbildei ir savs χ² un Kramēra *V*, un *p* vērtības ir koriģētas pēc atbilžu skaita; skat. [Daudzi testi uzreiz](multiple-tests.md).
+- **Viss jautājums:** vai grupas atšķiras kādā no atbildēm? Programma saskaita visu atbilžu χ². Viens cilvēks dod vairākas atbildes, tāpēc summu koriģē pēc tā, kā atbildes saistītas (Rao–Skota korekcija) [@bilder2004].
+
+Abi var nesakrist. Izvēlieties to, par kuru ir jūsu hipotēze, un ierakstiet to plānā.
+
+> Četrās studiju programmās lietoja atšķirīgus avotus, χ²({{mr.whole_df|local}}) = {{mr.whole|local}} ar Rao–Skota korekciju, *p* {{mr.whole_p|local}}. Universitātes bibliotēka bija viena no atbildēm, kurās tās atšķīrās, Kramēra *V* = {{mr.library_v|local}}, *p* {{mr.library_p|local}} ar Holma korekciju piecām atbildēm.
+
+Mazām grupām izvēlieties *permutācijas*. Programma tos pašus cilvēkus no jauna sadala grupās, līdz 10 000 reižu, un saskaita, cik bieži grupas tad atšķiras vismaz tikpat stipri. Sākumvērtība tiek saglabāta, tāpēc skaitli var atkārtot.
+
+- Cilvēks drīkst piederēt tikai vienai grupai.
+- Atbilde, ko izvēlējās visi vai neviens, nevar atšķirties, un to izlaiž.
+- Tos, kam jautāja un kas neatbildēja, nesalīdzina: atbildes trūkums nav atteikums no visām atbildēm.
 
 ## Ko skaitļi nepasaka
 
 - Katrs intervāls ir par vienu procentu vērtību. Tas ir Vilsona intervāls [@wilson1927], kas ir labāks par mācību grāmatu formulu, īpaši nelielās izlasēs [@brown2001].
-- Viens cilvēks dod vairākas atbildes, tāpēc atbildes nav neatkarīgas. Parasts hī kvadrāta tests ar atbilžu skaitiem neder [@bilder2004], un programma to nepiedāvā.
+- Viens cilvēks dod vairākas atbildes, tāpēc atbildes nav neatkarīgas. Parasts hī kvadrāta tests ar atbilžu skaitiem neder [@bilder2004], un programma to nepiedāvā. Iepriekš aprakstītais tests skaita cilvēkus, nevis atbildes.
 
 > [!WARNING]
 > Atbilde, ko izvēlējās tikai viens vai divi cilvēki, var atklāt, kas viņi ir. Pirms dalāties ar tabulu, apvienojiet retās atbildes.

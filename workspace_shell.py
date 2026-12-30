@@ -62,6 +62,8 @@ SAMPLES = (
     ("sample_students.csv", "sample.students"),
     ("sample_volunteering.sav", "sample.volunteering"),
     ("sample_customers.csv", "sample.customers"),
+    # The essential methods (D55): every count in it can be checked by hand.
+    ("sample_workshop.csv", "sample.workshop"),
 )
 AREAS = ("home", "data", "questionnaires", "analyze", "results", "reports")
 # SAI Phase 4 (D17): the keys of Guided, Standard and Expert (us.PRESENTATIONS).

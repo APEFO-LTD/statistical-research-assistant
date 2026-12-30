@@ -225,9 +225,11 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "The test counts how many values are above and how many below the reference value.": (
         "Tests skaita, cik vērtību ir virs atsauces vērtības un cik zem tās.",
         "Критерий считает, сколько значений выше опорного и сколько ниже."),
-    "It asks whether the reference value is the median and needs no more than an order.": (
-        "Tas jautā, vai atsauces vērtība ir mediāna, un tam pietiek ar secību.",
-        "Он спрашивает, является ли опорное значение медианой, и ему достаточно порядка."),
+    "It asks whether both are equally likely, as they are around a median, and needs no more than an "
+    "order.": (
+        "Tas jautā, vai abi ir vienlīdz iespējami, kā tas ir ap mediānu, un tam pietiek ar secību.",
+        "Он спрашивает, одинаково ли вероятно то и другое, как вокруг медианы, и ему достаточно "
+        "порядка."),
     "It uses less of the data than the other two tests, so it finds a difference less easily.": (
         "Tas izmanto mazāk no datiem nekā abi pārējie testi, tāpēc atšķirību atrod grūtāk.",
         "Он использует меньше данных, чем два других критерия, поэтому различие находит труднее."),
@@ -255,12 +257,12 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "At the .05 level the values of {name} tend to be lower than {ref:n}.": (
         "Pie nozīmības līmeņa .05 mainīgā {name} vērtības mēdz būt mazākas par {ref}.",
         "На уровне значимости .05 значения переменной {name} чаще ниже {ref}."),
-    "At the .05 level the median of {name} is higher than {ref:n}.": (
-        "Pie nozīmības līmeņa .05 mainīgā {name} mediāna ir lielāka par {ref}.",
-        "На уровне значимости .05 медиана переменной {name} выше {ref}."),
-    "At the .05 level the median of {name} is lower than {ref:n}.": (
-        "Pie nozīmības līmeņa .05 mainīgā {name} mediāna ir mazāka par {ref}.",
-        "На уровне значимости .05 медиана переменной {name} ниже {ref}."),
+    "At the .05 level more values of {name} are above {ref:n} than below it.": (
+        "Pie nozīmības līmeņa .05 mainīgā {name} vērtību virs {ref} ir vairāk nekā zem tās.",
+        "На уровне значимости .05 значений переменной {name} выше {ref} больше, чем ниже."),
+    "At the .05 level more values of {name} are below {ref:n} than above it.": (
+        "Pie nozīmības līmeņa .05 mainīgā {name} vērtību zem {ref} ir vairāk nekā virs tās.",
+        "На уровне значимости .05 значений переменной {name} ниже {ref} больше, чем выше."),
     "The test is not significant at .05.": (
         "Pie nozīmības līmeņa .05 tests nav nozīmīgs.",
         "На уровне значимости .05 критерий не значим."),

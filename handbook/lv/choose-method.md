@@ -7,6 +7,10 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 
 | Jautājums | Rezultāta mainīgais | Plānojums | Metode |
 |---|---|---|---|
+| Vai vidējais ir zināma vērtība? | Kvantitatīvs | Viena grupa | [Vienas izlases *t* tests](one-sample.md) |
+| Vai vērtības izvietotas ap zināmu vērtību? | Ordināls | Viena grupa | [Zīmju tests vai Vilkoksona tests](one-sample.md) |
+| Cik liela ir daļa, vai tā ir zināmā? | Viena kategorija | Viena grupa | [Viena daļa](proportions.md) |
+| Vai kategorijas ievēro sagaidāmās daļas? | Nomināls | Viena grupa | [Atbilstības tests](goodness-of-fit.md) |
 | Vai divas grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča *t* tests |
 | Vai divas grupas atšķiras? | Ordināls | Dažādi cilvēki | Manna–Vitnija *U* |
 | Vai 3–8 grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča ANOVA |
@@ -15,11 +19,17 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Vai cilvēki mainījās? | Ordināls | Tie paši cilvēki, divreiz | Vilkoksona zīmju rangu tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, 3–8 reizes | Atkārtotu mērījumu ANOVA |
 | Vai cilvēki mainījās? | Ordināls | Tie paši cilvēki, 3–8 reizes | Frīdmana tests |
+| Vai mainījās daļa? | Divas kategorijas | Tie paši cilvēki, divreiz | [Maknemara tests](change-of-share.md) |
 | Vai divas lietas ir saistītas? | Abi kvantitatīvi | Viena katra vērtība cilvēkam | Pīrsona *r* |
 | Vai divas lietas ir saistītas? | Vismaz viens ordināls | Viena katra vērtība cilvēkam | Spīrmena ρ |
+| Vai tās ir saistītas, ja trešā ir nemainīga? | Kvantitatīvs vai ordināls | Viena katra vērtība cilvēkam | [Parciālā korelācija](partial-correlation.md) |
 | Vai divas kategorijas ir saistītas? | Nomināls | Dažādi cilvēki | Hī kvadrāta tests |
+| Vai divās grupās daļa atšķiras? | Divas kategorijas | Dažādi cilvēki | [Divas daļas](proportions.md) |
+| Vai grupas izvēlas citas atbildes? | Vairākas atbildes cilvēkam | Dažādi cilvēki | [Vairākas atbildes](several-answers.md) |
 | Kas prognozē daudzumu? | Kvantitatīvs | Dažādi cilvēki | Lineārā regresija |
 | Kas prognozē “jā” vai “nē”? | Kodēts 0/1 | Dažādi cilvēki | Loģistiskā regresija |
+
+Zināma vērtība ir tā, kas nāk no ārpuses, nevis no jūsu datiem: norma, agrāka aptauja, skalas vidus. Programma to prasa un nekad pati nepiedāvā.
 
 **Cilvēku skaita šajā tabulā nav.** Maza izlase viena pati nekad nepārvērš jautājumu par vidējiem jautājumā par rangiem. Tā tikai padara jebkuru atbildi mazāk drošu. Ja uz jūsu jautājumu vienlīdz labi atbild divas metodes, ņemiet vienkāršāko [@wilkinson1999].
 

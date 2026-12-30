@@ -1,7 +1,7 @@
 {
  "format": 1,
- "version": "1.5",
- "date": "2026-12-29",
+ "version": "1.6",
+ "date": "2026-12-30",
  "parts": [
   {
    "id": "start",
@@ -75,10 +75,15 @@
     "choose-method",
     "describe-sample",
     "several-answers",
+    "one-sample",
+    "proportions",
+    "goodness-of-fit",
     "correlation",
+    "partial-correlation",
     "two-groups",
     "several-groups",
     "paired-measurements",
+    "change-of-share",
     "repeated-measures",
     "chi-square",
     "linear-regression",
@@ -240,8 +245,20 @@
   "several-answers": {
    "sample": "sample_students.csv"
   },
+  "one-sample": {
+   "sample": "sample_workshop.csv"
+  },
+  "proportions": {
+   "sample": "sample_workshop.csv"
+  },
+  "goodness-of-fit": {
+   "sample": "sample_workshop.csv"
+  },
   "correlation": {
    "sample": "handbook_study.csv"
+  },
+  "partial-correlation": {
+   "sample": "sample_workshop.csv"
   },
   "two-groups": {
    "sample": "handbook_study.csv"
@@ -251,6 +268,9 @@
   },
   "paired-measurements": {
    "sample": "handbook_study.csv"
+  },
+  "change-of-share": {
+   "sample": "sample_workshop.csv"
   },
   "repeated-measures": {
    "sample": "sample_repeated.csv"
@@ -472,7 +492,13 @@
   "ancova": "ancova",
   "mediation": "mediation",
   "moderation": "moderation",
-  "conditional_process": "moderation"
+  "conditional_process": "moderation",
+  "one_sample": "one-sample",
+  "one_proportion": "proportions",
+  "two_proportions": "proportions",
+  "goodness_of_fit": "goodness-of-fit",
+  "mcnemar": "change-of-share",
+  "partial_correlation": "partial-correlation"
  },
  "places": {
   "home": "study-path",

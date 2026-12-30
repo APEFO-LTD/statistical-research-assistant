@@ -3,7 +3,7 @@
 The Handbook's articles never hold a typed statistic: they name a value
 (``{{welch.t}}``) and ``research_handbook`` fills it in from
 ``handbook/values.json``. This tool computes that file from the synthetic
-study (``examples/handbook_study.csv``) and two sample datasets with the
+study (``examples/handbook_study.csv``) and three sample datasets with the
 program's own analysis modules, so a tutorial shows what the program shows:
 
     python tools/handbook_values.py            # writes handbook/values.json
@@ -33,6 +33,7 @@ TARGET = ROOT / "handbook" / "values.json"
 STUDY = ROOT / "examples" / "handbook_study.csv"
 REPEATED = ROOT / "examples" / "sample_repeated.csv"
 STUDENTS = ROOT / "examples" / "sample_students.csv"
+WORKSHOP = ROOT / "examples" / "sample_workshop.csv"
 STRESS_RAW = [f"stress_{i}" for i in range(1, 7)]
 # The program's own name for a reversed item (scale_register.REVERSE_SUFFIX).
 STRESS = [name + "_reverse" if name == "stress_4" else name for name in STRESS_RAW]
@@ -159,6 +160,13 @@ def compute() -> dict[str, list]:
     put("efa.cross_high", cross.max(), "r2")
     put("efa.phi", abs(np.asarray(factor.factor_correlations)[0, 1]), "r2")
 
+    def interval(key: str, result, kind: str) -> None:
+        """The interval of an effect size (docs D55)."""
+        if result.effect_low is None:
+            raise ValueError(f"The Handbook gives the interval of {key}, and there is none.")
+        put(f"{key}_low", result.effect_low, kind)
+        put(f"{key}_high", result.effect_high, kind)
+
     # ------------------------------------------------------------ association
     def correlate(key: str, x: str, y: str, method: str = "pearson"):
         result = analyze_correlation(df, x, y, method, "scale", "scale", True)
@@ -184,6 +192,7 @@ def compute() -> dict[str, list]:
     put("chi.n", table.n_complete, "n")
     put("chi.p", table.p_value, "p")
     put("chi.v", table.cramers_v, "r2")
+    interval("chi.v", table, "r2")
     share = 100 * raw.groupby("course_format")["passed_first_try"].mean()
     put("chi.onsite_pct", share["on site"], "f1")
     put("chi.online_pct", share["online"], "f1")
@@ -200,6 +209,7 @@ def compute() -> dict[str, list]:
         put(f"{key}.df", result.degrees_of_freedom, "f2")
         put(f"{key}.p", result.p_value, "p")
         put(f"{key}.g", result.effect_size, "f2")
+        interval(f"{key}.g", result, "f2")
         put(f"{key}.diff", result.mean_difference, "f2")
         put(f"{key}.low", result.ci_low, "f2")
         put(f"{key}.high", result.ci_high, "f2")
@@ -211,6 +221,7 @@ def compute() -> dict[str, list]:
     put("mwu.u", ranks.statistic, "f2")
     put("mwu.p", ranks.p_value, "p")
     put("mwu.r", ranks.effect_size, "r2")
+    interval("mwu.r", ranks, "r2")
     put("mwu.median_a", ranks.median_a, "f2")
     put("mwu.median_b", ranks.median_b, "f2")
 
@@ -235,6 +246,10 @@ def compute() -> dict[str, list]:
     without = analyze_omnibus(rest, "faculty", "study_hours", "welch", "scale", True, True)
     put("without.n", len(rest), "n")
     put("without.f", without.statistic, "f2")
+    # η² has an interval in the classical ANOVA, whose model it needs.
+    classical = analyze_omnibus(df, "faculty", "study_hours", "anova", "scale", True, True)
+    put("eta.value", classical.effect_size, "r2")
+    interval("eta.value", classical, "r2")
     kruskal = analyze_omnibus(df, "faculty", "study_hours", "kruskal", "scale", True, True)
     put("kw.h", kruskal.statistic, "f2")
     put("kw.df", kruskal.df1, "n")
@@ -255,10 +270,12 @@ def compute() -> dict[str, list]:
     put("paired.df", paired.df, "n")
     put("paired.p", paired.p_value, "p")
     put("paired.dz", paired.effect_size, "f2")
+    interval("paired.dz", paired, "f2")
     signed = analyze_paired(df, "exam_1", "exam_2", "wilcoxon", "scale", True, True)
     put("wilcoxon.w", signed.statistic, "f2")
     put("wilcoxon.p", signed.p_value, "p")
     put("wilcoxon.r", signed.effect_size, "r2")
+    interval("wilcoxon.r", signed, "r2")
 
     repeated = pd.read_csv(REPEATED)
     occasions = ["stress_before", "stress_mid", "stress_after"]
@@ -366,13 +383,114 @@ def compute() -> dict[str, list]:
     for key, name in (("psychology", "Psychology"), ("business", "Business")):
         put(f"mr.{key}_n", groups[name].people, "n")
         put(f"mr.{key}_pct", 100 * groups[name].counts[library] / groups[name].people, "f1")
+    tested = analyze(students, where, group="programme", compare="asymptotic", adjust="holm")
+    put("mr.whole", number(tested, "whole_corrected").value, "f2")
+    put("mr.whole_df", number(tested, "whole_df").value, "f2")
+    put("mr.whole_p", number(tested, "whole_corrected").p, "p")
+    put("mr.library_v", number(tested, f"compare:{library + 1}").value, "r2")
+    put("mr.library_p", number(tested, f"compare:{library + 1}").p, "p")
+    _essential(put, pd.read_csv(WORKSHOP))
+    # -------------------------------- a table of correlations and its people (D55)
+    four = df[["sleep_hours", "study_hours", "stress", "exam_2"]]
+    pairs_n = [len(four[[a, b]].dropna()) for a in four for b in four if a < b]
+    put("table.fewest", min(pairs_n), "n")
+    put("table.most", max(pairs_n), "n")
+    put("table.complete", len(four.dropna()), "n")
     return dict(sorted(out.items()))
+
+
+def _essential(put, workshop) -> None:
+    """The essential methods of docs D55 on ``examples/sample_workshop.csv``."""
+    import categorical_tests as ct
+    import one_sample
+    import partial_correlation
+
+    def ends(key: str, quantity, kind: str) -> None:
+        put(f"{key}_low", quantity.ci_low, kind)
+        put(f"{key}_high", quantity.ci_high, kind)
+
+    def against(variable: str, method: str, reference: float, scale: str):
+        return one_sample.analyze(workshop, variable, method=method, reference=reference,
+                                  scale=scale, assumptions_confirmed=True).quantity
+
+    t = against("sleep_hours", "t", 7.5, "scale")
+    for name, kind in (("n", "n"), ("mean", "f2"), ("sd", "f2"), ("difference", "f2"),
+                       ("t", "f2"), ("df", "n"), ("d", "f2")):
+        put(f"one.{name}", t(name).value, kind)
+    put("one.p", t("t").p, "p")
+    ends("one.difference", t("difference"), "f2")
+    ends("one.d", t("d"), "f2")
+    signed = against("confidence_after", "wilcoxon", 4, "ordinal")
+    put("one.w", signed("w").value, "f1")
+    put("one.w_p", signed("w").p, "p")
+    put("one.pseudomedian", signed("pseudomedian").value, "f2")
+    ends("one.pseudomedian", signed("pseudomedian"), "f2")
+    put("one.r", signed("r").value, "r2")
+    ends("one.r", signed("r"), "r2")
+    sign = against("confidence_after", "sign", 4, "ordinal")
+    for name in ("n", "above", "below", "equal"):
+        put(f"sign.{name}", sign(name).value, "n")
+    put("sign.median", sign("median").value, "f2")
+    put("sign.p", sign("share").p, "p")
+
+    share = ct.one_proportion(workshop, "would_recommend", "yes", reference=70,
+                              confirmed=True).quantity
+    put("share.n", share("n").value, "n")
+    put("share.count", share("count").value, "n")
+    put("share.value", share("share").value, "f1")
+    ends("share.value", share("share"), "f1")
+    put("share.p", share("difference").p, "p")
+    shares = ct.two_proportions(workshop, "format", "would_recommend", "yes", confirmed=True)
+    (a, n_a), (b, n_b) = shares.inputs["counts"]
+    for name, value in (("a", a), ("n_a", n_a), ("b", b), ("n_b", n_b)):
+        put(f"shares.{name}", value, "n")
+    shares = shares.quantity
+    put("shares.pct_a", shares("share:0").value, "f1")
+    put("shares.pct_b", shares("share:1").value, "f1")
+    # The second format minus the first: how much more often after a weekend.
+    put("shares.more", -shares("difference").value, "f1")
+    put("shares.more_low", -shares("difference").ci_high, "f1")
+    put("shares.more_high", -shares("difference").ci_low, "f1")
+    put("shares.p", shares("difference").p, "p")
+    put("shares.odds", shares("odds_ratio").value, "f2")
+    put("shares.ratio", shares("ratio").value, "f2")
+
+    fit = ct.goodness_of_fit(workshop, "programme", {"kind": "share", "values": {
+        "Business": 40, "Engineering": 35, "Social sciences": 25}}, confirmed=True).quantity
+    put("fit.chi2", fit("chi2").value, "f2")
+    put("fit.df", fit("df").value, "n")
+    put("fit.n", fit("n").value, "n")
+    put("fit.p", fit("chi2").p, "p")
+    put("fit.w", fit("w").value, "f2")
+    ends("fit.w", fit("w"), "f2")
+    put("fit.business", fit("share:Business").value, "f1")
+
+    changed = ct.mcnemar(workshop, "ready_before", "ready_after", "yes", same_people=True).quantity
+    for name in ("n", "gained", "lost", "unchanged"):
+        put(f"mcnemar.{name}", changed(name).value, "n")
+    for name in ("before", "after", "change"):
+        put(f"mcnemar.{name}", changed(name).value, "f1")
+    ends("mcnemar.change", changed("change"), "f1")
+    put("mcnemar.p", changed("change").p, "p")
+    put("mcnemar.odds", changed("odds_ratio").value, "f1")
+
+    pair = "practice_hours~test_score"
+    partial = partial_correlation.analyze(
+        workshop, "practice_hours", ["test_score"], ["prior_score"],
+        assumptions_confirmed=True, controls_confirmed=True).quantity
+    put("partial.r", partial(pair).value, "r2")
+    ends("partial.r", partial(pair), "r2")
+    put("partial.p", partial(pair).p, "p")
+    put("partial.n", partial(f"n:{pair}").value, "n")
+    put("partial.df", partial(f"df:{pair}").value, "n")
+    put("partial.plain", partial(f"zero:{pair}").value, "r2")
 
 
 def text() -> str:
     return json.dumps({"format": 1, "source": ["examples/handbook_study.csv",
                                                "examples/sample_repeated.csv",
-                                               "examples/sample_students.csv"],
+                                               "examples/sample_students.csv",
+                                               "examples/sample_workshop.csv"],
                        "values": compute()}, ensure_ascii=False, indent=1) + "\n"
 
 

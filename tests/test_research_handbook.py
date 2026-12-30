@@ -272,6 +272,8 @@ class CitationTests(unittest.TestCase):
                 ("Delacre, M., Lakens, D., & Leys, C. (2017). Why.", ("Delacre et al.", "2017")),
                 ("American Psychological Association. (2020). Manual.",
                  ("American Psychological Association", "2020")),
+                ("Hodges, J. L., Jr., & Lehmann, E. L. (1963). Estimates.",
+                 ("Hodges & Lehmann", "1963")),
                 ("IBM. (n.d.). Documentation.", ("IBM", "n.d."))):
             with self.subTest(label=label):
                 self.assertEqual(rh.author_year(label), wanted)
@@ -283,6 +285,8 @@ class CitationTests(unittest.TestCase):
                 ("so [@pvalue].", "so (Wasserstein & Lazar, 2016)."),
                 ("two [@shaffer1995; @holm].", "two (Holm, 1979; Shaffer, 1995)."),
                 ("a law [@gdpr, Art. 6].", "a law (GDPR, 2016, Art. 6)."),
+                ("shares [@newcombe1998b].", "shares (Newcombe, 1998a)."),
+                ("Newcombe [-@newcombe1998]", "Newcombe (1998b)"),
                 ("Stevens [-@stevens1946] kept", "Stevens (1946) kept")):
             with self.subTest(written=written):
                 self.assertEqual(self.cite(written), shown)
@@ -312,6 +316,11 @@ class CitationTests(unittest.TestCase):
         self.assertLess(listed.index("benjamini1995"), listed.index("benjamini2001"))
         self.assertLess(listed.index("cohen1988"), listed.index("cohen2003"),
                         "one author before the same author with others")
+        # Two works of one person in one year: a and b, in the order of the titles.
+        self.assertIn("(1998a). Improved", self.sources["newcombe1998b"].label)
+        self.assertIn("(1998b). Interval", self.sources["newcombe1998"].label)
+        self.assertEqual([k for k in listed if k.startswith("newcombe")],
+                         ["newcombe1998b", "newcombe1998"])
 
     def test_the_articles_that_claim_something_say_where_it_comes_from(self):
         book = rh.load("en")
@@ -339,7 +348,7 @@ class ExampleTests(unittest.TestCase):
     """Every worked example names its synthetic dataset and can be repeated."""
 
     NAMES = {"handbook_study.csv": "sample.handbook", "sample_repeated.csv": "sample.repeated",
-             "sample_students.csv": "sample.students"}
+             "sample_students.csv": "sample.students", "sample_workshop.csv": "sample.workshop"}
     MADE = {"stress", "engagement", "stress_4_reverse"}         # Tutorial 2 makes them
 
     def test_an_article_with_computed_values_names_the_data(self):
@@ -349,7 +358,8 @@ class ExampleTests(unittest.TestCase):
         # What the students' list of samples says after the dot is about the file.
         stems = {language: [t(language, key).split(" · ")[0].rsplit(" ", 1)[0]
                             for key in self.NAMES.values()] for language in rh.LANGS}
-        stems["ru"] = ["сследовани", t("ru", "sample.repeated"), "Студенты"]
+        stems["ru"] = ["сследовани", t("ru", "sample.repeated"), "Студенты",
+                       t("ru", "sample.workshop")]
         for article in rh.article_ids():
             for language in rh.LANGS:
                 text = raw(language, article).split("---", 2)[2]
@@ -423,6 +433,16 @@ class ScientificWordingTests(unittest.TestCase):
         ("several-answers", "Say in words who is in the base", ""),
         ("several-answers", "An ordinary chi-square test on the counts of the answers is not valid", ""),
         ("several-answers", "The table describes the groups; it does not compare them", ""),
+        # D55: what the program calculates now, and what it still does not.
+        ("several-answers", "counts people, not answers", "which the program does not have"),
+        ("one-sample", "They are not three grades of one test", ""),
+        ("one-sample", "It never changes one into another because of the data", ""),
+        ("goodness-of-fit", "The program does not guess the expected distribution", ""),
+        ("change-of-share", "The program does not split them for you", ""),
+        ("partial-correlation", "the partial correlation shows no cause", ""),
+        ("confidence-intervals", "No interval stands beside η² of Welch’s ANOVA",
+         "are shown without an interval in this version"),
+        ("paired-measurements", "the right tool is the sign test", "which this program does not have"),
         ("build-questionnaire", "They were *not asked*, and that is not a missing answer", ""),
         ("build-questionnaire", "Permission to use an instrument is not permission to pass it on", ""),
         ("about-handbook", "No independent methodologist has reviewed the text yet", "Every worked example uses one"),
@@ -453,15 +473,22 @@ class SearchTests(unittest.TestCase):
                ("reverse items", "scale-scoring"), ("missing answers", "missing-data"),
                ("effect size", "effect-sizes"), ("decimal comma", "numbers-apa"),
                ("gdpr", "ethics-data"), ("RSU", "university-requirements"),
-               ("games-howell", "several-groups"), ("mcnemar", "spss-menus")),
+               ("games-howell", "several-groups"), ("mcnemar", "change-of-share"),
+               ("one sample t test", "one-sample"), ("sign test", "one-sample"),
+               ("goodness of fit", "goodness-of-fit"), ("partial correlation", "partial-correlation"),
+               ("percentage points", "proportions")),
         "lv": (("korelācija", "correlation"), ("divas grupas", "two-groups"),
                ("kronbaha alfa", "reliability"), ("p vērtība", "p-values"),
                ("izlases lielums", "sample-size"), ("datu aizsardzība", "ethics-data"),
-               ("normalitate", "normality"), ("trūkstošās atbildes", "missing-data")),
+               ("normalitate", "normality"), ("trūkstošās atbildes", "missing-data"),
+               ("maknemara", "change-of-share"), ("atsauces vērtība", "one-sample"),
+               ("atbilstības tests", "goodness-of-fit"), ("parciālā korelācija", "partial-correlation")),
         "ru": (("корреляция", "correlation"), ("две группы", "two-groups"),
                ("альфа кронбаха", "reliability"), ("p-значение", "p-values"),
                ("объем выборки", "sample-size"), ("защита данных", "ethics-data"),
-               ("обратные пункты", "scale-scoring"), ("выбросы", "outliers")),
+               ("обратные пункты", "scale-scoring"), ("выбросы", "outliers"),
+               ("мак-немар", "change-of-share"), ("опорное значение", "one-sample"),
+               ("критерий согласия", "goodness-of-fit"), ("частная корреляция", "partial-correlation")),
     }
 
     def test_the_article_a_reader_means_comes_first(self):

@@ -1,0 +1,121 @@
+student,programme,format,sleep_hours,practice_hours,prior_score,test_score,confidence_before,confidence_after,ready_before,ready_after,would_recommend
+W001,Business,weekend,6.9,5.8,88,79,5,6,no,no,yes
+W002,Business,weekend,6.6,5.1,52,63,2,4,yes,yes,
+W003,Engineering,evening,8.5,7.1,44,57,4,5,no,yes,yes
+W004,Engineering,evening,6.9,6.0,40,45,1,1,yes,yes,yes
+W005,Engineering,weekend,7.1,6.2,57,62,3,4,no,no,yes
+W006,Engineering,evening,7.5,6.2,56,60,5,7,no,no,yes
+W007,Social sciences,evening,6.1,4.5,45,48,2,2,yes,yes,yes
+W008,Business,evening,7.4,3.6,64,70,4,4,yes,yes,yes
+W009,Business,weekend,7.1,6.9,61,64,5,5,yes,yes,yes
+W010,Engineering,evening,6.5,7.6,65,72,3,3,yes,yes,yes
+W011,Business,weekend,8.2,4.4,52,63,4,,no,yes,yes
+W012,Social sciences,weekend,6.9,4.8,54,59,4,4,no,no,yes
+W013,Social sciences,weekend,6.5,7.4,75,81,4,4,yes,no,yes
+W014,Social sciences,weekend,8.1,7.7,46,60,5,5,yes,yes,yes
+W015,Business,evening,,7.4,49,63,5,3,yes,yes,no
+W016,Engineering,weekend,7.9,8.8,36,64,5,5,no,yes,yes
+W017,Business,evening,5.3,3.2,57,67,4,5,no,yes,yes
+W018,Business,evening,7.4,5.0,66,,2,2,no,no,yes
+W019,Business,evening,7.0,2.8,50,66,4,5,yes,no,no
+W020,Social sciences,weekend,7.5,7.9,47,48,3,3,no,no,no
+W021,Social sciences,evening,6.2,5.6,62,71,3,5,yes,yes,no
+W022,Social sciences,weekend,7.1,5.2,55,66,2,2,yes,yes,no
+W023,Business,weekend,7.5,3.8,61,65,5,3,yes,no,yes
+W024,Social sciences,weekend,8.2,8.3,58,82,4,5,no,yes,
+W025,Social sciences,weekend,6.9,8.1,73,67,4,4,no,no,yes
+W026,Business,evening,,3.2,50,60,2,2,no,no,yes
+W027,Engineering,evening,6.8,7.5,54,,3,5,no,no,yes
+W028,Business,weekend,7.0,5.0,42,39,3,3,no,yes,yes
+W029,Business,evening,6.9,6.2,65,69,5,6,yes,yes,yes
+W030,Business,evening,6.6,9.1,58,78,5,6,no,no,yes
+W031,Social sciences,weekend,9.1,5.6,67,67,4,6,no,yes,yes
+W032,Business,weekend,6.0,8.8,60,61,2,3,no,no,yes
+W033,Business,weekend,6.4,8.6,51,50,5,6,no,no,no
+W034,Business,weekend,7.2,5.4,38,59,2,4,no,yes,yes
+W035,Engineering,weekend,7.8,8.0,59,59,3,3,no,no,yes
+W036,Social sciences,evening,7.2,8.4,57,62,5,6,yes,yes,yes
+W037,Social sciences,evening,8.0,7.4,52,71,4,5,no,no,yes
+W038,Business,evening,7.2,7.6,61,69,3,6,no,no,yes
+W039,Engineering,weekend,7.0,4.8,80,85,7,7,yes,yes,yes
+W040,Engineering,evening,6.5,3.8,51,68,4,2,yes,yes,no
+W041,Engineering,evening,8.1,7.9,48,62,4,5,no,no,yes
+W042,Business,weekend,7.8,8.1,62,69,3,6,no,yes,yes
+W043,Business,evening,7.6,4.0,58,64,3,5,yes,yes,yes
+W044,Business,evening,9.3,4.4,61,61,3,4,yes,yes,yes
+W045,Business,evening,6.5,9.6,73,81,4,5,no,yes,
+W046,Business,weekend,8.4,3.4,50,51,3,5,no,yes,yes
+W047,Social sciences,evening,,6.1,60,71,1,2,no,yes,yes
+W048,Engineering,evening,6.8,4.7,75,77,5,6,no,no,no
+W049,Business,evening,7.7,12.3,77,72,2,2,no,no,
+W050,Engineering,weekend,8.4,5.1,55,62,2,3,no,no,yes
+W051,Social sciences,evening,8.1,3.8,62,57,5,6,yes,yes,yes
+W052,Business,weekend,6.4,5.7,59,66,3,2,no,no,yes
+W053,Engineering,evening,6.8,3.1,51,59,4,5,yes,yes,no
+W054,Social sciences,weekend,7.4,6.8,80,72,6,7,no,yes,yes
+W055,Social sciences,evening,6.3,5.3,66,85,5,5,no,yes,yes
+W056,Business,evening,7.9,5.6,58,71,3,4,yes,yes,yes
+W057,Engineering,evening,8.0,5.8,56,69,4,5,no,yes,yes
+W058,Engineering,weekend,7.2,3.7,56,68,4,5,no,no,no
+W059,Engineering,weekend,8.4,6.7,35,53,6,7,yes,no,yes
+W060,Business,evening,7.1,3.9,54,62,4,6,yes,yes,yes
+W061,Social sciences,evening,5.6,10.4,63,61,2,3,no,yes,yes
+W062,Business,evening,8.4,12.2,61,,2,1,no,no,
+W063,Business,weekend,6.0,4.4,64,55,5,5,no,yes,yes
+W064,Business,weekend,6.8,11.3,53,58,2,5,no,no,yes
+W065,Business,weekend,6.2,3.0,57,58,3,4,yes,yes,yes
+W066,Social sciences,evening,6.9,9.4,66,86,3,4,no,no,yes
+W067,Business,weekend,5.8,5.2,47,53,4,3,no,yes,yes
+W068,Social sciences,weekend,7.8,8.5,53,62,5,5,no,yes,yes
+W069,Engineering,evening,9.0,13.0,54,62,5,5,yes,yes,yes
+W070,Engineering,weekend,5.9,7.7,63,65,2,4,yes,yes,yes
+W071,Engineering,evening,7.4,5.6,68,67,4,6,yes,yes,yes
+W072,Engineering,evening,7.3,4.6,75,68,4,3,yes,yes,yes
+W073,Engineering,weekend,6.7,5.3,49,57,3,3,no,yes,yes
+W074,Business,weekend,6.5,3.8,62,62,5,6,yes,no,yes
+W075,Engineering,weekend,6.7,7.3,75,68,3,3,yes,yes,yes
+W076,Business,evening,6.4,5.9,74,85,5,5,yes,no,no
+W077,Social sciences,evening,7.1,6.4,61,,6,7,yes,yes,yes
+W078,Engineering,evening,7.6,3.5,43,58,3,3,no,yes,yes
+W079,Business,weekend,7.3,4.5,69,69,2,3,no,yes,yes
+W080,Engineering,weekend,5.2,9.6,71,79,3,5,no,no,yes
+W081,Business,evening,6.2,5.8,62,72,2,1,yes,yes,no
+W082,Engineering,evening,7.2,4.5,48,58,4,5,no,no,no
+W083,Business,evening,6.8,7.2,65,74,2,5,yes,yes,yes
+W084,Engineering,evening,6.8,7.6,50,62,1,4,no,yes,yes
+W085,Business,evening,8.1,7.6,81,81,3,3,no,no,yes
+W086,Engineering,weekend,8.4,11.5,66,73,3,4,yes,yes,yes
+W087,Business,weekend,6.4,2.5,35,42,4,4,,no,yes
+W088,Engineering,weekend,6.8,13.5,44,63,4,7,no,no,yes
+W089,Business,evening,6.7,5.3,46,56,4,5,no,no,yes
+W090,Business,weekend,5.5,7.0,53,80,4,4,yes,no,yes
+W091,Engineering,weekend,9.0,16.5,68,84,4,4,yes,yes,yes
+W092,Business,evening,8.5,6.2,60,69,4,5,no,yes,yes
+W093,Engineering,weekend,6.9,6.2,68,75,5,6,no,no,yes
+W094,Engineering,weekend,9.6,4.9,52,59,4,5,no,yes,yes
+W095,Business,evening,7.5,5.2,65,67,4,5,yes,yes,no
+W096,Business,evening,7.0,4.7,51,66,4,5,yes,,yes
+W097,Social sciences,weekend,8.0,3.8,54,78,4,4,yes,yes,yes
+W098,Social sciences,evening,7.8,5.1,69,63,2,2,no,no,yes
+W099,Business,evening,8.5,5.7,49,58,3,3,yes,yes,no
+W100,Business,evening,8.2,5.2,53,61,2,2,no,no,yes
+W101,Business,weekend,7.2,10.5,42,69,5,6,yes,yes,yes
+W102,Social sciences,weekend,7.9,8.8,71,79,4,4,no,yes,yes
+W103,Business,evening,7.7,5.4,41,48,4,4,yes,yes,no
+W104,Business,evening,8.7,6.2,59,63,4,4,yes,no,
+W105,Social sciences,evening,8.8,9.1,63,80,3,3,no,yes,yes
+W106,Engineering,evening,7.0,3.4,47,64,2,2,no,yes,no
+W107,Social sciences,evening,6.1,6.6,51,66,2,3,yes,yes,no
+W108,Engineering,evening,8.1,3.8,46,47,6,6,no,yes,no
+W109,Engineering,evening,6.6,5.8,51,67,1,3,no,yes,no
+W110,Engineering,evening,7.6,10.7,74,56,3,5,no,yes,yes
+W111,Social sciences,weekend,7.6,16.3,67,77,3,,no,yes,yes
+W112,Business,weekend,7.0,14.6,62,68,3,3,no,yes,yes
+W113,Business,evening,7.9,3.3,34,53,3,6,yes,yes,yes
+W114,Business,evening,7.9,9.6,73,90,5,5,no,yes,yes
+W115,Business,weekend,5.9,5.4,66,77,4,4,no,yes,yes
+W116,Business,evening,8.0,8.9,79,90,6,5,no,no,yes
+W117,Social sciences,weekend,6.6,5.7,65,60,3,3,no,yes,yes
+W118,Social sciences,evening,6.1,5.4,64,58,5,6,yes,yes,yes
+W119,Social sciences,weekend,7.1,7.7,59,59,4,7,yes,yes,yes
+W120,Social sciences,evening,8.0,3.4,45,45,3,4,no,yes,no

@@ -41,15 +41,27 @@ The pairwise comparisons after ANOVA are the exception: the intervals of Tukey a
 |---|---|
 | Difference of means, mean change | From the *t* distribution |
 | Pairwise differences after ANOVA | Tukey, Games–Howell: simultaneous |
-| Pearson’s *r* | Fisher’s *z* |
+| Pearson’s *r*, partial correlation | Fisher’s *z* |
+| One percentage | Wilson’s score interval [@wilson1927] |
+| Difference of two percentages | Newcombe [@newcombe1998] |
+| Median of one sample | Exact, from the ordered values |
 | Spearman, Kendall (in *one variable with several*) | Bootstrap |
 | Cronbach’s α | Feldt [@feldt1987] |
 | McDonald’s ω | Bootstrap |
 | Regression coefficients | From the *t* distribution |
 | Odds ratios | Wald |
 | Indirect effects | Bootstrap, 5,000 samples |
+| Hedges’ *g*, Cohen’s *d*, *d*z | The non-central *t* distribution, turned round |
+| η² of the classical ANOVA | The non-central *F* distribution [@steiger2004] |
+| Cramér’s *V*, Cohen’s *w* | The non-central χ² distribution; large samples |
+| Rank-biserial *r*, two groups | The variance of DeLong [@delong1988] on a logit scale |
+| Rank-biserial *r*, pairs or one sample | Jackknife: one pair left out at a time |
 
-Hedges’ *g*, rank-biserial *r*, η² and Cramér’s *V* are shown without an interval in this version. If your programme requires one, calculate it with another tool and say which.
+No interval stands beside η² of Welch’s ANOVA, η²H of Kruskal–Wallis, partial η² and Kendall’s *W*, because no method for them was tested here. The result says so. If your programme requires one, calculate it with another tool and say which.
+
+The interval of *g* assumes that both groups vary equally. When the smaller group varies much more, it is too narrow. Then write about the difference of the means: its interval comes from Welch’s method and needs no equal spread.
+
+The interval of η² and that of *V* cannot go below 0, and η² is .00 or more even when the groups do not differ. An interval from .00 therefore says that the data fit *no effect*, not that there is one.
 
 > [!TIP]
 > Overlapping intervals of two groups do not prove that the groups are equal. Look at the interval of the *difference* [@uncertainty].

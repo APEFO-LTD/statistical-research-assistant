@@ -34,7 +34,7 @@ from report_layout import SIDES, ReportLayout
 SETS, ALWAYS, CHECK = "sets", "always", "check"         # what the program does with a rule
 BLACK_AND_WHITE = "black_and_white"
 COMPARISONS = ("groups", "omnibus", "posthoc", "batch_groups", "ancova")
-CORRELATIONS = ("correlation", "correlation_table", "batch_correlation")
+CORRELATIONS = ("correlation", "correlation_table", "batch_correlation", "partial_correlation")
 RELIABILITY = ("alpha", "omega", "item_diagnostics")
 
 
@@ -144,12 +144,21 @@ def group_sizes(entry) -> list[int]:
                 for row in table.rows]
     if entry.method in COMPARISONS:
         return [int(n) for n in re.findall(r"^.+: n = (\d+), M = ", run.report or "", re.M)]
+    if entry.method == "two_proportions":                               # docs D55
+        return [int(n) for _, n in run.result.inputs["counts"]]
+    if entry.method == "multiple_response" and _compares(entry):
+        return [int(q.value) for q in run.result.diagnostics if re.fullmatch(r"by:\d+", q.key)]
     return []
+
+
+def _compares(entry) -> bool:
+    """Whether the groups on a question with several answers were tested."""
+    return (entry.options or {}).get("compare", "none") != "none"
 
 
 def sample_sizes(entry) -> list[int]:
     """The complete cases of a result, or of each pair of a correlation table."""
-    if entry.method in ("correlation_table", "batch_correlation"):
+    if entry.method in ("correlation_table", "batch_correlation", "partial_correlation"):
         return [int(row[at]) for table in entry.run.tables
                 if (at := list(table.columns).index("N") if "N" in table.columns else -1) >= 0
                 for row in table.rows if str(row[at]).isdigit()]
@@ -178,7 +187,8 @@ def own_numbers(rule: Rule, programme: Programme, entries, *, title, ai: int | N
                                for key in ("per_group", "correlation"))
         found = []
         if "per_sample" in least:
-            tested = [e for e in entries if _kind(METHODS, e) not in ("describe", "measurement")]
+            tested = [e for e in entries if _compares(e) or
+                      _kind(METHODS, e) not in ("describe", "measurement")]
             whole = ("sample", _smallest(tested, sample_sizes))
         else:
             whole = ("pairs", _smallest(entries, sample_sizes, CORRELATIONS))

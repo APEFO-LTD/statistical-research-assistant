@@ -1,6 +1,6 @@
 ---
 title: Kāpēc skaitlis var atšķirties no SPSS
-summary: Divpadsmit vietas, kur pareizas programmas dod dažādus skaitļus, un ar kuru SPSS rindu salīdzināt.
+summary: Četrpadsmit vietas, kur pareizas programmas dod dažādus skaitļus, un ar kuru SPSS rindu salīdzināt.
 keywords: SPSS atšķirība, cits rezultāts, nesakrīt, kvartiles, procentiles, equal variances not assumed, Bonferroni, eksakts, asimptotisks, SPSS difference
 ---
 Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīgas definīcijas vai noklusējumus. Labā kolonna balstās uz SPSS dokumentāciju [@spssdocs]. Salīdziniet vienādu ar vienādu:
@@ -15,6 +15,8 @@ Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīga
 | Atkārtoti mērījumi | Grīnhausa–Geisera korekcija | Rinda *Greenhouse-Geisser* |
 | Spīrmena ρ | *p* ar permutācijām līdz 500 gadījumiem | SPSS lieto tuvinājumu; to piedāvā arī *Korelācijas: viens mainīgais ar vairākiem* |
 | 2 × 2 tabula | Pīrsona χ² bez korekcijas | *Pearson Chi-Square*, nevis *Continuity Correction* |
+| Maknemara tests | *p* no binomiālā sadalījuma jebkuram izmaiņu skaitam | *2 Related Samples* to lieto tikai tad, ja mainījās mazāk nekā 25 cilvēki; šeit var izvēlēties χ² |
+| Viena vai divas procentu vērtības | Vilsona un Ņūkomba intervāls | *Proportions* piedāvā vairākus: izvēlieties *Wilson Score* un *Newcombe* |
 | Kvartiles | Lineāra interpolācija (7. tips) [@hyndman1996] | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |
 | Makdonalda ω | Maksimālā ticamība uz korelācijām | Cits novērtētājs; otrais cipars aiz komata var atšķirties |
 | EFA | Faktoru skaitu izvēlaties jūs | Iestatiet to pašu metodi, skaitu un rotāciju; zīmes var būt pretējas |

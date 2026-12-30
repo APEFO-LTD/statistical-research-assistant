@@ -322,9 +322,11 @@ class PackExperimentTests(unittest.TestCase):
                             "import_module", "OnFirstUse"):
                     named.add(node.args[0].value)
         self.assertIn("chart_studio", named, "one that no import statement names")
-        listed = set(re.findall(r"--hidden-import (\w+)", self.TEXT))
+        listed = set(re.findall(r"--hidden-import ([\w.]+)", self.TEXT))
         self.assertEqual(named - listed, set())
-        self.assertEqual([name for name in listed if not (ROOT / f"{name}.py").is_file()], [])
+        # A module of the program is a file beside the others; SciPy's are named with a dot.
+        self.assertEqual([name for name in listed
+                          if "." not in name and not (ROOT / f"{name}.py").is_file()], [])
 
     def test_folders_the_program_reads(self):
         for folder in ("brand", "bundled_ocr", "examples", "handbook"):

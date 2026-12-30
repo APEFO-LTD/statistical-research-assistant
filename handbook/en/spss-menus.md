@@ -13,7 +13,11 @@ The left column has the English menu commands of SPSS [@spssdocs].
 | Frequencies, Descriptives | *Descriptive statistics*, one variable or many |
 | Explore | *Explore distributions* |
 | Multiple Response → Define Variable Sets, Frequencies | *Data → Several answers* and *Questions with several answers* |
+| Multiple Response → Crosstabs | The same, *Also for each group of*; a test of the groups if you choose one |
 | Crosstabs with chi-square | *Chi-square test of independence* |
+| One-Sample T Test | *One sample against a known value*, *t* |
+| One-Sample Proportions | *One proportion* |
+| Independent-Samples Proportions | *Two independent proportions* |
 | Independent-Samples T Test | *Two independent groups*, Welch’s *t* |
 | Paired-Samples T Test | *Two paired measurements* |
 | One-Way ANOVA with post hoc tests | *Three or more groups* and its pairwise comparisons |
@@ -23,7 +27,10 @@ The left column has the English menu commands of SPSS [@spssdocs].
 | Nonparametric: K Independent Samples | *Three or more groups*, Kruskal–Wallis |
 | Nonparametric: 2 Related Samples | *Two paired measurements*, Wilcoxon |
 | Nonparametric: K Related Samples | *Three or more repeated measurements*, Friedman |
+| Nonparametric: Chi-Square | *Distribution against an expected one* |
+| Nonparametric: 2 Related Samples, McNemar | *Change of a share in the same people* |
 | Correlate → Bivariate | *Correlation*, or a table of many correlations |
+| Correlate → Partial | *Partial correlation* |
 | Regression → Linear | *Linear regression*; with categories *Linear model with categorical covariates* |
 | Regression → Binary Logistic | *Binary logistic regression*, quantitative predictors |
 | Dimension Reduction → Factor | *Exploratory factor / component analysis* |
@@ -35,8 +42,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 
 - Select Cases, Split File and Weight Cases: prepare the subset before you open the file.
 - Factorial ANOVA with several between-subjects factors, MANOVA, mixed designs and mixed models.
-- Partial correlation, McNemar’s test and the one-sample tests.
-- Multiple Response → Crosstabs: compare the groups one answer at a time.
+- Tests of more than two categories in the same people, such as McNemar–Bowker and Cochran’s *Q*.
 - Ordinal and multinomial regression, survival analysis, cluster analysis.
 - Syntax and macros.
 

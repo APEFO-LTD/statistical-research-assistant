@@ -35,6 +35,6 @@ Do students of three faculties study a different number of hours a week? The *Ha
 ## How to read it
 
 - *F* and *p* speak about all groups together. They do not say which groups differ.
-- η² is the share of the variance that lies between the groups, here {{anova.eta2}}.
+- η² is the share of the variance that lies between the groups, here {{anova.eta2}}. The usual interval of η² assumes equal variances, so the program gives it with the classical ANOVA only; there it runs from {{eta.value_low}} to {{eta.value_high}} [@steiger2004].
 - The pairwise *p*-values are already corrected. Do not correct them again.
 - An overall test can be significant although no single pair is, and the other way round. Report what you found.

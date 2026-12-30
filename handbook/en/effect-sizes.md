@@ -15,14 +15,21 @@ A *p*-value says whether an effect was noticed. An effect size says how big it i
 | Wilcoxon | Matched-pairs rank-biserial *r* | Rises against falls, by rank |
 | Repeated-measures ANOVA, ANCOVA | Partial η² | Share after other sources are removed |
 | Friedman | Kendall’s *W* | Agreement of the people about the order, 0 to 1 |
-| Correlation | *r*, ρ, τ | The coefficient is the effect size |
+| One sample, *t* test | Cohen’s *d* | Distance of the mean from the reference value in standard deviations |
+| Correlation, partial correlation | *r*, ρ, τ | The coefficient is the effect size |
 | Chi-square | Cramér’s *V* | Strength of association, 0 to 1 |
+| Goodness of fit | Cohen’s *w* | Distance of the shares from the expected ones; 0 means none |
+| Two shares, McNemar | Difference in percentage points; ratio; odds ratio | See [Percentages: one share, or two groups](proportions.md) |
 | Regression | *B*, *R*² | Change per unit; explained variance |
 | Logistic regression | Odds ratio | Factor by which the odds change |
 
 η² and partial η² are different quantities. Name the one you report.
 
 Take the same care after Kruskal–Wallis. Textbooks also use ε² for another formula, *H* / (*N* − 1), which gives a slightly larger value. Give the formula together with the number.
+
+## How sure is it?
+
+An effect size is an estimate too. A *g* of 0.40 from 40 people can stand for hardly anything or for a large difference, and only the interval shows it. For the exam marks of the *Handbook study*, *g* = {{welch.g}} with a 95% CI from {{welch.g_low}} to {{welch.g_high}}. Each interval here has a method of its own; the table is in [Confidence intervals](confidence-intervals.md).
 
 ## Is it large?
 

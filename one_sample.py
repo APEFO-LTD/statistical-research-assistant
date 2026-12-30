@@ -13,9 +13,12 @@ Three tests that answer three questions. None replaces another by itself:
   ranks a sign, up to 400 values, and by the normal approximation with the
   correction for ties beyond. Its estimate is the pseudomedian of Hodges and
   Lehmann with the interval of the test turned round.
-* **Sign test**: is the reference value the median? It only counts who is
-  above and who is below, so an order is enough. Exact binomial p. Its
-  estimate is the median with its exact interval from the ordered values.
+* **Sign test**: are values above and below the reference value equally
+  likely, as they are around a median? It only counts who is above and who is
+  below, so an order is enough. Exact binomial p. Its estimate is the median
+  with its exact interval from the ordered values. Where many values equal the
+  reference, the test can be significant while the median is that very value:
+  the sentence says what was tested, more above than below.
 
 The alternative is the researcher's: *different*, *greater* or *less*. The
 intervals are two-sided 95 % intervals in every case; with a one-sided test
@@ -321,7 +324,8 @@ def _sign(values, variable, reference, alternative) -> dict:
               ((str(above), str(below), str(equal), f"{100 * above / n:.1f}",
                 f"[{100 * limits[0]:.1f}, {100 * limits[1]:.1f}]", _p_cell(p)),))]
     notes = ["The test counts how many values are above and how many below the reference value. It "
-             "asks whether the reference value is the median and needs no more than an order.",
+             "asks whether both are equally likely, as they are around a median, and needs no more "
+             "than an order.",
              "It uses less of the data than the other two tests, so it finds a difference less "
              "easily."]
     if equal:
@@ -377,8 +381,10 @@ def sentences(result) -> list[str]:
             ("mean", False): f"At the .05 level the mean of {name} is lower than {reference}.",
             ("centre", True): f"At the .05 level the values of {name} tend to be higher than {reference}.",
             ("centre", False): f"At the .05 level the values of {name} tend to be lower than {reference}.",
-            ("median", True): f"At the .05 level the median of {name} is higher than {reference}.",
-            ("median", False): f"At the .05 level the median of {name} is lower than {reference}.",
+            ("median", True): f"At the .05 level more values of {name} are above {reference} than "
+                              "below it.",
+            ("median", False): f"At the .05 level more values of {name} are below {reference} than "
+                               "above it.",
         }[thing, sign > 0])
     else:
         found.append("The test is not significant at .05. This does not show that the reference value "

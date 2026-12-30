@@ -13,7 +13,11 @@ keywords: меню SPSS, Analyze, Transform, Data, Graphs, соответств�
 | Frequencies, Descriptives | *Описательная статистика*, одна переменная или много |
 | Explore | *Изучение распределений* |
 | Multiple Response → Define Variable Sets, Frequencies | *Данные → Несколько ответов* и *Вопросы с несколькими ответами* |
+| Multiple Response → Crosstabs | Там же, *Также для каждой группы по*; с критерием для групп, если выбрать его |
 | Crosstabs с хи-квадрат | *Критерий независимости хи-квадрат* |
+| One-Sample T Test | *Одна выборка относительно известного значения*, *t* |
+| One-Sample Proportions | *Одна доля* |
+| Independent-Samples Proportions | *Две независимые доли* |
 | Independent-Samples T Test | *Две независимые группы*, *t* Уэлча |
 | Paired-Samples T Test | *Два связанных измерения* |
 | One-Way ANOVA с post hoc | *Три или более группы* и его попарные сравнения |
@@ -23,7 +27,10 @@ keywords: меню SPSS, Analyze, Transform, Data, Graphs, соответств�
 | Nonparametric: K Independent Samples | *Три или более группы*, критерий Краскела–Уоллиса |
 | Nonparametric: 2 Related Samples | *Два связанных измерения*, критерий Уилкоксона |
 | Nonparametric: K Related Samples | *Три или более повторных измерения*, критерий Фридмана |
-| Correlate → Bivariate | *Correlation* или таблица многих корреляций |
+| Nonparametric: Chi-Square | *Распределение относительно ожидаемого* |
+| Nonparametric: 2 Related Samples, McNemar | *Изменение доли у одних и тех же людей* |
+| Correlate → Bivariate | *Корреляция* или таблица многих корреляций |
+| Correlate → Partial | *Частная корреляция* |
 | Regression → Linear | *Линейная регрессия*; с категориями — *Линейная модель с категориальными ковариатами* |
 | Regression → Binary Logistic | *Бинарная логистическая регрессия*, количественные предикторы |
 | Dimension Reduction → Factor | *Поисковый факторный / компонентный анализ* |
@@ -35,8 +42,7 @@ keywords: меню SPSS, Analyze, Transform, Data, Graphs, соответств�
 
 - Select Cases, Split File и Weight Cases: подготовьте подвыборку до открытия файла.
 - Многофакторный ANOVA с несколькими межгрупповыми факторами, MANOVA, смешанные планы и смешанные модели.
-- Частная корреляция, критерий Макнемара и одновыборочные критерии.
-- Multiple Response → Crosstabs: сравнивайте группы по одному ответу.
+- Критерии для более чем двух категорий у одних и тех же людей, такие как McNemar–Bowker и *Q* Кокрена.
 - Порядковая и мультиномиальная регрессия, анализ дожития, кластерный анализ.
 - Синтаксис и макросы.
 

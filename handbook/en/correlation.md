@@ -31,8 +31,18 @@ Cohen [-@cohen1988] called .10 small, .30 medium and .50 large. He offered these
 
 *Correlations: one variable with several* and *Correlation matrix with CIs and adjusted p* run many correlations as one family and correct the *p*-values for their number; see [Many tests at once](multiple-tests.md).
 
+The matrix is the table that theses usually open with. The report writes it as a triangle with *n*, *M* and *SD* of every variable, because a correlation is hard to judge without them. Decide how missing answers are treated:
+
+- **Pairwise:** each correlation uses everyone who has both variables. No answer is wasted, but the correlations are about slightly different people, and their *n* differ.
+- **Listwise:** only people with every variable. All correlations have the same *n*, and it can be much smaller.
+
+In the *Handbook study* the correlations of `sleep_hours`, `study_hours`, `stress` and `exam_2` are from {{table.fewest}} to {{table.most}} people pairwise and from {{table.complete}} listwise. The table says which way was used and names the *n*. If the two ways give clearly different pictures, the answers may not be missing by chance: see [Missing data](missing-data.md).
+
+A program that takes the matrix as its input, for example for a factor analysis, needs the listwise one: a pairwise matrix can be impossible for any real group of people.
+
 ## What it does not say
 
 - Not which variable causes the other: see [Words that claim too much](causal-wording.md).
+- Not whether a third variable stands behind both. To hold one constant see [A correlation with other variables held constant](partial-correlation.md).
 - Not that a relation is absent when *r* is near 0: it may be curved.
 - Nothing about people outside the range you measured.

@@ -1,0 +1,1887 @@
+{
+ "samples": 1200,
+ "seed": 55,
+ "scenarios": [
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0,
+    8,
+    8
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.98,
+   "usual held": 0.924
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0,
+    12,
+    30
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.957,
+   "usual held": 0.943
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0,
+    40,
+    40
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.937,
+   "usual held": 0.932
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0.5,
+    8,
+    8
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.977,
+   "usual held": 0.915
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0.5,
+    12,
+    30
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "usual held": 0.938
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    0.5,
+    40,
+    40
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.951,
+   "usual held": 0.929
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    1.2,
+    8,
+    8
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 31,
+   "held": 0.98,
+   "usual held": 0.851
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    1.2,
+    12,
+    30
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.938,
+   "usual held": 0.873
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    1.2,
+    40,
+    40
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948,
+   "usual held": 0.892
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    2.0,
+    8,
+    8
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 194,
+   "held": 0.977,
+   "usual held": 0.837
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    2.0,
+    12,
+    30
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 15,
+   "held": 0.927,
+   "usual held": 0.759
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "normal",
+    2.0,
+    40,
+    40
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.941,
+   "usual held": 0.763
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0,
+    8,
+    8
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.976,
+   "usual held": 0.946
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0,
+    12,
+    30
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.96,
+   "usual held": 0.954
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0,
+    40,
+    40
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.952,
+   "usual held": 0.951
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0.5,
+    8,
+    8
+   ],
+   "true": 0.262,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.952,
+   "usual held": 0.92
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0.5,
+    12,
+    30
+   ],
+   "true": 0.262,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953,
+   "usual held": 0.936
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    0.5,
+    40,
+    40
+   ],
+   "true": 0.262,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.952,
+   "usual held": 0.943
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    1.2,
+    8,
+    8
+   ],
+   "true": 0.568,
+   "samples": 1200,
+   "without interval": 4,
+   "held": 0.954,
+   "usual held": 0.88
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    1.2,
+    12,
+    30
+   ],
+   "true": 0.568,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.947,
+   "usual held": 0.898
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    1.2,
+    40,
+    40
+   ],
+   "true": 0.568,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.945,
+   "usual held": 0.916
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    2.0,
+    8,
+    8
+   ],
+   "true": 0.779,
+   "samples": 1200,
+   "without interval": 84,
+   "held": 0.969,
+   "usual held": 0.839
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    2.0,
+    12,
+    30
+   ],
+   "true": 0.779,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.964,
+   "usual held": 0.85
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "five answers",
+    2.0,
+    40,
+    40
+   ],
+   "true": 0.779,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.958,
+   "usual held": 0.832
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0,
+    8,
+    8
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.968,
+   "usual held": 0.916
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0,
+    12,
+    30
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.955,
+   "usual held": 0.938
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0,
+    40,
+    40
+   ],
+   "true": 0.0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.949,
+   "usual held": 0.94
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0.5,
+    8,
+    8
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.972,
+   "usual held": 0.917
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0.5,
+    12,
+    30
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.958,
+   "usual held": 0.922
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    0.5,
+    40,
+    40
+   ],
+   "true": 0.276,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.952,
+   "usual held": 0.936
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    1.2,
+    8,
+    8
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 18,
+   "held": 0.978,
+   "usual held": 0.864
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    1.2,
+    12,
+    30
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.959,
+   "usual held": 0.882
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    1.2,
+    40,
+    40
+   ],
+   "true": 0.604,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956,
+   "usual held": 0.895
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    2.0,
+    8,
+    8
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 176,
+   "held": 0.973,
+   "usual held": 0.824
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    2.0,
+    12,
+    30
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 7,
+   "held": 0.946,
+   "usual held": 0.758
+  },
+  {
+   "effect": "rank-biserial r, two groups",
+   "scenario": [
+    "lognormal",
+    2.0,
+    40,
+    40
+   ],
+   "true": 0.843,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953,
+   "usual held": 0.759
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0,
+    10
+   ],
+   "true": 0.003,
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.977,
+   "usual held": 0.931
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0,
+    25
+   ],
+   "true": -0.004,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "usual held": 0.934
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0,
+    60
+   ],
+   "true": 0.004,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "usual held": 0.951
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.4,
+    10
+   ],
+   "true": 0.421,
+   "samples": 1200,
+   "without interval": 13,
+   "held": 0.971,
+   "usual held": 0.885
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.4,
+    25
+   ],
+   "true": 0.429,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956,
+   "usual held": 0.913
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.4,
+    60
+   ],
+   "true": 0.42,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956,
+   "usual held": 0.919
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.9,
+    10
+   ],
+   "true": 0.782,
+   "samples": 1200,
+   "without interval": 174,
+   "held": 0.977,
+   "usual held": 0.864
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.9,
+    25
+   ],
+   "true": 0.804,
+   "samples": 1200,
+   "without interval": 8,
+   "held": 0.935,
+   "usual held": 0.81
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "normal",
+    0.9,
+    60
+   ],
+   "true": 0.808,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.937,
+   "usual held": 0.812
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0,
+    10
+   ],
+   "true": 0.01,
+   "samples": 1200,
+   "without interval": 29,
+   "held": 0.967,
+   "usual held": 0.915
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0,
+    25
+   ],
+   "true": -0.019,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "usual held": 0.945
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0,
+    60
+   ],
+   "true": -0.026,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953,
+   "usual held": 0.948
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.4,
+    10
+   ],
+   "true": 0.478,
+   "samples": 1199,
+   "without interval": 98,
+   "held": 0.975,
+   "usual held": 0.933
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.4,
+    25
+   ],
+   "true": 0.472,
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.952,
+   "usual held": 0.896
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.4,
+    60
+   ],
+   "true": 0.475,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.958,
+   "usual held": 0.927
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.9,
+    10
+   ],
+   "true": 0.835,
+   "samples": 1200,
+   "without interval": 363,
+   "held": 0.964,
+   "usual held": 0.931
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.9,
+    25
+   ],
+   "true": 0.842,
+   "samples": 1200,
+   "without interval": 70,
+   "held": 0.954,
+   "usual held": 0.779
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "rounded",
+    0.9,
+    60
+   ],
+   "true": 0.828,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.943,
+   "usual held": 0.791
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0,
+    10
+   ],
+   "true": -0.189,
+   "samples": 1200,
+   "without interval": 10,
+   "held": 0.953,
+   "usual held": 0.906
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0,
+    25
+   ],
+   "true": -0.184,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.959,
+   "usual held": 0.921
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0,
+    60
+   ],
+   "true": -0.172,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.959,
+   "usual held": 0.928
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.4,
+    10
+   ],
+   "true": 0.312,
+   "samples": 1200,
+   "without interval": 5,
+   "held": 0.982,
+   "usual held": 0.915
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.4,
+    25
+   ],
+   "true": 0.331,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.967,
+   "usual held": 0.933
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.4,
+    60
+   ],
+   "true": 0.337,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953,
+   "usual held": 0.94
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.9,
+    10
+   ],
+   "true": 0.964,
+   "samples": 1200,
+   "without interval": 419,
+   "held": 0.904,
+   "usual held": 0.794
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.9,
+    25
+   ],
+   "true": 0.971,
+   "samples": 1200,
+   "without interval": 97,
+   "held": 0.91,
+   "usual held": 0.68
+  },
+  {
+   "effect": "rank-biserial r, signed ranks",
+   "scenario": [
+    "skewed",
+    0.9,
+    60
+   ],
+   "true": 0.967,
+   "samples": 1200,
+   "without interval": 5,
+   "held": 0.931,
+   "usual held": 0.618
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0,
+    10,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.943
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0,
+    15,
+    40
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.945
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0,
+    60,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.943
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0.5,
+    10,
+    10
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.943
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0.5,
+    15,
+    40
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    0.5,
+    60,
+    60
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.954
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    1.2,
+    10,
+    10
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.955
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    1.2,
+    15,
+    40
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.959
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "equal SDs",
+    1.2,
+    60,
+    60
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.951
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0,
+    10,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0,
+    15,
+    40
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.861
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0,
+    60,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0.5,
+    10,
+    10
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.934
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0.5,
+    15,
+    40
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.849
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    0.5,
+    60,
+    60
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.936
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    1.2,
+    10,
+    10
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.926
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    1.2,
+    15,
+    40
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.865
+  },
+  {
+   "effect": "Hedges' g",
+   "scenario": [
+    "SD twice as large",
+    1.2,
+    60,
+    60
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.945
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0,
+    30
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.947
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0,
+    100
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.95
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0.5,
+    10
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.947
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0.5,
+    30
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.946
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    0.5,
+    100
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.95
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    1.2,
+    10
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.957
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    1.2,
+    30
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.961
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "normal",
+    1.2,
+    100
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.915
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0,
+    30
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.924
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0,
+    100
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0.5,
+    10
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.975
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0.5,
+    30
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.994
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    0.5,
+    100
+   ],
+   "true": 0.5,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.998
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    1.2,
+    10
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.991
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    1.2,
+    30
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.986
+  },
+  {
+   "effect": "Cohen's d of one sample and dz",
+   "scenario": [
+    "exponential",
+    1.2,
+    100
+   ],
+   "true": 1.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.971
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 27,
+   "held": 0.965
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0,
+    40
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 22,
+   "held": 0.978
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0.06,
+    10
+   ],
+   "true": 0.06,
+   "samples": 1200,
+   "without interval": 12,
+   "held": 0.964
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0.06,
+    40
+   ],
+   "true": 0.06,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.961
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0.2,
+    10
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "equal variances",
+    0.2,
+    40
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.956
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0,
+    10
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 32,
+   "held": 0.967
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0,
+    40
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 34,
+   "held": 0.96
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0.06,
+    10
+   ],
+   "true": 0.06,
+   "samples": 1200,
+   "without interval": 9,
+   "held": 0.955
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0.06,
+    40
+   ],
+   "true": 0.06,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.947
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0.2,
+    10
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.942
+  },
+  {
+   "effect": "eta squared, three groups",
+   "scenario": [
+    "unequal variances",
+    0.2,
+    40
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.95
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 50,
+   "held": 0.974
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0,
+    200
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 49,
+   "held": 0.975
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0,
+    800
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 32,
+   "held": 0.966
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.1,
+    60
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 48,
+   "held": 0.966
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.1,
+    200
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 13,
+   "held": 0.972
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.1,
+    800
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.948
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.3,
+    60
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.959
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.3,
+    200
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.954
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    2,
+    0.3,
+    800
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 32,
+   "held": 0.978
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0,
+    200
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 29,
+   "held": 0.968
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0,
+    800
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 35,
+   "held": 0.969
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.1,
+    60
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 18,
+   "held": 0.961
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.1,
+    200
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.949
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.1,
+    800
+   ],
+   "true": 0.1,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.951
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.3,
+    60
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.935
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.3,
+    200
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.938
+  },
+  {
+   "effect": "Cramér's V",
+   "scenario": [
+    3,
+    0.3,
+    800
+   ],
+   "true": 0.3,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.935
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 20,
+   "held": 0.977
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0,
+    200
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 31,
+   "held": 0.967
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0,
+    800
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 27,
+   "held": 0.977
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.2,
+    60
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 8,
+   "held": 0.956
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.2,
+    200
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.96
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.2,
+    800
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.946
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.4,
+    60
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.968
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.4,
+    200
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.961
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "equal shares",
+    0.4,
+    800
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.968
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0,
+    60
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 22,
+   "held": 0.978
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0,
+    200
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 25,
+   "held": 0.986
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0,
+    800
+   ],
+   "true": 0,
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.975
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.2,
+    60
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 4,
+   "held": 0.977
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.2,
+    200
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.965
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.2,
+    800
+   ],
+   "true": 0.2,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.96
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.4,
+    60
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.986
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.4,
+    200
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.983
+  },
+  {
+   "effect": "Cohen's w",
+   "scenario": [
+    "unequal shares",
+    0.4,
+    800
+   ],
+   "true": 0.4,
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.983
+  }
+ ]
+}

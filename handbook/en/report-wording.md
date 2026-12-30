@@ -9,7 +9,10 @@ Write the finding first, in words, and then the numbers that support it. The art
 |---|---|
 | Descriptive statistics | *M* = …, *SD* = …, *n* = … (or *Mdn* = …, quartiles … and …) |
 | [Correlation](correlation.md) | *r* = …, 95% CI […, …], *p* = …, *N* = … |
-| [Welch’s *t* test](two-groups.md) | *t*(*df*) = …, *p* = …, mean difference …, 95% CI […, …], Hedges’ *g* = … |
+| [Partial correlation](partial-correlation.md) | *r*(*df*) = …, 95% CI […, …], *p* = …; the control variables; the plain *r* |
+| [One-sample *t* test](one-sample.md) | the reference value; *t*(*df*) = …, *p* = …, mean difference …, 95% CI […, …], *d* = … |
+| [Sign test](one-sample.md) | how many above, below and equal; *p* = …, *Mdn* = … |
+| [Welch’s *t* test](two-groups.md) | *t*(*df*) = …, *p* = …, mean difference …, 95% CI […, …], Hedges’ *g* = …, 95% CI […, …] |
 | [Mann–Whitney](two-groups.md) | *U* = …, *p* = …, medians … and …, rank-biserial *r* = … |
 | [Welch’s ANOVA](several-groups.md) | *F*(*df*1, *df*2) = …, *p* = …, η² = …; pairs: Games–Howell *p* = … |
 | [Kruskal–Wallis](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, η²H = … and its [formula](effect-sizes.md); pairs: Dunn–Holm *p* = … |
@@ -18,6 +21,10 @@ Write the finding first, in words, and then the numbers that support it. The art
 | [Repeated-measures ANOVA](repeated-measures.md) | *F*(*df*1, *df*2) = …, *p* = … (Greenhouse–Geisser, ε = …), partial η² = … |
 | [Friedman](repeated-measures.md) | χ²(*df*, *N* = …) = …, *p* = …, Kendall’s *W* = … |
 | [Chi-square](chi-square.md) | percentages; χ²(*df*, *N* = …) = …, *p* = …, Cramér’s *V* = … |
+| [Goodness of fit](goodness-of-fit.md) | the expected shares and their source; χ²(*df*, *N* = …) = …, *p* = …, *w* = … |
+| [One share](proportions.md) | … of … (…%), 95% CI […, …]; against a known share: exact *p* = … |
+| [Two shares](proportions.md) | both percentages; difference … percentage points, 95% CI […, …], *p* = … |
+| [McNemar’s test](change-of-share.md) | both percentages; how many changed each way; difference …, 95% CI […, …], *p* = … |
 | [Linear regression](linear-regression.md) | *R*² = …, *F*(*df*1, *df*2) = …, *p* = …; per predictor *B* = …, 95% CI […, …], *p* = … |
 | [Logistic regression](logistic-regression.md) | OR = …, 95% CI […, …], *p* = …; model χ²(*df*) = …, *p* = … |
 | [ANCOVA](ancova.md) | adjusted means; *F*(*df*1, *df*2) = …, *p* = …, partial η² = … |

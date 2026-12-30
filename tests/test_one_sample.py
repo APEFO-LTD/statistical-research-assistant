@@ -149,12 +149,23 @@ class ResultTests(unittest.TestCase):
 
     def test_the_direction_is_the_one_of_the_estimate(self):
         high, low = [6, 7, 5, 8, 7, 6, 9, 7, 6, 8], [2, 1, 3, 2, 1, 2, 3, 1, 2, 2]
-        for method, word in (("t", "mean"), ("wilcoxon", "values"), ("sign", "median")):
+        for method, word in (("t", "the mean of score is {} than 4"),
+                             ("wilcoxon", "the values of score tend to be {} than 4")):
             for values, side in ((high, "higher"), (low, "lower")):
                 last = one.sentences(run(values, method, 4))[-1]
                 with self.subTest(method=method, side=side):
-                    self.assertIn(word, last)
-                    self.assertIn(side, last)
+                    self.assertIn(word.format(side), last)
+        for values, side in ((high, "above 4 than below it"), (low, "below 4 than above it")):
+            self.assertIn(f"more values of score are {side}.",
+                          one.sentences(run(values, "sign", 4))[-1])
+
+    def test_a_significant_sign_test_does_not_claim_another_median(self):
+        """Most people are exactly at the reference value, and it is the median."""
+        result = run([4] * 30 + [5] * 14 + [3] * 2, "sign", 4)
+        self.assertEqual(result.quantity("median").value, 4)
+        self.assertLess(result.quantity("share").p, 0.05)
+        self.assertEqual(one.sentences(result)[-1],
+                         "At the .05 level more values of score are above 4 than below it.")
 
     def test_zeros_are_named_and_left_out_of_the_ranks_only(self):
         result = run([3, 3, 3, 4, 5, 5, 2, 4, 4, 1], "wilcoxon", 3)

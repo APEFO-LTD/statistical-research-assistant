@@ -58,7 +58,7 @@ Everyone in the table is in exactly one group:
 | Base | Everyone who answered (default), everyone who selected at least one answer, or everyone who was asked. The result names it and gives its size |
 | Interval | Wilson's score interval (1927) for each percentage of respondents, individual, 95% |
 
-No answers are compared with each other and no *p* is calculated: the answers of one person are not independent, so the usual χ² test on these counts would be wrong (Bilder & Loughin, 2004). A single answer is an ordinary variable with two values and can be compared between groups as such.
+No answers are compared with each other: the answers of one person are not independent, so the usual χ² test on these counts would be wrong (Bilder & Loughin, 2004). Groups of people can be compared, by tests that count people and not answers (below, D55).
 
 **SPSS counts otherwise by default.** `MULT RESPONSE` treats a person without any counted value in a dichotomy group as missing, and a person with some empty cells as answered. To get the same numbers choose *Everyone who selected at least one answer (as SPSS)* and let the empty cells mean *not selected*.
 
@@ -69,7 +69,7 @@ With a variable that divides the people (its level confirmed as nominal or ordin
 - **Its own respondents are the base** of a group's percentages. The first row of the table has their number, and the last column has everyone, as in the first table.
 - **Percentages side by side** for up to 6 groups; a second table has every number with its interval, for any number of groups. The figure has a point with its interval for each group, told apart by its mark and not by colour alone.
 - **What has to be known is said:** how many people have no group (they are counted among all), groups with fewer than 10 respondents, where one person is more than 10 percentage points, and groups without anyone in the base.
-- **Nothing is tested.** The answers of one person are not independent, so an ordinary chi-square test over the whole question is not valid. Tests for it are a later milestone (`ROADMAP.md`). One answer can be compared as a variable with two values.
+- **Nothing is tested unless it is asked for.** *Comparison of the groups* is *Describe only* at first. Since D55 there are two tests, both of people: each answer by its own χ² with adjusted *p*-values, and the whole question by the sum of these χ² with the Rao–Scott correction or by permutations. Definitions, references and limits: `docs/STATISTICAL_EXPANSION.md`.
 
 A result without groups is what it was before, number for number. Each group is checked against a count of its rows alone, on 60 random tables and for every base (`tests/test_response_sets.py`), and on Windows against the driver's own count.
 

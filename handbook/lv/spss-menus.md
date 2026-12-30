@@ -13,7 +13,11 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 | Frequencies, Descriptives | *Aprakstošā statistika*, viens mainīgais vai daudzi |
 | Explore | *Sadalījuma izpēte* |
 | Multiple Response → Define Variable Sets, Frequencies | *Dati → Vairākas atbildes* un *Jautājumi ar vairākām atbildēm* |
+| Multiple Response → Crosstabs | Turpat, *Arī katrai grupai pēc*; ar grupu testu, ja to izvēlaties |
 | Crosstabs ar hī kvadrātu | *Hī kvadrāta neatkarības tests* |
+| One-Sample T Test | *Viena izlase pret zināmu vērtību*, *t* |
+| One-Sample Proportions | *Viena daļa* |
+| Independent-Samples Proportions | *Divas neatkarīgas daļas* |
 | Independent-Samples T Test | *Divas neatkarīgas grupas*, Velča *t* |
 | Paired-Samples T Test | *Divi saistīti mērījumi* |
 | One-Way ANOVA ar post hoc testiem | *Trīs vai vairākas grupas* un tās pāru salīdzinājumi |
@@ -23,7 +27,10 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 | Nonparametric: K Independent Samples | *Trīs vai vairākas grupas*, Kraskela–Volisa tests |
 | Nonparametric: 2 Related Samples | *Divi saistīti mērījumi*, Vilkoksona tests |
 | Nonparametric: K Related Samples | *Trīs vai vairāki atkārtoti mērījumi*, Frīdmana tests |
-| Correlate → Bivariate | *Correlation* vai daudzu korelāciju tabula |
+| Nonparametric: Chi-Square | *Sadalījums pret sagaidāmo* |
+| Nonparametric: 2 Related Samples, McNemar | *Daļas izmaiņa tiem pašiem cilvēkiem* |
+| Correlate → Bivariate | *Korelācija* vai daudzu korelāciju tabula |
+| Correlate → Partial | *Parciālā korelācija* |
 | Regression → Linear | *Lineārā regresija*; ar kategorijām – *Lineārais modelis ar kategoriāliem kovariātiem* |
 | Regression → Binary Logistic | *Binārā loģistiskā regresija*, kvantitatīvi prediktori |
 | Dimension Reduction → Factor | *Izpētošā faktoru / komponentu analīze* |
@@ -35,8 +42,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 
 - Select Cases, Split File un Weight Cases: apakškopu sagatavojiet pirms faila atvēršanas.
 - Daudzfaktoru ANOVA ar vairākiem starpgrupu faktoriem, MANOVA, jauktie plānojumi un jauktie modeļi.
-- Parciālā korelācija, McNemar tests un vienas izlases testi.
-- Multiple Response → Crosstabs: grupas salīdziniet pa vienai atbildei.
+- Testi vairāk nekā divām kategorijām tiem pašiem cilvēkiem, piemēram, McNemar–Bowker un Cochran *Q*.
 - Ordinālā un multinominālā regresija, izdzīvošanas analīze, klasteru analīze.
 - Sintakse un makro.
 

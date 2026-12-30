@@ -35,6 +35,6 @@ Vai trīs fakultāšu studenti nedēļā mācās atšķirīgu stundu skaitu? *Ro
 ## Kā to lasīt
 
 - *F* un *p* runā par visām grupām kopā. Tie nepasaka, kuras grupas atšķiras.
-- η² ir dispersijas daļa, kas ir starp grupām, šeit {{anova.eta2}}.
+- η² ir dispersijas daļa, kas ir starp grupām, šeit {{anova.eta2}}. Parastais η² intervāls pieņem vienādas dispersijas, tāpēc programma to dod tikai klasiskajai ANOVA; tur tas ir no {{eta.value_low}} līdz {{eta.value_high}} [@steiger2004].
 - Pāru *p* vērtības jau ir koriģētas. Nekoriģējiet tās vēlreiz.
 - Kopējais tests var būt nozīmīgs, kaut nav neviena nozīmīga pāra, un otrādi. Ziņojiet, ko atradāt.

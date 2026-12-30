@@ -18,13 +18,13 @@ What matters is the distribution of the differences, not of the two columns.
 - The differences can be put in order by size. On an ordinal answer scale this takes for granted that a step from 1 to 2 counts as much as a step from 4 to 5.
 - For a conclusion about the *median* change, the differences must be symmetrical. When they are lopsided, a small *p* can come from that shape alone, although the median change is zero. Look at the differences before you write about the median.
 
-The test is no remedy for a small sample: with few pairs neither test can show much. When only the direction of each change can be trusted, the right tool is the sign test, which this program does not have.
+The test is no remedy for a small sample: with few pairs neither test can show much. When only the direction of each change can be trusted, the right tool is the sign test. Put the differences into a column of their own and compare it with 0; see [One group against a known value](one-sample.md).
 
 ## Example
 
 Did the marks change between the first and the second exam? The *Handbook study*: `exam_1` and `exam_2`, paired *t* test.
 
-> The mean mark was {{paired.before|local}} in the first exam and {{paired.after|local}} in the second. The mean change of {{paired.change|local}} points was not statistically significant, 95% CI [{{paired.low|local}}, {{paired.high|local}}], *t*({{paired.df}}) = {{paired.t|local}}, *p* {{paired.p|local}}, *d*z = {{paired.dz|local}} (*N* = {{paired.n}}).
+> The mean mark was {{paired.before|local}} in the first exam and {{paired.after|local}} in the second. The mean change of {{paired.change|local}} points was not statistically significant, 95% CI [{{paired.low|local}}, {{paired.high|local}}], *t*({{paired.df}}) = {{paired.t|local}}, *p* {{paired.p|local}}, *d*z = {{paired.dz|local}}, 95% CI [{{paired.dz_low|local}}, {{paired.dz_high|local}}] (*N* = {{paired.n}}).
 
 ## How to read it
 
@@ -32,7 +32,9 @@ Did the marks change between the first and the second exam? The *Handbook study*
 - The interval includes 0, so the data fit no change at all. They also fit a rise of {{paired.high}} points. *Not significant* does not mean *no change*; see [When the result is not significant](no-effect.md).
 - *d*z divides the mean change by the standard deviation of the changes [@effect]. It cannot be compared with the *g* of two independent groups.
 
-For the Wilcoxon test report *W*, *p*, both medians and the rank-biserial *r* [@kerby2014]: *W* = {{wilcoxon.w}}, *p* {{wilcoxon.p}}, *r* = {{wilcoxon.r}} for the same marks.
+For the Wilcoxon test report *W*, *p*, both medians and the rank-biserial *r* [@kerby2014]: *W* = {{wilcoxon.w}}, *p* {{wilcoxon.p}}, *r* = {{wilcoxon.r}}, 95% CI [{{wilcoxon.r_low}}, {{wilcoxon.r_high}}] for the same marks.
+
+When the outcome is a yes or a no, neither test fits: see [A yes or no before and after](change-of-share.md).
 
 > [!WARNING]
 > A change from before to after has many possible reasons: practice, time, an easier exam. Without a comparison group you cannot say that your intervention caused it.

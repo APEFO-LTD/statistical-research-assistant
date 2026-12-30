@@ -192,12 +192,31 @@ class OwnNumbersTests(unittest.TestCase):
                  "ancova": [53, 51, 52], "batch_groups": [54, 52, 54, 53, 51, 52]}
         for method, expected in sizes.items():
             self.assertEqual(rp.group_sizes(entry(method)), expected, method)
-        for method in ("correlation", "regression", "paired", "chi", "matrix"):
+        for method in ("correlation", "regression", "paired", "chi", "matrix", "one_sample",
+                       "mcnemar", "goodness_of_fit"):
             self.assertEqual(rp.group_sizes(entry(method)), [], method)
+
+    def test_two_shares_and_a_tested_question_have_groups_too(self):
+        """docs D55: the groups of the new comparisons, and one question that is
+        only described compares nobody."""
+        shares = entry("two_proportions")
+        self.assertEqual(rp.group_sizes(shares), [n for _, n in shares.run.result.inputs["counts"]])
+        tested = next(job for job in every_job()
+                      if job[0] == "multiple_response" and job[2].get("compare", "none") != "none")
+        told = next(job for job in every_job()
+                    if job[0] == "multiple_response" and job[2].get("compare", "none") == "none")
+        made = [entry("multiple_response", roles=r, options=o, run=run) for _, r, o, run in (tested, told)]
+        base = sum(rp.group_sizes(made[0]))
+        self.assertEqual(base, next(q.value for q in made[0].run.result.diagnostics
+                                    if q.key == "answered"))
+        self.assertEqual(rp.group_sizes(made[1]), [])
+        found = beside(BACHELOR, "sample", made)
+        self.assertEqual(found["group"][0]["n"], min(rp.group_sizes(made[0])))
 
     def test_the_samples(self):
         for method, expected in (("correlation", [156]), ("regression", [156]), ("matrix", []),
                                  ("batch_correlation", [160, 156]),
+                                 ("partial_correlation", [156]),
                                  ("correlation_table", [156, 160, 160, 156, 156, 160])):
             self.assertEqual(rp.sample_sizes(entry(method)), expected, method)
 

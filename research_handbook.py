@@ -233,10 +233,10 @@ def author_year(label: str) -> tuple[str, str]:
     """Whom and which year an APA entry names, as a text cites it: ("Welch",
     "1947"), ("Shapiro & Wilk", "1965"), ("Delacre et al.", "2017"); a group
     or an undated work by its name."""
-    found = re.match(r"^(.{3,200}?)\.? \((\d{4}|n\.d\.)[^)]*\)", label)
+    found = re.match(r"^(.{3,200}?)\.? \((\d{4}[a-z]?|n\.d\.)[^)]*\)", label)
     if not found:
         return label.split(". ", 1)[0].rstrip("."), "n.d."
-    people = re.split(r",? & |(?<=\.), ", found.group(1))
+    people = re.split(r",? & |(?<=\.), ", re.sub(r", (?:[JS]r\.|I{2,3}|IV)(?=,| &|$)", "", found.group(1)))
     names = [person.split(",", 1)[0].strip() for person in people]
     return (f"{names[0]} et al." if len(names) > 2 else " & ".join(names)), found.group(2)
 
@@ -590,6 +590,29 @@ def all_sources(folder: Path = FOLDER) -> dict[str, Source]:
         if key in found:
             raise HandbookError(f"handbook/references.json: {key} is already in statistical_guide")
         add(key, *entry)
+    return _lettered(found)
+
+
+def _lettered(sources: dict[str, Source]) -> dict[str, Source]:
+    """Works of the same people in the same year as 1998a and 1998b, in the
+    order of their titles (APA 7, 8.19 and 9.47)."""
+    alike: dict[str, list[str]] = {}
+    for key, source in sources.items():
+        year = re.match(r"^.{3,200}? \(\d{4}\)", source.label)
+        if year:
+            alike.setdefault(year.group(0), []).append(key)
+    found = dict(sources)
+    for head, keys in alike.items():
+        if len(keys) < 2:
+            continue
+        for letter, key in zip("abcdefgh", sorted(keys, key=lambda k: sources[k].label.casefold())):
+            old, year = sources[key], head[-5:-1]
+            first, rest = old.spans[0], old.spans[1:]
+            found[key] = replace(
+                old, label=old.label.replace(f"({year})", f"({year}{letter})", 1),
+                spans=(replace(first, text=first.text.replace(f"({year})", f"({year}{letter})", 1)),
+                       *rest),
+                cited=re.sub(rf"{year}$", f"{year}{letter}", old.cited))
     return found
 
 

@@ -15,14 +15,21 @@ keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon 
 | Vilkoksona tests | Pāru rangu biseriālais *r* | Pieaugumi pret kritumiem pēc rangiem |
 | Atkārtotu mērījumu ANOVA, ANCOVA | Daļējais η² | Daļa, kad pārējie avoti atņemti |
 | Frīdmana tests | Kendala *W* | Cilvēku vienprātība par secību, 0 līdz 1 |
-| Korelācija | *r*, ρ, τ | Koeficients pats ir efekta lielums |
+| Viena izlase, *t* tests | Koena *d* | Vidējā attālums no atsauces vērtības standartnovirzēs |
+| Korelācija, parciālā korelācija | *r*, ρ, τ | Koeficients pats ir efekta lielums |
 | Hī kvadrāta tests | Kramēra *V* | Saistības ciešums, 0 līdz 1 |
+| Atbilstības tests | Koena *w* | Daļu attālums no sagaidāmajām; 0 nozīmē, ka tā nav |
+| Divas daļas, Maknemara tests | Starpība procentpunktos; attiecība; izredžu attiecība | Skat. [Procenti: viena daļa vai divas grupas](proportions.md) |
 | Regresija | *B*, *R*² | Izmaiņa uz vienu vienību; izskaidrotā dispersija |
 | Loģistiskā regresija | Izredžu attiecība | Cik reižu mainās izredzes |
 
 η² un daļējais η² ir dažādi lielumi. Nosauciet to, kuru norādāt.
 
 Tāda pati uzmanība vajadzīga pēc Kraskela–Volisa testa. Mācību grāmatās ar ε² apzīmē arī citu formulu, *H* / (*N* − 1), kas dod nedaudz lielāku vērtību. Kopā ar skaitli norādiet formulu.
+
+## Cik tas ir drošs?
+
+Arī efekta lielums ir novērtējums. *g* 0.40 no 40 cilvēkiem var nozīmēt gandrīz neko vai lielu atšķirību, un to parāda tikai intervāls. *Rokasgrāmatas pētījuma* eksāmena vērtējumiem *g* = {{welch.g}} ar 95% TI no {{welch.g_low}} līdz {{welch.g_high}}. Katram intervālam šeit ir sava metode; tabula ir rakstā [Ticamības intervāli](confidence-intervals.md).
 
 ## Vai tas ir liels?
 
