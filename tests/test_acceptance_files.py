@@ -20,6 +20,7 @@ from item_levels import numbers_text, shown_number  # noqa: E402
 from workspace_text import LABELS, T  # noqa: E402
 
 CHECKLIST = (ROOT / "docs" / "OWNER_ACCEPTANCE.md").read_text(encoding="utf-8")
+ANSWERS = ("Open-access journals",)              # an answer in the demonstration, no button
 
 
 class AcceptanceFilesTests(unittest.TestCase):
@@ -30,7 +31,8 @@ class AcceptanceFilesTests(unittest.TestCase):
         cls.read = {}
         cls.guides = {}
         for path in files.write(Path(cls.folder.name)):
-            if path.suffix == ".csv":           # data (D55): StatisticsTests
+            # Data (D55): StatisticsTests; 12 to 15 (D56B): GivenOutTests.
+            if path.suffix == ".csv" or path.name not in files.FILES:
                 continue
             if path.name[0] >= "6":             # requirements (D54), no questionnaire
                 cls.guides[path.name] = path.read_bytes()
@@ -102,8 +104,9 @@ class AcceptanceFilesTests(unittest.TestCase):
         self.assertGreaterEqual(len(store.read_document("8.pdf", data, ocr=True, ocr_language="lav").rules), 8)
 
     def test_the_checklist_names_every_file(self):
-        for name in files.FILES:
-            self.assertIn(name, CHECKLIST)
+        for name in (*files.FILES, *files.demo.files()):
+            named = name.split("/")[0].replace("_en.html", "_lv.html").replace("_ru.html", "_lv.html")
+            self.assertIn(named, CHECKLIST)
 
     def test_the_names_in_it_are_those_on_the_screen(self):
         shown = {re.sub(r"\s*\(?\{\w+\}\)?", "", text[0]).strip(" :") for text in T.values()} | {*LABELS}
@@ -111,7 +114,113 @@ class AcceptanceFilesTests(unittest.TestCase):
                  for name in piece.split(" → ")}
         named = {re.sub(r"\s*\(\d+\)$", "", name) for name in named}
         self.assertGreater(len(named), 25)
-        self.assertEqual(named - shown - {"n", "M", "SD", "2, 4", "p", "t", "d", "w", "r"}, set())
+        named = {re.sub(r"(^Add) \d+ |: \d+$", lambda m: f"{m[1] or ''}{' ' * bool(m[1])}", name) for name in named}
+        shown |= {re.sub(r"\s*\{\w+\}", "", text[0]).strip(" :") for text in T.values()}
+        self.assertEqual(named - shown - {"n", "M", "SD", "2, 4", "p", "t", "d", "w", "r"} - set(ANSWERS), set())
+
+
+class GivenOutTests(unittest.TestCase):
+    """Scenarios 43 to 51 (D56B): the demonstration in the program, from the
+    questionnaire's file to the analysis, with the numbers of the checklist."""
+
+    def row(self, number: int) -> str:
+        row, = re.findall(rf"^\| \*\*{number}\. .*$", CHECKLIST, re.M)
+        return row.replace("*", "")
+
+    def test_the_demonstration(self):
+        import asyncio
+        from types import SimpleNamespace
+        from unittest import mock
+
+        import numpy as np
+
+        import respondent_cases as cases
+        import secret_store
+        import survey_collection as sc
+        import survey_storage as store
+        from test_survey_keys import FakeStore
+        from workspace_harness import Workspace
+
+        demo, made = files.demo, files.demo.files()
+        patch = mock.patch.object(secret_store, "_BACKEND", FakeStore())
+        patch.start()
+        self.addCleanup(patch.stop)
+        ws = Workspace(1440)
+        self.addCleanup(ws.close)
+        app, page = ws.app, ws.app.pages["questionnaires"]
+        view = page.given_out
+        app.navigate("questionnaires")
+        page.files.open(made["12_demo_questionnaire.questionnaire.json"], "12_demo_questionnaire.questionnaire.json")
+        ws.click("qfile-open")
+        ws.click("q-publish")
+        for name in ("version", "scoring", "rights"):
+            ws.check(f"qfile-confirm-{name}")
+        ws.click("q-publish")
+        ws.click("q-publish-confirm")
+        survey, = store.list_surveys(app.survey_root)
+        self.assertEqual((survey.family, sc.content_fingerprint(survey)),
+                         (demo.IDENTITY, demo.collection().fingerprint))
+
+        def words(data):
+            return " ".join(str(c.value) for c in ws.controls(ws.find(data)) if getattr(c, "value", None))
+
+        def chosen(only="") -> dict:
+            asyncio.run(view.files_picked([
+                SimpleNamespace(name=name.split("/")[1], path=None, bytes=content) for name, content in made.items()
+                if name.startswith(demo.ANSWERS) and only in name]))
+            return view.report.numbers()
+
+        with self.subTest(number=44):
+            ws.click(f"give-out-{survey.survey_id}")
+            view.key_picked(SimpleNamespace(name="13_demo_key.key.json", path=None, bytes=made["13_demo_key.key.json"]))
+            self.assertIn(f"`{demo.PASSWORD}`", self.row(44))
+            ws.type("qcol-open-password", demo.PASSWORD)
+            ws.click("qcol-open")
+            numbers = chosen()
+            self.assertEqual(len(numbers["refused"]), 5)            # five different reasons
+            for name in ("received", "new", "twice", "refused"):
+                self.assertIn(words(f"qcol-n-{name}"), self.row(44))
+        with self.subTest(number=45):
+            ws.click("qcol-take")
+            self.assertEqual(store.response_count(app.survey_root, survey.survey_id), demo.PEOPLE)
+            chosen()
+            self.assertFalse([c for c in ws.controls() if getattr(c, "data", None) == "qcol-take"])
+            for name in ("new", "known"):
+                self.assertIn(words(f"qcol-n-{name}"), self.row(45))
+        with self.subTest(number=46):
+            given = [answers for _, _, answers in demo.people()]
+            hours = np.array([one["hours"] for one in given if "hours" in one])
+            for text in (f"n = {len(hours)}", f"M = {hours.mean():.2f}", f"SD = {hours.std(ddof=1):.2f}",
+                         f"the other {demo.PEOPLE - len(hours)} ",
+                         f"{sum('Open-access journals' in one['sources'] for one in given)} of {demo.PEOPLE}"):
+                self.assertIn(text, self.row(46))
+            ws.click("qcol-analyze")
+            from workspace_methods import run_method
+
+            app.session.accept_suggestions()
+            told = run_method("descriptive", app.session, {"variable": "hours"}, {}, {}).summary
+            for text in ("N = 27", "Mean = 18.09", "SD = 9.09"):
+                self.assertIn(text, told)
+            self.assertEqual(int(app.session.df["sources_3"].sum()), 23)
+        with self.subTest(number=50):
+            second = store.create_survey(app.survey_root, survey.title, survey.description + " Second version.",
+                                         list(survey.questions), about={"family": survey.family, "version": 2})
+            collection, key = sc.create(app.survey_root, second)
+            view.opened_keys[collection.id] = key
+            sc.note(app.survey_root, collection, copy_checked_on="2026-12-30")
+            app.navigate("questionnaires")
+            view.visit(second)
+            code = demo.people()[7][0][:8]
+            self.assertEqual(chosen(code)["refused"], {"other_version": 1})
+            self.assertIn("version 1", words("qcol-refused"))
+
+    def test_the_same_people_at_every_run(self):
+        demo = files.demo
+        first = demo.people()
+        demo.people.cache_clear()
+        self.assertEqual(first, demo.people())
+        self.assertEqual(len({code for code, _, _ in first}), demo.PEOPLE)
+        self.assertEqual(demo.collection().definition(), demo.collection().definition())
 
 
 class StatisticsTests(unittest.TestCase):

@@ -234,7 +234,7 @@ class AnalysisSelftestTests(unittest.TestCase):
         for step in ("descriptive", "explore", "alpha", "omega", "omega_bootstrap", "factor",
                      "correlation_matrix", "correlation", "regression", "groups_mannwhitney",
                      "groups_welch", "paired", "repeated", "chi_square", "omnibus", "posthoc",
-                     "logistic", "ancova"):
+                     "logistic", "ancova", "questionnaire_file"):
             self.assertTrue(steps[step]["ok"], step)
             self.assertEqual(len(steps[step]["report_sha256"]), 64)
         self.assertGreater(result["exports"]["docx_bytes"], 1000)
@@ -244,6 +244,23 @@ class AnalysisSelftestTests(unittest.TestCase):
         changed["steps"]["ancova"]["report_sha256"] = "0" * 64
         self.assertEqual(analysis_selftest.compare(result, changed),
                          ["ancova: report differs from the source checkout"])
+
+    def test_a_package_without_the_parts_of_the_page_is_noticed(self):
+        """The page for participants is made of files that are no code (D56B)."""
+        from unittest import mock
+
+        import analysis_selftest
+        import survey_form
+
+        errors: list[str] = []
+        whole = analysis_selftest._questionnaire_file(errors)
+        self.assertEqual((whole["ok"], errors), (True, []))
+        self.assertEqual(whole["report_sha256"], analysis_selftest._questionnaire_file([])["report_sha256"])
+        for name in ("script", "style"):
+            getattr(survey_form, name).cache_clear()
+        with TemporaryDirectory() as folder, mock.patch.object(survey_form, "SOURCES", Path(folder)):
+            self.assertFalse(analysis_selftest._questionnaire_file(errors)["ok"])
+        self.assertIn("questionnaire file: FileNotFoundError", errors[0])
 
 
 if __name__ == "__main__":
@@ -329,7 +346,7 @@ class PackExperimentTests(unittest.TestCase):
                           if "." not in name and not (ROOT / f"{name}.py").is_file()], [])
 
     def test_folders_the_program_reads(self):
-        for folder in ("brand", "bundled_ocr", "examples", "handbook"):
+        for folder in ("brand", "bundled_ocr", "examples", "handbook", "respondent"):
             self.assertIn(f'--add-data "{folder}:{folder}"', self.TEXT)
 
 

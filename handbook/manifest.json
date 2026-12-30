@@ -1,6 +1,6 @@
 {
  "format": 1,
- "version": "1.6",
+ "version": "1.7",
  "date": "2026-12-30",
  "parts": [
   {
@@ -150,6 +150,7 @@
    "articles": [
     "choose-questionnaire",
     "build-questionnaire",
+    "questionnaire-file",
     "scale-scoring",
     "reliability",
     "item-analysis",
@@ -518,6 +519,7 @@
   "data/prepare": "missing-data",
   "data/export": "spss-files",
   "questionnaires": "build-questionnaire",
+  "questionnaires/file": "questionnaire-file",
   "import": "choose-questionnaire",
   "analyze": "choose-method",
   "results": "confidence-intervals",

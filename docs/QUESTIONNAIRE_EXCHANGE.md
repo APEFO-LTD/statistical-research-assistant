@@ -2,7 +2,7 @@
 
 What a questionnaire file of SAYVIQ holds, what happens when one is opened, and the contract that a later form or web survey would share. The code is `questionnaire_file.py` (format and checks) and `workspace_exchange.py` (dialogs). `tests/test_questionnaire_file.py` compares the tables below with the code.
 
-Implemented: exchange between two installations of SAYVIQ, on this format. Proposed and not implemented: the offline form (section 6) and the web survey (section 7).
+Implemented: exchange between two installations of SAYVIQ, on this format. Since D56B, as an experiment: a form for respondents as a file (section 6). Not implemented: a web survey (section 7).
 
 ## 1. What was there before
 
@@ -71,9 +71,9 @@ A file is somebody else's data. It is measured, parsed and checked field by fiel
 
 Saving asks whether the questionnaire may be passed on, and nothing is chosen in advance. The program says that permission to use an instrument is not permission to share it. It cannot check a licence.
 
-## 6. Proposal: an offline form for respondents (not implemented)
+## 6. An offline form for respondents: the proposal of D46
 
-*Since D56A (2026-12-30) this is decided on paper:* the page, the response file and the import are the first step of answers from people without the program, with responses that are encrypted on the respondent's device. The decision, the phases and what was tried: [`REMOTE_COLLECTION.md`](./REMOTE_COLLECTION.md). What follows is the reasoning of D46, on which it rests.
+*Since D56B (2026-12-30) there is one, as an experiment for invented answers:* [`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md) describes the page, the response file and the import. It differs from what follows in one main thing: the response is encrypted on the respondent's device. What follows is the reasoning of D46, on which it rests, and is kept as it was written.
 
 **The idea.** One HTML file made from a published version. The researcher sends it; a respondent opens it in a browser without the program and without a network, answers, and saves a response file that the researcher opens in SAYVIQ.
 
@@ -103,7 +103,7 @@ Saving asks whether the questionnaire may be passed on, and nothing is chosen in
 
 A self-hosted survey would take the same questionnaire file and give back the same response file, one for each response. That keeps the analysis program and the survey independent: a published version is identified by `identity`, `version` and `fingerprint` on both sides, and a response that names another content is refused.
 
-What a survey adds does not belong in the questionnaire file: links and tokens, opening and closing, the study information and consent process, storage, retention, withdrawal and deletion. They need a privacy and threat model first: since D56A it is [`REMOTE_COLLECTION_SECURITY.md`](./REMOTE_COLLECTION_SECURITY.md). There is no service.
+Since D56B the page and the response file exist, as files that people pass on. What a survey adds does not belong in the questionnaire file: links and tokens, opening and closing, the study information and consent process, storage, retention, withdrawal and deletion. They need a privacy and threat model first: since D56A it is [`REMOTE_COLLECTION_SECURITY.md`](./REMOTE_COLLECTION_SECURITY.md). There is no service.
 
 ## 8. Changing the format
 

@@ -15,8 +15,9 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
+sys.path[:0] = [str(ROOT), str(ROOT / "tests"), str(ROOT / "tools")]
 
+import demonstration_study as demo  # noqa: E402
 import requirement_fixtures as guides  # noqa: E402
 import synthetic_documents as sd  # noqa: E402
 import table_questionnaires as tq  # noqa: E402
@@ -88,7 +89,8 @@ def write(folder: Path) -> list[Path]:
     for name, make in FILES.items():
         (path := folder / name).write_bytes(make())
         made.append(path)
-    return made
+    # A questionnaire as a file for participants (D56B): 12 to 15.
+    return made + demo.write(folder)
 
 
 if __name__ == "__main__":

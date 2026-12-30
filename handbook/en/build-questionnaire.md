@@ -16,7 +16,7 @@ A question is easy to change before the first answer and impossible to change af
 | *Preview* | Answer it yourself, in the width of a computer or a phone. Nothing is saved |
 | *Responses* | Publish a version, enter responses on this computer, take them to the analysis |
 
-A draft is saved by itself while you write. There is no online survey.
+A draft is saved by itself while you write. There is no online survey. Participants can answer without this program in [a file that you give out](questionnaire-file.md), which is experimental.
 
 ## Wording and order
 

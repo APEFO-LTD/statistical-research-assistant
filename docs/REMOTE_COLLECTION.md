@@ -1,15 +1,19 @@
 # Answers from people who do not have SAYVIQ (D56A)
 
-An assessment of architecture and feasibility, 2026-12-30. **Nothing of it is in the program, no service exists, and no real participant is asked before the gate in `docs/REMOTE_COLLECTION_SECURITY.md`, section 7.** Threats, data protection, deletion and tests are in that document too. What was tried: `docs/measurements/d56/README.md`.
+An assessment of architecture and feasibility, 2026-12-30. **No service exists, and no real participant is asked before the gate in `docs/REMOTE_COLLECTION_SECURITY.md`, section 7.** Threats, data protection, deletion and tests are in that document too. What was tried: `docs/measurements/d56/README.md`.
+
+*Since D56B, the same day:* the first step is in the program as an **experiment for invented answers**: the page as a file, the response file and the import, described in [`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md). Everything here about a box, codes, information for participants, withdrawal and hosting is still on paper.
 
 ## 1. The answer in short
 
 - **It is feasible, with the questionnaire engine that exists.** One page for respondents reads a questionnaire exactly as the program publishes it and writes one kind of response file. The program checks every response again by its own rules and puts it into the table of that published version. The page is a reader of the questionnaire, not a second engine.
 - **It begins without a server.** The page can be a file. Later the same page can stand on a web server beside a small *box* that stores sealed responses and cannot read them. Page, response and import do not change.
 - **The first box should be run by an institution for its own researchers**, not by the owner of SAYVIQ. Then it is clear who answers for the data, and no paid infrastructure of ours is needed.
-- **Next step: D56B**, the page, the response file and the import, on the researcher's own computer. No service, no costs, no data of real people.
+- **The first step, D56B, is done as an experiment**: the page, the response file and the import, on the researcher's own computer. No service, no costs, no data of real people. The next would be D56C, the study around it.
 
 ## 2. What is there and is reused
+
+*As it was before D56B.*
 
 | Needed | What exists | Missing |
 |---|---|---|
@@ -73,8 +77,8 @@ flowchart LR
 | File | Holds | State |
 |---|---|---|
 | `sayviq-questionnaire` 1 | the questions | exists, unchanged |
-| `sayviq-collection` 1 | identifier of the collection; the questionnaire it asks (identity, version, fingerprint); the information for participants with a fingerprint of its own; how people are told apart (section 5.3); opening and closing; the public key; the address of the box or none; how long the box keeps | proposed |
-| `sayviq-response` 1 | the questionnaire (identity, version, fingerprint); the information that was shown (fingerprint); a random identifier; the day, not the hour; the code of the participant, if there is one; the answers as they were given. Filled up to a multiple of 2 KB before it is sealed, so that its length says nothing | proposed (outline in D46) |
+| `sayviq-collection` 1 | *in D56B:* identifier of the collection, the questionnaire it asks, the day, the public key. *Planned:* identifier of the collection; the questionnaire it asks (identity, version, fingerprint); the information for participants with a fingerprint of its own; how people are told apart (section 5.3); opening and closing; the public key; the address of the box or none; how long the box keeps | version 1 is implemented (D56B); the rest needs a later version |
+| `sayviq-response` 1 | *in D56B* without the information and the code: the questionnaire (identity, version, fingerprint); the information that was shown (fingerprint); a random identifier; the day, not the hour; the code of the participant, if there is one; the answers as they were given. Filled up to a multiple of 2 KB before it is sealed, so that its length says nothing | version 1 is implemented (D56B) |
 
 ## 5. What had to be assessed
 
@@ -84,7 +88,7 @@ A link and a QR code with the address written under it, or a file. A link is not
 
 ### 5.2 Browser and phone
 
-Plain HTML controls, one screen for each page of the questionnaire, large targets, the keyboard of numbers for numbers, errors beside the question in words. Measured in Chromium only. Before anybody relies on it: Safari on an iPhone, Chrome and Samsung Internet on Android, Firefox, a slow network, a screen reader. The page is in the language of the questionnaire; its own texts in English, Latvian and Russian.
+Plain HTML controls, one screen for each page of the questionnaire, large targets, the keyboard of numbers for numbers, errors beside the question in words. Measured in Chromium only in D56A; since D56B in the engines of Chromium, Firefox and Safari, on Linux. A **file** is no way for iPhones and iPads, which show a preview that runs nothing ([`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md), section 6); for them the page has to stand on a web server. Before anybody relies on it: Safari on an iPhone, Chrome and Samsung Internet on Android, Firefox, a slow network, a screen reader. The page is in the language of the questionnaire; its own texts in English, Latvian and Russian.
 
 ### 5.3 Anonymous and pseudonymous participation
 
@@ -114,7 +118,7 @@ The box takes sealed responses, up to a size and a number, while the collection 
 
 ### 5.8 Definitions, codes, scoring, provenance
 
-They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are made by the code that exists, as for answers given on that computer. What had to be shown is that the answers arrive as they were given: they did, for 500 responses. New: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page.
+They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are made by the code that exists, as for answers given on that computer. What had to be shown is that the answers arrive as they were given: they did, for 500 responses in D56A and 1,000 in D56B, down to the results of seven analyses. Kept since D56B: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page.
 
 ### 5.9 Local only, or hosted
 
@@ -128,7 +132,7 @@ The three files are its interface: it would publish the same questionnaire, use 
 
 | | What | Done when |
 |---|---|---|
-| **D56B** The page, the response file, the import | rules in a module of their own; page maker; *try it as a respondent* in a browser; form as a file; key of a study with a copy that has to be saved and read back before the first answer; import with a report | random questionnaires give the same in both languages at every run of the tests; 1,000 invented responses are equal to the same answers typed in the program, down to the results of an analysis; each kind of manipulated response is refused; the page passes in three browser engines and by keyboard; the owner has answered on an iPhone and an Android phone with invented answers; no connection leaves the page |
+| **D56B** The page, the response file, the import. *Done on 2026-12-30 as an experiment, but for the last test: nobody has answered on a real phone* | rules in a module of their own; page maker; *try it as a respondent* in a browser; form as a file; key of a study with a copy that has to be saved and read back before the first answer; import with a report | random questionnaires give the same in both languages at every run of the tests; 1,000 invented responses are equal to the same answers typed in the program, down to the results of an analysis; each kind of manipulated response is refused; the page passes in three browser engines and by keyboard; the owner has answered on an iPhone and an Android phone with invented answers (*pending;* on an iPhone the file is not expected to work at all); no connection leaves the page |
 | **D56C** The study around it | information for participants with versions; codes; withdrawal of one person that reaches the project and marks results calculated with them; how long data are kept, with a reminder; counting small groups | a withdrawn response is in no table, file or backup that the program writes afterwards; a collection cannot open without the information; every promise on the page is one that a test checks |
 | **D56D** The box, on this computer and in the tests only | one small service in Python; limits; closing and deletion by itself; a link with its QR code (the first thing that needs a small library or own code); a guide for an institution | the tests of `docs/REMOTE_COLLECTION_SECURITY.md`, section 6, pass; nothing readable in its files, logs and backups; it survives being killed at any moment without losing or doubling a response |
 | **Gate** | independent security review, legal review, owner's approval | section 7 of the security document |
@@ -144,7 +148,7 @@ An own survey platform with accounts and dashboards; answers in readable form on
 
 ## 8. What only the owner can decide
 
-1. **Whether D56B begins.** It needs no service and no money. *Recommended.*
+1. **Whether D56B begins.** *Decided on 2026-12-30: yes.* **Now: whether D56C begins.** It needs no service and no money either. *Recommended,* after the owner has tried D56B on Windows and on a phone.
 2. **Whether the form as a file becomes a way of its own for researchers,** or stays a step on the way. *Recommended:* yes, for desktop browsers and marked as experimental, after D56C and the part of the gate that concerns it (security and legal review, the owner's approval). Until then it is for trying out with invented answers.
 3. **Who runs a box first**: an institution (*recommended*), or the owner. Nothing in D56B to D56D depends on it.
 4. **Who advises on the law** before the first real participant: a data protection officer of a university, or a lawyer.

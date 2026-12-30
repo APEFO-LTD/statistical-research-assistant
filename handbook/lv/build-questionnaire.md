@@ -16,7 +16,7 @@ Pirms pirmās atbildes jautājumu mainīt ir viegli, pēc tās – vairs nav ies
 | *Priekšskatīt* | Atbildēt pašam datora vai tālruņa platumā. Nekas netiek saglabāts |
 | *Atbildes* | Publicēt versiju, ievadīt atbildes šajā datorā, nodot tās analīzei |
 
-Kamēr rakstāt, melnraksts saglabājas pats. Tiešsaistes aptaujas nav.
+Kamēr rakstāt, melnraksts saglabājas pats. Tiešsaistes aptaujas nav. Bez šīs programmas dalībnieki var atbildēt [failā, ko jūs izsniedzat](questionnaire-file.md); tas ir eksperimentāli.
 
 ## Formulējums un secība
 

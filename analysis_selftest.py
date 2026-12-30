@@ -18,6 +18,11 @@ whether the runtime's SQLite has FTS5 (and its trigram tokenizer) and run an
 offline search of four synthetic documents; its hash covers the search
 backend and the ranking, so ``--compare`` flags a packaged program whose
 SQLite lacks FTS5.
+
+D56B: the step ``questionnaire_file`` makes the page for participants in three
+languages, seals an invented response and takes it. Its hash covers the pages,
+so a packaged program without the parts of the page, or with other line
+endings in them, does not compare equal to the source checkout.
 """
 
 from __future__ import annotations
@@ -195,6 +200,7 @@ def run_selftest(output: Path) -> int:
         result["exports"] = _exports(runs_done.get("groups_mannwhitney"), result["errors"])
         # Stage 37.3: FTS5 in this runtime's SQLite and an offline library search.
         result["library"], result["steps"]["research_library"] = _library(result["errors"])
+        result["steps"]["questionnaire_file"] = _questionnaire_file(result["errors"])
         result["ok"] = not result["errors"]
     except Exception as error:  # report everything; this is a diagnostic
         result["errors"].append(f"{type(error).__name__}: {error}")
@@ -343,6 +349,56 @@ def _library(errors: list[str]) -> tuple[dict, dict]:
         step = {"ok": False, "seconds": round(time.monotonic() - started, 3),
                 "error": f"{type(error).__name__}: {error}"}
     return details, step
+
+
+def _questionnaire_file(errors: list[str]) -> dict:
+    """A questionnaire as a file for participants (docs/QUESTIONNAIRE_AS_A_FILE.md)."""
+    import re
+
+    started = time.monotonic()
+    try:
+        import survey_collection as sc
+        import survey_form
+        import survey_keys as keys
+        import survey_responses as sr
+        from survey_storage import create_survey, responses_dataframe
+
+        given = {"group": "B", "q1": 4, "why": "Sintētisks ответ =1+1"}
+        with TemporaryDirectory(prefix="sra-selftest-file-") as folder:
+            survey = create_survey(folder, "Self-test", "Synthetic", [
+                {"key": "group", "kind": "single_choice", "prompt": "Synthetic group", "required": True,
+                 "options": ["A", "B"]},
+                {"key": "q1", "kind": "likert5", "prompt": "Synthetic statement", "required": True},
+                {"key": "why", "kind": "short_text", "prompt": "Why?",
+                 "condition": {"question": "q1", "operator": "greater", "value": 3}}])
+            # The pages, with a key that is the same at every run.
+            fixed = sc.Collection("0" * 32, survey.survey_id, "0" * 32, 1, sc.content_fingerprint(survey),
+                                  keys.public_text(keys._from_scalar(keys.to_text(bytes([1] * 32)))), "2026-01-01",
+                                  {"copy_checked_on": "2026-01-01"})
+            pages = [re.sub(r'<meta name="generator"[^>]*>', "", survey_form.page(
+                survey.title, survey.description, survey.questions, collection=fixed, language=language))
+                for language in survey_form.LANGUAGES]
+            # A response on its way back, and the copy of the key.
+            collection, key = sc.create(folder, survey)
+            copy = keys.unlock(keys.lock(key, "synthetic password", collection.id), "synthetic password")
+            message = json.dumps({
+                "format": sr.FORMAT, "format_version": sr.VERSION, "collection": collection.id,
+                "questionnaire": collection.questionnaire, "response_id": "1" * 32, "completed_on": "2026-01-02",
+                "page": survey_form.PAGE_VERSION, "answers": given}, ensure_ascii=False).encode("utf-8")
+            sealed = keys.to_text(keys.seal(collection.public_key, collection.bound, message))
+            report = sr.examine(folder, survey, [
+                ("a.txt", f"sayviq-response.1.{collection.id}.{sealed}".encode())], key_of=lambda _: copy)
+            sr.take(folder, survey, report)
+            row = responses_dataframe(folder, survey.survey_id).iloc[0]
+            stored = {name: str(row[name]) for name in given}
+        if stored != {name: str(value) for name, value in given.items()}:
+            errors.append(f"questionnaire file: the answers changed: {stored}")
+        return {"ok": not any(e.startswith("questionnaire file") for e in errors),
+                "seconds": round(time.monotonic() - started, 3), "report_sha256": _digest("\n".join(pages))}
+    except Exception as error:
+        errors.append(f"questionnaire file: {type(error).__name__}: {error}")
+        return {"ok": False, "seconds": round(time.monotonic() - started, 3),
+                "error": f"{type(error).__name__}: {error}"}
 
 
 def maybe_run_from_environment() -> None:

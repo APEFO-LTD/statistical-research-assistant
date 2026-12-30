@@ -57,6 +57,8 @@ on:
       - "ocr_*.py"
       - "survey_*.py"
       - "questionnaire_*.py"
+      - "collection_text.py"
+      - "respondent/**"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/actions/pinned-windows-toolchain/**"

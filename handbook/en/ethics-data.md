@@ -30,6 +30,7 @@ Several harmless columns together can reveal a person: *female, 58, the only one
 ## What this program does
 
 - Files, projects and results stay on your computer. The program does not send them anywhere by itself. At most once a day it asks GitHub whether a newer version exists. That request holds nothing about you or your research, and you can turn it off.
+- A questionnaire that you [give out as a file](questionnaire-file.md) sends nothing either, and this way is experimental. Participants give an encrypted file back, and only your key opens it. A name or a hint in an answer still points to a person.
 - The AI assistant is optional and works through an outside service that you choose. It sends only the text that you have seen in full and approved, one request at a time.
 - On export the program warns about columns that look like names, addresses or personal codes. It knows common patterns, not every case.
 

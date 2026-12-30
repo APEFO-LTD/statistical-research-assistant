@@ -81,8 +81,21 @@ class DocumentTests(unittest.TestCase):
         self.assertGreaterEqual(len(rows), 15)
         for number, _, answer, state in rows:
             self.assertTrue(answer.strip(), number)
-            self.assertRegex(state, r"^(Covered|Partly covered|Planned|Box covered|Size covered|As today)",
-                             number)
+            self.assertRegex(state, r"^(Covered|Not covered|Partly covered|Planned|Box covered|Size covered|As today|"
+                                    r"A copy of a response)", number)
+
+    def test_a_covered_threat_names_the_tests_that_hold_it(self):
+        section = SECURITY.split("## 3. Threats", 1)[1].split("## 4.", 1)[0]
+        states = dict(re.findall(r"(?m)^\| (\d+) \| .+ \| .+ \| (.+) \|$", section))
+        held = dict(re.findall(r"(?m)^\| (\d+) \| (`test_.+`) \|$", section))
+        self.assertEqual({number for number, state in states.items() if state.startswith("Covered")}, set(held))
+        for number, text in held.items():
+            for part in text.split("; "):
+                module, *tests = re.findall(r"`(\w+)`", part)
+                source = (ROOT / "tests" / f"{module}.py").read_text(encoding="utf-8")
+                self.assertTrue(tests, number)
+                for name in tests:
+                    self.assertIn(f"def {name}(self", source, number)
 
     def test_nobody_is_said_to_have_reviewed_it(self):
         self.assertIn("no lawyer, no data protection officer and no independent security reviewer "

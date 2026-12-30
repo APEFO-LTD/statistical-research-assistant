@@ -675,5 +675,30 @@ class ShowInFrontTests(unittest.TestCase):
             root.destroy()
 
 
+class ReleaseNotesTests(unittest.TestCase):
+    def test_every_list_of_changes_is_in_three_languages(self):
+        import json
+        from pathlib import Path
+
+        folder = Path(__file__).resolve().parents[1] / "release-notes"
+        for path in sorted(folder.glob("*.json")):
+            notes = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(set(notes), {"changelog", "known_limitations"}, path.name)
+            for part in notes.values():
+                self.assertEqual(set(part), {"en", "lv", "ru"}, path.name)
+
+    def test_the_draft_says_what_is_only_a_trial(self):
+        """No version, no signature, and the limits of what is experimental."""
+        import json
+        from pathlib import Path
+
+        notes = json.loads((Path(__file__).resolve().parents[1] / "release-notes" / "unreleased.json")
+                           .read_text(encoding="utf-8"))
+        self.assertIn("Experimental: a questionnaire as a file", notes["changelog"]["en"])
+        for words in ("Unsigned", "invented answers only", "no independent security review", "no legal review",
+                      "There is no online survey"):
+            self.assertIn(words, notes["known_limitations"]["en"])
+
+
 if __name__ == "__main__":
     unittest.main()

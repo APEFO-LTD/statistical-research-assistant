@@ -1538,3 +1538,31 @@ The owner asked for practical statistical methods in three slices: essential met
 **Weighed and rejected:** the program's own interface in the browser (5 MB before the first question, a lasting connection); Python in the browser (6.5 MB); the researcher's computer as a server in a classroom (browsers give no encryption without a certificate, measured); an own platform with accounts.
 
 **Next, with the owner's word: D56B,** the page, the response file and the import, on the researcher's computer. No service, no cost, no person's data.
+
+**D56B, 2026-12-30: the questionnaire as a file, an experiment for invented answers (owner).** The owner approved D56A as the foundation and asked for the whole local way: publish, preview in a browser, export one HTML file, pass it on by hand, take encrypted files back, check them, analyse. No service, no cost, local checks only. What it is and its formats: `docs/QUESTIONNAIRE_AS_A_FILE.md`; what was measured: `docs/measurements/d56b/README.md`.
+
+**Decisions**
+
+- **The rules moved, they were not rewritten.** What decides which question is asked and what an answer may be is in `survey_rules.py` now, word for word as it was in `survey_storage.py`, which uses it. For files there is one more mode, `exact`: nothing is put right. A form in the program may turn "4" into 4, because the person sees it; a file may not.
+- **The page may be stricter than the program, never more generous.** It takes numbers written with digits, a sign and one mark. A number that can be read in two ways is asked again, by the convention of the page's language.
+- **One key pair for each collection,** not one for the researcher: a lost or shared key concerns one study. The copy under a password is a JWE with a JWK in it, because other programs can open that. The key format of the library was rejected: its password protection has 2,048 rounds.
+- **No file for participants before the copy of the key was opened.** This costs the researcher a second typing of the password, and it is the only protection from losing a whole study.
+- **What binds a response** is the collection and the fingerprint of the content, inside the encryption. An answer to other words does not open, instead of being recognised afterwards.
+- **A contradiction is not settled by the program.** The same identifier with other answers is refused, both of them.
+- **Names of files are shown, never stored,** and responses are stored in the order of their random identifiers: a name or an order can point to a person.
+- **Collections stand in the database of their questionnaire,** in tables of their own. They travel with a project's file, a program from before reads the rest as ever, and the private key is in neither.
+- **The trial is written into the page,** not only into the documents: `survey_form.TRIAL` puts it at the top of every page until the gate is passed, and a test holds it.
+- **The right to give a questionnaire out is asked each time.** The program cannot check it, and it says that permission to use is not permission to pass on.
+- **Where the page does not work is said where the file is made,** not only in a document: an iPhone or iPad shows a preview that runs nothing.
+
+**Found on the way**
+
+- **Browsers write a form to the disk.** Chromium and Firefox keep the texts and choices of an ordinary form in their profile, to bring the page back after a crash. Every field of the page forbids it, and a test looks at every field.
+- **Line endings.** The security policy names the script by its SHA-256, and a browser reads every line ending as one sign first. The parts are stored with one kind of ending, and a test makes the page from the other kind.
+- **The comparison of the two rules is itself checked:** of 91 single changes to the JavaScript 89 were noticed; the other two are in a line that no valid questionnaire reaches. One gap, the largest number that is allowed, was closed.
+
+**Weighed and rejected:** storing half-finished answers in the browser (they would stay on a device that may be shared); a button that sends the file by e-mail (the page has no way out, and that is its protection); taking a response that needs a small repair; reading a zip of files (the message says to unpack it); a signature of the page (a participant has nothing to check it with).
+
+**Not done:** real phones, Edge and Safari as people have them, a person with a screen reader, native speakers for the texts, an independent security review, a legal review, the hosted checks and the Windows journeys. One response cannot be deleted by itself yet (D56C).
+
+**Next, with the owner's word: D56C,** the study around it: information for participants with versions, codes, withdrawal that reaches the project, how long data are kept. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 54).

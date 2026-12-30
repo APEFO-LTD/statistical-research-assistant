@@ -1980,9 +1980,9 @@ T: dict[str, tuple[str, str, str]] = {
     "help.shortcuts": ("Keyboard shortcuts", "Tastatūras īsinājumtaustiņi", "Сочетания клавиш"),
     "help.privacy": ("Privacy", "Privātums", "Приватность"),
     "help.privacy.body": (
-        "The desktop app works offline. Datasets, questionnaires, responses and reports stay on this computer unless you export them. There is no remote collection and no cloud processing.",
-        "Darbvirsmas lietotne darbojas bezsaistē. Datu kopas, anketas, atbildes un atskaites paliek šajā datorā, ja vien tās neeksportējat. Nav attālinātas vākšanas un mākoņapstrādes.",
-        "Настольное приложение работает офлайн. Данные, анкеты, ответы и отчёты остаются на этом компьютере, пока вы их не экспортируете. Удалённого сбора и облачной обработки нет.",
+        "The desktop app works offline. Datasets, questionnaires, responses and reports stay on this computer unless you export them. There is no remote collection and no cloud processing. A questionnaire that you give out as a file (experimental) sends nothing: you pass it on yourself, and the answers come back encrypted for your key.",
+        "Darbvirsmas lietotne darbojas bezsaistē. Datu kopas, anketas, atbildes un atskaites paliek šajā datorā, ja vien tās neeksportējat. Nav attālinātas vākšanas un mākoņapstrādes. Anketa, ko izsniedzat kā failu (eksperimentāli), neko nesūta: to nododat jūs, un atbildes atgriežas šifrētas jūsu atslēgai.",
+        "Настольное приложение работает офлайн. Данные, анкеты, ответы и отчёты остаются на этом компьютере, пока вы их не экспортируете. Удалённого сбора и облачной обработки нет. Анкета, которую вы раздаёте файлом (экспериментально), ничего не отправляет: передаёте её вы, а ответы возвращаются зашифрованными для вашего ключа.",
     ),
     "help.ai": ("AI assistant", "MI asistents", "ИИ-ассистент"),
     "help.ai.body": (

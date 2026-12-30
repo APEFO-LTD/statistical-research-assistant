@@ -1,6 +1,6 @@
 # Remote collection: threats, data protection, tests (D56A)
 
-Belongs to `docs/REMOTE_COLLECTION.md`, 2026-12-30. It is written **before** anything can be reached from outside, and it is the list that the phases are held against. It is preparation by the project itself: **no lawyer, no data protection officer and no independent security reviewer has read it**, and it is no legal advice.
+Belongs to `docs/REMOTE_COLLECTION.md`, 2026-12-30; the states in sections 3 and 6 were brought up to D56B on the same day. It is written **before** anything can be reached from outside, and it is the list that the phases are held against. It is preparation by the project itself: **no lawyer, no data protection officer and no independent security reviewer has read it**, and it is no legal advice.
 
 ## 1. What is protected, and who takes part
 
@@ -36,27 +36,43 @@ Everything that crosses line 3 or 4 is treated as written by a stranger, althoug
 
 ## 3. Threats
 
-*Covered* means tried in the prototype (`docs/measurements/d56/README.md`); *planned* names the phase that has to show it; *remains* is what no measure here takes away.
+*Covered* means that a test at every run holds it; *covered in the prototype* that it was tried once in D56A (`docs/measurements/d56/README.md`); *planned* names the phase that has to show it; *remains* is what no measure here takes away.
+
+**For the questionnaire as a file (D56B), the three that a researcher has to know before anything else:** somebody can change the file before a participant opens it (threat 2); a device can be watched (threat 9); without the key and its copy the answers are lost (threat 11). Sealing does not show who answered, does not stop invented responses (threat 4), and does not make a study anonymous (threat 6).
 
 | # | Threat | Answer of the design | State |
 |---|---|---|---|
-| 1 | Somebody reads responses on the way or in the box, its backups or after a break-in | sealed on the device for the researcher's key (HPKE); the box has no key | Covered |
-| 2 | **The operator, or whoever takes over the web server, changes the page** so that it sends the answers elsewhere | the page as a file avoids the server; the program compares the page on the server with its own copy, on demand and before every import; the institution runs it, not a stranger; the guide asks for a server of its own | Planned (D56D). **Remains:** a page that is changed for one visitor only is not seen by a comparison. Encryption in a web page protects from a curious operator, not from a malicious one, and the texts have to say so |
-| 3 | A response is changed, or taken from another study | authenticated encryption; the study and the fingerprint of the questionnaire are part of it | Covered |
-| 4 | Invented responses, or one person many times | codes with one response each; a limit for each hour; the report of the import shows bursts and equal answers; nothing is deleted silently | Planned (D56C, D56D). **Remains:** an open link cannot tell two people from one, and the page never promises it |
-| 5 | A response that is built to do harm: scripts in text, formulas, huge or broken files, unknown questions | size limit in the box; checked by the program's own rules; unknown questions refused; text is shown as text; formula protection in every table that is written (exists) | Covered up to the table; tables and reports planned (D56B) |
+| 1 | Somebody reads responses on the way or in the box, its backups or after a break-in | sealed on the device for the researcher's key (HPKE); the box has no key | Covered for files (D56B: the published vector of the standard, two independent libraries, every byte changed). The box: covered in the prototype |
+| 2 | **The operator, or whoever takes over the web server, changes the page** so that it sends the answers elsewhere | the page as a file avoids the server; the program compares the page on the server with its own copy, on demand and before every import; the institution runs it, not a stranger; the guide asks for a server of its own | Not covered for a file (D56B): **remains** that whoever passes the file on can change it, and a changed page can send the answers elsewhere before they are sealed. A participant cannot see it. The program knows the SHA-256 of every page it made; the researcher is told to give the file out themselves, from a place that only they can write to. For the server: planned (D56D). **Remains:** a page that is changed for one visitor only is not seen by a comparison. Encryption in a web page protects from a curious operator, not from a malicious one, and the texts say so |
+| 3 | A response is changed, or taken from another study | authenticated encryption; the study and the fingerprint of the questionnaire are part of it | Covered (D56B) |
+| 4 | Invented responses, or one person many times | codes with one response each; a limit for each hour; the report of the import shows bursts and equal answers; nothing is deleted silently | A copy of a response counts once: covered (D56B). The rest: planned (D56C, D56D). **Remains:** with a file or an open link anybody can answer any number of times, and the texts say so |
+| 5 | A response that is built to do harm: scripts in text, formulas, huge or broken files, unknown questions | size limit in the box; checked by the program's own rules; unknown questions refused; text is shown as text; formula protection in every table that is written (exists) | Covered (D56B): every field missing, wrong, unknown or from a later version, files that are too large, 12,000 random sets of answers at every run, and hostile texts through CSV, workbook and Word report |
 | 6 | The answers show who somebody is: rare combinations, free text, small groups | the program asks at publication whether each background question is needed; counts small groups after the import; free text is marked; no word *anonymous* | Planned (D56C). **Remains:** no program can decide it |
-| 7 | The address, the browser or the hour of a visit joins the answers | the page asks nothing about the device; the response holds the day only; the box writes no addresses, and names arrive in an order that says nothing | Box covered; **remains:** the web server before it and the network keep their own logs, which only its operator can switch off |
-| 8 | The length of a sealed response tells which way somebody went through the questions | filled up to a multiple of 2 KB before sealing | Planned (D56B) |
-| 9 | Somebody else uses the same device: shared computer, browser history, saved form | nothing is stored in the browser; the browser is told not to fill in; the last page says to close the window; no answers in the address | Partly covered (no storage). **Remains:** a device that is watched |
-| 10 | The connection breaks, or the box is stopped in the middle | the answers stay in the page and can be sent again; the same response sent twice counts once; written to a new name and then renamed | Covered for repetition; being killed at any moment planned (D56D) |
-| 11 | The researcher loses the key | no collection opens before a copy of the key was saved **and read back**; the box deletes nothing that was not confirmed as stored | Planned (D56B). **Remains:** without the key and its copy the responses are lost for ever, which is also what protects them |
-| 12 | The researcher's computer is lost or read | the key is kept by the operating system's store where there is one; the project is as safe as that computer | Planned (D56B). **Remains:** as today for every project |
+| 7 | The address, the browser or the hour of a visit joins the answers | the page asks nothing about the device; the response holds the day only; the box writes no addresses, and names arrive in an order that says nothing | Covered for files (D56B): the response holds the day only, names of files are not stored, and responses are stored in the order of their random identifiers. **Remains:** a mail or a message in which the file comes names its sender, so the researcher can know who sent it. Box: covered in the prototype; **remains:** the web server before it and the network keep their own logs, which only its operator can switch off |
+| 8 | The length of a sealed response tells which way somebody went through the questions | filled up to a multiple of 2 KB before sealing | Covered (D56B). **Remains:** a very long text makes a longer file |
+| 9 | Somebody else uses the same device: shared computer, browser history, saved form | nothing is stored in the browser; the browser is told not to fill in; the last page says to close the window; no answers in the address | Covered (D56B): nothing is stored in the browser, every field forbids it to remember, and no trace was found in the profiles of Chromium and Firefox. **Remains:** a device that is watched; the saved file stays in the folder for downloads, where it can be seen that somebody took part, though not what they answered |
+| 10 | The connection breaks, or the box is stopped in the middle | the answers stay in the page and can be sent again; the same response sent twice counts once; written to a new name and then renamed | Covered for files (D56B): the page keeps the answers when sealing or saving fails, says so, and saves again. Box: covered in the prototype for repetition; being killed at any moment planned (D56D) |
+| 11 | The researcher loses the key | no collection opens before a copy of the key was saved **and read back**; the box deletes nothing that was not confirmed as stored | Covered (D56B): no file for participants before the copy was opened with its password and its key was tried; the copy brings a collection back on another computer. **Remains:** without the key and its copy the responses are lost for ever, which is also what protects them |
+| 12 | The researcher's computer is lost or read | the key is kept by the operating system's store where there is one; the project is as safe as that computer | Covered (D56B): the key is in the store of the operating system and in no project, backup, page or log. **Remains:** answers that were taken stand in the project in readable form, as today for every project |
 | 13 | A link goes to people it was not meant for | codes; closing at once; the page says what the study is before it asks anything | Planned (D56C) |
 | 14 | A false page imitates a study to collect answers or passwords | the page never asks for a password, a payment or an identity number; the information names the institution and a way to ask it; hosted under the institution's address | Planned (D56C, D56D) |
 | 15 | The box is flooded | limits for size, number and time; closed by itself at its end; it stands alone and takes nothing else with it | Size covered; the rest planned (D56D). **Remains:** somebody with means can make a small server unreachable |
 | 16 | Somebody withdraws, and their answers live on in tables, files and backups | deletion by the code of the response reaches the project and marks results that used it; what was exported is listed for the researcher | Planned (D56C). **Remains:** files that were already given away |
 | 17 | A part of the program or of its libraries is attacked before it reaches the user | one page without libraries; no new library in the program; locked versions with checksums (exists) | As today |
+
+**The tests that hold the covered lines for files** (D56B). A line without a test may not say *covered*.
+
+| # | Tests |
+|---|---|
+| 1 | `test_survey_keys`: `test_every_step_is_that_of_the_published_vector`, `test_only_this_key_and_this_study_open_it`; `test_survey_responses`: `test_the_private_key_is_nowhere_in_the_database`; `test_given_out`: `test_a_project_s_file_takes_the_collection_along_but_not_the_key` |
+| 3 | `test_survey_keys`: `test_one_changed_byte_anywhere_and_it_does_not_open`; `test_survey_responses`: `test_a_changed_character_anywhere`, `test_sealed_for_somebody_else`, `test_another_version_and_another_questionnaire` |
+| 5 | `test_survey_responses`: `test_what_is_no_response_file`, `test_what_stands_inside_is_checked_part_by_part`, `test_every_rule_of_the_questionnaire_holds`; `test_respondent_rules`: `test_the_same_answers_are_taken_and_refused`; `test_given_out`: `test_texts_of_strangers_in_tables_and_reports`; `test_respondent_page`: `test_words_of_the_questionnaire_do_nothing` |
+| 7 | `test_survey_keys`: `test_an_identifier_is_random_and_a_day_has_no_hour`; `test_survey_responses`: `test_the_order_of_the_files_says_nothing`; `test_respondent_page`: `test_it_asks_nobody_and_keeps_nothing`, `test_the_policy_lets_nothing_out` |
+| 8 | `test_respondent_journey`: `test_the_length_of_a_file_says_little` |
+| 9 | `test_respondent_page`: `test_nothing_is_kept_and_nobody_is_asked` |
+| 10 | `test_respondent_page`: `test_a_browser_that_cannot_encrypt`, `test_the_end_gives_one_file_in_every_way`; `test_survey_responses`: `test_the_same_file_again_is_no_second_respondent`, `test_all_or_nothing` |
+| 11 | `test_given_out`: `test_the_copy_is_opened_before_anything_is_given_out`, `test_without_a_saved_copy_nothing_stays`, `test_the_key_is_gone_and_its_copy_brings_it_back`, `test_on_another_computer` |
+| 12 | `test_survey_keys`: `test_the_operating_system_keeps_it`, `test_without_a_store_it_is_not_kept_anywhere`, `test_nothing_readable_is_in_it` |
 
 **Not defended against**, and to be told to researchers: a device with spying software; a state or a company that controls the respondent's network and device; a researcher who breaks their own promise.
 
@@ -96,6 +112,8 @@ The texts were read on 2026-12-30 (sources in section 8). *Draft* marks guidance
 | The key | the last import, plus the time for questions | the researcher, in one step, with the question whether everything was fetched |
 
 ## 6. How it is tested, with invented answers only
+
+*State after D56B:* levels 1, 2 and 3 are done for files, level 4 but for a real iPhone and a real Android phone, level 7 for the lines above that say *covered*. Levels 5, 6 and 8 belong to later phases. All of it ran on the project's own computer; the hosted checks wait for the allowance of GitHub Actions.
 
 **No answer of a person at any level.** Respondents are made from a questionnaire by a seed: valid and invalid, complete and broken off, all kinds of questions, three languages, letters of every script, very long text.
 

@@ -30,6 +30,7 @@ Dažas šķietami nekaitīgas kolonnas kopā var atklāt cilvēku: *sieviete, 58
 ## Ko dara šī programma
 
 - Faili, projekti un rezultāti paliek jūsu datorā. Programma pati tos nekur nesūta. Ne biežāk kā reizi dienā tā jautā vietnei GitHub, vai ir jaunāka versija. Šajā pieprasījumā nav nekā par jums vai jūsu pētījumu, un to var izslēgt.
+- Arī anketa, ko jūs [izsniedzat kā failu](questionnaire-file.md), neko nesūta, un šis veids ir eksperimentāls. Dalībnieki atdod šifrētu failu, un to atver tikai jūsu atslēga. Vārds vai mājiens atbildē joprojām norāda uz cilvēku.
 - Mākslīgā intelekta asistents nav obligāts un darbojas ar ārēju pakalpojumu, ko izvēlaties jūs. Tas nosūta tikai to tekstu, ko esat pilnībā redzējis un apstiprinājis, katru pieprasījumu atsevišķi.
 - Eksportējot programma brīdina par kolonnām, kas izskatās pēc vārdiem, adresēm vai personas kodiem. Tā pazīst biežākos gadījumus, nevis visus.
 
