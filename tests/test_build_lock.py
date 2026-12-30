@@ -127,7 +127,7 @@ class LockFileTests(unittest.TestCase):
             folders = {path.name for path in ROOT.iterdir() if path.is_dir()}
         folders = {name for name in folders if not name.startswith(('"', ".", "__"))}
         self.assertEqual(folders - exclude - {"build", "dist", "venv", "env", "data", "reports"},
-                         {"assets", "brand", "examples", "handbook"})
+                         {"assets", "brand", "examples", "handbook", "respondent"})
 
 
 class ToolchainLockTests(unittest.TestCase):

@@ -2,3 +2,5 @@
 examples/sample_students.csv -text
 examples/sample_students_codebook.json -text
 examples/*.sav binary
+# The page for participants is made of these; its security policy names their SHA-256 (docs D56B).
+respondent/* text eol=lf
