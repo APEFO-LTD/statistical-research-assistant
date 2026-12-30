@@ -460,11 +460,19 @@ class AcceptanceTests(Page):
         return Path(ws.saved[-1]).read_bytes()
 
     def test_the_same_report_with_the_same_numbers(self):
-        methods = ("alpha", "groups", "correlation_table", "regression", "ancova", "logistic")
-        for language in ("en", "lv"):
+        self.same_numbers(("alpha", "groups", "correlation_table", "regression", "ancova", "logistic"),
+                          ("en", "lv"), rp.offered())
+
+    def test_the_same_numbers_of_the_methods_of_d55(self):
+        """A programme sets how a report looks, and never what was calculated."""
+        self.same_numbers(("one_sample", "one_proportion", "goodness_of_fit", "two_proportions", "mcnemar",
+                           "partial_correlation", "logistic_model", "factorial"), ("lv",), rp.offered()[:1])
+
+    def same_numbers(self, methods, languages, programmes):
+        for language in languages:
             ws = self.workspace(language, methods)
             plain = self.pages_of(ws)
-            for programme in rp.offered():
+            for programme in programmes:
                 with self.subTest(language=language, programme=programme.id):
                     ws.choose("reports-programme", programme.id)
                     other = self.pages_of(ws)
@@ -481,8 +489,15 @@ class AcceptanceTests(Page):
                     self.assertEqual(round(Document(BytesIO(other)).sections[0].left_margin.mm), 30)
 
     def test_no_result_option_or_confirmation_changes(self):
+        self.nothing_changes(("groups", "correlation_table"))
+
+    def test_no_result_of_the_methods_of_d55_changes(self):
+        self.nothing_changes(("one_sample", "goodness_of_fit", "mcnemar", "partial_correlation",
+                              "logistic_model", "factorial"))
+
+    def nothing_changes(self, methods):
         with TemporaryDirectory() as folder:
-            ws = self.workspace(root=Path(folder))
+            ws = self.workspace(methods=methods, root=Path(folder))
 
             def kept():
                 with sqlite3.connect(ws.app.projects.project.path / project_store.DB_NAME) as db:
@@ -491,7 +506,7 @@ class AcceptanceTests(Page):
                                           "research_tasks", "plan_versions")}
 
             before = kept()
-            self.assertEqual(len(before["runs"]), 2)
+            self.assertEqual(len(before["runs"]), len(methods))
             for programme in rp.offered():
                 ws.choose("reports-programme", programme.id)
                 self.assertEqual(kept(), before, programme.id)
