@@ -135,7 +135,7 @@ may be passed on.
 * Web addresses are kept as text and opened only by a click.
 * Documents and profiles never leave the computer.
 
-## A way for the AI assistant later (D57, nothing of it is there)
+## A way for the AI assistant later (D61, until 2026-12-30 D57; nothing of it is there)
 
 The page works fully without a provider. If one may help later, it comes in
 through the same door as a second reader:

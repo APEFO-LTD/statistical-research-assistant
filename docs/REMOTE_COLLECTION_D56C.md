@@ -83,7 +83,7 @@ A report says how many responses were withdrawn, and whether the main results ch
 | C5 | Counting small groups; questions that ask for too much | known cases are found, and the texts say what is not looked for |
 | C6, only if wanted | Codes for invited people | one answer for each code; the program never sees a name |
 
-Order: C1 and C2 before anything else, because they change what a response is. C3 is the largest. The page of the participant is the one that D57 extends: the information, the choices, the receipt and the thanks are screens of the same renderer, and **no theme or layout may hide, shorten or fold what a participant has to be told.**
+Order: C1 and C2 before anything else, because they change what a response is. C3 is the largest. The page of the participant is the one that D57 extends: the information, the choices, the receipt and the thanks are screens of the same renderer, and **no theme or layout may hide, shorten or fold what a participant has to be told** ([`QUESTIONNAIRE_EXPERIENCE_D57.md`](./QUESTIONNAIRE_EXPERIENCE_D57.md), section 8).
 
 ## 10. What only the owner can decide
 

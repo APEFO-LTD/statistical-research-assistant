@@ -59,17 +59,18 @@ Kept from the earlier plan, for later: independently validate advanced psychomet
 
 Recorded, **not started**, except the first three: D54 is done, and so are the slices of D55; of D56 the assessment (D56A) and the first step (D56B, repaired in D56B.1) are done. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
-Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
+Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else. *One exception, by the owner's decision of 2026-12-30:* D57 is the adaptive questionnaire with its Theme Studio now; the AI Research Assistant 2.0, which had this number since 2026-12-28 and was not begun, is D61. Older records that name D57 for the assistant say so where they stand.
 
 | Number | Milestone | Direction |
 |---|---|---|
 | D54 | Research Requirements Assistant: **done** | 1 |
 | D55 | Statistical Expansion: **done** in three slices; what was left out is named below. The package for an independent review is ready (D55D), the review is open | 2 |
 | D56 | Web Survey and Respondent Portal: **assessed** (D56A); a questionnaire as a file is there as an **experiment** (D56B, D56B.1); D56C is planned in detail; D56C to D56E each need the owner's word | 3 |
-| D57 | AI Research Assistant 2.0 | 4 |
+| D57 | Adaptive Questionnaire Experience and Theme Studio: **planned in detail**, nothing of it is built | 9 |
 | D58 | SAYVIQ Academy | 6 |
 | D59 | Internationalization | 7 |
 | D60 | Cross-platform and Web Research Workspace, in parts of its own | 5 |
+| D61 | AI Research Assistant 2.0 (D57 until 2026-12-30) | 4 |
 
 **1. Research Requirements Assistant** (D54): done on 2026-12-29
 
@@ -122,7 +123,7 @@ The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Def
 - The offline form for respondents (one HTML file, evaluated and deferred in D46, built in D56B) is the first step of this: the page, the response file and the rules in a second language are shared. The questionnaire file is enough as the definition; what belongs to a collection (information, opening and closing, codes, key) stands in a file of its own.
 - *Needs first:* for D56C nothing. Before anybody outside can reach anything: the decision who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. *Done when:* it works with synthetic data against that threat model and an independent security review; real people come only after a legal review.
 
-**4. AI Research Assistant 2.0** (D57)
+**4. AI Research Assistant 2.0** (D61; D57 until 2026-12-30)
 
 - What exists: optional drafts from the engine's own text, numbers checked against it, permissions per project, an exact preview, the offline library with citations (Stages 36.6 and 37.3; `docs/STAGE36_AI_ASSISTANT.md`, `docs/STAGE37_RAG.md`). It is extended, not replaced.
 - Next: explanations of a method grounded in the Handbook, places in the literature with citations that can be opened, assumptions and diagnostics in words, what a report lacks, whether its text agrees with its numbers and its plan, the requirements of direction 1, checks for repeating an analysis, a model on the researcher's own computer, one interface for all providers, and a preview of the request, of what it gives away and of its cost.
@@ -143,6 +144,7 @@ The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Def
 - What it needs: short videos of the real program with synthetic data; scripts first; narration in English and Latvian that sounds like a person, Russian where it is worth it; captions, transcripts, chapters; links from the page of the program and of the website to the lesson.
 - Ten to begin with: the first research project; build a questionnaire; import PDF and Word questionnaires; scoring and reverse-coded items; selecting a method; reliability and item diagnostics; correlation and regression; scientific reporting and Word export; migrating from SPSS; marketing survey analysis.
 - Four lessons that D56B adds to the list, each with the demonstration study (`tools/demonstration_study.py`): *Giving a questionnaire out as a file* (key, copy, the page in a browser), *Answering such a file* (for participants, on a computer, and what a phone shows), *Taking encrypted answers back* (what is new, twice, refused and why), *From the answers to the analysis* (codebook, scale, report). They are recorded only after the gate that lets real participants in, or say clearly that it is a trial.
+- Seven lessons that the owner added on 2026-12-30: creating a questionnaire; importing a scientific questionnaire; customizing how a questionnaire looks; creating a survey that is good on a phone; Likert scales and conditional logic; distributing questionnaires; importing and analysing responses. The third and fourth wait for D57. For all lessons: English narration first, with English, Latvian and Russian subtitles; narration in other languages later.
 - Each lesson has a record in one manifest with a version: identifier that never changes, language, script, transcript and captions, the capabilities it shows, version and commit of the program, date, the synthetic data, state of review, address of the video, known limits. The comparison of the website with the program (D47) reads it and names the lessons that a change concerns; the others are not recorded again.
 - *Needs first:* the owner's acceptance of the interface (issue #80), so that lessons do not show pages that change. *Done when:* one lesson went the whole way, in two languages and with captions, and the owner approved it. No generated video is published without that.
 
@@ -162,6 +164,14 @@ These are guesses that research with users has to test, not findings: that stude
 - Not said without evidence: demand, commercial viability, or use at a university. No claim of a method the program does not have.
 - The licence does not change with any of this; that would be a decision of its own.
 - *Needs first:* the public name, a signed installer, the native review. *Done when:* conversations with a named number of people from each group are written up, and each guess is marked as supported, not supported or open.
+
+**9. The participant's side of a questionnaire: an adaptive experience and a Theme Studio** (D57)
+
+- The owner's brief of 2026-12-30: two experiences, a professional workspace for researchers and a simple, modern and comfortable page for participants. The plan with architecture, ways of showing, slices and criteria: `docs/QUESTIONNAIRE_EXPERIENCE_D57.md`. What was drawn and counted for it: `docs/measurements/d57/README.md`.
+- What exists: the page for participants of D56B, with the rules in both languages, 11 kinds of questions, tests in three browser engines and at 320 to 1280 pixels. It becomes the one renderer for the file, the preview, a link and a web workspace.
+- What it is to be: one question at a time, a section, a compact scale, the classic page, or each section in its own way; made for phones first; going on by itself after an answer as a choice; five themes and a studio for one's own, with contrast measured while a colour is chosen; a preview that is the page itself; the look kept with the version and named by every response.
+- Always: a way of showing changes no word, order, code, rule or score. No statement that two ways measure the same. No smileys, colours or pictures in the place of a validated scale. Nothing from elsewhere: no fonts, no counters, no pictures by address.
+- *Needs first:* the owner's word; best together with the first slice of D56C, because both change what the page and the response hold. *Done when:* seven invented questionnaires, of 5 to 120 questions, are answered in every way with the same data, 60 items on a phone need at most half of today's scrolling, axe finds nothing, and people have gone through it on phones of their own.
 
 ### Product website (separate project)
 

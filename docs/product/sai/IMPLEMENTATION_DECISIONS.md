@@ -1404,7 +1404,7 @@ The owner asked for a research requirements assistant: a researcher imports the 
 
 **Decisions, the reading** (`requirement_reading.py`)
 
-- **Fixed patterns, on the computer,** for English, Latvian and Russian: 57 kinds of rules in five groups. No external service; the place where the assistant of D57 may help later is described and empty.
+- **Fixed patterns, on the computer,** for English, Latvian and Russian: 57 kinds of rules in five groups. No external service; the place where the assistant of D57 (since 2026-12-30: D61) may help later is described and empty.
 - **Text is data.** An order inside a document is a sentence. The reader has no way to confirm, send or change anything.
 - **What it cannot name is left for the person,** who can write a rule by hand with its document and page.
 - **Old PDFs:** letters with marks that stood apart from their words ("Ma ģistra darba") are put back by the repair the importer has had since stage 36, now also in the shared reading. Files without that fault are read as before.
@@ -1594,3 +1594,20 @@ The owner asked for practical statistical methods in three slices: essential met
 **A roadmap item, not done here:** a compact scale for a phone, with many items of one kind and their answers in reach. It changes how an instrument looks, belongs to a choice of the researcher that is kept with the version, and is part of D57.
 
 **Next, with the owner's word: D56C,** the study around it, planned in `docs/REMOTE_COLLECTION_D56C.md`. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 57).
+
+## D57. An adaptive questionnaire and a Theme Studio: the plan (owner)
+
+**2026-12-30: planning only.** The owner made it a milestone of the roadmap and asked for architecture, concepts, slices, pictures and criteria, after D56B.1. The plan is `docs/QUESTIONNAIRE_EXPERIENCE_D57.md`; what was drawn and counted is `docs/measurements/d57/README.md`. **Nothing of it is in the program.**
+
+**Decisions of the plan**
+
+- **The page for participants of D56B becomes the one renderer** for the file, the preview, a link and a web workspace. A framework for it was not weighed again: the page has 504 lines, needs no network and is held by its tests; a framework would add weight to every file that a participant opens.
+- **A way of showing is a layer of its own,** with its own file format, version and fingerprint, beside the content and never in it. The alternative, settings at each question, would have changed the fingerprint of a questionnaire whenever its colour changed, and with it what a response is bound to.
+- **A form is what was given out:** presentation, theme, texts of the page and its version. A published version can have several, none is ever written over, and every response names its own.
+- **The compact scale before the themes.** Counted with a drawing: 60 items on a phone need a third of today's scrolling. Colours help nobody to finish a questionnaire.
+- **Auto-advance after a finger or a mouse only, and off by default.** The arrow keys walk over the answers of a scale; going on after them would choose for the person.
+- **The preview is the page or nothing.** The program will not draw an imitation. An embedded view needs a newer version of the toolkit on Windows, and that is a decision of its own.
+- **No statement that two ways of showing measure the same.** The studies that were read are about their own questionnaires; they are cited for what their abstracts say.
+- **One change of the formats for D57 and D56C,** not two: the response gains its form, the information that was shown and the choices at once.
+
+**Numbers of the roadmap.** D57 was the AI Research Assistant 2.0 since 2026-12-28, proposed and not begun. The owner gave the number to this milestone; the assistant is D61.
