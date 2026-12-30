@@ -1,14 +1,17 @@
 """The essential methods (docs D55A) and base R on random small tables.
 
-    python tools/compare_essentials_with_r.py [--tables 40] [--seed 1] [--small]
+    python tools/compare_essentials_with_r.py [--tables 40] [--seed 1] [--small] [--answers 80]
 
 Ties, zeros, gaps, unequal groups and few people: each table is analysed with
 every method of D55A and random options, and the R code that the program writes
 into the export bundle calculates the same table again, with base R alone.
 Every number that the bundle lists for a script is compared (1e-8 relative).
 ``--small`` takes 3 to 15 people, where most refusals are. An error that is no
-reason in words counts as a failure. Needs Rscript; the results of the last runs
-are in docs/STATISTICAL_EXPANSION.md.
+reason in words counts as a failure. The comparison of groups on a question with
+several answers has no R code in the bundle: random questions of that kind are
+tested by the R package MRCV (``tests/reference/d55_random_answers.R``) where it
+is installed. Needs Rscript; the results of the last runs are in
+docs/STATISTICAL_EXPANSION.md.
 """
 
 from __future__ import annotations
@@ -35,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 
 import data_export as de  # noqa: E402
 import export_bundle as eb  # noqa: E402
+import response_sets as rs  # noqa: E402
 from workspace_methods import (  # noqa: E402
     METHODS, RoleProblems, default_options, required_confirmations, run_method, settled_options,
 )
@@ -135,13 +139,44 @@ def compared(seed: int, session: ResearchSession, folder: Path) -> tuple[int, li
     return count, differ
 
 
+def answers(count: int, seed: int, folder: Path) -> int:
+    """Random questions with several answers in uneven groups, for MRCV."""
+    rng, cases = np.random.default_rng(seed), []
+    while len(cases) < count:
+        n, groups, k = int(rng.integers(20, 260)), int(rng.integers(2, 6)), int(rng.integers(2, 8))
+        group = rng.choice(groups, n, p=rng.dirichlet(np.ones(groups) * 2.5))
+        likely = np.clip(rng.uniform(0.08, 0.8, k) + rng.normal(0, 0.08, (groups, k)), 0.02, 0.97)
+        chosen = (rng.random((n, k)) < likely[group]).astype(int)
+        chosen[:, -1] |= chosen[:, 0] & (rng.random(n) < 0.5)       # answers that go together
+        chosen[chosen.sum(axis=1) == 0, 0] = 1
+        if len(set(group)) < 2 or not chosen.std(axis=0).all():
+            continue
+        columns = [f"q_{at + 1}" for at in range(k)]
+        frame = pd.DataFrame(chosen, columns=columns).assign(group=[f"g{one}" for one in group])
+        definition = rs.ResponseSet("q", "A question", columns=tuple(columns), answers=tuple(
+            rs.Answer(str(at), name, name) for at, name in enumerate(columns, start=1)))
+        result = rs.analyze(frame, definition, group="group", compare="asymptotic", adjust="bonferroni")
+        whole = result.quantity("whole_corrected")
+        cases.append({"group": group.tolist(), "chosen": chosen.tolist(), "sum": result.quantity("whole").value,
+                      "corrected": whole.value, "df": result.quantity("whole_df").value, "p": whole.p,
+                      "each": [result.quantity(f"compare:{at + 1}").p for at in range(k)]})
+    (folder / "answers.json").write_text(json.dumps(cases), encoding="utf-8")
+    return subprocess.run(["Rscript", str(ROOT / "tests" / "reference" / "d55_random_answers.R")], cwd=folder,
+                          check=False).returncode
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--tables", type=int, default=40)
     parser.add_argument("--seed", type=int, default=1, help="of the first table")
     parser.add_argument("--small", action="store_true", help="3 to 15 people")
+    parser.add_argument("--answers", type=int, default=0, metavar="N",
+                        help="N random questions with several answers instead, with the package MRCV")
     options = parser.parse_args(argv)
     warnings.simplefilter("ignore")
+    if options.answers:
+        with TemporaryDirectory() as folder:
+            return answers(options.answers, options.seed, Path(folder))
     refused, broken = Counter(), []
     sessions = {seed: analysed(seed, options.small, refused, broken)
                 for seed in range(options.seed, options.seed + options.tables)}

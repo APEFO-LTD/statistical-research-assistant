@@ -8,7 +8,7 @@
 # test on every possible sample, weighted with the chance of that sample.
 # Packages: jsonlite, pwr, exact2x2 (versions are in the output).
 
-if (nzchar(Sys.getenv("R_REFERENCE_LIB"))) .libPaths(c(Sys.getenv("R_REFERENCE_LIB"), .libPaths()))
+if (nzchar(Sys.getenv("R_REFERENCE_LIB"))) .libPaths(c(.libPaths(), Sys.getenv("R_REFERENCE_LIB")))
 suppressMessages({ library(jsonlite); library(pwr); library(exact2x2) })
 out <- list()
 keep <- function(...) out[[length(out) + 1]] <<- list(...)

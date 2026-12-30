@@ -11,7 +11,7 @@
 # Packages: jsonlite, coin, contingencytables, exact2x2, nparcomp, ppcor, MRCV
 # (versions are in the output).
 
-if (nzchar(Sys.getenv("R_REFERENCE_LIB"))) .libPaths(c(Sys.getenv("R_REFERENCE_LIB"), .libPaths()))
+if (nzchar(Sys.getenv("R_REFERENCE_LIB"))) .libPaths(c(.libPaths(), Sys.getenv("R_REFERENCE_LIB")))
 suppressMessages({
   library(jsonlite); library(coin); library(contingencytables); library(exact2x2); library(nparcomp)
 })
