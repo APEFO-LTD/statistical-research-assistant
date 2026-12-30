@@ -66,6 +66,8 @@ Recorded, **not started**, except the first three and the last: D54 is done, and
 
 Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else. *One exception, by the owner's decision of 2026-12-30:* D57 is the adaptive questionnaire with its Theme Studio now; the AI Research Assistant 2.0, which had this number since 2026-12-28 and was not begun, is D61. Older records that name D57 for the assistant say so where they stand.
 
+What is implemented, what is only locally verified, what waits for its platform and what somebody from outside has reviewed are different things: the table is in [`docs/product/sai/IMPLEMENTATION_STATUS.md`](docs/product/sai/IMPLEMENTATION_STATUS.md) (*The state of each part*).
+
 | Number | Milestone | Direction |
 |---|---|---|
 | D54 | Research Requirements Assistant: **done** | 1 |

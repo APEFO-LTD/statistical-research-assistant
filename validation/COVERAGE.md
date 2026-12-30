@@ -2,7 +2,7 @@
 
 Written by `python tools/lab.py regression`; the explanation is in `README.md`, every single scenario in `manifest.json`, the inventory in `inventory.json`. All data are invented. Agreement with R says that the program calculates what the definitions say. **It does not say that a method suits a study, and nobody outside the project has reviewed it.**
 
-Suite: regression. 2026-12-30. R version 4.3.3 (2024-02-29).
+Suite: full. 2026-12-30. R version 4.3.3 (2024-02-29).
 
 ## What is counted
 
