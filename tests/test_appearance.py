@@ -145,7 +145,7 @@ class DraftTests(Page):
         self.type("qlook-colour-light-muted", "#c8ccd2")
         said = self.words("qlook-contrast")
         self.assertIn("Hints on “Background”", said)
-        self.assertIn("4.5 : 1 is needed", said)
+        self.assertIn("4.5\u00a0:\u00a01 is needed", said)
         self.click("qlook-mend")
         self.assertEqual(qt.contrast(self.builder.look.look["theme"]), [])
 

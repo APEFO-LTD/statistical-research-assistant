@@ -43,6 +43,7 @@ footer svg { width: 1.2rem; height: 1.2rem; vertical-align: -.25rem; margin-righ
 .axis.whole { gap: 0; }
 .axis.whole i { flex: 0 1 0; }
 .part { color: var(--muted); font-size: .9rem; }
+main > p + form { margin-top: 1.4rem; }
 
 /* A question. */
 .question { min-width: 0; padding: var(--gap) 0; border: 0; border-top: 1px solid var(--line); }

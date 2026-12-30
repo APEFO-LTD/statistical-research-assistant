@@ -121,14 +121,14 @@ TEXTS: dict[str, tuple[str, str, str]] = {
         "У всего, что нужно прочитать, контраст, которого требует WCAG 2.2 (уровень AA)."),
     "qlook.contrast.title": ("Hard to read", "Grūti izlasāms", "Трудно прочитать"),
     "qlook.contrast.low": (
-        "{front} on “{behind}”: {ratio} : 1, and {least} : 1 is needed.",
-        "{front} uz „{behind}”: {ratio} : 1, bet vajag {least} : 1.",
-        "{front} на «{behind}»: {ratio} : 1, а нужно {least} : 1."),
+        "{front} on “{behind}”: {ratio}\u00a0:\u00a01, and {least}\u00a0:\u00a01 is needed.",
+        "{front} uz „{behind}”: {ratio}\u00a0:\u00a01, bet vajag {least}\u00a0:\u00a01.",
+        "{front} на «{behind}»: {ratio}\u00a0:\u00a01, а нужно {least}\u00a0:\u00a01."),
     "qlook.contrast.mend": ("Take the nearest colours that can be read", "Izmantot tuvākās izlasāmās krāsas", "Взять ближайшие читаемые цвета"),
     "qlook.contrast.stops": (
-        "Below 3 : 1 nobody can read it: with these colours no file for participants is made.",
-        "Zem 3 : 1 to neviens nevar izlasīt: ar šīm krāsām dalībnieku fails netiek veidots.",
-        "Ниже 3 : 1 прочитать не может никто: с такими цветами файл для участников не создаётся."),
+        "Below 3\u00a0:\u00a01 nobody can read it: with these colours no file for participants is made.",
+        "Zem 3\u00a0:\u00a01 to neviens nevar izlasīt: ar šīm krāsām dalībnieku fails netiek veidots.",
+        "Ниже 3\u00a0:\u00a01 прочитать не может никто: с такими цветами файл для участников не создаётся."),
     # ------------------------------------------------------ letters and shape
     "qlook.shape": ("Letters and shape", "Burti un forma", "Буквы и форма"),
     "qlook.letters.text": ("Letters", "Burti", "Буквы"),

@@ -2024,9 +2024,9 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.colours.light` | Colours of the light look | Gaišā izskata krāsas | Цвета светлого вида |
 | `qlook.colours.more` | Every colour on its own | Katra krāsa atsevišķi | Каждый цвет отдельно |
 | `qlook.contrast.good` | Everything that has to be read has the contrast that WCAG 2.2 asks for (level AA). | Visam, kas jāizlasa, ir kontrasts, ko prasa WCAG 2.2 (AA līmenis). | У всего, что нужно прочитать, контраст, которого требует WCAG 2.2 (уровень AA). |
-| `qlook.contrast.low` | {front} on “{behind}”: {ratio} : 1, and {least} : 1 is needed. | {front} uz „{behind}”: {ratio} : 1, bet vajag {least} : 1. | {front} на «{behind}»: {ratio} : 1, а нужно {least} : 1. |
+| `qlook.contrast.low` | {front} on “{behind}”: {ratio} : 1, and {least} : 1 is needed. | {front} uz „{behind}”: {ratio} : 1, bet vajag {least} : 1. | {front} на «{behind}»: {ratio} : 1, а нужно {least} : 1. |
 | `qlook.contrast.mend` | Take the nearest colours that can be read | Izmantot tuvākās izlasāmās krāsas | Взять ближайшие читаемые цвета |
-| `qlook.contrast.stops` | Below 3 : 1 nobody can read it: with these colours no file for participants is made. | Zem 3 : 1 to neviens nevar izlasīt: ar šīm krāsām dalībnieku fails netiek veidots. | Ниже 3 : 1 прочитать не может никто: с такими цветами файл для участников не создаётся. |
+| `qlook.contrast.stops` | Below 3 : 1 nobody can read it: with these colours no file for participants is made. | Zem 3 : 1 to neviens nevar izlasīt: ar šīm krāsām dalībnieku fails netiek veidots. | Ниже 3 : 1 прочитать не может никто: с такими цветами файл для участников не создаётся. |
 | `qlook.contrast.title` | Hard to read | Grūti izlasāms | Трудно прочитать |
 | `qlook.count` | Screens for somebody who is asked everything: {count}. | Ekrāni cilvēkam, kuram uzdod visus jautājumus: {count}. | Экранов у человека, которому задают все вопросы: {count}. |
 | `qlook.density.airy` | Airy | Plašas | Просторно |
