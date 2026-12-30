@@ -54,7 +54,7 @@ def _told(scenario, table: dict, name: str) -> dict:
     options = {} if scenario.method == "planner" else default_options(METHODS[scenario.method])
     return {"id": scenario.id, "method": scenario.method, "roles": scenario.roles,
             "options": {**options, **scenario.options}, "loose": scenario.loose, "seed": scenario.seed % 2147483647,
-            "csv": name, "level": {n: program._level(scenario, n, values) for n, values in table.items()}}
+            "words": scenario.given.get("words", ""), "csv": name, "level": {n: program._level(scenario, n, values) for n, values in table.items()}}
 
 
 def calculate_references(only: str = "") -> int:
@@ -118,7 +118,7 @@ def _one(scenario):
 def judge(scenario, found: dict, sha256: str, values: dict, data: dict) -> dict:
     """What came of a scenario, next to what was expected of it."""
     numbers, compared, wrong, kinds, digits = found["numbers"], 0, [], {}, []
-    ended, said = AGREES, " | ".join(found["warnings"])
+    ended, said = AGREES, " | ".join([*found["warnings"], *found["notes"]])
     if found["broken"]:
         ended = "an error instead of a reason"
     elif scenario.expect == "refusal":
@@ -197,7 +197,7 @@ def statistics(suite: str = "regression", only: str = "") -> list[dict]:
             "expected": {"outcome": s.expect, "says": list(s.says)}, "configuration": s.configuration,
             "reference": how if s.expect == "result" else ["what the definitions of the method say"],
             "tolerance": f"{s.loose:g} times that of the reference value" if s.loose != 1 else "that of the reference value",
-            "limits": s.why if s.apart or s.loose != 1 else "", "why": s.why, **judge(s, out, sha256, values, data)})
+            "limits": s.why if s.apart or s.loose != 1 else "", "why": s.why, "quantities": sorted(out["numbers"]), "notes": out["notes"], **judge(s, out, sha256, values, data)})
     return records
 
 

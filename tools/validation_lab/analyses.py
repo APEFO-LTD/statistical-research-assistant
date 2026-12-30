@@ -547,7 +547,155 @@ def _scenarios() -> list[Scenario]:
     s("model-14", {"n": 200, "on_b": .3}, method="14")
     s("model-14-centred-hc3", {"n": 200, "on_b": .3, "uneven": True}, method="14", center="mean", hc3="yes")
     s("model-not-chosen", {"n": 200}, refuse="block.choose_option")
-    return [one for b in books for one in b.found]
+    # ================================================== the rarer options
+    s = book("factor", "items and the factors behind them", "items", q(12))
+    s("four-factors", {"n": 500, "loadings": [[.8 if k == i // 3 else 0 for k in range(4)] for i in range(12)], "scale": 0}, method="efa", count="4", rotation="varimax")
+    s = book("mediation", "a cause, mediators and an outcome", "paths", med)
+    s("10000", {"n": 100}, resamples="10000")
+    s("sensitivity", {"n": 100}, "the power of the study is simulated beside the result", resamples="1000", sensitivity="500")
+    s = book("conditional_process", "a mediated effect that depends on a third variable", "paths", cp)
+    s("10000", {"n": 120, "on_a": .3}, method="7", resamples="10000")
+    s("sensitivity", {"n": 120, "on_b": .3}, method="14", resamples="1000", sensitivity="500")
+    s = book("moderation", "an effect that depends on a third variable", "paths", mod)
+    s("sensitivity", {"n": 120, "on_c": .4}, sensitivity="500")
+
+    # ================================================== a word among the numbers
+    five, both = {"n": 90, "loadings": even(5, .7), "scale": 7}, {"sizes": [20, 20, 20], "shifts": [0, .5, 1]}
+    for method, maker, given, roles, column, options, sentence in (
+            ("explore", "groups", both, {"variable": "y", "group": "group"}, "y", {}, "non-numeric values"),
+            ("alpha", "items", five, q(5), "q1", {}, "non-numeric responses"), ("omega", "items", five, q(5), "q1", {}, "non-numeric responses"),
+            ("item_diagnostics", "items", five, q(5), "q1", {"ci": "0"}, "non-numeric responses"),
+            ("factor", "items", five, q(5), "q1", {"method": "efa", "count": "1", "rotation": "none"}, "non-numeric responses"),
+            ("correlation", "cloud", {"n": 40}, xy, "y", {"method": "pearson"}, "non-numeric responses"), ("matrix", "cloud", {"n": 40, "others": 2}, many, "y", {"method": "pearson"}, "non-numeric responses"),
+            
+            ("partial_correlation", "cloud", {"n": 40}, {"x": "x", "ys": ["y"], "controls": ["z1"]}, "y", {"method": "pearson"}, "holds text"), 
+            ("one_sample", "one", {"n": 30}, {"variable": "y"}, "y", {"method": "t", "reference": "50"}, "holds text"), ("groups", "groups", {"sizes": [20, 20]}, g, "y", {"method": "welch"}, "non-numeric responses"),
+            ("omnibus", "groups", both, g, "y", {"method": "anova"}, "non-numeric responses"), 
+            ("paired", "pairs", {"n": 30}, ba, "before", {"method": "paired_t"}, "block.identifier"), ("repeated", "waves", {"n": 30, "means": [0, 0, 0]}, t(3), "t2", {"method": "rm_anova"}, "non-numeric responses"),
+            ("regression", "model", {"n": 60}, x(2), "x1", {}, "non-numeric responses"), ("logistic", "events", {"n": 120}, x(2), "x1", {}, "non-numeric responses"),
+            ("ancova", "model", {"n": 60, "effects": (.6,), "group": (0, 4)}, cov, "x1", {"mode": "ancova"}, "quantitative numeric data"), ("linear_model", "model", {"n": 60, "factor": (0, 1)}, lm, "x1", {}, "Non-numeric values"),
+            ("logistic_model", "events", {"n": 300, "codes": ("yes", "no"), "factor": (0, 1)}, lm, "x1", {"event": "yes", "references": refs(f="a")}, "holds text"),
+            ("mediation", "paths", {"n": 80}, med, "m1", {"resamples": "1000"}, "Non-numeric values")):
+        levels = {column: "scale", **({"y": "nominal"} if method == "logistic" else {})}
+        book(method, "a word among the numbers", maker, roles, levels=levels)("word-among-numbers", {**given, "words": column}, "one person typed a word", refuse=sentence, **options)
+    # These leave the word out or the pair uncalculated, and say so.
+    for method, maker, given, roles, column, options, sentence in (
+            ("correlation_table", "cloud", {"n": 40, "others": 2}, many, "y", {"method": "pearson"}, "are text, not numbers"),
+            ("correlation_table", "cloud", {"n": 40, "others": 2}, many, "y", {"method": "pearson", "missing": "listwise"}, "non-numeric value(s) were left out"),
+            ("descriptives_many", "cloud", {"n": 40, "others": 2}, {"variables": ["x", "y", "z1"]}, "y", {}, "non-numeric value(s) were left out"),
+            ("batch_correlation", "cloud", {"n": 40, "others": 2}, several, "y", {"method": "kendall"}, "non-numeric value(s) were left out"),
+            ("batch_correlation", "cloud", {"n": 40, "others": 2}, several, "y", {"method": "pearson"}, "Pairs whose calculation failed"),
+            ("batch_groups", "groups", {**both, "outcomes": 2}, {"group": "group", "outcomes": ["y1", "y2"]}, "y1", {}, "non-numeric value(s) were left out")):
+        name = "-".join(("word-left-out", *(value for key, value in options.items() if len(value) > 2)))
+        book(method, "a word among the numbers", maker, roles, levels={column: "scale"})(name, {**given, "words": column}, "one person typed a word", warn=sentence, **options)
+
+    # ================================================== the same value for everybody, too few people, too many categories
+    def refused(key: str, name: str, maker: str, given: dict, roles: dict, sentence: str, why: str = "", /, *, levels: dict | None = None, **options) -> None:
+        book(key, "data that the method cannot answer about", maker, roles, levels=levels)(name, given, why, refuse=sentence, **options)
+
+    for method, maker, given, roles, options, sentence in (
+            ("alpha", "items", {"n": 0, "loadings": even(4, .7)}, q(4), {}, ""), ("correlation", "cloud", {"n": 0}, xy, {"method": "pearson"}, "At least five complete pairs"),
+            ("groups", "groups", {"sizes": [0, 0]}, g, {"method": "welch"}, ""), ("regression", "model", {"n": 0}, x(2), {}, ""), ("paired", "pairs", {"n": 0}, ba, {"method": "paired_t"}, "At least five complete paired"),
+            ("one_sample", "one", {"n": 0}, {"variable": "y"}, {"method": "t", "reference": "50"}, "At least three values")):
+        refused(method, "nobody", maker, given, roles, sentence, "an empty table", **options)
+    refused("regression", "constant-outcome", "model", {"n": 40, "flat": {"y": 5}}, x(2), "outcome needs meaningful variation")
+    refused("logistic", "everybody-has-the-event", "events", {"n": 120, "flat": {"y": 1}}, x(2), "", levels={"y": "nominal"})
+    refused("logistic", "yes-no-predictor", "events", {"n": 120, "flat": {"x2": 1}}, x(2), "varied quantitative measurements", levels={"y": "nominal"})
+    refused("logistic_model", "three-outcomes", "events", {"n": 300, "factor": (0, 1), "renamed": {"y": 3}}, lm, "block.two_categories", event="k00", references=refs(f="a"))
+    refused("logistic_model", "13-categories", "events", {"n": 600, "codes": ("yes", "no"), "factor": (0, 1), "renamed": {"f": 13}}, lm, "at most", event="yes", references=refs(f="k00"))
+    refused("linear_model", "constant-predictor", "model", {"n": 60, "flat": {"x2": 4.0}, "factor": (0, 1)}, lm, "no variation among the complete cases")
+    refused("linear_model", "one-category", "model", {"n": 60, "factor": (0, 1), "flat": {"f": "a"}}, lm, "only one category")
+    refused("linear_model", "13-categories", "model", {"n": 200, "factor": (0, 1), "renamed": {"f": 13}}, lm, "at most")
+    refused("linear_model", "too-few", "model", {"n": 12, "factor": (0, 1, 2)}, lm, "Not enough complete cases")
+    refused("factorial", "constant-outcome", "cells", {"sizes": six, "flat": {"y": 20}}, fab, "at least three different values", squares="III")
+    refused("factorial", "7-categories", "cells", {"sizes": [[20, 20], [20, 20]], "renamed": {"a": 7}}, fab, "block.group_count_factorial", squares="III")
+    refused("ancova", "7-groups", "model", {"n": 200, "effects": (.5,), "group": (0, 1), "renamed": {"group": 7}}, cov, "2–6 observed categories", mode="ancova")
+    refused("ancova", "constant-outcome", "model", {"n": 60, "effects": (.5,), "group": (0, 1), "flat": {"y": 5}}, cov, "meaningful variation", mode="ancova")
+    refused("ancova", "constant-covariate", "model", {"n": 60, "effects": (.5,), "group": (0, 1), "flat": {"x1": 5}}, cov, "at least four distinct values", mode="ancova")
+    refused("omnibus", "anova-one-constant-group", "groups", {"sizes": [10, 10, 10], "shifts": [0, 1, 2], "constant": ["a"]}, g, "nonzero within-group variation", method="anova")
+    refused("omnibus", "welch-one-constant-group", "groups", {"sizes": [10, 10, 10], "shifts": [0, 1, 2], "constant": ["a"]}, g, "nonzero within-group variation", method="welch")
+    refused("repeated", "nothing-changes", "waves", {"n": 12, "means": [0, 0, 0], "flat": {"t1": 5, "t2": 5, "t3": 5}}, t(3), "no variation", method="friedman")
+    refused("two_proportions", "everybody", "shares", {"yes": [20, 20], "sizes": [20, 20]}, yes, "nothing to compare", category="yes", test="fisher")
+    refused("mcnemar", "three-answers", "changes", {"both": 10, "gained": 5, "lost": 5, "none": 10, "renamed": {"after": 3}}, ba, "", category="yes", test="exact")
+    refused("chi", "identifier-like", "table", {"counts": [[20] * 2, [20] * 2], "renamed": {"a": 40}}, ab, "2 to 10 observed categories", "forty categories with two people each")
+    refused("multiple_response", "13-groups", "answers", {"n": 130, "likely": [.5, .4, .3], "groups": 2, "renamed": {"group": 13}}, {**k3, "group": "group"}, "answers.need.groups", compare="none")
+    refused("multiple_response", "one-group", "answers", {"n": 60, "likely": [.5, .4, .3], "groups": 2, "flat": {"group": "g1"}}, {**k3, "group": "group"}, "At least two groups", compare="asymptotic")
+    refused("multiple_response", "compared-among-those-asked", "answers", {"n": 100, "likely": [.5, .4, .3], "groups": 2, "asked": .8}, {**k3, "group": "group", "asked": "asked"},
+            "choose another base", "somebody without an answer has not refused every answer", compare="asymptotic", base="asked")
+    refused("mediation", "yes-no-outcome", "paths", {"n": 100, "renamed": {}, "flat": {}, "binary": True}, {"x": "x", "mediators": ["m1"], "y": "c2"}, "at least three values", "a 0/1 outcome needs another model", levels={"c2": "scale"}, resamples="1000")
+    refused("mediation", "constant-mediator", "paths", {"n": 100, "flat": {"m1": 5.0}}, med, "", resamples="1000")
+    refused("one_sample", "t-of-ranks", "one", {"n": 30, "scale": 5}, {"variable": "y"}, "quantitative variable", levels={"y": "ordinal"}, method="t", reference="3")
+    refused("paired", "t-of-ranks", "pairs", {"n": 30, "scale": 5}, ba, "quantitative outcome", levels={"before": "ordinal", "after": "ordinal"}, method="paired_t")
+    refused("repeated", "anova-of-ranks", "waves", {"n": 30, "means": [0, .5, 1], "scale": 5}, t(3), "quantitative outcome", levels=dict.fromkeys(("t1", "t2", "t3"), "ordinal"), method="rm_anova")
+    refused("omnibus", "anova-of-ranks", "groups", {**both, "scale": 5}, g, "quantitative outcome", levels={"y": "ordinal"}, method="anova")
+    refused("alpha", "items-that-cancel", "items", {"n": 60, "loadings": even(4, .7), "scale": 7, "then": (("line", "q2", "q1", -1, 8), ("line", "q4", "q3", -1, 8))}, q(4), "no variation", "the total is the same for everybody")
+    refused("partial_correlation", "one-control-is-the-other", "cloud", {"n": 60, "others": 2, "then": (("line", "z2", "z1", 2, 5),)}, {"x": "x", "ys": ["y"], "controls": ["z1", "z2"]}, "leave one of them out", method="pearson")
+    refused("repeated", "constant-differences", "waves", {"n": 30, "means": [0, .5, 1], "then": (("line", "t2", "t1", 1, 3),)}, t(3), "constant difference scores", "everybody rises by three", method="rm_anova")
+    refused("factorial", "same-within-every-cell", "cells", {"sizes": six, "main_a": [0, 1], "main_b": [0, 1, 2], "spread": 0}, fab, "", squares="III")
+    refused("ancova", "too-few-for-the-interaction", "model", {"n": 24, "effects": (.5,), "group": (0, 1)}, cov, "Not enough complete cases for the group-by-covariate check", mode="interaction")
+    refused("logistic", "separated-together", "events", {"n": 120, "apart": "together"}, x(2), "", "no predictor separates the outcome alone, two together do", levels={"y": "nominal"})
+    refused("logistic_model", "separated-together", "events", {"n": 300, "apart": "together", "codes": ("yes", "no"), "factor": (0, 1)}, lm, "", "two predictors together", event="yes", references=refs(f="a"))
+    both_factors = {"predictors": ["x1"], "factors": ["f", "f2"]}
+    refused("logistic_model", "one-factor-is-the-other", "events", {"n": 300, "codes": ("yes", "no"), "factor": (0, 1, .5), "then": (("line", "f2", "f", None, 0),)}, {**lm, **both_factors}, "determine one another",
+            "a category that occurs only together with another", event="yes", references=refs(f="a", f2="a"))
+    refused("logistic_model", "nobody-is-complete", "events", {"n": 300, "codes": ("yes", "no"), "factor": (0, 1), "then": (("empty", "x1", 0, .5), ("empty", "x2", .5, 1))}, lm, "", "half of the people lack x1, the others x2", event="yes", references=refs(f="a"))
+    refused("logistic_model", "nobody-in-the-reference", "events", {"n": 300, "codes": ("yes", "no"), "factor": (0, 1, .5), "then": (("empty where", "x1", "f", "a"),)}, lm, "reference category", event="yes", references=refs(f="a"))
+    refused("logistic_model", "too-many-columns", "events", {"n": 900, "codes": ("yes", "no"), "factor": (0, 1), "second": (0, 1), "renamed": {"f": 12, "g": 11}},
+            {"outcome": "y", "predictors": ["x1"], "factors": ["f", "g"], "product_a": "f", "product_b": "g"}, "", "twelve categories, eleven, and their product", event="yes", references=refs(f="k00", g="k00"))
+    refused("linear_model", "one-factor-is-the-other", "model", {"n": 120, "factor": (0, 1, .5), "then": (("line", "f2", "f", None, 0),)}, {**lm, **both_factors}, "")
+    # Half of the people lack one variable, the others another one: the reason has to be that.
+    half = lambda one, two: (("empty", one, 0, .5), ("empty", two, .5, 1))  # noqa: E731
+    lacks = "half of the people lack one variable, the others another one"
+    for method, maker, given, roles, options, sentence, levels in (
+            ("linear_model", "model", {"n": 120, "factor": (0, 1), "then": half("x1", "x2")}, lm, {}, "No row has a value of every variable", None),
+            ("ancova", "model", {"n": 60, "effects": (.5,), "group": (0, 1), "then": half("x1", "y")}, cov, {"mode": "ancova"}, "No row has a value of every variable", None),
+            ("regression", "model", {"n": 60, "then": half("x1", "x2")}, x(2), {}, "Not enough complete cases", None), ("logistic", "events", {"n": 120, "then": half("x1", "x2")}, x(2), {}, "Not enough complete observations", {"y": "nominal"}),
+            ("mediation", "paths", {"n": 80, "then": half("x", "m1")}, med, {"resamples": "1000"}, "Not enough complete cases: 0", None), ("moderation", "paths", {"n": 80, "then": half("x", "w")}, mod, {}, "Not enough complete cases: 0", None),
+            ("conditional_process", "paths", {"n": 80, "then": half("x", "w")}, cp, {"method": "7", "resamples": "1000"}, "Not enough complete cases: 0", None),
+            ("paired", "pairs", {"n": 30, "then": half("before", "after")}, ba, {"method": "paired_t"}, "At least five complete paired", None),
+            ("alpha", "items", {"n": 60, "loadings": even(4, .7), "scale": 7, "then": half("q1", "q2")}, q(4), {}, "At least five complete responses", None),
+            ("omega", "items", {"n": 60, "loadings": even(4, .7), "scale": 7, "then": half("q1", "q2")}, q(4), {}, "listwise complete participants", None),
+            ("factor", "items", {"n": 60, "loadings": even(4, .7), "scale": 7, "then": half("q1", "q2")}, q(4), {"method": "efa", "count": "1", "rotation": "none"}, "listwise complete participants", None),
+            ("partial_correlation", "cloud", {"n": 40, "then": half("x", "z1")}, {"x": "x", "ys": ["y"], "controls": ["z1"]}, {"method": "pearson"}, "complete rows are needed", None),
+            ("mcnemar", "changes", {"both": 10, "gained": 5, "lost": 5, "none": 10, "then": half("before", "after")}, ba, {"category": "yes"}, "At least five complete pairs", None),
+            ("groups", "groups", {"sizes": [20, 20], "then": half("group", "y")}, g, {"method": "welch"}, "with complete outcome data", None)):
+        refused(method, "nobody-is-complete", maker, given, roles, sentence, lacks, levels=levels, **options)
+    refused("mediation", "the-mediator-is-the-cause", "paths", {"n": 100, "then": (("line", "m1", "x", 2, 1),)}, med, "cannot be calculated", resamples="1000")
+    s = book("mediation", "a cause, mediators and an outcome", "paths", med)
+    s("two-groups-as-the-cause", {"n": 120, "then": (("halves", "x", 50),)}, "an experiment with two conditions", resamples="1000", warn="X has two values")
+    s("two-groups-robust", {"n": 120, "a": (.8, .4), "uneven": True, "then": (("halves", "x", 50),)}, "the same with standard errors for unequal spreads", resamples="5000", hc3="yes", warn="X has two values")
+    refused("multiple_response", "nobody-has-a-group", "answers", {"n": 60, "likely": [.5, .4, .3], "groups": 2, "then": (("empty", "group", 0, 1),)}, {**k3, "group": "group"}, "", compare="none")
+    # One person who alone decides a coefficient: 0/0 in Cook's distance and in HC3.
+    alone, says = "one person is the only one of a category or with another value", "alone decide a coefficient"
+    s = book("linear_model", "a person who alone decides a coefficient", "model", lm)
+    s("only-one-of-a-category", {"n": 60, "factor": (0, 1), "flat": {"f": "a"}, "then": (("first", "f", "b"),)}, alone, warn=says)
+    s = book("mediation", "a person who alone decides a coefficient", "paths", med)
+    s("only-one-differs", {"n": 60, "then": (("but one", "x", 50.0),)}, alone, resamples="1000", warn=says)
+    refused("linear_model", "robust-with-one-of-a-category", "model", {"n": 60, "factor": (0, 1), "flat": {"f": "a"}, "then": (("first", "f", "b"),)}, lm, "Robust standard errors (HC3) cannot be calculated", alone, hc3="yes")
+    refused("mediation", "robust-with-one-who-differs", "paths", {"n": 60, "then": (("but one", "x", 50.0),)}, med, "Robust standard errors (HC3) cannot be calculated", alone, resamples="1000", hc3="yes")
+    refused("conditional_process", "robust-with-one-who-differs", "paths", {"n": 60, "then": (("but one", "x", 50.0),)}, cp, "", alone, method="14", resamples="1000", hc3="yes")
+    refused("regression", "robust-with-two-who-differ", "model", {"n": 60, "then": (("but one", "x1", 50.0), ("but one", "x2", 50.0), ("second", "x1", 47.0), ("second", "x2", 55.0))}, x(2), "Robust standard errors (HC3) cannot be calculated", "two people decide two coefficients", hc3="yes")
+    s = book("batch_correlation", "one measurement with several others", "cloud", several)
+    s("one-with-four-values", {"n": 40, "others": 2, "then": (("empty", "y", .1, 1),)}, "one pair has too few people, the others can be calculated", method="pearson", adjust="bh", warn="complete pairs are needed")
+    s = book("batch_groups", "groups compared on several measurements", "groups", {"group": "group", "outcomes": ["y1", "y2"]})
+    s("one-outcome-lacks-a-group", {**both, "outcomes": 2, "then": (("empty where", "y2", "group", "a"),)}, "y2 was not asked in one group", warn="groups with values")
+    s("one-outcome-constant", {**both, "outcomes": 2, "flat": {"y2": 5}}, warn="no variation")
+    s = book("batch_correlation", "one measurement with several others", "cloud", several)
+    s("one-constant", {"n": 30, "others": 2, "constant": True}, "one pair cannot be calculated, the others can", method="pearson", adjust="holm", warn="Pairs whose calculation failed")
+
+    # ================================================== a design that nobody has confirmed
+    found = [one for b in books for one in b.found]
+    first: dict[str, Scenario] = {}
+    for one in found:
+        if one.expect == "result" and (one.method != "multiple_response" or one.options.get("compare") == "asymptotic"):
+            first.setdefault(one.method, one)
+    from dataclasses import replace
+
+    for method, one in first.items():
+        if method not in ("descriptive", "explore", "descriptives_many"):       # they ask for nothing: they test nothing
+            found.append(replace(one, id=f"{method}/nothing-confirmed", design="a design that nobody has confirmed", confirm=False, expect="refusal", says=("Review" if method == "regression" else "onfirm",),
+                                 why="independence, the same people, the construct: the table does not show it", loose=1.0, apart=""))
+    return found
 
 
 # ------------------------------------------------------------- planning a sample
@@ -582,6 +730,28 @@ def _plans() -> list[Scenario]:
     plan("no-effect", design="two_means", way="d", values={"d": 0}, refuse="zero")
     plan("same-shares", design="two_proportions", values={"share": 40, "share2": 40}, refuse="same")
     plan("no-spread", design="one_mean", way="raw", values={"difference": 3}, refuse="missing")
+    plan("no-people", design="two_means", question="detect", way="d", values={"d": .4}, refuse="missing")
+    plan("two-people", design="one_mean", question="detect", way="d", values={"d": .4}, n=2, refuse="range")
+    plan("no-width", design="one_mean", question="width", way="raw", values={"sd": 10}, refuse="missing")
+    plan("width-of-an-anova", design="anova", question="width", way="f", values={"f": .25}, width=1.0, refuse="question")
+    plan("one-sided-anova", design="anova", way="f", values={"f": .25}, side="one-sided", refuse="side")
+    plan("another-way", design="correlation", way="d", values={"d": .4}, refuse="way")
+    plan("r-of-one", design="correlation", values={"r": 1.0}, refuse="range")
+    plan("r-of-zero", design="correlation", values={"r": 0}, refuse="zero")
+    plan("raw-zero", design="one_mean", way="raw", values={"difference": 0, "sd": 5}, refuse="zero")
+    plan("spread-below-zero", design="one_mean", way="raw", values={"difference": 3, "sd": -1}, refuse="range")
+    plan("share-over-100", design="one_proportion", values={"reference": 50, "share": 120}, refuse="range")
+    plan("words-for-a-number", design="one_mean", way="d", values={"d": "large"}, refuse="number")
+    plan("power-of-30", design="one_mean", way="d", values={"d": .5}, power=.3, refuse="range")
+    plan("words-among-means", design="anova", way="means", values={"means": [50, "x", 55], "sd": 10}, groups=3, refuse="number")
+    plan("20-groups", design="anova", way="f", values={"f": .25}, groups=20, refuse="range")
+    plan("same-means", design="anova", way="means", values={"means": [50, 50, 50], "sd": 10}, groups=3, refuse="same")
+    plan("two-means-for-three-groups", design="anova", way="means", values={"means": [50, 55], "sd": 10}, groups=3, refuse="means")
+    plan("no-means", design="anova", way="means", values={"sd": 10}, groups=3, refuse="missing")
+    plan("as-many-gained-as-lost", design="paired_proportions", values={"gained": 20, "lost": 20}, refuse="same")
+    plan("more-than-everybody-changes", design="paired_proportions", values={"gained": 70, "lost": 40}, refuse="sum")
+    plan("reference-is-the-share", design="one_proportion", values={"reference": 50, "share": 50}, refuse="same")
+    plan("level-of-80", design="one_mean", question="width", way="raw", values={"sd": 10}, width=2.0, level=.8, refuse="level")
     plan("too-many", design="two_means", way="d", values={"d": .003}, refuse="too_many")
     return found
 

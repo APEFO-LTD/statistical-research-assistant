@@ -44,8 +44,9 @@ ref <- list()
 ref$descriptive <- function(s, d, o) if (s$level$y == "scale") keep(s$id, "mean, sd, quantile(type = 7), G1 and G2 by formula", D$describe(d$y), relative = 1e-8) else D$frequencies(s$id, d$y)
 ref$explore <- function(s, d, o) keep(s$id, "shapiro.test; anova of the distances from the group medians",
   if (is.null(s$roles$group)) { if (sum(!is.na(d$y)) <= 5000) D$explore(d$y) else c(n = sum(!is.na(d$y))) } else D$explore(d$y, d$group), relative = 1e-6)
-ref$descriptives_many <- function(s, d, o) for (v in s$roles$variables) keep(s$id, "mean, sd, quantile(type = 7)",
-  with_prefix(v, D$describe(d[[v]])[c("n", "missing", "mean", "sd", "median", "q1", "q3", "min", "max")]))
+ref$descriptives_many <- function(s, d, o) for (v in s$roles$variables) { found <- D$describe(d[[v]])[c("n", "missing", "mean", "sd", "median", "q1", "q3", "min", "max")]
+  if (v == or(s$words, "")) found["missing"] <- found["missing"] - 1                    # "missing" counts empty cells: a word is none
+  keep(s$id, "mean, sd, quantile(type = 7)", with_prefix(v, found)) }
 
 # ================================================================== reliability, factors
 ref$alpha <- function(s, d, o) L$scale_alpha(s$id, L$complete(d, s$roles$items))
@@ -66,9 +67,21 @@ ref$factor <- function(s, d, o) { x <- L$complete(d, s$roles$items); k <- as.int
 # ================================================================== associations
 ref$correlation <- function(s, d, o) if (o$method == "pearson") keep(s$id, "cor.test", A$pearson(d, s$roles$x, s$roles$y), absolute = 1e-12) else A$by_order(s$id, d, s$roles$x, s$roles$y)
 ref$matrix <- function(s, d, o) A$matrix_of(s$id, d, s$roles$items, o$method)
-ref$correlation_table <- function(s, d, o) A$table_of(s$id, d, s$roles$items, o$method, r_name[[o$adjust]], o$missing == "listwise")
+# A column with a word in it, or with one value only, has no correlation, and its pairs are in no family of tests.
+usable <- function(s, d, names, with = NULL) Filter(function(v) { own <- na.omit(d[c(v, with)])[[1]]; v != or(s$words, "") && length(own) >= 5 && length(unique(own)) > 1 }, names)
+ref$correlation_table <- function(s, d, o) { listwise <- o$missing == "listwise"; items <- if (listwise) s$roles$items else usable(s, d, s$roles$items)
+  A$table_of(s$id, d, items, o$method, r_name[[o$adjust]], listwise)
+  for (v in setdiff(s$roles$items, items)) { x <- d[[v]][!is.na(d[[v]])]; keep(s$id, "length, mean, sd", with_prefix(v, c(n = length(x), mean = mean(x), sd = sd(x)))) } }
 ref$partial_correlation <- function(s, d, o) A$partial(s$id, d, s$roles$x, s$roles$ys, s$roles$controls, o$method, r_name[[o$adjust]])
-ref$batch_correlation <- function(s, d, o) { if (o$method != "spearman" || o$spearman_p == "asymptotic") return(A$several(s$id, d, s$roles$x, s$roles$ys, o$method, r_name[[o$adjust]]))
+ref$batch_correlation <- function(s, d, o) { if (o$method != "kendall") { ys <- usable(s, d, s$roles$ys, s$roles$x)
+    for (v in setdiff(s$roles$ys, ys)) keep(s$id, "complete pairs", setNames(sum(complete.cases(d[c(s$roles$x, v)])), paste0(v, ":n"))); s$roles$ys <- ys }
+  else { p <- numeric()                                 # R decides itself: an exact p below 50 people without ties
+    for (y in s$roles$ys) { two <- A$pairwise(d, s$roles$x, y); t <- quiet(cor.test(two$x, two$y, method = "kendall")); p[y] <- t$p.value
+      keep(s$id, "cor.test(method = \"kendall\")", with_prefix(y, c(n = nrow(two), r = unname(t$estimate), p = t$p.value)))
+      l <- A$limits(two, function(a, b) if (min(a) == max(a) || min(b) == max(b)) NA else cor(a, b, method = "kendall"))
+      keep(s$id, "percentile bootstrap, 10,000 samples of its own", with_prefix(y, c(low = l$at[1], high = l$at[2])), error = l$error) }
+    return(keep(s$id, "p.adjust", setNames(p.adjust(p, r_name[[o$adjust]]), paste0(s$roles$ys, ":p_adjusted")))) }
+  if (o$method != "spearman" || o$spearman_p == "asymptotic") return(A$several(s$id, d, s$roles$x, s$roles$ys, o$method, r_name[[o$adjust]]))
   # p by permutation: both tails counted, the observed order among them. The p after the adjustment follows from those.
   p <- e <- numeric()
   for (y in s$roles$ys) { two <- A$pairwise(d, s$roles$x, y); a <- rank(two$x); b <- rank(two$y); r <- cor(a, b); drawn <- replicate(20000, cor(sample(a), b)); p[y] <- (1 + sum(abs(drawn) >= abs(r) - 1e-12)) / 20001
@@ -128,7 +141,10 @@ ref$one_sample <- function(s, d, o) { side <- r_side[[or(o$alternative, "two-sid
   if (o$method == "sign" && side != "two.sided") { drop_kept(s$id, "^share:p$"); e <- round(d$y[!is.na(d$y)] - mu, 10); keep(s$id, "binom.test", c("share:p" = binom.test(sum(e > 0), sum(e != 0), alternative = side)$p.value)) } }
 ref$groups <- function(s, d, o) G$two(s$id, d$y, d$group, o$method)
 ref$omnibus <- function(s, d, o) G$omnibus(s$id, d$y, d$group, o$method)
-ref$batch_groups <- function(s, d, o) { outcomes <- G$by(d, s$roles$outcomes, "group"); if (length(outcomes[[1]]) == 2) G$batch_two(s$id, outcomes, r_name[[o$adjust]], o$two_group_method) else { G$batch(s$id, outcomes, r_name[[o$adjust]]); G$permuted(s$id, outcomes) } }
+ref$batch_groups <- function(s, d, o) { outcomes <- G$by(d, s$roles$outcomes, "group")
+  # An outcome that nobody of a group has is compared between the others, and one without variation or with two groups left is in no family.
+  outcomes <- lapply(outcomes, function(y) y[lengths(y) > 0]); if (length(unique(na.omit(d$group))) > 2) outcomes <- Filter(function(y) length(y) > 2 && min(lengths(y)) > 1 && length(unique(unlist(y))) > 1, outcomes)
+  if (length(outcomes[[1]]) == 2) G$batch_two(s$id, outcomes, r_name[[o$adjust]], o$two_group_method) else { G$batch(s$id, outcomes, r_name[[o$adjust]]); G$permuted(s$id, outcomes) } }
 ref$paired <- function(s, d, o) W$paired(s$id, d$before, d$after, if (o$method == "paired_t") "t" else "wilcoxon")
 ref$repeated <- function(s, d, o) W$repeated(s$id, d[s$roles$measures], if (o$method == "rm_anova") "anova" else "friedman")
 
@@ -150,7 +166,8 @@ ref$linear_model <- function(s, d, o) { factors <- or(s$roles$factors, character
   without <- function(gone) { left <- setdiff(whole, gone); as.formula(paste("y ~", if (length(left)) plus(left) else "1")) }; blocks <- list(); joined <- paste(product, collapse = ":")
   for (f1 in factors) blocks[[if (f1 %in% product) paste(f1, "(with its products)") else f1]] <- without(c(f1, if (f1 %in% product) joined))
   if (length(product)) blocks[[paste(product, collapse = paste0(" ", x_sign, " "))]] <- without(joined)
-  M$linear(s$id, d, f, names, blocks, hc3 = or(o$hc3, "no") == "yes", relative = 1e-7) }
+  M$linear(s$id, d, f, names, blocks, hc3 = or(o$hc3, "no") == "yes", relative = 1e-7); far <- cooks.distance(m)
+  if (anyNA(far)) keep(s$id, no_distance, c(cook_above = sum(far > 4 / nobs(m), na.rm = TRUE), cook_largest = max(far, na.rm = TRUE))) }
 
 # Logistic model with categories: Wald limits, likelihood-ratio tests of every predictor, adjusted shares (emmeans).
 ref$logistic_model <- function(s, d, o) { factors <- or(s$roles$factors, character()); numbers <- or(s$roles$predictors, character()); product <- c(s$roles$product_a, s$roles$product_b); case <- s$id; d <- na.omit(d[c("y", numbers, factors)]); first <- fromJSON(o$references)
@@ -181,16 +198,20 @@ ref$factorial <- function(s, d, o) { case <- s$id; d <- na.omit(d[c("y", "a", "b
 
 # ================================================================== paths
 draws <- 4000
-boot <- function(case, data, statistic, program) { found <- t(replicate(draws, statistic(data[sample(nrow(data), replace = TRUE), ]))); if (nrow(found) == 1) found <- t(found); point <- statistic(data); colnames(found) <- names(point); each <- function(v) c(sd(v), tails_of(v))
+boot <- function(case, data, statistic, program) { found <- t(replicate(draws, statistic(data[sample(nrow(data), replace = TRUE), ]))); if (nrow(found) == 1) found <- t(found); point <- statistic(data); colnames(found) <- names(point); found <- found[complete.cases(found), , drop = FALSE]; each <- function(v) c(sd(v), tails_of(v))
   for (k in names(point)) { error <- apply(replicate(200, each(sample(found[, k], program, TRUE))), 1, sd) * sqrt(1 + program / draws); keep(case, "product of the coefficients of lm", setNames(point[[k]], paste0(k, ":value"))); keep(case, "percentile bootstrap, 4,000 samples of its own", setNames(each(found[, k]), paste0(k, c(":se", ":low", ":high"))), error = error) } }
 beta <- function(y, ...) .lm.fit(cbind(1, ...), y)$coefficients
+no_distance <- "cooks.distance; none for a person who alone decides a coefficient"
 two_valued <- function(v) length(unique(v)) == 2
-equation <- function(s, key, u, outcome, terms, hc3) { m <- lm(as.formula(paste(outcome, "~", plus(terms))), u); names <- c("const", names(terms)); binary <- names(terms)[sapply(terms, function(t) t %in% names(u) && two_valued(u[[t]]))]; found <- P$equation(s$id, key, m, names, hc3, binary = binary); if (length(terms) == 1) drop_kept(s$id, paste0("^\\[", key, "\\].*:vif$")); found }
+equation <- function(s, key, u, outcome, terms, hc3) { m <- lm(as.formula(paste(outcome, "~", plus(terms))), u); names <- c("const", names(terms)); binary <- names(terms)[sapply(terms, function(t) t %in% names(u) && two_valued(u[[t]]))]; found <- P$equation(s$id, key, m, names, hc3, binary = binary); far <- cooks.distance(m)
+  if (anyNA(far)) keep(s$id, no_distance, setNames(sum(far > 4 / nobs(m), na.rm = TRUE), paste0("[", key, "] model:cook_above"))); if (length(terms) == 1) drop_kept(s$id, paste0("^\\[", key, "\\].*:vif$")); found }
 covariates_of <- function(s) { v <- or(s$roles$covariates, character()); setNames(v, if (length(v)) paste0("c", seq_along(v) - 1) else character()) }
 ref$mediation <- function(s, d, o) { r <- s$roles; cov <- covariates_of(s); hc3 <- or(o$hc3, "no") == "yes"; u <- na.omit(d[c("x", r$mediators, "y", cov)]); case <- s$id; keep(case, "length", c(n = nrow(u))); k <- length(r$mediators); keys <- paste0("m", seq_len(k) - 1); m <- list()
   for (i in seq_len(k)) m[[i]] <- equation(s, keys[i], u, r$mediators[i], c(x = "x", cov), hc3); y <- equation(s, "y", u, "y", c(x = "x", setNames(r$mediators, keys), cov), hc3); whole <- equation(s, "total", u, "y", c(x = "x", cov), hc3)
   for (i in seq_len(k)) { P$path(case, paste0("a:", keys[i]), m[[i]], "x"); P$path(case, paste0("b:", keys[i]), y, keys[i]) }; P$path(case, "direct", y, "x"); P$path(case, "total", whole, "x"); C1 <- as.matrix(u[cov]); u$row <- seq_len(nrow(u))
-  boot(case, u, function(v) { z <- as.matrix(v[cov]); a <- sapply(r$mediators, function(n) beta(v[[n]], v$x, z)[2]); b <- beta(v$y, v$x, as.matrix(v[r$mediators]), z)[1 + seq_len(k) + 1]; one <- unname(a) * b; f <- sd(v$x) / sd(v$y)
+  two <- two_valued(u$x)                                # of two groups: in standard deviations of y only; a sample of one group has no path
+  boot(case, u, function(v) { z <- as.matrix(v[cov]); a <- sapply(r$mediators, function(n) beta(v[[n]], v$x, z)[2]); b <- beta(v$y, v$x, as.matrix(v[r$mediators]), z)[1 + seq_len(k) + 1]; one <- unname(a) * b; f <- (if (two) 1 else sd(v$x)) / sd(v$y)
+    if (min(v$x) == max(v$x)) one <- one * NA
     c(setNames(one, paste0("indirect:", keys)), if (k > 1) c(indirect_total = sum(one)), setNames(one * f, paste0("indirect_std:", keys)), if (k > 1) c(indirect_std_total = sum(one) * f)) }, as.integer(o$resamples)) }
 ref$moderation <- function(s, d, o) { cov <- covariates_of(s); case <- s$id; hc3 <- or(o$hc3, "no") == "yes"; u <- na.omit(d[c("x", "w", "y", cov)]); keep(case, "length", c(n = nrow(u))); w <- u$w; p <- P$places(w); keep(case, "mean, sd, quantile(type = 7)", p); centre <- or(o$center, "no") == "mean"; cw <- if (centre) mean(w) else 0
   u$X <- u$x - (if (centre) mean(u$x) else 0); u$W <- w - cw; u$XW <- u$X * u$W; q <- equation(s, "y", u, "y", c(x = "X", w = "W", "x*w" = "XW", cov), hc3)
@@ -236,6 +257,7 @@ told <- fromJSON(file.path(work, "scenarios.json"), simplifyVector = TRUE, simpl
 failed <- character()
 for (s in mine) { shared$loose <- or(s$loose, 1); set.seed(s$seed %% 2147483647); d <- if (nzchar(s$csv)) read.csv(file.path(work, s$csv), na.strings = "", check.names = FALSE, stringsAsFactors = FALSE, blank.lines.skip = FALSE) else NULL
   if (!is.null(d)) for (v in names(d)) if (all(is.na(d[[v]]))) d[[v]] <- as.numeric(d[[v]])
+  if (nzchar(or(s$words, ""))) d[[s$words]] <- quiet(as.numeric(d[[s$words]]))   # a word among the numbers is no value
   done <- tryCatch({ quiet(ref[[s$method]](s, d, s$options)); "" }, error = function(e) conditionMessage(e)); if (nzchar(done)) failed <- c(failed, paste0(s$id, ": ", done)) }
 all <- do.call(rbind, shared$kept); all <- all[!is.na(all$reference), ]; quoted <- function(x) ifelse(grepl("[,\"]", x), paste0("\"", gsub("\"", "\"\"", x), "\""), x)
 digits <- function(x, n) trimws(formatC(x, digits = n, format = "g", width = 1)); all$reference <- digits(all$reference, 15); all$within <- digits(all$within, 3)

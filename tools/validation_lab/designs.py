@@ -333,7 +333,8 @@ def events(seed: int, n: int, *, effects: tuple = (0.5, 0.3), level: float = 0.0
            second: tuple = (), apart: str = "", codes: tuple = (1, 0), near: float = 0.0,
            missing: float = 0.0) -> dict:
     """A binary outcome. ``level``: the log odds in the middle. ``apart``: the
-    predictors split the outcome ``completely`` or ``almost``."""
+    predictors split the outcome ``completely`` or ``almost``; ``together``: two
+    of them do it, neither does alone."""
     c, columns, out = Chance(seed), {f"x{k + 1}": [] for k in range(len(effects))}, []
     extra = {name: [] for name, there in (("f", factor), ("g", second)) if there}
     for _ in range(n):
@@ -354,6 +355,8 @@ def events(seed: int, n: int, *, effects: tuple = (0.5, 0.3), level: float = 0.0
             event = x[0] > 50
         elif apart == "almost":
             event = x[0] > 50 if abs(x[0] - 50) > 0.05 else c.share() < 0.5
+        elif apart == "together":
+            event = x[0] + x[1] > 100
         elif apart == "category" and extra["f"][-1] == "a":
             event = False
         out.append(codes[0] if event else codes[1])

@@ -16,6 +16,114 @@ descriptive/normal,p90,66.93,6.69e-07,"mean, sd, quantile(type = 7), G1 and G2 b
 descriptive/normal,p95,70.34,7.03e-07,"mean, sd, quantile(type = 7), G1 and G2 by formula"
 descriptive/normal,skewness,0.0692022179579765,6.92e-10,"mean, sd, quantile(type = 7), G1 and G2 by formula"
 descriptive/normal,kurtosis,0.574276455041609,5.74e-09,"mean, sd, quantile(type = 7), G1 and G2 by formula"
+mediation/one-person-differs,n,40,4e-07,length
+mediation/one-person-differs,[m0] model:r2,0.00587362666982698,5.87e-09,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:F,0.224516539789349,2.25e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:df2,38,3.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:p,0.638331089161599,6.38e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:mse,98.3519568151147,9.84e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:breusch_pagan_p,0.598583987799099,5.99e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:shapiro_p,0.114482822471968,1.14e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] model:leverage_above,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[m0] const:b,166.415384615392,1.66e-06,"summary(lm), confint"
+mediation/one-person-differs,[m0] const:se,250.843687894002,2.51e-06,"summary(lm), confint"
+mediation/one-person-differs,[m0] const:t,0.663422651821774,6.63e-09,"summary(lm), confint"
+mediation/one-person-differs,[m0] const:p,0.511064840897118,5.11e-09,"summary(lm), confint"
+mediation/one-person-differs,[m0] const:low,-341.391113211381,3.41e-06,"summary(lm), confint"
+mediation/one-person-differs,[m0] const:high,674.221882442165,6.74e-06,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:b,-2.37948717948733,2.38e-08,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:se,5.02179753329598,5.02e-08,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:t,-0.473831763170585,4.74e-09,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:p,0.638331089161602,6.38e-09,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:low,-12.5455847982392,1.25e-07,"summary(lm), confint"
+mediation/one-person-differs,[m0] x:high,7.78661043926457,7.79e-08,"summary(lm), confint"
+mediation/one-person-differs,[m0] model:cook_above,1,1e-08,cooks.distance; none for a person who alone decides a coefficient
+mediation/one-person-differs,[y] model:r2,0.441628098155998,4.42e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:F,14.6320396655069,1.46e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:df2,37,3.7e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:p,2.08010750982901e-05,2.08e-11,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:mse,73.7427434189515,7.37e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:breusch_pagan_p,0.785116813031202,7.85e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:shapiro_p,0.914634641790438,9.15e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] model:leverage_above,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[y] const:b,-347.256632655888,3.47e-06,"summary(lm), confint"
+mediation/one-person-differs,[y] const:se,218.460006977947,2.18e-06,"summary(lm), confint"
+mediation/one-person-differs,[y] const:t,-1.58956615199112,1.59e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] const:p,0.120442182295828,1.2e-09,"summary(lm), confint"
+mediation/one-person-differs,[y] const:low,-789.898652267892,7.9e-06,"summary(lm), confint"
+mediation/one-person-differs,[y] const:high,95.3853869561152,9.54e-07,"summary(lm), confint"
+mediation/one-person-differs,[y] x:b,7.18248983243465,7.18e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] x:se,4.36120542857125,4.36e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] x:t,1.64690472624392,1.65e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] x:p,0.108046279727664,1.08e-09,"summary(lm), confint"
+mediation/one-person-differs,[y] x:low,-1.65415173665806,1.65e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] x:high,16.0191314015274,1.6e-07,"summary(lm), confint"
+mediation/one-person-differs,[y] x:vif,1.00590832999446,1.01e-07,1 / (1 - R squared) of each column on the others
+mediation/one-person-differs,[y] m0:b,0.739408442510031,7.39e-09,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:se,0.140467658913637,1.4e-09,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:t,5.26390521653557,5.26e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:p,6.22556034459867e-06,6.23e-14,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:low,0.454793930719876,4.55e-09,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:high,1.02402295430018,1.02e-08,"summary(lm), confint"
+mediation/one-person-differs,[y] m0:vif,1.00590832999446,1.01e-07,1 / (1 - R squared) of each column on the others
+mediation/one-person-differs,[y] m0:beta,0.64855704132166,6.49e-09,b sd(x) / sd(y)
+mediation/one-person-differs,[y] model:cook_above,0,1e-10,cooks.distance; none for a person who alone decides a coefficient
+mediation/one-person-differs,[total] model:r2,0.0234724637849986,2.35e-08,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:F,0.913393212942198,9.13e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:df2,38,3.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:p,0.345256539886801,3.45e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:mse,125.573603238866,0.000126,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:breusch_pagan_p,0.472851505560865,4.73e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:shapiro_p,0.656720092070585,6.57e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] model:leverage_above,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/one-person-differs,[total] const:b,-224.207692307713,2.24e-06,"summary(lm), confint"
+mediation/one-person-differs,[total] const:se,283.439812921653,2.83e-06,"summary(lm), confint"
+mediation/one-person-differs,[total] const:t,-0.791023991995394,7.91e-09,"summary(lm), confint"
+mediation/one-person-differs,[total] const:p,0.433839577381948,4.34e-09,"summary(lm), confint"
+mediation/one-person-differs,[total] const:low,-798.001595406607,7.98e-06,"summary(lm), confint"
+mediation/one-person-differs,[total] const:high,349.586210791181,3.5e-06,"summary(lm), confint"
+mediation/one-person-differs,[total] x:b,5.42307692307734,5.42e-08,"summary(lm), confint"
+mediation/one-person-differs,[total] x:se,5.67435985859569,5.67e-08,"summary(lm), confint"
+mediation/one-person-differs,[total] x:t,0.955716073393249,9.56e-09,"summary(lm), confint"
+mediation/one-person-differs,[total] x:p,0.345256539886798,3.45e-09,"summary(lm), confint"
+mediation/one-person-differs,[total] x:low,-6.06406405860011,6.06e-08,"summary(lm), confint"
+mediation/one-person-differs,[total] x:high,16.9102179047548,1.69e-07,"summary(lm), confint"
+mediation/one-person-differs,[total] model:cook_above,0,1e-10,cooks.distance; none for a person who alone decides a coefficient
+mediation/one-person-differs,a:m0:value,-2.37948717948733,2.38e-08,lm
+mediation/one-person-differs,a:m0:se,5.02179753329598,5.02e-08,lm
+mediation/one-person-differs,a:m0:t,-0.473831763170585,4.74e-09,lm
+mediation/one-person-differs,a:m0:p,0.638331089161602,6.38e-09,lm
+mediation/one-person-differs,a:m0:low,-12.5455847982392,1.25e-07,lm
+mediation/one-person-differs,a:m0:high,7.78661043926457,7.79e-08,lm
+mediation/one-person-differs,b:m0:value,0.739408442510031,7.39e-09,lm
+mediation/one-person-differs,b:m0:se,0.140467658913637,1.4e-09,lm
+mediation/one-person-differs,b:m0:t,5.26390521653557,5.26e-08,lm
+mediation/one-person-differs,b:m0:p,6.22556034459867e-06,6.23e-14,lm
+mediation/one-person-differs,b:m0:low,0.454793930719876,4.55e-09,lm
+mediation/one-person-differs,b:m0:high,1.02402295430018,1.02e-08,lm
+mediation/one-person-differs,direct:value,7.18248983243465,7.18e-08,lm
+mediation/one-person-differs,direct:se,4.36120542857125,4.36e-08,lm
+mediation/one-person-differs,direct:t,1.64690472624392,1.65e-08,lm
+mediation/one-person-differs,direct:p,0.108046279727664,1.08e-09,lm
+mediation/one-person-differs,direct:low,-1.65415173665806,1.65e-08,lm
+mediation/one-person-differs,direct:high,16.0191314015274,1.6e-07,lm
+mediation/one-person-differs,total:value,5.42307692307734,5.42e-08,lm
+mediation/one-person-differs,total:se,5.67435985859569,5.67e-08,lm
+mediation/one-person-differs,total:t,0.955716073393249,9.56e-09,lm
+mediation/one-person-differs,total:p,0.345256539886798,3.45e-09,lm
+mediation/one-person-differs,total:low,-6.06406405860011,6.06e-08,lm
+mediation/one-person-differs,total:high,16.9102179047548,1.69e-07,lm
+mediation/one-person-differs,indirect:m0:value,-1.75941290935731,1.76e-08,product of the coefficients of lm
+mediation/one-person-differs,indirect:m0:se,0.644685176085104,0.0618,"percentile bootstrap, 4,000 samples of its own"
+mediation/one-person-differs,indirect:m0:low,-3.14727505676951,0.284,"percentile bootstrap, 4,000 samples of its own"
+mediation/one-person-differs,indirect:m0:high,-0.57181523902921,0.234,"percentile bootstrap, 4,000 samples of its own"
+mediation/one-person-differs,indirect_std:m0:value,-0.157181470819734,1.57e-09,product of the coefficients of lm
+mediation/one-person-differs,indirect_std:m0:se,0.0530100933191999,0.00525,"percentile bootstrap, 4,000 samples of its own"
+mediation/one-person-differs,indirect_std:m0:low,-0.270205481406309,0.0164,"percentile bootstrap, 4,000 samples of its own"
+mediation/one-person-differs,indirect_std:m0:high,-0.0578650521321772,0.0193,"percentile bootstrap, 4,000 samples of its own"
 descriptive/skewed-gaps,n,46,4.6e-07,"mean, sd, quantile(type = 7), G1 and G2 by formula"
 descriptive/skewed-gaps,missing,4,4e-08,"mean, sd, quantile(type = 7), G1 and G2 by formula"
 descriptive/skewed-gaps,mean,54.0521739130435,5.41e-07,"mean, sd, quantile(type = 7), G1 and G2 by formula"
@@ -2489,55 +2597,55 @@ batch_correlation/spearman-holm-permutation,z2:high,0.604432499455826,0.0252,"pe
 batch_correlation/spearman-holm-permutation,y:p_adjusted,0.0103994800259987,0.0284,p.adjust of the p by random orders
 batch_correlation/spearman-holm-permutation,z1:p_adjusted,0.000599970001499925,0.0284,p.adjust of the p by random orders
 batch_correlation/spearman-holm-permutation,z2:p_adjusted,0.0103994800259987,0.0284,p.adjust of the p by random orders
-batch_correlation/kendall-none-asymptotic,y:n,49,4.9e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,y:r,0.33859278131967,3.39e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,y:p,0.00061942348565391,6.19e-12,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-none-asymptotic,y:n,49,4.9e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,y:r,0.33859278131967,3.39e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,y:p,0.00061942348565391,6.19e-12,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-none-asymptotic,y:low,0.122053615456348,0.0275,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-none-asymptotic,y:high,0.537157818369084,0.0238,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-none-asymptotic,z1:n,48,4.8e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,z1:r,0.467555555555556,4.68e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,z1:p,2.92216656532946e-06,2.92e-14,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-none-asymptotic,z1:n,48,4.8e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,z1:r,0.467555555555556,4.68e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,z1:p,2.92216656532946e-06,2.92e-14,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-none-asymptotic,z1:low,0.309360933640627,0.0258,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-none-asymptotic,z1:high,0.606363886927278,0.0181,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-none-asymptotic,z2:n,50,5e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,z2:r,0.434604674806866,4.35e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-none-asymptotic,z2:p,9.19946565965871e-06,9.2e-14,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-none-asymptotic,z2:n,50,5e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,z2:r,0.434604674806866,4.35e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-none-asymptotic,z2:p,9.19946565965871e-06,9.2e-14,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-none-asymptotic,z2:low,0.27577485911083,0.0205,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-none-asymptotic,z2:high,0.570231922364239,0.0143,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-none-asymptotic,y:p_adjusted,0.00061942348565391,6.19e-12,p.adjust
 batch_correlation/kendall-none-asymptotic,z1:p_adjusted,2.92216656532946e-06,2.92e-14,p.adjust
 batch_correlation/kendall-none-asymptotic,z2:p_adjusted,9.19946565965871e-06,9.2e-14,p.adjust
-batch_correlation/kendall-bh-asymptotic,y:n,48,4.8e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,y:r,0.279111552176628,2.79e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,y:p,0.00524514917175064,5.25e-11,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-bh-asymptotic,y:n,48,4.8e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,y:r,0.279111552176628,2.79e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,y:p,0.00524514917175064,5.25e-11,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-bh-asymptotic,y:low,0.0931423614358879,0.0328,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-bh-asymptotic,y:high,0.445563167165019,0.0191,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-bh-asymptotic,z1:n,47,4.7e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,z1:r,0.265183381193336,2.65e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,z1:p,0.0087063530083573,8.71e-11,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-bh-asymptotic,z1:n,47,4.7e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,z1:r,0.265183381193336,2.65e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,z1:p,0.0087063530083573,8.71e-11,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-bh-asymptotic,z1:low,0.0836047516812945,0.0239,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-bh-asymptotic,z1:high,0.440890817009685,0.0235,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-bh-asymptotic,z2:n,50,5e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,z2:r,0.353758169934641,3.54e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-bh-asymptotic,z2:p,0.000292066604726187,2.92e-12,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-bh-asymptotic,z2:n,50,5e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,z2:r,0.353758169934641,3.54e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-bh-asymptotic,z2:p,0.000292066604726187,2.92e-12,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-bh-asymptotic,z2:low,0.144977847771507,0.0325,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-bh-asymptotic,z2:high,0.53193585298366,0.0187,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-bh-asymptotic,y:p_adjusted,0.00786772375762596,7.87e-11,p.adjust
 batch_correlation/kendall-bh-asymptotic,z1:p_adjusted,0.0087063530083573,8.71e-11,p.adjust
 batch_correlation/kendall-bh-asymptotic,z2:p_adjusted,0.000876199814178561,8.76e-12,p.adjust
-batch_correlation/kendall-ties,y:n,60,6e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,y:r,0.50676074945341,5.07e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,y:p,1.47880706848828e-06,1.48e-14,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-ties,y:n,60,6e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,y:r,0.50676074945341,5.07e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,y:p,1.47880706848828e-06,1.48e-14,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-ties,y:low,0.327754736598352,0.0261,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-ties,y:high,0.664364988490972,0.0157,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-ties,z1:n,60,6e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,z1:r,0.523558841363723,5.24e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,z1:p,6.34545271152396e-07,6.35e-15,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-ties,z1:n,60,6e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,z1:r,0.523558841363723,5.24e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,z1:p,6.34545271152396e-07,6.35e-15,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-ties,z1:low,0.364091694249621,0.02,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-ties,z1:high,0.66293413448747,0.0158,"percentile bootstrap, 10,000 samples of its own"
-batch_correlation/kendall-ties,z2:n,60,6e-07,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,z2:r,0.422484810466452,4.22e-09,"cor.test(method = ""kendall"", exact = FALSE)"
-batch_correlation/kendall-ties,z2:p,6.52665698702721e-05,6.53e-13,"cor.test(method = ""kendall"", exact = FALSE)"
+batch_correlation/kendall-ties,z2:n,60,6e-07,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,z2:r,0.422484810466452,4.22e-09,"cor.test(method = ""kendall"")"
+batch_correlation/kendall-ties,z2:p,6.52665698702721e-05,6.53e-13,"cor.test(method = ""kendall"")"
 batch_correlation/kendall-ties,z2:low,0.244350420562281,0.0277,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-ties,z2:high,0.582607918288126,0.0203,"percentile bootstrap, 10,000 samples of its own"
 batch_correlation/kendall-ties,y:p_adjusted,2.95761413697655e-06,2.96e-14,p.adjust
@@ -10906,6 +11014,1405 @@ conditional_process/model-14-centred-hc3,cond_indirect:m0@w.p84:value,0.42609752
 conditional_process/model-14-centred-hc3,cond_indirect:m0@w.p84:se,0.0990620153341856,0.00955,"percentile bootstrap, 4,000 samples of its own"
 conditional_process/model-14-centred-hc3,cond_indirect:m0@w.p84:low,0.226975556935064,0.0374,"percentile bootstrap, 4,000 samples of its own"
 conditional_process/model-14-centred-hc3,cond_indirect:m0@w.p84:high,0.619946568460882,0.0407,"percentile bootstrap, 4,000 samples of its own"
+factor/four-factors,n,500,5e-06,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo,0.724415513159603,7.24e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q1,0.722865613343219,7.23e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q2,0.706570037063349,7.07e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q3,0.743594740048532,7.44e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q4,0.70873308615439,7.09e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q5,0.753661615634965,7.54e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q6,0.724715994775939,7.25e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q7,0.729085928236997,7.29e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q8,0.734849200850391,7.35e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q9,0.718077300666486,7.18e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q10,0.697088961548345,6.97e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q11,0.725956744842549,7.26e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,kmo:q12,0.732379329556542,7.32e-09,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,bartlett,2692.68211966629,2.69e-05,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,bartlett:df,66,6.6e-07,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,bartlett:p,0,1e-300,"solve, cov2cor, determinant, pchisq"
+factor/four-factors,eigenvalue:1,2.46061331251479,2.46e-08,eigen(cor(x))
+factor/four-factors,eigenvalue:2,2.38565521531791,2.39e-08,eigen(cor(x))
+factor/four-factors,eigenvalue:3,2.32342547831658,2.32e-08,eigen(cor(x))
+factor/four-factors,eigenvalue:4,2.15153255535673,2.15e-08,eigen(cor(x))
+factor/four-factors,eigenvalue:5,0.399684198998785,4e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:6,0.390625870046053,3.91e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:7,0.355492640797289,3.55e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:8,0.347916090351539,3.48e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:9,0.328665833813978,3.29e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:10,0.311459135637459,3.11e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:11,0.281978767280525,2.82e-09,eigen(cor(x))
+factor/four-factors,eigenvalue:12,0.26295090156836,2.63e-09,eigen(cor(x))
+factor/four-factors,parallel_threshold:1,1.32215097724873,0.0262,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:2,1.23617973664865,0.0224,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:3,1.17455160543361,0.0153,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:4,1.12798847712482,0.0159,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:5,1.08351579062901,0.0128,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:6,1.04175114561228,0.0128,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:7,1.00253730859221,0.0108,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:8,0.966595900478711,0.0102,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:9,0.93026784262096,0.0117,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:10,0.891661925704877,0.0137,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:11,0.852873654797967,0.0136,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,parallel_threshold:12,0.806495189993153,0.0157,"95th percentile in 2,000 samples of normal noise"
+factor/four-factors,uniqueness:q1,0.327286350278677,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q2,0.302520924473452,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q3,0.376873289659716,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q4,0.273676498330343,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q5,0.350137098990028,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q6,0.30773264763828,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q7,0.343429413757109,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q8,0.343514492639586,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q9,0.29062372745688,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q10,0.328014428342891,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q11,0.376177316180687,0.0002,principal axes until nothing changes
+factor/four-factors,uniqueness:q12,0.393034332344344,0.0002,principal axes until nothing changes
+factor/four-factors,loading:q1:1,-0.015376630940234,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q2:1,-0.0120577614256354,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q3:1,0.0017456642984118,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q4:1,0.850990564650001,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q5:1,0.803319513744493,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q6:1,0.829395835858818,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q7:1,0.0307073096770604,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q8:1,-0.0108399756138848,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q9:1,0.0307278808218387,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q10:1,0.0450669750282703,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q11:1,-0.0184402780138868,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q12:1,0.000148910584821027,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q1:2,0.01974838795613,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q2:2,-0.0418815414389572,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q3:2,0.0569614614951104,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q4:2,-0.0178011998384862,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q5:2,0.0305799972385887,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q6:2,0.0422498127081051,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q7:2,0.80926410953544,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q8:2,0.809556249336657,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q9:2,0.839334791851294,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q10:2,0.00831794043618378,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q11:2,-0.0236308363778992,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q12:2,-0.050973811037365,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q1:3,0.819200894617069,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q2:3,0.833909227341967,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q3:3,0.787300727370738,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q4:3,-0.0277235307831891,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q5:3,-0.0283217237338797,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q6:3,0.0296907234580149,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q7:3,-0.0056693821440776,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q8:3,-0.0309284234066648,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q9:3,0.0574134263484163,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q10:3,0.0262170564066983,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q11:3,0.00145953974152233,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q12:3,-0.0181067621860891,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q1:4,0.0315769595429815,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q2:4,-0.0132296242036733,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q3:4,-0.00605141159478653,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q4:4,0.0324512506931938,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q5:4,-0.0529471772704962,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q6:4,0.041271225913972,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q7:4,-0.0262127163644622,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q8:4,-0.00548762923740465,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q9:4,-0.0255514294355286,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q10:4,0.818045241560134,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q11:4,0.789254137323275,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+factor/four-factors,loading:q12:4,0.777199756325719,0.0005,"principal axes, then varimax(normalize = FALSE) where it is asked for"
+mediation/10000,n,100,1e-06,length
+mediation/10000,[m0] model:r2,0.105376994342862,1.05e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:F,11.5433488523078,1.15e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:df2,98,9.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:p,0.000983930205375884,9.84e-10,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:mse,84.726139900227,8.47e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:breusch_pagan_p,0.411829789772768,4.12e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:shapiro_p,0.364517809250571,3.65e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] model:leverage_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[m0] const:b,33.2321020017236,3.32e-07,"summary(lm), confint"
+mediation/10000,[m0] const:se,5.38046190536852,5.38e-08,"summary(lm), confint"
+mediation/10000,[m0] const:t,6.17644034772652,6.18e-08,"summary(lm), confint"
+mediation/10000,[m0] const:p,1.49423239236267e-08,1.49e-16,"summary(lm), confint"
+mediation/10000,[m0] const:low,22.5547504602971,2.26e-07,"summary(lm), confint"
+mediation/10000,[m0] const:high,43.9094535431501,4.39e-07,"summary(lm), confint"
+mediation/10000,[m0] x:b,0.361055608978358,3.61e-09,"summary(lm), confint"
+mediation/10000,[m0] x:se,0.106269389533597,1.06e-09,"summary(lm), confint"
+mediation/10000,[m0] x:t,3.39755041939157,3.4e-08,"summary(lm), confint"
+mediation/10000,[m0] x:p,0.000983930205375884,9.84e-12,"summary(lm), confint"
+mediation/10000,[m0] x:low,0.150167464038451,1.5e-09,"summary(lm), confint"
+mediation/10000,[m0] x:high,0.571943753918265,5.72e-09,"summary(lm), confint"
+mediation/10000,[m0] x:beta,0.32461822860533,3.25e-09,b sd(x) / sd(y)
+mediation/10000,[y] model:r2,0.249103547381246,2.49e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:F,16.08946480684,1.61e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:df2,97,9.7e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:p,9.23916138229553e-07,9.24e-13,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:mse,98.3139118583861,9.83e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:breusch_pagan_p,0.373512146370168,3.74e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:shapiro_p,0.215369136866277,2.15e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] model:leverage_above,8,8e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[y] const:b,14.1875695110524,1.42e-07,"summary(lm), confint"
+mediation/10000,[y] const:se,6.83142959169606,6.83e-08,"summary(lm), confint"
+mediation/10000,[y] const:t,2.07680827572286,2.08e-08,"summary(lm), confint"
+mediation/10000,[y] const:p,0.0404627593497684,4.05e-10,"summary(lm), confint"
+mediation/10000,[y] const:low,0.629072806791166,6.29e-09,"summary(lm), confint"
+mediation/10000,[y] const:high,27.7460662153136,2.77e-07,"summary(lm), confint"
+mediation/10000,[y] x:b,0.2465492636514,2.47e-09,"summary(lm), confint"
+mediation/10000,[y] x:se,0.121028299937404,1.21e-09,"summary(lm), confint"
+mediation/10000,[y] x:t,2.03712077075291,2.04e-08,"summary(lm), confint"
+mediation/10000,[y] x:p,0.044362114386171,4.44e-10,"summary(lm), confint"
+mediation/10000,[y] x:low,0.00634159060177852,1e-10,"summary(lm), confint"
+mediation/10000,[y] x:high,0.486756936701021,4.87e-09,"summary(lm), confint"
+mediation/10000,[y] x:vif,1.11778927400314,1.12e-07,1 / (1 - R squared) of each column on the others
+mediation/10000,[y] x:beta,0.189496374386433,1.89e-09,b sd(x) / sd(y)
+mediation/10000,[y] m0:b,0.472934196299225,4.73e-09,"summary(lm), confint"
+mediation/10000,[y] m0:se,0.108814241794952,1.09e-09,"summary(lm), confint"
+mediation/10000,[y] m0:t,4.34625273767394,4.35e-08,"summary(lm), confint"
+mediation/10000,[y] m0:p,3.41473626083748e-05,3.41e-13,"summary(lm), confint"
+mediation/10000,[y] m0:low,0.256968047640251,2.57e-09,"summary(lm), confint"
+mediation/10000,[y] m0:high,0.688900344958198,6.89e-09,"summary(lm), confint"
+mediation/10000,[y] m0:vif,1.11778927400314,1.12e-07,1 / (1 - R squared) of each column on the others
+mediation/10000,[y] m0:beta,0.404295684272033,4.04e-09,b sd(x) / sd(y)
+mediation/10000,[total] model:r2,0.102872943704393,1.03e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:F,11.2375927270089,1.12e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:df2,98,9.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:p,0.00114008048094601,1.14e-09,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:mse,116.261129369065,0.000116,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:breusch_pagan_p,0.635076365035345,6.35e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:shapiro_p,0.727481357933694,7.27e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] model:leverage_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/10000,[total] const:b,29.9041669625714,2.99e-07,"summary(lm), confint"
+mediation/10000,[total] const:se,6.30272152958697,6.3e-08,"summary(lm), confint"
+mediation/10000,[total] const:t,4.74464353568403,4.74e-08,"summary(lm), confint"
+mediation/10000,[total] const:p,7.1115753261621e-06,7.11e-14,"summary(lm), confint"
+mediation/10000,[total] const:low,17.3966212122761,1.74e-07,"summary(lm), confint"
+mediation/10000,[total] const:high,42.4117127128667,4.24e-07,"summary(lm), confint"
+mediation/10000,[total] x:b,0.417304807902907,4.17e-09,"summary(lm), confint"
+mediation/10000,[total] x:se,0.124484919906443,1.24e-09,"summary(lm), confint"
+mediation/10000,[total] x:t,3.35225188895598,3.35e-08,"summary(lm), confint"
+mediation/10000,[total] x:p,0.00114008048094601,1.14e-11,"summary(lm), confint"
+mediation/10000,[total] x:low,0.170268535771476,1.7e-09,"summary(lm), confint"
+mediation/10000,[total] x:high,0.664341080034337,6.64e-09,"summary(lm), confint"
+mediation/10000,[total] x:beta,0.3207381232476,3.21e-09,b sd(x) / sd(y)
+mediation/10000,a:m0:value,0.361055608978358,3.61e-09,lm
+mediation/10000,a:m0:se,0.106269389533597,1.06e-09,lm
+mediation/10000,a:m0:t,3.39755041939157,3.4e-08,lm
+mediation/10000,a:m0:p,0.000983930205375884,9.84e-12,lm
+mediation/10000,a:m0:low,0.150167464038451,1.5e-09,lm
+mediation/10000,a:m0:high,0.571943753918265,5.72e-09,lm
+mediation/10000,b:m0:value,0.472934196299225,4.73e-09,lm
+mediation/10000,b:m0:se,0.108814241794952,1.09e-09,lm
+mediation/10000,b:m0:t,4.34625273767394,4.35e-08,lm
+mediation/10000,b:m0:p,3.41473626083748e-05,3.41e-13,lm
+mediation/10000,b:m0:low,0.256968047640251,2.57e-09,lm
+mediation/10000,b:m0:high,0.688900344958198,6.89e-09,lm
+mediation/10000,direct:value,0.2465492636514,2.47e-09,lm
+mediation/10000,direct:se,0.121028299937404,1.21e-09,lm
+mediation/10000,direct:t,2.03712077075291,2.04e-08,lm
+mediation/10000,direct:p,0.044362114386171,4.44e-10,lm
+mediation/10000,direct:low,0.00634159060177852,1e-10,lm
+mediation/10000,direct:high,0.486756936701021,4.87e-09,lm
+mediation/10000,total:value,0.417304807902907,4.17e-09,lm
+mediation/10000,total:se,0.124484919906443,1.24e-09,lm
+mediation/10000,total:t,3.35225188895598,3.35e-08,lm
+mediation/10000,total:p,0.00114008048094601,1.14e-11,lm
+mediation/10000,total:low,0.170268535771476,1.7e-09,lm
+mediation/10000,total:high,0.664341080034337,6.64e-09,lm
+mediation/10000,indirect:m0:value,0.170755544251507,1.71e-09,product of the coefficients of lm
+mediation/10000,indirect:m0:se,0.0649812996302069,0.00389,"percentile bootstrap, 4,000 samples of its own"
+mediation/10000,indirect:m0:low,0.0568225582711435,0.00361,"percentile bootstrap, 4,000 samples of its own"
+mediation/10000,indirect:m0:high,0.310103158636017,0.014,"percentile bootstrap, 4,000 samples of its own"
+mediation/10000,indirect_std:m0:value,0.131241748861167,1.31e-09,product of the coefficients of lm
+mediation/10000,indirect_std:m0:se,0.0440406724327757,0.00235,"percentile bootstrap, 4,000 samples of its own"
+mediation/10000,indirect_std:m0:low,0.0464813330154302,0.00963,"percentile bootstrap, 4,000 samples of its own"
+mediation/10000,indirect_std:m0:high,0.219243109422066,0.0104,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,n,100,1e-06,length
+mediation/sensitivity,[m0] model:r2,0.25496571613591,2.55e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:F,33.5375709849579,3.35e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:df2,98,9.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:p,8.44742794431717e-08,8.45e-14,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:mse,67.0748557536382,6.71e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:breusch_pagan_p,0.364153153448521,3.64e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:shapiro_p,0.301969603268811,3.02e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:cook_above,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[m0] const:b,23.7208899739091,2.37e-07,"summary(lm), confint"
+mediation/sensitivity,[m0] const:se,4.73997441637692,4.74e-08,"summary(lm), confint"
+mediation/sensitivity,[m0] const:t,5.00443417836854,5e-08,"summary(lm), confint"
+mediation/sensitivity,[m0] const:p,2.46795715150004e-06,2.47e-14,"summary(lm), confint"
+mediation/sensitivity,[m0] const:low,14.3145650094063,1.43e-07,"summary(lm), confint"
+mediation/sensitivity,[m0] const:high,33.1272149384119,3.31e-07,"summary(lm), confint"
+mediation/sensitivity,[m0] x:b,0.535759635907875,5.36e-09,"summary(lm), confint"
+mediation/sensitivity,[m0] x:se,0.0925133033200781,9.25e-10,"summary(lm), confint"
+mediation/sensitivity,[m0] x:t,5.7911631806536,5.79e-08,"summary(lm), confint"
+mediation/sensitivity,[m0] x:p,8.44742794431708e-08,8.45e-16,"summary(lm), confint"
+mediation/sensitivity,[m0] x:low,0.352169996360108,3.52e-09,"summary(lm), confint"
+mediation/sensitivity,[m0] x:high,0.719349275455641,7.19e-09,"summary(lm), confint"
+mediation/sensitivity,[m0] x:beta,0.504941299693252,5.05e-09,b sd(x) / sd(y)
+mediation/sensitivity,[y] model:r2,0.341379928569808,3.41e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:F,25.1388125777618,2.51e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:df2,97,9.7e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:p,1.5988055310032e-09,1.6e-15,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:mse,82.3137084618133,8.23e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:breusch_pagan_p,0.881635929731265,8.82e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:shapiro_p,0.688777111566496,6.89e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:cook_above,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] model:leverage_above,11,1.1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[y] const:b,11.3705315107514,1.14e-07,"summary(lm), confint"
+mediation/sensitivity,[y] const:se,5.88369333381118,5.88e-08,"summary(lm), confint"
+mediation/sensitivity,[y] const:t,1.93254999294569,1.93e-08,"summary(lm), confint"
+mediation/sensitivity,[y] const:p,0.0562086648603302,5.62e-10,"summary(lm), confint"
+mediation/sensitivity,[y] const:low,-0.306971068259539,3.07e-09,"summary(lm), confint"
+mediation/sensitivity,[y] const:high,23.0480340897624,2.3e-07,"summary(lm), confint"
+mediation/sensitivity,[y] x:b,0.216767580700989,2.17e-09,"summary(lm), confint"
+mediation/sensitivity,[y] x:se,0.118733226555501,1.19e-09,"summary(lm), confint"
+mediation/sensitivity,[y] x:t,1.82566908176847,1.83e-08,"summary(lm), confint"
+mediation/sensitivity,[y] x:p,0.0709769628667676,7.1e-10,"summary(lm), confint"
+mediation/sensitivity,[y] x:low,-0.0188850069939649,1.89e-10,"summary(lm), confint"
+mediation/sensitivity,[y] x:high,0.452420168395943,4.52e-09,"summary(lm), confint"
+mediation/sensitivity,[y] x:vif,1.34222011209141,1.34e-07,1 / (1 - R squared) of each column on the others
+mediation/sensitivity,[y] x:beta,0.17428722112764,1.74e-09,b sd(x) / sd(y)
+mediation/sensitivity,[y] m0:b,0.558636914952779,5.59e-09,"summary(lm), confint"
+mediation/sensitivity,[y] m0:se,0.111903371802382,1.12e-09,"summary(lm), confint"
+mediation/sensitivity,[y] m0:t,4.99213657242887,4.99e-08,"summary(lm), confint"
+mediation/sensitivity,[y] m0:p,2.63060894455208e-06,2.63e-14,"summary(lm), confint"
+mediation/sensitivity,[y] m0:low,0.336539698343447,3.37e-09,"summary(lm), confint"
+mediation/sensitivity,[y] m0:high,0.780734131562111,7.81e-09,"summary(lm), confint"
+mediation/sensitivity,[y] m0:vif,1.34222011209141,1.34e-07,1 / (1 - R squared) of each column on the others
+mediation/sensitivity,[y] m0:beta,0.476573558366602,4.77e-09,b sd(x) / sd(y)
+mediation/sensitivity,[total] model:r2,0.172165986319822,1.72e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:F,20.381219399691,2.04e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:df2,98,9.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:p,1.76850894725663e-05,1.77e-11,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:mse,102.406171869789,0.000102,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:breusch_pagan_p,0.62350011243469,6.24e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:shapiro_p,0.883868738472823,8.84e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:cook_above,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/sensitivity,[total] const:b,24.6218963057103,2.46e-07,"summary(lm), confint"
+mediation/sensitivity,[total] const:se,5.85678376226617,5.86e-08,"summary(lm), confint"
+mediation/sensitivity,[total] const:t,4.2039961359583,4.2e-08,"summary(lm), confint"
+mediation/sensitivity,[total] const:p,5.7985708599638e-05,5.8e-13,"summary(lm), confint"
+mediation/sensitivity,[total] const:low,12.9992995413994,1.3e-07,"summary(lm), confint"
+mediation/sensitivity,[total] const:high,36.2444930700213,3.62e-07,"summary(lm), confint"
+mediation/sensitivity,[total] x:b,0.516062690860788,5.16e-09,"summary(lm), confint"
+mediation/sensitivity,[total] x:se,0.114310830625283,1.14e-09,"summary(lm), confint"
+mediation/sensitivity,[total] x:t,4.51455639013304,4.51e-08,"summary(lm), confint"
+mediation/sensitivity,[total] x:p,1.76850894725663e-05,1.77e-13,"summary(lm), confint"
+mediation/sensitivity,[total] x:low,0.289216567787082,2.89e-09,"summary(lm), confint"
+mediation/sensitivity,[total] x:high,0.742908813934495,7.43e-09,"summary(lm), confint"
+mediation/sensitivity,[total] x:beta,0.41492889308871,4.15e-09,b sd(x) / sd(y)
+mediation/sensitivity,a:m0:value,0.535759635907875,5.36e-09,lm
+mediation/sensitivity,a:m0:se,0.0925133033200781,9.25e-10,lm
+mediation/sensitivity,a:m0:t,5.7911631806536,5.79e-08,lm
+mediation/sensitivity,a:m0:p,8.44742794431708e-08,8.45e-16,lm
+mediation/sensitivity,a:m0:low,0.352169996360108,3.52e-09,lm
+mediation/sensitivity,a:m0:high,0.719349275455641,7.19e-09,lm
+mediation/sensitivity,b:m0:value,0.558636914952779,5.59e-09,lm
+mediation/sensitivity,b:m0:se,0.111903371802382,1.12e-09,lm
+mediation/sensitivity,b:m0:t,4.99213657242887,4.99e-08,lm
+mediation/sensitivity,b:m0:p,2.63060894455208e-06,2.63e-14,lm
+mediation/sensitivity,b:m0:low,0.336539698343447,3.37e-09,lm
+mediation/sensitivity,b:m0:high,0.780734131562111,7.81e-09,lm
+mediation/sensitivity,direct:value,0.216767580700989,2.17e-09,lm
+mediation/sensitivity,direct:se,0.118733226555501,1.19e-09,lm
+mediation/sensitivity,direct:t,1.82566908176847,1.83e-08,lm
+mediation/sensitivity,direct:p,0.0709769628667676,7.1e-10,lm
+mediation/sensitivity,direct:low,-0.0188850069939649,1.89e-10,lm
+mediation/sensitivity,direct:high,0.452420168395943,4.52e-09,lm
+mediation/sensitivity,total:value,0.516062690860788,5.16e-09,lm
+mediation/sensitivity,total:se,0.114310830625283,1.14e-09,lm
+mediation/sensitivity,total:t,4.51455639013304,4.51e-08,lm
+mediation/sensitivity,total:p,1.76850894725663e-05,1.77e-13,lm
+mediation/sensitivity,total:low,0.289216567787082,2.89e-09,lm
+mediation/sensitivity,total:high,0.742908813934495,7.43e-09,lm
+mediation/sensitivity,indirect:m0:value,0.299295110159799,2.99e-09,product of the coefficients of lm
+mediation/sensitivity,indirect:m0:se,0.0763545099170116,0.00852,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,indirect:m0:low,0.148959143362564,0.0271,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,indirect:m0:high,0.445099629092844,0.029,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,indirect_std:m0:value,0.24064167196107,2.41e-09,product of the coefficients of lm
+mediation/sensitivity,indirect_std:m0:se,0.0591744066727063,0.00537,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,indirect_std:m0:low,0.123353304558664,0.0229,"percentile bootstrap, 4,000 samples of its own"
+mediation/sensitivity,indirect_std:m0:high,0.351098554772932,0.0257,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,n,120,1.2e-06,length
+conditional_process/10000,w.minus,41.3177214109405,4.13e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,w.mean,51.3133333333333,5.13e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,w.plus,61.3089452557261,6.13e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,w.p16,42.204,4.22e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,w.p50,51.05,5.11e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,w.p84,60.98,6.1e-07,"mean, sd, quantile(type = 7)"
+conditional_process/10000,[m0] model:r2,0.423492734513495,4.23e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:F,28.4038959810331,2.84e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:df2,116,0.000116,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:p,7.62059090890061e-14,7.62e-20,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:mse,57.6175260253527,5.76e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:breusch_pagan_p,0.699946393547621,7e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:shapiro_p,0.338744881977499,3.39e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] model:leverage_above,12,1.2e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[m0] const:b,73.5420026366224,7.35e-07,"summary(lm), confint"
+conditional_process/10000,[m0] const:se,25.0211291566064,2.5e-07,"summary(lm), confint"
+conditional_process/10000,[m0] const:t,2.9391959961649,2.94e-08,"summary(lm), confint"
+conditional_process/10000,[m0] const:p,0.00397172250342158,3.97e-11,"summary(lm), confint"
+conditional_process/10000,[m0] const:low,23.9845036181604,2.4e-07,"summary(lm), confint"
+conditional_process/10000,[m0] const:high,123.099501655084,1.23e-06,"summary(lm), confint"
+conditional_process/10000,[m0] x:b,-0.777242162165604,7.77e-09,"summary(lm), confint"
+conditional_process/10000,[m0] x:se,0.486450604347325,4.86e-09,"summary(lm), confint"
+conditional_process/10000,[m0] x:t,-1.5977822932473,1.6e-08,"summary(lm), confint"
+conditional_process/10000,[m0] x:p,0.112811960323867,1.13e-09,"summary(lm), confint"
+conditional_process/10000,[m0] x:low,-1.74071887804786,1.74e-08,"summary(lm), confint"
+conditional_process/10000,[m0] x:high,0.186234553716647,1.86e-09,"summary(lm), confint"
+conditional_process/10000,[m0] x:vif,40.2143150916448,4.02e-06,1 / (1 - R squared) of each column on the others
+conditional_process/10000,[m0] x:beta,-0.714301134692434,7.14e-09,b sd(x) / sd(y)
+conditional_process/10000,[m0] w:b,-1.01870379154046,1.02e-08,"summary(lm), confint"
+conditional_process/10000,[m0] w:se,0.460113709855171,4.6e-09,"summary(lm), confint"
+conditional_process/10000,[m0] w:t,-2.21402616292637,2.21e-08,"summary(lm), confint"
+conditional_process/10000,[m0] w:p,0.028782265423731,2.88e-10,"summary(lm), confint"
+conditional_process/10000,[m0] w:low,-1.93001696936753,1.93e-08,"summary(lm), confint"
+conditional_process/10000,[m0] w:high,-0.107390613713392,1.07e-09,"summary(lm), confint"
+conditional_process/10000,[m0] w:vif,43.6859189282927,4.37e-06,1 / (1 - R squared) of each column on the others
+conditional_process/10000,[m0] w:beta,-1.03163693896276,1.03e-08,b sd(x) / sd(y)
+conditional_process/10000,[m0] x*w:b,0.0267303815930159,2.67e-10,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:se,0.00903225412171332,1e-10,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:t,2.95943639680783,2.96e-08,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:p,0.00373719631139836,3.74e-11,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:low,0.00884086421873222,1e-10,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:high,0.0446198989672996,4.46e-10,"summary(lm), confint"
+conditional_process/10000,[m0] x*w:vif,66.2521645825238,6.63e-06,1 / (1 - R squared) of each column on the others
+conditional_process/10000,[y] model:r2,0.342792338957006,3.43e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:F,30.5129611501485,3.05e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:df2,117,0.000117,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:p,2.16572402703189e-11,2.17e-17,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:mse,58.5395417813784,5.85e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:breusch_pagan_p,0.243430803839165,2.43e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:shapiro_p,0.916807957294983,9.17e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:cook_above,6,6e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] model:leverage_above,8,8e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/10000,[y] const:b,21.5004556984242,2.15e-07,"summary(lm), confint"
+conditional_process/10000,[y] const:se,4.31548529038632,4.32e-08,"summary(lm), confint"
+conditional_process/10000,[y] const:t,4.98216405610769,4.98e-08,"summary(lm), confint"
+conditional_process/10000,[y] const:p,2.19517359979212e-06,2.2e-14,"summary(lm), confint"
+conditional_process/10000,[y] const:low,12.9538632179251,1.3e-07,"summary(lm), confint"
+conditional_process/10000,[y] const:high,30.0470481789234,3e-07,"summary(lm), confint"
+conditional_process/10000,[y] x:b,0.081555222028679,8.16e-10,"summary(lm), confint"
+conditional_process/10000,[y] x:se,0.0908115728510783,9.08e-10,"summary(lm), confint"
+conditional_process/10000,[y] x:t,0.898070801641342,8.98e-09,"summary(lm), confint"
+conditional_process/10000,[y] x:p,0.370992200799297,3.71e-09,"summary(lm), confint"
+conditional_process/10000,[y] x:low,-0.0982923393569019,9.83e-10,"summary(lm), confint"
+conditional_process/10000,[y] x:high,0.26140278341426,2.61e-09,"summary(lm), confint"
+conditional_process/10000,[y] x:vif,1.37940204420912,1.38e-07,1 / (1 - R squared) of each column on the others
+conditional_process/10000,[y] x:beta,0.0790522776156561,7.91e-10,b sd(x) / sd(y)
+conditional_process/10000,[y] m0:b,0.512120131893506,5.12e-09,"summary(lm), confint"
+conditional_process/10000,[y] m0:se,0.0834576566844929,8.35e-10,"summary(lm), confint"
+conditional_process/10000,[y] m0:t,6.1362869775933,6.14e-08,"summary(lm), confint"
+conditional_process/10000,[y] m0:p,1.18643786391741e-08,1.19e-16,"summary(lm), confint"
+conditional_process/10000,[y] m0:low,0.346836616120959,3.47e-09,"summary(lm), confint"
+conditional_process/10000,[y] m0:high,0.677403647666054,6.77e-09,"summary(lm), confint"
+conditional_process/10000,[y] m0:vif,1.37940204420912,1.38e-07,1 / (1 - R squared) of each column on the others
+conditional_process/10000,[y] m0:beta,0.540143895999603,5.4e-09,b sd(x) / sd(y)
+conditional_process/10000,a:m0:value,-0.777242162165604,7.77e-09,lm
+conditional_process/10000,a:m0:se,0.486450604347325,4.86e-09,lm
+conditional_process/10000,a:m0:t,-1.5977822932473,1.6e-08,lm
+conditional_process/10000,a:m0:p,0.112811960323867,1.13e-09,lm
+conditional_process/10000,a:m0:low,-1.74071887804786,1.74e-08,lm
+conditional_process/10000,a:m0:high,0.186234553716647,1.86e-09,lm
+conditional_process/10000,b:m0:value,0.512120131893506,5.12e-09,lm
+conditional_process/10000,b:m0:se,0.0834576566844929,8.35e-10,lm
+conditional_process/10000,b:m0:t,6.1362869775933,6.14e-08,lm
+conditional_process/10000,b:m0:p,1.18643786391741e-08,1.19e-16,lm
+conditional_process/10000,b:m0:low,0.346836616120959,3.47e-09,lm
+conditional_process/10000,b:m0:high,0.677403647666054,6.77e-09,lm
+conditional_process/10000,direct:value,0.081555222028679,8.16e-10,lm
+conditional_process/10000,direct:se,0.0908115728510783,9.08e-10,lm
+conditional_process/10000,direct:t,0.898070801641342,8.98e-09,lm
+conditional_process/10000,direct:p,0.370992200799297,3.71e-09,lm
+conditional_process/10000,direct:low,-0.0982923393569019,9.83e-10,lm
+conditional_process/10000,direct:high,0.26140278341426,2.61e-09,lm
+conditional_process/10000,interaction:m0:value,0.0267303815930159,2.67e-10,lm
+conditional_process/10000,interaction:m0:se,0.00903225412171332,1e-10,lm
+conditional_process/10000,interaction:m0:t,2.95943639680783,2.96e-08,lm
+conditional_process/10000,interaction:m0:p,0.00373719631139836,3.74e-11,lm
+conditional_process/10000,interaction:m0:low,0.00884086421873222,1e-10,lm
+conditional_process/10000,interaction:m0:high,0.0446198989672996,4.46e-10,lm
+conditional_process/10000,cond:a:m0@w.minus:value,0.327196297702759,3.27e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.minus:se,0.132536669607366,1.33e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.minus:t,2.46872279703469,2.47e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.minus:p,0.015017224088845,1.5e-10,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.minus:low,0.0646907235990809,6.47e-10,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.minus:high,0.589701871806438,5.9e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:value,0.594382818644018,5.94e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:se,0.0800793883656753,8.01e-10,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:t,7.42241956107136,7.42e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:p,2.08258690352273e-11,2.08e-19,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:low,0.435775499785942,4.36e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.mean:high,0.752990137502095,7.53e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:value,0.861569339585278,8.62e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:se,0.107524205083237,1.08e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:t,8.01279431843567,8.01e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:p,9.785035175968e-13,9.79e-21,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:low,0.648604103103674,6.49e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.plus:high,1.07453457606688,1.07e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:value,0.350886862586039,3.51e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:se,0.126168156336265,1.26e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:t,2.78110477932998,2.78e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:p,0.00632403605368932,6.32e-11,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:low,0.100994931464108,1.01e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p16:high,0.600778793707969,6.01e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:value,0.587343818157858,5.87e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:se,0.0806068223892112,8.06e-10,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:t,7.28652737756935,7.29e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:p,4.16694819352314e-11,4.17e-19,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:low,0.427691849758184,4.28e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p50:high,0.746995786557531,7.47e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:value,0.852776507376505,8.53e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:se,0.105511142572517,1.06e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:t,8.08233601290402,8.08e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:p,6.79658268370773e-13,6.8e-21,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:low,0.64379839484821,6.44e-09,"b1 + b3 w, variance from vcov"
+conditional_process/10000,cond:a:m0@w.p84:high,1.0617546199048,1.06e-08,"b1 + b3 w, variance from vcov"
+conditional_process/10000,product x × w on m1:r2_change,0.0435276095354245,4.35e-09,anova of the models with and without the product
+conditional_process/10000,product x × w on m1:F,8.7582637867509,8.76e-07,anova of the models with and without the product
+conditional_process/10000,product x × w on m1:df1,1,1e-07,anova of the models with and without the product
+conditional_process/10000,product x × w on m1:df2,116,1.16e-05,anova of the models with and without the product
+conditional_process/10000,product x × w on m1:p,0.00373719631139834,3.74e-10,anova of the models with and without the product
+conditional_process/10000,product x × w on m1:f2,0.0755022740237147,7.55e-09,anova of the models with and without the product
+conditional_process/10000,index:m0:value,0.0136891665469791,1.37e-10,product of the coefficients of lm
+conditional_process/10000,index:m0:se,0.00462454432517892,0.000263,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,index:m0:low,0.00509077542739006,0.000559,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,index:m0:high,0.0230451673343756,0.00127,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.minus:value,0.167563811134604,1.68e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.minus:se,0.0661105862290713,0.00329,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.minus:low,0.0487733156049245,0.00966,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.minus:high,0.306137766204155,0.0118,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.mean:value,0.304395407479209,3.04e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.mean:se,0.0708951587603131,0.00378,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.mean:low,0.172930962590834,0.0132,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.mean:high,0.451040685211183,0.0201,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.plus:value,0.441227003823814,4.41e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.plus:se,0.0997755807667744,0.00533,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.plus:low,0.255591593109269,0.0168,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.plus:high,0.644718485348729,0.0183,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p16:value,0.179696226347261,1.8e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.p16:se,0.0652385677011355,0.0038,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p16:low,0.0616493390311292,0.014,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p16:high,0.318266401862735,0.0183,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p50:value,0.300790593621838,3.01e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.p50:se,0.0703849720141062,0.00389,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p50:low,0.171110969894238,0.016,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p50:high,0.44665445104182,0.0193,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p84:value,0.43672401743334,4.37e-09,product of the coefficients of lm
+conditional_process/10000,cond_indirect:m0@w.p84:se,0.0986151723232427,0.00497,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p84:low,0.253323042959456,0.0187,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/10000,cond_indirect:m0@w.p84:high,0.636986121780694,0.0165,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,n,120,1.2e-06,length
+conditional_process/sensitivity,w.minus,38.7889941564882,3.88e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,w.mean,48.9441666666667,4.89e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,w.plus,59.0993391768451,5.91e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,w.p16,39.612,3.96e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,w.p50,49.15,4.91e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,w.p84,59.492,5.95e-07,"mean, sd, quantile(type = 7)"
+conditional_process/sensitivity,[m0] model:r2,0.225585983404524,2.26e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:F,34.3732751103324,3.44e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:df2,118,0.000118,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:p,4.22852634901093e-08,4.23e-14,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:mse,71.7367179956707,7.17e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:breusch_pagan_p,0.913724985870985,9.14e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:shapiro_p,0.619287702697257,6.19e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:cook_above,6,6e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] model:leverage_above,13,1.3e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[m0] const:b,28.6337264583819,2.86e-07,"summary(lm), confint"
+conditional_process/sensitivity,[m0] const:se,3.89469202464559,3.89e-08,"summary(lm), confint"
+conditional_process/sensitivity,[m0] const:t,7.35198733999706,7.35e-08,"summary(lm), confint"
+conditional_process/sensitivity,[m0] const:p,2.79308742918165e-11,2.79e-19,"summary(lm), confint"
+conditional_process/sensitivity,[m0] const:low,20.9211759225115,2.09e-07,"summary(lm), confint"
+conditional_process/sensitivity,[m0] const:high,36.3462769942522,3.63e-07,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:b,0.460627907274909,4.61e-09,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:se,0.0785669310578832,7.86e-10,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:t,5.86287259884883,5.86e-08,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:p,4.22852634901096e-08,4.23e-16,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:low,0.305043993990441,3.05e-09,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:high,0.616211820559376,6.16e-09,"summary(lm), confint"
+conditional_process/sensitivity,[m0] x:beta,0.474958928123816,4.75e-09,b sd(x) / sd(y)
+conditional_process/sensitivity,[y] model:r2,0.449605708702005,4.5e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:F,23.4852801519777,2.35e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:df1,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:df2,115,0.000115,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:p,3.29406670916596e-14,3.29e-20,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:mse,74.3017612082828,7.43e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:breusch_pagan_p,0.301774585453267,3.02e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:shapiro_p,0.767157376121348,7.67e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] model:leverage_above,11,1.1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+conditional_process/sensitivity,[y] const:b,95.9193353219201,9.59e-07,"summary(lm), confint"
+conditional_process/sensitivity,[y] const:se,21.4272184982412,2.14e-07,"summary(lm), confint"
+conditional_process/sensitivity,[y] const:t,4.47651828116624,4.48e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] const:p,1.79647243014203e-05,1.8e-13,"summary(lm), confint"
+conditional_process/sensitivity,[y] const:low,53.4761393357228,5.35e-07,"summary(lm), confint"
+conditional_process/sensitivity,[y] const:high,138.362531308118,1.38e-06,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:b,0.188485856175897,1.88e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:se,0.0909047163282283,9.09e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:t,2.07344419287701,2.07e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:p,0.0403643390642077,4.04e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:low,0.00842110855103073,1e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:high,0.368550603800763,3.69e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] x:vif,1.29251516883444,1.29e-07,1 / (1 - R squared) of each column on the others
+conditional_process/sensitivity,[y] x:beta,0.163079065922389,1.63e-09,b sd(x) / sd(y)
+conditional_process/sensitivity,[y] m0:b,-1.44669173253539,1.45e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:se,0.427463655768028,4.27e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:t,-3.38436195221347,3.38e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:p,0.000976414014510768,9.76e-12,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:low,-2.29341496542854,2.29e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:high,-0.599968499642233,6e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0:vif,26.8812579898357,2.69e-06,1 / (1 - R squared) of each column on the others
+conditional_process/sensitivity,[y] m0:beta,-1.21391880347785,1.21e-08,b sd(x) / sd(y)
+conditional_process/sensitivity,[y] w:b,-1.61304167234072,1.61e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:se,0.426044056142407,4.26e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:t,-3.78609124827585,3.79e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:p,0.000244875622620359,2.45e-12,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:low,-2.45695295159009,2.46e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:high,-0.769130393091337,7.69e-09,"summary(lm), confint"
+conditional_process/sensitivity,[y] w:vif,29.9799901186474,3e-06,1 / (1 - R squared) of each column on the others
+conditional_process/sensitivity,[y] w:beta,-1.43415093215341,1.43e-08,b sd(x) / sd(y)
+conditional_process/sensitivity,[y] m0*w:b,0.0388551474735969,3.89e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:se,0.0084535695881493,1e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:t,4.59630065955408,4.6e-08,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:p,1.11027480784126e-05,1.11e-13,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:low,0.0221102530841441,2.21e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:high,0.0556000418630497,5.56e-10,"summary(lm), confint"
+conditional_process/sensitivity,[y] m0*w:vif,61.6288715004279,6.16e-06,1 / (1 - R squared) of each column on the others
+conditional_process/sensitivity,a:m0:value,0.460627907274909,4.61e-09,lm
+conditional_process/sensitivity,a:m0:se,0.0785669310578832,7.86e-10,lm
+conditional_process/sensitivity,a:m0:t,5.86287259884883,5.86e-08,lm
+conditional_process/sensitivity,a:m0:p,4.22852634901096e-08,4.23e-16,lm
+conditional_process/sensitivity,a:m0:low,0.305043993990441,3.05e-09,lm
+conditional_process/sensitivity,a:m0:high,0.616211820559376,6.16e-09,lm
+conditional_process/sensitivity,b:m0:value,-1.44669173253539,1.45e-08,lm
+conditional_process/sensitivity,b:m0:se,0.427463655768028,4.27e-09,lm
+conditional_process/sensitivity,b:m0:t,-3.38436195221347,3.38e-08,lm
+conditional_process/sensitivity,b:m0:p,0.000976414014510768,9.76e-12,lm
+conditional_process/sensitivity,b:m0:low,-2.29341496542854,2.29e-08,lm
+conditional_process/sensitivity,b:m0:high,-0.599968499642233,6e-09,lm
+conditional_process/sensitivity,direct:value,0.188485856175897,1.88e-09,lm
+conditional_process/sensitivity,direct:se,0.0909047163282283,9.09e-10,lm
+conditional_process/sensitivity,direct:t,2.07344419287701,2.07e-08,lm
+conditional_process/sensitivity,direct:p,0.0403643390642077,4.04e-10,lm
+conditional_process/sensitivity,direct:low,0.00842110855103073,1e-10,lm
+conditional_process/sensitivity,direct:high,0.368550603800763,3.69e-09,lm
+conditional_process/sensitivity,interaction:m0:value,0.0388551474735969,3.89e-10,lm
+conditional_process/sensitivity,interaction:m0:se,0.0084535695881493,1e-10,lm
+conditional_process/sensitivity,interaction:m0:t,4.59630065955408,4.6e-08,lm
+conditional_process/sensitivity,interaction:m0:p,1.11027480784126e-05,1.11e-13,lm
+conditional_process/sensitivity,interaction:m0:low,0.0221102530841441,2.21e-10,lm
+conditional_process/sensitivity,interaction:m0:high,0.0556000418630497,5.56e-10,lm
+conditional_process/sensitivity,cond:b:m0@w.minus:value,0.0604603557674497,6.05e-10,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.minus:se,0.129673695133162,1.3e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.minus:t,0.466249964615898,4.66e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.minus:p,0.641918557959281,6.42e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.minus:low,-0.196398277435128,1.96e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.minus:high,0.317318988970027,3.17e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:value,0.455041081270252,4.55e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:se,0.0943333148704865,9.43e-10,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:t,4.82375798936986,4.82e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:p,4.35902831618703e-06,4.36e-14,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:low,0.268184939797463,2.68e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.mean:high,0.641897222743041,6.42e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:value,0.849621806773055,8.5e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:se,0.125386814681387,1.25e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:t,6.77600598541382,6.78e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:p,5.55978606459701e-10,5.56e-18,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:low,0.601254658697164,6.01e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.plus:high,1.09798895484895,1.1e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:value,0.0924383691887332,9.24e-10,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:se,0.124999302212271,1.25e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:t,0.739511081683933,7.4e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:p,0.461103597267851,4.61e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:low,-0.155161191266059,1.55e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p16:high,0.340037929643526,3.4e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:value,0.463038765791901,4.63e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:se,0.0942906192740562,9.43e-10,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:t,4.91076174233278,4.91e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:p,3.02691141527211e-06,3.03e-14,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:low,0.276267196078492,2.76e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p50:high,0.649810335505309,6.5e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:value,0.86487870096384,8.65e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:se,0.127599585512671,1.28e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:t,6.77806826322295,6.78e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:p,5.50340286388867e-10,5.5e-18,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:low,0.612128479738608,6.12e-09,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,cond:b:m0@w.p84:high,1.11762892218907,1.12e-08,"b1 + b3 w, variance from vcov"
+conditional_process/sensitivity,product m1 × w on y:r2_change,0.101109727427285,1.01e-08,anova of the models with and without the product
+conditional_process/sensitivity,product m1 × w on y:F,21.1259797530173,2.11e-06,anova of the models with and without the product
+conditional_process/sensitivity,product m1 × w on y:df1,1,1e-07,anova of the models with and without the product
+conditional_process/sensitivity,product m1 × w on y:df2,115,1.15e-05,anova of the models with and without the product
+conditional_process/sensitivity,product m1 × w on y:p,1.11027480784125e-05,1.11e-12,anova of the models with and without the product
+conditional_process/sensitivity,product m1 × w on y:f2,0.183704171765368,1.84e-08,anova of the models with and without the product
+conditional_process/sensitivity,index:m0:value,0.0178977652676209,1.79e-10,product of the coefficients of lm
+conditional_process/sensitivity,index:m0:se,0.00560742134025138,0.0006,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,index:m0:low,0.0061837970248257,0.00208,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,index:m0:high,0.0285354398845912,0.00217,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.minus:value,0.0278497271502568,2.78e-10,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.minus:se,0.0616494588353721,0.0065,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.minus:low,-0.0826246250939375,0.0262,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.minus:high,0.162349209505335,0.0246,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.mean:value,0.209604620989628,2.1e-09,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.mean:se,0.0506383077963536,0.00487,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.mean:low,0.118630967757332,0.0158,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.mean:high,0.314984200258348,0.0216,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.plus:value,0.391359514828999,3.91e-09,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.plus:se,0.0883919359170215,0.00843,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.plus:low,0.219464717927994,0.0328,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.plus:high,0.565823229563537,0.0319,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p16:value,0.0425796925513115,4.26e-10,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.p16:se,0.0588128875097332,0.00671,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p16:low,-0.0627298268556391,0.0235,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p16:high,0.170875147184337,0.0278,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p50:value,0.21328857767388,2.13e-09,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.p50:se,0.051051292614805,0.00556,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p50:low,0.121182769308981,0.0155,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p50:high,0.319000331902323,0.0256,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p84:value,0.398387266071615,3.98e-09,product of the coefficients of lm
+conditional_process/sensitivity,cond_indirect:m0@w.p84:se,0.0902569525375839,0.00918,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p84:low,0.222524476320928,0.0325,"percentile bootstrap, 4,000 samples of its own"
+conditional_process/sensitivity,cond_indirect:m0@w.p84:high,0.575665820477437,0.0335,"percentile bootstrap, 4,000 samples of its own"
+moderation/sensitivity,n,120,1.2e-06,length
+moderation/sensitivity,w.minus,41.8640493263201,4.19e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,w.mean,51.1791666666667,5.12e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,w.plus,60.4942840070133,6.05e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,w.p16,42.104,4.21e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,w.p50,50.9,5.09e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,w.p84,60.196,6.02e-07,"mean, sd, quantile(type = 7)"
+moderation/sensitivity,[y] model:r2,0.42283611045179,4.23e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:F,28.3275915793473,2.83e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:df2,116,0.000116,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:p,8.13463400170637e-14,8.13e-20,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:mse,107.208530406403,0.000107,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:breusch_pagan_p,0.22821450280952,2.28e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:shapiro_p,0.193510654305017,1.94e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:cook_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] model:leverage_above,13,1.3e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+moderation/sensitivity,[y] const:b,127.020812102446,1.27e-06,"summary(lm), confint"
+moderation/sensitivity,[y] const:se,29.8349798297878,2.98e-07,"summary(lm), confint"
+moderation/sensitivity,[y] const:t,4.25744588490138,4.26e-08,"summary(lm), confint"
+moderation/sensitivity,[y] const:p,4.21888058692611e-05,4.22e-13,"summary(lm), confint"
+moderation/sensitivity,[y] const:low,67.9288752687256,6.79e-07,"summary(lm), confint"
+moderation/sensitivity,[y] const:high,186.112748936166,1.86e-06,"summary(lm), confint"
+moderation/sensitivity,[y] x:b,-1.95170720635775,1.95e-08,"summary(lm), confint"
+moderation/sensitivity,[y] x:se,0.56530522041928,5.65e-09,"summary(lm), confint"
+moderation/sensitivity,[y] x:t,-3.4524839606296,3.45e-08,"summary(lm), confint"
+moderation/sensitivity,[y] x:p,0.000775988734128101,7.76e-12,"summary(lm), confint"
+moderation/sensitivity,[y] x:low,-3.07136542524604,3.07e-08,"summary(lm), confint"
+moderation/sensitivity,[y] x:high,-0.832048987469454,8.32e-09,"summary(lm), confint"
+moderation/sensitivity,[y] x:vif,38.5538704495247,3.86e-06,1 / (1 - R squared) of each column on the others
+moderation/sensitivity,[y] x:beta,-1.51211994777333,1.51e-08,b sd(x) / sd(y)
+moderation/sensitivity,[y] w:b,-2.10985386177556,2.11e-08,"summary(lm), confint"
+moderation/sensitivity,[y] w:se,0.572620002872296,5.73e-09,"summary(lm), confint"
+moderation/sensitivity,[y] w:t,-3.68456192796691,3.68e-08,"summary(lm), confint"
+moderation/sensitivity,[y] w:p,0.00034962170645614,3.5e-12,"summary(lm), confint"
+moderation/sensitivity,[y] w:low,-3.24399992899263,3.24e-08,"summary(lm), confint"
+moderation/sensitivity,[y] w:high,-0.975707794558496,9.76e-09,"summary(lm), confint"
+moderation/sensitivity,[y] w:vif,31.5811040211208,3.16e-06,1 / (1 - R squared) of each column on the others
+moderation/sensitivity,[y] w:beta,-1.46056233037857,1.46e-08,b sd(x) / sd(y)
+moderation/sensitivity,[y] x*w:b,0.0500081879370491,5e-10,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:se,0.0108795670275178,1.09e-10,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:t,4.59652372291684,4.6e-08,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:p,1.10116856099995e-05,1.1e-13,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:low,0.0284598345868509,2.85e-10,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:high,0.0715565412872473,7.16e-10,"summary(lm), confint"
+moderation/sensitivity,[y] x*w:vif,65.247468255461,6.52e-06,1 / (1 - R squared) of each column on the others
+moderation/sensitivity,b:x:value,-1.95170720635775,1.95e-08,lm
+moderation/sensitivity,b:x:se,0.56530522041928,5.65e-09,lm
+moderation/sensitivity,b:x:t,-3.4524839606296,3.45e-08,lm
+moderation/sensitivity,b:x:p,0.000775988734128101,7.76e-12,lm
+moderation/sensitivity,b:x:low,-3.07136542524604,3.07e-08,lm
+moderation/sensitivity,b:x:high,-0.832048987469454,8.32e-09,lm
+moderation/sensitivity,b:w:value,-2.10985386177556,2.11e-08,lm
+moderation/sensitivity,b:w:se,0.572620002872296,5.73e-09,lm
+moderation/sensitivity,b:w:t,-3.68456192796691,3.68e-08,lm
+moderation/sensitivity,b:w:p,0.00034962170645614,3.5e-12,lm
+moderation/sensitivity,b:w:low,-3.24399992899263,3.24e-08,lm
+moderation/sensitivity,b:w:high,-0.975707794558496,9.76e-09,lm
+moderation/sensitivity,interaction:value,0.0500081879370491,5e-10,lm
+moderation/sensitivity,interaction:se,0.0108795670275178,1.09e-10,lm
+moderation/sensitivity,interaction:t,4.59652372291684,4.6e-08,lm
+moderation/sensitivity,interaction:p,1.10116856099995e-05,1.1e-13,lm
+moderation/sensitivity,interaction:low,0.0284598345868509,2.85e-10,lm
+moderation/sensitivity,interaction:high,0.0715565412872473,7.16e-10,lm
+moderation/sensitivity,cond:x@w.minus:value,0.141838040158763,1.42e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.minus:se,0.137148977767412,1.37e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.minus:t,1.03418955407239,1.03e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.minus:p,0.303198802026345,3.03e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.minus:low,-0.129802791418056,1.3e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.minus:high,0.413478871735583,4.13e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:value,0.607670178770481,6.08e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:se,0.0911997250053628,9.12e-10,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:t,6.66307029691974,6.66e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:p,9.45833081932363e-10,9.46e-18,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:low,0.427037632007741,4.27e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.mean:high,0.788302725533221,7.88e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:value,1.0735023173822,1.07e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:se,0.135522433660873,1.36e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:t,7.92121487478964,7.92e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:p,1.5792341734793e-12,1.58e-20,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:low,0.805083061356937,8.05e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.plus:high,1.34192157340746,1.34e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:value,0.153837538543771,1.54e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:se,0.135210256495649,1.35e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:t,1.13776530368997,1.14e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:p,0.257563072980921,2.58e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:low,-0.113963411270675,1.14e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p16:high,0.421638488358217,4.22e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:value,0.593709559638055,5.94e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:se,0.0912866931863836,9.13e-10,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:t,6.50379084743332,6.5e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:p,2.0632738448529e-09,2.06e-17,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:low,0.412904761434599,4.13e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p50:high,0.774514357841511,7.75e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:value,1.05858567470086,1.06e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:se,0.133139761779289,1.33e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:t,7.95093562249059,7.95e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:p,1.35222857535803e-12,1.35e-20,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:low,0.794885600559594,7.95e-09,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,cond:x@w.p84:high,1.32228574884213,1.32e-08,"b1 + b3 w, variance from vcov"
+moderation/sensitivity,product x × w on y:r2_change,0.105123587645136,1.05e-08,anova of the models with and without the product
+moderation/sensitivity,product x × w on y:F,21.1280303353373,2.11e-06,anova of the models with and without the product
+moderation/sensitivity,product x × w on y:df1,1,1e-07,anova of the models with and without the product
+moderation/sensitivity,product x × w on y:df2,116,1.16e-05,anova of the models with and without the product
+moderation/sensitivity,product x × w on y:p,1.10116856099995e-05,1.1e-12,anova of the models with and without the product
+moderation/sensitivity,product x × w on y:f2,0.182138192546011,1.82e-08,anova of the models with and without the product
+moderation/sensitivity,johnson_neyman:1:w,43.853246287959,4.39e-05,where |t| crosses its critical value (uniroot)
+moderation/sensitivity,johnson_neyman:1:share_below,0.241666666666667,2.42e-07,where |t| crosses its critical value (uniroot)
+correlation_table/word-left-out-pearson,x~z1,0.561293807758518,5.61e-09,cor.test
+correlation_table/word-left-out-pearson,x~z1:low,0.302713366873727,3.03e-09,cor.test
+correlation_table/word-left-out-pearson,x~z1:high,0.742907131102075,7.43e-09,cor.test
+correlation_table/word-left-out-pearson,x~z2,0.454165409443573,4.54e-09,cor.test
+correlation_table/word-left-out-pearson,x~z2:low,0.166164473658964,1.66e-09,cor.test
+correlation_table/word-left-out-pearson,x~z2:high,0.670775593386566,6.71e-09,cor.test
+correlation_table/word-left-out-pearson,z1~z2,0.338753488976801,3.39e-09,cor.test
+correlation_table/word-left-out-pearson,z1~z2:low,0.0304582423309904,3.05e-10,cor.test
+correlation_table/word-left-out-pearson,z1~z2:high,0.588193762451242,5.88e-09,cor.test
+correlation_table/word-left-out-pearson,x~z1:p_unadjusted,0.000164579492647934,1.65e-12,cor.test
+correlation_table/word-left-out-pearson,x~z2:p_unadjusted,0.00324244859362899,3.24e-11,cor.test
+correlation_table/word-left-out-pearson,z1~z2:p_unadjusted,0.0325007718812778,3.25e-10,cor.test
+correlation_table/word-left-out-pearson,x~z1:p,0.000493738477943803,4.94e-12,p.adjust
+correlation_table/word-left-out-pearson,x~z2:p,0.00648489718725798,6.48e-11,p.adjust
+correlation_table/word-left-out-pearson,z1~z2:p,0.0325007718812778,3.25e-10,p.adjust
+correlation_table/word-left-out-pearson,x:n,40,4e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,x:mean,48.185,4.82e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,x:sd,8.58632036648397,8.59e-08,"length, mean, sd"
+correlation_table/word-left-out-pearson,z1:n,40,4e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,z1:mean,50.305,5.03e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,z1:sd,7.90202667934155,7.9e-08,"length, mean, sd"
+correlation_table/word-left-out-pearson,z2:n,40,4e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,z2:mean,48.7925,4.88e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,z2:sd,8.38562223430142,8.39e-08,"length, mean, sd"
+correlation_table/word-left-out-pearson,y:n,39,3.9e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,y:mean,45.6615384615385,4.57e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson,y:sd,8.84113041666813,8.84e-08,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,x~y,0.660776187238449,6.61e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~y:low,0.436201006248325,4.36e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~y:high,0.807864645469169,8.08e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z1,0.695850576436211,6.96e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z1:low,0.487327633700139,4.87e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z1:high,0.829293895564629,8.29e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z2,0.541948951648776,5.42e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z2:low,0.273136668925431,2.73e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z2:high,0.732254737343462,7.32e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z1,0.649208265404635,6.49e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z1:low,0.41965095334611,4.2e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z1:high,0.800710714482072,8.01e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z2,0.554057711778449,5.54e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z2:low,0.289075250968191,2.89e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z2:high,0.740180384172496,7.4e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,z1~z2,0.590994478925739,5.91e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,z1~z2:low,0.338619391204848,3.39e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,z1~z2:high,0.764041585568163,7.64e-09,cor.test
+correlation_table/word-left-out-pearson-listwise,x~y:p_unadjusted,4.69047447797641e-06,4.69e-14,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z1:p_unadjusted,8.74963662109711e-07,8.75e-15,cor.test
+correlation_table/word-left-out-pearson-listwise,x~z2:p_unadjusted,0.000365993687937232,3.66e-12,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z1:p_unadjusted,7.78660877286157e-06,7.79e-14,cor.test
+correlation_table/word-left-out-pearson-listwise,y~z2:p_unadjusted,0.000252799068290949,2.53e-12,cor.test
+correlation_table/word-left-out-pearson-listwise,z1~z2:p_unadjusted,7.45387087541092e-05,7.45e-13,cor.test
+correlation_table/word-left-out-pearson-listwise,x~y:p,2.3452372389882e-05,2.35e-13,p.adjust
+correlation_table/word-left-out-pearson-listwise,x~z1:p,5.24978197265827e-06,5.25e-14,p.adjust
+correlation_table/word-left-out-pearson-listwise,x~z2:p,0.000505598136581898,5.06e-12,p.adjust
+correlation_table/word-left-out-pearson-listwise,y~z1:p,3.11464350914463e-05,3.11e-13,p.adjust
+correlation_table/word-left-out-pearson-listwise,y~z2:p,0.000505598136581898,5.06e-12,p.adjust
+correlation_table/word-left-out-pearson-listwise,z1~z2:p,0.000223616126262328,2.24e-12,p.adjust
+correlation_table/word-left-out-pearson-listwise,x:n,39,3.9e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,x:mean,48.4179487179487,4.84e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,x:sd,10.8361449688888,1.08e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,y:n,39,3.9e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,y:mean,48.5948717948718,4.86e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,y:sd,9.81341586320398,9.81e-08,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z1:n,39,3.9e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z1:mean,48.8641025641026,4.89e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z1:sd,10.9052253814757,1.09e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z2:n,39,3.9e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z2:mean,50.2589743589744,5.03e-07,"length, mean, sd"
+correlation_table/word-left-out-pearson-listwise,z2:sd,12.3273704445949,1.23e-07,"length, mean, sd"
+descriptives_many/word-left-out,x:n,40,4e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:missing,0,1e-10,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:mean,49.4825,4.95e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:sd,11.0518564979501,1.11e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:median,48.65,4.87e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:q1,41.05,4.11e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:q3,56.15,5.62e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:min,27.9,2.79e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,x:max,76.2,7.62e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:n,39,3.9e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:missing,0,1e-10,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:mean,50.3846153846154,5.04e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:sd,10.2548457983618,1.03e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:median,50.2,5.02e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:q1,44.5,4.45e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:q3,54.85,5.49e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:min,29.5,2.95e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,y:max,73.8,7.38e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:n,40,4e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:missing,0,1e-10,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:mean,50.7025,5.07e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:sd,10.1722217904372,1.02e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:median,49,4.9e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:q1,44.5,4.45e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:q3,58.2,5.82e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:min,30.2,3.02e-07,"mean, sd, quantile(type = 7)"
+descriptives_many/word-left-out,z1:max,78.3,7.83e-07,"mean, sd, quantile(type = 7)"
+batch_correlation/word-left-out-kendall,y:n,39,3.9e-07,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,y:r,0.211240208363111,2.11e-09,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,y:p,0.0590400445005329,5.9e-10,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,y:low,-0.00972290863631731,0.03,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,y:high,0.410294520242669,0.0283,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,z1:n,40,4e-07,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z1:r,0.317948717948718,3.18e-09,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z1:p,0.00356419811280184,3.56e-11,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z1:low,0.10761154855643,0.027,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,z1:high,0.517166299915525,0.0273,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,z2:n,40,4e-07,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z2:r,0.282777283978269,2.83e-09,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z2:p,0.0103496267886546,1.03e-10,"cor.test(method = ""kendall"")"
+batch_correlation/word-left-out-kendall,z2:low,0.0370836950598129,0.0365,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,z2:high,0.510897525066318,0.029,"percentile bootstrap, 10,000 samples of its own"
+batch_correlation/word-left-out-kendall,y:p_adjusted,0.0590400445005329,5.9e-10,p.adjust
+batch_correlation/word-left-out-kendall,z1:p_adjusted,0.0106925943384055,1.07e-10,p.adjust
+batch_correlation/word-left-out-kendall,z2:p_adjusted,0.0206992535773091,2.07e-10,p.adjust
+batch_correlation/word-left-out-pearson,y:n,39,3.9e-07,complete pairs
+batch_correlation/word-left-out-pearson,z1:n,40,4e-07,cor.test
+batch_correlation/word-left-out-pearson,z1:r,0.442456745560317,4.42e-09,cor.test
+batch_correlation/word-left-out-pearson,z1:low,0.151881076113703,1.52e-09,cor.test
+batch_correlation/word-left-out-pearson,z1:high,0.662635440850704,6.63e-09,cor.test
+batch_correlation/word-left-out-pearson,z1:p,0.0042524822838859,4.25e-11,cor.test
+batch_correlation/word-left-out-pearson,z2:n,40,4e-07,cor.test
+batch_correlation/word-left-out-pearson,z2:r,0.505015237612123,5.05e-09,cor.test
+batch_correlation/word-left-out-pearson,z2:low,0.229630692991802,2.3e-09,cor.test
+batch_correlation/word-left-out-pearson,z2:high,0.705532372929932,7.06e-09,cor.test
+batch_correlation/word-left-out-pearson,z2:p,0.000889010222580587,8.89e-12,cor.test
+batch_correlation/word-left-out-pearson,z1:p_adjusted,0.0042524822838859,4.25e-11,p.adjust
+batch_correlation/word-left-out-pearson,z2:p_adjusted,0.00177802044516117,1.78e-11,p.adjust
+batch_groups/word-left-out,y1:H,8.24415278170875,8.24e-08,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:df,2,2e-08,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:p,0.0162108194747957,1.62e-10,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:p_adjusted,0.0324216389495914,3.24e-10,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:eta2,0.111502728244799,1.12e-09,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:epsilon2,0.142140565201875,1.42e-09,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y1:a:median,51.8,5.18e-07,"median, mean rank"
+batch_groups/word-left-out,y1:a:mean_rank,21.675,2.17e-07,"median, mean rank"
+batch_groups/word-left-out,y1:b:median,58.1,5.81e-07,"median, mean rank"
+batch_groups/word-left-out,y1:b:mean_rank,31.2631578947368,3.13e-07,"median, mean rank"
+batch_groups/word-left-out,y1:c:median,59.45,5.95e-07,"median, mean rank"
+batch_groups/word-left-out,y1:c:mean_rank,37.125,3.71e-07,"median, mean rank"
+batch_groups/word-left-out,y1:a - b:mean_rank_difference,-9.58815789473684,9.59e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - b:z,-1.74264549547121,1.74e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - b:p_raw,0.0813955577939467,8.14e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - b:p_adjusted,0.162791115587893,1.63e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - c:mean_rank_difference,-15.45,1.54e-07,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - c:z,-2.84474183610722,2.84e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - c:p_raw,0.00444474311336031,4.44e-11,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:a - c:p_adjusted,0.0133342293400809,1.33e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:b - c:mean_rank_difference,-5.86184210526316,5.86e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:b - c:z,-1.06538845647375,1.07e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:b - c:p_raw,0.286700178369917,2.87e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:b - c:p_adjusted,0.286700178369917,2.87e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:H,2.40858321985379,2.41e-08,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:df,2,2e-08,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:p,0.299904373563643,3e-09,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:p_adjusted,0.299904373563643,3e-09,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:eta2,0.00716812666410166,1e-10,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:epsilon2,0.0408234444043016,4.08e-10,"kruskal.test, p.adjust"
+batch_groups/word-left-out,y2:a:median,46.7,4.67e-07,"median, mean rank"
+batch_groups/word-left-out,y2:a:mean_rank,33.375,3.34e-07,"median, mean rank"
+batch_groups/word-left-out,y2:b:median,47.1,4.71e-07,"median, mean rank"
+batch_groups/word-left-out,y2:b:mean_rank,32.55,3.25e-07,"median, mean rank"
+batch_groups/word-left-out,y2:c:median,43.15,4.32e-07,"median, mean rank"
+batch_groups/word-left-out,y2:c:mean_rank,25.575,2.56e-07,"median, mean rank"
+batch_groups/word-left-out,y2:a - b:mean_rank_difference,0.825000000000003,8.25e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - b:z,0.149398510567684,1.49e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - b:p_raw,0.881239186936933,8.81e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - b:p_adjusted,0.881239186936933,8.81e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - c:mean_rank_difference,7.8,7.8e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - c:z,1.41249500900355,1.41e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - c:p_raw,0.157804259231651,1.58e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:a - c:p_adjusted,0.473412777694954,4.73e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:b - c:mean_rank_difference,6.975,6.97e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:b - c:z,1.26309649843587,1.26e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:b - c:p_raw,0.206554502252755,2.07e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y2:b - c:p_adjusted,0.473412777694954,4.73e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/word-left-out,y1:p_permutation,0.0145492725363732,0.00586,"20,000 random divisions into groups"
+batch_groups/word-left-out,y2:p_permutation,0.300134993250337,0.0225,"20,000 random divisions into groups"
+mediation/two-groups-as-the-cause,n,120,1.2e-06,length
+mediation/two-groups-as-the-cause,[m0] model:r2,0.205059143627677,2.05e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:F,30.4387159800638,3.04e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:df2,118,0.000118,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:p,2.06934680422752e-07,2.07e-13,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:mse,69.9459836434752,6.99e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:breusch_pagan_p,0.395224651044744,3.95e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:shapiro_p,0.730036158813181,7.3e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:cook_above,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] model:leverage_above,0,1e-10,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[m0] const:b,45.7553846153846,4.58e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] const:se,1.0373485701795,1.04e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] const:t,44.1080133821046,4.41e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] const:p,3.60422234649872e-75,3.6e-83,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] const:low,43.7011520290352,4.37e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] const:high,47.8096172017341,4.78e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:b,8.45370629370629,8.45e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:se,1.53226538602409,1.53e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:t,5.51712932421054,5.52e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:p,2.06934680422752e-07,2.07e-15,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:low,5.41940367124127,5.42e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[m0] x:high,11.4880089161713,1.15e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] model:r2,0.463023177229613,4.63e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:F,50.4432495394959,5.04e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:df2,117,0.000117,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:p,1.59367273380577e-16,1.59e-22,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:mse,60.6661999368512,6.07e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:breusch_pagan_p,0.968105370773489,9.68e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:shapiro_p,0.859301405803385,8.59e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:cook_above,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] model:leverage_above,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[y] const:b,15.5201454003355,1.55e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] const:se,4.03998472673321,4.04e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] const:t,3.84163467194227,3.84e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] const:p,0.000199028287735288,1.99e-12,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] const:low,7.51916734955912,7.52e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] const:high,23.521123451112,2.35e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:b,4.20678184868113,4.21e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:se,1.60051071812368,1.6e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:t,2.6283996733323,2.63e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:p,0.00972970371899847,9.73e-11,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:low,1.03705424030604,1.04e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:high,7.37650945705622,7.38e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] x:vif,1.25795522017003,1.26e-07,1 / (1 - R squared) of each column on the others
+mediation/two-groups-as-the-cause,[y] m0:b,0.638980044039605,6.39e-09,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:se,0.0857335883564998,8.57e-10,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:t,7.45308876356115,7.45e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:p,1.71879288740441e-11,1.72e-19,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:low,0.469189164852464,4.69e-09,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:high,0.808770923226747,8.09e-09,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[y] m0:vif,1.25795522017003,1.26e-07,1 / (1 - R squared) of each column on the others
+mediation/two-groups-as-the-cause,[y] m0:beta,0.566309339425994,5.66e-09,b sd(x) / sd(y)
+mediation/two-groups-as-the-cause,[total] model:r2,0.208080661964437,2.08e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:F,31.0050745480103,3.1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:df2,118,0.000118,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:p,1.64173066862398e-07,1.64e-13,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:mse,88.710709730947,8.87e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:breusch_pagan_p,0.756131593986912,7.56e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:shapiro_p,0.73716915243033,7.37e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:cook_above,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] model:leverage_above,0,1e-10,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-as-the-cause,[total] const:b,44.7569230769231,4.48e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] const:se,1.16823805352628,1.17e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] const:t,38.3114750814922,3.83e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] const:p,2.03451328160742e-68,2.03e-76,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] const:low,42.4434936789803,4.24e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] const:high,47.0703524748658,4.71e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:b,9.60853146853147,9.61e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:se,1.72560196592812,1.73e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:t,5.56822005204629,5.57e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:p,1.64173066862395e-07,1.64e-15,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:low,6.19136978211315,6.19e-08,"summary(lm), confint"
+mediation/two-groups-as-the-cause,[total] x:high,13.0256931549498,1.3e-07,"summary(lm), confint"
+mediation/two-groups-as-the-cause,a:m0:value,8.45370629370629,8.45e-08,lm
+mediation/two-groups-as-the-cause,a:m0:se,1.53226538602409,1.53e-08,lm
+mediation/two-groups-as-the-cause,a:m0:t,5.51712932421054,5.52e-08,lm
+mediation/two-groups-as-the-cause,a:m0:p,2.06934680422752e-07,2.07e-15,lm
+mediation/two-groups-as-the-cause,a:m0:low,5.41940367124127,5.42e-08,lm
+mediation/two-groups-as-the-cause,a:m0:high,11.4880089161713,1.15e-07,lm
+mediation/two-groups-as-the-cause,b:m0:value,0.638980044039605,6.39e-09,lm
+mediation/two-groups-as-the-cause,b:m0:se,0.0857335883564998,8.57e-10,lm
+mediation/two-groups-as-the-cause,b:m0:t,7.45308876356115,7.45e-08,lm
+mediation/two-groups-as-the-cause,b:m0:p,1.71879288740441e-11,1.72e-19,lm
+mediation/two-groups-as-the-cause,b:m0:low,0.469189164852464,4.69e-09,lm
+mediation/two-groups-as-the-cause,b:m0:high,0.808770923226747,8.09e-09,lm
+mediation/two-groups-as-the-cause,direct:value,4.20678184868113,4.21e-08,lm
+mediation/two-groups-as-the-cause,direct:se,1.60051071812368,1.6e-08,lm
+mediation/two-groups-as-the-cause,direct:t,2.6283996733323,2.63e-08,lm
+mediation/two-groups-as-the-cause,direct:p,0.00972970371899847,9.73e-11,lm
+mediation/two-groups-as-the-cause,direct:low,1.03705424030604,1.04e-08,lm
+mediation/two-groups-as-the-cause,direct:high,7.37650945705622,7.38e-08,lm
+mediation/two-groups-as-the-cause,total:value,9.60853146853147,9.61e-08,lm
+mediation/two-groups-as-the-cause,total:se,1.72560196592812,1.73e-08,lm
+mediation/two-groups-as-the-cause,total:t,5.56822005204629,5.57e-08,lm
+mediation/two-groups-as-the-cause,total:p,1.64173066862395e-07,1.64e-15,lm
+mediation/two-groups-as-the-cause,total:low,6.19136978211315,6.19e-08,lm
+mediation/two-groups-as-the-cause,total:high,13.0256931549498,1.3e-07,lm
+mediation/two-groups-as-the-cause,indirect:m0:value,5.40174961985034,5.4e-08,product of the coefficients of lm
+mediation/two-groups-as-the-cause,indirect:m0:se,1.09696948318117,0.134,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-as-the-cause,indirect:m0:low,3.33577332539968,0.38,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-as-the-cause,indirect:m0:high,7.67798204707361,0.61,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-as-the-cause,indirect_std:m0:value,0.512530098158101,5.13e-09,product of the coefficients of lm
+mediation/two-groups-as-the-cause,indirect_std:m0:se,0.0929566856833493,0.00928,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-as-the-cause,indirect_std:m0:low,0.333500027370209,0.0358,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-as-the-cause,indirect_std:m0:high,0.700702769628159,0.0355,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,n,120,1.2e-06,length
+mediation/two-groups-robust,[m0] model:r2,0.307112015311028,3.07e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:F,52.3016975434616,5.23e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:df2,118,0.000118,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:p,5.16095878095338e-11,5.16e-17,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:mse,101.991267070218,0.000102,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:breusch_pagan_p,0.816121756422456,8.16e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:shapiro_p,0.439328844310767,4.39e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] model:leverage_above,0,1e-10,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[m0] const:b,43.392,4.34e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] const:se,1.41934290338326,1.42e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] const:t,30.5718934420761,3.06e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] const:p,6.56070970599691e-58,6.56e-66,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] const:low,40.5813146362276,4.06e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] const:high,46.2026853637724,4.62e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:b,13.5237142857143,1.35e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:se,1.87787560958246,1.88e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:t,7.20160282007245,7.2e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:p,6.02579303194397e-11,6.03e-19,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:low,9.80500932847162,9.81e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[m0] x:high,17.242419242957,1.72e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] model:r2,0.417050551239755,4.17e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:F,41.8517545550674,4.19e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:df2,117,0.000117,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:p,1.94718589073567e-14,1.95e-20,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:mse,85.8202230396224,8.58e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:breusch_pagan_p,0.0485633933571005,4.86e-08,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:shapiro_p,0.129526815760975,1.3e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:cook_above,8,8e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] model:leverage_above,6,6e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[y] const:b,20.7108183492983,2.07e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] const:se,4.53327310243331,4.53e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] const:t,4.56862357094291,4.57e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] const:p,1.22414430569686e-05,1.22e-13,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] const:low,11.7329085194082,1.17e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] const:high,29.6887281791884,2.97e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:b,5.41805273471963,5.42e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:se,1.91800103358284,1.92e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:t,2.82484349062036,2.82e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:p,0.00556306100112503,5.56e-11,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:low,1.6195521934882,1.62e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:high,9.21655327595106,9.22e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] x:vif,1.44323472494459,1.44e-07,1 / (1 - R squared) of each column on the others
+mediation/two-groups-robust,[y] m0:b,0.492929149398545,4.93e-09,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:se,0.101452951185483,1.01e-09,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:t,4.85869699834892,4.86e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:p,3.70126889528195e-06,3.7e-14,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:low,0.292006895843911,2.92e-09,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:high,0.69385140295318,6.94e-09,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[y] m0:vif,1.44323472494459,1.44e-07,1 / (1 - R squared) of each column on the others
+mediation/two-groups-robust,[y] m0:beta,0.494997699658054,4.95e-09,b sd(x) / sd(y)
+mediation/two-groups-robust,[total] model:r2,0.247277250728175,2.47e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:F,38.7642270864694,3.88e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:df2,118,0.000118,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:p,7.57794732162281e-09,7.58e-15,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:mse,109.87468401937,0.00011,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:breusch_pagan_p,0.920026428207349,9.2e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:shapiro_p,0.0136494330755996,1.36e-08,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:cook_above,7,7e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] model:leverage_above,0,1e-10,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/two-groups-robust,[total] const:b,42.1,4.21e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] const:se,1.51426371071532,1.51e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] const:t,27.8022907780788,2.78e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] const:p,1.24328503598471e-53,1.24e-61,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] const:low,39.1013455955894,3.91e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] const:high,45.0986544044106,4.51e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:b,12.0842857142857,1.21e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:se,1.96464657266584,1.96e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:t,6.15087002538503,6.15e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:p,1.08624127777182e-08,1.09e-16,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:low,8.19375062680635,8.19e-08,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,[total] x:high,15.9748208017651,1.6e-07,"coef(lm), car::hccm(type = ""hc3"")"
+mediation/two-groups-robust,a:m0:value,13.5237142857143,1.35e-07,lm
+mediation/two-groups-robust,a:m0:se,1.87787560958246,1.88e-08,lm
+mediation/two-groups-robust,a:m0:t,7.20160282007245,7.2e-08,lm
+mediation/two-groups-robust,a:m0:p,6.02579303194397e-11,6.03e-19,lm
+mediation/two-groups-robust,a:m0:low,9.80500932847162,9.81e-08,lm
+mediation/two-groups-robust,a:m0:high,17.242419242957,1.72e-07,lm
+mediation/two-groups-robust,b:m0:value,0.492929149398545,4.93e-09,lm
+mediation/two-groups-robust,b:m0:se,0.101452951185483,1.01e-09,lm
+mediation/two-groups-robust,b:m0:t,4.85869699834892,4.86e-08,lm
+mediation/two-groups-robust,b:m0:p,3.70126889528195e-06,3.7e-14,lm
+mediation/two-groups-robust,b:m0:low,0.292006895843911,2.92e-09,lm
+mediation/two-groups-robust,b:m0:high,0.69385140295318,6.94e-09,lm
+mediation/two-groups-robust,direct:value,5.41805273471963,5.42e-08,lm
+mediation/two-groups-robust,direct:se,1.91800103358284,1.92e-08,lm
+mediation/two-groups-robust,direct:t,2.82484349062036,2.82e-08,lm
+mediation/two-groups-robust,direct:p,0.00556306100112503,5.56e-11,lm
+mediation/two-groups-robust,direct:low,1.6195521934882,1.62e-08,lm
+mediation/two-groups-robust,direct:high,9.21655327595106,9.22e-08,lm
+mediation/two-groups-robust,total:value,12.0842857142857,1.21e-07,lm
+mediation/two-groups-robust,total:se,1.96464657266584,1.96e-08,lm
+mediation/two-groups-robust,total:t,6.15087002538503,6.15e-08,lm
+mediation/two-groups-robust,total:p,1.08624127777182e-08,1.09e-16,lm
+mediation/two-groups-robust,total:low,8.19375062680635,8.19e-08,lm
+mediation/two-groups-robust,total:high,15.9748208017651,1.6e-07,lm
+mediation/two-groups-robust,indirect:m0:value,6.66623297956611,6.67e-08,product of the coefficients of lm
+mediation/two-groups-robust,indirect:m0:se,1.69242464848801,0.0954,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,indirect:m0:low,3.60340108571209,0.283,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,indirect:m0:high,10.285793451624,0.526,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,indirect_std:m0:value,0.554091727418084,5.54e-09,product of the coefficients of lm
+mediation/two-groups-robust,indirect_std:m0:se,0.115520783789005,0.00751,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,indirect_std:m0:low,0.337215818310732,0.032,"percentile bootstrap, 4,000 samples of its own"
+mediation/two-groups-robust,indirect_std:m0:high,0.791920624360817,0.0364,"percentile bootstrap, 4,000 samples of its own"
+linear_model/only-one-of-a-category,n,60,6e-06,summary(lm)
+linear_model/only-one-of-a-category,r2,0.316891728435585,3.17e-08,summary(lm)
+linear_model/only-one-of-a-category,r2_adjusted,0.28029664245892,2.8e-08,summary(lm)
+linear_model/only-one-of-a-category,F,8.65940658365037,8.66e-07,summary(lm)
+linear_model/only-one-of-a-category,F:df1,3,3e-07,summary(lm)
+linear_model/only-one-of-a-category,F:df2,56,5.6e-06,summary(lm)
+linear_model/only-one-of-a-category,F:p,8.19000477247446e-05,8.19e-12,summary(lm)
+linear_model/only-one-of-a-category,breusch_pagan:p,0.615982911176388,6.16e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+linear_model/only-one-of-a-category,shapiro:p,0.341125637752881,3.41e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+linear_model/only-one-of-a-category,leverage_above,2,2e-07,cooks.distance; hatvalues above 2 p / n
+linear_model/only-one-of-a-category,leverage_largest,1,1e-07,cooks.distance; hatvalues above 2 p / n
+linear_model/only-one-of-a-category,Constant:b,62.4199536013314,6.24e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,Constant:se,10.2883181912503,1.03e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,Constant:t,6.06707067578999,6.07e-07,"summary(lm), confint"
+linear_model/only-one-of-a-category,Constant:p,1.18214911626714e-07,1.18e-14,"summary(lm), confint"
+linear_model/only-one-of-a-category,Constant:low,41.8099756721556,4.18e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,Constant:high,83.0299315305074,8.3e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:b,0.587520545823422,5.88e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:se,0.125899643031182,1.26e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:t,4.66657832920072,4.67e-07,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:p,1.95091874025586e-05,1.95e-12,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:low,0.335313254414946,3.35e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:high,0.839727837231898,8.4e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x1:vif,1.02511796194369,1.03e-07,1 / (1 - R squared) of each column on the others
+linear_model/only-one-of-a-category,x1:beta,0.521838647708882,5.22e-08,b sd(x) / sd(y)
+linear_model/only-one-of-a-category,x2:b,0.204968288517983,2.05e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:se,0.18126492469857,1.81e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:t,1.13076641197314,1.13e-07,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:p,0.26297304814684,2.63e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:low,-0.158148989537085,1.58e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:high,0.568085566573052,5.68e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,x2:vif,1.02341764008869,1.02e-07,1 / (1 - R squared) of each column on the others
+linear_model/only-one-of-a-category,x2:beta,0.126342686575194,1.26e-08,b sd(x) / sd(y)
+linear_model/only-one-of-a-category,f = b (vs a):b,7.40379885077636,7.4e-07,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):se,10.8249156694813,1.08e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):t,0.683959032738694,6.84e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):p,0.496821666193542,4.97e-08,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):low,-14.2811129964229,1.43e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):high,29.0887106979757,2.91e-06,"summary(lm), confint"
+linear_model/only-one-of-a-category,f = b (vs a):vif,1.00228662494831,1e-07,1 / (1 - R squared) of each column on the others
+linear_model/only-one-of-a-category,block f:r2_change,0.00570639323330047,5.71e-10,anova of the models with and without the block
+linear_model/only-one-of-a-category,block f:F,0.467799958464854,4.68e-08,anova of the models with and without the block
+linear_model/only-one-of-a-category,block f:df1,1,1e-07,anova of the models with and without the block
+linear_model/only-one-of-a-category,block f:df2,56,5.6e-06,anova of the models with and without the block
+linear_model/only-one-of-a-category,block f:p,0.49682166619354,4.97e-08,anova of the models with and without the block
+linear_model/only-one-of-a-category,block f:f2,0.00835357068687225,8.35e-10,anova of the models with and without the block
+linear_model/only-one-of-a-category,cook_above,3,3e-08,cooks.distance; none for a person who alone decides a coefficient
+linear_model/only-one-of-a-category,cook_largest,0.105109978584266,1.05e-09,cooks.distance; none for a person who alone decides a coefficient
+mediation/only-one-differs,n,60,6e-07,length
+mediation/only-one-differs,[m0] model:r2,0.00783603659885548,7.84e-09,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:F,0.458079651649131,4.58e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:df2,58,5.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:p,0.501213321797919,5.01e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:mse,69.1649444769141,6.92e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:breusch_pagan_p,0.454293463812246,4.54e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:shapiro_p,0.965296726110523,9.65e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] model:leverage_above,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[m0] const:b,337.037288135678,3.37e-06,"summary(lm), confint"
+mediation/only-one-differs,[m0] const:se,419.198071019477,4.19e-06,"summary(lm), confint"
+mediation/only-one-differs,[m0] const:t,0.804004864135022,8.04e-09,"summary(lm), confint"
+mediation/only-one-differs,[m0] const:p,0.424677299105344,4.25e-09,"summary(lm), confint"
+mediation/only-one-differs,[m0] const:low,-502.078819943966,5.02e-06,"summary(lm), confint"
+mediation/only-one-differs,[m0] const:high,1176.15339621532,1.18e-05,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:b,-5.67627118644237,5.68e-08,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:se,8.38672949793203,8.39e-08,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:t,-0.676815818113843,6.77e-09,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:p,0.501213321797929,5.01e-09,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:low,-22.4641342572495,2.25e-07,"summary(lm), confint"
+mediation/only-one-differs,[m0] x:high,11.1115918843648,1.11e-07,"summary(lm), confint"
+mediation/only-one-differs,[m0] model:cook_above,0,1e-10,cooks.distance; none for a person who alone decides a coefficient
+mediation/only-one-differs,[y] model:r2,0.136327822865902,1.36e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:F,4.49863160414734,4.5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:df2,57,5.7e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:p,0.0153442081779713,1.53e-08,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:mse,90.0447338436468,9e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:breusch_pagan_p,0.589018207983869,5.89e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:shapiro_p,0.724525155548974,7.25e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] model:leverage_above,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[y] const:b,-356.039655852923,3.56e-06,"summary(lm), confint"
+mediation/only-one-differs,[y] const:se,480.963577270007,4.81e-06,"summary(lm), confint"
+mediation/only-one-differs,[y] const:t,-0.740263239627907,7.4e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] const:p,0.462178670090148,4.62e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] const:low,-1319.15260651315,1.32e-05,"summary(lm), confint"
+mediation/only-one-differs,[y] const:high,607.073294807308,6.07e-06,"summary(lm), confint"
+mediation/only-one-differs,[y] x:b,7.66532399700037,7.67e-08,"summary(lm), confint"
+mediation/only-one-differs,[y] x:se,9.60698370982387,9.61e-08,"summary(lm), confint"
+mediation/only-one-differs,[y] x:t,0.797890808242132,7.98e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] x:p,0.42824550122624,4.28e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] x:low,-11.5723290498933,1.16e-07,"summary(lm), confint"
+mediation/only-one-differs,[y] x:high,26.9029770438941,2.69e-07,"summary(lm), confint"
+mediation/only-one-differs,[y] x:vif,1.00789792502844,1.01e-07,1 / (1 - R squared) of each column on the others
+mediation/only-one-differs,[y] m0:b,0.442084550083226,4.42e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:se,0.149820811904296,1.5e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:t,2.95075526867138,2.95e-08,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:p,0.00459369874787102,4.59e-11,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:low,0.142073549161938,1.42e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:high,0.742095551004513,7.42e-09,"summary(lm), confint"
+mediation/only-one-differs,[y] m0:vif,1.00789792502843,1.01e-07,1 / (1 - R squared) of each column on the others
+mediation/only-one-differs,[y] m0:beta,0.364651919134391,3.65e-09,b sd(x) / sd(y)
+mediation/only-one-differs,[y] model:cook_above,3,3e-08,cooks.distance; none for a person who alone decides a coefficient
+mediation/only-one-differs,[total] model:r2,0.00439876653349273,4.4e-09,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:F,0.256255667798106,2.56e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:df1,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:df2,58,5.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:p,0.614623151515753,6.15e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:mse,102.00974868498,0.000102,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:breusch_pagan_p,0.433327271694196,4.33e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:shapiro_p,0.931322174695634,9.31e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] model:leverage_above,1,1e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+mediation/only-one-differs,[total] const:b,-207.040677966191,2.07e-06,"summary(lm), confint"
+mediation/only-one-differs,[total] const:se,509.092967728349,5.09e-06,"summary(lm), confint"
+mediation/only-one-differs,[total] const:t,-0.406685401470067,4.07e-09,"summary(lm), confint"
+mediation/only-one-differs,[total] const:p,0.685735910766958,6.86e-09,"summary(lm), confint"
+mediation/only-one-differs,[total] const:low,-1226.10097252341,1.23e-05,"summary(lm), confint"
+mediation/only-one-differs,[total] const:high,812.019616591031,8.12e-06,"summary(lm), confint"
+mediation/only-one-differs,[total] x:b,5.15593220339161,5.16e-08,"summary(lm), confint"
+mediation/only-one-differs,[total] x:se,10.185221032276,1.02e-07,"summary(lm), confint"
+mediation/only-one-differs,[total] x:t,0.506217016503909,5.06e-09,"summary(lm), confint"
+mediation/only-one-differs,[total] x:p,0.614623151515744,6.15e-09,"summary(lm), confint"
+mediation/only-one-differs,[total] x:low,-15.232002816799,1.52e-07,"summary(lm), confint"
+mediation/only-one-differs,[total] x:high,25.5438672235822,2.55e-07,"summary(lm), confint"
+mediation/only-one-differs,[total] model:cook_above,0,1e-10,cooks.distance; none for a person who alone decides a coefficient
+mediation/only-one-differs,a:m0:value,-5.67627118644237,5.68e-08,lm
+mediation/only-one-differs,a:m0:se,8.38672949793203,8.39e-08,lm
+mediation/only-one-differs,a:m0:t,-0.676815818113843,6.77e-09,lm
+mediation/only-one-differs,a:m0:p,0.501213321797929,5.01e-09,lm
+mediation/only-one-differs,a:m0:low,-22.4641342572495,2.25e-07,lm
+mediation/only-one-differs,a:m0:high,11.1115918843648,1.11e-07,lm
+mediation/only-one-differs,b:m0:value,0.442084550083226,4.42e-09,lm
+mediation/only-one-differs,b:m0:se,0.149820811904296,1.5e-09,lm
+mediation/only-one-differs,b:m0:t,2.95075526867138,2.95e-08,lm
+mediation/only-one-differs,b:m0:p,0.00459369874787102,4.59e-11,lm
+mediation/only-one-differs,b:m0:low,0.142073549161938,1.42e-09,lm
+mediation/only-one-differs,b:m0:high,0.742095551004513,7.42e-09,lm
+mediation/only-one-differs,direct:value,7.66532399700037,7.67e-08,lm
+mediation/only-one-differs,direct:se,9.60698370982387,9.61e-08,lm
+mediation/only-one-differs,direct:t,0.797890808242132,7.98e-09,lm
+mediation/only-one-differs,direct:p,0.42824550122624,4.28e-09,lm
+mediation/only-one-differs,direct:low,-11.5723290498933,1.16e-07,lm
+mediation/only-one-differs,direct:high,26.9029770438941,2.69e-07,lm
+mediation/only-one-differs,total:value,5.15593220339161,5.16e-08,lm
+mediation/only-one-differs,total:se,10.185221032276,1.02e-07,lm
+mediation/only-one-differs,total:t,0.506217016503909,5.06e-09,lm
+mediation/only-one-differs,total:p,0.614623151515744,6.15e-09,lm
+mediation/only-one-differs,total:low,-15.232002816799,1.52e-07,lm
+mediation/only-one-differs,total:high,25.5438672235822,2.55e-07,lm
+mediation/only-one-differs,indirect:m0:value,-2.50939179360875,2.51e-08,product of the coefficients of lm
+mediation/only-one-differs,indirect:m0:se,0.921623565386012,0.0899,"percentile bootstrap, 4,000 samples of its own"
+mediation/only-one-differs,indirect:m0:low,-4.37426464896665,0.351,"percentile bootstrap, 4,000 samples of its own"
+mediation/only-one-differs,indirect:m0:high,-0.848953101459097,0.238,"percentile bootstrap, 4,000 samples of its own"
+mediation/only-one-differs,indirect_std:m0:value,-0.250035892941706,2.5e-09,product of the coefficients of lm
+mediation/only-one-differs,indirect_std:m0:se,0.0844468870126349,0.00908,"percentile bootstrap, 4,000 samples of its own"
+mediation/only-one-differs,indirect_std:m0:low,-0.418339915255994,0.032,"percentile bootstrap, 4,000 samples of its own"
+mediation/only-one-differs,indirect_std:m0:high,-0.088592110175461,0.0276,"percentile bootstrap, 4,000 samples of its own"
+batch_correlation/one-with-four-values,y:n,4,4e-08,complete pairs
+batch_correlation/one-with-four-values,z1:n,40,4e-07,cor.test
+batch_correlation/one-with-four-values,z1:r,0.445352852129941,4.45e-09,cor.test
+batch_correlation/one-with-four-values,z1:low,0.155402775237008,1.55e-09,cor.test
+batch_correlation/one-with-four-values,z1:high,0.664653739627902,6.65e-09,cor.test
+batch_correlation/one-with-four-values,z1:p,0.00398007530646107,3.98e-11,cor.test
+batch_correlation/one-with-four-values,z2:n,40,4e-07,cor.test
+batch_correlation/one-with-four-values,z2:r,0.588027170049693,5.88e-09,cor.test
+batch_correlation/one-with-four-values,z2:low,0.338528015636495,3.39e-09,cor.test
+batch_correlation/one-with-four-values,z2:high,0.760272815486227,7.6e-09,cor.test
+batch_correlation/one-with-four-values,z2:p,6.60645851592758e-05,6.61e-13,cor.test
+batch_correlation/one-with-four-values,z1:p_adjusted,0.00398007530646107,3.98e-11,p.adjust
+batch_correlation/one-with-four-values,z2:p_adjusted,0.000132129170318552,1.32e-12,p.adjust
+batch_groups/one-outcome-lacks-a-group,y1:H,15.5425911516229,1.55e-07,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:df,2,2e-08,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:p,0.000421666611706346,4.22e-12,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:p_adjusted,0.000421666611706346,4.22e-12,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:eta2,0.237589318449525,2.38e-09,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:epsilon2,0.263433748332592,2.63e-09,"kruskal.test, p.adjust"
+batch_groups/one-outcome-lacks-a-group,y1:a:median,51.8,5.18e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:a:mean_rank,19.35,1.94e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:b:median,57.4,5.74e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:b:mean_rank,31.05,3.11e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:c:median,63.35,6.33e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:c:mean_rank,41.1,4.11e-07,"median, mean rank"
+batch_groups/one-outcome-lacks-a-group,y1:a - b:mean_rank_difference,-11.7,1.17e-07,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - b:z,-2.11871307323696,2.12e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - b:p_raw,0.0341147228325936,3.41e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - b:p_adjusted,0.0682294456651872,6.82e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - c:mean_rank_difference,-21.75,2.18e-07,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - c:z,-3.93863327717127,3.94e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - c:p_raw,8.19470701226048e-05,8.19e-13,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:a - c:p_adjusted,0.000245841210367814,2.46e-12,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:b - c:mean_rank_difference,-10.05,1.01e-07,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:b - c:z,-1.81992020393431,1.82e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:b - c:p_raw,0.0687711576415498,6.88e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:b - c:p_adjusted,0.0687711576415498,6.88e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-lacks-a-group,y1:p_permutation,9.99950002499875e-05,0.00049,"20,000 random divisions into groups"
+batch_groups/one-outcome-constant,y1:H,4.50259705972266,4.5e-08,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:df,2,2e-08,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:p,0.105262449343981,1.05e-09,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:p_adjusted,0.105262449343981,1.05e-09,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:eta2,0.0439052115740817,4.39e-10,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:epsilon2,0.076315204402079,7.63e-10,"kruskal.test, p.adjust"
+batch_groups/one-outcome-constant,y1:a:median,50.35,5.03e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:a:mean_rank,26.5,2.65e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:b:median,57.7,5.77e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:b:mean_rank,27.775,2.78e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:c:median,59.1,5.91e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:c:mean_rank,37.225,3.72e-07,"median, mean rank"
+batch_groups/one-outcome-constant,y1:a - b:mean_rank_difference,-1.275,1.27e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - b:z,-0.230888607240965,2.31e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - b:p_raw,0.817401341735512,8.17e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - b:p_adjusted,0.817401341735512,8.17e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - c:mean_rank_difference,-10.725,1.07e-07,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - c:z,-1.94218063737988,1.94e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - c:p_raw,0.0521152362645992,5.21e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:a - c:p_adjusted,0.156345708793798,1.56e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:b - c:mean_rank_difference,-9.45,9.45e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:b - c:z,-1.71129203013892,1.71e-08,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:b - c:p_raw,0.087027216877722,8.7e-10,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:b - c:p_adjusted,0.174054433755444,1.74e-09,"Dunn's z, p.adjust(""holm"")"
+batch_groups/one-outcome-constant,y1:p_permutation,0.103044847757612,0.0149,"20,000 random divisions into groups"
+batch_correlation/one-constant,y:n,30,3e-07,complete pairs
+batch_correlation/one-constant,z1:n,30,3e-07,cor.test
+batch_correlation/one-constant,z1:r,0.460180616284575,4.6e-09,cor.test
+batch_correlation/one-constant,z1:low,0.119767520753323,1.2e-09,cor.test
+batch_correlation/one-constant,z1:high,0.703772209371585,7.04e-09,cor.test
+batch_correlation/one-constant,z1:p,0.0105040421837479,1.05e-10,cor.test
+batch_correlation/one-constant,z2:n,30,3e-07,cor.test
+batch_correlation/one-constant,z2:r,0.503198251156178,5.03e-09,cor.test
+batch_correlation/one-constant,z2:low,0.174577661658278,1.75e-09,cor.test
+batch_correlation/one-constant,z2:high,0.730954957339242,7.31e-09,cor.test
+batch_correlation/one-constant,z2:p,0.00459067155489779,4.59e-11,cor.test
+batch_correlation/one-constant,z1:p_adjusted,0.0105040421837479,1.05e-10,p.adjust
+batch_correlation/one-constant,z2:p_adjusted,0.00918134310979558,9.18e-11,p.adjust
 planner/one_mean-two-sided,people:1,52,5.2e-05,non-central t with n - 1 df
 planner/one_mean-two-sided,recruit:1,52,5.2e-05,non-central t with n - 1 df
 planner/one_mean-two-sided,power,0.807787808876614,8.08e-07,non-central t with n - 1 df

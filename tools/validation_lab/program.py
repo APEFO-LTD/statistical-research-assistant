@@ -25,8 +25,42 @@ CATEGORY = {"group", "a", "b", "f", "g", "answer", "asked"}      # columns that 
 
 
 def made(scenario: Scenario) -> dict:
-    """The invented data of a scenario."""
-    return designs.MAKERS[scenario.maker](scenario.seed, **scenario.given) if scenario.maker else {}
+    """The invented data of a scenario. Some things can be done to them
+    afterwards: a word among the numbers of a column (``words``), the same
+    value for everybody (``flat``), so many categories (``renamed``), and
+    ``then``: ("line", column, other, slope, shift), ("empty", column, from,
+    to) for a part of the rows, ("empty where", column, other, value),
+    ("but one", column, value) for a column in which one person differs,
+    ("first", column, value) or ("second", …) for the cell of that person, and
+    ("halves", column, middle) for 0 and 1 in place of a measurement."""
+    if not scenario.maker:
+        return {}
+    given = dict(scenario.given)
+    words, flat, renamed, then = given.pop("words", ""), given.pop("flat", {}), given.pop("renamed", {}), given.pop("then", ())
+    table = designs.MAKERS[scenario.maker](scenario.seed, **given)
+    if words:
+        table[words] = ["many", *table[words][1:]]
+    for name, value in flat.items():
+        table[name] = [value] * len(table[name])
+    for name, count in renamed.items():             # so many categories, in turn
+        table[name] = [f"k{place % count:02}" for place in range(len(table[name]))]
+    for what, name, *more in then:
+        if what == "line":
+            other, slope, shift = more
+            table[name] = [None if v is None else v if slope is None else round(slope * v + shift, 6) for v in table[other]]
+        elif what == "empty":
+            count = len(table[name])
+            table[name] = [None if more[0] * count <= place < more[1] * count else v for place, v in enumerate(table[name])]
+        elif what == "empty where":
+            table[name] = [None if there == more[1] else v for v, there in zip(table[name], table[more[0]])]
+        elif what in ("first", "second"):
+            place = ("first", "second").index(what)
+            table[name] = [*table[name][:place], more[0], *table[name][place + 1:]]
+        elif what == "halves":
+            table[name] = [None if v is None else int(v > more[0]) for v in table[name]]
+        else:
+            table[name] = [table[name][0], *[more[0]] * (len(table[name]) - 1)]
+    return table
 
 
 def as_csv(table: dict) -> str:
@@ -87,7 +121,7 @@ def run(scenario: Scenario, table: dict | None = None) -> dict:
 
     warnings.simplefilter("ignore")
     table = made(scenario) if table is None else table
-    started, out = time.perf_counter(), {"numbers": {}, "warnings": [], "refused": "", "broken": ""}
+    started, out = time.perf_counter(), {"numbers": {}, "warnings": [], "notes": [], "refused": "", "broken": ""}
     try:
         if scenario.method == "planner":
             out["numbers"] = review_package._planned({"options": scenario.options})
@@ -100,6 +134,9 @@ def run(scenario: Scenario, table: dict | None = None) -> dict:
             case = {"method": scenario.method, "roles": scenario.roles,
                     "options": {k: v for k, v in scenario.options.items() if (k, v) != ("ci", "0")}}
             out["numbers"] = review_package.numbers(case, given, session)
+            shown = getattr(given.result, "structured", None)               # why one row of a table has no value
+            shown = shown() if callable(shown) else given.result
+            out["notes"] = sorted({q.note for q in getattr(shown, "quantities", ()) if getattr(q, "status", "ok") != "ok" and q.note})
             out["warnings"] = list(dict.fromkeys([*given.warnings, *(getattr(given.result, "warnings", None) or ())]))
     except ValueError as error:
         out["refused"] = str(error) or type(error).__name__
