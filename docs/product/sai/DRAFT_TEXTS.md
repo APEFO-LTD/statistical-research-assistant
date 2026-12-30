@@ -1732,7 +1732,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `rp.saving` | Your answers are being encrypted… | Jūsu atbildes tiek šifrētas… | Ваши ответы шифруются… |
 | `rp.failed` | The answers could not be encrypted, and no file was saved ({reason}). They are still on this page: please try again, or tell the researcher. | Atbildes neizdevās šifrēt, un fails nav saglabāts ({reason}). Tās joprojām ir šajā lapā: mēģiniet vēlreiz vai pastāstiet pētniekam. | Ответы не удалось зашифровать, файл не сохранён ({reason}). Они всё ещё на этой странице: попробуйте ещё раз или сообщите исследователю. |
 | `rp.done.title` | Your answers are in this file | Jūsu atbildes ir šajā failā | Ваши ответы в этом файле |
-| `rp.done.find` | Find the file on this device. It is usually among the downloads. | Atrodiet failu šajā ierīcē. Parasti tas ir lejupielāžu mapē. | Найдите файл на этом устройстве. Обычно он лежит в загрузках. |
+| `rp.done.find` | Find the file on this device. It is usually among the downloads. If it is not there, use one of the ways below. | Atrodiet failu šajā ierīcē. Parasti tas ir lejupielāžu mapē. Ja tā tur nav, izmantojiet kādu no veidiem zemāk. | Найдите файл на этом устройстве. Обычно он лежит в загрузках. Если его там нет, воспользуйтесь одним из способов ниже. |
 | `rp.done.back` | Give it back: | Atdodiet to: | Передайте его обратно: |
 | `rp.done.back_none` | Send it to the person who gave you this questionnaire. | Nosūtiet to cilvēkam, kurš jums iedeva šo anketu. | Отправьте его человеку, который дал вам эту анкету. |
 | `rp.done.close` | Then close this page. | Pēc tam aizveriet šo lapu. | После этого закройте эту страницу. |

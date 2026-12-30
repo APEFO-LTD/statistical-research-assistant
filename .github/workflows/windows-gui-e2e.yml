@@ -59,6 +59,8 @@ on:
       - "questionnaire_*.py"
       - "collection_text.py"
       - "respondent/**"
+      - "tests/respondent_cases.py"
+      - "tools/demonstration_study.py"
       - "requirements.txt"
       - "requirements-dev.txt"
       - ".github/actions/pinned-windows-toolchain/**"

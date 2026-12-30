@@ -118,9 +118,12 @@ PAGE: dict[str, tuple[str, str, str]] = {
     "rp.done.title": ("Your answers are in this file", "Jūsu atbildes ir šajā failā",
                       "Ваши ответы в этом файле"),
     "rp.done.find": (
-        "Find the file on this device. It is usually among the downloads.",
-        "Atrodiet failu šajā ierīcē. Parasti tas ir lejupielāžu mapē.",
-        "Найдите файл на этом устройстве. Обычно он лежит в загрузках."),
+        "Find the file on this device. It is usually among the downloads. If it is not there, use one of "
+        "the ways below.",
+        "Atrodiet failu šajā ierīcē. Parasti tas ir lejupielāžu mapē. Ja tā tur nav, izmantojiet kādu no "
+        "veidiem zemāk.",
+        "Найдите файл на этом устройстве. Обычно он лежит в загрузках. Если его там нет, воспользуйтесь "
+        "одним из способов ниже."),
     "rp.done.back": ("Give it back:", "Atdodiet to:", "Передайте его обратно:"),
     "rp.done.back_none": (
         "Send it to the person who gave you this questionnaire.",

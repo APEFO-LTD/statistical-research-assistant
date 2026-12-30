@@ -204,7 +204,7 @@ class TableTests(unittest.TestCase):
         from scientific_survey_import import VALID_HEADINGS
 
         everywhere = " ".join([" ".join(text.split()) for module in (
-            *SOURCES, "import_session", "survey_storage") for text in written_by(module)]
+            *SOURCES, "import_session", "survey_storage", "survey_rules") for text in written_by(module)]
             + [title for _, title in VALID_HEADINGS])
         gone = []
         for source in (*SENTENCES, *TITLES):

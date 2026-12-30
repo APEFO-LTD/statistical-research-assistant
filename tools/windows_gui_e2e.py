@@ -6426,6 +6426,138 @@ def journey_portable_questionnaire(gui: Gui, work: Path, journey: Journey) -> No
         expect(confirmed == ["rights", "scoring", "version"], f"confirmed: {confirmed}")
 
 
+GIVEN_OUT_PASSWORD = "invented words only"
+
+
+def open_given_out(gui: Gui, title: str) -> None:
+    """The page *Questionnaire as a file* of the version with this title,
+    among those that earlier journeys published."""
+    for index in range(10):
+        gui.click(T("qcol.open"), control_type="Button", index=index)
+        gui.wait_text(T("qcol.notice_title"))
+        if gui.has_text(title[:25]):            # a long title is shown without its middle
+            return
+        gui.click(T("qcol.back"), control_type=ICON)
+        gui.wait_text(T("qcol.open"))
+    raise StepFailure(f"no published version called {title!r} was found")
+
+
+def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
+    """D56B on the packaged program: a published version is given out as a
+    file. The copy of its key is refused with a wrong password and opened with
+    the right one before a file can be saved; the page for participants is the
+    one that the source makes, and the private key is not in it. The driver
+    answers in the place of two invented participants, with the public key
+    alone. The program takes a file once and refuses a damaged one. After a
+    restart it opens the second with the key that Windows kept.
+
+    **Written on 2026-12-30 and not run then:** the hosted checks were not
+    available. What it shows is known only after its first run."""
+    import hashlib
+    import random
+
+    import demonstration_study as demo
+    import respondent_cases as cases
+    import secret_store
+    import survey_collection as sc
+    import survey_form
+    import survey_keys as keys
+    from survey_storage import list_surveys, response_count
+
+    root = data_folder(gui) / "surveys"
+    before = {s.survey_id for s in list_surveys(root)}
+    questionnaire, copy = work / "calm.questionnaire.json", work / "calm.key.json"
+    page = work / "calm.html"
+    questionnaire.write_bytes(demo.files()["12_demo_questionnaire.questionnaire.json"])
+    for path in (copy, page):
+        path.unlink(missing_ok=True)
+    with journey.step("a questionnaire with every kind of question, opened and published"):
+        questionnaires(gui)
+        gui.click(T("qfile.open"), control_type=("Button", "Text"))
+        gui.file_dialog(questionnaire, save=False)
+        gui.wait_text(T("qfile.read_title"))
+        gui.click(T("qfile.read_open"), control_type="Button")
+        gui.wait_text(T("qfile.confirm_title"))
+        for name in ("version", "scoring", "rights"):
+            gui.check(T(f"qfile.confirm.{name}"))
+        gui.click(T("q.publish"), control_type="Button")
+        gui.click(T("q.publish").rstrip("…"), control_type="Button", index=0, timeout=8)
+        gui.wait_text(T("q.publish_ok", title=demo.TITLE))
+        survey, = [s for s in list_surveys(root) if s.survey_id not in before]
+    with journey.step("the key: nothing can be given out before its copy was opened"):
+        open_given_out(gui, demo.TITLE)
+        gui.click(T("qcol.key.create"), control_type="Button")
+        gui.wait_text(T("qcol.key.dialog"))
+        gui.type_into(T("qcol.key.password", least=keys.PASSWORD_LEAST), GIVEN_OUT_PASSWORD)
+        gui.type_into(T("qcol.key.again"), GIVEN_OUT_PASSWORD)
+        gui.click(T("qcol.key.save"), control_type="Button")
+        gui.file_dialog(copy, save=True)
+        gui.wait_text(T("qcol.key.saved", path=copy), timeout=40)
+        expect(not gui.has_text(T("qcol.page.rights")), "a file could be saved at once")
+        gui.type_into(T("qcol.key.open_password"), "another password")
+        gui.click(T("qcol.key.check"), control_type="Button")
+        gui.wait_text(T("qcol.key.error.password"))
+        gui.type_into(T("qcol.key.open_password"), GIVEN_OUT_PASSWORD)
+        gui.click(T("qcol.key.check"), control_type="Button")
+        gui.wait_text(T("qcol.key.checked"))
+        collection, = sc.of_survey(root, survey.survey_id)
+        key = sc.read_copy(copy).open(GIVEN_OUT_PASSWORD)
+        expect(collection.ready and keys.fits(key, collection.public_key), "the copy does not fit the collection")
+    with journey.step("the file for participants is the page of the source, without the private key"):
+        gui.check(T("qcol.page.rights"))
+        gui.click(T("qcol.page.save"), control_type="Button")
+        gui.file_dialog(page, save=True)
+        gui.wait_text(T("qcol.page.saved", path=page), timeout=40)
+        generator = re.compile(r'<meta name="generator"[^>]*>')
+        saved = page.read_text(encoding="utf-8")
+        made = survey_form.page(survey.title, survey.description, survey.questions, collection=collection,
+                                language="en", asks_in=survey.about.get("language", ""))
+        journey.facts["page"] = {"bytes": page.stat().st_size, "sha256": hashlib.sha256(page.read_bytes()).hexdigest()}
+        expect(generator.sub("", saved) == generator.sub("", made), "the page differs from that of the source")
+        expect(keys._scalar(key) not in saved, "the private key is in the page")
+        expect(sc.of_survey(root, survey.survey_id)[0].pages[-1]["sha256"] == journey.facts["page"]["sha256"],
+               "the program does not know the page that it saved")
+    r, files = random.Random(3), []
+    for number in range(2):
+        files.append(work / f"calm-answers-{number + 1}.txt")
+        files[-1].write_text(cases.response_text(
+            collection, cases.person(r, list(survey.questions)), cases.identifier(r)), encoding="utf-8")
+    damaged = work / "calm-answers-damaged.txt"
+    damaged.write_text(files[0].read_text(encoding="utf-8")[:-9] + "AAAAAAAAA", encoding="utf-8")
+    with journey.step("a file that came back is taken once, and a damaged one is refused"):
+        gui.click(T("qcol.import.choose"), control_type="Button")
+        gui.file_dialog(files[0], save=False)
+        gui.wait_text(T("qcol.n.new", count=1))
+        expect(response_count(root, survey.survey_id) == 0, "it was stored before the researcher said so")
+        gui.click(T("qcol.import.take", count=1), control_type="Button")
+        gui.wait_text(T("qcol.import.taken", count=1))
+        gui.click(T("qcol.import.choose"), control_type="Button")
+        gui.file_dialog(files[0], save=False)
+        gui.wait_text(T("qcol.n.known", count=1))
+        gui.click(T("qcol.import.again"), control_type="Button")
+        gui.file_dialog(damaged, save=False)
+        gui.wait_text(T("qcol.n.refused", count=1))
+        expect(response_count(root, survey.survey_id) == 1, "not exactly one response is stored")
+    with journey.step("after a restart Windows gives the key back"):
+        gui.stop()
+        gui.start()
+        questionnaires(gui)
+        open_given_out(gui, demo.TITLE)
+        gui.click(T("qcol.import.choose"), control_type="Button")
+        gui.file_dialog(files[1], save=False)
+        gui.wait_text(T("qcol.n.new", count=1))
+        gui.click(T("qcol.import.take", count=1), control_type="Button")
+        gui.wait_text(T("qcol.import.taken", count=1))
+        expect(response_count(root, survey.survey_id) == 2, "the second response is not stored")
+        expect(secret_store.get_collection_key(collection.id) is not None, "Windows does not hold the key")
+    with journey.step("the analysis goes on with both"):
+        gui.click(T("q.analyze_responses"), control_type="Button")
+        with contextlib.suppress(StepFailure):     # asked only when another dataset is open
+            gui.click(T("responses.use"), control_type="Button", timeout=6)
+        gui.wait_text(T("responses.name", title=demo.TITLE)[:40])
+    secret_store.remove_collection_key(collection.id)
+
+
 OWN_PROJECT = "Fictional thesis with its guide"
 OWN_PROFILE = "Guide for theses"
 OWN_REASON = "The thesis goes to the faculty first (fictional)."
@@ -6974,6 +7106,8 @@ JOURNEYS = {
     "essential-methods": journey_essential_methods,
     "sample-plan": journey_sample_plan,
     "category-models": journey_category_models,
+    # D56B: a questionnaire as a file for participants, and answers that come back.
+    "given-out": journey_given_out,
 }
 
 

@@ -107,6 +107,9 @@
   {"id": "human.native", "text": "No native speaker has reviewed the Latvian and Russian texts."},
   {"id": "human.statistician", "text": "No independent statistician has reviewed the methods and the choices in them; a package for such a review is ready."},
   {"id": "human.methodologist", "text": "No methodologist has reviewed the Handbook or the wording of the results."},
+  {"id": "human.participants", "text": "Nobody has answered a questionnaire as a file on a real iPhone, iPad, Android phone, Mac or Windows computer."},
+  {"id": "human.security", "text": "No independent person has reviewed the security of the questionnaire as a file."},
+  {"id": "human.legal", "text": "No lawyer and no data protection officer has read the texts for participants or the plan for collecting answers."},
   {"id": "files.spss", "text": "No file saved by IBM SPSS Statistics itself was tried."},
   {"id": "files.word", "text": "The Word files were not opened in the desktop version of Word."}
  ]
