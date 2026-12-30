@@ -1,0 +1,142 @@
+# Remote collection: threats, data protection, tests (D56A)
+
+Belongs to `docs/REMOTE_COLLECTION.md`, 2026-12-30. It is written **before** anything can be reached from outside, and it is the list that the phases are held against. It is preparation by the project itself: **no lawyer, no data protection officer and no independent security reviewer has read it**, and it is no legal advice.
+
+## 1. What is protected, and who takes part
+
+| Worth protecting | Why |
+|---|---|
+| The answers | they can be about health, beliefs or work, and can point to a person even without a name |
+| That somebody took part at all | the topic alone can say something about them |
+| The list of codes and names | it turns codes into people |
+| The key of the study | it opens every response |
+| The questionnaire and the information as published | answers to other words are other data |
+| The numbers of the study | invented, doubled or lost responses change the result |
+
+| Who | Holds | May |
+|---|---|---|
+| **Respondent** | their answers, until they send them; the code of their response | read, answer, stop, ask for deletion |
+| **Researcher** | the questionnaire, the key, the opened responses, the list of codes if there is one | everything of the study |
+| **Institution** (the controller, as a rule, together with or instead of the researcher) | the responsibility | decides why and how |
+| **Operator of the box** | sealed responses, the page | run it on instruction; never open a response |
+| **SAYVIQ** (the owner) | the program | nothing: receives no response, no statistics and no message that a study exists |
+
+## 2. Where trust changes hands
+
+```mermaid
+flowchart LR
+  A[Researcher's computer<br/>key, table, list of codes] -->|1 page, public key| B[Web server of the institution<br/>not trusted with answers]
+  B -->|2 page over HTTPS| C[Browser of the respondent<br/>may be shared, old, or watched]
+  C -->|3 sealed response| B
+  B -->|4 sealed responses against a secret| A
+  A -->|5 tables, reports, backups| D[Everything that is written later]
+```
+
+Everything that crosses line 3 or 4 is treated as written by a stranger, although it is sealed: anybody who has the page can seal.
+
+## 3. Threats
+
+*Covered* means tried in the prototype (`docs/measurements/d56/README.md`); *planned* names the phase that has to show it; *remains* is what no measure here takes away.
+
+| # | Threat | Answer of the design | State |
+|---|---|---|---|
+| 1 | Somebody reads responses on the way or in the box, its backups or after a break-in | sealed on the device for the researcher's key (HPKE); the box has no key | Covered |
+| 2 | **The operator, or whoever takes over the web server, changes the page** so that it sends the answers elsewhere | the page as a file avoids the server; the program compares the page on the server with its own copy, on demand and before every import; the institution runs it, not a stranger; the guide asks for a server of its own | Planned (D56D). **Remains:** a page that is changed for one visitor only is not seen by a comparison. Encryption in a web page protects from a curious operator, not from a malicious one, and the texts have to say so |
+| 3 | A response is changed, or taken from another study | authenticated encryption; the study and the fingerprint of the questionnaire are part of it | Covered |
+| 4 | Invented responses, or one person many times | codes with one response each; a limit for each hour; the report of the import shows bursts and equal answers; nothing is deleted silently | Planned (D56C, D56D). **Remains:** an open link cannot tell two people from one, and the page never promises it |
+| 5 | A response that is built to do harm: scripts in text, formulas, huge or broken files, unknown questions | size limit in the box; checked by the program's own rules; unknown questions refused; text is shown as text; formula protection in every table that is written (exists) | Covered up to the table; tables and reports planned (D56B) |
+| 6 | The answers show who somebody is: rare combinations, free text, small groups | the program asks at publication whether each background question is needed; counts small groups after the import; free text is marked; no word *anonymous* | Planned (D56C). **Remains:** no program can decide it |
+| 7 | The address, the browser or the hour of a visit joins the answers | the page asks nothing about the device; the response holds the day only; the box writes no addresses, and names arrive in an order that says nothing | Box covered; **remains:** the web server before it and the network keep their own logs, which only its operator can switch off |
+| 8 | The length of a sealed response tells which way somebody went through the questions | filled up to a multiple of 2 KB before sealing | Planned (D56B) |
+| 9 | Somebody else uses the same device: shared computer, browser history, saved form | nothing is stored in the browser; the browser is told not to fill in; the last page says to close the window; no answers in the address | Partly covered (no storage). **Remains:** a device that is watched |
+| 10 | The connection breaks, or the box is stopped in the middle | the answers stay in the page and can be sent again; the same response sent twice counts once; written to a new name and then renamed | Covered for repetition; being killed at any moment planned (D56D) |
+| 11 | The researcher loses the key | no collection opens before a copy of the key was saved **and read back**; the box deletes nothing that was not confirmed as stored | Planned (D56B). **Remains:** without the key and its copy the responses are lost for ever, which is also what protects them |
+| 12 | The researcher's computer is lost or read | the key is kept by the operating system's store where there is one; the project is as safe as that computer | Planned (D56B). **Remains:** as today for every project |
+| 13 | A link goes to people it was not meant for | codes; closing at once; the page says what the study is before it asks anything | Planned (D56C) |
+| 14 | A false page imitates a study to collect answers or passwords | the page never asks for a password, a payment or an identity number; the information names the institution and a way to ask it; hosted under the institution's address | Planned (D56C, D56D) |
+| 15 | The box is flooded | limits for size, number and time; closed by itself at its end; it stands alone and takes nothing else with it | Size covered; the rest planned (D56D). **Remains:** somebody with means can make a small server unreachable |
+| 16 | Somebody withdraws, and their answers live on in tables, files and backups | deletion by the code of the response reaches the project and marks results that used it; what was exported is listed for the researcher | Planned (D56C). **Remains:** files that were already given away |
+| 17 | A part of the program or of its libraries is attacked before it reaches the user | one page without libraries; no new library in the program; locked versions with checksums (exists) | As today |
+
+**Not defended against**, and to be told to researchers: a device with spying software; a state or a company that controls the respondent's network and device; a researcher who breaks their own promise.
+
+## 4. What European law asks
+
+The texts were read on 2026-12-30 (sources in section 8). *Draft* marks guidance that was open for consultation and may change.
+
+| Question | What the text says | What follows for the design |
+|---|---|---|
+| Are sealed or coded answers personal data? | For whoever can join them to a person, yes. A key kept apart does not make them anonymous (GDPR, Art. 4(1), 4(5), recital 26). For somebody who cannot, they need not be (Court of Justice, C‑413/23 P, 4 September 2025, point 86) – but what participants are told is judged from the controller's side at the time of collection (points 111 and 112) | Treated as personal data everywhere, also in the box. The operator of a box is named in the information for participants |
+| When may a study be called anonymous? | When nobody is identifiable by means reasonably likely to be used (recital 26). The draft guidelines on anonymisation name three criteria. Answers to an opinion survey can meet one of them, *no linkage*, provided they hold no demographic data that can be traced to a person (02/2026, point 65); and totals of a small team can point to each member (example 17) | The program never says it. It helps to judge: which questions are background, how small the groups are |
+| Who answers for it? | The controller decides why and how (Art. 4(7), 24). Somebody who only stores encrypted data for others is still a processor and needs a contract (Art. 28; EDPB guidelines 07/2020, example on hosting) | The institution is the controller. A box run by the owner would make the owner a processor **even without the key**. This is the reason for D56F being a decision of its own |
+| On which basis? | Consent, or another basis such as a task in the public interest (Art. 6); health, beliefs and the like need more (Art. 9). Consent has to be provable, and as easy to withdraw as to give (Art. 7) | The researcher or institution states the basis; the program does not choose it. Consent to take part and the legal basis are shown as two things |
+| What has to be told? | Who, how to reach them and the data protection officer, why, on which basis, who receives the data, how long, which rights, the right to complain (Art. 13) | Fields that must be filled before a collection opens |
+| Withdrawal and deletion | After a withdrawal data are deleted unless another basis allows keeping them; research has an exception only where deletion would make its aim impossible or seriously harm it (Art. 7(3), 17(3)(d); draft guidelines 1/2026 on research, points 115 and following). Who cannot find a person's data says so and need not collect more to find them (Art. 11) | The code of a response lets a person be found without a name. Who does not keep it cannot be found in an open study, and the page says this **before** the first question |
+| As little as needed, protected by design | Art. 5(1)(c), 25, 32 (encryption and pseudonymisation are named), 89(1): what can be done without identifying people is done so | No address, no hour, no device, codes instead of names, sealed on the device |
+| How long | not longer than the purpose needs, longer only for research with safeguards (Art. 5(1)(e)) | A date in the information; the box deletes by itself; the program reminds |
+| Assessment before the start | Required where a high risk is likely (Art. 35). The Latvian Data State Inspectorate requires it, among others, for research without the person's consent that also meets one of nine criteria (such as sensitive data, vulnerable people, new technology), and for services of the information society offered directly to children | The guide for institutions brings a prepared description of the processing. The institution makes the assessment |
+| A loss of data | Told to the authority within 72 hours unless a risk is unlikely (Art. 33); people need not be told where the data are unintelligible to whoever has them, for example encrypted (Art. 34(3)(a)) | A step in the guide |
+| Children | Where a service of the information society rests on their consent: from 16, or as low as 13 by national law (Art. 8); in Latvia 13 (Personal Data Processing Law, section 33) | Studies with children stay outside until a lawyer has said how |
+| Rights in Latvia | Access, correction, restriction and objection may be limited for research in the public interest where they would prevent it (section 31) | Nothing is limited by the program |
+| Cookies and storage on the device | only with consent unless strictly necessary (Directive 2002/58/EC, Art. 5(3)) | The page stores nothing |
+| Accessibility | Public bodies: perceivable, operable, understandable, robust (Directive (EU) 2016/2102, Art. 4) | WCAG 2.2 AA as a criterion of every phase |
+| Software that is sold or offered in the Union | Cyber Resilience Act (Regulation (EU) 2024/2847): duties to report from 11 September 2026, the rest from 11 December 2027. *Remote data processing* made by the producer belongs to the product (Art. 3(2)) | Whether and how it applies to SAYVIQ is a question for the lawyer, whether or not a box exists |
+| What may change | The proposed Digital Omnibus would change the GDPR, among others for research. The EDPB and the EDPS advised against a new definition of personal data (joint opinion 2/2026). No adopted text was found | The design rests on the law in force and does not need a relief |
+
+## 5. How long, and how things are deleted
+
+| Where | Until | Deleted by |
+|---|---|---|
+| The respondent's browser | the window is closed | nothing is stored |
+| The box: a sealed response | the program confirms that it is stored, at the latest 30 days after closing (to be set, shown to participants) | the box itself; a record of numbers only |
+| The box: the collection and its page | closing, plus the same time | the box itself; the guide names its backups |
+| The project: a response | the date in the information | the researcher, with a reminder; one response by its code; a whole study in one step |
+| The project: results and reports | the researcher decides | a result that used a deleted response is marked: it says how many were withdrawn after it, and is not changed silently |
+| The list of codes and names | the end of the last measurement | the researcher: the program does not hold it, and reminds |
+| The key | the last import, plus the time for questions | the researcher, in one step, with the question whether everything was fetched |
+
+## 6. How it is tested, with invented answers only
+
+**No answer of a person at any level.** Respondents are made from a questionnaire by a seed: valid and invalid, complete and broken off, all kinds of questions, three languages, letters of every script, very long text.
+
+| Level | What | When |
+|---|---|---|
+| 1. The rules | random questionnaires and sets of answers through both languages: the same questions asked, the same answers accepted, the same values. A difference where the page is stricter is on a list; any other difference fails | every run of the tests |
+| 2. The files | every field missing, wrong, too long, from a later version; changed at every byte | every run |
+| 3. The import | 1,000 invented responses against the same answers typed in the program: the same table, codebook, scale scores, and the same numbers of an analysis | every run |
+| 4. The page | three browser engines, two phone sizes and a desktop, keyboard only, axe without a finding, no network; no request but the ones named; texts in EN, LV, RU | every run; a real iPhone and a real Android phone by a person before each release |
+| 5. The box | on this computer: 20 at a time, repeated, out of order, too large, too many, closed, wrong secret; killed at random moments 200 times; the disk full; its files, logs and backups searched for every invented word | every run |
+| 6. The whole way | a study from publication to the Word report: page, 500 respondents with codes, some sent twice, some withdrawn, some false; what comes out is known in advance and compared to the last cell | every run |
+| 7. The threats | one test for each line of section 3 that says *covered*; a line without a test may not say so | every run |
+| 8. People | the independent reviewer of the security, with the prototype of an attack for lines 2, 4, 5 and 15; a person with a screen reader | once before the gate |
+
+Levels 1 to 7 need no service: the box listens on 127.0.0.1 inside the test. The checks on GitHub get no address that can be reached from outside.
+
+## 7. The gate before the first real participant
+
+All of these, in writing. Until then the program itself says that remote collection is for trying out with invented answers.
+
+1. D56B, D56C and D56D have met their criteria, and every threat that says *planned* says *covered* or is accepted by name.
+2. An independent person has reviewed the security of page, encryption, import and box; what they found is repaired or accepted.
+3. A lawyer or a data protection officer has read the information for participants, the roles and the contract for processors, and has said whether an assessment under Art. 35 is needed.
+4. The institution that runs the first box has agreed, with a person who answers for it.
+5. A trial with invented answers on that box went from the first link to the deletion of everything.
+6. The owner has approved it.
+
+## 8. Sources
+
+Read in the original on 2026-12-30.
+
+- Regulation (EU) 2016/679 (GDPR): <https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng>
+- Court of Justice, 4 September 2025, *EDPS v SRB*, C‑413/23 P: <https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62023CJ0413>. It concerns Regulation 2018/1725, whose definition of personal data the Court calls essentially identical (point 52)
+- EDPB guidelines 05/2020 on consent, version 1.1: <https://www.edpb.europa.eu/system/files/documents/files/file1/edpb_guidelines_202005_consent_en.pdf>
+- EDPB guidelines 07/2020 on controller and processor, final: <https://www.edpb.europa.eu/system/files/documents/2023-10/EDPB_guidelines_202007_controllerprocessor_final_en.pdf>
+- EDPB guidelines 01/2025 on pseudonymisation, *draft of 16 January 2025; no final version was found*: <https://www.edpb.europa.eu/system/files/2025-01/edpb_guidelines_202501_pseudonymisation_en.pdf>
+- EDPB guidelines 1/2026 on personal data for scientific research, *draft of 15 April 2026*: <https://www.edpb.europa.eu/system/files/2026-05/edpb_guidelines_202601_scientificresearch_en.pdf>
+- EDPB guidelines 02/2026 on anonymisation, *draft of 7 July 2026, consultation closed on 30 October 2026*: <https://www.edpb.europa.eu/system/files/2026-07/edpb_guidelines_202602_anonymisation_v1_en_0.pdf>
+- EDPB and EDPS on the Digital Omnibus, joint opinion 2/2026, press release of 11 February 2026: <https://www.edps.europa.eu/system/files/2026-02/edpb-edps_press_release_joint_opinion_on_digital_omnibus_EN.pdf>
+- Latvia, Personal Data Processing Law, sections 31 and 33: <https://likumi.lv/ta/en/en/id/300099-personal-data-processing-law>
+- Latvia, Data State Inspectorate, processing that needs an assessment (18 December 2018; offered on its page, updated 11 February 2026): <https://www.dvi.gov.lv/lv/novertejums-par-ietekmi-uz-datu-aizsardzibu-nida>
+- Directive 2002/58/EC as amended by Directive 2009/136/EC; Directive (EU) 2016/2102; Regulation (EU) 2024/2847: <https://eur-lex.europa.eu>
+- RFC 9180, Hybrid Public Key Encryption: <https://www.rfc-editor.org/rfc/rfc9180.html>
+- Secure contexts, which browsers ask for encryption: <https://developer.mozilla.org/en-US/docs/Web/API/Crypto/subtle>, and own measurement

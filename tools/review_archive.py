@@ -1,5 +1,5 @@
 """The package for an independent statistical review as one archive (``review/``,
-docs D56): the documents as PDF and Word, the example reports, every table, and
+docs D55D): the documents as PDF and Word, the example reports, every table, and
 a manifest with the commit and the checksums.
 
     python tools/review_archive.py FOLDER                # the archive

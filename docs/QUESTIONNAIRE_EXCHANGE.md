@@ -73,6 +73,8 @@ Saving asks whether the questionnaire may be passed on, and nothing is chosen in
 
 ## 6. Proposal: an offline form for respondents (not implemented)
 
+*Since D56A (2026-12-30) this is decided on paper:* the page, the response file and the import are the first step of answers from people without the program, with responses that are encrypted on the respondent's device. The decision, the phases and what was tried: [`REMOTE_COLLECTION.md`](./REMOTE_COLLECTION.md). What follows is the reasoning of D46, on which it rests.
+
 **The idea.** One HTML file made from a published version. The researcher sends it; a respondent opens it in a browser without the program and without a network, answers, and saves a response file that the researcher opens in SAYVIQ.
 
 **It is feasible** with the format above: the file would hold the questions and a small script. The conditions the owner set can be met as follows.
@@ -101,7 +103,7 @@ Saving asks whether the questionnaire may be passed on, and nothing is chosen in
 
 A self-hosted survey would take the same questionnaire file and give back the same response file, one for each response. That keeps the analysis program and the survey independent: a published version is identified by `identity`, `version` and `fingerprint` on both sides, and a response that names another content is refused.
 
-What a survey adds does not belong in the questionnaire file: links and tokens, opening and closing, the study information and consent process, storage, retention, withdrawal and deletion. They need a privacy and threat model first (`ROADMAP.md`).
+What a survey adds does not belong in the questionnaire file: links and tokens, opening and closing, the study information and consent process, storage, retention, withdrawal and deletion. They need a privacy and threat model first: since D56A it is [`REMOTE_COLLECTION_SECURITY.md`](./REMOTE_COLLECTION_SECURITY.md). There is no service.
 
 ## 8. Changing the format
 

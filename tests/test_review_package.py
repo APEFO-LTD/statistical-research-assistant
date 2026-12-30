@@ -1,4 +1,4 @@
-"""The package for an independent statistical review (``review/``, docs D56).
+"""The package for an independent statistical review (``review/``, docs D55D).
 
 * The program calculates every case again and is compared with the reference
   values that R alone calculated (``review/reference``): 3,763 numbers of every
@@ -64,8 +64,12 @@ class NumbersTests(unittest.TestCase):
                   for row in rp._rows(REVIEW / "program" / "results.csv")}
         self.assertEqual(set(stored), set(self.program))
         nothing = {key for key, row in self.reference.items() if not row["reference"]}
+        # Another processor adds in another order. Where data are made to lose
+        # digits, as many may change as the reference itself allows.
+        hard = {case["id"] for case in rp.cases() if case["kind"] == "numerical"}
         for key in set(stored) - nothing:
-            near = max(1e-9, 1e-7 * abs(stored[key]), 0.05 * float(self.reference[key]["within"]))
+            within = float(self.reference[key]["within"])
+            near = max(1e-9, 1e-7 * abs(stored[key]), within * (1 if key[0] in hard else 0.05))
             self.assertAlmostEqual(self.program[key], stored[key], delta=near, msg=str(key))
 
     def test_what_is_refused_and_what_is_not(self):

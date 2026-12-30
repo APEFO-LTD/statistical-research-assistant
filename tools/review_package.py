@@ -1,4 +1,4 @@
-"""The package for an independent statistical review (``review/``, docs D56).
+"""The package for an independent statistical review (``review/``, docs D55D).
 
 The program's side of it: every case of ``review/cases.json`` is calculated the
 way the workspace calculates it, and every number is written with all its

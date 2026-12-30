@@ -15,6 +15,11 @@ the Research Handbook.
 a second call of the same function. **No statistician outside the project has
 reviewed any of it**, and nothing here may be read as such a review.
 
+For such a review a package is ready (D55D): `review/`, with the definitions of all 33
+methods and the planner, invented data that also break assumptions and lose digits,
+reference scripts in R, the expected numbers, example reports, known limits and a
+checklist. `python tools/review_archive.py FOLDER` makes one archive of it.
+
 ## D55A: what was there and what is new
 
 Before D55 the program had 25 analyses: descriptives, distributions,
@@ -476,6 +481,26 @@ An odds ratio whose logarithm is beyond ±700 fits into no number a computer hol
 is not written as 0 or as infinity: the cell is empty, and the result names the
 predictor and asks for a unit and a zero that occur in the data. An upper limit beyond
 that is written ∞.
+
+The older logistic regression (key `logistic`) has the same questions since D55D. Its
+limits are judged at the means of the predictors and for one standard deviation of what
+a predictor has of its own; an odds ratio whose limits go beyond *e*^±22 is "—" with a
+sentence. A calendar year is an ordinary predictor there, and only its constant, the
+odds in the year 0, has no number.
+
+### Predictors that are copies
+
+Since D55D every regression model (ordinary, hierarchical, linear with categories,
+logistic, path models, moderation, ANCOVA) looks at its columns before it calculates.
+In the order in which they were chosen, each column is compared with what the ones
+before it can say (QR decomposition of the columns scaled to length 1). If less than
+10⁻⁷ of its length is left, it holds nothing of its own, the analysis stops, and the
+predictors are named. It is the rule and the limit of R's `lm`, which leaves such a
+column out and shows `NA` for it; here the researcher decides which one to leave out. Strong correlation that is not a copy is a warning (VIF), not a refusal.
+
+Before, the equations were solved whatever the columns were, and the answer consisted
+of rounding errors: *b* = −1,869,514 and *p* = .020 for a predictor beside its copy.
+Saved results stay as they are; repeating such an analysis is refused.
 
 ### What it refuses or says
 

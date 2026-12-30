@@ -18,8 +18,10 @@ import io
 import json
 import re
 import struct
+import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 import zipfile
 from pathlib import Path
@@ -107,10 +109,25 @@ class LockFileTests(unittest.TestCase):
         pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
         exclude = re.search(r"(?s)\[tool\.flet\.app\]\s*exclude = \[(.*?)\]", pyproject).group(1)
         for name in ("requirements.in", "requirements-dev.in", "requirements-dev.txt",
-                     "tests", "tools", "docs", "packaging"):
+                     "tests", "tools", "docs", "review", "packaging"):
             self.assertIn(f'"{name}"', exclude)
         self.assertNotRegex(pyproject, r"(?m)^\[project\]",
                             "a [project] table would make flet build ignore requirements.txt")
+
+    def test_only_the_folders_the_program_reads_are_packaged(self):
+        """`flet build` takes every folder of the repository that is not
+        excluded, so a new one travels unless somebody decides about it: the
+        package for a statistical review did (docs D55D)."""
+        exclude = set(tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))[
+            "tool"]["flet"]["app"]["exclude"])
+        tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True)
+        if tracked.returncode == 0:
+            folders = {line.split("/")[0] for line in tracked.stdout.splitlines() if "/" in line}
+        else:                                      # a copy without its history
+            folders = {path.name for path in ROOT.iterdir() if path.is_dir()}
+        folders = {name for name in folders if not name.startswith(('"', ".", "__"))}
+        self.assertEqual(folders - exclude - {"build", "dist", "venv", "env", "data", "reports"},
+                         {"assets", "brand", "examples", "handbook"})
 
 
 class ToolchainLockTests(unittest.TestCase):

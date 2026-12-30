@@ -1,5 +1,5 @@
 """Can the columns of a model be told apart, and are its limits judged on the
-scale of the data? Two findings of the review data (docs D56).
+scale of the data? Two findings of the review data (docs D55D).
 
 * A predictor that is a copy of another but for the rounding of its values got
   coefficients of millions with opposite signs and a "significant" p, where R's

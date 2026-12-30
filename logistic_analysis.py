@@ -163,7 +163,7 @@ def binary_logistic_regression(
             "Results would be unreliable."
         )
 
-    # Almost separated outcomes. Judged on the scale of the data (docs D56): the
+    # Almost separated outcomes. Judged on the scale of the data (docs D55D): the
     # log-odds at the means, and the effect of one SD of what a predictor has of
     # its own. b and the constant themselves depend on the unit and the zero of
     # the predictors: with a calendar year the constant is the odds of the year 0.

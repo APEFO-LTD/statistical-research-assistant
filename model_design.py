@@ -36,7 +36,7 @@ MAX_CATEGORIES = 12
 SMALL_CATEGORY = 5
 
 
-# ------------------------------------------ can the columns be told apart (docs D56)
+# ------------------------------------------ can the columns be told apart (docs D55D)
 def determined(matrix: np.ndarray) -> int | None:
     """The first column that the columns before it determine, exactly or but for
     the rounding of its values, or None. Such a column has no coefficient of its

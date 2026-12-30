@@ -1492,3 +1492,49 @@ The owner asked for practical statistical methods in three slices: essential met
 - `test_the_r_unprotect_is_the_program_s_restore` had been wrong since D25 and was always skipped, because the CI had no R. It is repaired, and the Linux job installs R, so the R code of the bundle is executed there.
 
 **Not done, and why.** Ordinal, Poisson, multinomial and mixed models, CFA and SEM, survey weights, survival and time series: later and one at a time, each with its own reference. No automatic choice of predictors. No plan for models with several predictors: the answer would rest on assumptions that nobody can name before the study.
+
+## D55D. A package for an independent statistical review, and what its data found (owner)
+
+**The need.** There is no statistician outside the project at the moment, and the owner did not want to wait for one: *"prepare the independent statistical review package"*. Whoever comes later should be able to begin on the first day, without the program and without us. **The review itself is open.** The package says so on its first page, the registry says so (`human.statistician`), and a test looks for any sentence that claims otherwise.
+
+**What was there and is used again.** The 343 stored reference cases with their R scripts, the invented example data of the Handbook, the comparison tools on random data, the program's own report page for the example reports, the Handbook's typesetting for the documents.
+
+**Decisions**
+
+- **Two sides that do not touch.** `review/reference` is R alone and works from the data files; `review/program` is what the program calculated; `review/compare.R` lays one beside the other. No script reads a number of the program, and a test looks for it. The definitions are written so that a third implementation can be made from them.
+- **A case says beforehand how far two numbers may differ, and why.** The allowed difference stands beside each reference value. Numbers with chance in them are held to four standard errors. Statistics that consist of rounding errors only are named and not counted as agreement.
+- **Data that are meant to fail.** 72 ordinary cases, 18 at the edge, 8 with missing values, 18 against the assumptions, 24 that lose digits; ten of all have to be refused, and what R does with them is written down.
+- **Published test problems with certified values** (NIST StRD) are downloaded by the script and not passed on by us.
+- **The checklist asks for judgement, not for repetition:** 30 methods, 20 choices with their alternatives, reports, limits, and a conclusion with a signature. That two programs calculate the same is something a machine can show; whether it is the right thing to calculate is not.
+- **The sources live in the repository, the archive is made from a commit** (`tools/review_archive.py`), with a list of checksums and the commit in it. The archive is not kept in the repository, and nothing of it is in the installer.
+
+**What the data of the package found in the program, and what was done** (`bdfda30`)
+
+- **A predictor that is a copy of others got numbers.** Ordinary regression, path models and moderation solved the equations whatever the columns were: *y* on *x* and a copy of *x* gave *b* = −1,869,514 with *p* = .020, and a mediator that nearly copied the predictor a "significant" indirect effect of 1.87 million. Every model now asks first whether the columns can be told apart, by the rule of R's `lm` (less than 10⁻⁷ of a column is left when the ones before it are taken out), and stops with the names. The same rule tells a copy from a predictor whose numbers are merely very large, and gives other advice for it.
+- **A calendar year could not be a predictor.** The older logistic regression refused `passed ~ year`, because it judged the limits at the year 0. They are judged at the means and for one standard deviation now. The constant, which has no number that a computer can write, is "—" with a sentence.
+- **Values moved by a thousand million** ended the logistic model with *math domain error*. They do not matter any more, and a test moves them.
+- No formula changed, and no result that is saved. **Repeating** an old analysis whose predictors are copies of each other is refused now, with the reason.
+
+**Found while closing it:** `flet build` packs every folder of the repository that nobody excluded, and `review/` was new. It is excluded, and a test names the four folders that the program reads.
+
+**How it was checked.** 3,782 numbers of 130 calculated cases: 3,763 agree, none differs, 19 mean nothing by construction. In an empty folder, from the unpacked archive and with R alone, the same files came out in about a minute. NIST: 13 to 15 digits for means and standard deviations, 10 to 15 for analyses of variance (2 to 4 on the three problems made for that), 6 to 12 for regressions; one problem is refused as collinear. The program's own numbers were calculated again with four kinds of processor instructions.
+
+**Not done:** the review. A comparison with SPSS, SAS or Stata. Real data.
+
+## D56. Answers from people who do not have the program: the decision before the service (owner)
+
+**D56A, 2026-12-30: assessment only.** The owner asked for architecture, phases, a threat model, criteria and a way to test *before* anything can be reached from outside. The decision with its alternatives is `docs/REMOTE_COLLECTION.md`; threats, European law, deletion and tests are `docs/REMOTE_COLLECTION_SECURITY.md`; what was tried is `docs/measurements/d56/README.md`. **Nothing of it is in the program.**
+
+**Decisions**
+
+- **One engine.** The questionnaire file of D46 stays the only definition. A page for respondents reads it, and a response comes back as a file; the rules of `survey_storage.py` check it again and have the last word. The page needs the same rules in JavaScript. They are few (62 lines), and random questionnaires in both languages hold them equal: 72,000 sets of answers, no difference.
+- **First without a server, then with one that cannot read.** The page can be a file. Later it stands beside a box that stores sealed responses and has no key. A survey engine on a server was weighed and rejected: it gives nothing more and puts every answer on somebody's machine in readable form.
+- **Sealed on the respondent's device,** with a published standard (HPKE, RFC 9180) that browsers and the library in the program both have. No cryptography of our own, no new library.
+- **An institution runs the first box, not the owner.** Who only stores encrypted answers for others is still a processor under European law and needs a contract. Hosting by the owner is a decision of its own, with an operator, a place, a contract and money.
+- **The program never says *anonymous*.** It says what is not asked and what cannot be promised. Whether data are anonymous depends on the questions and the group.
+- **What encryption in a page cannot do is written down:** whoever controls the server can change the page. The form as a file avoids that server.
+- **A gate before the first real participant:** an independent security review, a legal review, an institution that answers for the data, and the owner's approval. Synthetic answers until then, at every level.
+
+**Weighed and rejected:** the program's own interface in the browser (5 MB before the first question, a lasting connection); Python in the browser (6.5 MB); the researcher's computer as a server in a classroom (browsers give no encryption without a certificate, measured); an own platform with accounts.
+
+**Next, with the owner's word: D56B,** the page, the response file and the import, on the researcher's computer. No service, no cost, no person's data.

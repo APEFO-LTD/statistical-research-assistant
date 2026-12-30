@@ -45,23 +45,25 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] The pages of the questionnaire workspace (D53): the import steps in one row, confirmations that are read to their end, panels whose edge can be moved, several questions changed at once with a way back
 - [x] Requirements from one's own documents (D54, `docs/REQUIREMENT_PROFILES.md`): the guide of a university, a programme or a journal is read on the computer, every rule waits beside its sentence for a person, contradictions between documents are settled with a reason, and confirmed rules fill in the settings of a report after a preview. On documents it had not seen the reader finds about three rules of four
 - [x] More statistics (D55, `docs/STATISTICAL_EXPANSION.md`): one sample against a known value, proportions, goodness of fit, a changed share (McNemar), partial correlation, *M* and *SD* beside correlations, groups on a question with several answers, intervals of effect sizes; a plan for the sample before there are any data; logistic regression with categorical predictors and two-way ANOVA. Every method is compared with calculations outside the program
+- [x] A package for an independent statistical review (D55D, `review/`): definitions, invented data that also break assumptions, reference scripts in R, expected numbers, example reports, limits and a checklist. **The review itself is open**, no statistician has been found yet
+- [x] The decision how people without the program could answer (D56A, `docs/REMOTE_COLLECTION.md`), with a threat model, criteria and phases. On paper: nothing of it is built, and there is no service
 - [ ] A multiple response set exchanged with IBM SPSS Statistics itself
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
-**Reconciled on 2026-12-23, and again on 2026-12-28 (D53), 2026-12-29 (D54) and 2026-12-30 (D55).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
+**Reconciled on 2026-12-23, and again on 2026-12-28 (D53), 2026-12-29 (D54) and 2026-12-30 (D55, D56A).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
 
 ### Future directions (owner, 2026-12-23 and 2026-12-24)
 
-Recorded, **not started**, except the first two: D54 is done, and so are the three slices of D55. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
+Recorded, **not started**, except the first three: D54 is done, and so are the slices of D55; of D56 only the assessment (D56A) is done. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
 Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
 
 | Number | Milestone | Direction |
 |---|---|---|
 | D54 | Research Requirements Assistant: **done** | 1 |
-| D55 | Statistical Expansion: **done** in three slices; what was left out is named below | 2 |
-| D56 | Web Survey and Respondent Portal | 3 |
+| D55 | Statistical Expansion: **done** in three slices; what was left out is named below. The package for an independent review is ready (D55D), the review is open | 2 |
+| D56 | Web Survey and Respondent Portal: **assessed** (D56A); D56B to D56E each need the owner's word | 3 |
 | D57 | AI Research Assistant 2.0 | 4 |
 | D58 | SAYVIQ Academy | 6 |
 | D59 | Internationalization | 7 |
@@ -94,16 +96,28 @@ The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Def
 - Each method comes with a reference calculation that is independent of the engine, its assumptions and edge cases, the facts for repeating it, results in three languages, a Handbook article, and an entry in `capabilities.json` that the website reads. Trusted libraries; R as a reference where it helps.
 - Not: a formula added to make the list longer.
 - *Needs first:* nothing for the essential ones. *Done when:* a method has all of the above, and the Windows journeys still pass.
-- Still wanted for what is there: a statistician outside the project who reviews the methods and their texts. Until then the evidence is a comparison of calculations, and the program says no more than that.
+- Still wanted for what is there: a statistician outside the project who reviews the methods and their texts. The package for it is ready (D55D, `review/README.md`): it needs R, not the program, and asks for judgement on 20 choices, not for calculating again. Until a review has happened the evidence is a comparison of calculations, and the program says no more than that.
 
 **3. Web Survey and Respondent Portal: a separate page for respondents** (D56)
 
-- What exists: the questionnaire workspace with published versions that never change (D45), a questionnaire file with identity, version and fingerprint, and the outline of a response file (`docs/QUESTIONNAIRE_EXCHANGE.md`, D46). A respondent answers on the researcher's computer only.
+- What exists: the questionnaire workspace with published versions that never change (D45), a questionnaire file with identity, version and fingerprint (D46), and since 2026-12-30 the assessment **D56A**: the architecture and its alternatives (`docs/REMOTE_COLLECTION.md`), threats, European law, deletion and tests (`docs/REMOTE_COLLECTION_SECURITY.md`), and a throwaway prototype that ran on one computer with 500 invented respondents (`docs/measurements/d56/README.md`). In the program a respondent still answers on the researcher's computer only.
+- **The decision:** one page for respondents that reads the questionnaire file and is no second engine; responses encrypted on the respondent's device; a file first, later a box on a server that stores and cannot read; the program's own rules check everything again.
+- The phases, each of use alone and each with the owner's word:
+
+| Phase | What | Needs |
+|---|---|---|
+| D56A | Architecture, threat model, criteria, tests, feasibility | **Done** |
+| D56B | The page, the response file, the import, on the researcher's computer | nothing; the next step proposed |
+| D56C | Information for participants, codes, withdrawal and deletion, how long data are kept | D56B |
+| D56D | The box, on this computer and in the tests only; a guide for institutions | D56C |
+| D56E | A pilot at one institution | an independent security review, a legal review, an institution that answers for the data, the owner's approval |
+| D56F, D56G | A box run by the owner; an exchange with LimeSurvey | decisions of their own, only if wanted |
+
 - What it needs: forms made for a phone first; public or restricted links and QR codes; a version with every response; opening and closing; anonymous or pseudonymous answers; tokens or sign-in as an option; the study information and consent before the first question; responses sent encrypted and stored under access control; a way to recognise duplicates; roles; rules for how long data are kept, withdrawal and deletion that works, for a person and for a study; CSV and XLSX; an import into a project of the desktop program that is checked like a questionnaire file; hosting by the researcher or an institution.
 - **The questionnaire and the responses travel separately.** The questionnaire file of today carries a definition and never a response; a file with responses is another format with other rules, and the program never offers one where the other is meant.
 - A link is not a secure service, and the program will not say so.
-- The offline form for respondents (one HTML file, evaluated and deferred in D46) is decided together with this: the page, the response file and the rules in a second language would be shared. Whether the questionnaire file is enough as the definition for a server is the first question of the work.
-- *Needs first:* a privacy and threat model, and the decision who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. *Done when:* it works with synthetic data against that threat model and an independent security review; real people come only after a legal review.
+- The offline form for respondents (one HTML file, evaluated and deferred in D46) is the first step of this: the page, the response file and the rules in a second language are shared. The questionnaire file is enough as the definition; what belongs to a collection (information, opening and closing, codes, key) stands in a file of its own.
+- *Needs first:* for D56B nothing. Before anybody outside can reach anything: the decision who operates the server and answers for the data (GDPR, Art. 4, 24 and 28), and where it stands. *Done when:* it works with synthetic data against that threat model and an independent security review; real people come only after a legal review.
 
 **4. AI Research Assistant 2.0** (D57)
 

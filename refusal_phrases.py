@@ -4,14 +4,14 @@ with which the methods of docs D55 refuse data that they cannot answer about.
 Data only, in the notation and by the rules of :mod:`result_phrases`, which
 reads it. What the page itself asks for first (a role, a level, a choice, a
 confirmation) is not here: those are texts of the interface. Of the methods from
-before D55 only the reasons that docs D56 wrote anew are here: predictors that
+before D55 only the reasons that D55D wrote anew are here: predictors that
 cannot be told apart, and separated outcomes. Their other reasons stay in English.
 """
 
 from __future__ import annotations
 
 SENTENCES: dict[str, tuple[str, str]] = {
-    # -------------------------------------- every regression model (docs D56)
+    # -------------------------------------- every regression model (docs D55D)
     "Predictors are perfectly collinear, or so nearly that only rounding tells them apart: "
     "{x:terms}.": (
         "Prediktori ir pilnīgi kolineāri vai gandrīz pilnīgi: tos atšķir tikai noapaļošana ({x}).",
