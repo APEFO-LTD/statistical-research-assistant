@@ -8,6 +8,7 @@ import pandas as pd
 from scipy import stats
 
 from effect_intervals import rank_biserial_paired, standardized_one, with_interval
+from rounding import tidy
 from variable_rules import looks_like_identifier
 
 
@@ -114,14 +115,14 @@ def analyze_paired(
 
     before = complete[before_name].to_numpy(dtype=float)
     after = complete[after_name].to_numpy(dtype=float)
-    diff = after - before
+    diff = tidy(after - before, before, after)
     zeros = int(np.count_nonzero(diff == 0))
     if np.count_nonzero(diff) < 5 and method == "wilcoxon":
         raise ValueError("Wilcoxon requires at least five nonzero differences in this prototype.")
 
     if method == "paired_t":
         sd_diff = float(np.std(diff, ddof=1))
-        if sd_diff <= 0:
+        if np.ptp(diff) == 0:
             raise ValueError("Difference scores have no variation for a paired t-test.")
         test = stats.ttest_rel(after, before, alternative="two-sided")
         statistic, p_value = float(test.statistic), float(test.pvalue)
@@ -132,17 +133,16 @@ def analyze_paired(
         effect_size = float(np.mean(diff) / sd_diff)
         p_method = "Two-sided paired Student t-test (SciPy)"
     else:
-        # SciPy's auto choice accounts for ties and zero differences.
-        # Compute differences first, so roundoff does not split tied ranks.
-        rounded_diff = np.round(diff, decimals=10)
+        # SciPy's auto choice accounts for ties and zero differences. The
+        # differences are tidy already, so roundoff does not split tied ranks.
         test = stats.wilcoxon(
-            rounded_diff,
+            diff,
             zero_method="wilcox",
             alternative="two-sided",
             method="auto",
         )
         statistic, p_value = float(test.statistic), float(test.pvalue)
-        nz = rounded_diff[rounded_diff != 0]
+        nz = diff[diff != 0]
         ranks = stats.rankdata(np.abs(nz), method="average")
         positive = float(np.sum(ranks[nz > 0]))
         negative = float(np.sum(ranks[nz < 0]))

@@ -39,6 +39,7 @@ from effect_intervals import rank_biserial_paired, standardized_one
 from lazy_module import OnFirstUse
 from proportions import clopper_pearson
 from stat_results import Quantity, StructuredResult, Table, _provenance
+from rounding import tidy
 from variable_rules import looks_like_identifier
 
 stats = OnFirstUse("scipy.stats")
@@ -202,7 +203,7 @@ def _p_cell(p: float) -> str:
 
 def _t(values, variable, reference, alternative) -> dict:
     n, mean, sd = len(values), float(values.mean()), float(values.std(ddof=1))
-    if not sd > 1e-12 * max(1.0, abs(mean)):
+    if not sd > 1e-12 * abs(mean):
         raise ValueError(f"All values of {variable} are the same, so its mean cannot be tested.")
     difference, error = mean - reference, sd / math.sqrt(n)
     t, df = difference / error, n - 1
@@ -242,7 +243,7 @@ def _t(values, variable, reference, alternative) -> dict:
 
 def _wilcoxon(values, variable, reference, alternative) -> dict:
     # Rounded, so that two distances that are equal by hand share a rank.
-    differences = np.round(values - reference, 10)
+    differences = tidy(values - reference, values, reference)
     used = differences[differences != 0]
     n, zeros = len(used), len(values) - len(used)
     if n < 5:
@@ -295,7 +296,7 @@ def _wilcoxon(values, variable, reference, alternative) -> dict:
 
 
 def _sign(values, variable, reference, alternative) -> dict:
-    differences = np.round(values - reference, 10)
+    differences = tidy(values - reference, values, reference)
     above, below = int((differences > 0).sum()), int((differences < 0).sum())
     equal, n = len(values) - above - below, above + below
     if n < 5:

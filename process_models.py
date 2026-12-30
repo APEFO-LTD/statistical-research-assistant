@@ -65,6 +65,7 @@ from statsmodels.stats.diagnostic import het_breuschpagan
 from model_design import refusal
 from process_text import t as _t
 from stat_results import Quantity, StructuredResult, Table, _provenance
+from rounding import nothing_left
 from variable_rules import looks_like_identifier
 
 ENGINE_VERSION = "stage37.1"
@@ -972,6 +973,9 @@ def fit_process(df: pd.DataFrame, spec: ProcessSpec, *,
     for equation in fitted.values():
         if equation.key == "total":
             continue
+        if nothing_left(equation.residuals, equation.fitted + equation.residuals):
+            notes.append(("warn.exact", {"outcome": equation.outcome}))
+            continue                    # its checks would be about rounding errors
         if equation.shapiro_p is not None and equation.shapiro_p < 0.05:
             notes.append(("warn.shapiro", {"outcome": equation.outcome,
                                            "p": _fmt(equation.shapiro_p)}))

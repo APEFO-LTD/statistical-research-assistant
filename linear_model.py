@@ -40,6 +40,7 @@ from statsmodels.stats.diagnostic import het_breuschpagan
 
 from model_design import refusal
 from stat_results import Quantity, StructuredResult, Table, _provenance
+from rounding import EXACT, nothing_left
 from variable_rules import looks_like_identifier
 
 ENGINE_VERSION = "stage37.1"
@@ -391,7 +392,9 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
     if not all(math.isfinite(float(v)) for v in numbers):
         raise ValueError("The model returned non-finite estimates; inspect the data.")
 
+    exact = nothing_left(residuals, y)
     warnings = [
+        *([EXACT] if exact else []),
         "Coefficients are conditional associations given the other terms, not causal effects.",
         *warnings,
     ]
@@ -405,13 +408,13 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
         warnings.append("HC3 standard errors apply to the coefficients. The model F and the "
                         "block ΔR² F tests are classical OLS tests; the HC3 Wald F and p of each "
                         "block are shown beside them in the blocks table (HC3 Wald F, HC3 p).")
-    if shapiro_p is not None and shapiro_p < 0.05:
+    if shapiro_p is not None and shapiro_p < 0.05 and not exact:
         warnings.append("Residual Shapiro–Wilk p < .05; examine the Q–Q plot.")
-    if bp_p < 0.05:
+    if bp_p < 0.05 and not exact:
         warnings.append("Breusch–Pagan p < .05 suggests non-constant residual variance; HC3 "
                         "standard errors are an option.")
     over = int(np.sum(cooks > 4 / n))
-    if over:
+    if over and not exact:
         warnings.append(f"{over} case(s) have Cook's distance above 4/N; review them, do not "
                         "delete them automatically.")
     high = [c.term for c in coefficients if c.vif is not None and c.vif > 5]

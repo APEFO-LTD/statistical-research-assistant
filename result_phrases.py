@@ -1467,6 +1467,15 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "ticamības intervāli no t sadalījuma; modeļa F ir parastais OLS F.",
         "Для коэффициентов взяты устойчивые к гетероскедастичности стандартные ошибки HC3 и "
         "доверительные интервалы по t-распределению; F модели — обычный F OLS."),
+    "The model gives the outcome exactly: nothing is left over.": (
+        "Modelis dod iznākumu precīzi: nekas nepaliek pāri.",
+        "Модель даёт исход точно: ничего не остаётся."),
+    "Its standard errors, tests and checks describe rounding errors only.": (
+        "Tā standartkļūdas, testi un pārbaudes apraksta tikai noapaļošanas kļūdas.",
+        "Её стандартные ошибки, критерии и проверки описывают только ошибки округления."),
+    "Is the outcome calculated from these variables, as a total is from its parts?": (
+        "Vai iznākums ir aprēķināts no šiem mainīgajiem, kā kopsumma no savām daļām?",
+        "Не вычислен ли исход из этих переменных, как сумма из своих частей?"),
     "Residual Shapiro–Wilk p < .05; examine the Q–Q plot.": (
         "Atlikumu Šapiro–Vilka p < .05; aplūkojiet Q–Q grafiku.",
         "p Шапиро–Уилка для остатков < .05; посмотрите график Q–Q."),

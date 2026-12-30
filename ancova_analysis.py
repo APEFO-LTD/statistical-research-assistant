@@ -17,6 +17,7 @@ import statsmodels.api as sm
 
 from model_design import determined
 from posthoc_analysis import holm_adjust
+from rounding import EXACT, nothing_left
 from variable_rules import looks_like_identifier
 
 
@@ -270,7 +271,9 @@ def analyze_ancova(
             curves.append(float(row @ fitted.params))
         lines[cat] = np.asarray(curves)
 
+    exact = nothing_left(np.asarray(fitted.resid), y)
     notes = [
+        *([EXACT] if exact else []),
         "General Linear Model means an identity-link Gaussian linear model, NOT generalized linear models.",
         "Grouping is a categorical factor; covariates are treated as quantitative.",
         "All group contrasts and adjusted means are estimated at the COMPLETE-CASE grand mean of each covariate.",
@@ -291,13 +294,13 @@ def analyze_ancova(
         )
     if n < len(df):
         notes.append(f"{len(df)-n} rows excluded listwise due to missing values.")
-    if shapiro_p < .05:
+    if shapiro_p < .05 and not exact:
         notes.append("Residual Shapiro–Wilk p < .05; inspect residual Q–Q plot.")
-    if levene_p < .05:
+    if levene_p < .05 and not exact:
         notes.append(
             "Median-centered Levene p < .05 suggests unequal residual spreads."
         )
-    if high_cook_count:
+    if high_cook_count and not exact:
         notes.append(
             f"{high_cook_count} observations have Cook’s D > 4/N; "
             "review influence before reporting."

@@ -196,6 +196,9 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                          "complete cases.",
         "warn.small_n": "Small sample (N = {n}): estimates, bootstrap intervals and diagnostics "
                         "may be unstable.",
+        "warn.exact": "{outcome} equation: it gives the outcome exactly, nothing is left over. Its "
+                      "standard errors and tests describe rounding errors only. Is {outcome} "
+                      "calculated from the other variables of the equation?",
         "warn.shapiro": "{outcome} equation: residual Shapiro–Wilk p = {p}; examine the Q–Q "
                         "plot (the coefficients do not need normal residuals; small-sample t "
                         "tests do).",
@@ -430,6 +433,9 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                          "pašus {n} pilnos gadījumus.",
         "warn.small_n": "Maza izlase (N = {n}): novērtējumi, bootstrap intervāli un diagnostika "
                         "var būt nestabili.",
+        "warn.exact": "{outcome} vienādojums: tas dod iznākumu precīzi, nekas nepaliek pāri. Tā "
+                      "standartkļūdas un testi apraksta tikai noapaļošanas kļūdas. Vai {outcome} ir "
+                      "aprēķināts no pārējiem vienādojuma mainīgajiem?",
         "warn.shapiro": "{outcome} vienādojums: atlikumu Šapiro–Vilka p = {p}; apskatiet Q–Q "
                         "grafiku (koeficientiem nav vajadzīgi normāli atlikumi; mazas izlases "
                         "t testiem ir).",
@@ -665,6 +671,9 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                          "одни и те же {n} полных случаев.",
         "warn.small_n": "Малая выборка (N = {n}): оценки, бутстреп-интервалы и диагностика "
                         "могут быть неустойчивы.",
+        "warn.exact": "Уравнение {outcome}: оно даёт исход точно, ничего не остаётся. Его "
+                      "стандартные ошибки и критерии описывают только ошибки округления. Не "
+                      "вычислена ли {outcome} из остальных переменных уравнения?",
         "warn.shapiro": "Уравнение {outcome}: p Шапиро–Уилка для остатков = {p}; посмотрите "
                         "Q–Q-график (коэффициентам не нужны нормальные остатки, t-критериям в "
                         "малых выборках нужны).",

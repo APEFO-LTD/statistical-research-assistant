@@ -13,6 +13,7 @@ from scipy import stats
 from statsmodels.stats.diagnostic import het_breuschpagan
 
 from model_design import refusal
+from rounding import EXACT, nothing_left
 from variable_rules import looks_like_identifier
 
 
@@ -149,7 +150,9 @@ def analyze_regression(
     if not all(math.isfinite(float(v)) for v in numbers):
         raise ValueError("Regression returned non-finite estimates; inspect the data.")
 
+    exact = nothing_left(residuals, y)
     warnings = [
+        *([EXACT] if exact else []),
         "OLS estimates associations conditional on the included predictors, NOT causal effects.",
         "Confirm linearity, independent observations, measurement scales, and study design.",
         "Residual normality matters for small-sample inference, not for OLS coefficients alone.",
@@ -163,11 +166,11 @@ def analyze_regression(
             "HC3 heteroskedasticity-robust standard errors and t-based confidence "
             "intervals apply to coefficients; model F remains the conventional OLS F."
         )
-    if shapiro_p < 0.05:
+    if shapiro_p < 0.05 and not exact:
         warnings.append("Residual Shapiro–Wilk p < .05; examine the Q–Q plot.")
-    if bp_p < 0.05:
+    if bp_p < 0.05 and not exact:
         warnings.append("Breusch–Pagan p < .05 suggests nonconstant residual variance.")
-    if high_cook:
+    if high_cook and not exact:
         warnings.append(
             f"{high_cook} observations have Cook's D > 4/N; review influence, "
             "do not automatically delete them."

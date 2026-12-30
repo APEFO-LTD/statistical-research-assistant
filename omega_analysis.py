@@ -17,6 +17,7 @@ from scipy import stats
 from statsmodels.multivariate.factor import Factor
 from threadpoolctl import threadpool_limits
 
+from rounding import tidy
 from variable_rules import looks_like_identifier
 
 # The ML fit starts from EM iterations seeded with random loadings.
@@ -153,7 +154,8 @@ def analyze_omega(df: pd.DataFrame, item_names: list[str]) -> OmegaResult:
                 f"Rest-score for {name} has no variation; item diagnostics unavailable."
             )
         item_rest = float(stats.pearsonr(x[:, j], rest).statistic)
-        rank_rest = float(stats.spearmanr(x[:, j], rest).statistic)
+        # Equal sums have to be equal, or ranks would order rounding errors.
+        rank_rest = float(stats.spearmanr(x[:, j], tidy(rest, total)).statistic)
         if not math.isfinite(rank_rest):
             raise ValueError(f"Spearman item-rest measure unavailable for {name}.")
         details.append(ItemDiagnostic(

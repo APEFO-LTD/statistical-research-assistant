@@ -12,6 +12,8 @@ from __future__ import annotations
 from model_r import factorial, logistic_model
 
 SIDES = {"two-sided": "two.sided", "greater": "greater", "less": "less"}
+# Equal differences have to be equal: as ``rounding.tidy`` does it, 14 digits of the largest number.
+TIDY = "near <- 13 - floor(log10(max(abs(c(x, m)))))"
 
 
 def _value(value: float) -> str:
@@ -52,14 +54,14 @@ def _one_sample(roles, options, result, r):
         expected |= {"t": q("t").value, "df": q("df").value, "p": q("t").p, "difference": gap.value,
                      "ci_low": gap.ci_low, "ci_high": gap.ci_high, "d": q("d").value}
     elif i["method"] == "sign":
-        lines += ["d <- round(x - m, 10)",
+        lines += [TIDY, "d <- round(x - m, near)",
                   f"res <- binom.test(sum(d > 0), sum(d != 0), alternative = \"{side}\")",
                   "print(res)", "check(\"above\", sum(d > 0)); check(\"below\", sum(d < 0))",
                   "check(\"p\", res$p.value); check(\"median\", median(x))"]
         expected |= {"above": q("above").value, "below": q("below").value, "p": q("share").p,
                      "median": q("median").value}
     else:
-        lines += ["d <- round(x - m, 10); d <- d[d != 0]", "r <- rank(abs(d)); w <- sum(r[d > 0])",
+        lines += [TIDY, "d <- round(x - m, near); d <- d[d != 0]", "r <- rank(abs(d)); w <- sum(r[d > 0])",
                   "# The exact distribution of the rank sum of these ranks, equal ranks included;",
                   "# the normal approximation with the correction for ties beyond 400 values.",
                   "if (length(d) <= 400) {", "  shares <- 1",
