@@ -1786,9 +1786,14 @@ class QuestionnairesPage:
                  ui.t("q.collected", count=count)]
         if survey.about.get("published_at"):
             facts.insert(1, ui.t("q.published_on", date=_when(survey.about["published_at"])))
-        text = ft.Column([wc.text(ui, survey.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
-                          wc.caption(ui, " · ".join(facts), data=f"survey-facts-{name}")],
-                         spacing=0)
+        # The icon stands beside the title: under it, it would wrap onto a line of its own.
+        head = ft.Row([
+            ft.Column([wc.text(ui, survey.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+                       wc.caption(ui, " · ".join(facts), data=f"survey-facts-{name}")],
+                      spacing=0, expand=True),
+            wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("qfile.save"),
+                           lambda e: self.files.ask_save(survey=survey),
+                           data=f"save-file-{name}")], spacing=tk.SPACE_2)
         buttons = ft.Row([
             wc.button(ui, ui.t("q.collect"), lambda e: self._collect(survey),
                       icon=ft.Icons.EDIT_NOTE, data=f"collect-{name}"),
@@ -1804,11 +1809,8 @@ class QuestionnairesPage:
                       data=f"export-responses-{name}"),
             wc.button(ui, ui.t("q.new_version"), lambda e: self._new_version(survey), kind="quiet",
                       icon=ft.Icons.CONTENT_COPY, tooltip=ui.t("q.new_version_tip"),
-                      data=f"new-version-{name}"),
-            wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("qfile.save"),
-                           lambda e: self.files.ask_save(survey=survey),
-                           data=f"save-file-{name}")], wrap=True, spacing=tk.SPACE_1)
-        return ft.Container(ft.Column([text, buttons], spacing=tk.SPACE_1), data=f"survey-{name}",
+                      data=f"new-version-{name}")], wrap=True, spacing=tk.SPACE_1)
+        return ft.Container(ft.Column([head, buttons], spacing=tk.SPACE_1), data=f"survey-{name}",
                             key=f"survey-{name}", padding=ft.Padding.symmetric(vertical=tk.SPACE_2))
 
     # -------------------------------------------------- a response, by hand
