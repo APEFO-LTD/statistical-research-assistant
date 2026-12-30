@@ -1519,7 +1519,7 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **How it was checked.** 3,782 numbers of 130 calculated cases: 3,763 agree, none differs, 19 mean nothing by construction. In an empty folder, from the unpacked archive and with R alone, the same files came out in about a minute. NIST: 13 to 15 digits for means and standard deviations, 10 to 15 for analyses of variance (2 to 4 on the three problems made for that), 6 to 12 for regressions; one problem is refused as collinear. The program's own numbers were calculated again with four kinds of processor instructions.
 
-**Not done:** the review. A comparison with SPSS, SAS or Stata. Real data.
+**Not done:** the review. A comparison with SPSS, SAS or Stata. Real data. A sentence in the Handbook's article on diagnostics about predictors that are copies: the refusal says what to do, and the sentence comes with the next version of the Handbook.
 
 ## D56. Answers from people who do not have the program: the decision before the service (owner)
 

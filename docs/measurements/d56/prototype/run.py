@@ -11,6 +11,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parents[3]), str(HERE)]
 import survey_storage as ss  # noqa: E402
+from cryptography.exceptions import InvalidTag  # noqa: E402
 from cryptography.hazmat.primitives import hpke, serialization as s  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
 from make_page import page  # noqa: E402
@@ -52,6 +53,16 @@ def opened(definition, about, key, name: str | None, sealed: bytes) -> tuple[str
     return r["response_id"], clean
 
 
+def changed(key, info: bytes, sealed: bytes) -> str:
+    """The same message with one byte changed, at every place in turn: none may open."""
+    opened = 0
+    for place in range(len(sealed)):
+        other = bytearray(sealed); other[place] ^= 1
+        try: SUITE.decrypt(bytes(other), key, info=info); opened += 1
+        except (InvalidTag, ValueError): pass
+    return f"{opened} of {len(sealed)} opened"
+
+
 def ask(path="", method="GET", data=None) -> tuple[int, bytes]:
     try:
         with urllib.request.urlopen(urllib.request.Request(BOX + path, method=method, data=data, headers={"Authorization": "Bearer test-secret"})) as answer: return answer.status, answer.read()
@@ -81,6 +92,7 @@ def main() -> None:
                 except Exception as error: refused[want["bad"].get(name, name)] = f"{type(error).__name__}: {error}"[:80]
             print("import:", len(got), "responses in", round(time.time() - start, 2), "s, the same as answered:", got == want["expected"])
             for what, why in refused.items(): print("  refused:", what, "|", why)
+            print("with one byte changed:", changed(key, f"sayviq-response/1 s1 {about['fingerprint']}".encode(), ask("/" + next(iter(got)))[1]))
             blob = b"".join(path.read_bytes() for path in (folder / "box").iterdir()); print("answers that can be read in the box:", [w for w in ("Māksla", "University", "calm_1", "consent") if w.encode() in blob], "| not refused:", set(want["bad"].values()) - set(refused))
             for name in got: ask("/" + name, "DELETE")
             print("left in the box:", len(json.loads(ask()[1])), "(the refused ones)"); ask("/close", "POST", b""); print("after closing:", ask("/" + "0" * 32, "PUT", b"x" * 200)[0])
