@@ -1593,6 +1593,30 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **A roadmap item, not done here:** a compact scale for a phone, with many items of one kind and their answers in reach. It changes how an instrument looks, belongs to a choice of the researcher that is kept with the version, and is part of D57.
 
+**D56B.2, 2026-12-30: two answers that look the same, and two windows at once (owner).** A second independent review, of `d481fcb`, confirmed the three repairs of D56B.1 one after another and found two more faults. Both were reproduced first, each with its own tests (`tests/test_answer_identity.py`: 27 of 34 tests fail on `d481fcb`; `tests/test_recovery_at_once.py`: 14 of 19).
+
+**Why they were possible**
+
+1. **An answer was found again by its text, with its spaces put in order.** The columns of a question with several answers were made by the same function that takes apart cells like `Radio; Internet` in a file from elsewhere, where extra spaces are noise. `A B` and `A  B` became one key, so two people who chose different answers were counted as one choice; with two such answers alone the table could not be made at all. The stored responses were right all the time. Two readers of documents had the same habit: a printed answer that became equal to another one after its spaces were put in order was left out without a word.
+2. **A plan was carried out that was made before another window wrote.** `recover()` worked everything out again, but outside of any lock. Two recoveries of a collection that nobody knew yet both came to *take it in*; the second kept the definition of the first and put its own key over the working one. A failed recovery could take the key of a successful one away, because it gave the store back what it had seen before.
+
+**Decisions**
+
+- **An answer is its place in the published version.** Columns come from the stored list and the exact text of the version (`response_sets.answer_columns`). A published version never changes, so the place is a number that stays. No format changes for it: a response still holds the words, and within a version they are unique.
+- **Labels that a reader cannot tell apart are not published** (`same_look`): they differ in spaces, in signs that are not shown, in how an accented letter is stored, in the form of a dash, a quotation mark or dots, or in letters of another alphabet with the same shape. The comparison never corrects anything. What looks different stays allowed: `us` and `US`, `10²` and `102`, `Yes` and `Yes.`.
+- **What was published before opens as before.** The stricter rule stands where a questionnaire is published (`validate_new`), not where it is read: else a version with answers would disappear from the list. It is named at its place, its answers are counted apart with their number beside the label, and it is not given out to anybody new.
+- **A table in which an earlier version had joined two answers is named,** with the way to a right one: the responses are opened again. The program does not change a table or a result that is there.
+- **Whether two spellings in a file from elsewhere are one answer is the researcher's decision,** and the history of the data keeps it. Joining them in silence was the fault; never joining them would be the opposite one.
+- **One window at a time** takes in, puts back, takes back and publishes (`one_window.alone`). The lock is one for a person on a computer, because the store of keys is; it is SQLite's own lock on an empty file, so it works the same on every system, for threads and processes, and is given back when a program is killed. A lock in the data folder was weighed: two data folders share one store.
+- **What stands in the database is compared once more in the transaction that writes.** An earlier version of the program knows nothing of the lock.
+- **The key in the store is replaced only where the collection stands here and that key does not fit it.** Where nothing here knows the collection and another key is stored under its name, nothing is done: it can be the working key of another data folder. A store that cannot be read is not taken for an empty one.
+
+**What cannot be promised:** the database and the store of the operating system are two places, and no step changes both at once. The key is written while the database can still go back; a program that is killed exactly between them leaves a key without its collection, which opens nothing, and opening the copy again completes the step. In the tests the store is a stand-in; **the Credential Manager of Windows has not been tried with two programs.**
+
+**Found on the way:** taking a collection back used what the window had read before, so a file for participants that was made in the meantime was not seen; two windows that each made such a file remembered one of them; two windows could give two published versions one number; a printed question with more than twelve answers lost the rest in silence.
+
+**Weighed and rejected:** names of keys that hold their public part, so that no key can ever meet another (sound, but every key of the trial builds would have to be found under two names, and the lock is needed for the versions anyway); giving every option a code of its own in the response file (it changes the format for something that the place already gives; it can come with the next format, D57).
+
 **Next, with the owner's word: D56C,** the study around it, planned in `docs/REMOTE_COLLECTION_D56C.md`. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 57).
 
 ## D57. An adaptive questionnaire and a Theme Studio: the plan (owner)
