@@ -228,9 +228,12 @@ no R. The data are in the file (invented) or are `examples/handbook_study.csv`.
 ties, zeros, gaps and unequal groups by every method of D55A with random options, and
 the R code that the program writes calculates them again. In 170 tables, 70 of them of
 3 to 15 people, all 9,408 numbers were the same to 10⁻⁸, and every refusal had its
-reason in words. The comparison of groups on a question with several answers has no R
-code of its own; with `--answers` the tool asks the package `MRCV`: 200 random questions
-(2–7 answers, 2–5 uneven groups) gave the same to 10⁻⁹.
+reason in words. Two things are not in that R code, and the tool asks R about them in
+another way. With `--answers` the package `MRCV` tests groups on random questions with
+several answers: 200 questions (2–7 answers, 2–5 uneven groups) gave the same to 10⁻⁹.
+With `--effects` R calculates the intervals of *g*, *d*z, η², *V* and both rank-biserial
+*r* from random groups, pairs and tables: 1,731 effect sizes, 45 of them without an
+interval, were the same to 10⁻⁸.
 
 The R code that the program writes for a researcher is a third way:
 `tests/test_essential_r.py` runs 18 of these scripts with base R and compares with the

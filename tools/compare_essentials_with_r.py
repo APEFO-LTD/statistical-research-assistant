@@ -1,17 +1,21 @@
 """The essential methods (docs D55A) and base R on random small tables.
 
-    python tools/compare_essentials_with_r.py [--tables 40] [--seed 1] [--small] [--answers 80]
+    python tools/compare_essentials_with_r.py [--tables 40] [--seed 1] [--small]
+    python tools/compare_essentials_with_r.py --answers 200 | --effects 120
 
 Ties, zeros, gaps, unequal groups and few people: each table is analysed with
 every method of D55A and random options, and the R code that the program writes
 into the export bundle calculates the same table again, with base R alone.
 Every number that the bundle lists for a script is compared (1e-8 relative).
 ``--small`` takes 3 to 15 people, where most refusals are. An error that is no
-reason in words counts as a failure. The comparison of groups on a question with
-several answers has no R code in the bundle: random questions of that kind are
-tested by the R package MRCV (``tests/reference/d55_random_answers.R``) where it
-is installed. Needs Rscript; the results of the last runs are in
-docs/STATISTICAL_EXPANSION.md.
+reason in words counts as a failure.
+
+Two things of D55A are not in the R code of the bundle. ``--answers``: random
+questions with several answers, tested by the R package MRCV
+(``tests/reference/d55_random_answers.R``). ``--effects``: the intervals of g,
+d_z, both rank-biserial r, η² and V on random data
+(``tests/reference/d55_random_effects.R``). Needs Rscript with jsonlite; the
+results of the last runs are in docs/STATISTICAL_EXPANSION.md.
 """
 
 from __future__ import annotations
@@ -36,8 +40,12 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from chi_square import analyze_chi_square  # noqa: E402
 import data_export as de  # noqa: E402
 import export_bundle as eb  # noqa: E402
+from group_comparison import compare_independent_groups  # noqa: E402
+from omnibus_analysis import analyze_omnibus  # noqa: E402
+from paired_analysis import analyze_paired  # noqa: E402
 import response_sets as rs  # noqa: E402
 from workspace_methods import (  # noqa: E402
     METHODS, RoleProblems, default_options, required_confirmations, run_method, settled_options,
@@ -139,6 +147,12 @@ def compared(seed: int, session: ResearchSession, folder: Path) -> tuple[int, li
     return count, differ
 
 
+def in_r(script: str, name: str, cases: list, folder: Path) -> int:
+    (folder / name).write_text(json.dumps(cases), encoding="utf-8")
+    return subprocess.run(["Rscript", str(ROOT / "tests" / "reference" / script)], cwd=folder,
+                          check=False).returncode
+
+
 def answers(count: int, seed: int, folder: Path) -> int:
     """Random questions with several answers in uneven groups, for MRCV."""
     rng, cases = np.random.default_rng(seed), []
@@ -160,9 +174,51 @@ def answers(count: int, seed: int, folder: Path) -> int:
         cases.append({"group": group.tolist(), "chosen": chosen.tolist(), "sum": result.quantity("whole").value,
                       "corrected": whole.value, "df": result.quantity("whole_df").value, "p": whole.p,
                       "each": [result.quantity(f"compare:{at + 1}").p for at in range(k)]})
-    (folder / "answers.json").write_text(json.dumps(cases), encoding="utf-8")
-    return subprocess.run(["Rscript", str(ROOT / "tests" / "reference" / "d55_random_answers.R")], cwd=folder,
-                          check=False).returncode
+    return in_r("d55_random_answers.R", "answers.json", cases, folder)
+
+
+def effects(count: int, seed: int, folder: Path) -> int:
+    """Random groups, pairs and tables for the intervals of effect sizes."""
+    rng, cases, refused = np.random.default_rng(seed), [], Counter()
+
+    def values(n: int, shift: float, kind: int):
+        return (np.round(rng.normal(shift, 1, n), 3), np.clip(np.round(rng.normal(3 + shift, 1.1, n)), 1, 5),
+                np.round(rng.exponential(1, n) + shift, 2), np.round(rng.normal(100 + 15 * shift, 15, n)))[kind]
+
+    def add(kind: str, call, a, b) -> None:
+        try:
+            found = call()
+        except ValueError as error:
+            refused[f"{kind}: {re.sub(r'[0-9]+', '#', str(error))[:70]}"] += 1
+            return
+        size = found.cramers_v if kind == "chi2" else found.effect_size
+        cases.append({"kind": kind, "effect": size, "low": found.effect_low, "high": found.effect_high,
+                      "a": a.tolist(), "b": b.tolist()})
+
+    for _ in range(count):
+        shift, kind = float(rng.choice([0, 0, 0.3, 0.8, 2, 4])), int(rng.integers(4))
+        a, b = (values(int(rng.integers(2, 90)), by, kind) for by in (0.0, shift))
+        two = pd.DataFrame({"group": ["a"] * len(a) + ["b"] * len(b), "value": np.r_[a, b]})
+        for method, scale in (("welch", "scale"), ("mannwhitney", "ordinal")):
+            add(method, lambda: compare_independent_groups(two, "group", "value", method, scale, True, True), a, b)
+        before = values(int(rng.integers(3, 80)), 0.0, kind)
+        after = np.round(before + rng.normal(shift / 2, rng.uniform(0.3, 2), len(before)), int(rng.integers(3)))
+        pairs = pd.DataFrame({"before": before, "after": after})
+        for method, scale in (("paired_t", "scale"), ("wilcoxon", "ordinal")):
+            add(method, lambda: analyze_paired(pairs, "before", "after", method, scale, True, True), before, after)
+        sizes = rng.integers(4, 40, int(rng.integers(3, 7)))
+        y = np.concatenate([np.round(rng.normal(shift / 2 * rng.normal(), 1, size), 3) for size in sizes])
+        group = np.repeat([f"g{at}" for at in range(len(sizes))], sizes)
+        add("anova", lambda: analyze_omnibus(pd.DataFrame({"group": group, "value": y}), "group", "value", "anova",
+                                             "scale", True, True), y, group)
+        n, rows, columns = int(rng.integers(10, 400)), int(rng.integers(2, 6)), int(rng.integers(2, 6))
+        u = rng.integers(rows, size=n)
+        v = np.where(rng.random(n) < rng.uniform(0, 0.9), u % columns, rng.integers(columns, size=n))
+        u, v = np.char.add("u", u.astype(str)), np.char.add("v", v.astype(str))
+        add("chi2", lambda: analyze_chi_square(pd.DataFrame({"u": u, "v": v}), "u", "v", True), u, v)
+    print(f"{len(cases)} effect sizes, {sum(one['low'] is None for one in cases)} of them without an interval; refused:",
+          dict(refused))
+    return in_r("d55_random_effects.R", "effects.json", cases, folder)
 
 
 def main(argv=None) -> int:
@@ -171,12 +227,15 @@ def main(argv=None) -> int:
     parser.add_argument("--seed", type=int, default=1, help="of the first table")
     parser.add_argument("--small", action="store_true", help="3 to 15 people")
     parser.add_argument("--answers", type=int, default=0, metavar="N",
-                        help="N random questions with several answers instead, with the package MRCV")
+                        help="instead: N random questions with several answers, with the package MRCV")
+    parser.add_argument("--effects", type=int, default=0, metavar="N",
+                        help="instead: the intervals of effect sizes, N times on random data")
     options = parser.parse_args(argv)
     warnings.simplefilter("ignore")
-    if options.answers:
+    if options.answers or options.effects:
         with TemporaryDirectory() as folder:
-            return answers(options.answers, options.seed, Path(folder))
+            return (answers(options.answers, options.seed, Path(folder)) if options.answers else
+                    effects(options.effects, options.seed, Path(folder)))
     refused, broken = Counter(), []
     sessions = {seed: analysed(seed, options.small, refused, broken)
                 for seed in range(options.seed, options.seed + options.tables)}
