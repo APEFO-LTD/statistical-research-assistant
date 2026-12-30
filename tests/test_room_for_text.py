@@ -78,7 +78,7 @@ class TableTests(unittest.TestCase):
 
     def test_a_table_with_enough_room_is_left_alone(self):
         table, row = self.drawn(1200)
-        self.assertTrue(all(isinstance(column.label, ft.Text) for column in table.columns))
+        self.assertEqual({column.label.width for column in table.columns}, {None})
         self.assertEqual((table.heading_row_height, row.scroll), (40, ft.ScrollMode.AUTO))
         self.assertEqual(wc.column_widths(self.ui, self.HEADS, self.ROWS, 1200), ([None] * 5, False))
 
@@ -90,10 +90,9 @@ class TableTests(unittest.TestCase):
         self.assertGreaterEqual(widths[2], 105 * 1.02, "Индивидуальный")
         table, row = self.drawn(770)
         self.assertEqual(row.scroll, ft.ScrollMode.AUTO)
-        self.assertEqual([getattr(c.label, "width", None) if isinstance(c.label, ft.Container) else None
-                          for c in table.columns], widths)
-        self.assertEqual(table.rows[0].cells[0].content.width, widths[0])
-        self.assertIsInstance(table.rows[0].cells[3].content, ft.Text, "a number has no width to break in")
+        self.assertEqual([column.label.width for column in table.columns], widths)
+        self.assertEqual([cell.content.width for cell in table.rows[0].cells], [widths[0], *[None] * 4],
+                         "a number has no width to break in")
 
     def test_a_table_that_is_still_wider_shows_its_scroll_bar(self):
         widths, wider = wc.column_widths(self.ui, self.HEADS, self.ROWS, 500)

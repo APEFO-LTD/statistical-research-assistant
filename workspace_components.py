@@ -67,14 +67,15 @@ TONES = {
 
 def text(ui: Ui, value: str, kind=tk.TYPE_BODY, *, color: str | None = None,
          selectable: bool = False, max_lines: int | None = None,
-         weight=None, italic: bool = False, data=None, align=None) -> ft.Text:
+         weight=None, italic: bool = False, data=None, align=None,
+         width: int | None = None) -> ft.Text:
     size, height, default_weight = kind
     return ft.Text(
         value, size=ui.size(size), weight=weight or default_weight,
         color=color or ui.p.text, selectable=selectable, max_lines=max_lines,
         overflow=ft.TextOverflow.ELLIPSIS if max_lines else None,
         style=ft.TextStyle(height=height / size, italic=italic),
-        data=data, text_align=align,
+        data=data, text_align=align, width=width,
         # Flutter leaves selectable text out of the accessibility tree: screen
         # readers (and UI Automation) only get it through an explicit label.
         semantics_label=(value or None) if selectable else None,
@@ -470,14 +471,11 @@ def apa_table(ui: Ui, columns: tuple[str, ...], rows: tuple[tuple[str, ...], ...
     heads, cells = [columns[i] for i in keep], [[row[i] for i in keep] for row in rows]
     widths, wider = column_widths(ui, heads, cells, room) if room and keep else ([None] * len(keep), False)
 
-    def placed(control: ft.Control, width: int | None) -> ft.Control:
-        return control if width is None else ft.Container(control, width=width)
-
     table = ft.DataTable(
-        columns=[ft.DataColumn(placed(text(ui, name, tk.TYPE_LABEL, weight=ft.FontWeight.W_600), width))
+        columns=[ft.DataColumn(text(ui, name, tk.TYPE_LABEL, weight=ft.FontWeight.W_600, width=width))
                  for name, width in zip(heads, widths)],
-        rows=[ft.DataRow(cells=[ft.DataCell(placed(text(ui, cell, tk.TYPE_BODY, selectable=True),
-                                                   None if at else widths[0]))
+        rows=[ft.DataRow(cells=[ft.DataCell(text(ui, cell, tk.TYPE_BODY, selectable=True,
+                                                 width=None if at else widths[0]))
                                 for at, cell in enumerate(row)]) for row in cells],
         heading_row_height=40 if widths == [None] * len(keep) else math.ceil(36 * ui.text_scale) + 10,
         data_row_min_height=36, data_row_max_height=56,
