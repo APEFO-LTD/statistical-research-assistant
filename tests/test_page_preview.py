@@ -119,6 +119,20 @@ class NewsTests(Served):
         self.assertEqual(told[0][0]["seen"], seen + 1)
         self.assertGreater(told[0][1] - started, .35)
 
+    def test_a_window_that_goes_away_is_no_fault(self):
+        """How a system says that nobody is there any more differs: 10053 on
+        Windows, a reset or a broken pipe elsewhere."""
+        class Gone:
+            def __init__(self, reason):
+                self.reason = reason
+
+            def send_response(self, *_):
+                raise self.reason
+
+        for reason in (ConnectionAbortedError(10053, "aborted"), ConnectionResetError(104, "reset"), BrokenPipeError(32, "pipe")):
+            with self.subTest(reason=type(reason).__name__):
+                self.preview._send(Gone(reason), b"", "text/plain")
+
     def test_a_closed_program_lets_go(self):
         seen = self.news(0)["seen"]
         waiting = threading.Thread(target=lambda: self.news(seen))

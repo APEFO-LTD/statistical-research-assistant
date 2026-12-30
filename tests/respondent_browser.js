@@ -8,6 +8,9 @@ const http = require('http');
 const playwright = require('playwright');
 
 const what = JSON.parse(readFileSync(process.argv[2], 'utf8'));
+// Safari on a Mac stops at fields of text only: Option and Tab reach every
+// control there, and so does Tab after a setting of Safari.
+const TAB = process.platform === 'darwin' && what.engine === 'webkit' ? 'Alt+Tab' : 'Tab';
 const axe = what.axe ? readFileSync(what.axe, 'utf8') : '';
 const VIEWS = { small: [320, 568], phone: [390, 844], desktop: [1280, 800] };
 const told = {};
@@ -161,13 +164,13 @@ const scenes = {
   async keyboard({ file, questions }) {
     const { page, context } = await open(file), out = { focus: [] }, press = (...keys) => keys.reduce((done, key) => done.then(() => page.keyboard.press(key)), Promise.resolve());
     const at = () => page.evaluate(() => { const one = document.activeElement; return `${one.closest('.question')?.id ?? ''} ${one.id || one.className || one.tagName}`.trim(); });
-    const to = async (id, most = 40) => { for (let n = 0; n < most; n++) { if (await page.evaluate((id) => document.activeElement.id === id || document.activeElement.closest('.question')?.id === id, id)) return true; await press('Tab'); } return false; };
+    const to = async (id, most = 40) => { for (let n = 0; n < most; n++) { if (await page.evaluate((id) => document.activeElement.id === id || document.activeElement.closest('.question')?.id === id, id)) return true; await press(TAB); } return false; };
     const seen = () => page.evaluate(() => { const style = getComputedStyle(document.activeElement); return style.outlineStyle !== 'none' && parseFloat(style.outlineWidth) >= 2; });
     out.first = await to('next'); out.outline = [await seen()]; await press('Enter'); out.heading = await at();
     await to('q-1'); out.outline.push(await seen()); await press('Space'); await to('next'); await press('Enter');
     await to('q-2'); await press('Space', 'ArrowDown', 'ArrowDown', 'ArrowDown'); await to('q-3'); await page.keyboard.type('Datu zinātne'); await press('Enter'); out.stays = await page.isVisible('#q-3');
     await to('q-4'); await press('Space'); await to('q-5'); await page.keyboard.type('21'); await to('q-6'); await page.keyboard.type('Long'); await press('Enter'); await page.keyboard.type('days'); await to('next'); await press('Enter');
-    await to('q-7'); await press('Space', 'Tab', 'Tab', 'Space'); for (const id of ['q-8', 'q-9', 'q-10']) { await to(id); await press('Space', 'ArrowDown'); } await to('next'); await press('Enter');
+    await to('q-7'); await press('Space', TAB, TAB, 'Space'); for (const id of ['q-8', 'q-9', 'q-10']) { await to(id); await press('Space', 'ArrowDown'); } await to('next'); await press('Enter');
     await to('q-13'); await press('Space', 'ArrowDown', 'ArrowDown'); out.outline.push(await seen()); await to('next'); await press('Enter'); out.review = await at();
     out.reached = await to('save', 60); const [saved] = await Promise.all([page.waitForEvent('download'), press('Enter')]); out.content = readFileSync(await saved.path(), 'utf8');
     out.end = await at(); out.again = await to('again'); await context.close(); return out;

@@ -229,7 +229,7 @@ class Preview:
                 ask.send_header(name, value)
             ask.end_headers()
             ask.wfile.write(content)
-        except (BrokenPipeError, ConnectionResetError):
+        except ConnectionError:
             pass                                 # the window was closed
 
     def window(self) -> str:

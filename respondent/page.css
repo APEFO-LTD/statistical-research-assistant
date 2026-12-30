@@ -133,6 +133,7 @@ button.minus { display: none; flex: none; width: 2.75rem; height: 2.75rem; paddi
 .steps { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .steps.left { justify-content: flex-start; border-top: 0; padding-top: 0; }
 :focus-visible, input:focus, textarea:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+label, input, textarea, button, a { scroll-margin: .5rem 0; }                /* with the line around it */
 
 /* One question at a time: it stands where the eye is, and the buttons under it. */
 [data-way=single] legend, [data-way=single] .question > label { font: 600 1.25rem/1.35 var(--head); }

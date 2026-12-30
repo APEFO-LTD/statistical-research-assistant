@@ -227,7 +227,7 @@ The last column is a list of proposals: each changes the questionnaire file, the
 
 ## 11. Accessibility
 
-WCAG 2.2 AA is the engineering aim, not a statement that it is met. At every run: axe on every screen of every way, theme and language; the whole questionnaire by keyboard alone; focus always seen and never under the head of a scale (2.4.11); targets (2.5.8); text at 200 % and 320 pixels without sideways scrolling (1.4.4, 1.4.10); errors in words beside the question (3.3.1); an answer that was given is not asked for again (3.3.7); no context changes without a word before it (3.2.2); no motion that is needed. **A person with a screen reader is part of the acceptance and cannot be replaced by a test.**
+WCAG 2.2 AA is the engineering aim, not a statement that it is met. At every run: axe on every screen of every way, theme and language; the whole questionnaire by keyboard alone; focus always seen: what Tab or an arrow has come to stands on the screen as a whole and never under the head of a scale (2.4.11); targets (2.5.8); text at 200 % and 320 pixels without sideways scrolling (1.4.4, 1.4.10); errors in words beside the question (3.3.1); an answer that was given is not asked for again (3.3.7); no context changes without a word before it (3.2.2); no motion that is needed. **A person with a screen reader is part of the acceptance and cannot be replaced by a test.**
 
 ## 12. Slices
 

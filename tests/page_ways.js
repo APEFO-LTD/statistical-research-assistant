@@ -8,6 +8,9 @@ const playwright = require('playwright');
 
 const what = JSON.parse(readFileSync(process.argv[2], 'utf8')), axe = what.axe ? readFileSync(what.axe, 'utf8') : '';
 let browser;
+// Safari on a Mac stops at fields of text only: Option and Tab reach every
+// control there, and so does Tab after a setting of Safari.
+const TAB = process.platform === 'darwin' && what.engine === 'webkit' ? 'Alt+Tab' : 'Tab';
 
 async function open(file, width, height, more = {}) {
   const touch = Math.min(width, height) < 700;
@@ -15,6 +18,7 @@ async function open(file, width, height, more = {}) {
   const page = await context.newPage(), said = [];
   page.on('console', (one) => said.push(one.text())); page.on('pageerror', (one) => said.push(String(one)));
   await page.goto(pathToFileURL(file).href); await context.setOffline(true);
+  await page.waitForSelector('#next');                                     // the page tries its encryption before it shows anything
   return { page, context, said };
 }
 
@@ -157,9 +161,9 @@ const scenes = {
   async keys({ file }) {
     const { page, context } = await open(file, 1280, 800), out = { focus: [] }, active = () => page.evaluate(() => `${document.activeElement.closest('.question')?.id ?? ''} ${document.activeElement.type ?? document.activeElement.tagName}`.trim());
     const press = async (...all) => { for (const key of all) await page.keyboard.press(key); };
-    for (let n = 0; n < 30 && !await page.evaluate(() => document.activeElement.id === 'next'); n++) await press('Tab');
+    for (let n = 0; n < 30 && !await page.evaluate(() => document.activeElement.id === 'next'); n++) await press(TAB);
     await press('Enter'); out.focus.push(await active()); await press('Space', 'ArrowDown'); await page.waitForTimeout(450); out.stays = await at(page); await press('Enter'); out.focus.push(await active());
-    await press('Space', 'Tab', 'Tab', 'Space'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('12'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('some words'); await press('Enter'); out.focus.push(await active());
+    await press('Space', TAB, TAB, 'Space'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('12'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('some words'); await press('Enter'); out.focus.push(await active());
     await press('Space', 'Enter'); out.focus.push(await active()); await press('Enter'); out.wrong = [await at(page), await page.evaluate(() => document.activeElement.className), await page.isVisible('#q-6 .error')];
     await page.locator('#q-6 input').nth(1).focus(); await press('Space'); out.mended = await page.isVisible('#q-6 .error'); await press('Enter'); out.end = await page.evaluate(() => document.activeElement.tagName); out.review = await page.locator('dl > div').count(); await context.close(); return out;
   },
@@ -180,10 +184,37 @@ const scenes = {
   },
   // The head of a scale stays in sight and never covers what has the keyboard.
   async head({ file }) {
-    const { page, context } = await open(file, 390, 700), out = { covered: 0, places: [] }; await page.evaluate(() => document.getElementById('next').click());
+    const { page, context } = await open(file, 390, 700), out = { hidden: [], places: [] }; await page.evaluate(() => document.getElementById('next').click());
+    const look = () => page.evaluate(async () => { await new Promise(requestAnimationFrame); const head = document.querySelector('.head').getBoundingClientRect(), at = document.activeElement, one = (at.closest('label') ?? at).getBoundingClientRect();
+      return { on: at.name || at.className, under: one.bottom > head.top ? Math.round(Math.max(0, head.bottom - one.top)) : 0, below: Math.round(Math.max(0, one.bottom - innerHeight)), head: Math.round(head.top) }; });
+    const seen = async (when) => { const found = await look(); if (found.under || found.below) out.hidden.push({ when, ...found }); return found; };
+    const move = async (key) => { for (let n = 0; n < 9; n++) { await page.keyboard.press(key); if (await page.evaluate(() => document.activeElement.type === 'radio')) return; } throw new Error(`${key} comes to no answer`); };
     await page.locator('#q-1 input').nth(0).focus();
-    for (let n = 0; n < 9; n++) { await page.keyboard.press('Space'); const found = await page.evaluate(() => { const head = document.querySelector('.head').getBoundingClientRect(), one = document.activeElement.closest('label').getBoundingClientRect(), field = document.activeElement.closest('fieldset').getBoundingClientRect(); return { hidden: one.top < head.bottom - 1 && one.bottom > head.top, head: Math.round(head.top), below: one.bottom <= innerHeight + 3, legend: field.top }; }); if (found.hidden || !found.below) out.covered++; out.places.push(found.head); await page.keyboard.press('Tab'); if (!await page.evaluate(() => document.activeElement.type === 'radio')) await page.keyboard.press('Tab'); }
-    out.stays = await page.evaluate(() => document.querySelector('.head').classList.contains('stays')); await context.close(); return out;
+    for (let n = 0; n < 9; n++) { await page.keyboard.press('Space'); out.places.push((await seen('walk')).head); await move(TAB); }
+    out.stays = await page.evaluate(() => document.querySelector('.head').classList.contains('stays'));
+    // The next answer stands across the lower edge, the one before across the
+    // head: whatever the letters of a system measure, the keyboard brings it out.
+    for (const share of [.1, .5, .9]) {
+      await page.locator('#q-3 input').nth(0).focus(); await page.setViewportSize({ width: 390, height: 700 }); await page.evaluate(() => scrollTo(0, 0));
+      await page.setViewportSize({ width: 390, height: Math.round(await page.evaluate((share) => { const one = document.querySelector('#q-4 label').getBoundingClientRect(); return one.top + one.height * share; }, share)) });
+      out.across = [...out.across ?? [], (await page.evaluate(() => Math.round(document.querySelector('#q-4 label').getBoundingClientRect().bottom - innerHeight)))]; await move(TAB); await seen(`forward, ${share} of it in sight`);
+      await page.setViewportSize({ width: 390, height: 700 }); await page.locator('#q-8 input').nth(0).focus();
+      await page.evaluate((share) => { const one = document.querySelector('#q-7 label').getBoundingClientRect(), head = document.querySelector('.head').getBoundingClientRect(); scrollBy(0, one.bottom - one.height * share - (head.bottom - head.top)); }, share);
+      out.across.push(await page.evaluate(() => Math.round(document.querySelector('.head').getBoundingClientRect().bottom - document.querySelector('#q-7 label').getBoundingClientRect().top))); await move(`Shift+${TAB}`); await seen(`backward, ${share} of it in sight`);
+    }
+    await context.close(); return out;
+  },
+  // The same with the arrow keys, from one answer of a question to the next.
+  async arrows({ file }) {
+    const { page, context } = await open(file, 390, 700), out = { hidden: [], across: [], chosen: [] }; await page.evaluate(() => document.getElementById('next').click());
+    const step = async (key, from, share) => { await page.locator('#q-2 input').nth(from).focus(); out.across.push(await page.evaluate(([way, to, share]) => {
+      const one = document.querySelectorAll('#q-2 label')[to].getBoundingClientRect(); scrollBy(0, way === 'Down' ? one.top + one.height * share - innerHeight : one.bottom - one.height * share);
+      const now = document.querySelectorAll('#q-2 label')[to].getBoundingClientRect(); return Math.round(way === 'Down' ? now.bottom - innerHeight : -now.top); }, [key, key === 'Down' ? from + 1 : from - 1, share]));
+      await page.keyboard.press(`Arrow${key}`);
+      const found = await page.evaluate(async () => { await new Promise(requestAnimationFrame); const at = document.activeElement, one = at.closest('label').getBoundingClientRect(); return { place: [...document.querySelectorAll('#q-2 input')].findIndex((input) => input === at && at.checked) + 1, above: Math.round(Math.max(0, -one.top)), below: Math.round(Math.max(0, one.bottom - innerHeight)) }; });
+      out.chosen.push(`${key} ${found.place}`); if (found.above || found.below) out.hidden.push({ key, share, ...found }); };
+    for (const share of [.1, .5, .9]) { await step('Down', 3, share); await step('Up', 3, share); }
+    await context.close(); return out;
   },
   // Letters twice as large on a narrow phone.
   async large({ file }) {

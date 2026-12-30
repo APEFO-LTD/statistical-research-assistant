@@ -352,7 +352,15 @@ addEventListener("pointermove", ({ clientX, clientY }) => {
   if (rested && now !== rested) delete main.dataset.still;
   rested = now;
 }, { passive: true });
-addEventListener("keydown", () => { hand = false; }, true);
+// What a key has brought the focus to is shown as a whole. Firefox leaves it as
+// it stands when a part of it is in sight. After the browser's own step, so
+// that where it does better, nothing changes.
+let walking = false;
+addEventListener("keydown", ({ key }) => { hand = false; walking = /^(Tab|Arrow)/.test(key); }, true);
+addEventListener("focusin", ({ target }) => {
+  if (walking && !hand) requestAnimationFrame(() => (target.closest("label") ?? target).scrollIntoView({ block: "nearest" }));
+  walking = false;
+});
 // The second press of two meant what stood there before.
 addEventListener("click", (event) => {
   if (!event.isTrusted || !hand || !("fresh" in main.dataset)) return;      // the page itself presses its link to the file

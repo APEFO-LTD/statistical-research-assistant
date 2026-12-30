@@ -118,9 +118,10 @@ SCENES = {
                 {"key": "r", "kind": "rating_scale", "prompt": "How much?", "value_labels": dict(zip("12345", "abcde"))}, {"key": "y", "kind": "yes_no", "prompt": "Yes?", "required": True}],
     "taps": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 16)],
     "turned": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 12)],
+    "list": [{"key": f"l{n}", "kind": "single_choice", "prompt": f"Which one, {n}?", "options": [f"Answer {k}" for k in range(1, 8)]} for n in range(1, 4)],
 }
 SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
-         "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False)}
+         "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False), "arrows": ("list", "classic", False)}
 
 
 class Walks:
@@ -342,8 +343,15 @@ class InABrowser:
 
     def test_the_head_of_a_scale_stays_and_covers_nothing(self):
         out = self.scene("head")
-        self.assertEqual((out["stays"], out["covered"]), (True, 0), out["places"])
+        self.assertTrue(out["stays"])
         self.assertLessEqual(min(out["places"]), 0)
+        self.assertGreater(min(out["across"]), 0, "nothing stood across an edge, and this shows nothing")
+        self.assertEqual(out["hidden"], [], "what has the keyboard is in sight as a whole")
+
+    def test_an_arrow_brings_the_whole_answer_into_sight(self):
+        out = self.scene("arrows")
+        self.assertGreater(min(out["across"]), 0, "nothing stood across an edge, and this shows nothing")
+        self.assertEqual((out["hidden"], out["chosen"]), ([], ["Down 5", "Up 3"] * 3))
 
     def test_letters_twice_as_large(self):
         out = self.scene("large")

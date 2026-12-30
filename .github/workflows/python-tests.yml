@@ -223,6 +223,7 @@ jobs:
         env:
           SRA_BROWSERS: 'chromium=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
         run: |
+          powershell -NoProfile -Command "'Microsoft Edge ' + (Get-Item (\$env:SRA_BROWSERS -replace '^chromium=')).VersionInfo.ProductVersion" || true
           failed=0
           for one in respondent_page page_ways; do
             echo "::group::test_$one"
