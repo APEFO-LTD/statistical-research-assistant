@@ -1653,7 +1653,7 @@ The pages of one sample, shares, goodness of fit, McNemar's test and partial cor
 
 ## Models with categories (D55C)
 
-The pages of logistic regression with categorical predictors and of two-way ANOVA. The names of options and the sentences of the results are in `model_text.LABELS` and `model_phrases.py`.
+The pages of logistic regression with categorical predictors and of two-way ANOVA. The names of options and the sentences of the results are in `model_text.LABELS` and `model_phrases.py`. Six older Latvian texts said *prognozētājs* for a predictor; they say *prediktors* now, the word of the Handbook.
 
 | Key | English | Latvian | Russian |
 |---|---|---|---|
@@ -1662,6 +1662,7 @@ The pages of logistic regression with categorical predictors and of two-way ANOV
 | `role.group_second` | Second group variable | Otrais grupu mainīgais | Вторая группирующая переменная |
 | `role.group_second_optional` | Second group variable (optional): both together | Otrs grupu mainīgais (pēc izvēles): abi kopā | Вторая группирующая переменная (необязательно): обе вместе |
 | `vars.role.second` | the second grouping variable | otrais grupu mainīgais | вторая группирующая переменная |
+| `vars.role.categorical_predictors` | a categorical predictor | kategoriāls prediktors | категориальный предиктор |
 | `why.logistic_model` | {outcome} has two categories, so the model explains how the odds of one of them change. Categories enter against a reference category that you choose. | {outcome} ir divas kategorijas, tāpēc modelis skaidro, kā mainās vienas kategorijas izredzes. Kategorijas tiek salīdzinātas ar atsauces kategoriju, ko izvēlaties jūs. | У {outcome} две категории, поэтому модель объясняет, как меняются шансы одной из них. Категории сравниваются с опорной категорией, которую выбираете вы. |
 | `why.factorial` | Two grouping variables, {a} and {b}, are compared in one analysis. It also shows whether the difference by {a} depends on {b}. | Vienā analīzē tiek salīdzināti divi grupu mainīgie: {a} un {b}. Tā arī parāda, vai {a} atšķirība ir atkarīga no {b}. | Две группирующие переменные, {a} и {b}, сравниваются в одном анализе. Он показывает и то, зависит ли различие по {a} от {b}. |
 | `alt.logistic_model` | The same model with a test of each predictor as a whole, room for more than five predictors and for an interaction. | Tas pats modelis ar katra prediktora kopējo testu; tajā var būt vairāk nekā pieci prediktori un mijiedarbība. | Та же модель с проверкой каждого предиктора в целом; в ней может быть больше пяти предикторов и взаимодействие. |
