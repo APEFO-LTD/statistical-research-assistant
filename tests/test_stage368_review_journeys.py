@@ -81,7 +81,9 @@ STAGE37_JOURNEYS = ["stage37-hypothesis", "export-data", "research-library",
                     "startup-workspace", "settings-language", "variable-picker",
                     "several-answers", "portable-questionnaire", "import-gap",
                     "import-parts", "import-whole", "import-unnumbered", "requirements-own",
-                    "essential-methods", "sample-plan", "category-models"]
+                    "essential-methods", "sample-plan", "category-models",
+                    # D56B: written on 2026-12-30, not yet run on Windows.
+                    "given-out"]
 
 
 class JourneyOrderTests(unittest.TestCase):
