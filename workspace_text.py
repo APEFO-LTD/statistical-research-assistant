@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 import app_identity as _identity
+from collection_text import TEXTS as _COLLECTION
 from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
 from model_text import LABELS as _MODEL_LABELS, TEXTS as _MODELS
 from planning_text import TEXTS as _PLANNING
@@ -3106,12 +3107,14 @@ _SAI_TEXTS = {
     "q.preview.end": ("The questionnaire ends here.", "Anketa šeit beidzas.",
                       "Здесь анкета заканчивается."),
     "q.responses.body": (
-        "Publishing fixes a questionnaire as a version on this computer; responses are collected "
-        "here. Nothing is online: this program has no online survey.",
-        "Publicēšana nostiprina anketu kā versiju šajā datorā; atbildes vāc šeit. Nekas nav "
-        "tiešsaistē: šai programmai nav tiešsaistes aptaujas.",
-        "Публикация закрепляет анкету как версию на этом компьютере; ответы собираются здесь. В "
-        "интернете ничего нет: онлайн-опроса в программе нет."),
+        "Publishing fixes a questionnaire as a version on this computer. Responses are typed in "
+        "here, or participants give them back as files. Nothing is online: this program has no "
+        "online survey.",
+        "Publicēšana nostiprina anketu kā versiju šajā datorā. Atbildes ievada šeit, vai arī "
+        "dalībnieki tās atdod kā failus. Nekas nav tiešsaistē: šai programmai nav tiešsaistes "
+        "aptaujas.",
+        "Публикация закрепляет анкету как версию на этом компьютере. Ответы вносят здесь, или "
+        "участники возвращают их файлами. В интернете ничего нет: онлайн-опроса в программе нет."),
     "q.version": ("Version {number}", "{number}. versija", "Версия {number}"),
     "q.version_of": ("Versions of this questionnaire", "Šīs anketas versijas",
                      "Версии этой анкеты"),
@@ -4049,7 +4052,8 @@ _SAI_TEXTS = {
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 # app.long_name: what the program is, in the words of its website (D44).
 SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
-                  | frozenset(_ESSENTIAL) | frozenset(_PLANNING) | frozenset(_MODELS))
+                  | frozenset(_ESSENTIAL) | frozenset(_PLANNING) | frozenset(_MODELS)
+                  | frozenset(_COLLECTION))
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -7570,6 +7574,10 @@ T.update(_REQUIREMENTS)
 T.update(_ESSENTIAL)
 T.update(_PLANNING)
 T.update(_MODELS)
+
+
+# A questionnaire as a file for participants (docs D56B): a table of its own.
+T.update(_COLLECTION)
 LABELS.update(_ESSENTIAL_LABELS)
 LABELS.update(_MODEL_LABELS)
 
