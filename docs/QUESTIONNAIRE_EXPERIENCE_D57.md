@@ -1,6 +1,47 @@
-# A questionnaire that fits the person and the phone, and a Theme Studio (D57): a plan
+# A questionnaire that fits the person and the phone, and a Theme Studio (D57)
 
-2026-12-30. **A plan. Nothing of it is in the program.** The owner made it a milestone of the roadmap on this day. It is built in slices, each with the owner's word, and it is designed together with the study around the questionnaire (D56C, [`REMOTE_COLLECTION_D56C.md`](./REMOTE_COLLECTION_D56C.md)) and with answers through a link later (D56D, [`REMOTE_COLLECTION.md`](./REMOTE_COLLECTION.md)). What was drawn and counted for it: [`measurements/d57/README.md`](./measurements/d57/README.md).
+2026-12-30. **S1 to S6 are in the program, as an experiment for invented answers.** S7 was tried on a copy and waits (section 0.3); S8 needs people. The owner approved the plan on this day and asked for its implementation together with the study around the questionnaire (D56C, [`REMOTE_COLLECTION_D56C.md`](./REMOTE_COLLECTION_D56C.md)). Sections 1 to 16 are the plan as it was approved, with the reasons; section 0 says what became of it. What was drawn and counted for it: [`measurements/d57/README.md`](./measurements/d57/README.md).
+
+## 0. What was built
+
+### 0.1 The slices
+
+| | State | Where | Held by |
+|---|---|---|---|
+| **S1** Layers and formats | built | `questionnaire_flow.py` and `respondent/flow.mjs`, `questionnaire_presentation.py`, `survey_forms.py`; formats in [`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md), 3.5 to 3.8 | the two languages held equal on random questionnaires; files, keys and a database of the trial build read as before |
+| **S2** Ways of showing | built: by section, compact scale, one question, as written, and each section in its own way; auto-advance, off unless switched on | `respondent/ways.mjs`, `parts.mjs`, `page.mjs` | `tests/test_page_ways.py`: 101 combinations in three browser engines (section 0.2) |
+| **S3** Themes | built: a format, five themes, light, dark or as the device says, contrast by WCAG 2.2 with the nearest readable colours, files, a shelf for one's own | `questionnaire_theme.py` | `tests/test_questionnaire_theme.py`; hostile files change nothing but looks |
+| **S4** Theme Studio | built: the view *Appearance* in the workspace and for a published version; the preview is the page itself in a window of the browser that follows the settings, as a phone, a small phone, a tablet and a computer, upright and on its side | `workspace_appearance.py`, `page_preview.py` | `tests/test_appearance.py`, `tests/test_page_preview.py` |
+| **S5** Welcome, end, logo, background | built, with the information, the choices and the receipt of D56C on the same page | the same, and `workspace_information.py` | `tests/test_page_ways.py`: no theme and no way hides what has to be told |
+| **S6** Research integrity | built: limits of an instrument with their source, forms with number and fingerprint, a column in the table, sentences in the report | `survey_provenance.py`, `workspace_care.py` | `tests/test_care.py`, `tests/test_appearance.py` |
+| **S7** Preview inside the program | **waits**: section 0.3 | – | – |
+| **S8** People and phones | **waits for people**: the materials are ready in [`USABILITY_TRIAL_D57.md`](./USABILITY_TRIAL_D57.md) | – | – |
+
+### 0.2 How it was tried
+
+`tests/test_page_ways.py` walks an invented person through ten questionnaires (the seven of the plan, 200 items, scales with 2 to 11 answers, every kind of question), five ways of showing, five themes, light and dark, ten sizes from 320 to 1920 pixels upright and on their side, and three languages. All combinations would be 15,000; 101 were chosen by a rule so that every value meets every other value at least once. The usual run takes a sixth of them; all 101 passed in Chromium, Firefox and WebKit. Beside them: taps, two taps for one, keys alone, turning the phone in the middle, letters twice as large, an older browser, and a browser that refuses an entry in its history.
+
+| 60 items at 390 pixels | Taps | Screens of scrolling |
+|---|---|---|
+| as written, as the page of D56B did | 67 | 20.4 |
+| compact scale | 67 | **7.6** |
+| one question at a time | 121 | 0 |
+| one question, going on by itself | **62** | 0 |
+
+**A browser that is told to be a phone is not a phone, and no person took part.** Nothing here says that a questionnaire is easier, quicker or better liked in one way than in another.
+
+### 0.3 The preview inside the program (S7)
+
+S7_RESULT
+
+### 0.4 What is different from the plan
+
+- **The names on the page.** The way that keeps the pages as they were written is *As written*; a version that was published before keeps it.
+- **Constraints are called limits** and have fields (ways, no going on by itself, no pictures), a source and the researcher's yes; the form notes it and the report says it.
+- **A semantic differential** and ends that differ from row to row were not drawn in a way of their own: a scale with words at its ends is shown as every scale. It stays on the list of section 10.
+- **The preview shows the whole questionnaire** from the start, with the answers that the researcher gives in it kept while settings change. A single question or a branch is reached by answering, not by a choice in the studio.
+- **A second tap** within a third of a second after a screen came does nothing. The walks showed that a double tap could answer the next question.
+- **A file has about 85 KB** for 13 questions, where the page of D56B had 55.
 
 ## 1. In short
 
@@ -11,7 +52,7 @@
 - **No claim that two ways of showing measure the same.** Studies find no or small effects on the scores of their own questionnaires, and clear ones on missing answers and on what people think of the page (section 9). The program keeps the way with the version and with every response, and says so.
 - Typeform is a reference for how little stands between a person and an answer. Nothing of its look, words or code is taken. The look is our own: answers of a scale stand on an axis, as they do today.
 
-## 2. What is there
+## 2. What was there before
 
 | Part | State | In D57 |
 |---|---|---|
@@ -209,7 +250,9 @@ Seven invented questionnaires (they exist: `concept/questionnaires.py`): 5 quest
 
 **A browser that is told to be a phone is not a phone.** Reports name the two apart, and no device is called supported before a person has gone through a questionnaire on it.
 
-## 15. What only the owner can decide
+## 15. What only the owner could decide
+
+*Decided on 2026-12-30: 1 and 2 as recommended; for 3 the owner asked for a trial on a copy and no blind upgrade (section 0.3). 4 and 5 are open.*
 
 1. Whether S1 begins, and whether together with C1 of D56C (*recommended*).
 2. Whether auto-advance is offered at all in the first round. *Recommended:* yes, switched off.

@@ -21,7 +21,7 @@ async function open(file, width, height, more = {}) {
 // it into view, and measures each screen. Presses are those of a person; the
 // clicks themselves are made by the program, without waiting.
 function walk({ questions, given, comma }) {
-  const told = { presses: 0, scrolled: 0, around: 0, screens: 0, wide: 0, small: [], low: [], covered: 0, asked: [], compact: 0, lists: 0 };
+  const told = { presses: 0, scrolled: 0, around: 0, screens: 0, wide: 0, small: [], low: [], covered: 0, asked: [], compact: 0, lists: 0, untold: 0, informed: '' };
   const rated = (q) => ['likert5', 'likert7', 'rating_scale'].includes(q.kind), there = (id) => document.getElementById(id);
   const codes = (q) => (q.kind === 'rating_scale' ? Object.keys(q.value_labels).sort((a, b) => a - b) : Array.from({ length: +q.kind.slice(-1) }, (_, i) => String(i + 1)));
   const reach = (one) => {                                  // as much scrolling as is needed, and no more
@@ -33,6 +33,8 @@ function walk({ questions, given, comma }) {
   };
   const press = (one) => { reach(one); told.presses++; one.click(); };
   const looked = () => {
+    if (!told.screens) told.informed = document.body.innerText;           // what is hidden or folded is not in it
+    const line = document.querySelector('.ribbon')?.getBoundingClientRect(); if (!line || line.height < 12 || line.width < 100) told.untold++;
     told.screens++; told.wide = Math.max(told.wide, document.documentElement.scrollWidth - innerWidth);
     for (const one of document.querySelectorAll('main button, main .choice, main input:not([type=radio], [type=checkbox]), main textarea, main summary')) {
       if (one.offsetParent === null) continue;
@@ -84,7 +86,7 @@ async function one({ name, file, questions, given, chosen, language, width, heig
       const check = async (at) => { const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`)); if (found.length) rules.push(`${at}: ${found}`); };
       await check('information'); await page.evaluate(() => document.getElementById('next').click()); if (Object.keys(chosen).length) { await check('choices'); await page.evaluate(() => document.getElementById('next').click()); }
       await check('questions'); if (picture) await page.screenshot({ path: picture });
-      await page.evaluate(() => history.go(-1)); await page.waitForTimeout(60);
+      await page.evaluate((steps) => history.go(-steps), Object.keys(chosen).length ? 2 : 1); await page.waitForSelector('#next'); await page.waitForTimeout(60);
     }
     const told = await page.evaluate(walk, { questions, given, comma: language !== 'en' });
     const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.evaluate(() => document.getElementById('save').click())]);

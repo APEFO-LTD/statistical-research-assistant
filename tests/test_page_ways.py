@@ -3,7 +3,7 @@
 
 **The strategy.** Seven things vary: the questionnaire, the way of showing,
 the theme, light or dark, the size of the screen, its direction and the
-language. All combinations would be some 40,000. Nearly every fault of such a
+language. All combinations would be 15,000. Nearly every fault of such a
 page comes from one of them or from two that meet, so the walks are chosen so
 that every value of each meets every value of every other at least once
 (``pairs``). The choice is made by a rule without chance: the same walks at
@@ -249,6 +249,16 @@ class InABrowser:
             self.skipTest("axe-core is not here")
         for name, _, told in self.each():
             self.assertEqual(told["rules"], [], name)
+
+    def test_what_has_to_be_told_is_seen_in_every_look(self):
+        """Who is responsible, why, how long and how to take answers back
+        stand on the first screen, unfolded, in every way and theme; and the
+        line of the trial on every screen."""
+        words = [" ".join(text.split()) for text in cases.INFORMATION["fields"].values()]
+        for name, _, told in self.each():
+            shown = " ".join(told["informed"].split())
+            self.assertEqual([text for text in words if text not in shown], [], name)
+            self.assertEqual(told["untold"], 0, name)
 
     def test_nothing_went_wrong_in_silence(self):
         for name, _, told in self.each():

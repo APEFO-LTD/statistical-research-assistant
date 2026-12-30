@@ -1,8 +1,21 @@
-# The study around the questionnaire: a plan for D56C
+# The study around the questionnaire (D56C)
 
-2026-12-30. **A plan. Nothing of it is in the program, and it does not begin without the owner's word.** It continues [`REMOTE_COLLECTION.md`](./REMOTE_COLLECTION.md) (sections 5.3, 5.5 and 6) and [`REMOTE_COLLECTION_SECURITY.md`](./REMOTE_COLLECTION_SECURITY.md) (threats 4, 6, 13, 14 and 16; sections 4 and 5), and stands on what D56B and D56B.1 have built. No lawyer has read it. Invented answers only, before and after it.
+2026-12-30. **C1 to C5 are in the program, as an experiment for invented answers.** The owner approved the plan on this day and asked for its implementation together with D57. What the program does now is described in [`DATA_LIFECYCLE.md`](./DATA_LIFECYCLE.md); sections 1 to 11 are the plan as it was approved, with the reasons, and section 0 says what became of it. C6, codes for invited people, waits for a link (D56D). The plan continues [`REMOTE_COLLECTION.md`](./REMOTE_COLLECTION.md) (sections 5.3, 5.5 and 6) and [`REMOTE_COLLECTION_SECURITY.md`](./REMOTE_COLLECTION_SECURITY.md) (threats 4, 6, 13, 14 and 16; sections 4 and 5), and stands on what D56B and D56B.1 have built. No lawyer has read it. Invented answers only, before and after it.
 
 **What it is for.** D56B carries answers. D56C makes them the answers of a study: people know what they take part in, can say no to a part, can take their answers back, and the researcher can show what was done. No server, no account, no cost.
+
+## 0. What was built
+
+| | State | Differs from the plan |
+|---|---|---|
+| **C1** Information with versions, choices, formats 2 | built (`survey_information.py`, `workspace_information.py`) | the program names empty fields of the second group and does not stop at them, because it cannot know whether answers can be traced to a person |
+| **C2** Receipt, exports without the code | built | tables of the trial build get numbers when their project opens; a table whose questionnaire is not on this computer leaves with numbers of its rows. **A backup of a project (`.sra`) holds the codes,** because it is the project: without them nobody could take an answer back after a move to another computer |
+| **C3** Withdrawal | built (`survey_withdrawal.py`, `project_rows.py`) | the mark holds the number of the row too, so that the row can be found in exported files; pictures and chart values of marked results are deleted; a result that quotes words that only this person wrote is deleted; a table in which the row cannot be told is left and named |
+| **C4** Time, reminder, end of a study, history | built (`survey_keeping.py`, `survey_history.py`, `workspace_care.py`) | the day that counts is the earliest one that somebody was told; the questionnaire, its forms and the results stay after the end |
+| **C5** Small groups, questions that ask for much | built (`survey_least.py`) | the reasons are asked for when the questionnaire is published, for the questions that were found and not for every question about the person |
+| **C6** Codes for invited people | not built | waits, as recommended |
+
+**What was wrong at first and found by the tests:** a project of which there were two copies lost the row and got no table in its place in the second one; a table that stood in a project under two origins was judged by the first one only.
 
 ## 1. Information for participants
 
@@ -85,7 +98,9 @@ A report says how many responses were withdrawn, and whether the main results ch
 
 Order: C1 and C2 before anything else, because they change what a response is. C3 is the largest. The page of the participant is the one that D57 extends: the information, the choices, the receipt and the thanks are screens of the same renderer, and **no theme or layout may hide, shorten or fold what a participant has to be told** ([`QUESTIONNAIRE_EXPERIENCE_D57.md`](./QUESTIONNAIRE_EXPERIENCE_D57.md), section 8).
 
-## 10. What only the owner can decide
+## 10. What only the owner could decide
+
+*Decided on 2026-12-30: 1 to 3 as recommended. 4 is open: no lawyer and no data protection officer has read the texts.*
 
 1. Whether D56C begins, and whether before or after the first slices of D57. *Recommended:* C1 together with the first slice of D57, because both change the page and its format, then C2 and C3.
 2. Whether results that used a withdrawn response are kept with a mark (*recommended*) or deleted.
