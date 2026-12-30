@@ -173,7 +173,8 @@ const scenes = {
   },
   // Words of the questionnaire that would be HTML, a script or a style.
   async hostile({ file, questions }) {
-    const { page, context, seen } = await open(file), out = {}; out.title = await page.textContent('h1'); out.about = await page.textContent('.about'); await press_(page, '#next');
+    const { page, context, seen } = await open(file), out = {}; await page.waitForSelector('#next');        // encryption is tried before the first screen comes
+    out.title = await page.textContent('h1'); out.about = await page.textContent('.about'); await press_(page, '#next');
     out.prompt = await page.textContent('#q-1 legend'); out.options = await page.$$eval('#q-1 label', (all) => all.map((one) => one.textContent)); out.section = await page.textContent('section h2');
     await page.locator('#q-1 input').nth(1).check(); await page.fill('#q-2-field', '<img src=x onerror=alert(1)>'); await page.locator('#q-3 input').nth(0).check(); await press_(page, '#next'); out.review = await page.$$eval('dd:not(.change)', (all) => all.map((one) => one.innerText));
     const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); out.content = readFileSync(await saved.path(), 'utf8'); out.returns = await page.textContent('ol strong');
