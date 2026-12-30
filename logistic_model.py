@@ -455,6 +455,26 @@ def _notes(design, event, fewest, width, overlapping, compare, averaged, weights
     return tuple(notes)
 
 
+def _told_alone(result) -> list:
+    """The odds ratios, each with its column, that one number describes. Those
+    of the two predictors of a product hold at one value of the other only."""
+    i, ratios = result.inputs, [one for one in result.quantities if one.key.startswith("or:")]
+    return [(one, column) for one, column in zip(ratios, i["columns"])
+            if not i["product"] or column[0] not in i["product"] and (column[1] or column[0] in i["predictors"])]
+
+
+def first_estimates(result, count: int = 6) -> list[int]:
+    """The places of the quantities that the page shows beside the summary: the
+    first ones, but with a product term the tests instead of the odds ratios
+    that no single number describes."""
+    keys = [one.key for one in result.quantities]
+    if not result.inputs["product"]:
+        return list(range(min(count, len(keys))))
+    tests = [key for key in keys if key.startswith("lr:")]
+    wanted = [*keys[:3], *(one.key for one, _ in _told_alone(result)), *tests[-1:], *tests[:-1]]
+    return [keys.index(key) for key in wanted[:count]]
+
+
 def sentences(result: StructuredResult) -> list[str]:
     from correlation_reporting import apa_p_value
 
@@ -468,10 +488,7 @@ def sentences(result: StructuredResult) -> list[str]:
         if one.key.startswith("lr:"):
             said.append(f"{one.label.removesuffix(': χ²')}: χ²({q('df:' + one.key[3:]).value}) = "
                         f"{one.value:.2f}, {apa_p_value(one.p)}.")
-    ratios = [one for one in result.quantities if one.key.startswith("or:")]
-    for one, (variable, category, reference) in zip(ratios, i["columns"]):
-        if i["product"] and (variable in i["product"] or not category and variable not in i["predictors"]):
-            continue                        # no single number describes them
+    for one, (variable, category, reference) in _told_alone(result):
         if not one.ok:
             continue
         found = f"{_ratio(one.value)}, 95% CI {_limits(one)}, {apa_p_value(one.p)}."

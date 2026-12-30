@@ -86,7 +86,7 @@ class ReferenceTests(unittest.TestCase):
                                  (case["n"], case["events"], case["df"]))
                 for key in ("chi2", "mcfadden", "aic", "auc"):
                     self.assertAlmostEqual(q(key).value, case[key], delta=1e-8 * max(1, case[key]))
-                shown = [q("constant"), *(x for x in result.quantities if x.key.startswith("or:"))]
+                shown = [q("constant"), *(q(f"or:{row[0]}") for row in result.tables[0].rows[1:])]
                 self.assertEqual(len(shown), len(case["b"]))
                 for place, (one, b, se, p) in enumerate(zip(shown, case["b"], case["se"], case["p"])):
                     estimate = one.value if not place else math.log(one.value)
@@ -335,6 +335,11 @@ class ResultTests(unittest.TestCase):
         self.assertTrue(any("holds only where the other one is 0 or in its reference category" in w
                             for w in result.warnings))
         self.assertTrue(any(s.startswith("faculty and its product: χ²(4) = ") for s in said))
+        # Nor is one among the six numbers that the page shows first.
+        first = [result.quantities[place].key for place in lm.first_estimates(result)]
+        self.assertEqual(first, ["n", "events", "chi2", "or:sleep_hours", "lr:faculty × course_format",
+                                 "lr:sleep_hours"])
+        self.assertEqual(lm.first_estimates(run("main")), [0, 1, 2, 3, 4, 5], "without a product as they come")
         table = next(t for t in result.tables if t.title.startswith("Adjusted percentages"))
         self.assertEqual(table.columns[0], "Where")
         self.assertEqual({row[0] for row in table.rows}, {"course_format = on site", "course_format = online"})

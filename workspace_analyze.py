@@ -1885,6 +1885,11 @@ class ResultsPage:
         # with its numbers, as the report will have it. What is saved or
         # compared (the checks marked as reviewed) stays as the engine wrote it.
         words = self.app.session.words(entry)
+        first = rows[:6]
+        if run.section == "logistic_model" and run.result is not None:
+            from logistic_model import first_estimates
+
+            first = [rows[place] for place in first_estimates(run.result)]
         # A test of a family has two p values here, each with its name (D41).
         estimates = [wc.stat(ui, words(row.parameter), words.cell(row.estimate),
                              " · ".join((
@@ -1892,7 +1897,7 @@ class ResultsPage:
                                     f"{words.cell(row.ci)}"] if row.ci != "Not calculated" else []),
                                  *(f"{words(name)} {words.cell(p)}" for name, p in row.p_values))),
                              col={"xs": 12, "sm": 6, "lg": 4})
-                     for row in rows[:6]]
+                     for row in first]
         answer = words(run.interpretation or run.summary)
         sections: list[ft.Control] = [
             ft.Row([
@@ -2087,6 +2092,7 @@ class ResultsPage:
         own tables (SAI Phase 6, D24: built only while that view is shown)."""
         ui = self.app.ui
         run, words = entry.run, self.app.session.words(entry)
+        room = self._detail_width() - 2 * tk.SPACE_5 - 2        # inside the card's frame
         tables: list[ft.Control] = []
         if rows:
             def dash(value):
@@ -2113,18 +2119,19 @@ class ResultsPage:
                     ui, ft.Column([wc.text(ui, ui.t("results.table_number", number=1),
                                            tk.TYPE_LABEL, weight=ft.FontWeight.W_700),
                                    wc.text(ui, title, tk.TYPE_BODY, italic=True)], spacing=2),
-                    build=lambda: [wc.apa_table(ui, columns, values, note=note)],
+                    build=lambda: [wc.apa_table(ui, columns, values, note=note, room=room)],
                     on_open=self.app.render,
                     key=f"estimates-{entry.id}", opened=self.opened,
                     subtitle=wc.caption(ui, count_text(ui.language, len(rows), "rows"),
                                         data="result-estimates-count"),
                     data="result-estimates-folded"))
             else:
-                tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note))
+                tables.append(wc.apa_table(ui, columns, values, number=1, title=title, note=note,
+                                           room=room))
         for number, table in enumerate(run.tables, start=2 if rows else 1):
             title, columns, cells = words.table(table.title, table.columns, table.rows)
             tables.append(wc.apa_table(
-                ui, columns, cells, number=number, title=title, note=ui.t("results.sig_note"),
+                ui, columns, cells, number=number, title=title, note=ui.t("results.sig_note"), room=room,
                 hide=tuple(shown for name, shown in zip(table.columns, columns) if name == "Sig.")))
         if run.section == "omnibus" and not run.tables:
             tables.append(wc.button(ui, ui.t("results.posthoc"),
@@ -2309,11 +2316,13 @@ class ResultsPage:
 
     def _wide_detail(self) -> bool:
         """Room for the summary and the figure next to each other (≥ 1000 px)."""
+        return self._detail_width() >= 1000
+
+    def _detail_width(self) -> int:
+        """The width of a result beside the list of the others."""
         app = self.app
         width = min(tk.WIDE_MAX_WIDTH, app.content_width)
-        if not app.compact:
-            width -= tk.PANE_LIST_WIDTH + tk.SPACE_5
-        return width >= 1000
+        return width if app.compact else width - tk.PANE_LIST_WIDTH - tk.SPACE_5
 
     def _repeat_button(self, entry) -> list[ft.Control]:
         """*Repeat with changes*: this analysis as a new task (Stage 37, #68)."""

@@ -1452,6 +1452,7 @@ The owner asked for practical statistical methods in three slices: essential met
 - **An effect size gets an interval that was checked by counting,** not the usual one because it is usual. For the rank-biserial correlation the usual interval held the true value in 88 to 89 of 100 samples on average and in 62 at worst, so the program has another one (`docs/measurements/d55/README.md`). Where an interval is weak, the result or the Handbook says so.
 - **A refusal is an answer too, and is said in the language of the interface.** The reasons of the engine were English in all three languages, for every method; those of the new methods are translated, and tests bring out each of them with data. The reasons of the older methods stay in English for now.
 - **One comparison is no family:** a single comparison has no adjusted *p*, in the engine, the figure and the report.
+- **What the page has is seen.** The names of the models are long, and three things came of it: a label broke into two lines over the text above it, an answer in a field was cut, and in Russian the *p* of a table stood outside the card of a window of 1440 pixels without a sign. A field is now as wide as its label and its longest answer need (at most 560 pixels), the heads and names of a wide table take two lines, and a table that is still wider shows its scroll bar all the time (`tests/test_room_for_text.py`). This holds for every method.
 
 **Decisions, essential methods (D55A)**
 
@@ -1471,6 +1472,7 @@ The owner asked for practical statistical methods in three slices: essential met
 
 - **Separation is looked for before the fit,** by a linear programme (Konis, 2007), and the analysis stops with the names of the predictors. A Wald interval around an odds ratio of 10⁸ would look like a result.
 - **Almost separated data do have an estimate, and it is given with a warning that stands first.** The sign is a standard error of the log odds above 2, per standard deviation and at the means, so that neither a unit nor a zero decides about it. It is a convention, and it changes nothing by itself.
+- **The numbers shown first are those that one number can describe.** With a product term the page starts with the tests and the odds ratios outside the product, not with the odds ratios of its two predictors. A predictor that the product names stays in its own list; before, it was called "already chosen" there and could not be ticked again (since Stage 37, in the linear model as well).
 - **An odds ratio beside a product holds where the other predictor is 0.** When nobody has that value, the result says so, and the quantitative predictors can be mean-centred, as in the linear model. The default is no: the researcher asks for it.
 - **Limits are written into the analysis:** at least five of the rarer outcome for each column, up to 24 columns and 12 categories; a warning below ten.
 - **Type II and Type III are both offered with what they test, and neither is preselected.** Type I is not offered: it depends on the order in which the variables were chosen.

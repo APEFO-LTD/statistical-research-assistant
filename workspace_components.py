@@ -17,6 +17,7 @@ import copy
 from dataclasses import dataclass
 import contextlib
 import inspect
+import math
 from types import SimpleNamespace
 from typing import Callable, Iterable
 
@@ -426,18 +427,60 @@ def labeled(ui: Ui, label: str, value: str) -> ft.Row:
     )
 
 
+def _letters(text: str) -> float:
+    """About how wide a text of 12 px is: 7.3 px for a Cyrillic letter, 7.1 for
+    another one, 4.2 for a thin one (Segoe UI and Roboto, with a margin)."""
+    return sum(7.3 if "\u0400" <= c <= "\u04ff" else 4.2 if c in _THIN else 7.1 for c in text)
+
+
+def _on_two_lines(text: str) -> float:
+    """The narrowest place in which a text of 12 px has two lines."""
+    words = text.split(" ")
+    return min((max(_letters(" ".join(words[:at])), _letters(" ".join(words[at:])))
+                for at in range(1, len(words))), default=_letters(text))
+
+
+def column_widths(ui: Ui, heads, rows, room: int) -> tuple[list[int | None], bool]:
+    """The columns of a table that has ``room`` pixels: their widths (None
+    where nothing has to give way), and whether it is wider all the same.
+
+    A wide table can be scrolled, but nothing said that there was more of it:
+    the *p* of a model with long names stood outside the page (docs D55). So
+    the heads and then the names in the first column take two lines. Numbers
+    never break."""
+    body, head = ui.text_scale * 14 / 12, ui.text_scale * 13.6 / 12
+    cells = [max((_letters(row[at]) for row in rows), default=0) * body for at in range(len(heads))]
+    whole = [max(cell, _letters(name) * head) for cell, name in zip(cells, heads)]
+    gaps = tk.SPACE_5 * (len(heads) - 1) + 2 * tk.SPACE_2
+    if sum(whole) + gaps <= room:
+        return [None] * len(heads), False
+    given = [max(cell, _on_two_lines(name) * head) for cell, name in zip(cells, heads)]
+    names = max((_on_two_lines(row[0]) for row in rows), default=0) * body
+    given[0] = min(given[0], max(room - gaps - sum(given[1:]), names, _on_two_lines(heads[0]) * head))
+    return ([None if width >= most else math.ceil(width) for width, most in zip(given, whole)],
+            sum(given) + gaps > room)
+
+
 def apa_table(ui: Ui, columns: tuple[str, ...], rows: tuple[tuple[str, ...], ...], *,
               title: str = "", number: int | None = None, note: str = "",
-              hide: tuple[str, ...] = ("Sig.",)) -> ft.Control:
-    """APA 7 style: number, italic title, horizontal rules only."""
+              hide: tuple[str, ...] = ("Sig.",), room: int | None = None) -> ft.Control:
+    """APA 7 style: number, italic title, horizontal rules only. ``room``: the
+    pixels that the page has for it (:func:`column_widths`)."""
     keep = [i for i, name in enumerate(columns) if name not in hide]
+    heads, cells = [columns[i] for i in keep], [[row[i] for i in keep] for row in rows]
+    widths, wider = column_widths(ui, heads, cells, room) if room and keep else ([None] * len(keep), False)
+
+    def placed(control: ft.Control, width: int | None) -> ft.Control:
+        return control if width is None else ft.Container(control, width=width)
+
     table = ft.DataTable(
-        columns=[ft.DataColumn(text(ui, columns[i], tk.TYPE_LABEL,
-                                    weight=ft.FontWeight.W_600))
-                 for i in keep],
-        rows=[ft.DataRow(cells=[ft.DataCell(text(ui, row[i], tk.TYPE_BODY, selectable=True))
-                                for i in keep]) for row in rows],
-        heading_row_height=40, data_row_min_height=36, data_row_max_height=56,
+        columns=[ft.DataColumn(placed(text(ui, name, tk.TYPE_LABEL, weight=ft.FontWeight.W_600), width))
+                 for name, width in zip(heads, widths)],
+        rows=[ft.DataRow(cells=[ft.DataCell(placed(text(ui, cell, tk.TYPE_BODY, selectable=True),
+                                                   None if at else widths[0]))
+                                for at, cell in enumerate(row)]) for row in cells],
+        heading_row_height=40 if widths == [None] * len(keep) else math.ceil(36 * ui.text_scale) + 10,
+        data_row_min_height=36, data_row_max_height=56,
         column_spacing=tk.SPACE_5, horizontal_margin=tk.SPACE_2,
         border=ft.Border(top=ft.BorderSide(1.5, ui.p.text), bottom=ft.BorderSide(1.5, ui.p.text)),
         horizontal_lines=ft.BorderSide(0.5, ui.p.border),
@@ -449,7 +492,10 @@ def apa_table(ui: Ui, columns: tuple[str, ...], rows: tuple[tuple[str, ...], ...
                              weight=ft.FontWeight.W_700))
     if title:
         controls.append(text(ui, title, tk.TYPE_BODY, italic=True))
-    controls.append(ft.Row([table], scroll=ft.ScrollMode.AUTO))
+    # What is still wider shows its scroll bar all the time, below the last row.
+    controls.append(ft.Row([ft.Container(table, padding=ft.Padding.only(bottom=tk.SPACE_4))],
+                           scroll=ft.ScrollMode.ALWAYS) if wider else
+                    ft.Row([table], scroll=ft.ScrollMode.AUTO))
     if note:
         controls.append(caption(ui, note))
     return ft.Column(controls, spacing=tk.SPACE_2)
@@ -586,11 +632,31 @@ def chosen(group: ft.Control) -> str | None:
     return None
 
 
+_THIN = frozenset(" .,:;()[]|'’iīljtfrIĪ")
+WIDEST = 560                        # a field with the name of a long question stays on the page
+
+
+def fitting(ui: Ui, label: str, width: int | None, choices: Iterable[str] = ()) -> int | None:
+    """``width``, or as much more as the label needs to stay on one line, and
+    the longest of the ``choices`` to be read whole.
+
+    A label that is longer than its field breaks in two, and both lines lie
+    over what stands above the field (seen in the forms of the models, docs
+    D55). A label has letters of 12 px at 100 %, a chosen value of 14 px, with
+    the arrow behind it. No field grows beyond ``WIDEST``: a label can be a
+    question of the researcher's."""
+    if width is None:
+        return None
+    needed = [_letters(label) + 44 / ui.text_scale,
+              *(_letters(choice) * 14 / 12 + 76 / ui.text_scale for choice in choices)]
+    return max(width, min(WIDEST, math.ceil(max(needed) * ui.text_scale)))
+
+
 def dropdown(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
              on_select=None, *, width: int | None = 280, data=None,
              disabled: bool = False, tooltip: str | None = None) -> ft.Dropdown:
     return ft.Dropdown(
-        label=label, value=value, width=width, data=data, disabled=disabled,
+        label=label, value=value, width=fitting(ui, label, width), data=data, disabled=disabled,
         options=[ft.DropdownOption(key=k, text=v) for k, v in options],
         on_select=given(ui, on_select), border_radius=ui.radius("control"),
         border_color=ui.p.border_strong, focused_border_color=ui.p.focus,
@@ -602,7 +668,7 @@ def text_field(ui: Ui, label: str, value: str = "", *, width: int | None = None,
                multiline: bool = False, on_change=None, data=None, hint: str | None = None,
                expand=None) -> ft.TextField:
     return ft.TextField(
-        label=label, value=value, width=width, multiline=multiline,
+        label=label, value=value, width=fitting(ui, label, width), multiline=multiline,
         min_lines=3 if multiline else None, max_lines=8 if multiline else 1,
         on_change=on_change, data=data, hint_text=hint, expand=expand,
         border_radius=ui.radius("control"), border_color=ui.p.border_strong,

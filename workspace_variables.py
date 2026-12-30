@@ -62,16 +62,21 @@ class NotOffered:
 
 def role_name(role) -> str:
     """The suffix of the ``vars.role.*`` text that names a role in "already
-    …": its key, and ``outcomes`` for an outcome among several."""
+    …": its key, ``outcomes`` for an outcome among several, and what a form
+    calls its category variables: predictors in one, covariates in another."""
+    if role.label == "role.categorical_predictors":
+        return "categorical_predictors"
     return "outcomes" if role.key == "outcome" and role.multiple else role.key
 
 
 def taken_by_others(roles: Iterable, selection: dict, role_key: str) -> dict[str, str]:
     """``{variable: role name}`` (:func:`role_name`) for the variables chosen
-    for the roles other than ``role_key`` (the first role holding one wins)."""
+    for the roles other than ``role_key`` (the first role holding one wins).
+    A role that only refers to a predictor, such as a factor of the product
+    term, takes nothing: the variable has to stay in its own list."""
     taken: dict[str, str] = {}
     for role in roles:
-        if role.key == role_key:
+        if role.key == role_key or getattr(role, "refers", False):
             continue
         value = selection.get(role.key)
         for name in (value if isinstance(value, (list, tuple)) else [value] if value else []):

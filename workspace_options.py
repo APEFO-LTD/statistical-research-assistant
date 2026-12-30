@@ -89,12 +89,13 @@ class OptionFields:
                 choices.insert(0, ("", ui.t("role.none")))
             field = wc.dropdown(ui, name, choices, value if value in dict(choices) else None,
                                 on_select=lambda e: self._keep(option.key, e.control.value),
-                                width=WIDTH, data=data)
+                                width=wc.fitting(ui, name, WIDTH, [text for _, text in choices]
+                                                 if option.kind == "choice" else ()), data=data)
         if not option.hint:
             return field
         words = side_names(METHODS[key], roles, self.app.session)
         return ft.Column([field, wc.caption(ui, ui.t(option.hint, **words), data=f"{data}-hint")],
-                         spacing=tk.SPACE_1, tight=True, width=WIDTH)
+                         spacing=tk.SPACE_1, tight=True, width=field.width)
 
     # ---------------------------------------------------- reference categories
     def _references(self, option, name: str, data: str, value, roles: dict) -> ft.Control:

@@ -2908,7 +2908,7 @@ class ImportPage:
                               str(edits["codes"][k] or ""), width=150,
                               on_change=lambda e, i=k: edits["codes"].__setitem__(
                                   i, e.control.value or ""), data=f"scale-{scheme.id}-code-{k}"),
-            ], spacing=tk.SPACE_2))
+            ], wrap=True, spacing=tk.SPACE_2))
         from dropped_items import said_now
 
         known = [said_now(s.instrument, issue) for issue in scheme.issues]

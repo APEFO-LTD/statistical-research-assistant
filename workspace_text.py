@@ -1047,7 +1047,7 @@ T: dict[str, tuple[str, str, str]] = {
                             "Связаны ли две категориальные переменные?"),
     "goal.predict": ("Predict an outcome", "Prognozēt rezultātu", "Предсказать показатель"),
     "goal.predict.body": ("How do several predictors relate to one outcome?",
-                          "Kā vairāki prognozētāji saistīti ar vienu rezultātu?",
+                          "Kā vairāki prediktori saistīti ar vienu rezultātu?",
                           "Как несколько предикторов связаны с одним показателем?"),
     "goal.scale": ("Check a questionnaire scale", "Pārbaudīt anketas skalu", "Проверить шкалу анкеты"),
     "goal.scale.body": ("Do items measure one construct consistently (α, ω)?",
@@ -4134,7 +4134,7 @@ T.update({
     ),
     "why.regression": (
         "{outcome} is quantitative, so linear regression estimates how each predictor relates to it while holding the others constant.",
-        "{outcome} ir kvantitatīvs, tāpēc lineārā regresija novērtē katra prognozētāja saistību, pārējos turot nemainīgus.",
+        "{outcome} ir kvantitatīvs, tāpēc lineārā regresija novērtē katra prediktora saistību, pārējos turot nemainīgus.",
         "{outcome} — количественная переменная, поэтому линейная регрессия оценивает связь каждого предиктора при прочих равных.",
     ),
     "why.logistic": (
@@ -4144,7 +4144,7 @@ T.update({
     ),
     "why.ancova": (
         "One categorical predictor ({group}) with quantitative covariates: ANCOVA compares groups adjusted for the covariates.",
-        "Viens kategoriāls prognozētājs ({group}) ar kvantitatīviem kovariātiem: ANCOVA salīdzina grupas, koriģējot pēc kovariātiem.",
+        "Viens kategoriāls prediktors ({group}) ar kvantitatīviem kovariātiem: ANCOVA salīdzina grupas, koriģējot pēc kovariātiem.",
         "Один категориальный предиктор ({group}) и количественные ковариаты: ANCOVA сравнивает группы с поправкой на ковариаты.",
     ),
     "why.omega": (
@@ -6737,7 +6737,9 @@ T.update({
                     "первая категориальная переменная"),
     "vars.role.b": ("the second categorical variable", "otrais kategoriālais mainīgais",
                     "вторая категориальная переменная"),
-    "vars.role.predictors": ("a predictor", "prognozētājs", "предиктор"),
+    "vars.role.predictors": ("a predictor", "prediktors", "предиктор"),
+    "vars.role.categorical_predictors": ("a categorical predictor", "kategoriāls prediktors",
+                                         "категориальный предиктор"),
     "vars.role.items": ("an item", "jautājums", "пункт"),
     "vars.role.variable": ("the variable", "mainīgais", "переменная"),
     # SAI Phase 1 (audit N8): the marker of a prepared dataset, shown in the
@@ -6917,10 +6919,10 @@ LABELS: dict[str, tuple[str, str]] = {
         "Es pārskatīju mērījumu skalas, starpību rādītājus, izlēcējus un plāna pieņēmumus",
         "Я проверил(а) шкалы измерения, разности, выбросы и допущения дизайна"),
     "I reviewed linearity, independence, outliers and predictor scales": (
-        "Es pārskatīju linearitāti, neatkarību, izlēcējus un prognozētāju skalas",
+        "Es pārskatīju linearitāti, neatkarību, izlēcējus un prediktoru skalas",
         "Я проверил(а) линейность, независимость, выбросы и шкалы предикторов"),
     "I confirmed independent observations, outcome coding, quantitative predictors and logit-linearity assumptions": (
-        "Es apstiprināju neatkarīgus novērojumus, iznākuma kodējumu, kvantitatīvus prognozētājus un logit linearitāti",
+        "Es apstiprināju neatkarīgus novērojumus, iznākuma kodējumu, kvantitatīvus prediktorus un logit linearitāti",
         "Я подтвердил(а) независимость наблюдений, кодирование исхода, количественные предикторы и линейность логита"),
     "I reviewed independent observations, quantitative covariates, group design, covariate timing, linearity and outliers": (
         "Es pārskatīju novērojumu neatkarību, kvantitatīvos kovariātus, grupu plānu, kovariātu laiku, linearitāti un izlēcējus",

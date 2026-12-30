@@ -18,6 +18,7 @@ import flet as ft  # noqa: E402
 import research_report as rr  # noqa: E402
 import research_workflow as rw  # noqa: E402
 from test_essential_workspace import PageCase  # noqa: E402
+import workspace_components as wc  # noqa: E402
 import workspace_methods as wm  # noqa: E402
 from workspace_text import t  # noqa: E402
 
@@ -153,6 +154,11 @@ class FormTests(PageCase):
         where = {row[0] for table in self.last.run.tables if table.columns[0] == "Where" for row in table.rows}
         self.assertEqual(where, {"study_hours = mean − 1 SD", "study_hours = mean",
                                  "study_hours = mean + 1 SD"})
+        self.ws.app.navigate("results")
+        shown = "\n".join(c.value for c in self.ws.controls(self.ws.find("result-estimates"))
+                          if isinstance(c, ft.Text) and c.value)
+        self.assertIn("faculty × study_hours: χ²", shown)
+        self.assertNotIn("Odds ratio", shown, "each of them holds at one value of the other predictor only")
 
     def test_centring_is_offered_where_a_product_has_a_number(self):
         self.form("logistic_model", outcome=OUTCOME, predictors=["study_hours"],
@@ -182,6 +188,37 @@ class FormTests(PageCase):
         self.form("logistic_model", outcome=OUTCOME, predictors=["study_hours"], product_a="study_hours",
                   product_b="faculty")
         self.assertTrue(self.ws.has_text(t("en", "block.product_not_in_model", name="faculty")))
+
+    def test_a_predictor_that_the_product_names_stays_in_its_list(self):
+        """It was listed as not offered, and once unticked it could not be ticked again."""
+        for key in ("logistic_model", "linear_model"):
+            with self.subTest(key):
+                self.form(key, predictors=["study_hours", "age"], factors=["faculty"],
+                          product_a="study_hours", product_b="faculty")
+                for part in ("product_a", "product_b"):
+                    self.assertFalse(self.ws.has_text(t("en", f"vars.role.{part}")), part)
+                self.ws.check("form-predictors-study_hours", False)
+                self.assertEqual(self.page.form_roles["predictors"], ["age"])
+                self.ws.check("form-predictors-study_hours")
+                self.assertEqual(sorted(self.page.form_roles["predictors"]), ["age", "study_hours"])
+                called = "a categorical predictor" if key == "logistic_model" else "a categorical covariate"
+                self.assertTrue(self.ws.has_text(f"faculty — already {called}"))
+
+    def test_no_label_of_the_form_breaks_in_two(self):
+        """The column that holds a field and its hint had a width of its own."""
+        for language in ("en", "lv", "ru"):
+            self.ws.app.set_language(language)
+            self.form("logistic_model", outcome=OUTCOME, predictors=["study_hours"], factors=["faculty"],
+                      product_a="faculty", product_b="study_hours")
+            held = {id(field): column for column in self.ws.controls()
+                    if isinstance(column, ft.Column) and column.width for field in column.controls}
+            for field in self.ws.controls():
+                if isinstance(field, (ft.Dropdown, ft.TextField)) and field.width:
+                    with self.subTest(language, label=field.label):
+                        needed = wc.fitting(self.ws.app.ui, field.label, 1)
+                        self.assertGreaterEqual(field.width, needed)
+                        if id(field) in held:
+                            self.assertGreaterEqual(held[id(field)].width, needed)
 
     def test_the_event_goes_with_its_variable(self):
         self.form("logistic_model", outcome=OUTCOME, factors=["faculty"])
