@@ -521,8 +521,11 @@ class DraftTextTests(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertEqual(len(T[key]), 3)
                 self.assertTrue(all(value.strip() for value in T[key]))
-                english, latvian, russian = T[key]
+                english, latvian, russian = (words.replace("\n", "<br>") for words in T[key])
                 self.assertIn(f"| `{key}` | {english} | {latvian} | {russian} |", doc)
+        from tools import draft_texts
+
+        self.assertEqual(draft_texts.updated(doc, T, set(SAI_DRAFT_KEYS), "New texts"), doc, "written again it is the same: no row twice, none broken in two")
         self.assertEqual(len(set(T["app.name"])), 1, "a name, the same everywhere")
         self.assertEqual(len(set(T["app.long_name"])), 3, "what it is, in each language")
 

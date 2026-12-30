@@ -69,6 +69,14 @@ class DraftTests(Page):
         self.assertEqual((kept["way"], kept["auto_advance"], kept["progress"]), ("single", True, False))
         self.assertEqual(json.dumps(self.builder.draft), before)
 
+    def test_no_heading_is_said_twice_and_every_row_of_choices_has_a_name(self):
+        """What the heading right above says already is told to a screen reader only."""
+        seen = [c.value for c in self.w.controls() if isinstance(c, ft.Text) and c.value]
+        for key in ("qlook.way", "qlook.theme"):
+            words = self.app.ui.t(key)
+            self.assertEqual(seen.count(words), 1, words)
+            self.assertIn(words, [c.label for c in self.w.controls() if isinstance(c, ft.Semantics)])
+
     def test_going_on_by_itself_is_offered_only_where_it_can_happen_and_is_off(self):
         self.assertFalse(self.there("qlook-advance"))
         self.w.segment("qlook-way", "single")

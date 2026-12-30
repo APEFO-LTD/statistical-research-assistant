@@ -67,6 +67,19 @@ The contrast of each pair that has to be read, calculated as WCAG 2.2 defines it
 
 A picture only: the settings do nothing. What stands in the phones is the drawing.
 
+## Counted on the page itself, after it was built
+
+2026-12-30. `tests/test_page_ways.py` counts this at every run (`test_sixty_items_on_a_phone`), in a browser that is told to be a phone of 390 × 844 pixels; the drawing above was counted at 390 × 700, so the two tables cannot be compared line by line. Taps · scrolling in screens; two taps belong to the beginning and the end.
+
+| Invented questionnaire | As written | By section | Compact scale | One question |
+|---|---|---|---|---|
+| Short: 5 questions | 7 · 0.6 | 7 · 0.6 | 7 · 0.6 | 11 · 0 |
+| With branches: 20 questions, 11 were asked | 16 · 2.1 | 16 · 2.1 | 16 · 1.1 | 24 · 0 |
+| **60 items with 5 answers** | 67 · 20.4 | 67 · 20.6 | 67 · 7.6 | 121 · 0 |
+| 120 items: 30 each with 5, 4, 7 and 11 answers | 133 · 52.5 | 133 · 52.8 | 133 · 31.4 | 241 · 0.6 |
+
+With going on by itself the 60 items take **62 taps** and no scrolling: one for each answer, one to begin and one at the end. The invented person of this table is another one than above, so other branches were opened. Still a simulation: no phone, no person, no time.
+
 ## How to repeat it
 
     cd docs/measurements/d57/concept

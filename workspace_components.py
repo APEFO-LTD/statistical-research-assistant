@@ -590,12 +590,14 @@ def segmented(ui: Ui, options: list[tuple[str, str]], value: str,
 
 
 def choice_chips(ui: Ui, label: str, options: list[tuple[str, str]], value: str | None,
-                 on_change: Callable[[str], None], *, data=None) -> ft.Control:
+                 on_change: Callable[[str], None], *, data=None, shown: bool = True) -> ft.Control:
     """One choice among a handful of options, all shown at once as buttons
     that wrap: one click picks one (a dropdown takes two: open, pick). The
     chosen one is marked by a check and a border, not by colour alone. Built
     from buttons like :func:`segmented` (each keyboard focusable, named by its
-    text for screen readers); ``label`` names the group above it."""
+    text for screen readers); ``label`` names the group above it. When the
+    heading right above says the same (``shown`` is False), only a screen
+    reader is told the name of the group."""
     buttons = []
     for key, text_value in options:
         selected = key == value
@@ -616,10 +618,9 @@ def choice_chips(ui: Ui, label: str, options: list[tuple[str, str]], value: str 
                     weight=ft.FontWeight.W_600 if selected else ft.FontWeight.W_500),
             ),
         ))
-    return ft.Column([
-        caption(ui, label),
-        ft.Row(buttons, wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2, data=data),
-    ], spacing=tk.SPACE_1, tight=True)
+    row = ft.Row(buttons, wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2, data=data)
+    return ft.Column([caption(ui, label), row] if shown else [ft.Semantics(label=label, container=True, content=row)],
+                     spacing=tk.SPACE_1, tight=True)
 
 
 def chosen(group: ft.Control) -> str | None:

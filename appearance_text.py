@@ -223,12 +223,12 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qlook.preview": ("What participants see", "Ko redz dalībnieki", "Что видят участники"),
     "qlook.preview.open": ("Open the live preview", "Atvērt tiešo priekšskatījumu", "Открыть живой предпросмотр"),
     "qlook.preview.body": (
-        "It opens in your browser: the page that participants get, as a phone, a tablet and a computer. It follows every change "
+        "The page that participants get opens in your browser, as on a phone, a tablet and a computer. It follows every change "
         "that you make here. Nothing leaves this computer, and nothing is saved.",
-        "Tas atveras pārlūkprogrammā: lapa, ko saņem dalībnieki, kā tālrunī, planšetē un datorā. Tas seko katrai jūsu izmaiņai. "
+        "Pārlūkprogrammā atveras lapa, ko saņem dalībnieki: kā tālrunī, planšetdatorā un datorā. Tā seko katrai jūsu izmaiņai. "
         "Nekas nepamet šo datoru, un nekas netiek saglabāts.",
-        "Он откроется в браузере: страница, которую получают участники, как на телефоне, планшете и компьютере. Он повторяет "
-        "каждое ваше изменение. Ничего не покидает этот компьютер и ничего не сохраняется."),
+        "В браузере откроется страница, которую получают участники: как на телефоне, планшете и компьютере. Она повторяет каждое ваше "
+        "изменение. Ничего не покидает этот компьютер, и ничего не сохраняется."),
     "qlook.preview.opened": ("The preview is open in your browser and follows your changes.", "Priekšskatījums ir atvērts pārlūkprogrammā un seko izmaiņām.",
                              "Предпросмотр открыт в браузере и повторяет изменения."),
     "qlook.preview.failed": ("The preview could not be opened: {error}", "Priekšskatījumu neizdevās atvērt: {error}",
@@ -293,9 +293,9 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qinfo.missing": ("Still missing: {what}.", "Vēl trūkst: {what}.", "Ещё не хватает: {what}."),
     "qinfo.more": ("When answers can be traced to a person", "Ja atbildes var saistīt ar cilvēku", "Если ответы можно связать с человеком"),
     "qinfo.more.body": (
-        "Then the GDPR (Art. 13) asks for these too. The program cannot know whether yours can.",
-        "Tad VDAR (13. pants) prasa arī šo. Programma nevar zināt, vai jūsējās var.",
-        "Тогда GDPR (ст. 13) требует и этого. Программа не может знать, можно ли связать ваши."),
+        "When an answer can be traced to a person, the GDPR (Art. 13) asks for these too. The program cannot know whether yours can.",
+        "Ja atbildi var saistīt ar cilvēku, VDAR (13. pants) prasa arī to. Programma nevar zināt, vai jūsējās var.",
+        "Если ответ можно связать с человеком, GDPR (ст. 13) требует и этого. Программа не может знать, можно ли связать ваши."),
     "qinfo.more.empty": ("Left empty: {what}.", "Atstāts tukšs: {what}.", "Оставлено пустым: {what}."),
     "qinfo.field.responsible": ("Who is responsible", "Kas ir atbildīgs", "Кто отвечает"),
     "qinfo.field.contact": ("How to reach them", "Kā sazināties", "Как связаться"),

@@ -128,7 +128,7 @@ class AppearanceView:
         questions, limits = self.about().questions, look["limits"]
         allowed = qp.WAYS if not limits or limits["opened"] else limits["ways"]
         content = [wc.choice_chips(ui, ui.t("qlook.way"), [(way, ui.t(f"qlook.way.{way}")) for way in qp.WAYS if way in allowed or way == look["way"]], look["way"],
-                                   lambda way: self._presentation(way=way), data="qlook-way"),
+                                   lambda way: self._presentation(way=way), data="qlook-way", shown=False),
                    wc.text(ui, ui.t(f"qlook.way.{look['way']}.body"), tk.TYPE_BODY, data="qlook-way-body")]
         blocks = flow.blocks(questions)
         for key, way in flow.proposed(questions).items():
@@ -172,7 +172,7 @@ class AppearanceView:
         ui, theme, own = self.app.ui, self.look["theme"], qt.shelf(self._folder())
         same = lambda one: {**one, "scheme": theme["scheme"]} == theme  # noqa: E731
         chosen = next((f"built:{key}" for key, one in qt.BUILT_IN.items() if same(one)), next((f"own:{key}" for key, one in own.items() if same(one)), None))
-        content = [wc.choice_chips(ui, ui.t("qlook.theme"), [(f"built:{key}", one["name"]) for key, one in qt.BUILT_IN.items()], chosen, self._take_theme, data="qlook-theme")]
+        content = [wc.choice_chips(ui, ui.t("qlook.theme"), [(f"built:{key}", one["name"]) for key, one in qt.BUILT_IN.items()], chosen, self._take_theme, data="qlook-theme", shown=False)]
         if own:
             content.append(wc.choice_chips(ui, ui.t("qlook.theme.own"), [(f"own:{key}", one["name"]) for key, one in own.items()], chosen, self._take_theme, data="qlook-theme-own"))
         if chosen is None:

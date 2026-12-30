@@ -46,6 +46,8 @@ SCENARIOS = (
     "planner", "planner-detect", "planner-width", "planner-project",
     "given-out", "given-out-password", "given-out-check", "given-out-ready", "given-out-report",
     "given-out-done", "given-out-recover", "given-out-older-copy", "given-out-misplaced",
+    "appearance", "appearance-colours", "publish-least", "given-out-information",
+    "given-out-care", "given-out-withdraw", "given-out-end",
 )
 
 
@@ -144,6 +146,20 @@ async def given_out(app, name: str) -> None:
     view.copy_at[collection.id] = "C:\\Research\\Fictional_calm_before_an_examination_v1.key.json"
     if name != "given-out-check":
         collection = sc.note(root, collection, copy_checked_on="2026-12-30", copy_format=sc.COPY_VERSION)
+    if name == "given-out-information":                            # half done, as somebody leaves it
+        view.told.now(survey)
+        for part in ("responsible", "contact", "purpose"):
+            view.told._field(survey, part, cases.INFORMATION["fields"][part])
+        view.told._add(survey, "quote")
+        app.render()
+        return
+    import survey_forms
+
+    survey_forms.choose(root, survey.survey_id, information=cases.INFORMATION)
+    view.told.reset()
+    if name in ("given-out-care", "given-out-withdraw", "given-out-end"):
+        await _care(app, name, survey, collection, key, r)
+        return
     if name in ("given-out-report", "given-out-done"):
         sc.note_page(root, collection, "a page", language="en")
         store.submit_response(root, survey.survey_id, cases.typed(
@@ -163,6 +179,71 @@ async def given_out(app, name: str) -> None:
         await view.files_picked(named)
         if name == "given-out-done":
             await view.take()
+    app.render()
+
+
+async def _care(app, name: str, survey, collection, key, r) -> None:
+    """The care of the answers (docs D56C): 24 invented people in a project,
+    one of whom takes the answers back."""
+    import analysis_runs as runs
+    import questionnaire_presentation as qp
+    import respondent_cases as cases
+    import survey_forms
+    import survey_history
+    import survey_responses as sr
+    import survey_withdrawal as sw
+
+    root, view = app.survey_root, app.pages["questionnaires"].given_out
+    told = survey_forms.keep(root, survey.survey_id, "information", {**cases.INFORMATION, "kept_until": "2027-01-20"})
+    shown = [survey_forms.keep(root, survey.survey_id, "form", survey_forms.make(page=2, language="en", information=told.fingerprint, presentation=qp.checked({"way": way})))
+             for way in ("section", "compact")]
+    names = [cases.identifier(r) for _ in range(24)]
+    files = [(f"{n}.txt", cases.response_text(collection, cases.person(r, list(survey.questions)), one, form=shown[n % 3 == 0].fingerprint, information=told.fingerprint,
+                                              choices={"quote": n % 2 == 0, "reuse": True}).encode()) for n, one in enumerate(names)]
+    app.projects.create("Calm and work beside studies (fictional)")
+    sr.take(root, survey, sr.examine(root, survey, files, key_of=lambda _: key))
+    app.pages["questionnaires"]._analyze(survey)
+    s = app.session
+    for variable in ("hours", "sure"):
+        s.confirm_level(variable, "scale")
+        entry = s.add_result(runs.run_descriptive(s.df, variable, "scale"), method="descriptive", roles={"variable": variable})
+        s.toggle_report(entry.id)
+    survey_history.note(root, survey.survey_id, "exported", what="xlsx", rows=24, sha256="0" * 64)
+    app.navigate("questionnaires")
+    view.visit(survey)
+    view.care.opened |= {"qcare-history", "qcare-small"}
+    view.care.groups = ["programme", "works"]
+    app.render()
+    if name == "given-out-withdraw":
+        view.care.show_found(sw.find(root, app.project_root, survey, sw.shown(names[4])))
+    elif name == "given-out-end":
+        await view.care.ask_end(survey)
+
+
+async def appearance(app, name: str) -> None:
+    """How participants see a questionnaire (docs D57), and the questions that
+    ask for much before it is published."""
+    import questionnaire_theme as qt
+
+    page = app.pages["questionnaires"]
+    app.navigate("questionnaires")
+    scale = dict(zip("12345", ("disagree", "rather disagree", "neither", "rather agree", "agree")))
+    questions = [{"key": "town", "kind": "single_choice", "prompt": "Where do you live?", "options": ["In a town", "In the country"], "section": "About you"},
+                 {"key": "age", "kind": "number", "prompt": "How old are you?", "section": "About you"},
+                 *({"key": f"calm_{n}", "kind": "rating_scale", "prompt": text, "value_labels": scale, "section": "Calm"} for n, text in enumerate(
+                     (f"Fictional statement {n}: I feel rested among my invented neighbours." for n in range(1, 13)), 1)),
+                 {"key": "more", "kind": "long_text", "prompt": "What else would you like to say?", "section": "To end with"}]
+    if name == "publish-least":
+        questions.insert(0, {"key": "name", "kind": "short_text", "prompt": "Your full name", "section": "About you"})
+    page.load_draft(questions, title="Calm among invented neighbours", description="An invented study.")
+    app.render()
+    if name == "publish-least":
+        page._ask_publish()
+        return
+    page._set_mode("appearance")
+    if name == "appearance-colours":
+        page.look.opened.add("colours")
+        page.look.change(theme={**qt.built_in("modern"), "light": {**qt.built_in("modern")["light"], "text": "#a9b4bf", "muted": "#c2c9d0"}})
     app.render()
 
 
@@ -435,6 +516,9 @@ async def apply(app, name: str) -> None:
         app.navigate("questionnaires")
         if name == "questionnaire-start":
             builder.close()
+        return
+    if name in ("appearance", "appearance-colours", "publish-least"):
+        await appearance(app, name)
         return
     if name.startswith("given-out"):
         await given_out(app, name)

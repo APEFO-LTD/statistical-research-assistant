@@ -7,7 +7,8 @@ program. After a change of texts::
     python tools/draft_texts.py "Title of the section for new texts (D57)"
 
 Rows that are there get the words of today, rows of texts that are gone are
-taken out, and new texts go into the section with that title, at the end.
+taken out, and new texts go into the section with that title, at the end. A
+row is one line: where a text begins a new line, the list says ``<br>``.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ ROW = re.compile(r"\| `([^`]+)` \| ")
 
 
 def updated(text: str, texts: dict[str, tuple[str, str, str]], drafted: set[str], section: str) -> str:
-    row = lambda key: "| `{}` | {} | {} | {} |".format(key, *texts[key])  # noqa: E731
+    row = lambda key: "| `{}` | {} | {} | {} |".format(key, *(words.replace("\n", "<br>") for words in texts[key]))  # noqa: E731
     lines, there = [], set()
     for line in text.split("\n"):
         found = ROW.match(line)

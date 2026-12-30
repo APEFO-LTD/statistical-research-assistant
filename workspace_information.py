@@ -116,8 +116,8 @@ class InformationStep:
         return wc.step_card(ui, number, ui.t("qinfo.title"), content, data="qinfo-step")
 
     def _named(self, name: str) -> str:
-        t = self.app.ui.t
-        return t(f"qinfo.need.{name}") if name not in si.FIELDS else f"„{t(f'qinfo.field.{name}')}“" if self.app.ui.language != "en" else f"“{t(f'qinfo.field.{name}')}”"
+        t, (before, after) = self.app.ui.t, {"en": "“”", "ru": "«»"}.get(self.app.ui.language, "„“")
+        return f"{before}{t(f'qinfo.field.{name}')}{after}" if name in si.FIELDS else t(f"qinfo.need.{name}")
 
     def _left_empty(self, text: dict) -> list[ft.Control]:
         ui, empty = self.app.ui, si.left_empty(text)

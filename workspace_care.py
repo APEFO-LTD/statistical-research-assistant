@@ -151,7 +151,7 @@ class CareStep:
             self.opened.add("qcare-small")
             self.app.render()
 
-        return wc.chip(ui, _short(question["prompt"]), "info" if on else "neutral", icon=ft.Icons.CHECK if on else None, on_click=turn, data=f"qcare-small-{question['key']}")
+        return wc.chip(ui, _short(question["prompt"]), "info" if on else "neutral", icon=ft.Icons.CHECK_BOX if on else ft.Icons.CHECK_BOX_OUTLINE_BLANK, on_click=turn, data=f"qcare-small-{question['key']}")
 
     def _typed_least(self, e) -> None:
         text = (e.control.value or "").strip()

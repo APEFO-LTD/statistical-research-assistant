@@ -21,7 +21,7 @@
 
 `tests/test_page_ways.py` walks an invented person through ten questionnaires (the seven of the plan, 200 items, scales with 2 to 11 answers, every kind of question), five ways of showing, five themes, light and dark, ten sizes from 320 to 1920 pixels upright and on their side, and three languages. All combinations would be 15,000; 101 were chosen by a rule so that every value meets every other value at least once. The usual run takes a sixth of them; all 101 passed in Chromium, Firefox and WebKit. Beside them: taps, two taps for one, keys alone, turning the phone in the middle, letters twice as large, an older browser, and a browser that refuses an entry in its history.
 
-| 60 items at 390 pixels | Taps | Screens of scrolling |
+| 60 items at 390 × 844 pixels | Taps | Screens of scrolling |
 |---|---|---|
 | as written, as the page of D56B did | 67 | 20.4 |
 | compact scale | 67 | **7.6** |
