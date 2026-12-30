@@ -185,11 +185,12 @@ A response that was typed into the program and the same response that came as a 
 
 ## 6. Where the file opens
 
-*Tried* means by us, at every run of the tests or by hand. *Read* means that others report it or that it follows from source code: it may be different on a given device. **No real iPhone, iPad, Android phone, Mac or Windows computer was used by us for this phase**, and a browser engine that is told to look like a phone is not a phone.
+*Tried* means by us, at every run of the tests or by hand. *Read* means that others report it or that it follows from source code: it may be different on a given device. **No real iPhone, iPad or Android phone was used by us, and no person has sat in front of the page on Windows or on a Mac:** there the tests run on machines of GitHub. A browser engine that is told to look like a phone is not a phone.
 
 | Way | What happens | How we know |
 |---|---|---|
-| **Computer:** saved, then opened in a browser | works: Chromium 159, Firefox 155 and WebKit 26.6, the engine of Safari, at 1280, 390 and 320 pixels | tried, on Linux. Edge, Chrome and Firefox on Windows and Safari on a Mac: pending (`OWNER_ACCEPTANCE.md`, scenario 48) |
+| **Computer:** saved, then opened in a browser | works: Chromium 159, Firefox 155 and WebKit 26.6, the engine of Safari, at 1280, 390 and 320 pixels; on Windows the same Chromium and Firefox and Microsoft Edge itself | tried by the tests: on Linux, and since 2026-12-30 on Windows Server 2025. WebKit on a Mac: its first run is pending. By a person, on Windows and in Safari on a Mac: pending (`OWNER_ACCEPTANCE.md`, scenario 48) |
+| **Safari on a Mac,** with the keyboard alone | Tab stops at fields of text only. Option and Tab together reach the answers and the buttons, and so does Tab after a setting of Safari (*Press Tab to highlight each item on a webpage*) | read: reports in WebKit's own list of faults [11, 12] |
 | **iPhone, iPad:** a tap in Files, Mail or a messenger | a preview (Quick Look) that draws the page and runs no script. The page then says that the questionnaire has not started and asks for a computer | read: tests of others on iOS 26.3, 27.2 and iPadOS 26.5 in Apple's simulator [1, 2]. No statement of Apple was found. What the page shows without scripts: tried in three engines |
 | **iPhone, iPad:** opening the file in Safari | not offered by the system | read: users in Apple's community [3], and [1] |
 | **Android:** Files → *Open with* → Chrome | the page's script runs, at an address that begins with `content://` | read: a test of others with Android 16 in Google's emulator [4]. Chromium counts `content` among its local addresses [5], and offers encryption to those [6]. **Whether the file with the answers can be saved from there was not found anywhere** |
@@ -215,6 +216,8 @@ Sources, read on 2026-12-30:
 8. Google, *File types blocked in Gmail*: <https://support.google.com/mail/answer/6590>
 9. Microsoft, *Blocked attachments in Outlook*: <https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519>
 10. Microsoft, `Set-MalwareFilterPolicy`: <https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/set-malwarefilterpolicy>
+11. WebKit, bug 236725, *AX: clicking an input radio/checkbox should focus it*: <https://bugs.webkit.org/show_bug.cgi?id=236725>
+12. WebKit, bug 272584, *Radio buttons are not focusable in tab order or by clicking*: <https://bugs.webkit.org/show_bug.cgi?id=272584>
 
 ## 7. What it does not do
 

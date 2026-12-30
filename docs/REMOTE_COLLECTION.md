@@ -88,7 +88,7 @@ A link and a QR code with the address written under it, or a file. A link is not
 
 ### 5.2 Browser and phone
 
-Plain HTML controls, one screen for each page of the questionnaire, large targets, the keyboard of numbers for numbers, errors beside the question in words. Measured in Chromium only in D56A; since D56B in the engines of Chromium, Firefox and Safari, on Linux. A **file** is no way for iPhones and iPads, which show a preview that runs nothing ([`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md), section 6); for them the page has to stand on a web server. Before anybody relies on it: Safari on an iPhone, Chrome and Samsung Internet on Android, Firefox, a slow network, a screen reader. The page is in the language of the questionnaire; its own texts in English, Latvian and Russian.
+Plain HTML controls, one screen for each page of the questionnaire, large targets, the keyboard of numbers for numbers, errors beside the question in words. Measured in Chromium only in D56A; since D56B in the engines of Chromium, Firefox and Safari, on Linux, and since 2026-12-30 in Edge, Chromium and Firefox on Windows. A **file** is no way for iPhones and iPads, which show a preview that runs nothing ([`QUESTIONNAIRE_AS_A_FILE.md`](./QUESTIONNAIRE_AS_A_FILE.md), section 6); for them the page has to stand on a web server. Before anybody relies on it: Safari on an iPhone, Chrome and Samsung Internet on Android, Firefox, a slow network, a screen reader. The page is in the language of the questionnaire; its own texts in English, Latvian and Russian.
 
 ### 5.3 Anonymous and pseudonymous participation
 

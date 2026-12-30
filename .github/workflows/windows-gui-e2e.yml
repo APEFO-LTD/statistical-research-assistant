@@ -130,7 +130,7 @@ permissions:
 jobs:
   gui-journeys:
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 135
     env:
       PYTHONUTF8: "1"
       MPLBACKEND: Agg
@@ -172,7 +172,7 @@ jobs:
           "EXE_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
       - name: Researcher journeys on the packaged application
         shell: pwsh
-        timeout-minutes: 75
+        timeout-minutes: 95
         env:
           ONLY: ${{ inputs.only }}
         run: |

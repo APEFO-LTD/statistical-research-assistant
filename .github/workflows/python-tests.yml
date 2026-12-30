@@ -171,13 +171,14 @@ jobs:
     # once, files that cannot be replaced while they are open, and the page in
     # Chromium, Firefox and Microsoft Edge.
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
     env:
       MPLBACKEND: Agg
       PYTHONIOENCODING: utf-8
+      SRA_WAYS: all        # every combination of the page: letters differ from system to system
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
@@ -236,13 +237,14 @@ jobs:
     # The same page on a Mac, in WebKit and Chromium. WebKit is the engine of
     # Safari and not Safari itself; no phone and no person takes part.
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     defaults:
       run:
         shell: bash
     env:
       MPLBACKEND: Agg
       PYTHONIOENCODING: utf-8
+      SRA_WAYS: all        # every combination of the page: letters differ from system to system
     steps:
       - name: Check out repository
         uses: actions/checkout@v5

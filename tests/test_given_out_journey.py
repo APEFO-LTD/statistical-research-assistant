@@ -41,13 +41,6 @@ class GivenOutJourneyTests(unittest.TestCase):
         self.assertGreater(walked[1].facts["page"]["bytes"], 40_000)
         self.assertEqual(store.kept, {}, "the key of the trial is taken away again")
 
-    def test_it_says_that_it_has_not_run_on_windows(self):
-        """To be taken out with the first run in the hosted checks, and then
-        here and in the status document at the same time."""
-        self.assertIn("not run then", e2e.journey_given_out.__doc__)
-        status = (ROOT / "docs" / "product" / "sai" / "IMPLEMENTATION_STATUS.md").read_text(encoding="utf-8")
-        self.assertIn("The journey *given-out* has not run on Windows", status)
-
 
 if __name__ == "__main__":
     unittest.main()

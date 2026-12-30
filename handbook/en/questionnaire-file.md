@@ -47,7 +47,7 @@ After a loss, or on another computer: open the project there, or open and publis
 
 ## Where the file opens
 
-- **On a computer** it is made for an up-to-date Chrome, Edge, Firefox or Safari. Save the file first, then open it. The engines of these browsers were tried on Linux; on Windows and on a Mac it has not been tried yet.
+- **On a computer** it is made for an up-to-date Chrome, Edge, Firefox or Safari. Save the file first, then open it. Automatic tests have filled it in with Edge on Windows and with the engines of Chrome, Firefox and Safari; Safari itself on a Mac has not been tried yet.
 - **On an iPhone or iPad** usually not: a preview appears in which nothing can be answered.
 - **On Android** it depends on the app. Others report that Chrome opens the file and that a simple viewer does not. No real phone was tried.
 - **From an e-mail** not always: some services hold back a web page that comes as an attachment. A shared folder, a course page or a USB stick is safer.

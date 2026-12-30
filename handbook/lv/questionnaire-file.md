@@ -47,7 +47,7 @@ Pēc pazaudēšanas vai citā datorā: atveriet tur projektu vai atveriet un pub
 
 ## Kur fails atveras
 
-- **Datorā** tas ir domāts jaunākajai Chrome, Edge, Firefox vai Safari versijai. Vispirms saglabājiet failu, tad to atveriet. Šo pārlūkprogrammu dzinēji izmēģināti ar Linux; Windows un Mac datorā tas vēl nav izmēģināts.
+- **Datorā** tas ir domāts jaunākajai Chrome, Edge, Firefox vai Safari versijai. Vispirms saglabājiet failu, tad to atveriet. Automātiskās pārbaudēs tas ir aizpildīts pārlūkprogrammā Edge datorā ar Windows, kā arī Chrome, Firefox un Safari dzinējos; pašā Safari Mac datorā tas vēl nav izmēģināts.
 - **iPhone vai iPad ierīcē** parasti neatveras: parādās priekšskatījums, kurā atbildēt nevar.
 - **Android ierīcē** tas atkarīgs no lietotnes. Citi ziņo, ka Chrome failu atver, bet vienkāršs skatītājs ne. Īstā tālrunī tas nav izmēģināts.
 - **No e-pasta** ne vienmēr: daži pakalpojumi aiztur tīmekļa lapu, kas nāk pielikumā. Koplietota mape, kursa lapa vai USB zibatmiņa ir drošāka.

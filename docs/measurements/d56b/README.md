@@ -1,6 +1,6 @@
 # What was tried for D56B and D56B.1
 
-The page for participants, the files and the import (`docs/QUESTIONNAIRE_AS_A_FILE.md`), measured on 2026-12-30 on this project's development computer: Linux, Python 3.12, `cryptography` 50.0.2, node 22. **Every answer is invented.** No hosted check was run: the allowance of GitHub Actions is used up. Nothing here was tried on Windows, on a Mac or on a real phone.
+The page for participants, the files and the import (`docs/QUESTIONNAIRE_AS_A_FILE.md`), measured on 2026-12-30 on this project's development computer: Linux, Python 3.12, `cryptography` 50.0.2, node 22. **Every answer is invented.** Nothing of what is measured here was tried on Windows, on a Mac or on a real phone; what the hosted checks tried there later is in `docs/product/sai/IMPLEMENTATION_STATUS.md`.
 
 | Question | What came out |
 |---|---|

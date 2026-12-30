@@ -633,12 +633,13 @@ class TextTests(unittest.TestCase):
                                    r"Независимый специалист по безопасности это ещё не одобрил")
 
     def test_where_it_opens_says_what_was_tried(self):
-        """An engine on Linux is no Windows computer and no Mac, and what
+        """A test is no person, an engine is not the browser itself, and what
         others report of Android is not our trial (docs D56B.1)."""
         for name, tried, not_tried in (
-                ("qcol.page.where.1", ("on Linux", "ar Linux", "на Linux"),
-                 ("On Windows and on a Mac nobody has tried it yet", "Windows un Mac datorā tas vēl nav izmēģināts",
-                  "На Windows и на Mac это ещё не пробовали")),
+                ("qcol.page.where.1", ("Automatic tests have filled it in with Edge on Windows", "Automātiskās pārbaudēs tas ir aizpildīts pārlūkprogrammā Edge",
+                                       "Автоматические проверки заполняли его в Edge на Windows"),
+                 ("Nobody has tried Safari itself on a Mac yet", "Pašā Safari Mac datorā tas vēl nav izmēģināts",
+                  "В самом Safari на Mac его ещё никто не пробовал")),
                 ("qcol.page.where.2", ("others report", "ziņo citi", "по сообщениям других"),
                  ("no real phone", "Īstā tālrunī", "На настоящем телефоне"))):
             for text, yes, no in zip(collection_text.TEXTS[name], tried, not_tried, strict=True):
@@ -646,7 +647,8 @@ class TextTests(unittest.TestCase):
                 self.assertIn(no, text)
         articles = [(ROOT / "handbook" / language / "questionnaire-file.md").read_text(encoding="utf-8")
                     for language in ("en", "lv", "ru")]
-        for text, said in zip(articles, ("on Linux", "ar Linux", "на Linux"), strict=True):
+        for text, said in zip(articles, ("Safari itself on a Mac has not been tried yet", "pašā Safari Mac datorā tas vēl nav izmēģināts",
+                                         "в самом Safari на Mac его ещё не пробовали"), strict=True):
             self.assertIn(said, text)
 
     def test_nobody_says_that_a_length_tells_nothing(self):

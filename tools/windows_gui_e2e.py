@@ -6452,9 +6452,7 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
     alone. The program takes a file once and refuses a damaged one. After a
     restart it opens the second with the key that Windows kept. Then that key
     is taken away: a changed copy is refused, and the right one brings it back.
-
-    **Written on 2026-12-30 and not run then:** the hosted checks were not
-    available. What it shows is known only after its first run."""
+    First run on 2026-12-30, on ``c400d1f``: passed, packaged and installed."""
     import hashlib
     import random
 

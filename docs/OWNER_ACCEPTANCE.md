@@ -88,7 +88,7 @@ What to look at with a critical eye: whether any sentence claims a cause, whethe
 
 ## A questionnaire as a file for participants (D56B, experimental)
 
-About an hour more, of which a quarter with an iPhone or iPad and an Android phone. **Invented answers only**, also your own. The files 12 to 16 of the same folder are a demonstration: a questionnaire, a key, the page for participants in three languages, 47 files that came back from invented people, and the mail of one of them who takes the answers back. The program for this part has to be newer than preview 191; there is no such installer yet, because the hosted checks that build it wait for the new allowance.
+About an hour more, of which a quarter with an iPhone or iPad and an Android phone. **Invented answers only**, also your own. The files 12 to 16 of the same folder are a demonstration: a questionnaire, a key, the page for participants in three languages, 47 files that came back from invented people, and the mail of one of them who takes the answers back. The program for this part has to be preview 193 or newer.
 
 | # | Do this | You should see |
 |---|---|---|

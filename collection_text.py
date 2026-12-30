@@ -642,13 +642,14 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
                         "Где файл работает, а где нет"),
     "qcol.page.where.1": (
         "It is made for a computer: save it first, then open it in an up-to-date Chrome, Edge, Firefox or "
-        "Safari. We have tried the engines of these browsers on Linux. On Windows and on a Mac nobody has "
-        "tried it yet.",
+        "Safari. Automatic tests have filled it in with Edge on Windows and with the engines of Chrome, "
+        "Firefox and Safari. Nobody has tried Safari itself on a Mac yet.",
         "Tas ir domāts datoram: vispirms saglabājiet, tad atveriet jaunākajā Chrome, Edge, Firefox vai "
-        "Safari versijā. Šo pārlūkprogrammu dzinējus esam izmēģinājuši ar Linux. Windows un Mac datorā tas "
-        "vēl nav izmēģināts.",
+        "Safari versijā. Automātiskās pārbaudēs tas ir aizpildīts pārlūkprogrammā Edge datorā ar Windows, kā "
+        "arī Chrome, Firefox un Safari dzinējos. Pašā Safari Mac datorā tas vēl nav izmēģināts.",
         "Он сделан для компьютера: сначала сохранить, затем открыть в свежей версии Chrome, Edge, Firefox "
-        "или Safari. Движки этих браузеров мы испытали на Linux. На Windows и на Mac это ещё не пробовали."),
+        "или Safari. Автоматические проверки заполняли его в Edge на Windows и в движках Chrome, Firefox и "
+        "Safari. В самом Safari на Mac его ещё никто не пробовал."),
     "qcol.page.where.2": (
         "An iPhone or iPad usually shows only a preview in which nothing can be answered. On Android it "
         "depends on the app: others report that Chrome opens the file and that a simple viewer does not. "
