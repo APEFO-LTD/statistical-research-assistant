@@ -31,8 +31,38 @@ from response_sets import code_text, group_labels
 from variable_rules import looks_like_identifier
 
 WEIGHTS = ("equal", "proportional")
+COPY = 1e-7                     # of its length has to be left of a column: the rule of R's lm
 MAX_CATEGORIES = 12
 SMALL_CATEGORY = 5
+
+
+# ------------------------------------------ can the columns be told apart (docs D56)
+def determined(matrix: np.ndarray) -> int | None:
+    """The first column that the columns before it determine, exactly or but for
+    the rounding of its values, or None. Such a column has no coefficient of its
+    own: it and its copy would get b of millions with opposite signs. The rule
+    does not depend on the units of the columns."""
+    lengths = np.linalg.norm(matrix, axis=0)
+    if (lengths == 0).any():
+        return int(np.argmin(lengths))
+    left = np.abs(np.diag(np.linalg.qr(matrix / lengths, mode="r")))
+    copies = np.flatnonzero(left < COPY)
+    return int(copies[0]) if copies.size else None
+
+
+def refusal(matrix: np.ndarray, names) -> str | None:
+    """Why a model with these columns (the constant first) is not calculated, or
+    None when it can be."""
+    copy = determined(matrix)
+    if copy is not None:
+        return (f"Predictors are perfectly collinear, or so nearly that only rounding tells them "
+                f"apart: {names[copy]}. Remove redundant columns. If the values of one are large "
+                "and differ little, subtract a typical value from it first.")
+    if np.linalg.matrix_rank(matrix) < matrix.shape[1]:
+        largest = names[int(np.abs(matrix).max(axis=0).argmax())]
+        return (f"The values of {largest} are too large next to those of the other predictors to be "
+                "calculated together with them. Use a larger unit, for example millions.")
+    return None
 
 
 @dataclass(frozen=True)
@@ -172,7 +202,7 @@ def build(df: pd.DataFrame, outcome: pd.Series, predictors, factors, *, referenc
             about.append((f"{a} × {b}", "", ""))
         terms.append(Term(f"{a} × {b}", "product", (a, b), tuple(range(first, len(arrays)))))
     matrix = np.column_stack(arrays)
-    if np.linalg.matrix_rank(matrix / np.abs(matrix).max(axis=0).clip(1e-300)) < matrix.shape[1]:
+    if determined(matrix) is not None:
         raise ValueError("The predictors determine one another (for example a category that occurs "
                          "only together with another). Remove one of them.")
     return Design(len(df), frame, matrix, tuple(titles), tuple(about), tuple(terms), stated, known,

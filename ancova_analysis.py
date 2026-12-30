@@ -15,6 +15,7 @@ import pandas as pd
 from scipy import stats
 import statsmodels.api as sm
 
+from model_design import determined
 from posthoc_analysis import holm_adjust
 from variable_rules import looks_like_identifier
 
@@ -155,7 +156,7 @@ def analyze_ancova(
     ]
     full = np.column_stack([additive, *interaction_cols])
 
-    if np.linalg.matrix_rank(full) != full.shape[1]:
+    if np.linalg.matrix_rank(full) != full.shape[1] or determined(full) is not None:
         raise ValueError(
             "Model is rank deficient. Group covariate ranges may have insufficient "
             "variation or covariates may be collinear."

@@ -37,7 +37,9 @@ from group_comparison_reporting import format_group_comparison
 from interpretation_wizard import AnalysisEvidence, build_analysis_evidence
 from logistic_analysis import binary_logistic_regression
 from logistic_charts import make_logistic_chart
-from logistic_reporting import format_logistic_report, logistic_brief, logistic_main
+from logistic_reporting import (
+    format_logistic_report, logistic_brief, logistic_main, odds_cells,
+)
 from omega_analysis import analyze_omega
 from omega_bootstrap import bootstrap_omega
 from omega_charts import make_omega_chart
@@ -882,8 +884,7 @@ def run_logistic(df: pd.DataFrame, outcome: str, predictors: list[str],
             "Odds ratios and 95% confidence intervals",
             ("Variable", "B", "OR", "OR 95% CI", "p"),
             tuple(
-                (c.name, number(c.b, sign="+"), number(c.odds_ratio),
-                 f"[{number(c.or_low)}, {number(c.or_high)}]", apa_p_value(c.p))
+                (c.name, number(c.b, sign="+"), *odds_cells(c), apa_p_value(c.p))
                 for c in result.coefficients
             ),
         )

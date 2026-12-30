@@ -12,6 +12,7 @@ import statsmodels.api as sm
 from scipy import stats
 from statsmodels.stats.diagnostic import het_breuschpagan
 
+from model_design import refusal
 from variable_rules import looks_like_identifier
 
 
@@ -99,8 +100,9 @@ def analyze_regression(
     if any(np.unique(x_raw[:, j]).size < 3 for j in range(p)):
         raise ValueError("Each quantitative predictor needs meaningful variation.")
     x = np.column_stack((np.ones(n), x_raw))
-    if np.linalg.matrix_rank(x) != p + 1:
-        raise ValueError("Predictors are perfectly collinear. Remove redundant columns.")
+    refused = refusal(x, ["Intercept", *predictors])
+    if refused:
+        raise ValueError(refused)
 
     model = sm.OLS(y, x).fit()
     inferred = (

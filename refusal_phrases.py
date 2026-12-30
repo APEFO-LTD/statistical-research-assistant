@@ -3,13 +3,49 @@ with which the methods of docs D55 refuse data that they cannot answer about.
 
 Data only, in the notation and by the rules of :mod:`result_phrases`, which
 reads it. What the page itself asks for first (a role, a level, a choice, a
-confirmation) is not here: those are texts of the interface. The reasons of the
-methods from before D55 are not here either, and stay in English.
+confirmation) is not here: those are texts of the interface. Of the methods from
+before D55 only the reasons that docs D56 wrote anew are here: predictors that
+cannot be told apart, and separated outcomes. Their other reasons stay in English.
 """
 
 from __future__ import annotations
 
 SENTENCES: dict[str, tuple[str, str]] = {
+    # -------------------------------------- every regression model (docs D56)
+    "Predictors are perfectly collinear, or so nearly that only rounding tells them apart: "
+    "{x:terms}.": (
+        "Prediktori ir pilnīgi kolineāri vai gandrīz pilnīgi: tos atšķir tikai noapaļošana ({x}).",
+        "Предикторы полностью коллинеарны или почти полностью: их различает только округление ({x})."),
+    "Remove redundant columns.": (
+        "Izlaidiet lieko mainīgo.", "Уберите лишнюю переменную."),
+    "If the values of one are large and differ little, subtract a typical value from it first.": (
+        "Ja kādam no tiem vērtības ir lielas un maz atšķiras, vispirms atņemiet no tām tipisku vērtību.",
+        "Если у одного из них значения велики и мало различаются, сначала вычтите из них типичное "
+        "значение."),
+    "(A category that occurs only together with another is such a column too.)": (
+        "(Tā ir arī tad, ja kāda kategorija ir sastopama tikai kopā ar citu.)",
+        "(Так бывает и тогда, когда одна категория встречается только вместе с другой.)"),
+    "The values of {x:terms} are too large next to those of the other predictors to be calculated "
+    "together with them.": (
+        "Mainīgā {x} vērtības ir pārāk lielas salīdzinājumā ar pārējiem prediktoriem, lai tos varētu "
+        "aprēķināt kopā.",
+        "Значения {x} слишком велики рядом с остальными предикторами, чтобы вычислить их вместе."),
+    "Use a larger unit, for example millions.": (
+        "Izmantojiet lielāku mērvienību, piemēram, miljonus.",
+        "Возьмите более крупную единицу, например миллионы."),
+    "The equation of {y:terms} ({x:terms}) cannot be calculated.": (
+        "Mainīgā {y} vienādojumu ({x}) nevar aprēķināt.",
+        "Уравнение для {y} ({x}) вычислить нельзя."),
+    "Perfect separation: a predictor completely distinguishes the outcome classes ({x:terms}).": (
+        "Pilnīga separācija: prediktors pilnībā nošķir iznākuma klases ({x}).",
+        "Полное разделение: предиктор полностью разделяет классы исхода ({x})."),
+    "Quasi-complete separation: predictors split people with the event from those without it "
+    "({x:terms}).": (
+        "Gandrīz pilnīga separācija: prediktori nošķir cilvēkus ar notikumu no cilvēkiem bez tā ({x}).",
+        "Почти полное разделение: предикторы отделяют людей с событием от людей без него ({x})."),
+    "Standard logistic MLE is not reliable.": (
+        "Parastais loģistiskās regresijas novērtējums tad nav ticams.",
+        "Обычная оценка логистической регрессии тогда ненадёжна."),
     # ------------------------------------------------------------- the values
     "{x} holds text, not numbers.": (
         "Mainīgajā {x} ir teksts, nevis skaitļi.", "В переменной {x} текст, а не числа."),

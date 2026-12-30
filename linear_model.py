@@ -38,6 +38,7 @@ from scipy import stats
 import statsmodels.api as sm
 from statsmodels.stats.diagnostic import het_breuschpagan
 
+from model_design import refusal
 from stat_results import Quantity, StructuredResult, Table, _provenance
 from variable_rules import looks_like_identifier
 
@@ -324,9 +325,10 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
     if n < needed:
         raise ValueError(f"Not enough complete cases: {n}; this model with {p - 1} columns "
                          f"needs at least {needed}.")
-    if np.linalg.matrix_rank(matrix) < p:
-        raise ValueError("The model's columns are perfectly collinear (for example a category "
-                         "that occurs only together with another); remove a redundant term.")
+    refused = refusal(matrix, ["Constant", *(c.label for c in columns)])
+    if refused:
+        raise ValueError(f"{refused} (A category that occurs only together with another is such a "
+                         "column too.)")
     model = sm.OLS(y, matrix).fit()
     inferred = model.get_robustcov_results(cov_type="HC3", use_t=True) if spec.hc3 else model
     params = np.asarray(inferred.params, dtype=float)

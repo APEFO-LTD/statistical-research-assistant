@@ -85,7 +85,9 @@ from repeated_analysis import analyze_repeated
 from repeated_reporting import repeated_main, repeated_brief, format_repeated_report
 from repeated_charts import make_repeated_chart
 from logistic_analysis import binary_logistic_regression
-from logistic_reporting import logistic_main, logistic_brief, format_logistic_report
+from logistic_reporting import (
+    format_logistic_report, logistic_brief, logistic_main, odds_cells,
+)
 from logistic_charts import make_logistic_chart
 from ancova_analysis import analyze_ancova
 from ancova_reporting import ancova_main, ancova_brief, format_ancova_report
@@ -2730,10 +2732,7 @@ async def main(page: ft.Page, startup=None, *, interface: str | None = None,
                         ft.DataRow(cells=[
                             ft.DataCell(ft.Text(c.name)),
                             ft.DataCell(ft.Text(f"{c.b:+.3f}")),
-                            ft.DataCell(ft.Text(f"{c.odds_ratio:.3f}")),
-                            ft.DataCell(ft.Text(
-                                f"[{c.or_low:.3f}, {c.or_high:.3f}]"
-                            )),
+                            *(ft.DataCell(ft.Text(text)) for text in odds_cells(c)),
                             ft.DataCell(ft.Text(apa_p_value(c.p))),
                         ])
                         for c in result.coefficients

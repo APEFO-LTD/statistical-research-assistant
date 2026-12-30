@@ -62,6 +62,7 @@ from scipy import stats
 import statsmodels.api as sm
 from statsmodels.stats.diagnostic import het_breuschpagan
 
+from model_design import refusal
 from process_text import t as _t
 from stat_results import Quantity, StructuredResult, Table, _provenance
 from variable_rules import looks_like_identifier
@@ -514,10 +515,11 @@ def _fit_equation(spec: ProcessSpec, design: _Design, key: str, terms: list[str]
     outcome_key = _outcome_key(spec, key)
     y = design.outcome(outcome_key)
     X = design.matrix(terms)
-    if np.linalg.matrix_rank(X) < X.shape[1]:
-        names = ", ".join(_term_name(spec, t) for t in terms)
-        raise ValueError(f"The predictors of the {_term_name(spec, outcome_key)} equation "
-                         f"({names}) are perfectly collinear; remove a redundant variable.")
+    names = [_term_name(spec, t) for t in terms]
+    refused = refusal(X, ["Constant", *names])
+    if refused:
+        raise ValueError(f"The equation of {_term_name(spec, outcome_key)} ({', '.join(names)}) "
+                         f"cannot be calculated. {refused}")
     model = sm.OLS(y, X).fit()
     inferred = model.get_robustcov_results(cov_type="HC3", use_t=True) if spec.hc3 else model
     params = np.asarray(inferred.params, dtype=float)

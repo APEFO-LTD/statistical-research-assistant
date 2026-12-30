@@ -32,6 +32,13 @@ def logistic_brief(result) -> str:
     )
 
 
+def odds_cells(coef) -> tuple[str, str]:
+    """The odds ratio and its interval, or dashes where it says nothing."""
+    if coef.odds_ratio is None:
+        return "—", "—"
+    return number(coef.odds_ratio), f"[{number(coef.or_low)}, {number(coef.or_high)}]"
+
+
 def format_logistic_report(result) -> str:
     lines = [
         "APA 7-style binary logistic regression (researcher review required)",
@@ -51,8 +58,7 @@ def format_logistic_report(result) -> str:
         lines.append(
             f"{coef.name} | {number(coef.b)} | {number(coef.se)} | "
             f"{coef.z:.2f} | {apa_p_value(coef.p)} | "
-            f"{number(coef.odds_ratio)} | "
-            f"[{number(coef.or_low)}, {number(coef.or_high)}]"
+            + " | ".join(odds_cells(coef))
         )
     lines += [
         "",
