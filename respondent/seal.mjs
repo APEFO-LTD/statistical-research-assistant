@@ -77,7 +77,7 @@ export function fromText(text) {
   return Uint8Array.from(binary, (one) => one.charCodeAt(0));
 }
 
-const FULL = 2048;                              // a length says nothing about the answers
+const FULL = 2048;                              // steps, so that a length tells less; a long text still shows
 export const newIdentifier = () =>
   [...crypto.getRandomValues(new Uint8Array(16))].map((one) => one.toString(16).padStart(2, "0")).join("");
 

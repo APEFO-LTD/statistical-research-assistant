@@ -48,6 +48,19 @@ LIMIT = 150                                                # seconds for one eng
 GIVEN = {"consent": True, "programme": "Something else", "other": "Datu zinātne 😀", "works": "Yes", "hours": 25.5,
          "tired": "Long days\nand short nights; =1+1", "sources": ["University library", "Open-access journals"],
          "calm_1": 4, "calm_2": "DK", "calm_3": 2, "examined": "2026-12-18", "sure": 6}
+# Everything as long as a questionnaire may have it, with a word that has no place to break.
+WORD = "Elektroencefalogrāfijasizmeklējuma"
+LONG = [
+    {"key": "one", "prompt": (WORD + " " + "a question that goes on for several lines, " * 7)[:300], "kind": "single_choice",
+     "required": True, "options": [(WORD * 4)[:120], ("An answer that explains itself at length, " * 3)[:119], "No"],
+     "section": WORD * 2, "page_title": WORD * 2},
+    {"key": "many", "prompt": WORD * 4, "kind": "multiple_choice", "options": [WORD * 3, "b " * 60, "None"],
+     "none_option": "None"},
+    {"key": "scale", "prompt": "How often?", "kind": "rating_scale", "page": 2, "missing_options": {"DK": WORD * 2},
+     "value_labels": {str(code): f"{WORD * 2} {code}" for code in range(11)}},
+    {"key": "text", "prompt": WORD * 3, "kind": "long_text", "page": 2},
+    {"key": "count", "prompt": WORD * 3, "kind": "number", "page": 2}]
+LONG_GIVEN = {"one": LONG[0]["options"][0], "many": [WORD * 3], "scale": 10, "text": WORD * 20, "count": 123456789.25}
 HOSTILE = "</script><script>window.attacked=1</script><img src=x onerror=\"window.attacked=1\">"
 
 
@@ -199,6 +212,9 @@ class Walk:
         self.root, self.studies, self.people, r = Path(folder.name), {}, [], random.Random(20261230)
         for language, view in (("en", "desktop"), ("lv", "phone"), ("ru", "small")):
             self.add(f"all_{language}", cases.every_kind(), GIVEN, language, view, looked=True)
+        for language, view in (("lv", "small"), ("ru", "phone")):
+            self.add(f"long_{language}", LONG, LONG_GIVEN, language, view, looked=True, title=WORD + " " + "Long title " * 5,
+                     description=f"{WORD * 4}. " + "A long description of the study. " * 30, returns=f"{WORD * 3}@example.org")
         for number in range(RANDOM):
             questions = cases.questionnaire(r, 10)
             self.add(f"random_{number}", questions, cases.person(r, questions), form.LANGUAGES[number % 3],
@@ -332,6 +348,12 @@ class InABrowser:
                 self.assertLessEqual(look["wide"], 0, f"{one['study']}, screen {screen}")
                 self.assertFalse(look["axe"], f"{one['study']}, screen {screen}: {look['axe']}")
 
+    def test_the_longest_words_wrap(self):
+        """In Latvian on the narrowest screen, in Russian on a phone."""
+        for one, back in zip(self.walk.people, self.told["people"], strict=True):
+            if one["study"].startswith("long_"):
+                self.assertEqual([look["wide"] for look in back["looks"]], [0] * 5, one["study"])
+
     def test_what_is_missing_is_said_at_its_place(self):
         words = form.texts("en")
         out = self.scene("mistakes")
@@ -408,6 +430,11 @@ class InABrowser:
     def test_the_end_gives_one_file_in_every_way(self):
         out = self.scene("ending")
         name, content = out["first"]
+        words = form.texts("en")
+        # Saved is not the same as given back, and the page says so first.
+        self.assertEqual((out["title"], out["not_sent"], out["order"]),
+                         (words["done.title"], words["done.not_sent"], ["not-sent", "how"]))
+        self.assertIn("has sent nothing", out["not_sent"])
         self.assertEqual(out["again"], [name, content])
         self.assertEqual(out["shared"], [name, "text/plain", content])
         self.assertEqual(out["text"], content)

@@ -92,6 +92,7 @@ dd { grid-column: 1; color: var(--ink); white-space: pre-line; }
 dd.none { color: var(--muted); font-style: italic; }
 dd.change { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .file { display: inline-block; margin-bottom: 1.25rem; padding: .6rem .9rem; background: var(--quiet); border-radius: 6px; font: 1rem/1.4 ui-monospace, Consolas, Menlo, monospace; color: var(--ink); }
+.not-sent { margin-bottom: 1.25rem; padding-left: 1rem; border-left: 4px solid var(--navy); color: var(--ink); }
 .said { min-height: 1.6rem; margin: .75rem 0; color: var(--navy); font-weight: 600; }
 details { margin: 1rem 0 1.5rem; }
 summary { cursor: pointer; color: var(--navy); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; }

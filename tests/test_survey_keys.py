@@ -149,10 +149,12 @@ class CopyTests(unittest.TestCase):
         return caught.exception.reason
 
     def test_the_copy_gives_the_key_back(self):
-        self.assertTrue(keys.fits(keys.unlock(self.locked, PASSWORD), keys.public_text(self.key)))
+        opened = keys.unlock(self.locked, PASSWORD)
+        self.assertTrue(keys.fits(opened.key, keys.public_text(self.key)))
+        self.assertEqual((opened.collection, opened.about), (COLLECTION, {}))
         # The same letters, composed in another way by another keyboard.
         self.assertNotEqual(unicodedata.normalize("NFD", PASSWORD), PASSWORD)
-        self.assertTrue(keys.fits(keys.unlock(self.locked, unicodedata.normalize("NFD", PASSWORD)),
+        self.assertTrue(keys.fits(keys.unlock(self.locked, unicodedata.normalize("NFD", PASSWORD)).key,
                                   keys.public_text(self.key)))
 
     def test_a_wrong_password_does_not(self):
@@ -191,13 +193,29 @@ class CopyTests(unittest.TestCase):
 
     def test_a_copy_that_other_software_made(self):
         made = json.loads((FIXTURES / "key_copy_by_jose.json").read_text(encoding="utf-8"))
-        self.assertEqual(keys._scalar(keys.unlock(made["locked"], made["password"])), made["d"])
+        self.assertEqual(keys._scalar(keys.unlock(made["locked"], made["password"]).key), made["d"])
+
+    def test_a_whole_copy_of_format_2_that_other_software_made(self):
+        """With all that stands beside the key in the locked part (docs D56B.1)."""
+        import survey_collection as sc
+
+        made = json.loads((FIXTURES / "key_copy_2_by_jose.json").read_text(encoding="utf-8"))
+        copy = sc.read_copy(json.dumps(made["file"]).encode())
+        self.assertEqual((keys._scalar(copy.open(made["password"])), copy.protected), (made["d"], True))
+        made["file"]["collection"]["created_on"] = "2026-12-30"
+        with self.assertRaises(keys.KeyProblem) as caught:
+            sc.read_copy(json.dumps(made["file"]).encode()).open(made["password"])
+        self.assertEqual(caught.exception.reason, "changed")
 
     @unittest.skipUnless(NODE, "node is not installed")
     def test_another_program_opens_the_copy(self):
-        jwk, = page(opened=[{"locked": self.locked, "password": PASSWORD}])["opened"]
-        self.assertEqual((jwk["kty"], jwk["crv"], jwk["kid"], jwk["d"]),
-                         ("EC", "P-256", COLLECTION, keys._scalar(self.key)))
+        about = {"format": "sayviq-key", "format_version": 2, "title": "Miers pirms eksāmena"}
+        whole = keys.lock(self.key, PASSWORD, COLLECTION, about)
+        jwk, inside = page(opened=[{"locked": one, "password": PASSWORD} for one in (self.locked, whole)])["opened"]
+        for key in (jwk, inside.pop("key")):
+            self.assertEqual((key["kty"], key["crv"], key["kid"], key["d"]),
+                             ("EC", "P-256", COLLECTION, keys._scalar(self.key)))
+        self.assertEqual(inside, about)
 
 
 class StoreTests(unittest.TestCase):

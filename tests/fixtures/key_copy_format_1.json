@@ -1,0 +1,19 @@
+{
+ "format": "sayviq-key",
+ "format_version": 1,
+ "made_with": "demonstration",
+ "title": "Calm before an examination (an invented study)",
+ "collection": {
+  "format": "sayviq-collection",
+  "format_version": 1,
+  "id": "d7443dfc8e072ed10b113d494d55bf41",
+  "questionnaire": {
+   "identity": "14c4423a9a44dd7fc1a395fec16da944",
+   "version": 1,
+   "fingerprint": "853aa6ea1f633c7524b4d5ac88d03334bc4a3b4694668d142d8522cfac72a9e8"
+  },
+  "created_on": "2026-12-01",
+  "public_key": "BLTpK7aeKp16ziYDxIjUASpqVwpLfMMYGsUghtsVW0tXh3ayAvBxlZ9B_CdJSRv2VNRG_V8rQ2em6UhRGwQpwtw"
+ },
+ "key": "eyJhbGciOiJQQkVTMi1IUzUxMitBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoiZDc0NDNkZmM4ZTA3MmVkMTBiMTEzZDQ5NGQ1NWJmNDEiLCJjdHkiOiJqd2sranNvbiIsInAycyI6ImVjeW8wVDhKTlJ3ZGNlMEZoeDZaNHciLCJwMmMiOjYwMDAwMH0.DR01-s70fxKhtud6z72sKQl2Wd9sz-HzlYrMxBzABWpdOkOpTaFEXA.5hQG_PAquWWy-8KB.8mZ4L7ZAaz5DAc-hgr5ESgzTfwVE4_yITkNFahNxnDekTW3D7BTa0W8NDwGOCr_iTs-GnxXTGxLXSHX4zmMcvo-STWBzn1Y_2KbrKhafBWVRlL2---TOZfU-Cxq6bYLl8l9sgyor7IGjqhEuFVt7OuZj4IEdpyS-xzKh9hyCyRFCixE9wc1gusKKxbL6hYQSEkeWflyPbvGieZP9I3CagaqY55fp5I2Eih98ssEWR1KC1yI880-4V6a9elMYuUug1ep0V7krjJfdKseJsIsqPaPtQbsrwMm4aSBFyk9eWzj4jvR00A.BBNxJiq-kPAe377sVpDrWA"
+}

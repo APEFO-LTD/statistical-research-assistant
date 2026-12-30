@@ -1706,7 +1706,8 @@ class QuestionnairesPage:
                                data="q-publish-confirm", autofocus=True)]))
 
     def _publish(self, e=None):
-        from survey_storage import create_survey, next_version
+        import questionnaire_file
+        from survey_storage import create_survey
 
         try:
             self.app.page.pop_dialog()
@@ -1714,9 +1715,10 @@ class QuestionnairesPage:
             pass
         root, family = self.app.survey_root, self.about.get("family")
         about = {name: self.about[name] for name in KEPT if self.about.get(name)}
-        if family:
-            about |= {"family": family, "version": next_version(root, family)}
         try:
+            if family:
+                about |= {"family": family, "version": questionnaire_file.number(
+                    root, self.title, self.description, self.draft, self.about)}
             survey = create_survey(root, self.title, self.description, self.draft, about=about)
         except (ValueError, OSError) as error:
             self.feedback = (self.app.t("q.invalid", error=error), "danger")
@@ -1784,7 +1786,9 @@ class QuestionnairesPage:
         facts = [ui.t("q.version", number=survey.version),
                  count_text(ui.language, len(survey.questions), "questions"),
                  ui.t("q.collected", count=count)]
-        if survey.about.get("published_at"):
+        if survey.about.get("restored"):
+            facts.insert(1, ui.t("q.restored_on", date=survey.about["restored"].get("on", "")))
+        elif survey.about.get("published_at"):
             facts.insert(1, ui.t("q.published_on", date=_when(survey.about["published_at"])))
         # The icon stands beside the title: under it, it would wrap onto a line of its own.
         head = ft.Row([

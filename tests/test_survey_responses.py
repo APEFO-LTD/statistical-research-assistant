@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import random
-import shutil
 import sqlite3
 import sys
 import tempfile
@@ -76,7 +75,8 @@ class TakenTests(Study):
         kept = json.loads(answers)
         self.assertEqual({k: v for k, v in kept.items() if v is not None}, {**GIVEN, "consent": 1})
         self.assertEqual(sc.origins(self.root, self.survey.survey_id), {name: {
-            "came": "file", "collection": self.collection.id, "day": TODAY, "imported_on": TODAY, "page": 1}})
+            "came": "file", "collection": self.collection.id, "day": TODAY, "imported_on": TODAY, "page": 1,
+            "questionnaire": self.collection.questionnaire}})
         self.assertEqual(sc.imports(self.root, self.survey.survey_id), [{
             "collection": self.collection.id, "on": TODAY, "received": 1, "taken": 1, "known": 0, "twice": 0,
             "refused": {}}])
@@ -173,7 +173,8 @@ class RefusedTests(Study):
         self.assertEqual(self.refusal(self.text(key=keys.public_text(keys.new_key())))[0], "sealed")
         self.assertEqual(self.refusal(self.text(bound=keys.info(self.collection.id, "0" * 64)))[0], "sealed")
         self.assertEqual(self.refusal(self.text(bound=b""))[0], "sealed")
-        self.assertEqual(self.refusal(self.text(), key_of=lambda _: keys.new_key())[0], "sealed")
+        # When the key here is the wrong one, the file is not to blame (docs D56B.1).
+        self.assertEqual(self.refusal(self.text(), key_of=lambda _: keys.new_key())[0], "no_key")
         self.assertEqual(self.refusal(self.text(), key_of=lambda _: None)[0], "no_key")
 
     def test_another_version_and_another_questionnaire(self):
@@ -293,26 +294,6 @@ class CollectionTests(Study):
         made, _ = sc.create(self.root, old)
         self.assertEqual((made.identity, made.version), (old.survey_id, 1))
 
-    def test_the_copy_brings_it_back_on_another_computer(self):
-        file = self.root / "copy.key.json"
-        sc.write_copy(file, sc.copy_data(self.collection, self.key, self.PASSWORD, self.survey.title, "SAYVIQ"))
-        self.assertNotIn(keys._scalar(self.key), file.read_text(encoding="utf-8"))
-        with tempfile.TemporaryDirectory() as other:
-            # There the questionnaire came as a file and was published again: version 1, another number.
-            there = ss.create_survey(other, self.survey.title, self.survey.description, list(self.survey.questions))
-            copy = sc.read_copy(file)
-            self.assertEqual(copy.title, self.survey.title)
-            key = copy.open(self.PASSWORD)
-            attached = sc.attach(other, there, copy)
-            self.assertEqual((attached.id, attached.ready), (self.collection.id, True))
-            self.assertEqual(sc.attach(other, there, copy).id, attached.id)
-            report = sr.examine(other, there, [("a", self.text())], key_of=lambda _: key)
-            self.assertEqual(sr.take(other, there, report)["taken"], 1)
-            changed = ss.create_survey(other, self.survey.title + "!", "", list(self.survey.questions))
-            with self.assertRaises(sc.CollectionError) as caught:
-                sc.attach(other, changed, copy)
-            self.assertEqual(caught.exception.reason, "other_content")
-
     def test_a_copy_that_does_not_fit_or_is_damaged(self):
         data = sc.copy_data(self.collection, self.key, self.PASSWORD, "x")
         for password in ("wrong password", ""):
@@ -323,8 +304,8 @@ class CollectionTests(Study):
         mixed = {**data, "collection": stranger.definition()}
         with self.assertRaises(keys.KeyProblem) as caught:
             sc.read_copy(json.dumps(mixed).encode()).open(self.PASSWORD)
-        self.assertEqual(caught.exception.reason, "other")
-        for wrong, reason in (({"format": "x"}, "copy"), ({"format_version": 2}, "newer"), ({"key": 5}, "copy"),
+        self.assertEqual(caught.exception.reason, "changed")
+        for wrong, reason in (({"format": "x"}, "copy"), ({"format_version": 3}, "newer"), ({"format_version": 0}, "copy"), ({"key": 5}, "copy"),
                               ({"collection": {}}, "copy"), ({"collection": None}, "copy")):
             with self.assertRaises(keys.KeyProblem, msg=str(wrong)) as caught:
                 sc.read_copy(json.dumps({**data, **wrong}).encode())

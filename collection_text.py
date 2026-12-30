@@ -34,9 +34,10 @@ PAGE: dict[str, tuple[str, str, str]] = {
         "В конце ваши ответы шифруются и сохраняются в файл. Открыть его можно только ключом "
         "исследователя."),
     "rp.start.back": (
-        "You give this file back. The last page says how.",
-        "Šo failu jūs atdodat atpakaļ. Kā to izdarīt, būs rakstīts pēdējā lapā.",
-        "Этот файл вы передаёте обратно. Как это сделать, написано на последней странице."),
+        "Nothing is sent by itself: you give this file back. The last page says how.",
+        "Nekas netiek nosūtīts pats: šo failu atdodat jūs. Kā to izdarīt, būs rakstīts pēdējā lapā.",
+        "Само ничего не отправляется: этот файл передаёте вы. Как это сделать, написано на последней "
+        "странице."),
     "rp.start.keep": (
         "If you close the page before the end, your answers are lost: the browser keeps nothing.",
         "Ja aizvērsiet lapu pirms beigām, atbildes pazudīs: pārlūkprogramma neko neglabā.",
@@ -115,8 +116,15 @@ PAGE: dict[str, tuple[str, str, str]] = {
         "Ответы не удалось зашифровать, файл не сохранён ({reason}). Они всё ещё на этой странице: "
         "попробуйте ещё раз или сообщите исследователю."),
     # --------------------------------------------------------------------- the file
-    "rp.done.title": ("Your answers are in this file", "Jūsu atbildes ir šajā failā",
-                      "Ваши ответы в этом файле"),
+    "rp.done.title": ("One more step: give this file back", "Vēl viens solis: atdodiet šo failu",
+                      "Ещё один шаг: передайте этот файл"),
+    "rp.done.not_sent": (
+        "Your answers are in it, encrypted. This page has sent nothing: the researcher has your answers only "
+        "when you have given back the file.",
+        "Tajā ir jūsu atbildes, šifrētas. Šī lapa neko nav nosūtījusi: pētnieks saņems jūsu atbildes tikai "
+        "tad, kad būsiet atdevuši failu.",
+        "В нём ваши ответы, зашифрованные. Эта страница ничего не отправила: ответы попадут к исследователю, "
+        "только когда вы передадите файл."),
     "rp.done.find": (
         "Find the file on this device. It is usually among the downloads. If it is not there, use one of "
         "the ways below.",
@@ -201,6 +209,8 @@ PAGE: dict[str, tuple[str, str, str]] = {
 }
 
 PROGRAM: dict[str, tuple[str, str, str]] = {
+    "q.restored_on": ("put back from the copy of its key on {date}", "atjaunota no atslēgas kopijas {date}",
+                      "возвращена по копии ключа {date}"),
     "qcol.open": ("Give out as a file…", "Izsniegt kā failu…", "Раздать файлом…"),
     "qcol.open_tip": (
         "Participants answer in a browser, without this program, and give an encrypted file back. "
@@ -216,15 +226,15 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
                           "Izmēģināšanai, tikai ar izdomātām atbildēm",
                           "Для пробы, только с вымышленными ответами"),
     "qcol.notice": (
-        "Nobody independent has checked the security yet, and no lawyer has looked at it. The page "
-        "for participants says so too. This is no online survey: you pass the file on yourself, and "
-        "every participant gives an encrypted file back.",
-        "Drošību vēl nav pārbaudījis neviens neatkarīgs speciālists, un jurists to nav skatījis. To "
-        "saka arī dalībnieku lapa. Tā nav tiešsaistes aptauja: failu dalībniekiem nododat jūs, un "
-        "katrs dalībnieks atdod šifrētu failu.",
-        "Безопасность ещё не проверял никто независимый, и юрист этого не видел. Об этом сказано и на "
-        "странице для участников. Это не онлайн-опрос: файл вы передаёте сами, а каждый участник "
-        "возвращает зашифрованный файл."),
+        "No independent security specialist has approved it yet, and no lawyer has looked at it. The "
+        "page for participants says that it is a trial. This is no online survey: you pass the file on "
+        "yourself, and every participant gives an encrypted file back.",
+        "Neatkarīgs drošības speciālists to vēl nav apstiprinājis, un jurists to nav skatījis. "
+        "Dalībnieku lapā ir teikts, ka tas ir izmēģinājums. Tā nav tiešsaistes aptauja: failu "
+        "dalībniekiem nododat jūs, un katrs dalībnieks atdod šifrētu failu.",
+        "Независимый специалист по безопасности это ещё не одобрил, и юрист этого не видел. На странице "
+        "для участников сказано, что это проба. Это не онлайн-опрос: файл вы передаёте сами, а каждый "
+        "участник возвращает зашифрованный файл."),
     "qcol.how": ("{here} typed here, {files} from files", "šeit ievadītas: {here}, no failiem: {files}",
                  "внесено здесь: {here}, из файлов: {files}"),
     "qcol.fact.questionnaire": ("Questionnaire", "Anketa", "Анкета"),
@@ -287,11 +297,43 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
                             "Копия лежит в другом месте…"),
     "qcol.key.start_again": ("Drop this key and start again", "Atteikties no šīs atslēgas un sākt no jauna",
                              "Отказаться от этого ключа и начать заново"),
-    "qcol.key.checked": ("The copy opens, and its key fits.", "Kopija atveras, un tās atslēga der.",
-                         "Копия открывается, и её ключ подходит."),
-    "qcol.key.done": ("The key is on this computer. Its copy was checked on {day}.",
-                      "Atslēga ir šajā datorā. Tās kopija pārbaudīta {day}.",
-                      "Ключ на этом компьютере. Его копия проверена {day}."),
+    "qcol.key.checked": ("The copy opens, and its key fits. Nothing else was changed.",
+                         "Kopija atveras, un tās atslēga der. Nekas cits netika mainīts.",
+                         "Копия открывается, и её ключ подходит. Больше ничего не изменилось."),
+    "qcol.key.done": ("The key is on this computer. A copy of it was opened and tried on {day}.",
+                      "Atslēga ir šajā datorā. Tās kopija atvērta un izmēģināta {day}.",
+                      "Ключ на этом компьютере. Его копию открыли и испытали {day}."),
+    "qcol.key.copy_again": ("Save another copy…", "Saglabāt vēl vienu kopiju…", "Сохранить ещё одну копию…"),
+    "qcol.key.copy_again_tip": (
+        "A new file with a password of its own, for when the first copy or its password is lost and the "
+        "key is still here.",
+        "Jauns fails ar savu paroli, ja pirmā kopija vai tās parole ir pazudusi, bet atslēga vēl ir šeit.",
+        "Новый файл со своим паролем на случай, если первая копия или её пароль потеряны, а ключ ещё "
+        "здесь."),
+    "qcol.key.waits": (
+        "The copy that was saved on {day} has not been opened yet. Check it now: until then only the "
+        "older copy is known to work.",
+        "Kopija, kas saglabāta {day}, vēl nav atvērta. Pārbaudiet to tagad: līdz tam zināms tikai tas, ka "
+        "darbojas vecākā kopija.",
+        "Копию, сохранённую {day}, ещё не открывали. Проверьте её сейчас: до этого известно только, что "
+        "работает прежняя копия."),
+    "qcol.key.unprotected": (
+        "The copy that was opened here comes from an early trial version. Its password protects the key, "
+        "but not what the file says of the questionnaire. Save another copy: in it everything is protected.",
+        "Šeit atvērtā kopija nāk no agras izmēģinājuma versijas. Tās parole aizsargā atslēgu, bet ne to, ko "
+        "fails saka par anketu. Saglabājiet vēl vienu kopiju: tajā ir aizsargāts viss.",
+        "Открытая здесь копия сделана ранней пробной версией. Её пароль защищает ключ, но не то, что файл "
+        "говорит об анкете. Сохраните ещё одну копию: в ней защищено всё."),
+    "qcol.key.misplaced": (
+        "A trial version put a key under the wrong version of this questionnaire: its participants "
+        "answered version {version}. No more answers are taken for it here. Open the copy of that key to "
+        "put version {version} back.",
+        "Izmēģinājuma versija novietoja atslēgu pie nepareizas šīs anketas versijas: tās dalībnieki "
+        "atbildēja uz {version}. versiju. Atbildes tai šeit vairs netiek pieņemtas. Atveriet šīs atslēgas "
+        "kopiju, lai atjaunotu {version}. versiju.",
+        "Пробная версия поместила ключ не к той версии этой анкеты: её участники отвечали на версию "
+        "{version}. Ответы для него здесь больше не принимаются. Откройте копию этого ключа, чтобы вернуть "
+        "версию {version}."),
     "qcol.key.not_kept": (
         "This computer has no protected place for keys: open the copy each time before you import. "
         "It was checked on {day}.",
@@ -305,7 +347,6 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "Ключа на этом компьютере нет. Чтобы прочитать ответы, откройте его копию."),
     "qcol.key.open": ("Open the copy", "Atvērt kopiju", "Открыть копию"),
     "qcol.key.open_password": ("Password of the copy", "Kopijas parole", "Пароль копии"),
-    "qcol.key.opened": ("The key is open.", "Atslēga ir atvērta.", "Ключ открыт."),
     "qcol.key.error.copy": ("This is no copy of a key, or it is damaged.",
                             "Tā nav atslēgas kopija, vai arī tā ir bojāta.",
                             "Это не копия ключа, или она повреждена."),
@@ -314,10 +355,93 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
                              "Эту копию создала более новая версия программы."),
     "qcol.key.error.password": ("This password does not open the copy.", "Ar šo paroli kopija neatveras.",
                                 "Этот пароль не открывает копию."),
-    "qcol.key.error.other": (
-        "This copy holds another key. It does not open the answers to this questionnaire.",
-        "Šajā kopijā ir cita atslēga. Tā neatver šīs anketas atbildes.",
-        "В этой копии другой ключ. Ответы на эту анкету он не открывает."),
+    "qcol.key.error.changed": (
+        "This file was changed after it was saved: what it says of the key is not what was protected with "
+        "it. Nothing was taken from it. Use an unchanged copy.",
+        "Šis fails pēc saglabāšanas ir mainīts: tas, ko tas saka par atslēgu, nesakrīt ar to, kas "
+        "aizsargāts kopā ar to. Nekas no tā netika ņemts. Izmantojiet nemainītu kopiju.",
+        "Этот файл изменили после сохранения: то, что в нём сказано о ключе, не совпадает с тем, что было "
+        "защищено вместе с ним. Из него ничего не взято. Используйте неизменённую копию."),
+    "qcol.key.error.other_key": (
+        "This copy holds another key than the one that the participants’ file was made with. It does not "
+        "open their answers. Nothing was changed: the key that is here stays.",
+        "Šajā kopijā ir cita atslēga, nevis tā, ar kuru veidots dalībnieku fails. Tā neatver viņu atbildes. "
+        "Nekas netika mainīts: atslēga, kas ir šeit, paliek.",
+        "В этой копии не тот ключ, с которым сделан файл для участников. Их ответы он не открывает. Ничего "
+        "не изменилось: ключ, который есть здесь, остаётся."),
+    "qcol.key.error.conflict": (
+        "This copy names another questionnaire, version or day for this key than this computer knows. "
+        "Nothing was changed.",
+        "Šī kopija šai atslēgai nosauc citu anketu, versiju vai dienu, nekā zina šis dators. Nekas netika "
+        "mainīts.",
+        "Эта копия называет для этого ключа другую анкету, версию или день, чем известно этому компьютеру. "
+        "Ничего не изменилось."),
+    "qcol.key.misplaced_back": (
+        "A trial version put a key under the wrong version of this questionnaire: its participants "
+        "answered version {version}, which is here too. Their answers are imported there.",
+        "Izmēģinājuma versija novietoja atslēgu pie nepareizas šīs anketas versijas: tās dalībnieki "
+        "atbildēja uz {version}. versiju, kas arī ir šeit. Viņu atbildes importē tur.",
+        "Пробная версия поместила ключ не к той версии этой анкеты: её участники отвечали на версию "
+        "{version}, которая тоже есть здесь. Их ответы импортируют там."),
+    "qcol.key.misplaced_count": (
+        "Responses to version {version} in this table: {count}. The program neither moves nor deletes them. "
+        "Import their files in version {version}, and use that table for the analysis.",
+        "Atbildes uz {version}. versiju šajā tabulā: {count}. Programma tās nepārvieto un nedzēš. "
+        "Importējiet to failus {version}. versijā un analīzei izmantojiet to tabulu.",
+        "Ответов на версию {version} в этой таблице: {count}. Программа их не переносит и не удаляет. "
+        "Импортируйте их файлы в версии {version} и для анализа берите ту таблицу."),
+    # What an opened copy can do here, when it is not simply the key of this version.
+    "qcol.recover.title": ("Before this copy is used", "Pirms šo kopiju lieto",
+                           "Прежде чем использовать эту копию"),
+    "qcol.recover.copy": ("The copy belongs to", "Kopija pieder", "Копия относится к"),
+    "qcol.recover.here": ("Open here", "Šeit ir atvērta", "Здесь открыта"),
+    "qcol.recover.version": ("“{title}”, version {version}", "“{title}”, {version}. versija",
+                             "«{title}», версия {version}"),
+    "qcol.recover.protected": (
+        "The password opened the copy. Nothing in it was changed after it was saved with this password.",
+        "Parole atvēra kopiju. Kopš tā saglabāta ar šo paroli, nekas tajā nav mainīts.",
+        "Пароль открыл копию. С тех пор как её сохранили с этим паролем, в ней ничего не изменилось."),
+    "qcol.recover.other_version": (
+        "Both have the same words, but they are two versions, and their answers are kept apart. The program "
+        "can put version {version} back beside this one. Nothing that is here changes.",
+        "Abām ir vieni un tie paši vārdi, bet tās ir divas versijas, un to atbildes glabājas atsevišķi. "
+        "Programma var atjaunot {version}. versiju blakus šai. Nekas no tā, kas ir šeit, nemainās.",
+        "Слова у них одинаковые, но это две версии, и их ответы хранятся отдельно. Программа может вернуть "
+        "версию {version} рядом с этой. То, что есть здесь, не изменится."),
+    "qcol.recover.other_study": (
+        "Both have the same words, but they were published independently of each other: they can be two "
+        "studies. The program can put the other one back beside this one, with its own answers. Nothing "
+        "that is here changes.",
+        "Abām ir vieni un tie paši vārdi, bet tās publicētas neatkarīgi viena no otras: tie var būt divi "
+        "pētījumi. Programma var atjaunot otru blakus šai ar tās pašas atbildēm. Nekas no tā, kas ir šeit, "
+        "nemainās.",
+        "Слова у них одинаковые, но опубликованы они независимо друг от друга: это могут быть два "
+        "исследования. Программа может вернуть вторую рядом с этой, с её собственными ответами. То, что "
+        "есть здесь, не изменится."),
+    "qcol.recover.unprotected": (
+        "This copy comes from an early trial version. Its password opened the key and confirmed which "
+        "participants’ file it is for. It does not protect the title, the questionnaire, the version and "
+        "the day that the file names: somebody could have changed them. Go on only if the file is your own, "
+        "and save another copy afterwards.",
+        "Šī kopija nāk no agras izmēģinājuma versijas. Tās parole atvēra atslēgu un apstiprināja, kuram "
+        "dalībnieku failam tā der. Tā neaizsargā nosaukumu, anketu, versiju un dienu, ko nosauc fails: kāds "
+        "tos varēja mainīt. Turpiniet tikai tad, ja fails ir jūsu pašu, un pēc tam saglabājiet vēl vienu "
+        "kopiju.",
+        "Эта копия сделана ранней пробной версией. Её пароль открыл ключ и подтвердил, к какому файлу "
+        "участников он подходит. Он не защищает название, анкету, версию и день, которые названы в файле: "
+        "их могли изменить. Продолжайте, только если файл ваш собственный, и потом сохраните ещё одну "
+        "копию."),
+    "qcol.recover.put_back": ("Put version {version} back", "Atjaunot {version}. versiju",
+                              "Вернуть версию {version}"),
+    "qcol.recover.use": ("Use this copy", "Lietot šo kopiju", "Использовать эту копию"),
+    "qcol.recover.attached": (
+        "The key fits. Files that participants of this version gave back can be chosen now.",
+        "Atslēga der. Tagad var izvēlēties failus, ko atdeva šīs versijas dalībnieki.",
+        "Ключ подходит. Теперь можно выбрать файлы, которые вернули участники этой версии."),
+    "qcol.recover.restored": (
+        "Version {version} is here again, with its key. Its answers are kept apart from the others.",
+        "{version}. versija atkal ir šeit ar savu atslēgu. Tās atbildes glabājas atsevišķi no citām.",
+        "Версия {version} снова здесь, со своим ключом. Её ответы хранятся отдельно от остальных."),
     "qcol.error.other_content": (
         "This copy belongs to a questionnaire with other content. Open the questionnaire that the "
         "participants answered, publish it here, and then open the copy there.",
@@ -332,6 +456,26 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "pieder tur.",
         "Этот ключ уже есть здесь, у анкеты «{title}», версия {version}. Откройте ту версию: ответы "
         "относятся к ней."),
+    "qcol.error.its_version": (
+        "This copy belongs to version {version} of “{title}”, which is on this computer too. Open that "
+        "version and open the copy there. Nothing was changed.",
+        "Šī kopija pieder anketas “{title}” {version}. versijai, kas arī ir šajā datorā. Atveriet to "
+        "versiju un tur atveriet kopiju. Nekas netika mainīts.",
+        "Эта копия относится к версии {version} анкеты «{title}», которая тоже есть на этом компьютере. "
+        "Откройте ту версию и уже там откройте копию. Ничего не изменилось."),
+    "qcol.error.number_taken": (
+        "This copy belongs to version {version}, but here version {version} of this questionnaire has other "
+        "words. The answers are not put under it. Open the project file of that study, or use another "
+        "computer. Nothing was changed.",
+        "Šī kopija pieder {version}. versijai, bet šeit šīs anketas {version}. versijai ir citi vārdi. "
+        "Atbildes pie tās netiek liktas. Atveriet tā pētījuma projekta failu vai izmantojiet citu datoru. "
+        "Nekas netika mainīts.",
+        "Эта копия относится к версии {version}, но здесь у версии {version} этой анкеты другие слова. "
+        "Ответы к ней не помещаются. Откройте файл проекта того исследования или используйте другой "
+        "компьютер. Ничего не изменилось."),
+    "qcol.error.not_agreed": ("Nothing was changed: this step needs your yes.",
+                              "Nekas netika mainīts: šim solim vajadzīga jūsu piekrišana.",
+                              "Ничего не изменилось: для этого шага нужно ваше согласие."),
     "qcol.error.definition": ("The file does not say which questionnaire it belongs to.",
                               "Failā nav teikts, kurai anketai tas pieder.",
                               "В файле не сказано, к какой анкете он относится."),
@@ -355,10 +499,32 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "Punktu skaitīšanas un jūsu skalu nosaukumu tajā nav.",
         "Один файл со всей анкетой. Он открывается в браузере, без интернета и без этой программы. "
         "Подсчёта баллов и названий ваших шкал в нём нет."),
+    "qcol.page.asks_in": ("Language of the questions", "Jautājumu valoda", "Язык вопросов"),
+    "qcol.page.asks_in.unknown": ("Not stated", "Nav norādīta", "Не указан"),
     "qcol.page.language": ("Language of the buttons", "Pogu valoda", "Язык кнопок"),
-    "qcol.page.language_note": ("The questions stay as you wrote them.",
-                                "Jautājumi paliek tādi, kādus tos uzrakstījāt.",
-                                "Вопросы остаются такими, как вы их написали."),
+    "qcol.page.language_note": (
+        "The questions stay as you wrote them; nothing is translated. Their language tells a screen reader "
+        "how to read them. The buttons and hints of the page can be in another one.",
+        "Jautājumi paliek tādi, kādus tos uzrakstījāt; nekas netiek tulkots. To valoda pasaka ekrāna "
+        "lasītājam, kā tos lasīt. Lapas pogas un norādes var būt citā valodā.",
+        "Вопросы остаются такими, как вы их написали; ничего не переводится. Их язык подсказывает "
+        "программе чтения с экрана, как их читать. Кнопки и подсказки страницы могут быть на другом."),
+    "qcol.page.limits_title": ("Before you give it out: it is for people with a computer",
+                               "Pirms izsniedzat: tas ir cilvēkiem ar datoru",
+                               "Прежде чем раздавать: это для людей с компьютером"),
+    "qcol.page.limits": (
+        "An iPhone or iPad usually shows only a preview in which nobody can answer; on Android it depends "
+        "on the app. No real phone, Windows computer or Mac has been tried yet.\n"
+        "It is no online survey. There is no link, nothing reaches you by itself, and you cannot see who "
+        "has begun or finished. You have only the files that people give back.",
+        "iPhone vai iPad parasti rāda tikai priekšskatījumu, kurā atbildēt nevar; Android ierīcē tas "
+        "atkarīgs no lietotnes. Īstā tālrunī, Windows vai Mac datorā tas vēl nav izmēģināts.\n"
+        "Tā nav tiešsaistes aptauja. Saites nav, nekas nenonāk pie jums pats, un jūs neredzat, kurš ir "
+        "sācis vai pabeidzis. Jums ir tikai faili, ko cilvēki atdod.",
+        "iPhone и iPad обычно показывают только предпросмотр, в котором ответить нельзя; на Android это "
+        "зависит от приложения. На настоящем телефоне, на Windows и на Mac это ещё не пробовали.\n"
+        "Это не онлайн-опрос. Ссылки нет, само к вам ничего не приходит, и вы не видите, кто начал или "
+        "закончил. У вас есть только файлы, которые люди вернули."),
     "qcol.page.returns": ("How participants give their file back", "Kā dalībnieki atdod savu failu",
                           "Как участники возвращают свой файл"),
     "qcol.page.returns_hint": (
@@ -400,20 +566,27 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
     "qcol.page.where": ("Where the file works, and where not", "Kur fails darbojas un kur ne",
                         "Где файл работает, а где нет"),
     "qcol.page.where.1": (
-        "It works on a computer: saved first, then opened in Chrome, Edge, Firefox or Safari.",
-        "Tas darbojas datorā: vispirms saglabāts, tad atvērts Chrome, Edge, Firefox vai Safari.",
-        "Работает на компьютере: сначала сохранить, затем открыть в Chrome, Edge, Firefox или Safari."),
+        "It is made for a computer: save it first, then open it in an up-to-date Chrome, Edge, Firefox or "
+        "Safari. We have tried the engines of these browsers on Linux. On Windows and on a Mac nobody has "
+        "tried it yet.",
+        "Tas ir domāts datoram: vispirms saglabājiet, tad atveriet jaunākajā Chrome, Edge, Firefox vai "
+        "Safari versijā. Šo pārlūkprogrammu dzinējus esam izmēģinājuši ar Linux. Windows un Mac datorā tas "
+        "vēl nav izmēģināts.",
+        "Он сделан для компьютера: сначала сохранить, затем открыть в свежей версии Chrome, Edge, Firefox "
+        "или Safari. Движки этих браузеров мы испытали на Linux. На Windows и на Mac это ещё не пробовали."),
     "qcol.page.where.2": (
-        "On an iPhone or iPad it does not: a tap shows only a preview in which nothing can be answered. "
-        "On Android it depends on the app: Chrome can open it, a simple viewer cannot. We have not tried "
-        "it on real phones yet. The page says so when it cannot begin.",
-        "iPhone vai iPad ierīcē tas nedarbojas: pieskaroties atveras tikai priekšskatījums, kurā atbildēt "
-        "nevar. Android ierīcē tas atkarīgs no lietotnes: Chrome to var atvērt, vienkāršs skatītājs nevar. "
-        "Ar īstiem tālruņiem mēs to vēl neesam pārbaudījuši. Ja lapa nevar sākties, tā to pasaka.",
-        "На iPhone и iPad не работает: по нажатию открывается только предпросмотр, в котором ответить "
-        "нельзя. На Android зависит от приложения: Chrome может открыть файл, простой просмотрщик нет. "
-        "На настоящих телефонах мы это ещё не проверяли. Если страница не может начаться, она об этом "
-        "говорит."),
+        "An iPhone or iPad usually shows only a preview in which nothing can be answered. On Android it "
+        "depends on the app: others report that Chrome opens the file and that a simple viewer does not. "
+        "We have read this and not tried it: no real phone has been used yet. The page says so when it "
+        "cannot begin.",
+        "iPhone vai iPad parasti rāda tikai priekšskatījumu, kurā atbildēt nevar. Android ierīcē tas "
+        "atkarīgs no lietotnes: kā ziņo citi, Chrome failu atver, bet vienkāršs skatītājs ne. To mēs esam "
+        "izlasījuši, nevis izmēģinājuši. Īstā tālrunī tas vēl nav pārbaudīts. Ja lapa nevar sākties, tā to "
+        "pasaka.",
+        "iPhone и iPad обычно показывают только предпросмотр, в котором ответить нельзя. На Android зависит "
+        "от приложения: по сообщениям других, Chrome открывает файл, а простой просмотрщик нет. Это мы "
+        "прочитали, а не испытали. На настоящем телефоне это ещё не проверяли. Если страница не может "
+        "начаться, она об этом говорит."),
     "qcol.page.where.3": (
         "Mail services are wary of attached web pages. A shared folder, a course page or a USB stick "
         "is safer than an attachment.",
@@ -429,11 +602,12 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
     "qcol.import": ("Files that came back", "Atgrieztie faili", "Вернувшиеся файлы"),
     "qcol.import.body": (
         "Choose the files that participants gave back, one or many at once. Each is checked before "
-        "anything is stored. The files themselves are not changed.",
+        "anything is stored. The files themselves are not changed. Who saved a file and did not give it "
+        "back is not known here.",
         "Izvēlieties failus, ko dalībnieki atdeva, vienu vai daudzus reizē. Pirms saglabāšanas katrs "
-        "tiek pārbaudīts. Paši faili netiek mainīti.",
+        "tiek pārbaudīts. Paši faili netiek mainīti. Kurš failu saglabāja, bet neatdeva, šeit nav zināms.",
         "Выберите файлы, которые вернули участники, один или сразу много. Каждый проверяется до "
-        "сохранения. Сами файлы не меняются."),
+        "сохранения. Сами файлы не меняются. Кто сохранил файл, но не вернул его, здесь неизвестно."),
     "qcol.import.choose": ("Choose the files…", "Izvēlēties failus…", "Выбрать файлы…"),
     "qcol.import.again": ("Choose other files…", "Izvēlēties citus failus…", "Выбрать другие файлы…"),
     "qcol.import.reading": ("Reading files: {count}…", "Lasa failus: {count}…", "Чтение файлов: {count}…"),
@@ -503,6 +677,13 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "Answers to another questionnaire: “{title}”, version {version}.",
         "Atbildes uz citu anketu: “{title}”, {version}. versija.",
         "Ответы на другую анкету: «{title}», версия {version}."),
+    "qcol.refused.misplaced": (
+        "Its key stands under the wrong version here: the participants answered version {version}. Open the "
+        "copy of the key on this page to put version {version} back, and import the file there.",
+        "Tā atslēga šeit ir pie nepareizas versijas: dalībnieki atbildēja uz {version}. versiju. Atveriet "
+        "atslēgas kopiju šajā lapā, lai atjaunotu {version}. versiju, un importējiet failu tur.",
+        "Его ключ стоит здесь не у той версии: участники отвечали на версию {version}. Откройте копию ключа "
+        "на этой странице, чтобы вернуть версию {version}, и импортируйте файл там."),
     "qcol.refused.version": (
         "Inside it names another content of the questionnaire (version {version}).",
         "Iekšpusē tas nosauc citu anketas saturu ({version}. versija).",

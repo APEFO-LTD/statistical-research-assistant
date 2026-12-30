@@ -8,7 +8,6 @@ The files are written by ``respondent/seal.mjs``, the code of the page itself.
 
 from __future__ import annotations
 
-import json
 import os
 import random
 import shutil
@@ -29,7 +28,6 @@ import pandas as pd  # noqa: E402
 
 import respondent_cases as cases  # noqa: E402
 import survey_collection as sc  # noqa: E402
-import survey_keys as keys  # noqa: E402
 import survey_responses as sr  # noqa: E402
 import survey_storage as ss  # noqa: E402
 from test_survey_keys import page  # noqa: E402
@@ -71,9 +69,20 @@ class ThousandPeopleTests(unittest.TestCase):
         days = {origin["day"] for origin in sc.origins(self.root, self.filed.survey_id).values()}
         self.assertEqual(days, {date.today().isoformat()})
 
-    def test_the_length_of_a_file_says_little(self):
-        """Filled up to steps of 2 KB: short answers all have one length."""
-        self.assertLessEqual(len(self.sizes), 3)
+    def test_the_length_of_a_file_says_less(self):
+        """Filled up to steps of 2 KB: short answers have one length."""
+        self.assertEqual(len(self.sizes), 1)
+
+    def test_a_length_still_shows_a_long_text(self):
+        """The steps make a length coarser. They do not take it away, and no
+        text may say so (docs D56B.1)."""
+        study = {"collection": self.collection.id, "questionnaire": self.collection.questionnaire,
+                 "key": self.collection.public_key, "page": 1}
+        key = next(q["key"] for q in cases.every_kind() if q["kind"] == "long_text")
+        short, long_ = page(files=[{"study": study, "answers": {"consent": True, key: "ā" * letters},
+                                    "identifier": "1" * 32} for letters in (1, 2000)])["files"]
+        self.assertEqual({len(short)}, self.sizes)
+        self.assertGreater(len(long_), len(short) + 5000)
 
     def test_the_same_table(self):
         pd.testing.assert_frame_equal(self.here.frame.drop(columns="response_id"),

@@ -6,7 +6,7 @@ keywords: participants, respondent, give out a questionnaire, distribute, HTML f
 Participants do not need this program. You give them one file; they answer in a browser and give an encrypted file back; you read the answers into the program. Nothing is online, and only your key opens the answers.
 
 > [!WARNING]
-> This way is experimental. Nobody independent has checked its security, and no lawyer has looked at it. Until that has happened, try it with invented answers only. The page that participants see says so too.
+> This way is experimental. No independent security specialist has approved it, and no lawyer has looked at it. Until that has happened, try it with invented answers only. The page that participants see says that it is a trial.
 
 ## What each step means
 
@@ -23,17 +23,29 @@ Participants do not need this program. You give them one file; they answer in a 
 
 1. **Your key.** Press *Create the key…* and choose a password. The key stays on this computer. A copy of it goes into a file, and the program opens this copy once before you can go on.
 2. **The file for participants.** Look at it with *See it in the browser*. Write how the file with the answers is to come back, and save. The scoring, the names of your scales and your data are not in the file.
-3. **The files that came back.** Choose them all at once. Before anything is stored you see how many are new, how many you have already, and why a file was refused.
+3. **The files that came back.** Choose them all at once. Before anything is stored you see how many are new, how many you have already, and why a file was refused. A participant who saved the file and did not give it back is not seen here: nothing is sent by itself.
 4. **The analysis.** Answers from files and answers typed in here make one table, with the same codes, codebook and scores.
 
 > [!IMPORTANT]
 > Without the key and without its copy nobody can open the answers, not even the makers of the program. Keep the copy away from this computer, and the password away from the copy.
 
+## When the key has to come back
+
+After a loss, or on another computer: open the project there, or open and publish the file of the questionnaire. Then press *Open the copy of a key…* and type the password. Before anything is changed the program compares the copy with what it knows. When it refuses, everything stays as it was.
+
+| What it says | What to do |
+|---|---|
+| The copy opens, and its key fits | Nothing more. The answers can be read |
+| The file was changed after it was saved | Use an unchanged copy |
+| The copy holds another key | Look for the copy that belongs to the file you gave out. The key that is here stays |
+| The copy belongs to another version, or to another study with the same words | Say whether that version is to be put back beside this one. Answers to two versions, or to two studies, are never put into one table |
+| The copy comes from an early trial version | Its password protects the key only: somebody could have changed the version that the file names. Go on if the file is your own, and save another copy |
+
 ## Where the file opens
 
-- **On a computer** in Chrome, Edge, Firefox and Safari. Save the file first, then open it.
+- **On a computer** it is made for an up-to-date Chrome, Edge, Firefox or Safari. Save the file first, then open it. The engines of these browsers were tried on Linux; on Windows and on a Mac it has not been tried yet.
 - **On an iPhone or iPad** usually not: a preview appears in which nothing can be answered.
-- **On Android** it depends on the app. Chrome can open the file, a simple viewer cannot.
+- **On Android** it depends on the app. Others report that Chrome opens the file and that a simple viewer does not. No real phone was tried.
 - **From an e-mail** not always: some services hold back a web page that comes as an attachment. A shared folder, a course page or a USB stick is safer.
 
 If many of your participants have only a phone, use the survey system of your institution and import its table; see [Preparing a data file](prepare-file.md).
@@ -42,7 +54,7 @@ If many of your participants have only a phone, use the survey system of your in
 
 - It does not know who answered. Whoever has the file can answer, more than once if they like.
 - It does not make answers anonymous. An answer can point to a person without any name [@gdpr, Recital 26]; see [Consent, privacy and data protection](ethics-data.md).
-- Encryption protects the answers on their way to you. It does not protect a device with spying software, and it does not show whether somebody changed the questionnaire's file before a participant opened it. Give the file out yourself, not through others.
+- Encryption protects the answers on their way to you. It does not protect a device with spying software, and it does not show whether somebody changed the questionnaire's file before a participant opened it. Give the file out yourself, not through others. The size of a file with answers can show that somebody wrote a long text.
 - It does not repair an answer. A file that does not fit the published version is refused, with the reason.
 
 > [!TIP]

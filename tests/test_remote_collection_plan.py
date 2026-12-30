@@ -88,7 +88,8 @@ class DocumentTests(unittest.TestCase):
         section = SECURITY.split("## 3. Threats", 1)[1].split("## 4.", 1)[0]
         states = dict(re.findall(r"(?m)^\| (\d+) \| .+ \| .+ \| (.+) \|$", section))
         held = dict(re.findall(r"(?m)^\| (\d+) \| (`test_.+`) \|$", section))
-        self.assertEqual({number for number, state in states.items() if state.startswith("Covered")}, set(held))
+        self.assertEqual({number for number, state in states.items()
+                          if state.startswith(("Covered", "Partly covered"))}, set(held))
         for number, text in held.items():
             for part in text.split("; "):
                 module, *tests = re.findall(r"`(\w+)`", part)
@@ -98,10 +99,13 @@ class DocumentTests(unittest.TestCase):
                     self.assertIn(f"def {name}(self", source, number)
 
     def test_nobody_is_said_to_have_reviewed_it(self):
-        self.assertIn("no lawyer, no data protection officer and no independent security reviewer "
-                      "has read it", SECURITY)
+        self.assertIn("no lawyer and no data protection officer has read it, and no independent "
+                      "security specialist has approved it", SECURITY)
+        # An independent local review found three faults; that is no approval.
+        self.assertIn("It is no approval of the security", SECURITY)
         for text in (PLAN, SECURITY):
-            self.assertNotRegex(text, r"(?i)GDPR[- ]compliant|fully anonymous|guaranteed|certified")
+            self.assertNotRegex(text, r"(?i)GDPR[- ]compliant|fully anonymous|guaranteed|certified|"
+                                      r"security[- ](approved|audited)|passed (the|a|an independent) (security )?review")
 
 
 if __name__ == "__main__":

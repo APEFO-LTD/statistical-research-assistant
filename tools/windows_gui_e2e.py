@@ -6449,7 +6449,8 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
     one that the source makes, and the private key is not in it. The driver
     answers in the place of two invented participants, with the public key
     alone. The program takes a file once and refuses a damaged one. After a
-    restart it opens the second with the key that Windows kept.
+    restart it opens the second with the key that Windows kept. Then that key
+    is taken away: a changed copy is refused, and the right one brings it back.
 
     **Written on 2026-12-30 and not run then:** the hosted checks were not
     available. What it shows is known only after its first run."""
@@ -6550,6 +6551,25 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text(T("qcol.import.taken", count=1))
         expect(response_count(root, survey.survey_id) == 2, "the second response is not stored")
         expect(secret_store.get_collection_key(collection.id) is not None, "Windows does not hold the key")
+    with journey.step("a changed copy of the key is refused, and the right one brings a lost key back"):
+        gui.stop()
+        secret_store.remove_collection_key(collection.id)
+        data = json.loads(copy.read_text(encoding="utf-8"))
+        data["collection"]["id"] = "f" * 32
+        changed = work / "calm-changed.key.json"
+        changed.write_text(json.dumps(data), encoding="utf-8")
+        gui.start()
+        questionnaires(gui)
+        open_given_out(gui, demo.TITLE)
+        gui.wait_text(T("qcol.key.missing"))
+        for path, said in ((changed, "qcol.key.error.changed"), (copy, "qcol.key.checked")):
+            gui.click(T("qcol.key.have"), control_type="Button")
+            gui.file_dialog(path, save=False)
+            gui.type_into(T("qcol.key.open_password"), GIVEN_OUT_PASSWORD)
+            gui.click(T("qcol.key.open"), control_type="Button")
+            gui.wait_text(T(said), timeout=40)
+        kept = keys.kept(collection.id)
+        expect(kept is not None and keys.fits(kept, collection.public_key), "Windows does not hold the key again")
     with journey.step("the analysis goes on with both"):
         gui.click(T("q.analyze_responses"), control_type="Button")
         with contextlib.suppress(StepFailure):     # asked only when another dataset is open

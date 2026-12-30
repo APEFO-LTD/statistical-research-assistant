@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 from datetime import date
 from pathlib import Path
+import sqlite3
 import tempfile
 
 import flet as ft
@@ -43,6 +44,7 @@ class CollectionView:
         self.copy_at: dict[str, str] = {}            # where the copy of a key was saved just now
         self.copy_password = ""
         self.language = self.returns = ""
+        self.asks_in: str | None = None              # language of the questions; None: as the questionnaire says
         self.rights = self.once_more = False         # once_more: the saved page is made again
         self.report = None                           # survey_responses.Report, not stored yet
         self.busy = ""
@@ -82,10 +84,18 @@ class CollectionView:
     def _collection(self):
         """The one that was made last; earlier ones keep their keys, and
         their files are still taken."""
+        found, _ = self._collections()
+        return found[-1] if found else None
+
+    def _collections(self) -> tuple[list, list]:
+        """Those of this version, and those that stand here though their
+        participants answered another one (an early trial version did that)."""
         import survey_collection as sc
 
-        found = sc.of_survey(self.app.survey_root, self.survey_id)
-        return found[-1] if found else None
+        survey, right, wrong = self._survey(), [], []
+        for one in sc.of_survey(self.app.survey_root, self.survey_id):
+            (right if sc.belongs(one, survey) else wrong).append(one)
+        return right, wrong
 
     def key_of(self, identifier: str):
         import survey_keys as keys
@@ -96,6 +106,14 @@ class CollectionView:
                 return None
             self.opened_keys[identifier] = key
         return self.opened_keys[identifier]
+
+    def _fitting_key(self, collection):
+        """The key of this collection, or None: also when the store holds
+        another one under its name."""
+        import survey_keys as keys
+
+        key = self.key_of(collection.id)
+        return key if key is not None and keys.public_text(key) == collection.public_key else None
 
     def _say(self, step: str, key: str, tone: str = "danger", **values) -> None:
         self.said[step] = (self.app.t(key, **values), tone)
@@ -146,9 +164,10 @@ class CollectionView:
         ui = self.app.ui
         have = wc.button(ui, ui.t("qcol.key.have"), action=self.app.open_key_action, kind="quiet",
                          icon=ft.Icons.FILE_OPEN_OUTLINED, data="qcol-key-have")
+        misplaced = self._misplaced()
         if collection is None:
             return wc.step_card(ui, 1, ui.t("qcol.key"), [
-                wc.text(ui, ui.t("qcol.key.body"), tk.TYPE_BODY),
+                *misplaced, wc.text(ui, ui.t("qcol.key.body"), tk.TYPE_BODY),
                 ft.Row([wc.button(ui, ui.t("qcol.key.create"), lambda e: self.ask_password(survey),
                                   kind="primary", icon=ft.Icons.KEY, data="qcol-key-create"), have],
                        wrap=True, spacing=tk.SPACE_2), *self._told("key")], data="qcol-step-key")
@@ -156,19 +175,53 @@ class CollectionView:
             return wc.step_card(ui, 1, ui.t("qcol.key"), self._check_fields(collection),
                                 data="qcol-step-key")
         day = _day(collection.state.get("copy_checked_on", ""))
-        if self.key_of(collection.id) is None:
+        if self._fitting_key(collection) is None:
             return wc.step_card(ui, 1, ui.t("qcol.key"), [
                 wc.text(ui, ui.t("qcol.key.missing"), tk.TYPE_BODY), ft.Row([have]),
                 *self._told("key")], data="qcol-step-key")
         import survey_keys as keys
 
         kept = keys.kept(collection.id) is not None
-        return wc.step_card(ui, 1, ui.t("qcol.key"), self._told("key"), state="done", data="qcol-step-key",
-                            summary=ui.t("qcol.key.done" if kept else "qcol.key.not_kept", day=day))
+        content = [*misplaced, *([wc.notice(ui, ui.t("qcol.key.unprotected"), "warning", data="qcol-unprotected")]
+                                 if collection.state.get("unprotected") else [])]
+        again = wc.button(ui, ui.t("qcol.key.copy_again"), lambda e: self.ask_password(survey, collection),
+                          kind="quiet", icon=ft.Icons.SAVE_ALT, tooltip=ui.t("qcol.key.copy_again_tip"),
+                          data="qcol-copy-again")
+        if collection.state.get("copy_waits"):       # the newer copy was not opened yet
+            content += [wc.notice(ui, ui.t("qcol.key.waits", day=_day(collection.state.get("copy_saved_on", ""))),
+                                  "warning", data="qcol-copy-waits"), *self._password_and_check(collection)]
+        return wc.step_card(ui, 1, ui.t("qcol.key"), [
+            *content, *self._told("key"), ft.Row([again, have], wrap=True, spacing=tk.SPACE_2)], state="done",
+            data="qcol-step-key", summary=ui.t("qcol.key.done" if kept else "qcol.key.not_kept", day=day))
+
+    def _misplaced(self) -> list[ft.Control]:
+        """What an early trial version left here: a key under a version that
+        its participants did not answer, and perhaps some of their answers."""
+        import survey_collection as sc
+
+        ui, root, shown = self.app.ui, self.app.survey_root, []
+        for one in self._collections()[1]:
+            place, known = sc.find(root, one.id)
+            back, count = sc.belongs(known, place), sc.count(root, one)
+            if back and not count:
+                continue
+            words = [ui.t("qcol.key.misplaced_back" if back else "qcol.key.misplaced", version=one.version)]
+            if count:
+                words.append(ui.t("qcol.key.misplaced_count", version=one.version, count=count))
+            shown.append(wc.notice(ui, "\n".join(words), "warning", data="qcol-misplaced"))
+        return shown
 
     def _check_fields(self, collection) -> list[ft.Control]:
         """The copy was saved: it has to be opened once before anything is
         given out."""
+        ui = self.app.ui
+        *shown, buttons = self._password_and_check(collection)
+        buttons.controls.append(wc.button(ui, ui.t("qcol.key.start_again"), lambda e: self._start_again(collection),
+                                          kind="quiet", data="qcol-start-again"))
+        return [wc.text(ui, ui.t("qcol.key.check_body"), tk.TYPE_BODY), *shown, buttons, *self._told("key")]
+
+    def _password_and_check(self, collection) -> list[ft.Control]:
+        """Where the copy lies, its password, and the buttons."""
         ui, at = self.app.ui, self.copy_at.get(collection.id, "")
         field = wc.text_field(ui, ui.t("qcol.key.open_password"), self.copy_password, width=360,
                               on_change=self._typed_password, data="qcol-check-password")
@@ -179,17 +232,15 @@ class CollectionView:
         buttons.append(wc.button(ui, ui.t("qcol.key.other_file") if at else ui.t("qcol.key.have"),
                                  action=self.app.open_key_action, kind="quiet" if at else "primary",
                                  data="qcol-check-other"))
-        buttons.append(wc.button(ui, ui.t("qcol.key.start_again"), lambda e: self._start_again(collection),
-                                 kind="quiet", data="qcol-start-again"))
-        return [*([wc.caption(ui, ui.t("qcol.key.saved", path=at), data="qcol-copy-at")] if at else []),
-                wc.text(ui, ui.t("qcol.key.check_body"), tk.TYPE_BODY), *([field] if at else []),
-                ft.Row(buttons, wrap=True, spacing=tk.SPACE_2), *self._told("key")]
+        return [*([wc.caption(ui, ui.t("qcol.key.saved", path=at), data="qcol-copy-at"), field] if at else []),
+                ft.Row(buttons, wrap=True, spacing=tk.SPACE_2)]
 
     def _typed_password(self, e) -> None:
         self.copy_password = e.control.value or ""
 
-    def ask_password(self, survey) -> None:
-        """Two fields and what still keeps the password from being used."""
+    def ask_password(self, survey, collection=None) -> None:
+        """Two fields and what still keeps the password from being used.
+        ``collection``: one that has a copy and gets another."""
         import survey_keys as keys
 
         app, ui, typed = self.app, self.app.ui, {"one": "", "two": ""}
@@ -215,7 +266,10 @@ class CollectionView:
             if problem()[0]:
                 return
             app.page.pop_dialog()
-            await self.create(survey, typed["one"])
+            if collection is None:
+                await self.create(survey, typed["one"])
+            else:
+                await self.save_copy(survey, collection, self.key_of(collection.id), typed["one"], waits=True)
 
         fields = []
         for name, label in (("one", ui.t("qcol.key.password", least=keys.PASSWORD_LEAST)),
@@ -242,68 +296,119 @@ class CollectionView:
         import survey_collection as sc
         import survey_keys as keys
 
-        app, root = self.app, self.app.survey_root
+        root = self.app.survey_root
         try:
             collection, key = sc.create(root, survey)
         except OSError as error:
             self._say("key", "qcol.import.failed", error=error)
             return
-        data = await asyncio.to_thread(sc.copy_data, collection, key, password, survey.title, _program())
-        outcome = await app.save_file(
-            app.t("qcol.key.save").rstrip("…"), sc.copy_name(survey.title, survey.version), "json",
-            lambda path: sc.write_copy(path, data), announce=lambda path: app.t("qcol.key.saved", path=path))
-        if not outcome.saved:
+        if not await self.save_copy(survey, collection, key, password):
             sc.discard(root, collection)
-            self.said["key"] = (outcome.message, outcome.tone)
-            app.render()
+            self.app.render()
             return
-        sc.note(root, collection, copy_saved_on=date.today().isoformat())
         self.opened_keys[collection.id] = key
         await asyncio.to_thread(keys.keep, collection.id, key)
+        self.app.render()
+
+    async def save_copy(self, survey, collection, key, password: str, *, waits: bool = False) -> bool:
+        """The key in a file with this password. ``waits``: there is a copy
+        that is known to open; this one is not yet."""
+        import survey_collection as sc
+
+        app = self.app
+        data = await asyncio.to_thread(sc.copy_data, collection, key, password, survey.title, _program())
+        outcome = await app.save_file(
+            app.t("qcol.key.save").rstrip("…"), sc.copy_name(survey.title, survey.version, again=waits), "json",
+            lambda path: sc.write_copy(path, data), announce=lambda path: app.t("qcol.key.saved", path=path))
+        if not outcome.saved:
+            self.said["key"] = (outcome.message, outcome.tone)
+            app.render()
+            return False
+        sc.note(app.survey_root, collection, copy_saved_on=date.today().isoformat(), **({"copy_waits": True} if waits
+                                                                                        else {}))
         self.copy_at[collection.id], self.copy_password = str(outcome.path), ""
         self.said.pop("key", None)
         app.render()
+        return True
 
-    async def check_copy(self, source=None) -> None:
+    async def check_copy(self) -> None:
         """Read the copy again, open it with the password, and try its key."""
+        if source := self.copy_at.get(self._collection().id):
+            await self.open_copy(source, self.copy_password)
+
+    async def open_copy(self, source, password: str) -> None:
+        """Open a copy and find out what it can do here; what needs a yes is
+        asked before anything is changed."""
         import survey_collection as sc
 
-        collection = self._collection()
-        source = source or self.copy_at.get(collection.id)
-        if source:
-            await self._opened(source, self.copy_password, collection)
+        root, survey = self.app.survey_root, self._survey()
+        found = await self._tried(lambda: sc.recovery(root, survey, sc.read_copy(source), password))
+        if found is None:
+            return
+        if found.asks:
+            self.ask_recovery(found)
+        else:
+            await self.bring_back(found)
 
-    async def _opened(self, source, password: str, collection) -> bool:
-        """Open a copy for ``collection``, or for a version that has none."""
+    async def _tried(self, work):
+        """What ``work`` gives, or None after its problem was told. The key
+        that is here and everything else stay as they are."""
         import survey_collection as sc
         import survey_keys as keys
 
-        root = self.app.survey_root
-
-        def work():
-            copy = sc.read_copy(source)
-            if collection is not None and copy.parts["id"] != collection.id:
-                raise keys.KeyProblem("other")
-            key = copy.open(password)
-            made = sc.attach(root, self._survey(), copy) if collection is None else \
-                sc.note(root, collection, copy_checked_on=date.today().isoformat())
-            keys.keep(made.id, key)
-            return made.id, key
-
         try:
-            identifier, key = await asyncio.to_thread(work)
+            return await asyncio.to_thread(work)
         except keys.KeyProblem as problem:
             self._say("key", f"qcol.key.error.{problem.reason}")
-            return False
         except sc.CollectionError as error:
             self._say("key", f"qcol.error.{error.reason}", **error.values)
-            return False
-        except OSError as error:
-            self._say("key", "qcol.import.failed", error=error.strerror or error)
-            return False
-        self.opened_keys[identifier], self.copy_password = key, ""
-        self._say("key", "qcol.key.checked", "success")
-        return True
+        except (OSError, sqlite3.Error) as error:
+            self._say("key", "qcol.import.failed", error=getattr(error, "strerror", None) or error)
+        return None
+
+    def ask_recovery(self, found) -> None:
+        """What the copy says and what is open here, and what a yes would do."""
+        app, ui, parts, here = self.app, self.app.ui, found.copy.parts, found.survey
+        restore = "restore" in found.asks
+
+        def named(title, version):
+            return ui.t("qcol.recover.version", title=title, version=version)
+
+        async def yes(e=None):
+            app.page.pop_dialog()
+            await self.bring_back(found, agreed=set(found.asks))
+
+        words = [wc.facts(ui, [(ui.t("qcol.recover.copy"), named(found.copy.title, parts["version"]), "qcol-recover-copy"),
+                               (ui.t("qcol.recover.here"), named(here.title, here.version), "qcol-recover-here")])]
+        if restore:
+            why = "other_version" if parts["identity"] == here.family else "other_study"
+            words.append(wc.text(ui, ui.t(f"qcol.recover.{why}", version=parts["version"]), tk.TYPE_BODY))
+        words.append(wc.notice(ui, ui.t("qcol.recover.unprotected"), "warning") if "unprotected" in found.asks else
+                     wc.caption(ui, ui.t("qcol.recover.protected")))
+        app.page.show_dialog(ft.AlertDialog(
+            modal=True, title=wc.heading(ui, ui.t("qcol.recover.title"), tk.TYPE_TITLE_S), scrollable=True,
+            content=ft.Container(ft.Column(words, spacing=tk.SPACE_3, tight=True), width=560),
+            actions=[wc.button(ui, ui.t("common.cancel"), lambda e: app.page.pop_dialog(), kind="quiet",
+                               data="qcol-recover-cancel"),
+                     wc.button(ui, ui.t("qcol.recover.put_back", version=parts["version"]) if restore else
+                               ui.t("qcol.recover.use"), yes, kind="primary", data="qcol-recover-yes")]))
+
+    async def bring_back(self, found, agreed=frozenset()) -> None:
+        """Do it, all of it or nothing, and show the version that it is about."""
+        import survey_collection as sc
+
+        app = self.app
+        made = await self._tried(lambda: sc.recover(app.survey_root, found, agreed=agreed))
+        if made is None:
+            return
+        self.opened_keys[made.id], self.copy_password = found.key, ""
+        if found.action == "restore":
+            # The version belongs to the project that the other one belongs to.
+            if app.projects.active and self.survey_id in app.projects.questionnaire_ids():
+                app.projects.link_questionnaire(made.survey_id, found.survey.title, "published")
+            self.visit(sc.get_survey(app.survey_root, made.survey_id))
+        self._say("key", {"known": "qcol.key.checked", "attach": "qcol.recover.attached",
+                          "restore": "qcol.recover.restored"}[found.action], "success", version=made.version)
 
     def key_picked(self, file) -> None:
         """A copy was chosen: its password is asked for."""
@@ -314,7 +419,7 @@ class CollectionView:
 
         async def open_(e=None):
             app.page.pop_dialog()
-            await self._opened(source, typed["password"], self._collection())
+            await self.open_copy(source, typed["password"])
 
         field = wc.text_field(ui, ui.t("qcol.key.open_password"), "", width=440, data="qcol-open-password",
                               on_change=lambda e: typed.update(password=e.control.value or ""))
@@ -373,11 +478,16 @@ class CollectionView:
             made = ui.t("qcol.page.attached") if collection.state.get("attached_on") else ""
         content = [
             wc.text(ui, ui.t("qcol.page.body"), tk.TYPE_BODY),
-            ft.Row([wc.dropdown(ui, ui.t("qcol.page.language"), [(code, LANGUAGES[code]) for code in SPOKEN],
+            wc.notice(ui, ui.t("qcol.page.limits"), "warning", title=ui.t("qcol.page.limits_title"),
+                      data="qcol-limits"),
+            ft.Row([wc.dropdown(ui, ui.t("qcol.page.asks_in"),
+                                [("", ui.t("qcol.page.asks_in.unknown")), *LANGUAGES.items()],
+                                self._asks_in(survey), on_select=self._chosen_asks_in, width=240,
+                                data="qcol-asks-in"),
+                    wc.dropdown(ui, ui.t("qcol.page.language"), [(code, LANGUAGES[code]) for code in SPOKEN],
                                 self.language, on_select=self._chosen_language, width=240,
-                                data="qcol-language"),
-                    wc.caption(ui, ui.t("qcol.page.language_note"))], wrap=True, spacing=tk.SPACE_3,
-                   vertical_alignment=ft.CrossAxisAlignment.CENTER),
+                                data="qcol-language")], wrap=True, spacing=tk.SPACE_3),
+            wc.caption(ui, ui.t("qcol.page.language_note")),
             wc.wide(returns),
             wc.caption(ui, ui.t("qcol.page.returns_hint")) if not too_long else
             wc.caption(ui, ui.t("qcol.page.returns_long", count=len(self.returns.strip()), most=RETURNS_MOST),
@@ -409,6 +519,16 @@ class CollectionView:
         self.language = e.control.value or self.language
         self.app.render()
 
+    def _asks_in(self, survey) -> str:
+        """The language of the questions: what the researcher says now, else
+        what the questionnaire knows of itself."""
+        known = survey.about.get("language", "")
+        return (known if known in LANGUAGES else "") if self.asks_in is None else self.asks_in
+
+    def _chosen_asks_in(self, e) -> None:
+        self.asks_in = e.control.value or ""
+        self.app.render()
+
     def _confirmed_rights(self, e) -> None:
         self.rights = bool(e.control.value)
         self.app.render()
@@ -429,7 +549,7 @@ class CollectionView:
         app, collection = self.app, self._collection()
         try:
             page = self._page_of(survey.title, survey.description, survey.questions, collection,
-                                 survey.about.get("language", ""))
+                                 self._asks_in(survey))
         except ValueError as error:
             self._say("page", "qcol.import.failed", error=error)
             return
@@ -438,7 +558,7 @@ class CollectionView:
             lambda path: Path(path).write_text(page, encoding="utf-8", newline="\n") and path,
             announce=lambda path: app.t("qcol.page.saved", path=path))
         if outcome.saved:
-            sc.note_page(app.survey_root, collection, page, language=self.language)
+            sc.note_page(app.survey_root, collection, page, language=self.language, asks_in=self._asks_in(survey))
             self.once_more = False
             self.expanded.add("qcol-where")          # now it matters
         self.said["page"] = (outcome.message, outcome.tone)
@@ -446,7 +566,7 @@ class CollectionView:
 
     async def preview(self, survey) -> None:
         self.said["page"] = await self.show_in_browser(
-            survey.title, survey.description, survey.questions, survey.about.get("language", ""))
+            survey.title, survey.description, survey.questions, self._asks_in(survey))
         self.app.render()
 
     async def show_in_browser(self, title: str, description: str, questions, asks_in: str = "") -> tuple[str, str]:

@@ -1,0 +1,24 @@
+{
+ "_": "A copy of format 2 made by the npm package jose 6.3.1 (not by this program) on 2026-12-31. Invented; the key is used nowhere.",
+ "password": "pieci citi vārdi kopā šeit",
+ "d": "4MOT_yfZA6H8Ysewpr4hN39oTDaw4NNloCkvYlkxjoY",
+ "file": {
+  "format": "sayviq-key",
+  "format_version": 2,
+  "made_with": "jose",
+  "title": "Izdomāts pētījums",
+  "collection": {
+   "format": "sayviq-collection",
+   "format_version": 1,
+   "id": "0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+   "questionnaire": {
+    "identity": "1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a",
+    "version": 3,
+    "fingerprint": "2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b"
+   },
+   "created_on": "2026-12-31",
+   "public_key": "BIiM3Be47dpFYd9KbVnKIFgN1TUkHPR2iSbpHglmByiIgt9n5EX0X78YrolTm2T120EGdz2y9IrStXjsHCP9PDA"
+  },
+  "key": "eyJhbGciOiJQQkVTMi1IUzUxMitBMjU2S1ciLCJlbmMiOiJBMjU2R0NNIiwia2lkIjoiMGYwZjBmMGYwZjBmMGYwZjBmMGYwZjBmMGYwZjBmMGYiLCJjdHkiOiJqc29uIiwicDJjIjo2MDAwMDAsInAycyI6Ik9tbHJZNXRIQ0JyQ2dqMzJXLVRMeXcifQ.yNjN_L3YbTCDskwH9vO4nCrKydfTEDDxsNRyCy36-XnmXqpO4jBGBA.Z_XPHnt3Nndumd1h.s1fZY-D5bf1uFnxrG-r1OfIFKzwtdBaqlBQnPB-B2FmRLopHj6h3kavj-I6pEPCazgLh_ItYOADqAcP9BI5ZSMOybRIGLb9HiO1dud21kA_WHd2Y0cg06EBJy7RV7tkewWYygGxjAVm1nT7aB8HTIVQzKnJNA0zB2U7HcwqexrIUaweTWhQOTuZI9PfaGmZWssCfI7HCgR2SZnrwU_cfsDfmOTsnvsnqdHdYz1-3rNx7w7iLkBBXfTNn-rWUw3TxQWVCrM-ZQSKs0wUNhix9F7ntiT548cdU5c_qCUq56CkK7Ra11_PjuWkgCWT4nEwZfFbxHox6GRqLvjuWd1XicnZwf9BSg2z7brvVz7aYwpobsF-48CxqtzkEyCyN30RhmE_wUddMo-SihQmq4hB3HRo-fqg9MEHYhMxmb55tAKUNlFiAybgmM7Zi0blZ1pBiM5WF_g61-w8EZCh_RmaW7Mk968rv29MVEqUoCfEW30CdpHlGR4ld_-DG4AaAm0h4q7MTKyDvHnjwJ7347-KdU793OXrwJwhh8UgJ8XNBLrA3rBwTjY5EEFP2DL7EJpLpzlNHhtMMtGOZgoYDiZVQBKrd7PeLbd6sbP1WV3q6Q-5JVge74El5PQJ22S461LvmRcY3an1NmVWEfIFq6sBURqbQgkvSCD2WJQrLx_bfRBqUEzjqA7KAu2FllnHT8MVfJVKQiCycZxKn6Ar-iQ2VX2BzMGPKQ6WR_uR3WF1By-9VtEQ7td1OO_4Gos2zUE3IDGksY2awFHl2nAuTBpvh7qnFR1gVlEPsc0ZvpQZXL_mb1iySuj7_I7lc-5kP-PXxaqG2FABEzTu76AXGl6aZbi09g3-v4BEAIGxbuaddDm0--HMV0nvjQnKR1t6mUIEiVvXrRmHsXMWAQvbbMoIHtl1mguqZeA4flqw5Kl7zVnr9di4eiFKyVd4Dle4B.7msEkYm4Aq-XyV67PLWOPQ"
+ }
+}

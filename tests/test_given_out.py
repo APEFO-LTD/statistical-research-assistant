@@ -6,9 +6,11 @@ page to the answers that came back and their analysis. Invented answers only.
 from __future__ import annotations
 
 import asyncio
+from contextlib import closing
 import json
 import random
 import re
+import sqlite3
 import sys
 import unittest
 from pathlib import Path
@@ -16,7 +18,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT, ROOT / "tests"):
+for _path in (ROOT, ROOT / "tests", ROOT / "tools"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
@@ -64,11 +66,11 @@ class Page(unittest.TestCase):
     def there(self, data: str) -> bool:
         return any(getattr(c, "data", None) == data for c in self.w.controls())
 
-    def words(self, data: str) -> str:
+    def words(self, data: str, w=None) -> str:
         found = []
         from ux_inventory import walk
 
-        walk(self.w.find(data), lambda c, d: found.append(c))
+        walk((w or self.w).find(data), lambda c, d: found.append(c))
         return " ".join(str(c.value) for c in found if isinstance(c, ft.Text) and c.value)
 
     def create(self, password: str = PASSWORD) -> sc.Collection:
@@ -165,6 +167,34 @@ class WayTests(Page):
         self.assertEqual((sc.of_survey(self.app.survey_root, self.survey.survey_id), self.kept.kept), ([], {}))
         self.assertTrue(self.ready().ready)
 
+    def test_the_limits_stand_before_the_button(self):
+        """Not in a fold, and not only after the file is out."""
+        self.ready()
+        shown = self.w.controls()
+        order = [getattr(c, "data", None) for c in shown]
+        self.assertLess(order.index("qcol-limits"), order.index("qcol-page-save"))
+        words = self.words("qcol-limits")
+        for piece in ("people with a computer", "iPhone or iPad", "No real phone, Windows computer or Mac has been tried yet", "no online survey",
+                      "you cannot see who has begun or finished"):
+            self.assertIn(piece, words)
+        self.assertIn("did not give it back is not known here", self.words("qcol-step-import"))
+
+    def test_the_language_of_the_questions_is_not_that_of_the_buttons(self):
+        self.ready()
+        self.assertEqual((self.w.find("qcol-asks-in").value, self.w.find("qcol-language").value), ("lv", "lv"))
+        self.w.choose("qcol-asks-in", "de")
+        self.w.choose("qcol-language", "en")
+        page = self.save_page()
+        study = json.loads(re.search(r'id="study">(.*?)</script>', page, re.S)[1])
+        self.assertEqual((study["language"], study["questions"][0]["prompt"]),
+                         ("de", self.survey.questions[0]["prompt"]))
+        self.assertIn('<html lang="en"', page)
+        made, = sc.of_survey(self.app.survey_root, self.survey.survey_id)
+        self.assertEqual((made.pages[-1]["language"], made.pages[-1]["asks_in"]), ("en", "de"))
+        self.w.click("qcol-page-again")
+        self.w.choose("qcol-asks-in", "")
+        self.assertIn('"language":""', self.save_page())
+
     def test_the_right_to_give_it_out_is_the_researcher_s_to_state(self):
         self.ready()
         self.assertTrue(self.w.find("qcol-page-save").disabled)
@@ -218,6 +248,14 @@ class WayTests(Page):
                          (sc.of_survey(app.survey_root, self.survey.survey_id)[0],
                           sc.origins(app.survey_root, self.survey.survey_id)))
         self.assertEqual(store.response_count(there, self.survey.survey_id), 1)
+        # The key comes with its copy: the collection is known there.
+        self.kept.kept.clear()
+        survey = store.get_survey(there, self.survey.survey_id)
+        copy = next(p for p in self.w.saved if p.name.endswith(sc.COPY_SUFFIX))
+        plan = sc.recovery(there, survey, sc.read_copy(copy), PASSWORD)
+        self.assertEqual((plan.action, plan.asks), ("known", ()))
+        self.assertEqual(sc.recover(there, plan).definition(), collection.definition())
+        self.assertEqual(len(self.kept.kept), 1)
 
     def test_a_key_of_the_same_questionnaire_that_was_published_twice(self):
         self.ready()
@@ -225,7 +263,7 @@ class WayTests(Page):
         twin = store.create_survey(self.app.survey_root, self.survey.title, self.survey.description,
                                    list(self.survey.questions))
         self.view.visit(twin)
-        self.assertFalse(asyncio.run(self.view._opened(str(copy), PASSWORD, None)))
+        self.recover(copy)
         self.assertIn("“Fictional calm”, version 1", self.view.said["key"][0])
 
     def test_a_file_that_comes_when_the_page_is_closed(self):
@@ -237,25 +275,183 @@ class WayTests(Page):
         self.assertIsNone(self.view.report)
         self.assertFalse(self.there("qcol-open-password"))
 
+    def recover(self, data: dict | Path, password: str = PASSWORD, *, w=None) -> None:
+        """Choose a copy of a key and type its password, as a person does."""
+        w = w or self.w
+        view = w.app.pages["questionnaires"].given_out
+        content = data.read_bytes() if isinstance(data, Path) else json.dumps(data).encode()
+        view.key_picked(SimpleNamespace(name="copy.key.json", path=None, bytes=content))
+        w.type("qcol-open-password", password)
+        w.click("qcol-open")
+
+    def another_computer(self, *, version: int = 1, identity: str = "") -> tuple[Workspace, store.SurveyDefinition]:
+        """The same words were published there, under a number of their own."""
+        there = Workspace(1440, root=self.w.root / "other", language=self.language)
+        self.addCleanup(there.close)
+        self.kept.kept.clear()
+        same = store.create_survey(there.app.survey_root, self.survey.title, self.survey.description,
+                                   list(self.survey.questions), about={"family": identity or self.survey.family,
+                                                                       "version": version})
+        there.app.navigate("questionnaires")
+        there.app.pages["questionnaires"].given_out.visit(same)
+        return there, same
+
     def test_on_another_computer(self):
-        """The questionnaire came there as a file and was published again; the
-        copy of the key brings the collection."""
+        """The version came there with the file of the questionnaire; the copy
+        of the key brings the collection."""
         collection = self.ready()
         copy = self.w.saved[-1]
-        there = Workspace(1440, root=self.w.root / "other")
-        self.addCleanup(there.close)
-        same = store.create_survey(there.app.survey_root, self.survey.title, self.survey.description,
-                                   list(self.survey.questions))
+        there, same = self.another_computer()
+        self.recover(copy, w=there)
         view = there.app.pages["questionnaires"].given_out
-        there.app.navigate("questionnaires")
-        view.visit(same)
-        self.assertTrue(asyncio.run(view._opened(str(copy), PASSWORD, None)))
+        self.assertIn("The key fits", view.said["key"][0])
         asyncio.run(view.files_picked([picked("a.txt", cases.response_text(collection, self.person(), "2" * 32))]))
         self.assertEqual(view.report.numbers()["taken"], 1)
         other = store.create_survey(there.app.survey_root, "Another", "", list(self.survey.questions))
         view.visit(other)
-        self.assertFalse(asyncio.run(view._opened(str(copy), PASSWORD, None)))
-        self.assertIn("questionnaire with other content", view.said["key"][0])
+        self.recover(copy, w=there)
+        self.assertIn("is already here, with the questionnaire “Fictional calm”, version 1", view.said["key"][0])
+
+    def test_a_copy_of_another_version_is_asked_about(self):
+        """The same words are not the same version: the version that the
+        participants answered is put back beside this one, when the
+        researcher says so."""
+        collection = self.ready()
+        copy = self.w.saved[-1]
+        there, second = self.another_computer(version=2)
+        root, view = there.app.survey_root, there.app.pages["questionnaires"].given_out
+        there.app.projects.create("Invented project")
+        there.app.projects.link_questionnaire(second.survey_id, second.title)
+        self.recover(copy, w=there)
+        words = " ".join(there.texts())
+        self.assertIn("“Fictional calm”, version 1", words)
+        self.assertIn("they are two versions", words)
+        self.assertIn("Nothing in it was changed after it was saved with this password", words)
+        there.click("qcol-recover-cancel")
+        self.assertEqual((sc.of_survey(root, second.survey_id), self.kept.kept, len(store.list_surveys(root))),
+                         ([], {}, 1))
+        self.recover(copy, w=there)
+        there.click("qcol-recover-yes")
+        first, = [one for one in store.list_surveys(root) if one.survey_id != second.survey_id]
+        self.assertEqual((view.survey_id, first.family, first.version), (first.survey_id, self.survey.family, 1))
+        self.assertIn("Version 1 is here again", view.said["key"][0])
+        self.assertIn(first.survey_id, there.app.projects.questionnaire_ids())
+        asyncio.run(view.files_picked([picked("a.txt", cases.response_text(collection, self.person(), "2" * 32))]))
+        there.click("qcol-take")
+        self.assertEqual([store.response_count(root, one.survey_id) for one in (first, second)], [1, 0])
+        view.close()
+        facts = there.find(f"survey-facts-{first.survey_id}").value
+        self.assertRegex(facts, r"^Version 1 · put back from the copy of its key on \d{4}-\d\d-\d\d · ")
+
+    def test_the_words_of_an_independent_study_are_asked_about_too(self):
+        self.ready()
+        copy = self.w.saved[-1]
+        there, _ = self.another_computer(identity="9" * 32)
+        self.recover(copy, w=there)
+        self.assertIn("they can be two studies", " ".join(there.texts()))
+
+    def test_a_copy_with_another_key_changes_nothing(self):
+        """Finding 2 of the review of D56B: the working key was replaced."""
+        collection = self.ready()
+        stranger, before = keys.new_key(), dict(self.kept.kept)
+        forged = sc.Collection(**{**collection.__dict__, "public_key": keys.public_text(stranger)})
+        self.view.opened_keys.clear()
+        self.recover(sc.copy_data(forged, stranger, PASSWORD, "Fictional calm"))
+        self.assertIn("holds another key", self.words("qcol-said-key"))
+        self.assertEqual(self.kept.kept, before)
+        asyncio.run(self.view.files_picked([picked("a", cases.response_text(collection, self.person(), "5" * 32))]))
+        self.assertEqual(self.words("qcol-n-new"), "New: 1")
+
+    def test_a_changed_copy_is_told_as_such(self):
+        """Finding 1: the identifier outside was believed."""
+        self.ready()
+        data = json.loads(self.w.saved[-1].read_text(encoding="utf-8"))
+        data["collection"]["id"] = "f" * 32
+        self.recover(data)
+        self.assertIn("This file was changed after it was saved", self.words("qcol-said-key"))
+
+    def test_a_copy_of_the_trial_version(self):
+        """Of format 1: used after a yes, and never called verified."""
+        import demonstration_study as demo
+
+        asks = json.loads((ROOT / "tests" / "fixtures" / "key_copy_format_1.json").read_text(encoding="utf-8"))
+        root = self.app.survey_root
+        survey = store.create_survey(root, demo.TITLE, demo.ABOUT, demo.questions(), about={
+            "family": demo.IDENTITY, "version": 1})
+        self.view.visit(survey)
+        self.recover(asks, demo.PASSWORD)
+        words = " ".join(self.w.texts())
+        self.assertIn("does not protect the title, the questionnaire, the version", words)
+        self.assertNotIn("Nothing in it was changed", words)
+        self.click("qcol-recover-yes")
+        self.assertTrue(self.there("qcol-unprotected"))
+        self.assertTrue(self.there("qcol-copy-again"))
+        made, = sc.of_survey(root, survey.survey_id)
+        self.assertEqual((made.ready, made.state["unprotected"]), (True, True))
+        # Another copy protects everything, once it was opened.
+        self.click("qcol-copy-again")
+        self.type("qcol-password-one", PASSWORD)
+        self.type("qcol-password-two", PASSWORD)
+        self.click("qcol-password-save")
+        self.assertTrue(self.there("qcol-copy-waits") and self.there("qcol-page-save"))
+        self.type("qcol-check-password", PASSWORD)
+        self.click("qcol-check")
+        self.assertFalse(self.there("qcol-unprotected") or self.there("qcol-copy-waits"))
+
+    def test_another_copy_when_the_password_is_forgotten(self):
+        collection = self.ready()
+        first = self.w.saved[-1]
+        self.click("qcol-copy-again")
+        for name in ("one", "two"):
+            self.type(f"qcol-password-{name}", "five other words entirely new")
+        self.click("qcol-password-save")
+        second = self.w.saved[-1]
+        self.assertNotEqual(first, second, "the copy that is known to open is not written over")
+        self.assertTrue(first.is_file() and second.is_file())
+        again, = sc.of_survey(self.app.survey_root, self.survey.survey_id)
+        self.assertTrue(again.ready and again.state["copy_waits"])
+        self.type("qcol-check-password", "five other words entirely new")
+        self.click("qcol-check")
+        again, = sc.of_survey(self.app.survey_root, self.survey.survey_id)
+        self.assertEqual((again.id, again.state.get("copy_waits")), (collection.id, None))
+
+    def test_a_key_under_the_wrong_version_is_told(self):
+        """As the trial build of D56B could leave it behind."""
+        collection = self.ready()
+        copy = self.w.saved[-1]
+        there, second = self.another_computer(version=2)
+        sc._insert(there.app.survey_root, second.survey_id, dict(sc.read_copy(copy).parts), {"copy_checked_on": "2026-12-30"})
+        view = there.app.pages["questionnaires"].given_out
+        view.visit(second)
+        data = {getattr(c, "data", None) for c in there.controls()}
+        self.assertIn("qcol-misplaced", data)
+        self.assertNotIn("qcol-page-save", data)
+        said = self.words("qcol-misplaced", there)
+        self.assertIn("Open the copy of that key to put version 1 back", said)
+        self.assertNotIn("Responses to version 1 in this table", said)
+        # Two answers that came in that way stay where they are, and are counted.
+        with closing(sqlite3.connect(store._database(there.app.survey_root, second.survey_id))) as db, db:
+            for n in "78":
+                db.execute("INSERT INTO responses VALUES (?, ?, ?)", (n * 32, "2026-12-30T00:00:00", "{}"))
+                db.execute("INSERT INTO origins VALUES (?, ?)", (n * 32, json.dumps(
+                    {"came": "file", "collection": collection.id, "day": "2026-12-30"})))
+        there.app.render()
+        said = self.words("qcol-misplaced", there)
+        self.assertIn("Responses to version 1 in this table: 2", said)
+        self.recover(copy, w=there)
+        there.click("qcol-recover-yes")
+        first = view.survey_id
+        view.visit(second)
+        said = self.words("qcol-misplaced", there)
+        self.assertIn("which is here too", said)
+        self.assertNotIn("Open the copy", said)
+        with closing(sqlite3.connect(store._database(there.app.survey_root, second.survey_id))) as db, db:
+            db.execute("DELETE FROM origins")
+        there.app.render()
+        self.assertNotIn("qcol-misplaced", {getattr(c, "data", None) for c in there.controls()})
+        view.visit(store.get_survey(there.app.survey_root, first))
+        asyncio.run(view.files_picked([picked("a", cases.response_text(collection, self.person(), "6" * 32))]))
+        self.assertEqual(view.report.numbers()["taken"], 1)
 
     def test_a_preview_opens_in_the_browser_and_can_save_nothing(self):
         opened = []
@@ -390,6 +586,34 @@ class TextTests(unittest.TestCase):
                 self.assertNotRegex(text, r"(?i)anonym|анонимн|guarantee|garant[ēi]|гарант|100 ?%|GDPR|VDAR", name)
         for text in collection_text.TEXTS["qcol.notice"]:
             self.assertRegex(text, r"no online survey|Tā nav tiešsaistes aptauja|не онлайн-опрос")
+            self.assertRegex(text, r"No independent security specialist has approved|"
+                                   r"Neatkarīgs drošības speciālists to vēl nav apstiprinājis|"
+                                   r"Независимый специалист по безопасности это ещё не одобрил")
+
+    def test_where_it_opens_says_what_was_tried(self):
+        """An engine on Linux is no Windows computer and no Mac, and what
+        others report of Android is not our trial (docs D56B.1)."""
+        for name, tried, not_tried in (
+                ("qcol.page.where.1", ("on Linux", "ar Linux", "на Linux"),
+                 ("On Windows and on a Mac nobody has tried it yet", "Windows un Mac datorā tas vēl nav izmēģināts",
+                  "На Windows и на Mac это ещё не пробовали")),
+                ("qcol.page.where.2", ("others report", "ziņo citi", "по сообщениям других"),
+                 ("no real phone", "Īstā tālrunī", "На настоящем телефоне"))):
+            for text, yes, no in zip(collection_text.TEXTS[name], tried, not_tried, strict=True):
+                self.assertIn(yes, text)
+                self.assertIn(no, text)
+        articles = [(ROOT / "handbook" / language / "questionnaire-file.md").read_text(encoding="utf-8")
+                    for language in ("en", "lv", "ru")]
+        for text, said in zip(articles, ("on Linux", "ar Linux", "на Linux"), strict=True):
+            self.assertIn(said, text)
+
+    def test_nobody_says_that_a_length_tells_nothing(self):
+        """The filling makes it coarser and does not take it away; the test of
+        it is in test_respondent_journey."""
+        for path in [*(ROOT / "docs").rglob("*.md"), *(ROOT / "handbook").rglob("*.md"),
+                     *(ROOT / "respondent").iterdir(), *ROOT.glob("survey_*.py"), ROOT / "README.md"]:
+            text = " ".join(path.read_text(encoding="utf-8").split())
+            self.assertNotRegex(text, r"(?i)length (says|tells) nothing", path.name)
 
 
 if __name__ == "__main__":

@@ -119,7 +119,9 @@ def create_survey(
 ) -> SurveyDefinition:
     """Publish a questionnaire on this computer. It never changes after this.
     ``about``: its ``family`` and ``version`` when it follows a published one,
-    and what is known of its source."""
+    and what is known of its source. A version that is put back beside another
+    (``restored``, survey_collection.recover) was published on a day that is
+    not known here."""
     title = str(title).strip()
     description = str(description).strip()
     if not 3 <= len(title) <= 120 or len(description) > 2000:
@@ -129,7 +131,8 @@ def create_survey(
     directory.mkdir(parents=True, exist_ok=True)
     survey_id = uuid.uuid4().hex
     about = {"family": survey_id, "version": 1, **(about or {}),
-             "published_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+             **({} if (about or {}).get("restored") else
+                {"published_at": datetime.now(timezone.utc).isoformat(timespec="seconds")}),
              "fingerprint": fingerprint(title, description, items)}
     definition = SurveyDefinition(survey_id, title, description, tuple(items), about)
     path = _database(directory, survey_id)

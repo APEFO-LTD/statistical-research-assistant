@@ -24,7 +24,7 @@ import re
 import uuid
 
 import questionnaire_logic as logic
-from survey_storage import ALLOWED_TYPES, SurveyDefinition, fingerprint, list_surveys, next_version
+from survey_storage import ALLOWED_TYPES, SurveyDefinition, fingerprint, list_surveys, next_version, validate_questions
 
 FORMAT, VERSION = "sayviq-questionnaire", 1
 SUFFIX = ".questionnaire.json"
@@ -299,6 +299,21 @@ def scored(questions: list[dict]) -> bool:
     return any(q.get(SCORED) or q.get("scale_id") for q in questions)
 
 
+def number(root: str | Path, title: str, description: str, questions: list[dict], about: dict) -> int:
+    """The number of the version that a draft of a known questionnaire
+    becomes. The file of a published version, published again without a change,
+    is that version on every computer and keeps its number, unless the number
+    is in use here (docs D56B.1). Everything else is a new version: it comes
+    after those that are here and after the one of the file."""
+    family, came = about.get("family", ""), about.get("imported", {})
+    wanted = int(came.get("version") or 0)
+    if wanted and came.get("intact") and came.get("content") == fingerprint(
+            title.strip(), description.strip(), validate_questions(questions)) and not any(
+            (one.family, one.version) == (family, wanted) for one in list_surveys(root)):
+        return wanted
+    return max(next_version(root, family), wanted + 1)
+
+
 def standing(root: str | Path, reading: Reading) -> tuple[str, dict]:
     """What this computer has of the same questionnaire: ``new``, ``same``
     (this content is published here), ``other`` (this version number has other
@@ -307,7 +322,8 @@ def standing(root: str | Path, reading: Reading) -> tuple[str, dict]:
     if not own:
         return "new", {}
     values = {"versions": ", ".join(str(s.version) for s in sorted(own, key=lambda s: s.version)),
-              "next": next_version(root, reading.identity)}
+              "next": next_version(root, reading.identity) if reading.problems() else
+              number(root, reading.title, reading.description, reading.questions, draft_about(reading))}
     if not reading.problems():
         mine = fingerprint(reading.title, reading.description, reading.questions)
         same = next((s for s in own
@@ -335,6 +351,8 @@ def draft_about(reading: Reading) -> dict:
         "imported": {
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "file_sha256": reading.sha256, "version": reading.version,
+            **({"content": fingerprint(reading.title, reading.description, validate_questions(reading.questions))}
+               if reading.version and not reading.problems() else {}),
             "made_with": reading.made_with, "intact": reading.intact, "language": reading.language,
             "rights": reading.rights, "confirmed_by_sender": [str(x) for x in sender]},
         "to_confirm": ["version", *(["scoring"] if scored(reading.questions) else []), "rights"],

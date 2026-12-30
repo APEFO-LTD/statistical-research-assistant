@@ -224,7 +224,9 @@ const scenes = {
     let asked = 0; page.on('dialog', (dialog) => { asked++; dialog.dismiss().catch(() => {}); }); await page.goto(`file://${file}`); await page.click('#next');
     while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
     const read = async (button) => { const [saved] = await Promise.all([page.waitForEvent('download'), page.click(button)]); return [saved.suggestedFilename(), readFileSync(await saved.path(), 'utf8')]; };
-    out.first = await read('#save'); out.again = await read('#again'); await page.click('#share'); await page.waitForFunction(() => window.shared); out.shared = await page.evaluate(() => window.shared);
+    out.first = await read('#save'); out.title = await page.textContent('h1'); out.not_sent = await page.textContent('.not-sent');
+    out.order = await page.evaluate(() => [...document.querySelectorAll('main > *')].map((one) => one.className || one.tagName).filter((name) => ['not-sent', 'how'].includes(name)));
+    out.again = await read('#again'); await page.click('#share'); await page.waitForFunction(() => window.shared); out.shared = await page.evaluate(() => window.shared);
     await page.click('summary'); out.text = await page.inputValue('#as-text'); await page.click('#copy'); await page.waitForTimeout(200); out.said = await page.textContent('.said');
     await page.goBack().catch(() => {}); await page.waitForTimeout(150); out.stays = await page.isVisible('#number'); out.fields = await page.$$eval('.question', (all) => all.length); await one.close(); return out;
   },

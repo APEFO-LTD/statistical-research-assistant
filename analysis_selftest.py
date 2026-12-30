@@ -378,16 +378,24 @@ def _questionnaire_file(errors: list[str]) -> dict:
             pages = [re.sub(r'<meta name="generator"[^>]*>', "", survey_form.page(
                 survey.title, survey.description, survey.questions, collection=fixed, language=language))
                 for language in survey_form.LANGUAGES]
-            # A response on its way back, and the copy of the key.
+            # A response on its way back, and the copy of the key: a changed one does not open.
             collection, key = sc.create(folder, survey)
-            copy = keys.unlock(keys.lock(key, "synthetic password", collection.id), "synthetic password")
+            password = "synthetic password"
+            copy = sc.copy_data(collection, key, password, survey.title, "self-test")
+            opened = sc.read_copy(json.dumps(copy).encode("utf-8")).open(password)
+            copy["collection"]["questionnaire"]["version"] = 2
+            try:
+                sc.read_copy(json.dumps(copy).encode("utf-8")).open(password)
+                errors.append("questionnaire file: a changed copy of the key was opened")
+            except keys.KeyProblem:
+                pass
             message = json.dumps({
                 "format": sr.FORMAT, "format_version": sr.VERSION, "collection": collection.id,
                 "questionnaire": collection.questionnaire, "response_id": "1" * 32, "completed_on": "2026-01-02",
                 "page": survey_form.PAGE_VERSION, "answers": given}, ensure_ascii=False).encode("utf-8")
             sealed = keys.to_text(keys.seal(collection.public_key, collection.bound, message))
             report = sr.examine(folder, survey, [
-                ("a.txt", f"sayviq-response.1.{collection.id}.{sealed}".encode())], key_of=lambda _: copy)
+                ("a.txt", f"sayviq-response.1.{collection.id}.{sealed}".encode())], key_of=lambda _: opened)
             sr.take(folder, survey, report)
             row = responses_dataframe(folder, survey.survey_id).iloc[0]
             stored = {name: str(row[name]) for name in given}

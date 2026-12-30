@@ -476,6 +476,7 @@ function ending() {
     }, { id: "copy" }));
   screen(text("done.title"),
     element("p", { className: "file", textContent: finished.name }),
+    element("p", { className: "not-sent", textContent: text("done.not_sent") }),
     element("ol", { className: "how" }, step(text("done.find")), step(returnsWords()), step(text("done.close"))),
     element("div", { className: "steps left" }, ...again), said, asText,
     element("p", { className: "hint" }, `${text("done.number")} `, element("b", { id: "number", textContent: finished.number })),

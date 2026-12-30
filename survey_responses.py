@@ -195,7 +195,9 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
     """What the files hold, one by one. Nothing is stored. ``files``: (name,
     content or path); ``key_of``: the private key of a collection or None;
     ``told``: how many were read so far."""
-    own = {collection.id: collection for collection in sc.of_survey(root, survey.survey_id)}
+    own, misplaced = {}, {}
+    for collection in sc.of_survey(root, survey.survey_id):
+        (own if sc.belongs(collection, survey) else misplaced)[collection.id] = collection
     opened: dict[str, object] = {}
     elsewhere: dict[str, Refused] = {}
     report = Report()
@@ -204,12 +206,17 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
         try:
             named, sealed = envelope(source)
             item.collection = named
+            if named in misplaced:
+                raise Refused("misplaced", version=misplaced[named].version)
             if named not in own:
                 if named not in elsewhere:
                     elsewhere[named] = _of_another(root, survey, named)
                 raise elsewhere[named]
             if named not in opened:
-                opened[named] = key_of(named)
+                key = key_of(named)
+                # A key that does not fit is as good as none: the file is not to blame.
+                fits = key is not None and keys.public_text(key) == own[named].public_key
+                opened[named] = key if fits else None
             if opened[named] is None:
                 raise Refused("no_key")
             try:
@@ -275,7 +282,8 @@ def take(root: str | Path, survey: SurveyDefinition, report: Report) -> dict:
         sc.tables(db)
         db.commit()
         db.execute("BEGIN IMMEDIATE")
-        known = {collection.id for collection in sc.of_survey(root, survey.survey_id)}
+        known = {collection.id: collection for collection in sc.of_survey(root, survey.survey_id)
+                 if sc.belongs(collection, survey)}
         if any(item.collection not in known for item in report.new):
             raise sc.CollectionError("gone")
         here = {name: json.loads(answers) for name, answers in
@@ -288,8 +296,8 @@ def take(root: str | Path, survey: SurveyDefinition, report: Report) -> dict:
                        (item.response_id, item.day, json.dumps(item.answers, ensure_ascii=False)))
             db.execute("INSERT INTO origins VALUES (?, ?)", (item.response_id, json.dumps({
                 "came": "file", "collection": item.collection, "day": item.day, "imported_on": today,
-                "page": item.page})))
-        for collection, part in sorted(report.by_collection(known).items()):
+                "page": item.page, "questionnaire": known[item.collection].questionnaire})))
+        for collection, part in sorted(report.by_collection(set(known)).items()):
             db.execute("INSERT INTO imports (collection, report) VALUES (?, ?)",
                        (collection, json.dumps({"on": today, **part.numbers()})))
     return report.numbers()

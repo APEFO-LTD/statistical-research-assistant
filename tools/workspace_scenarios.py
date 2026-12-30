@@ -45,7 +45,7 @@ SCENARIOS = (
     "reference-categories", "logistic-model", "two-way",
     "planner", "planner-detect", "planner-width", "planner-project",
     "given-out", "given-out-password", "given-out-check", "given-out-ready", "given-out-report",
-    "given-out-done",
+    "given-out-done", "given-out-recover", "given-out-older-copy", "given-out-misplaced",
 )
 
 
@@ -125,6 +125,21 @@ async def given_out(app, name: str) -> None:
     if name in ("given-out", "given-out-password"):
         return
     collection, key = sc.create(root, survey)
+    if name in ("given-out-recover", "given-out-misplaced"):       # its words are here as version 2
+        second = store.create_survey(root / "other", survey.title, survey.description, list(survey.questions),
+                                     about={"family": survey.family, "version": 2, "language": app.ui.language})
+        app.survey_root = root / "other"
+        copy = sc.read_copy(json.dumps(sc.copy_data(collection, key, "an invented password", survey.title)).encode())
+        view.visit(second)
+        if name == "given-out-recover":
+            view.ask_recovery(sc.recovery(app.survey_root, second, copy, "an invented password"))
+            return
+        sc._insert(app.survey_root, second.survey_id, dict(copy.parts), {"copy_checked_on": "2026-12-30"})
+        app.render()
+        return
+    if name == "given-out-older-copy":                             # of a trial version, and another one waits
+        sc.note(root, collection, copy_checked_on="2026-12-30", unprotected=True, copy_waits=True,
+                copy_saved_on="2026-12-31", attached_on="2026-12-30")
     keys.keep(collection.id, key)
     view.copy_at[collection.id] = "C:\\Research\\Fictional_calm_before_an_examination_v1.key.json"
     if name != "given-out-check":

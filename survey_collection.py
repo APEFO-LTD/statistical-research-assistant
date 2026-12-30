@@ -9,7 +9,14 @@ reads the questionnaire and the responses as ever. **The private key is never
 here** (``survey_keys``).
 
 The definition of a collection never changes (``sayviq-collection``, version 1,
-docs/REMOTE_COLLECTION.md). What happens to it later is its ``state``.
+docs/QUESTIONNAIRE_AS_A_FILE.md). What happens to it later is its ``state``.
+
+**A collection stands only under the version that its participants answered**
+(:func:`belongs`): the same questionnaire, the same version, the same words.
+The same words alone are not enough: a later version or an independent study
+can have them too. What the copy of a key can do here is worked out first and
+said (:func:`recovery`); it is done in one step or not at all
+(:func:`recover`).
 """
 
 from __future__ import annotations
@@ -22,16 +29,20 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import sqlite3
 import uuid
 
 import survey_keys as keys
-from survey_storage import SurveyDefinition, _database, fingerprint, get_survey, list_surveys
+from survey_storage import SurveyDefinition, _database, create_survey, fingerprint, get_survey, list_surveys
 
 FORMAT, VERSION = "sayviq-collection", 1
-COPY_FORMAT, COPY_VERSION = "sayviq-key", 1
+# Format 1 protected the key and the identifier of the collection; since
+# format 2 everything that stands in the file is protected (docs D56B.1).
+COPY_FORMAT, COPY_VERSION, COPY_PROTECTED = "sayviq-key", 2, 2
 COPY_SUFFIX = ".key.json"
-COPY_MOST = 100_000                              # bytes; a copy has about 1,500
+COPY_MOST = 100_000                              # bytes; a copy has about 2,000
+WAIT = 10                                        # seconds for a database that another window uses
 _ID, _SHA = re.compile(r"[0-9a-f]{32}"), re.compile(r"[0-9a-f]{64}")
 _DAY = re.compile(r"\d{4}-\d\d-\d\d")
 
@@ -137,7 +148,7 @@ def _open(root: str | Path, survey_id: str) -> sqlite3.Connection:
     path = _database(Path(root).expanduser().resolve(), survey_id)
     if not path.is_file():
         raise FileNotFoundError("Survey not found on this device.")
-    return sqlite3.connect(path, timeout=10)
+    return sqlite3.connect(path, timeout=WAIT)
 
 
 def tables(db: sqlite3.Connection) -> None:
@@ -167,8 +178,7 @@ def _insert(root, survey_id: str, parts: dict, state: dict) -> Collection:
     made = Collection(survey_id=survey_id, state=state, **parts)
     with closing(_open(root, survey_id)) as db, db:
         tables(db)
-        db.execute("INSERT INTO collections VALUES (?, ?, ?)",
-                   (made.id, json.dumps(made.definition()), json.dumps(state, ensure_ascii=False)))
+        _write(db, made)
     return made
 
 
@@ -199,13 +209,24 @@ def of_survey(root: str | Path, survey_id: str) -> list[Collection]:
     return found
 
 
-def find(root: str | Path, identifier: str) -> tuple[SurveyDefinition, Collection] | None:
-    """The collection with this identifier, of any questionnaire here."""
-    for survey in list_surveys(root):
-        for collection in of_survey(root, survey.survey_id):
-            if collection.id == identifier:
-                return survey, collection
-    return None
+def questionnaire_of(survey: SurveyDefinition) -> dict:
+    """What names a published version on every computer. The number of its
+    file here (``survey_id``) is no part of it."""
+    return {"identity": survey.family, "version": survey.version, "fingerprint": content_fingerprint(survey)}
+
+
+def belongs(collection: Collection, survey: SurveyDefinition) -> bool:
+    """Whether the participants of this collection answered this version. The
+    same words under another number, or of another questionnaire, are not it."""
+    return collection.questionnaire == questionnaire_of(survey)
+
+
+def find(root: str | Path, identifier: str, at: str = "") -> tuple[SurveyDefinition, Collection] | None:
+    """The collection with this identifier, of any questionnaire here; one
+    that stands in its right place first, and there the one of ``at``."""
+    places = [(survey, collection) for survey in list_surveys(root)
+              for collection in of_survey(root, survey.survey_id) if collection.id == identifier]
+    return max(places, key=lambda place: (belongs(place[1], place[0]), place[0].survey_id == at), default=None)
 
 
 def note(root: str | Path, collection: Collection, **changes) -> Collection:
@@ -230,8 +251,9 @@ def note_page(root: str | Path, collection: Collection, page: str, **about) -> C
 
 
 def discard(root: str | Path, collection: Collection) -> None:
-    """Take back a collection that nobody got a file of."""
-    if collection.pages or count(root, collection):
+    """Take back a collection that nobody got a file of. Of one that came
+    from another computer that cannot be known."""
+    if collection.pages or collection.state.get("attached_on") or count(root, collection):
         raise CollectionError("in_use")
     with closing(_open(root, collection.survey_id)) as db, db:
         db.execute("DELETE FROM collections WHERE id = ?", (collection.id,))
@@ -261,17 +283,19 @@ def imports(root: str | Path, survey_id: str) -> list[dict]:
 
 
 # --------------------------------------------------------- the copy of the key
-def copy_name(title: str, version: int) -> str:
+def copy_name(title: str, version: int, *, again: bool = False) -> str:
+    """``again``: another copy. It gets the day in its name, so that it does
+    not take the place of the one that is known to open."""
     name = re.sub(r"[^\w\-]+", "_", title, flags=re.UNICODE).strip("_")[:60] or "questionnaire"
-    return f"{name}_v{version}{COPY_SUFFIX}"
+    return f"{name}_v{version}{f'_{date.today().isoformat()}' if again else ''}{COPY_SUFFIX}"
 
 
 def copy_data(collection: Collection, key, password: str, title: str, program: str = "") -> dict:
     """The file with the copy: what it belongs to, readable, and the private
-    key, locked by the password."""
-    return {"format": COPY_FORMAT, "format_version": COPY_VERSION, "made_with": program,
-            "title": title, "collection": collection.definition(),
-            "key": keys.lock(key, password, collection.id)}
+    key, locked by the password together with all of that."""
+    about = {"format": COPY_FORMAT, "format_version": COPY_VERSION, "made_with": program,
+             "title": title, "collection": collection.definition()}
+    return {**about, "key": keys.lock(key, password, collection.id, about)}
 
 
 def write_copy(path: str | Path, data: dict) -> Path:
@@ -284,17 +308,35 @@ def write_copy(path: str | Path, data: dict) -> Path:
 
 @dataclass(frozen=True)
 class KeyCopy:
+    """A copy as it stands in its file. What it says is believed only after
+    :meth:`open`, and of a copy of format 1 not all of it."""
+
     title: str
     parts: dict                                  # of the collection's definition
     locked: str
+    about: dict                                  # all that stands beside the key
+
+    @property
+    def version(self) -> int:
+        return self.about["format_version"]
+
+    @property
+    def protected(self) -> bool:
+        """Whether the password protects what the file says of the key. In
+        format 1 it protects the key and the identifier only: which
+        questionnaire, version and content it names can have been changed."""
+        return self.version >= COPY_PROTECTED
 
     def open(self, password: str):
-        """The private key. It is tried on the public key of the collection:
-        a copy that would not open the answers is told now, not later."""
-        key = keys.unlock(self.locked, password)
-        if not keys.fits(key, self.parts["public_key"]):
-            raise keys.KeyProblem("other")
-        return key
+        """The private key. What stands beside it has to be what was locked
+        with it, and it is tried on the public key of the collection."""
+        inside = keys.unlock(self.locked, password)
+        if inside.collection != self.parts["id"] or inside.about != (self.about if self.protected else {}) \
+                or keys.public_text(inside.key) != self.parts["public_key"]:
+            raise keys.KeyProblem("changed")
+        if not keys.fits(inside.key, self.parts["public_key"]):
+            raise keys.KeyProblem("other_key")
+        return inside.key
 
 
 def read_copy(source: str | Path | bytes) -> KeyCopy:
@@ -309,26 +351,143 @@ def read_copy(source: str | Path | bytes) -> KeyCopy:
         data = strict_json(raw)
         if data.get("format") != COPY_FORMAT or not isinstance(data.get("key"), str):
             raise keys.KeyProblem("copy")
-        if type(data.get("format_version")) is not int or data["format_version"] != COPY_VERSION:
+        version = data.get("format_version")
+        if type(version) is not int or version < 1:
+            raise keys.KeyProblem("copy")
+        if version > COPY_VERSION:
             raise keys.KeyProblem("newer")
-        return KeyCopy(str(data.get("title", ""))[:120], _defined(data.get("collection")), data["key"])
+        return KeyCopy(str(data.get("title", ""))[:120], _defined(data.get("collection")), data["key"],
+                       {name: value for name, value in data.items() if name != "key"})
     except keys.KeyProblem:
         raise
     except ValueError as error:
         raise keys.KeyProblem("copy") from error
 
 
-def attach(root: str | Path, survey: SurveyDefinition, copy: KeyCopy) -> Collection:
-    """The collection of an opened copy, on a computer that does not have it:
-    after a loss, or beside a colleague. The published version here has to
-    have the same content as the one that participants answered."""
-    if copy.parts["fingerprint"] != content_fingerprint(survey):
+# ----------------------------------------------------- what an opened copy can do here
+@dataclass(frozen=True)
+class Recovery:
+    """What was found with an opened copy. Nothing has been done yet.
+
+    ``known``: the collection is here, and the key is its key. ``attach``: the
+    version that it belongs to is here. ``restore``: that version is not here,
+    but its words are, and it can be put back beside what is here."""
+
+    copy: KeyCopy
+    key: object
+    survey: SurveyDefinition                     # the version it goes to; for ``restore`` the one with the words
+    action: str
+    asks: tuple[str, ...] = ()                   # what the researcher has to agree to: restore, unprotected
+
+
+def recovery(root: str | Path, survey: SurveyDefinition, copy: KeyCopy, password: str) -> Recovery:
+    """What the copy can do on the page of ``survey``; a
+    :class:`survey_keys.KeyProblem` or a :class:`CollectionError` when
+    nothing. Changes nothing."""
+    return _worked_out(root, survey, copy, copy.open(password))
+
+
+def _worked_out(root, survey: SurveyDefinition, copy: KeyCopy, key) -> Recovery:
+    parts, found = copy.parts, find(root, copy.parts["id"], survey.survey_id)
+    if found is not None:
+        # What this computer knows of a collection is the measure, not the file.
+        here, known = found
+        if parts["public_key"] != known.public_key or not keys.fits(key, known.public_key):
+            raise keys.KeyProblem("other_key")
+        if parts != _defined(known.definition()):
+            raise keys.KeyProblem("conflict")
+        if belongs(known, here):
+            if here.survey_id != survey.survey_id:
+                raise CollectionError("elsewhere", title=here.title, version=here.version)
+            return Recovery(copy, key, survey, "known")
+    wanted = {name: parts[name] for name in ("identity", "version", "fingerprint")}
+    asks = () if copy.protected else ("unprotected",)
+    if questionnaire_of(survey) == wanted:
+        return Recovery(copy, key, survey, "attach", asks)
+    same_number = [one for one in list_surveys(root)
+                   if (one.family, one.version) == (parts["identity"], parts["version"])]
+    if right := next((one for one in same_number if questionnaire_of(one) == wanted), None):
+        raise CollectionError("its_version", title=right.title, version=right.version)
+    if content_fingerprint(survey) != parts["fingerprint"]:
         raise CollectionError("other_content")
-    if found := find(root, copy.parts["id"]):
-        if found[0].survey_id != survey.survey_id:       # the same questionnaire was published here twice
-            raise CollectionError("elsewhere", title=found[0].title, version=found[0].version)
-        return found[1]
+    if same_number:
+        raise CollectionError("number_taken", version=parts["version"])
+    return Recovery(copy, key, survey, "restore", ("restore", *asks))
+
+
+def recover(root: str | Path, found: Recovery, agreed=()) -> Collection:
+    """Do what :func:`recovery` found, in one step. When anything goes wrong
+    the questionnaires, the responses and the store of keys are as before.
+    ``agreed``: what the researcher said yes to."""
+    # Between the finding and this step another window can have changed something.
+    plan = _worked_out(root, get_survey(root, found.survey.survey_id), found.copy, found.key)
+    if set(plan.asks) - set(agreed):
+        raise CollectionError("not_agreed")
+    identifier = plan.copy.parts["id"]
+    before = keys.stored(identifier)
+    try:
+        return _put_back(root, plan) if plan.action == "restore" else _put_in(root, plan)
+    except BaseException:
+        keys.put_back(identifier, before)
+        raise
+
+
+def _opened_state(plan: Recovery) -> dict:
+    """What is known of a collection after one of its copies was opened."""
     today = date.today().isoformat()
-    # That there may be files out there is not known here; they are not undone.
-    return _insert(root, survey.survey_id, dict(copy.parts),
-                   {"copy_saved_on": today, "copy_checked_on": today, "attached_on": today})
+    state = {"copy_checked_on": today, "copy_format": plan.copy.version}
+    if plan.action != "known":
+        # That there may be files out there is not known here; they are not undone.
+        state |= {"copy_saved_on": today, "attached_on": today}
+        if not plan.copy.protected:
+            state["unprotected"] = True
+    return state
+
+
+def _put_in(root, plan: Recovery) -> Collection:
+    """Into the database of a version that is here."""
+    parts, survey_id = plan.copy.parts, plan.survey.survey_id
+    with closing(_open(root, survey_id)) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        tables(db)
+        row = db.execute("SELECT state FROM collections WHERE id = ?", (parts["id"],)).fetchone()
+        state = {**(json.loads(row[0]) if row else {}), **_opened_state(plan)}
+        state.pop("copy_waits", None)
+        if plan.copy.protected:
+            state.pop("unprotected", None)
+        made = Collection(survey_id=survey_id, state=state, **parts)
+        _write(db, made)
+        keys.secure(made.id, plan.key, made.public_key)
+    return made
+
+
+def _put_back(root, plan: Recovery) -> Collection:
+    """The version that participants answered, beside what is here, with its
+    collection. It is made in a folder of its own and appears at the end."""
+    root, parts, words = Path(root).expanduser().resolve(), plan.copy.parts, plan.survey
+    about = {"family": parts["identity"], "version": parts["version"],
+             "restored": {"on": date.today().isoformat(), "collection": parts["id"], "words_of": {
+                 "identity": words.family, "version": words.version}},
+             **{name: words.about[name] for name in ("language", *(("source",) if words.family == parts["identity"]
+                                                                   else ())) if words.about.get(name)}}
+    folder = root / f".restoring-{uuid.uuid4().hex}"
+    try:
+        survey = create_survey(folder, words.title, words.description, list(words.questions), about=about)
+        made = Collection(survey_id=survey.survey_id, state=_opened_state(plan), **parts)
+        if not belongs(made, survey):
+            raise CollectionError("other_content")
+        with closing(_open(folder, survey.survey_id)) as db, db:
+            tables(db)
+            _write(db, made)
+        keys.secure(made.id, plan.key, made.public_key)
+        os.replace(_database(folder, survey.survey_id), _database(root, survey.survey_id))
+        return made
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+def _write(db: sqlite3.Connection, collection: Collection) -> None:
+    """A new one, or what is known of one now: its place in the row of
+    collections and its definition stay."""
+    db.execute("INSERT INTO collections VALUES (?, ?, ?) ON CONFLICT (id) DO UPDATE SET state = excluded.state",
+               (collection.id, json.dumps(collection.definition()), json.dumps(collection.state, ensure_ascii=False)))

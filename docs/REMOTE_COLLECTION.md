@@ -78,7 +78,7 @@ flowchart LR
 |---|---|---|
 | `sayviq-questionnaire` 1 | the questions | exists, unchanged |
 | `sayviq-collection` 1 | *in D56B:* identifier of the collection, the questionnaire it asks, the day, the public key. *Planned:* identifier of the collection; the questionnaire it asks (identity, version, fingerprint); the information for participants with a fingerprint of its own; how people are told apart (section 5.3); opening and closing; the public key; the address of the box or none; how long the box keeps | version 1 is implemented (D56B); the rest needs a later version |
-| `sayviq-response` 1 | *in D56B* without the information and the code: the questionnaire (identity, version, fingerprint); the information that was shown (fingerprint); a random identifier; the day, not the hour; the code of the participant, if there is one; the answers as they were given. Filled up to a multiple of 2 KB before it is sealed, so that its length says nothing | version 1 is implemented (D56B) |
+| `sayviq-response` 1 | *in D56B* without the information and the code: the questionnaire (identity, version, fingerprint); the information that was shown (fingerprint); a random identifier; the day, not the hour; the code of the participant, if there is one; the answers as they were given. Filled up to a multiple of 2 KB before it is sealed, so that its length tells less; a long text still shows | version 1 is implemented (D56B) |
 
 ## 5. What had to be assessed
 
@@ -102,7 +102,7 @@ The program does not take part in the list of names: it makes the codes, and the
 
 ### 5.4 Versions
 
-A collection asks one published version. A response names it by its fingerprint, and one that names another content is refused, not adapted. A corrected questionnaire is a new version with a collection of its own; tables of versions are joined by the researcher, in the program, where it can be seen.
+A collection asks one published version. A response names it by its fingerprint, and one that names another content is refused, not adapted. A corrected questionnaire is a new version with a collection of its own; tables of versions are joined by the researcher, in the program, where it can be seen. The same words are not enough: since D56B.1 a collection stands only under the version that it names, and the copy of its key is held to the same rule.
 
 ### 5.5 Information and consent
 
@@ -118,7 +118,7 @@ The box takes sealed responses, up to a size and a number, while the collection 
 
 ### 5.8 Definitions, codes, scoring, provenance
 
-They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are made by the code that exists, as for answers given on that computer. What had to be shown is that the answers arrive as they were given: they did, for 500 responses in D56A and 1,000 in D56B, down to the results of seven analyses. Kept since D56B: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page.
+They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are made by the code that exists, as for answers given on that computer. What had to be shown is that the answers arrive as they were given: they did, for 500 responses in D56A and 1,000 in D56B, down to the results of seven analyses. Kept since D56B: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page; since D56B.1 also the identity, version and fingerprint of the questionnaire that it answered.
 
 ### 5.9 Local only, or hosted
 

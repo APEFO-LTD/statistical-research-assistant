@@ -319,7 +319,8 @@ class StandingTests(Base):
         changed = social()
         changed[0]["prompt"] = "Kur jūs dzīvojat tagad?"
         self.assertEqual(here(changed, 1), ("other", {"versions": "1", "next": 2, "version": 1}))
-        self.assertEqual(here(changed, 4), ("family", {"versions": "1", "next": 2}))
+        # An unchanged file of a published version keeps its number (docs D56B.1).
+        self.assertEqual(here(changed, 4), ("family", {"versions": "1", "next": 4}))
         self.assertEqual(qf.standing(self.root, qf.read(self.file(self.data(changed)))),
                          ("new", {}))
 

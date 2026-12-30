@@ -10,7 +10,10 @@ opens them (docs D56B).
   a project, a backup, a questionnaire file or the page.
 - **A copy under a password** is a file of its own: the key as a JWK
   (RFC 7517), locked as a JWE (RFC 7516) with PBES2-HS512+A256KW and A256GCM
-  (RFC 7518). Other programs that know these standards open it too.
+  (RFC 7518), **together with everything that the file says of it**
+  (docs D56B.1). A change of what stands beside the key is noticed, because
+  the same words stand inside. Other programs that know these standards open
+  it too.
 
 Nothing here invents a method: the order of the steps is that of the
 standards, and the tests hold it against published vectors and against files
@@ -24,6 +27,7 @@ import binascii
 import json
 import os
 import re
+from typing import NamedTuple
 import unicodedata
 
 INFO = "sayviq-response/1 {collection} {fingerprint}"
@@ -46,6 +50,14 @@ class KeyProblem(ValueError):
 
 class NotOpened(ValueError):
     """The message was changed, or sealed for another key or collection."""
+
+
+class Unlocked(NamedTuple):
+    """What a password opened. All of it was protected together."""
+
+    key: object
+    collection: str              # the identifier that the locked part names
+    about: dict                  # what the file says beside the key; empty in a copy of format 1
 
 
 def to_text(data: bytes) -> str:
@@ -154,8 +166,9 @@ def _from_password(password: str, salt: bytes, rounds: int) -> bytes:
     return PBKDF2HMAC(hashes.SHA512(), 32, ALG.encode("ascii") + b"\x00" + salt, rounds).derive(typed)
 
 
-def lock(key, password: str, collection: str) -> str:
-    """The private key as a JWE under ``password``."""
+def lock(key, password: str, collection: str, about: dict | None = None) -> str:
+    """The private key as a JWE under ``password``, with ``about`` beside it
+    in the locked part. Without it: a bare JWK, as copies of format 1 were."""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.keywrap import aes_key_wrap
 
@@ -164,19 +177,21 @@ def lock(key, password: str, collection: str) -> str:
     point = from_text(public_text(key))
     jwk = {"kty": "EC", "crv": "P-256", "x": to_text(point[1:33]), "y": to_text(point[33:]),
            "d": _scalar(key), "kid": collection, "use": "enc"}
+    inside, kind = (jwk, "jwk+json") if about is None else ({**about, "key": jwk}, "json")
     salt, content, nonce = os.urandom(16), os.urandom(32), os.urandom(12)
-    header = to_text(json.dumps({"alg": ALG, "enc": ENC, "kid": collection, "cty": "jwk+json",
+    header = to_text(json.dumps({"alg": ALG, "enc": ENC, "kid": collection, "cty": kind,
                                  "p2s": to_text(salt), "p2c": ROUNDS},
                                 separators=(",", ":")).encode("ascii"))
-    sealed = AESGCM(content).encrypt(nonce, json.dumps(jwk, separators=(",", ":")).encode("ascii"),
+    sealed = AESGCM(content).encrypt(nonce, json.dumps(inside, separators=(",", ":")).encode("ascii"),
                                      header.encode("ascii"))
     wrapped = aes_key_wrap(_from_password(password, salt, ROUNDS), content)
     return ".".join((header, *map(to_text, (wrapped, nonce, sealed[:-16], sealed[-16:]))))
 
 
-def unlock(locked: str, password: str):
-    """The private key in a JWE, or a :class:`KeyProblem`: ``copy`` when it
-    is not one that this program knows, ``password`` when it does not open."""
+def unlock(locked: str, password: str) -> Unlocked:
+    """The private key in a JWE and what is protected with it, or a
+    :class:`KeyProblem`: ``copy`` when it is not one that this program knows,
+    ``password`` when it does not open."""
     from cryptography.exceptions import InvalidTag
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.keywrap import InvalidUnwrap, aes_key_unwrap
@@ -195,20 +210,25 @@ def unlock(locked: str, password: str):
         raise KeyProblem("copy")
     try:
         content = aes_key_unwrap(_from_password(password[:PASSWORD_MOST], salt, rounds), wrapped)
-        jwk = json.loads(AESGCM(content).decrypt(nonce, sealed + tag, header.encode("ascii")))
+        inside = json.loads(AESGCM(content).decrypt(nonce, sealed + tag, header.encode("ascii")))
     except (InvalidUnwrap, InvalidTag) as error:
         raise KeyProblem("password") from error
     except ValueError as error:
         raise KeyProblem("copy") from error
     try:
+        bare = "kty" in inside
+        jwk, about = (inside, {}) if bare else (inside["key"], {k: v for k, v in inside.items() if k != "key"})
         if (jwk["kty"], jwk["crv"]) != ("EC", "P-256"):
             raise ValueError("another kind of key")
         key = _from_scalar(jwk["d"])
         if from_text(public_text(key))[1:] != from_text(jwk["x"]) + from_text(jwk["y"]):
             raise ValueError("the halves do not belong together")
+        named = str(said.get("kid", ""))
+        if jwk.get("kid", named) != named:
+            raise ValueError("two names of the collection")
     except (ValueError, KeyError, TypeError) as error:
         raise KeyProblem("copy") from error
-    return key
+    return Unlocked(key, named, about)
 
 
 # ------------------------------------------------- kept by the operating system
@@ -224,15 +244,47 @@ def keep(collection: str, key) -> bool:
         return False
 
 
-def kept(collection: str):
-    """The key that this computer keeps, or None."""
+def stored(collection: str) -> str | None:
+    """What the store holds under this name, as it stands there."""
     import secret_store
 
     try:
-        text = secret_store.get_collection_key(collection)
-        return _from_scalar(text) if text else None
-    except (secret_store.SecretStoreUnavailable, OSError, ValueError):
+        return secret_store.get_collection_key(collection)
+    except (secret_store.SecretStoreUnavailable, OSError):
         return None
+
+
+def kept(collection: str):
+    """The key that this computer keeps, or None."""
+    try:
+        text = stored(collection)
+        return _from_scalar(text) if text else None
+    except ValueError:
+        return None
+
+
+def secure(collection: str, key, public: str) -> bool:
+    """Let this computer keep ``key``. A key there that fits already is not
+    touched."""
+    have = kept(collection)
+    if have is not None and public_text(have) == public:
+        return True
+    return keep(collection, key)
+
+
+def put_back(collection: str, text: str | None) -> None:
+    """The store as it was before (:func:`stored`)."""
+    import secret_store
+
+    if stored(collection) == text:
+        return
+    try:
+        if text is None:
+            secret_store.remove_collection_key(collection)
+        else:
+            secret_store.set_collection_key(collection, text)
+    except (secret_store.SecretStoreUnavailable, OSError):
+        pass
 
 
 def forget(collection: str) -> None:
