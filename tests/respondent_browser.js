@@ -79,7 +79,7 @@ async function person({ file, questions, given, language, view, looked }) {
         const { key } = questions[at];
         if (asked.includes(key)) continue;
         asked.push(key); again = true;
-        if (key in given) await answer(page, questions, key, given[key], language !== 'en');
+        if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key], language !== 'en');
       }
     }
     await look_(); await page.click('#next');
@@ -204,7 +204,7 @@ const scenes = {
     await page.addInitScript(() => Object.defineProperty(Crypto.prototype, 'subtle', { get: () => undefined })); await page.goto(`file://${file}`); out.none = await page.innerText('main'); out.no_button = await page.$$eval('button', (all) => all.length); await one.close();
     one = await browser.newContext({ javaScriptEnabled: false }); page = await one.newPage(); await page.goto(`file://${file}`); out.still = await page.innerText('main'); await one.close();
     one = await browser.newContext({ acceptDownloads: true }); page = await one.newPage(); const saved = []; page.on('download', (d) => saved.push(d)); await page.goto(`file://${file}`); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (key in given) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
     await page.evaluate(() => { window.real = SubtleCrypto.prototype.encrypt; SubtleCrypto.prototype.encrypt = () => Promise.reject(new DOMException('x', 'OperationError')); });
     await page.click('#save'); await page.waitForSelector('.summary'); out.failed = await page.textContent('.summary'); out.files = saved.length; out.answers = await page.$$eval('dd:not(.change)', (all) => all.length);
     await page.evaluate(() => { SubtleCrypto.prototype.encrypt = window.real; }); const [file_] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); out.content = readFileSync(await file_.path(), 'utf8'); await one.close(); return out;
@@ -214,7 +214,7 @@ const scenes = {
     const { page, context, seen } = await open(file), out = {}; let files = 0; page.on('download', () => { files++; });
     await page.evaluate(() => { window.sealed = 0; const real = SubtleCrypto.prototype.encrypt; SubtleCrypto.prototype.encrypt = function (...all) { window.sealed++; return real.apply(this, all); }; });
     out.ribbon = await page.textContent('.ribbon'); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (key in given) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
     await page.click('#save'); await page.waitForTimeout(300); out.end = await page.innerText('main'); out.sealed = await page.evaluate(() => window.sealed); out.files = files; out.messages = seen.messages; await context.close(); return out;
   },
   // The end: the same file again, as text, and handed to another program.
@@ -222,7 +222,7 @@ const scenes = {
     const out = {}, one = await browser.newContext({ acceptDownloads: true }), page = await one.newPage();
     await page.addInitScript(() => { navigator.canShare = (data) => data.files?.length === 1; navigator.share = async (data) => { window.shared = [data.files[0].name, data.files[0].type, await data.files[0].text()]; }; });
     let asked = 0; page.on('dialog', (dialog) => { asked++; dialog.dismiss().catch(() => {}); }); await page.goto(`file://${file}`); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (key in given) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
     const read = async (button) => { const [saved] = await Promise.all([page.waitForEvent('download'), page.click(button)]); return [saved.suggestedFilename(), readFileSync(await saved.path(), 'utf8')]; };
     out.first = await read('#save'); out.again = await read('#again'); await page.click('#share'); await page.waitForFunction(() => window.shared); out.shared = await page.evaluate(() => window.shared);
     await page.click('summary'); out.text = await page.inputValue('#as-text'); await page.click('#copy'); await page.waitForTimeout(200); out.said = await page.textContent('.said');
