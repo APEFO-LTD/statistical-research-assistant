@@ -252,6 +252,13 @@ since. A project written by the version before D55 with one result of each of it
 31 kinds of run was opened by the new version: all 31 texts were unchanged, with
 calculated and with two decimals. `tests/test_saved_before_d55.py` keeps this.
 
+**The other way round.** The project format is the same, so a version before D55 opens
+a project of this one. That was tried with the version of D54, a saved plan and 47 results,
+14 of them of the new methods: every page opens and every result shows its
+text, but a report or an export bundle that contains a result of a new method stops with
+an error, and the plan for the sample is not shown. Nothing is lost: the new version
+writes both.
+
 ## Where it is
 
 | | |
