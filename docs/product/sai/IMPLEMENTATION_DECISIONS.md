@@ -1470,11 +1470,13 @@ The owner asked for practical statistical methods in three slices: essential met
 **Decisions, models (D55C)**
 
 - **Separation is looked for before the fit,** by a linear programme (Konis, 2007), and the analysis stops with the names of the predictors. A Wald interval around an odds ratio of 10⁸ would look like a result.
+- **Almost separated data do have an estimate, and it is given with a warning that stands first.** The sign is a standard error of the log odds above 2, per standard deviation and at the means, so that neither a unit nor a zero decides about it. It is a convention, and it changes nothing by itself.
+- **An odds ratio beside a product holds where the other predictor is 0.** When nobody has that value, the result says so, and the quantitative predictors can be mean-centred, as in the linear model. The default is no: the researcher asks for it.
 - **Limits are written into the analysis:** at least five of the rarer outcome for each column, up to 24 columns and 12 categories; a warning below ten.
 - **Type II and Type III are both offered with what they test, and neither is preselected.** Type I is not offered: it depends on the order in which the variables were chosen.
 - **Two ways, not three.** Three-way designs, covariates in the factorial model, and robust standard errors for these models are named as not done.
 
-**How it was checked.** Every method was compared with calculations by other software or from the definition (R 4.3.3 with its own functions and ten packages, published tables, hand calculations, simulated studies): 96, 160 and 87 stored cases, with versions, parameters and tolerances (`tests/reference`). A call of the same library function twice is not counted. R code of the bundle, in base R, is a third way for the new analyses, to 1e-9. That is a comparison of calculations; **no statistician outside the project has reviewed anything.**
+**How it was checked.** Every method was compared with calculations by other software or from the definition (R 4.3.3 with its own functions and ten packages, published tables, hand calculations, simulated studies): 96, 160 and 87 stored cases, with versions, parameters and tolerances (`tests/reference`). A call of the same library function twice is not counted. R code of the bundle, in base R, is a third way for the new analyses, to 1e-9. For the two models random uneven data are compared as well (`tools/compare_models_with_r.py`): 720 data sets, 50,044 numbers, all the same to 1e-9, GVIF to 1e-6. That is a comparison of calculations; **no statistician outside the project has reviewed anything.**
 
 **Defects found on the way and repaired**
 
@@ -1483,6 +1485,7 @@ The owner asked for practical statistical methods in three slices: essential met
 - Descriptive statistics of several variables counted as tests of the project (`6689c5c`, a commit of its own).
 - The layout of a figure for the page (D39) measured the numbers under an axis as if every axis were linear, and stopped at the logarithmic one of the odds ratios. The report then had the figure of the screen in its place, in English and without the page's layout. It measures them as they are drawn now (`949e3d7`; the message of that commit says that the report could not be written, which is not so).
 - The odds ratios of the new model chose their decimals themselves, past the rule of D40. They follow it now.
+- The comparison with R on random data found what the stored cases had not: an odds ratio of 2 · 10¹⁸ from almost separated data without a word about it, and an analysis that ended with *math range error* when the zero of a predictor was far from the data. Both are answered in words now (above).
 - `test_the_r_unprotect_is_the_program_s_restore` had been wrong since D25 and was always skipped, because the CI had no R. It is repaired, and the Linux job installs R, so the R code of the bundle is executed there.
 
 **Not done, and why.** Ordinal, Poisson, multinomial and mixed models, CFA and SEM, survey weights, survival and time series: later and one at a time, each with its own reference. No automatic choice of predictors. No plan for models with several predictors: the answer would rest on assumptions that nobody can name before the study.

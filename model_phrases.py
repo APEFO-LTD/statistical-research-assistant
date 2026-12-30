@@ -75,6 +75,47 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "neuzticami.",
         "Если меньше 10, отношения шансов могут оказаться слишком далеко от 1, а их интервалы — "
         "ненадёжными."),
+    "Hardly determined by these data: {x:terms}.": (
+        "Šie dati izredžu attiecības gandrīz nenosaka: {x}.",
+        "Эти данные почти не определяют отношения шансов: {x}."),
+    "The predictors almost separate the outcomes there: the upper limit of the 95% interval of the "
+    "odds ratio is more than 2500 times the lower one (for a quantitative predictor: per standard "
+    "deviation, the others at their means).": (
+        "Prediktori tur gandrīz pilnībā nošķir iznākumus: izredžu attiecības 95% intervāla augšējā "
+        "robeža ir vairāk nekā 2500 reižu lielāka par apakšējo (kvantitatīvam prediktoram: uz vienu "
+        "standartnovirzi, ja pārējie ir vidējā līmenī).",
+        "Предикторы там почти полностью разделяют исходы: верхняя граница 95% интервала отношения "
+        "шансов больше нижней более чем в 2500 раз (для количественного предиктора: на одно "
+        "стандартное отклонение, при средних значениях остальных)."),
+    "Do not read these odds ratios as sizes; join categories, or leave a predictor or the product "
+    "out.": (
+        "Nevērtējiet šīs izredžu attiecības kā lielumus; apvienojiet kategorijas vai izlaidiet kādu "
+        "prediktoru vai reizinājumu.",
+        "Не судите по этим отношениям шансов о величине связи; объедините категории или уберите "
+        "предиктор либо произведение."),
+    "Too large or too small to be written as a number: the odds ratio of {x:terms}.": (
+        "Izredžu attiecība ir pārāk liela vai pārāk maza, lai to uzrakstītu kā skaitli: {x}.",
+        "Отношение шансов слишком велико или слишком мало, чтобы записать его числом: {x}."),
+    "b = {b:n} is too far from 0 to be turned into an odds ratio": (
+        "b = {b} ir pārāk tālu no 0, lai to pārvērstu izredžu attiecībā",
+        "b = {b} слишком далеко от 0, чтобы перевести его в отношение шансов"),
+    "Give the predictors a unit and a zero that occur in the data.": (
+        "Izvēlieties prediktoriem tādu mērvienību un tādu nulles punktu, kas datos ir sastopami.",
+        "Выберите для предикторов такую единицу и такую точку нуля, которые встречаются в данных."),
+    "Nobody has {x} = 0: its values run from {a:n} to {b:n}.": (
+        "Nevienam {x} nav 0: vērtības ir no {a} līdz {b}.",
+        "Ни у кого {x} не равно 0: значения от {a} до {b}."),
+    "The odds ratios of {g} hold there and describe nobody in these data: mean-centre {x}, or read "
+    "the adjusted percentages.": (
+        "Mainīgā {g} izredžu attiecības attiecas uz šo punktu un šajos datos neapraksta nevienu: "
+        "centrējiet {x} ap vidējo vai skatiet koriģētos procentus.",
+        "Отношения шансов переменной {g} относятся к этой точке и никого в этих данных не "
+        "описывают: центрируйте {x} по среднему или смотрите скорректированные проценты."),
+    "The odds ratios of {g} hold there and describe nobody in these data: mean-centre {x}.": (
+        "Mainīgā {g} izredžu attiecības attiecas uz šo punktu un šajos datos neapraksta nevienu: "
+        "centrējiet {x} ap vidējo.",
+        "Отношения шансов переменной {g} относятся к этой точке и никого в этих данных не "
+        "описывают: центрируйте {x} по среднему."),
     "Categories with fewer than {m:n} people: {list:own}.": (
         "Kategorijas, kurās ir mazāk par {m} cilvēkiem: {list}.",
         "Категории, в которых меньше {m} человек: {list}."),
@@ -250,6 +291,9 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "līnija pie 1 nozīmē, ka saistības nav.",
         "Примечание. Точки — отношения шансов с 95% интервалами (Вальда) на логарифмической оси. Пунктирная "
         "линия у 1 означает отсутствие связи."),
+    "An arrowhead marks an odds ratio beyond the axis.": (
+        "Bultiņa apzīmē izredžu attiecību ārpus ass.",
+        "Стрелка отмечает отношение шансов за пределами оси."),
     "Below: adjusted percentages from the model with individual 95% intervals.": (
         "Zemāk: modeļa koriģētie procenti ar individuāliem 95% intervāliem.",
         "Ниже: скорректированные проценты из модели с индивидуальными 95% интервалами."),

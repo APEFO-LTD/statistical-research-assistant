@@ -1090,8 +1090,9 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
     # An option without which another has no effect (docs D55): a role that is
     # not known here counts as given, but for the adjustment of one test. An
     # answer without an effect was not kept (workspace_methods.settled_options).
-    given = {r.key: [r.key] * ((tests or 1) if r.key == "ys" else 2) if r.multiple else r.key
-             for r in (spec.roles if spec is not None else ())}
+    # A product counts as one with a quantitative predictor (docs D55C).
+    given = {r.key: [r.key] * ((tests or 1) if r.key == "ys" else 2) if r.multiple else
+             "predictors" if r.refers else r.key for r in (spec.roles if spec is not None else ())}
     for option in (relevant_options(spec, given, options) if spec is not None else ()):
         choices = dict(option.choices)
         if option.key == "adjust":

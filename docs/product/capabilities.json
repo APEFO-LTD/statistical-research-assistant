@@ -91,7 +91,7 @@
   "repeated": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "regression": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "logistic": {"status": "verified", "limits": "Quantitative predictors and an outcome coded 0/1; categories have a method of their own.", "evidence": ["tests/test_logistic.py"]},
-  "logistic_model": {"status": "verified", "limits": "One product of two predictors. It stops when predictors split the outcomes completely; there is no penalized model.", "evidence": ["tests/test_logistic_model.py", "tests/test_essential_r.py", "docs/STATISTICAL_EXPANSION.md", "journey:category-models"]},
+  "logistic_model": {"status": "verified", "limits": "One product of two predictors. It stops when predictors split the outcomes completely and warns when they almost do; there is no penalized model.", "evidence": ["tests/test_logistic_model.py", "tests/test_essential_r.py", "docs/STATISTICAL_EXPANSION.md", "journey:category-models"]},
   "factorial": {"status": "verified", "limits": "Two grouping variables with 2 to 6 categories and different people in every combination. No covariate and no repeated measurements.", "evidence": ["tests/test_factorial_anova.py", "tests/test_essential_r.py", "docs/STATISTICAL_EXPANSION.md", "journey:category-models"]},
   "ancova": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "batch_correlation": {"status": "verified", "evidence": ["tests/test_stage36_engine.py"]},

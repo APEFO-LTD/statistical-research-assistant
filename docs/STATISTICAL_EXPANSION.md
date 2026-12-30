@@ -429,6 +429,29 @@ quasi-complete, and names the predictors. Software that does not look for it
 returns odds ratios like 10⁸ with intervals from 0 to infinity. A penalized model
 (Firth) would give an estimate and is not in the program.
 
+**Almost separated** data do have a finite estimate, and the analysis gives it with a
+warning that stands first and in the summary. It looks at the standard error of each
+log odds ratio where the data are: per standard deviation or against the reference
+category, with the quantitative predictors at their means, so neither a unit nor the
+place of a zero changes the answer. Above 2 the upper limit of the 95 % interval is
+more than 2500 times the lower one. The limit of 2 is a convention, not a test. In 300
+random data sets of 90 to 420 people it was passed in 5, each with a product.
+
+### A zero outside the data
+
+Beside a product the odds ratio of a predictor holds where the other one is 0. When a
+quantitative predictor never comes near 0 (a year, an age), that odds ratio describes
+nobody: comparing two courses over the years 2012 to 2024 gave 6 · 10⁻²⁶⁰, for the
+year 0. The result says that nobody has the value 0 and between which values the data
+lie. On request the quantitative predictors of the product are mean-centred, as in the
+linear model; the default is no, as in other programs. It is the same model: the
+product, the tests of the predictors and the adjusted percentages do not change.
+
+An odds ratio whose logarithm is beyond ±700 fits into no number a computer holds. It
+is not written as 0 or as infinity: the cell is empty, and the result names the
+predictor and asks for a unit and a zero that occur in the data. An upper limit beyond
+that is written ∞.
+
 ### What it refuses or says
 
 | | |
@@ -436,7 +459,7 @@ returns odds ratios like 10⁸ with intervals from 0 to infinity. A penalized mo
 | The outcome has not exactly two categories; a grouping variable has not 2–6 | before the run, with the number found |
 | Separation; predictors that determine one another; no convergence in 100 steps | stops with the reason; no number |
 | Fewer than 10 people, or fewer than 5 for each column, in the rarer category of the outcome | stops |
-| Fewer than 10 for each column | the result with a warning |
+| Fewer than 10 for each column; an odds ratio that the data hardly determine | the result with a warning |
 | A combination of the two variables with nobody in it, or with one person; no spread within the combinations | stops |
 | Nobody with complete data in the reference category | stops and asks for another one |
 | GVIF^(1/(2·*df*)) above √5 (a VIF of 5), categories with fewer than 5 people, a smallest combination of fewer than 5, combinations that differ more than twice in size, Levene's *p* < .05 | the result with a warning |
@@ -457,6 +480,12 @@ returns odds ratios like 10⁸ with intervals from 0 to infinity. A penalized mo
 | Interval of partial η² | inversion of `pf` | 10⁻⁷ |
 | Estimated means and differences | `emmeans` | 10⁻⁸ |
 | `warpbreaks` | the published table: *F* = 8.50, 3.77, 4.19 | the same |
+
+The stored cases are few, so `tools/compare_models_with_r.py` compares random uneven
+data as well (missing values, 2–5 categories, each kind of product, with and without
+centring, both ways to average, each correction). In 720 data sets (seeds 551230 and
+7) all 50,044 numbers agree to 10⁻⁹ or better, GVIF to 10⁻⁶. For this the covariance
+of `glm`'s last step is calculated in R from its fitted values.
 
 The R code for the researcher (`model_r.py`) is a third way: base R alone, without
 `car` and `emmeans`, compared with the engine to 10⁻⁹ in eight analyses

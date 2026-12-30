@@ -359,7 +359,7 @@ class RegistryTests(unittest.TestCase):
                     self.assertIn(option.kind, ("choice", "number", "category", "expected",
                                                 "references", "variable"))
                     self.assertLessEqual({need.partition("=")[0] for need in wm.needs_of(option)},
-                                         keys | {"averaged"})
+                                         keys | {"averaged", "measured"})
                     self.assertTrue(set(option.of) <= {r.key for r in spec.roles})
                     if option.kind == "choice":
                         self.assertTrue(option.choices)

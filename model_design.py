@@ -4,7 +4,8 @@ means it estimates (docs D55C).
 A categorical variable enters only as 0/1 columns, one for each category but
 the reference category, and **the reference category is named by the
 researcher**: there is no rule that picks one. A product of two predictors
-gives the products of their columns.
+gives the products of their columns, from mean-centred numbers when the
+researcher asks for that.
 
 :func:`grid` builds the rows of the model for the categories of one variable,
 with the quantitative predictors at their means and the other categorical ones
@@ -20,7 +21,7 @@ compared.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import product as every_pair
 
 import numpy as np
@@ -57,8 +58,9 @@ class Design:
     references: dict[str, str]
     labels: dict[str, dict[str, str]]       # factor → {code: label}, in their order
     counts: dict[str, dict[str, int]]
-    means: dict[str, float]
+    means: dict[str, float]         # of the columns: 0 for a centred predictor
     spreads: dict[str, float]
+    centred: dict[str, float] = field(default_factory=dict)     # predictor → the mean taken from it
 
     @property
     def n(self) -> int:
@@ -102,9 +104,11 @@ def codes(df: pd.DataFrame, name: str) -> pd.Series:
 
 
 def build(df: pd.DataFrame, outcome: pd.Series, predictors, factors, *, references: dict,
-          product=None, labels: dict | None = None) -> Design:
+          product=None, labels: dict | None = None, centre: bool = False) -> Design:
     """The model's columns for the rows where everything is known. ``outcome``
-    is kept beside them as the column "" and is no part of the model."""
+    is kept beside them as the column "" and is no part of the model.
+    ``centre``: the mean of these rows is taken from the quantitative
+    predictors of the product, so that 0 is a value in the middle of the data."""
     predictors, factors = tuple(predictors), tuple(factors)
     names = [outcome.name, *predictors, *factors]
     if not predictors and not factors:
@@ -119,13 +123,15 @@ def build(df: pd.DataFrame, outcome: pd.Series, predictors, factors, *, referenc
     if frame.empty:
         raise ValueError("No row has a value of every variable of the model.")
     arrays, titles, about, terms = [np.ones(len(frame))], ["Constant"], [], []
-    means, spreads, known, counts, stated = {}, {}, {}, {}, {}
+    means, spreads, known, counts, stated, centred = {}, {}, {}, {}, {}, {}
     pieces: dict[str, list[tuple[int, str]]] = {}
     for name in predictors:
         values = frame[name].to_numpy(dtype=float)
         if np.unique(values).size < 2:
             raise ValueError(f"{name} has no variation among the complete cases.")
         means[name], spreads[name] = float(values.mean()), float(values.std(ddof=1))
+        if centre and name in (product or ()):
+            values, centred[name], means[name] = values - means[name], means[name], 0.0
         pieces[name] = [(len(arrays), name)]
         terms.append(Term(name, "quantitative", (name,), (len(arrays),)))
         arrays.append(values)
@@ -170,7 +176,7 @@ def build(df: pd.DataFrame, outcome: pd.Series, predictors, factors, *, referenc
         raise ValueError("The predictors determine one another (for example a category that occurs "
                          "only together with another). Remove one of them.")
     return Design(len(df), frame, matrix, tuple(titles), tuple(about), tuple(terms), stated, known,
-                  counts, means, spreads)
+                  counts, means, spreads, centred)
 
 
 # ------------------------------------------------------------- the reference grid

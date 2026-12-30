@@ -24,6 +24,9 @@ def logistic_model(roles, options, result, r):
         lines.append("# " + ", ".join(f"{short[name]}: {_plain(name)}" for name in i["predictors"]))
     lines += [f"d <- data.frame(y = y, {', '.join(columns)})", "d <- d[complete.cases(d), ]",
               f"d$y <- as.integer(d$y %in% {r['levels'](outcome, [i['event']])})"]
+    for name in i.get("centred") or ():
+        lines.append(f"d${short[name]} <- d${short[name]} - mean(d${short[name]})    # mean-centred: "
+                     f"{_plain(name)}")
     terms = [short[name] for name in (*i["predictors"], *i["factors"])]
     product = sorted((short[name] for name in i["product"]), key=terms.index)
     whole = [*terms, *([":".join(product)] if product else [])]

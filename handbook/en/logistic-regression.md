@@ -38,7 +38,7 @@ Odds ratios are hard to picture. Under *Adjusted percentages of* choose a catego
 - *McFadden’s R²* ({{logit.mcfadden}} in the first example) is not a share of explained variance. Values that look low are normal.
 - *AUC* ({{logit.auc}} there) says how well the model separates yes from no in the data it was fitted to: .50 is chance, 1 is perfect [@hanley1982]. In new data it is usually lower.
 - *GVIF* says how much a predictor overlaps with the others; 1 means not at all [@fox1992]. With a strong overlap the odds ratios of both are uncertain, however well the model fits.
-- *All methods* also takes a product of two predictors. It tests whether the odds ratio of one depends on the other. Then no single odds ratio describes either of them; look at the adjusted percentages.
+- *All methods* also takes a product of two predictors. It tests whether the odds ratio of one depends on the other. Then no single odds ratio describes either of them; look at the adjusted percentages. In such a model the odds ratio of one predictor holds where the other one is 0. If nobody has that value, a year or an age for example, let the program mean-centre it: then it holds at the mean.
 
 ## How many cases
 
@@ -47,3 +47,5 @@ Count the rarer of the two outcomes. An old rule asks for ten such cases per pre
 ## When an odds ratio does not exist
 
 If everyone in one category passed, the odds there are infinite, and so is the odds ratio. This is called *separation*, and it can also come from several predictors together. The program looks for it before it estimates a model with categories, names the predictors and stops [@heinze2002]. Join categories, leave the predictor out or collect more data. A penalized model (Firth’s method) can still give an estimate; for that use another program, such as R.
+
+A split that is only almost complete does have an estimate, for example when a small category has a single no, or when a product cuts the data into small parts. But the data hardly determine it: its interval can run from almost nothing to millions. The program then names these odds ratios first among the cautions. Do not read them as sizes, whatever their *p* is.

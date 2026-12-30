@@ -70,8 +70,9 @@ class Option:
     # A role or an option without which there is nothing to choose here: how to
     # adjust a single test, or the side of a test without a reference value. Of
     # a role of several variables more than one is needed; "option=value" needs
-    # that value; "averaged" a category variable that is averaged over
-    # (docs D55C); of several needs, each.
+    # that value; "averaged" a category variable that is averaged over, and
+    # "measured" a product with a quantitative predictor (docs D55C); of
+    # several needs, each.
     needs: str | tuple[str, ...] = ()
     # Part of the question itself: asked in the guided steps too, and not
     # folded away with the options of the method.
@@ -368,7 +369,7 @@ def _run_logistic_model(df, roles, options, confirms, session):
         factors=factors, references=read_references(options["references"]), product=product or None,
         compare=options["compare"] or None, weights=options["weights"], adjust=options["adjust"],
         labels={name: _labels(session, name) for name in (roles["outcome"], *factors)},
-        confirmed=True)
+        centre=options.get("center") == "yes", confirmed=True)
 
 
 def _run_factorial(df, roles, options, confirms, session):
@@ -560,6 +561,9 @@ def relevant_options(spec: "MethodSpec", roles: dict, options: dict) -> tuple[Op
         key, _, wanted = need.partition("=")
         if need == "averaged":
             return averaged()
+        if need == "measured":
+            pair = [roles.get("product_a"), roles.get("product_b")]
+            return all(pair) and any(name in _names(roles.get("predictors")) for name in pair)
         if key in several:
             return len(_names(roles.get(key))) > 1
         value = str(roles.get(key) or values.get(key) or "").strip()
@@ -581,6 +585,9 @@ def settled_options(spec: "MethodSpec", options: dict | None, roles: dict | None
         counted = relevant_options(spec, roles, out)
         out |= {o.key: "" for o in spec.options if o not in counted and out.get(o.key) and (
             o.kind in ("references", "variable") or o.required and not o.default)}
+        for option in spec.options:             # nothing was centred without such a product
+            if option not in counted and "measured" in needs_of(option):
+                out.pop(option.key, None)
     for option in spec.options:
         value = str(out.get(option.key) or "").strip()
         if option.kind == "number" and value:
@@ -1103,6 +1110,8 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                         of=("factors",), prompt="option.adjusted_of", asked=True,
                         hint="option.adjusted_of.hint"),
                  averaging_option(("compare", "averaged")),
+                 Option("center", "Mean-centre the quantitative predictors of the product term",
+                        (("no", "No"), ("yes", "Yes")), "no", needs="measured"),
                  Option("adjust", "Multiple-comparison adjustment",
                         (*ADJUSTMENTS, ("none", "None (raw p only)")), "holm", needs="compare")),
         confirmations=(

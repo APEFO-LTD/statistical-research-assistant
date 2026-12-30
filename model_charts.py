@@ -30,6 +30,7 @@ from response_charts import GROUPS  # noqa: E402
 
 RATIOS_NOTE = ("Note. Points are odds ratios with 95% intervals (Wald) on a logarithmic axis. The dashed "
                "line at 1 marks no association.")
+BEYOND_NOTE = "An arrowhead marks an odds ratio beyond the axis."
 SHARES_NOTE = ("Below: adjusted percentages from the model with individual 95% intervals.")
 MEANS_NOTE = ("Note. Points are the means of the combinations with individual 95% intervals, from the "
               "spread within all combinations together. Lines that are not parallel point to an "
@@ -70,13 +71,18 @@ def make_logistic_model_chart(result) -> bytes:
         (fig, ax), lower = _figure(height), None
     try:
         y = np.arange(len(ratios))[::-1]
-        low = min(1.0, *(q.ci_low for q in ratios))
-        high = max(1.0, *(q.ci_high for q in ratios))
-        low, high = max(low, 1e-4) / 1.15, min(high, 1e4) * 1.15
-        for place, q in zip(y, ratios):
-            ax.plot([max(q.ci_low, low), min(q.ci_high, high)], [place, place], color=ACCENT, linewidth=2)
-        ax.plot([q.value for q in ratios], y, linestyle="none", marker="o", markersize=8, color=ACCENT,
-                markeredgecolor="white", markeredgewidth=1.2)
+        # An odds ratio, or its upper limit, can be beyond every number: then it is None.
+        drawn = [(place, q.value, q.ci_low, q.ci_high or math.inf) for place, q in zip(y, ratios) if q.ok]
+        low = max(1e-4, min([1.0, *(one[2] for one in drawn)])) / 1.15
+        high = min(1e4, max([1.0, *(one[3] for one in drawn)])) * 1.15
+        for place, _, least, most in drawn:
+            ax.plot([max(least, low), min(most, high)], [place, place], color=ACCENT, linewidth=2)
+        beyond = False
+        for place, value, *_ in drawn:
+            mark = "<" if value < low else ">" if value > high else "o"
+            beyond |= mark != "o"
+            ax.plot([min(max(value, low), high)], [place], linestyle="none", marker=mark, markersize=8,
+                    color=ACCENT, markeredgecolor="white", markeredgewidth=1.2, clip_on=mark == "o")
         ax.axvline(1, color="#555555", linewidth=1, linestyle="--")
         ax.set_xscale("log")
         ax.set_xlim(low, high)
@@ -89,10 +95,10 @@ def make_logistic_model_chart(result) -> bytes:
         ax.set_ylim(-0.6, len(ratios) - 0.4)
         ax.set_xlabel(f"Odds ratio of “{result.inputs['event_name']}”")
         ax.grid(axis="x", color="#DDDDDD", linewidth=0.6)
-        note = RATIOS_NOTE
+        note = RATIOS_NOTE + (f" {BEYOND_NOTE}" if beyond else "")
         if lower is not None:
             _percentages(lower, result, shares)
-            note = f"{RATIOS_NOTE} {SHARES_NOTE}"
+            note = f"{note} {SHARES_NOTE}"
         return _saved(fig, note, height)
     finally:
         plt.close(fig)

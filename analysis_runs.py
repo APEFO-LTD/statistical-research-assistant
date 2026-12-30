@@ -624,7 +624,7 @@ def run_partial_correlation(df: pd.DataFrame, x: str, others: list[str], control
 def run_logistic_model(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factors=(),
                        references: dict | None = None, product=None, compare: str | None = None,
                        weights: str = "", adjust: str = "holm", labels: dict | None = None,
-                       confirmed: bool = False) -> AnalysisRun:
+                       centre: bool = False, confirmed: bool = False) -> AnalysisRun:
     """Logistic regression with categorical predictors against reference
     categories that the researcher names (docs D55C)."""
     from logistic_model import analyze, sentences
@@ -632,13 +632,13 @@ def run_logistic_model(df: pd.DataFrame, outcome: str, event: str, *, predictors
 
     result = analyze(df, outcome, event, predictors=predictors, factors=factors,
                      references=references, product=product, compare=compare, weights=weights,
-                     adjust=adjust, labels=labels, confirmed=confirmed)
+                     adjust=adjust, labels=labels, centre=centre, confirmed=confirmed)
     png, draw = _drawn(make_logistic_model_chart, result)
     return _written(partial(_structured, "logistic_model", result, sentences, draw, png,
                             outcome=outcome, event=event, predictors=list(predictors),
                             factors=list(factors), references=dict(result.inputs["references"]),
                             product=list(product or ()), compare=compare or "", weights=weights,
-                            adjust=adjust))
+                            adjust=adjust, centre=centre))
 
 
 def run_factorial(df: pd.DataFrame, outcome: str, a: str, b: str, *, squares: str,

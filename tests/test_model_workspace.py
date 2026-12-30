@@ -154,6 +154,25 @@ class FormTests(PageCase):
         self.assertEqual(where, {"study_hours = mean − 1 SD", "study_hours = mean",
                                  "study_hours = mean + 1 SD"})
 
+    def test_centring_is_offered_where_a_product_has_a_number(self):
+        self.form("logistic_model", outcome=OUTCOME, predictors=["study_hours"],
+                  factors=["faculty", "course_format"])
+        offered = lambda: bool(self.ws.find_all("form-option-center"))  # noqa: E731
+        self.assertFalse(offered(), "no product")
+        self.ws.choose("form-product_a", "faculty")
+        self.ws.choose("form-product_b", "course_format")
+        self.assertFalse(offered(), "two category variables")
+        self.ws.choose("form-product_b", "study_hours")
+        self.assertTrue(offered())
+        for name, value in (("event", "1"), ("references-0", "Business"), ("references-1", "on site"),
+                            ("center", "yes")):
+            self.ws.choose(f"form-option-{name}", value)
+        self.confirm("form")
+        self.ws.click("form-run")
+        self.assertEqual(list(self.last.run.result.inputs["centred"]), ["study_hours"])
+        self.assertIn("Mean-centre the quantitative predictors of the product term = Yes",
+                      rr.calculation("en", "logistic_model", self.last.options))
+
     def test_an_outcome_with_three_categories_is_refused_before_the_run(self):
         self.form("logistic_model", outcome="faculty", predictors=["study_hours"])
         self.assertTrue(self.ws.has_text(t("en", "block.two_categories", name="faculty", count=3)))

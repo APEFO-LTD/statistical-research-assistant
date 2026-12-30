@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
 
 import logistic_model as lm  # noqa: E402
+from model_charts import make_logistic_model_chart  # noqa: E402
 from reference_values import cases  # noqa: E402
 
 STUDY = ROOT / "examples" / "handbook_study.csv"
@@ -37,6 +38,42 @@ MODELS = {
 def run(name, weights="equal", adjust="holm", **changes):
     return lm.analyze(pd.read_csv(STUDY), "passed_first_try", "1", weights=weights, adjust=adjust,
                       confirmed=True, **{**MODELS[name], **changes})
+
+
+class NoteCases:
+    """Data in which an odds ratio cannot simply be read."""
+
+    @staticmethod
+    def over_years():
+        """A group compared over the years: the zero of the year is far from the data."""
+        rng = np.random.default_rng(12)
+        df = pd.DataFrame({"year": rng.integers(2012, 2025, 400), "group": rng.choice(["old", "new"], 400)})
+        line = -0.2 + 0.12 * (df.year - 2018) + (df.group == "new") * (0.3 + 0.35 * (df.year - 2018))
+        df["passed"] = np.where(rng.random(400) < 1 / (1 + np.exp(-line)), "yes", "no")
+        return df, dict(predictors=["year"], factors=["group"], references={"group": "old"},
+                        product=("group", "year"), compare="group", confirmed=True)
+
+    @staticmethod
+    def almost_separated():
+        """A small category with a single no; a product cuts it into smaller parts."""
+        rng = np.random.default_rng(3)
+        df = pd.DataFrame({"x": np.round(rng.normal(50, 12, 200), 1), "g": rng.choice(["b", "c"], 200)})
+        df["y"] = np.where(rng.random(200) < 0.5, "yes", "no")
+        df.loc[:6, "g"], df.loc[:6, "y"] = "a", "yes"
+        df.loc[:6, "x"], df.loc[6, "y"] = [30.0, 38, 44, 51, 57, 62, 31.0], "no"
+        return df, dict(predictors=["x"], factors=["g"], references={"g": "b"}, confirmed=True)
+
+    @classmethod
+    def results(cls) -> dict:
+        (years, about), (small, other) = cls.over_years(), cls.almost_separated()
+        numbers = {**about, "factors": [], "references": {}, "predictors": ["year", "x"], "compare": None,
+                   "product": ("year", "x")}
+        more = years.assign(x=np.linspace(-1, 1, len(years)))
+        return {"plain": lm.analyze(years, "passed", "yes", **about),
+                "centred": lm.analyze(years, "passed", "yes", centre=True, **about),
+                "two numbers": lm.analyze(more, "passed", "yes", **numbers),
+                "far": lm.analyze(years.assign(year=years.year + 20000), "passed", "yes", **about),
+                "almost separated": lm.analyze(small, "y", "yes", product=("g", "x"), **other)}
 
 
 class ReferenceTests(unittest.TestCase):
@@ -160,6 +197,65 @@ class DecisionTests(unittest.TestCase):
             lm.analyze(pd.read_csv(STUDY), "passed_first_try", "yes", predictors=["age"], confirmed=True)
         with self.assertRaisesRegex(ValueError, "Confirm independent"):
             lm.analyze(pd.read_csv(STUDY), "passed_first_try", "1", predictors=["age"])
+
+    def test_it_says_when_the_data_hardly_determine_an_odds_ratio(self):
+        """There is an estimate, and it must not pass for a size."""
+        df, about = NoteCases.almost_separated()
+        plain = lm.analyze(df, "y", "yes", **about)
+        self.assertEqual(plain.inputs["unsettled"], [])
+        self.assertFalse(any("Hardly" in text for text in (*plain.warnings, *lm.sentences(plain))))
+        result = lm.analyze(df, "y", "yes", product=("g", "x"), **about)
+        named = result.inputs["unsettled"]
+        self.assertIn("g = a × x", named)
+        self.assertNotIn("g = c × x", named)
+        said = f"Hardly determined by these data: {', '.join(named)}."
+        self.assertTrue(result.warnings[0].startswith(said), "first among the cautions")
+        self.assertTrue(any(text.startswith(said) for text in lm.sentences(result)), "and in the summary")
+        # Neither the unit of a predictor nor its zero decides about it.
+        for scale, shift in ((1000, 0), (0.001, 0), (1, 1e4), (1, -50)):
+            moved = lm.analyze(df.assign(x=df.x * scale + shift), "y", "yes", product=("g", "x"), **about)
+            self.assertEqual(moved.inputs["unsettled"], named, (scale, shift))
+
+    def test_a_product_can_be_read_in_the_middle_of_the_data(self):
+        df, about = NoteCases.over_years()
+        plain, centred = lm.analyze(df, "passed", "yes", **about), lm.analyze(df, "passed", "yes", centre=True,
+                                                                             **about)
+        said = "Nobody has year = 0: its values run from 2012 to 2024."
+        self.assertTrue(any(text.startswith(said) for text in plain.warnings))
+        self.assertFalse(any("Nobody has" in text for text in centred.warnings))
+        self.assertIn(f"Mean-centred before forming products: year (mean {df.year.mean():.2f}).", centred.warnings)
+        # One model: only what holds at the new zero is another number.
+        for key in ("chi2", "or:year", "or:group = new × year", "lr:year", "lr:group", "lr:group × year",
+                    "auc", "share:0:new", "share:2:old", "pair:0:new:old", "pair:1:new:old"):
+            one, other = plain.quantity(key), centred.quantity(key)
+            np.testing.assert_allclose(other.value, one.value, rtol=1e-8, err_msg=key)
+        at_the_mean = 1 / centred.quantity("pair:1:new:old").value if centred.quantity(
+            "pair:1:old:new") else centred.quantity("pair:1:new:old").value
+        self.assertAlmostEqual(centred.quantity("or:group = new (vs old)").value, at_the_mean, 8)
+        self.assertLess(plain.quantity("or:group = new (vs old)").value, 1e-100, "at the year 0")
+        self.assertEqual(centred.inputs["centred"], {"year": df.year.mean()})
+
+    def test_an_odds_ratio_that_no_number_can_hold(self):
+        """It is not infinity, and it is no error: the unit or the zero is far from the data."""
+        df, about = NoteCases.over_years()
+        far = lm.analyze(df.assign(year=df.year + 20000), "passed", "yes", **about)
+        self.assertEqual(far.quantity("or:group = new (vs old)").status, "unavailable")
+        self.assertEqual(far.inputs["beyond"], ["group = new (vs old)"])
+        row = next(row for row in far.tables[0].rows if row[0] == "group = new (vs old)")
+        self.assertEqual(row[5:], ("—", "—"))
+        self.assertTrue(any(text.startswith("Too large or too small") for text in lm.sentences(far)))
+        tiny = lm.analyze(df.assign(year=(df.year - 2018) * 1e-6), "passed", "yes", predictors=["year"],
+                          factors=["group"], references={"group": "old"}, confirmed=True)
+        self.assertEqual(tiny.inputs["beyond"], ["year"])
+        self.assertFalse(any(text.startswith("year, one unit more") for text in lm.sentences(tiny)))
+        for result in (far, tiny):
+            self.assertGreater(len(make_logistic_model_chart(result)), 5000, "the figure is drawn without it")
+        limit = lm._odds("k", "label", 690, 30)
+        self.assertEqual((limit.ok, limit.ci_high, lm._limits(limit)[-2:]), (True, None, "∞]"))
+
+    def test_the_reference_models_are_determined(self):
+        for name in MODELS:
+            self.assertEqual(run(name).inputs["unsettled"], [], name)
 
     def test_an_odds_ratio_has_two_decimals_but_is_never_nothing(self):
         for value, text in ((0.0521, "0.05"), (0.00312, "0.003"), (0.000042, "0.00004"), (0.8216, "0.82"),

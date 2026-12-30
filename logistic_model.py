@@ -19,7 +19,12 @@ which predictors are in the model. There is no stepwise selection.
 * **Separation**: before the model is fitted a linear programme looks for a
   combination of predictors that splits events from non-events (Konis, 2007).
   If there is one, at least one odds ratio is infinite and maximum likelihood
-  gives no estimate; the analysis stops and names the predictors.
+  gives no estimate; the analysis stops and names the predictors. Where the
+  outcomes are almost separated it says which odds ratios the data hardly
+  determine (:func:`unsettled`).
+* **Zero**: beside a product, the odds ratio of a predictor holds where the
+  other one is 0. If nobody has that value, the result says so; the researcher
+  can have the quantitative predictors of the product mean-centred.
 * **Collinearity**: the generalized variance inflation factor (Fox & Monette,
   1992) of each term, and its value for one column, GVIF^(1/(2·df)).
 * **Adjusted percentages** of one categorical predictor, on request: the
@@ -34,7 +39,7 @@ which predictors are in the model. There is no stepwise selection.
 
 from __future__ import annotations
 
-from itertools import combinations
+from itertools import combinations, product as every_pair
 import math
 
 import numpy as np
@@ -54,9 +59,34 @@ special = OnFirstUse("scipy.special")
 MAX_COLUMNS = 24
 STEPS, TOLERANCE = 100, 1e-12
 OVERLAP = 5                     # GVIF^(1/df) from which a predictor is called hard to tell apart
+# Standard error of a log odds ratio from which the data hardly determine it: the
+# upper limit of its 95% interval is then e^(2 · 1.96 · 2), more than 2500 times the lower.
+UNSETTLED = 2.0
+FURTHEST = 700.0                # of a log odds ratio: e^709 is the largest number a computer holds
 
 
 # ------------------------------------------------------------- the calculation
+def unsettled(design: md.Design, covariance: np.ndarray) -> list[str]:
+    """The odds ratios that these data hardly determine, because the predictors
+    almost separate the outcomes (complete separation has no estimate at all).
+    Each is looked at where the data are and in a step that they have: for one
+    standard deviation, or against the reference category, with the
+    quantitative predictors at their means. So the answer does not depend on
+    the unit of a predictor or on where its zero is."""
+    centred, product = design.matrix.copy(), design.product()
+    for term in design.terms:
+        if term.kind == "quantitative":
+            values = centred[:, term.columns[0]]
+            centred[:, term.columns[0]] = (values - design.means[term.name]) / design.spreads[term.name]
+    if product:
+        parts = {term.name: term.columns for term in design.terms}
+        for place, (i, j) in zip(product.columns, every_pair(*(parts[name] for name in product.sources))):
+            centred[:, place] = centred[:, i] * centred[:, j]
+    turned = np.linalg.lstsq(centred, design.matrix, rcond=None)[0]     # the same model in these columns
+    errors = np.sqrt(np.diag(turned @ covariance @ turned.T).clip(0))
+    return [name for name, error in zip(design.names[1:], errors[1:]) if error > UNSETTLED]
+
+
 def separated(matrix: np.ndarray, event: np.ndarray) -> tuple[str, list[int]]:
     """("", []) or ("complete" / "quasi", the columns whose estimate would be
     infinite): whether some combination of the columns splits the outcomes.
@@ -147,9 +177,10 @@ def gvif(covariance: np.ndarray, columns) -> float:
 def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factors=(),
             references: dict | None = None, product=None, compare: str | None = None,
             weights: str = "", adjust: str = "holm", labels: dict | None = None,
-            confirmed: bool = False) -> StructuredResult:
+            centre: bool = False, confirmed: bool = False) -> StructuredResult:
     """The model of ``event`` against the other category of ``outcome``.
-    ``labels``: {variable: {code: label}}."""
+    ``labels``: {variable: {code: label}}; ``centre``: the quantitative
+    predictors of the product are mean-centred."""
     if not confirmed:
         raise ValueError("Confirm independent observations, straight relations with the log odds, and that "
                          "the event, the reference categories and the predictors were chosen before you "
@@ -164,7 +195,7 @@ def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factor
     if event not in names:
         raise ValueError(f"Choose which category of {outcome} is the event.")
     design = md.build(df, answers, predictors, factors, references=references or {},
-                      product=product, labels=labels)
+                      product=product, labels=labels, centre=centre)
     if compare and compare not in design.labels:
         raise ValueError(f"{compare} is no category variable of the model.")
     product_of = design.product()
@@ -191,6 +222,7 @@ def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factor
             f"have no finite estimate: {said}. Join categories or leave a predictor out; a penalized "
             "model needs another program.")
     b, covariance, height, steps = fit(design.matrix, y)
+    loose = unsettled(design, covariance)
     share = events / n
     empty = n * (share * math.log(share) + (1 - share) * math.log(1 - share))
     chi2 = 2 * (height - empty)
@@ -202,6 +234,7 @@ def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factor
         Quantity("chi2", "All predictors together: χ²", chi2, p=float(stats.chi2.sf(chi2, width)),
                  p_method=f"Likelihood ratio test with {width} df")]
     # After what is read first, the odds ratios.
+    beyond = []
     whole = [Quantity("df", "Degrees of freedom", width, integer=True),
              Quantity("mcfadden", "McFadden R²", 1 - height / empty),
              Quantity("auc", "AUC in this sample", auc),
@@ -212,12 +245,11 @@ def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factor
         low, high, chance = value - Z95 * se, value + Z95 * se, 2 * float(stats.norm.sf(abs(value / se)))
         rows.append([title, f"{value:.2f}", f"{se:.2f}", f"{value / se:.2f}", _p(chance)])
         if place:
-            ratio, low, high = math.exp(value), math.exp(low), math.exp(high)
-            quantities.append(Quantity(
-                f"or:{title}", f"Odds ratio of {title}", ratio, note=f"b = {value:.4f}, SE = {se:.4f}",
-                ci_low=low, ci_high=high, ci_level=LEVEL, ci_method="Wald interval of b, exponentiated",
-                p=chance, p_method="Wald z test"))
-            rows[-1] += [_ratio(ratio), f"[{_ratio(low)}, {_ratio(high)}]"]
+            quantities.append(_odds(f"or:{title}", f"Odds ratio of {title}", value, se, p=chance,
+                                    note=f"b = {value:.4f}, SE = {se:.4f}"))
+            rows[-1] += _odds_cells(quantities[-1])
+            if not quantities[-1].ok:
+                beyond.append(title)
         else:
             whole.insert(0, Quantity("constant", "Constant (b)", value, note=f"SE = {se:.4f}",
                                      ci_low=low, ci_high=high, ci_level=LEVEL,
@@ -254,9 +286,11 @@ def analyze(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factor
          "codes": {name: list(known) for name, known in design.labels.items()},
          "product": list(product or ()), "compare": compare or "",
          "weights": weights if averaged else "", "adjust": used,
-         "pairs": named},
+         "pairs": named, "unsettled": loose, "beyond": beyond,
+         "centred": dict(design.centred)},
         (*quantities, *whole), (),
-        _notes(design, names[event], fewest, width, overlapping, compare, averaged, weights),
+        (*_loose_said(loose), *_beyond_said(beyond), *_notes(
+            design, names[event], fewest, width, overlapping, compare, averaged, weights)),
         tuple(tables), _provenance())
 
 
@@ -318,14 +352,12 @@ def _compared(design: md.Design, focus: str, weights: str, b, covariance, method
     adjusted, method, heads = family(chances, method)
     lines = []
     for (number, words, told, one, two, estimate, se), raw, corrected in zip(pairs, chances, adjusted):
-        ratio, low, high = (math.exp(estimate + step * Z95 * se) for step in (0, -1, 1))
-        quantities.append(Quantity(
-            f"pair:{number}:{one}:{two}", f"Odds ratio “{labels[one]}” / “{labels[two]}”{told}", ratio,
-            ci_low=low, ci_high=high, ci_level=LEVEL, ci_method="Wald interval of b, exponentiated",
-            p=corrected, p_method="Wald z test", **({
-                "adjustment": method, "p_unadjusted": raw, "p_adjusted": corrected} if method else {})))
-        lines.append((words, f"{labels[one]} / {labels[two]}", _ratio(ratio),
-                      f"[{_ratio(low)}, {_ratio(high)}]", *(_p(raw), _p(corrected))[:len(heads)]))
+        quantities.append(_odds(
+            f"pair:{number}:{one}:{two}", f"Odds ratio “{labels[one]}” / “{labels[two]}”{told}", estimate,
+            se, p=corrected, **({"adjustment": method, "p_unadjusted": raw, "p_adjusted": corrected}
+                                if method else {})))
+        lines.append((words, f"{labels[one]} / {labels[two]}", *_odds_cells(quantities[-1]),
+                      *(_p(raw), _p(corrected))[:len(heads)]))
     first = 0 if places[0].words else 1             # one situation needs no column of its own
     return quantities, [
         Table(f"Adjusted percentages of “{event}” by {focus}",
@@ -335,6 +367,44 @@ def _compared(design: md.Design, focus: str, weights: str, b, covariance, method
               ("Where", "Categories", "Odds ratio", "Individual 95% CI" if method else "95% CI",
                *heads)[first:], tuple(row[first:] for row in lines))], [
         [labels[one], labels[two], words] for _, words, _, one, two, *_ in pairs], method
+
+
+def _odds(key: str, label: str, b: float, se: float, **more) -> Quantity:
+    """An odds ratio with its Wald interval. One that no number can hold is not
+    given, and an upper limit that none can hold is left out."""
+    low, high = b - Z95 * se, b + Z95 * se
+    if abs(b) > FURTHEST:
+        return Quantity.missing(key, label, "unavailable", f"b = {b:.4g} is too far from 0 to be turned "
+                                                           "into an odds ratio")
+    return Quantity(key, label, math.exp(b), ci_low=math.exp(low),
+                    ci_high=math.exp(high) if high <= FURTHEST else None, ci_level=LEVEL,
+                    ci_method="Wald interval of b, exponentiated", p_method="Wald z test", **more)
+
+
+def _odds_cells(one: Quantity) -> list[str]:
+    if not one.ok:
+        return ["—", "—"]
+    return [_ratio(one.value), _limits(one)]
+
+
+def _limits(one: Quantity) -> str:
+    return f"[{_ratio(one.ci_low)}, {'∞' if one.ci_high is None else _ratio(one.ci_high)}]"
+
+
+def _beyond_said(names: list[str]) -> list[str]:
+    return [] if not names else [
+        f"Too large or too small to be written as a number: the odds ratio of {', '.join(names)}. Give the "
+        "predictors a unit and a zero that occur in the data."]
+
+
+def _loose_said(names: list[str]) -> list[str]:
+    """What stands first among the cautions, and in the summary."""
+    return [] if not names else [
+        f"Hardly determined by these data: {', '.join(names)}. The predictors almost separate the "
+        "outcomes there: the upper limit of the 95% interval of the odds ratio is more than 2500 times "
+        "the lower one (for a quantitative predictor: per standard deviation, the others at their "
+        "means). Do not read these odds ratios as sizes; join categories, or leave a predictor or the "
+        "product out."]
 
 
 def _notes(design, event, fewest, width, overlapping, compare, averaged, weights) -> tuple[str, ...]:
@@ -359,9 +429,20 @@ def _notes(design, event, fewest, width, overlapping, compare, averaged, weights
         notes.append(f"Hard to tell apart from the other predictors: {', '.join(overlapping)} "
                      f"(GVIF^(1/(2·df)) above {math.sqrt(OVERLAP):.2f}). Their odds ratios are uncertain, "
                      "whatever their p-values say.")
-    if design.product() is not None:
+    if (product := design.product()) is not None:
         notes.append("With a product, the odds ratio of each of its two predictors holds only where the "
                      "other one is 0 or in its reference category.")
+        if design.centred:
+            notes.append("Mean-centred before forming products: " + ", ".join(
+                f"{name} (mean {mean:.2f})" for name, mean in design.centred.items()) + ".")
+        for name, other in (product.sources, product.sources[::-1]):
+            if name in design.means and name not in design.centred and not (
+                    design.frame[name].min() <= 0 <= design.frame[name].max()):
+                notes.append(
+                    f"Nobody has {name} = 0: its values run from {design.frame[name].min():g} to "
+                    f"{design.frame[name].max():g}. The odds ratios of {other} hold there and describe "
+                    f"nobody in these data: mean-centre {name}" + (
+                        ", or read the adjusted percentages." if other in design.labels else "."))
     if compare:
         notes.append("Adjusted percentages come from the model" + (
             ", with the quantitative predictors at their means." if design.means else ".") + (
@@ -391,13 +472,15 @@ def sentences(result: StructuredResult) -> list[str]:
     for one, (variable, category, reference) in zip(ratios, i["columns"]):
         if i["product"] and (variable in i["product"] or not category and variable not in i["predictors"]):
             continue                        # no single number describes them
-        found = (f"{_ratio(one.value)}, 95% CI [{_ratio(one.ci_low)}, {_ratio(one.ci_high)}], "
-                 f"{apa_p_value(one.p)}.")
+        if not one.ok:
+            continue
+        found = f"{_ratio(one.value)}, 95% CI {_limits(one)}, {apa_p_value(one.p)}."
         said.append(f"{variable}, “{category}” against “{reference}”: odds ratio of “{event}” = {found}"
                     if category else f"{variable}, one unit more: odds ratio of “{event}” = {found}")
     if i["product"]:
         said.append(f"The odds ratios of {i['product'][0]} and {i['product'][1]} depend on one another, so "
                     "no single number describes them.")
+    said += _loose_said(i.get("unsettled") or []) + _beyond_said(i.get("beyond") or [])
     if i["compare"]:
         said += _pairs_said(result)
     return said
@@ -410,12 +493,12 @@ def _pairs_said(result) -> list[str]:
     event, focus, said = result.inputs["event_name"], result.inputs["compare"], []
     pairs = [one for one in result.quantities if one.key.startswith("pair:")]
     for one, (a, b, words) in zip(pairs, result.inputs["pairs"]):
-        if one.p >= 0.05:
+        if not one.ok or one.p >= 0.05:
             continue
         where = f" ({words})" if words else ""
         said.append(f"At the .05 level “{event}” is {'more' if one.value > 1 else 'less'} frequent in “{a}” "
-                    f"than in “{b}”{where}: odds ratio = {_ratio(one.value)}, 95% CI [{_ratio(one.ci_low)}, "
-                    f"{_ratio(one.ci_high)}], {apa_p_value(one.p)}"
+                    f"than in “{b}”{where}: odds ratio = {_ratio(one.value)}, 95% CI {_limits(one)}, "
+                    f"{apa_p_value(one.p)}"
                     f"{'' if one.adjustment in ('', 'none') else ' (adjusted)'}.")
     return said or [f"No two categories of {focus} differ significantly at the .05 level. This does "
                     "not show that they are the same."]
@@ -429,11 +512,13 @@ def _p(value: float) -> str:
 
 def _ratio(value: float) -> str:
     """An odds ratio: two decimals, on the screen as in a report (docs D40). One
-    that they would make 0.00 keeps its first digit; a very large one has none."""
+    that they would make 0.00 keeps its first digit; a large one has no decimals."""
     from decimals import TWO, at_most, number
 
     if value >= 1000:
         return f"{value:.0f}" if value < 1e6 else f"{value:.2e}"
+    if 0 < value < 1e-5:
+        return f"{value:.2e}"
     with at_most(TWO):
         return number(value)
 

@@ -38,7 +38,7 @@ Izredžu attiecības ir grūti iztēloties. Laukā *Koriģētie procenti pēc* i
 - *McFadden R²* (pirmajā piemērā {{logit.mcfadden}}) nav izskaidrotās dispersijas daļa. Vērtības, kas izskatās zemas, ir parastas.
 - *AUC* (tur {{logit.auc}}) pasaka, cik labi modelis atšķir “jā” no “nē” datos, uz kuriem tas pielāgots: .50 ir nejaušība, 1 – pilnīga atšķiršana [@hanley1982]. Jaunos datos tas parasti ir zemāks.
 - *GVIF* pasaka, cik daudz prediktors pārklājas ar pārējiem; 1 nozīmē, ka nemaz [@fox1992]. Ja pārklāšanās ir liela, abu izredžu attiecības ir nenoteiktas, lai cik labi modelis atbilstu datiem.
-- Sadaļā *Visas metodes* var pievienot arī divu prediktoru reizinājumu. Tas pārbauda, vai viena izredžu attiecība ir atkarīga no otra. Tad viena izredžu attiecība neapraksta nevienu no tiem; skatieties koriģētos procentus.
+- Sadaļā *Visas metodes* var pievienot arī divu prediktoru reizinājumu. Tas pārbauda, vai viena izredžu attiecība ir atkarīga no otra. Tad viena izredžu attiecība neapraksta nevienu no tiem; skatieties koriģētos procentus. Šādā modelī viena prediktora izredžu attiecība attiecas uz vietu, kur otrs ir 0. Ja tādas vērtības nav nevienam, piemēram, gadskaitlim vai vecumam, ļaujiet programmai to centrēt ap vidējo: tad tā attiecas uz vidējo vērtību.
 
 ## Cik gadījumu
 
@@ -47,3 +47,5 @@ Saskaitiet retāko no abiem iznākumiem. Sens likums prasa desmit šādu gadīju
 ## Ja izredžu attiecības nav
 
 Ja kādā kategorijā eksāmenu nokārtoja visi, izredzes tur ir bezgalīgas, un tāda ir arī izredžu attiecība. To sauc par *separāciju*, un to var radīt arī vairāki prediktori kopā. Programma to meklē, pirms novērtē modeli ar kategorijām, nosauc prediktorus un apstājas [@heinze2002]. Apvienojiet kategorijas, izlaidiet prediktoru vai savāciet vairāk datu. Modelis ar soda funkciju (*Firth* metode) novērtējumu tomēr var dot; tam izmantojiet citu programmu, piemēram, R.
+
+Ja nošķīrums ir tikai gandrīz pilnīgs, novērtējums ir, piemēram, kad nelielā kategorijā ir viens vienīgs “nē” vai kad reizinājums sadala datus mazās daļās. Taču dati to gandrīz nenosaka: intervāls var sniegties no gandrīz nulles līdz miljoniem. Tad programma šīs izredžu attiecības nosauc brīdinājumu saraksta sākumā. Nevērtējiet tās kā lielumus, lai kāda būtu to *p* vērtība.

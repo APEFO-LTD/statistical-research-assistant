@@ -130,13 +130,13 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Уберите часть предикторов или объедините категории."),
     "Complete separation: predictors split the people with the event from those without it, and these "
     "odds ratios have no finite estimate: {x:terms}.": (
-        "Pilnīga atdalīšanās: prediktori pilnībā nošķir cilvēkus ar notikumu no cilvēkiem bez tā, un "
+        "Pilnīga separācija: prediktori pilnībā nošķir cilvēkus ar notikumu no cilvēkiem bez tā, un "
         "šīm izredžu attiecībām nav galīga novērtējuma: {x}.",
         "Полное разделение: предикторы полностью отделяют людей с событием от людей без него, и у "
         "этих отношений шансов нет конечной оценки: {x}."),
     "Quasi-complete separation: predictors split the people with the event from those without it, and "
     "these odds ratios have no finite estimate: {x:terms}.": (
-        "Gandrīz pilnīga atdalīšanās: prediktori nošķir cilvēkus ar notikumu no cilvēkiem bez tā, un "
+        "Gandrīz pilnīga separācija: prediktori nošķir cilvēkus ar notikumu no cilvēkiem bez tā, un "
         "šīm izredžu attiecībām nav galīga novērtējuma: {x}.",
         "Почти полное разделение: предикторы отделяют людей с событием от людей без него, и у этих "
         "отношений шансов нет конечной оценки: {x}."),
@@ -145,7 +145,7 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "programmu.",
         "Объедините категории или уберите предиктор; для модели со штрафом нужна другая программа."),
     "The check for separation did not finish; inspect the predictors.": (
-        "Atdalīšanās pārbaude netika pabeigta; pārbaudiet prediktorus.",
+        "Separācijas pārbaude netika pabeigta; pārbaudiet prediktorus.",
         "Проверка на разделение не завершилась; проверьте предикторы."),
     "The model could not be estimated: its predictors determine one another.": (
         "Modeli nevarēja novērtēt: tā prediktori pilnībā nosaka cits citu.",

@@ -95,6 +95,31 @@ REFUSED = {
 }
 
 
+class NoteTests(unittest.TestCase):
+    """What the logistic model says when its zero, its unit or the data do not
+    let an odds ratio be read: in Latvian and Russian too."""
+
+    def test_the_notes_about_odds_ratios_that_describe_nobody(self):
+        from number_style import NumberStyle, usual
+        from result_language import Wording
+        from test_logistic_model import NoteCases
+
+        said = {}
+        for name, result in NoteCases.results().items():
+            texts = [*result.warnings, *logistic_model.sentences(result)]
+            for language in ("lv", "ru"):
+                words = Wording(language, NumberStyle(usual(language)).naming(
+                    "year", "group", "old", "new", "passed", "yes", "x", "g", "y", "a", "b", "c", "no"))
+                for text in texts:
+                    words(text)
+                self.assertEqual(list(words.unknown), [], (name, language))
+            said[name] = " ".join(texts)
+        for name, part in (("plain", "Nobody has year = 0"), ("centred", "Mean-centred before"),
+                           ("two numbers", "mean-centre year."), ("far", "Too large or too small"),
+                           ("almost separated", "Hardly determined")):
+            self.assertIn(part, said[name], name)
+
+
 class RefusalTests(unittest.TestCase):
     def said(self, language: str, error: Exception) -> str:
         session = ResearchSession()
