@@ -44,22 +44,23 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] The import closed for now (D53): tables without item numbers in PDF and Word, numbers of two levels, ordinary questions without a number, and what became of every item, from the document to the questionnaire file. Scans of such tables stay a proposal with many labels to correct
 - [x] The pages of the questionnaire workspace (D53): the import steps in one row, confirmations that are read to their end, panels whose edge can be moved, several questions changed at once with a way back
 - [x] Requirements from one's own documents (D54, `docs/REQUIREMENT_PROFILES.md`): the guide of a university, a programme or a journal is read on the computer, every rule waits beside its sentence for a person, contradictions between documents are settled with a reason, and confirmed rules fill in the settings of a report after a preview. On documents it had not seen the reader finds about three rules of four
-- [ ] A multiple response set exchanged with IBM SPSS Statistics itself; a test of such a question between groups
+- [x] More statistics (D55, `docs/STATISTICAL_EXPANSION.md`): one sample against a known value, proportions, goodness of fit, a changed share (McNemar), partial correlation, *M* and *SD* beside correlations, groups on a question with several answers, intervals of effect sizes; a plan for the sample before there are any data; logistic regression with categorical predictors and two-way ANOVA. Every method is compared with calculations outside the program
+- [ ] A multiple response set exchanged with IBM SPSS Statistics itself
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
-**Reconciled on 2026-12-23, and again on 2026-12-28 (D53) and 2026-12-29 (D54).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
+**Reconciled on 2026-12-23, and again on 2026-12-28 (D53), 2026-12-29 (D54) and 2026-12-30 (D55).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
 
 ### Future directions (owner, 2026-12-23 and 2026-12-24)
 
-Recorded, **not started**, except the first, which is done (D54). Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
+Recorded, **not started**, except the first two: D54 is done, and so are the three slices of D55. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
 Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
 
 | Number | Milestone | Direction |
 |---|---|---|
 | D54 | Research Requirements Assistant: **done** | 1 |
-| D55 | Statistical Expansion | 2 |
+| D55 | Statistical Expansion: **done** in three slices; what was left out is named below | 2 |
 | D56 | Web Survey and Respondent Portal | 3 |
 | D57 | AI Research Assistant 2.0 | 4 |
 | D58 | SAYVIQ Academy | 6 |
@@ -75,24 +76,25 @@ Seven of them are proposed as milestones of their own (owner, 2026-12-28), with 
 - *Done when:* on a set of public guides whose rules were read by hand every proposed rule leads to its page and wording, missed and wrong rules are counted and published, and no rule changes a report without a person's confirmation. So it is: `docs/measurements/d54/README.md`.
 - Open after D54, each only with the owner's word: tables that a PDF gives as one line of words; heading sizes by level and numbers by chapter as settings of a report; a second person who reads the guides, to measure how far two people agree; more programmes built in (each from its own guide).
 
-**2. Statistical expansion**, practical methods first (D55)
+**2. Statistical expansion**, practical methods first (D55): three slices done on 2026-12-30
 
-Compared with the catalogue of today (25 analyses, `docs/product/capabilities.json`):
+The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Definitions, references and limits: `docs/STATISTICAL_EXPANSION.md`.
 
-| Order | Method | Note |
+| Order | Method | State |
 |---|---|---|
-| 1, essential | *M* and *SD* in the correlation table; partial correlation | The table exists; the profiles ask for the first |
-| 1, essential | McNemar's test, goodness of fit, one-sample tests, tests and intervals of proportions | None of them is there |
-| 1, essential | A test for a question with several answers between groups | The counts for each group are there (D42). The test needs the methods of Bilder and Loughin (2004) |
-| 1, essential | More intervals for effect sizes | Hedges' *g*, η², rank-biserial *r* and Cramér's *V* have none |
-| 2, planning | Sample size, power before the study, sensitivity, planning for precision | Each with the assumed effect written down. Before the data, not power after the result |
-| 3, models | Two-valued and categorical predictors in logistic regression; factorial models; better diagnostics; estimated marginal means and contrasts | The logistic regression of today refuses predictors with two values; adjusted means exist in the ANCOVA |
-| 3, models | Ordinal and polychoric methods; weights where the design asks for them; reliability and dimensionality beyond α, ω and factor analysis | Weights concern every method and every text. The program names a weighted file today and does not weight |
-| Later, evaluated one at a time | CFA and SEM, mixed and multilevel models, time series, survival, methods for business and marketing | A dedicated library or R as the reference. Ordinal and nested data come before time series for the readers of today |
+| 1, essential | *M* and *SD* in the correlation table; partial correlation | **Done** (D55A) |
+| 1, essential | McNemar's test, goodness of fit, one-sample tests, tests and intervals of proportions | **Done** (D55A) |
+| 1, essential | A test for a question with several answers between groups | **Done** (D55A), with the correction of Bilder and Loughin (2004) and permutations |
+| 1, essential | More intervals for effect sizes | **Done** (D55A) for Hedges' *g*, *d*z, η², rank-biserial *r* and Cramér's *V*, and counted. Not for Welch's η², Kruskal–Wallis, partial η² of ANCOVA and repeated measures, Kendall's *W*: no method for them was validated |
+| 2, planning | Sample size, power before the study, sensitivity, planning for precision | **Done** (D55B) for one mean or share up to an ANOVA, a correlation and McNemar. Not for models with several predictors, repeated measurements of several groups, clusters and rank tests |
+| 3, models | Two-valued and categorical predictors in logistic regression; factorial models; better diagnostics; estimated marginal means and contrasts | **Done** (D55C) for logistic regression with categories and one product, and for two-way ANOVA. Not for three factors, covariates in a factorial model, several products, Firth's correction |
+| 3, models | Ordinal and polychoric methods; weights where the design asks for them; reliability and dimensionality beyond α, ω and factor analysis | Open. Weights concern every method and every text. The program names a weighted file today and does not weight |
+| Later, evaluated one at a time | CFA and SEM, mixed and multilevel models, time series, survival, methods for business and marketing | Open. A dedicated library or R as the reference. Ordinal and nested data come before time series for the readers of today |
 
 - Each method comes with a reference calculation that is independent of the engine, its assumptions and edge cases, the facts for repeating it, results in three languages, a Handbook article, and an entry in `capabilities.json` that the website reads. Trusted libraries; R as a reference where it helps.
 - Not: a formula added to make the list longer.
 - *Needs first:* nothing for the essential ones. *Done when:* a method has all of the above, and the Windows journeys still pass.
+- Still wanted for what is there: a statistician outside the project who reviews the methods and their texts. Until then the evidence is a comparison of calculations, and the program says no more than that.
 
 **3. Web Survey and Respondent Portal: a separate page for respondents** (D56)
 

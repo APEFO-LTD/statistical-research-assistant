@@ -57,3 +57,29 @@ About half an hour more, with the same installer and the invented documents 6 to
 | **25. A real guide** | Add a public guide that you know, for example that of your own programme, and compare it with the list | Count what the program missed and what it proposed wrongly. In our measure it found about three rules of four. Write the missing ones by hand |
 
 What to look at with a critical eye: whether you always know which document a rule comes from, whether anything looks confirmed that you did not confirm, and whether any sentence promises that a work meets the requirements. None should.
+
+## Statistics, the plan for the sample, and models with categories (D55)
+
+About an hour more, with the same installer. The data are invented: the two samples of the program (*Load sample data*) and the file `10_nobody_failed_in_one_course.csv` of the same folder. Confirm the levels of the variables as they are proposed. The numbers below were calculated outside the program too; *p* and the limits have to be the same to the last figure.
+
+Before you give a value or a category, look at the page once: it names what is missing, and the analysis cannot be run. That is part of every scenario from 26 to 36.
+
+| # | Do this | You should see |
+|---|---|---|
+| **26. One group against a number** | Load the sample *Before and after a workshop*. *Analyze → Compare with a known value*, `sleep_hours`, *Reference value* 7.5 | One-sample *t* test: *n* = 117, *M* = 7.26, *SD* = 0.88, t(116) = −2.93, *p* = .004; difference −0.24, 95% CI [−0.40, −0.08]; Cohen's *d* = −0.27 [−0.45, −0.09]. Wilcoxon's test and the sign test are named under *Alternatives* with the question that each answers |
+| **27. A percentage against a number** | The same question with `would_recommend`, category yes, 70 % | 93 of 114 people, 81.6% [73.5, 87.6], *p* = .006 |
+| **28. A distribution against an expected one** | The same question with `programme`: *My own shares, %* 40, 35 and 25 | χ²(2, N = 120) = 1.61, *p* = .448, Cohen's *w* = 0.12 [0.00, 0.27]. The text does not say that the distributions are the same |
+| **29. Yes or no, before and after** | *Compare repeated measurements*: `ready_before` and `ready_after`, category yes | 40.7% before, 65.3% after for the same 118 people; 37 changed to yes and 8 from it; +24.6 points [13.9, 34.3]; *p* < .001 |
+| **30. A percentage in two groups** | *Compare groups*: `would_recommend` by `format`. Under *Alternatives* take the two proportions, category yes | 72.6% in evening, 92.3% in weekend; −19.7 points [−32.8, −5.6]; Fisher's exact test *p* = .008 |
+| **31. A relationship with a third variable held constant** | *Relationship between two variables*: `practice_hours` with `test_score`, `prior_score` held constant | r(113) = 0.24 [0.06, 0.41], *p* = .009; without the control variable *r* = 0.34 |
+| **32. A plan without any data** | Start the program again, open no project. *Plan the sample*, *How many people do I need?*, *The means of two separate groups*: difference 5, *SD* 10, 15 % of the people without usable data. *Calculate* | *People to analyse*: 64 in each of 2 groups, 128 in all. *People to recruit*: 76 in each of 2 groups, 152 in all. The table below it says what happens when the true difference is smaller: with 4 points the power is 61.2% |
+| **33. What the people you have can find** | *What can I find with the people I can reach?*, the same design with *d*, 50 in each group | *d* = 0.57. Nowhere is there a field for the effect of a finished study, and the page says why |
+| **34. The decision is yours** | In a project: calculate the plan of scenario 32 again. *Save to the project* without a reason, then with 160 people and a reason | Without a reason nothing is saved. Then the plan stands on the page of the project, in the report under *Sample size* and, after the program was closed, still there. A programme's minimum, if you use one, stands beside the number and does not change it |
+| **35. A model with categories** | Load the sample *Handbook study*. *Predict an outcome*: `passed_first_try` by `study_hours`, `faculty` and `course_format`. Event 1, reference categories Business and on site | 101 of 160 people passed. Odds ratios: an hour of study 1.16 [1.06, 1.26], *p* < .001; Engineering 0.82 [0.33, 2.04]; Social sciences 1.16 [0.51, 2.64]; online 1.08 [0.54, 2.16]. `faculty` as a whole: χ²(2) = 0.61, *p* = .736 |
+| **36. Two grouping variables** | *Compare groups*: `exam_2` by `faculty`, the second group variable `course_format`, *Sums of squares* Type III. Then *Repeat with changes* with Type II | Type III: F(2, 150) = 3.39, F(1, 150) = 7.83 and for the interaction F(2, 150) = 1.93, *p* = .149. Type II: 4.10, 8.24 and 1.93. The result says which type it has, and both results stay |
+| **37. A model that has no answer** | Open `10_nobody_failed_in_one_course.csv`. *Predict an outcome*: `passed` by `hours` and `course`, event yes, reference category A | No odds ratio at all. The program names course C, where everybody passed, and says what can be done |
+| **38. The report** | Add the results of 26, 29, 35 and 36 to the report, *Export Word report…*, open it in Word | Tables that can be edited; the figure of 35 has a dashed line at 1; the reference categories and the type of the sums of squares are in the method details. The numbers are those of the screen |
+| **39. A project from before** | Open a project that you made with an earlier preview | Every result has the numbers and the text it had, and none is marked as changed |
+| **40. Your language** | Switch to Latvian or Russian and look at 32, 35 and the report again | No English sentence is left except what the data themselves contain |
+
+What to look at with a critical eye: whether any sentence claims a cause, whether "not significant" is anywhere told as "no difference", and whether you always know which decision was yours.

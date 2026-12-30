@@ -1,4 +1,5 @@
-"""The invented documents of the owner's manual checklist (docs/OWNER_ACCEPTANCE.md).
+"""The invented documents and data of the owner's manual checklist
+(docs/OWNER_ACCEPTANCE.md).
 
     python tools/acceptance_files.py <folder>
 
@@ -38,6 +39,17 @@ def _with_reversed() -> list[tq.Block]:
             tq.Block("text", "Kopvērtējumu iegūst, saskaitot visus punktus.")]
 
 
+def _nobody_failed_in_one_course() -> bytes:
+    """60 invented people in three courses. Everybody in course C passed, so a
+    logistic regression has no finite odds ratio for that course (D55)."""
+    rows = ["person,course,hours,passed"]
+    for k in range(60):
+        course, hours = "ABC"[k % 3], 2 + 7 * k % 11
+        passed = course == "C" or (hours + 5 * k % 7) > 8
+        rows.append(f"P{k + 1:02d},{course},{hours},{'yes' if passed else 'no'}")
+    return ("\n".join(rows) + "\n").encode()
+
+
 FILES = {
     "1_table_without_numbers_ru.pdf": lambda: tq.as_pdf(tq.eleven("ru")),
     "1_table_without_numbers_ru.docx": lambda: tq.as_docx(tq.eleven("ru")),
@@ -51,6 +63,8 @@ FILES = {
     "7_instructions_of_a_journal_en.pdf": guides.journal_guide,
     "8_scanned_guide_lv.pdf": lambda: guides.scanned_guide("lv"),
     "9_newer_guide_of_the_faculty_ru.pdf": lambda: guides.newer_guide("ru"),
+    # Data for the statistics (D55); the other two datasets are the program's own samples.
+    "10_nobody_failed_in_one_course.csv": _nobody_failed_in_one_course,
 }
 
 

@@ -1437,3 +1437,51 @@ The owner asked for a research requirements assistant: a researcher imports the 
 What it proposes became more reliable; the share it finds did not grow, because every author has words of his own. So about one rule in four has to be written by hand on a new guide, and the page, the Handbook and the registry say so. Of 19 contradictions expected between two documents 14 were shown; none was settled by the program, and no undecided rule reached a report.
 
 **Not done, and why.** No crawling of websites and no download of a guide: the researcher adds the file. No numbers by chapter, no heading sizes by level, no page size other than A4: a report has none of them, and the page says so. No bulk confirmation, on purpose.
+
+## D55. More statistics, a plan for the sample, and references that are not the program itself (owner)
+
+The owner asked for practical statistical methods in three slices: essential methods (D55A), research planning (D55B), and categorical predictors with bounded improvements of the models (D55C). Not the largest number of tests, no second engine, and nothing shipped whose correctness is uncertain. Definitions, references and limits of every method are in `docs/STATISTICAL_EXPANSION.md`; this entry has the decisions and their reasons.
+
+**What was there and is used again.** The registry of methods with roles, options and confirmations; the structured result with its tables; the figures, the report, the translations, the project and the export bundle; the adjusted means of the ANCOVA as the pattern for estimated means; the programmes and profiles of requirements (D38, D54) for a minimum beside the plan. The project format stays 6.
+
+**Decisions, all methods**
+
+- **A new analysis is a new entry of the registry, never a changed old one.** Logistic regression, the linear model and the ANCOVA of before are untouched, and so is every result saved with them. The two models with categories have keys of their own (`logistic_model`, `factorial`).
+- **What decides the answer is asked for and has no default:** the reference value, the counted category, the expected distribution, the event, each reference category, the type of the sums of squares, how categories are averaged. Until it is given the analysis does not run, and the page names what is missing. An answer about a category goes when its variable goes.
+- **No test chooses a test.** Assumption checks are shown; the researcher chooses, and the alternatives say which question they answer.
+- **An effect size gets an interval that was checked by counting,** not the usual one because it is usual. For the rank-biserial correlation the usual interval held the true value in 88 to 89 of 100 samples on average and in 62 at worst, so the program has another one (`docs/measurements/d55/README.md`). Where an interval is weak, the result or the Handbook says so.
+- **One comparison is no family:** a single comparison has no adjusted *p*, in the engine, the figure and the report.
+
+**Decisions, essential methods (D55A)**
+
+- *Compare with a known value* and *Compare repeated measurements* are the ways to the new tests; no flat list of tests was added.
+- A question with several answers is compared between groups answer by answer, with the answers as one family of tests, and as a whole with the correction of Bilder and Loughin (2004) and by permutations with a fixed seed, which stands in the result. The uncorrected sum gets no *p*.
+- Expected counts are accepted only when they add up to the sample. Others are refused with the sum, because they would be read as proportions without a word.
+
+**Decisions, research planning (D55B)**
+
+- **A page of its own that needs no data and no project.** Four things are kept apart in words and in the record: the sample for a power, the smallest effect a sample can find, the sample for a width of an interval, and what an interval of a finished study says.
+- **No power from the observed effect.** The page says why, and there is no field for a result.
+- **The decision is the researcher's:** the number to recruit, the source of the assumed effect and a reason; without a reason nothing is kept. A plan is an entry of the project's log and never changed; it can be withdrawn. Made after the first test of the project, it says so.
+- **A minimum of a programme or profile stands beside the estimate** and never replaces it.
+- **Exact tests are planned with their exact power** (binomial, McNemar, and Fisher up to 1,000 people per group). It goes up and down with every person, so the number given is the one from which on it stays at the goal in the sizes looked at.
+
+**Decisions, models (D55C)**
+
+- **Separation is looked for before the fit,** by a linear programme (Konis, 2007), and the analysis stops with the names of the predictors. A Wald interval around an odds ratio of 10⁸ would look like a result.
+- **Limits are written into the analysis:** at least five of the rarer outcome for each column, up to 24 columns and 12 categories; a warning below ten.
+- **Type II and Type III are both offered with what they test, and neither is preselected.** Type I is not offered: it depends on the order in which the variables were chosen.
+- **Two ways, not three.** Three-way designs, covariates in the factorial model, and robust standard errors for these models are named as not done.
+
+**How it was checked.** Every method was compared with calculations by other software or from the definition (R 4.3.3 with its own functions and ten packages, published tables, hand calculations, simulated studies): 96, 160 and 87 stored cases, with versions, parameters and tolerances (`tests/reference`). A call of the same library function twice is not counted. R code of the bundle, in base R, is a third way for the new analyses, to 1e-9. That is a comparison of calculations; **no statistician outside the project has reviewed anything.**
+
+**Defects found on the way and repaired**
+
+- SciPy's non-central *t* gives no number far out in its tails; an early planner took that for enough power and said five people. The planner averages over the χ distribution itself, a guard refuses what is not a number, and a test holds both.
+- *Repeat with changes* lost options that differed from the defaults.
+- Descriptive statistics of several variables counted as tests of the project (`6689c5c`, a commit of its own).
+- The layout of a figure for the page (D39) measured the numbers under an axis as if every axis were linear, and stopped at the logarithmic one of the odds ratios. The report then had the figure of the screen in its place, in English and without the page's layout. It measures them as they are drawn now (`949e3d7`; the message of that commit says that the report could not be written, which is not so).
+- The odds ratios of the new model chose their decimals themselves, past the rule of D40. They follow it now.
+- `test_the_r_unprotect_is_the_program_s_restore` had been wrong since D25 and was always skipped, because the CI had no R. It is repaired, and the Linux job installs R, so the R code of the bundle is executed there.
+
+**Not done, and why.** Ordinal, Poisson, multinomial and mixed models, CFA and SEM, survey weights, survival and time series: later and one at a time, each with its own reference. No automatic choice of predictors. No plan for models with several predictors: the answer would rest on assumptions that nobody can name before the study.
