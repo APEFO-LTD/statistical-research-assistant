@@ -224,6 +224,12 @@ no R. The data are in the file (invented) or are `examples/handbook_study.csv`.
 | Interval of rank-biserial *r* | `nparcomp` 3.0 (logit) | 2·10⁻⁶ | placements counted pair by pair |
 | Several answers | `MRCV` 0.3.3; Bilder & Loughin's farmers | 10⁻⁸ | the published χ² 30.84, corrected 28.68, *p* .063 |
 
+**Random tables.** `tools/compare_essentials_with_r.py` analyses small random tables with
+ties, zeros, gaps and unequal groups by every method of D55A with random options, and
+the R code that the program writes calculates them again. In 170 tables, 70 of them of
+3 to 15 people, all 9,408 numbers were the same to 10⁻⁸, and every refusal had its
+reason in words.
+
 The R code that the program writes for a researcher is a third way:
 `tests/test_essential_r.py` runs 18 of these scripts with base R and compares with the
 engine to 10⁻⁹. The Linux job of the CI installs R for it.
@@ -350,6 +356,13 @@ cases; `tests/test_sample_planning.py` compares.
 | *z* test | `power.prop.test` | the same *n*; 10⁻⁹ | – |
 | McNemar | `binom.test` on every table | 10⁻¹² | the same |
 | Widths | `qt`, `prop.test`, the formulas in R | 10⁻⁹ | asking for the width gives the same *n* again |
+
+**Random assumptions.** `tools/compare_plans_with_r.py` plans random studies of every
+design. In 449 plans the planned people always reached the wanted power, and one person
+fewer in a group never did where the power grows with every person. The power of 390 of
+them was calculated in R (exact tests by looking at every possible sample, up to 90
+people per group for Fisher's test and 400 pairs for McNemar's) and was the same to
+10⁻⁹.
 
 **Known differences.** G\*Power's *t* test for two groups assumes equal spreads; with
 unequal sizes its *n* is a little smaller than here, because Welch's test has fewer
