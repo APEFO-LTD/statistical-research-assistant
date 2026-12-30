@@ -57,6 +57,21 @@ class Option:
     # moderates); Run waits, and ``prompt`` (a text key) says what to choose.
     required: bool = False
     prompt: str = ""
+    # docs D55: what the researcher types or picks from the data. "number" is
+    # typed (``between``: its limits, themselves out of it); "category" is one
+    # of the categories of the variables in the roles ``of``; "expected" says
+    # what is expected of each of them, as JSON
+    # (``categorical_tests.read_expected``). An answer is kept as a text.
+    kind: str = "choice"
+    of: tuple[str, ...] = ()
+    between: tuple[float, float] | None = None
+    # A role or an option without which there is nothing to choose here: how to
+    # adjust a single test, or the side of a test without a reference value.
+    needs: str = ""
+    # Part of the question itself: asked in the guided steps too, and not
+    # folded away with the options of the method.
+    asked: bool = False
+    hint: str = ""                 # text key: what the answer means
 
 
 @dataclass(frozen=True)
@@ -76,6 +91,7 @@ class Confirmation:
     applies_to: tuple[str, ...] = ()   # option values it is required for ('' = always)
     kind: str = "data"             # "design" or "data"
     about: tuple[str, ...] = ()    # design: the roles the statement is about
+    options: tuple[str, ...] = ()  # design: and the options, such as the reference value
 
 
 @dataclass(frozen=True)
@@ -94,6 +110,13 @@ class MethodSpec:
 # The definition of a question with several answers among the options of its
 # analysis (docs D42): not an option with choices, but what was counted.
 ANSWERS_SET = "set"
+
+# Procedures for one family of tests, as every method names them.
+ADJUSTMENTS = (("holm", "Holm (familywise error)"),
+               ("bh", "Benjamini–Hochberg (false discovery rate)"),
+               ("bonferroni", "Bonferroni (familywise error)"))
+SIDES = (("two-sided", "Two-sided: different"), ("greater", "One-sided: greater"),
+         ("less", "One-sided: less"))
 
 ORDERED = ("ordinal", "scale")
 CATEGORICAL = ("nominal", "ordinal")
@@ -205,15 +228,76 @@ def _run_multiple_response(df, roles, options, confirms, session):
     if list(roles.get("items") or []) != list(definition.columns):
         raise ValueError("The chosen columns are not those of the question.")
     group = roles.get("group") or None
+    compare = options.get("compare", "none") if group else "none"
+    if compare != "none" and not confirms.get("independent", False):
+        raise ValueError("Confirm independent participants and group membership.")
     return runs.run_multiple_response(
         df, definition, base=options["base"], order=options["order"], group=group,
-        labels=session.variables[group].value_label_map if group else None,
-        confirmed=confirms.get("one_question", False))
+        labels=_labels(session, group), confirmed=confirms.get("one_question", False),
+        compare=compare, adjust=options.get("adjust", "holm"))
 
 
 def _run_correlation_table(df, roles, options, confirms, session):
     return runs.run_correlation_table(df, list(roles["items"]), options["method"],
-                                      options["adjust"], confirms.get("pearson", False))
+                                      options["adjust"], confirms.get("pearson", False),
+                                      options.get("missing", "pairwise"))
+
+
+# ----------------------------------------------------- docs D55: essential methods
+def _labels(session, name) -> dict | None:
+    """The labels of a variable's codes, as the data document them."""
+    info = session.variables.get(name) if name else None
+    return info.value_label_map if info is not None else None
+
+
+def _typed(options, key) -> float | None:
+    from scale_register import parse_number
+
+    return parse_number(options.get(key) or "")
+
+
+def _run_one_sample(df, roles, options, confirms, session):
+    return runs.run_one_sample(
+        df, roles["variable"], method=options["method"], reference=_typed(options, "reference"),
+        scale=_level(session, roles["variable"]), alternative=options["alternative"],
+        confirmed=confirms.get("assumptions", False) and confirms.get("reference", False))
+
+
+def _run_one_proportion(df, roles, options, confirms, session):
+    name, reference = roles["variable"], _typed(options, "reference")
+    return runs.run_one_proportion(
+        df, name, options["category"], reference=reference,
+        alternative=options["alternative"] if reference is not None else "two-sided",
+        labels=_labels(session, name), confirmed=confirms.get("categorical", False))
+
+
+def _run_two_proportions(df, roles, options, confirms, session):
+    return runs.run_two_proportions(
+        df, roles["group"], roles["outcome"], options["category"], test=options["test"],
+        alternative=options["alternative"], group_names=_labels(session, roles["group"]),
+        outcome_names=_labels(session, roles["outcome"]),
+        confirmed=confirms.get("independent", False))
+
+
+def _run_mcnemar(df, roles, options, confirms, session):
+    names = [roles["before"], roles["after"]]
+    return runs.run_mcnemar(
+        df, *names, options["category"], test=options["test"], alternative=options["alternative"],
+        labels={**(_labels(session, names[1]) or {}), **(_labels(session, names[0]) or {})},
+        same_people=confirms.get("same_people", False))
+
+
+def _run_goodness_of_fit(df, roles, options, confirms, session):
+    return runs.run_goodness_of_fit(
+        df, roles["variable"], options["expected"], p_value=options["p_value"],
+        labels=_labels(session, roles["variable"]), confirmed=confirms.get("categorical", False))
+
+
+def _run_partial_correlation(df, roles, options, confirms, session):
+    return runs.run_partial_correlation(
+        df, roles["x"], list(roles["ys"]), list(roles["controls"]), method=options["method"],
+        adjust=options["adjust"], assumptions_confirmed=confirms.get("pearson", False),
+        controls_confirmed=confirms.get("controls", False))
 
 
 def _run_groups(df, roles, options, confirms, session):
@@ -383,9 +467,145 @@ def linear_problems(roles: dict, session) -> list[tuple[str, dict]]:
 
 def unchosen_options(spec: "MethodSpec", options: dict) -> tuple[Option, ...]:
     """Options without a default that the researcher has not chosen yet."""
-    return tuple(o for o in spec.options if o.required
+    return tuple(o for o in spec.options if o.required and o.kind == "choice"
                  and str((options or {}).get(o.key, o.default) or "") not in
                  {k for k, _ in o.choices})
+
+
+def relevant_options(spec: "MethodSpec", roles: dict, options: dict) -> tuple[Option, ...]:
+    """The options that change anything for these variables and choices: one
+    that ``needs`` another is left out while that has no value (or "none"),
+    and one that needs several variables while there is one."""
+    values = {**default_options(spec), **(options or {})}
+    several = {role.key for role in spec.roles if role.multiple}
+
+    def counts(option: Option) -> bool:
+        if not option.needs:
+            return True
+        if option.needs in several:
+            return len(_names((roles or {}).get(option.needs))) > 1
+        value = (roles or {}).get(option.needs) or values.get(option.needs)
+        return bool(str(value or "").strip()) and value != "none"
+
+    return tuple(option for option in spec.options if counts(option))
+
+
+def settled_options(spec: "MethodSpec", options: dict | None) -> dict:
+    """The options with what was typed in one notation, 3,5 as 3.5: so they
+    are kept with a result, and so confirmations compare them (docs D55)."""
+    out = dict(options or {})
+    for option in spec.options:
+        value = str(out.get(option.key) or "").strip()
+        if option.kind == "number" and value:
+            from scale_register import parse_number
+
+            number = parse_number(value)
+            out[option.key] = value if number is None else f"{number:.10g}"
+        elif option.kind == "expected" and value:
+            from categorical_tests import settled_expected
+
+            out[option.key] = settled_expected(value)
+    return out
+
+
+def side_names(spec: "MethodSpec", roles: dict, session) -> dict[str, str]:
+    """What the side of a test speaks about, for the words beside its choice:
+    the two groups in the order of the result, or the two measurements."""
+    if spec.key == "mcnemar":
+        return {"first": roles.get("before") or "—", "second": roles.get("after") or "—"}
+    if spec.key == "two_proportions" and session.has_data and roles.get("group") in session.df:
+        from categorical_tests import categories
+
+        name = roles["group"]
+        found = list(categories(session.df[name], session.variables[name].value_label_map).values())
+        if len(found) == 2:
+            return {"first": found[0], "second": found[1]}
+    return {"first": "—", "second": "—"}
+
+
+def option_categories(option: Option, roles: dict, session) -> dict[str, str]:
+    """{code: name} of the categories that an option of the kind "category" or
+    "expected" is about: those in the data and those with a label that nobody
+    has, but not the codes of a missing answer."""
+    import pandas as pd
+
+    from categorical_tests import categories
+
+    names = [name for role in option.of for name in _names((roles or {}).get(role))
+             if session.has_data and name in session.df.columns]
+    if not names:
+        return {}
+    labels: dict[str, str] = {}
+    for name in names:
+        info = session.variables[name]
+        gone = {code for code in info.missing_codes if isinstance(code, str)}
+        labels |= {code: text for code, text in info.value_labels
+                   if code not in gone and code not in labels}
+    column = pd.concat([session.df[name].astype(object) for name in names], ignore_index=True)
+    return categories(column, labels, also=tuple(labels))
+
+
+def asked_answers(method: str, options: dict | None) -> dict:
+    """What of ``options`` is part of the question of ``method``: the answers
+    the guided steps take over when an analysis is opened again (docs D55)."""
+    spec = METHODS.get(method)
+    return {o.key: options[o.key] for o in (spec.options if spec else ())
+            if o.asked and (options or {}).get(o.key)}
+
+
+def option_problems(spec: "MethodSpec", roles: dict, options: dict, session
+                    ) -> list[tuple[str, dict]]:
+    """(text key, params) of what is still to be typed or picked for the
+    variables chosen, or cannot be used as it is (docs D55)."""
+    from scale_register import parse_number
+
+    problems: list[tuple[str, dict]] = []
+    values = {**default_options(spec), **(options or {})}
+    for option in relevant_options(spec, roles, values):
+        value, name = str(values.get(option.key) or "").strip(), option.prompt or option.label
+        if option.kind == "number":
+            number = parse_number(value)
+            if not value:
+                if option.required:
+                    problems.append(("block.option_type", {"option": name}))
+            elif number is None:
+                problems.append(("block.option_number", {"option": name, "value": value}))
+            elif option.between and not option.between[0] < number < option.between[1]:
+                problems.append(("block.option_between", {
+                    "option": name, "low": f"{option.between[0]:g}",
+                    "high": f"{option.between[1]:g}"}))
+        elif option.kind in ("category", "expected"):
+            known = option_categories(option, roles, session)
+            if not known:
+                continue                    # the variable comes first
+            if option.kind == "category":
+                if value not in known:
+                    problems.append(("block.choose_option", {"option": name}))
+                continue
+            problem = _expected_problem(value, roles[option.of[0]], known, session)
+            if problem:
+                problems.append(problem)
+    return problems
+
+
+def _expected_problem(value: str, variable: str, known: dict, session) -> tuple[str, dict] | None:
+    from categorical_tests import ExpectedProblem, codes_of, expected_shares, read_expected
+
+    codes = codes_of(session.df[variable])
+    counts = codes[codes != ""].value_counts()
+    try:
+        wanted = read_expected(value)
+        unknown = [code for code in (wanted.get("codes") or wanted.get("values") or ())
+                   if str(code) not in known]
+        if unknown:                         # chosen for another variable
+            return ("block.expected.kind", {})
+        expected_shares(wanted, {str(code): int(count) for code, count in counts.items()})
+    except ExpectedProblem as error:
+        params = dict(error.params)
+        if "code" in params:
+            params["code"] = known.get(params["code"], params["code"])
+        return (f"block.expected.{error.key}", params)
+    return None
 
 
 METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
@@ -491,12 +711,81 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                          ("asked", "Everyone who was asked")), "answered"),
                  Option("order", "Order of the answers",
                         (("listed", "As in the question"), ("frequency", "Most frequent first")),
-                        "listed")),
-        confirmations=(Confirmation(
-            "one_question",
-            "I compared the columns, the answers and their codes with the question: they are the "
-            "answers to one question", kind="design", about=("items",)),),
+                        "listed"),
+                 Option("compare", "Comparison of the groups",
+                        (("none", "Describe only"),
+                         ("asymptotic", "Test: χ² with the Rao–Scott correction"),
+                         ("permutation", "Test: permutations (small groups too)")), "none",
+                        needs="group"),
+                 Option("adjust", "Multiple-comparison adjustment", ADJUSTMENTS, "holm",
+                        needs="compare")),
+        confirmations=(
+            Confirmation(
+                "one_question",
+                "I compared the columns, the answers and their codes with the question: they are the "
+                "answers to one question", kind="design", about=("items",)),
+            Confirmation("independent", OMNI_INDEPENDENT.label, kind="design", about=("group",),
+                         applies_to=("asymptotic", "permutation"))),
         runner=_run_multiple_response),
+    # docs D55: one sample against something the researcher knows already.
+    MethodSpec(
+        "one_sample", "one_sample", "one_sample",
+        "One sample against a known value (t / Wilcoxon / sign test)",
+        "The mean, the centre or the median of one variable compared with a value that you name, "
+        "such as a norm or the middle of a scale.",
+        (Role("variable", "role.variable", ORDERED),),
+        options=(Option("method", "Test",
+                        (("t", "One-sample t test"),
+                         ("wilcoxon", "One-sample Wilcoxon signed-rank test"),
+                         ("sign", "Sign test")), "", required=True, prompt="option.one_sample_test"),
+                 Option("reference", "Reference value", (), "", required=True, kind="number",
+                        prompt="option.reference", asked=True, hint="option.reference.hint"),
+                 Option("alternative", "Alternative hypothesis", SIDES, "two-sided", asked=True,
+                        hint="option.side.value")),
+        confirmations=(
+            Confirmation("reference",
+                         "The reference value comes from outside these data: from theory, a norm or "
+                         "an earlier study", kind="design", about=("variable",),
+                         options=("reference",)),
+            Confirmation("assumptions",
+                         "I reviewed the distribution, the outliers and the independence of the "
+                         "observations")),
+        runner=_run_one_sample),
+    MethodSpec(
+        "one_proportion", "one_proportion", "one_sample", "One proportion",
+        "The percentage of one category with its confidence interval and, if you name a percentage, "
+        "an exact test against it.",
+        (Role("variable", "role.variable", CATEGORICAL),),
+        options=(Option("category", "Category that is counted", (), "", required=True,
+                        kind="category", of=("variable",), prompt="option.category", asked=True),
+                 Option("reference", "Reference percentage (optional)", (), "", kind="number",
+                        between=(0, 100), prompt="option.reference_share", asked=True,
+                        hint="option.reference_share.hint"),
+                 Option("alternative", "Alternative hypothesis", SIDES, "two-sided", asked=True,
+                        needs="reference", hint="option.side.share")),
+        confirmations=(Confirmation(
+            "categorical",
+            "I confirmed a categorical scale and independent observations; a reference percentage "
+            "comes from outside these data", kind="design", about=("variable",),
+            options=("reference",)),),
+        runner=_run_one_proportion),
+    MethodSpec(
+        "goodness_of_fit", "goodness_of_fit", "one_sample",
+        "Distribution against an expected one (chi-square goodness of fit)",
+        "The counts of the categories of one variable compared with equal shares or with shares or "
+        "counts that you enter.",
+        (Role("variable", "role.variable", CATEGORICAL),),
+        options=(Option("expected", "Expected distribution", (), "", required=True, kind="expected",
+                        of=("variable",), prompt="option.expected", asked=True),
+                 Option("p_value", "p-value",
+                        (("asymptotic", "χ² distribution"),
+                         ("monte_carlo", "Simulation (small expected counts)")), "asymptotic")),
+        confirmations=(Confirmation(
+            "categorical",
+            "I confirmed a categorical scale and independent observations; the expected distribution "
+            "comes from outside these data", kind="design", about=("variable",),
+            options=("expected",)),),
+        runner=_run_goodness_of_fit),
     MethodSpec(
         "correlation_table", "batch_correlation", "relationships",
         "Correlation matrix with CIs and adjusted p",
@@ -505,15 +794,35 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         (Role("items", "role.variables", ORDERED, multiple=True, minimum=2, maximum=16),),
         options=(Option("method", "Correlation method",
                         (("pearson", "Pearson’s r"), ("spearman", "Spearman’s ρ")), "pearson"),
-                 Option("adjust", "Multiple-comparison adjustment",
-                        (("holm", "Holm (familywise error)"),
-                         ("bh", "Benjamini–Hochberg (false discovery rate)"),
-                         ("bonferroni", "Bonferroni (familywise error)")), "holm")),
+                 Option("adjust", "Multiple-comparison adjustment", ADJUSTMENTS, "holm"),
+                 Option("missing", "Missing values",
+                        (("pairwise", "Pairwise: everyone who has both variables"),
+                         ("listwise", "Listwise: only people with every variable")), "pairwise")),
         confirmations=(Confirmation(
             "pearson",
             "For Pearson only: I reviewed linearity, outliers, independence and "
             "suitability of the variables", applies_to=("pearson",)),),
         runner=_run_correlation_table),
+    MethodSpec(
+        "partial_correlation", "partial_correlation", "relationships", "Partial correlation",
+        "Correlation of one variable with one or several others while control variables are held "
+        "constant, with its N, interval and p-value.",
+        (Role("x", "role.x", ORDERED),
+         Role("ys", "role.y_many", ORDERED, multiple=True, minimum=1, maximum=20),
+         Role("controls", "role.controls", ANY, multiple=True, minimum=1, maximum=8)),
+        options=(Option("method", "Correlation method",
+                        (("pearson", "Partial Pearson’s r"), ("spearman", "Partial Spearman’s ρ")),
+                        "", required=True, prompt="option.partial_method"),
+                 Option("adjust", "Multiple-comparison adjustment",
+                        (*ADJUSTMENTS, ("none", "None (raw p only)")), "holm", needs="ys")),
+        confirmations=(
+            Confirmation("controls",
+                         "I named the control variables from theory or the research plan before seeing "
+                         "results", kind="design", about=("controls",)),
+            Confirmation("pearson",
+                         "For Pearson only: I reviewed linearity, outliers, independence and "
+                         "suitability of the variables", applies_to=("pearson",))),
+        runner=_run_partial_correlation),
     MethodSpec(
         "chi", "chi", "relationships", "Chi-square test of independence",
         "Association between two categorical variables with observed and expected counts.",
@@ -537,6 +846,20 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                          "suitability of mean comparisons", applies_to=("welch",)),
         ),
         runner=_run_groups),
+    MethodSpec(
+        "two_proportions", "two_proportions", "differences", "Two independent proportions",
+        "The percentage of one category in two groups of different people: the difference, the ratio "
+        "and the odds ratio with intervals, and a test.",
+        (Role("outcome", "role.outcome", CATEGORICAL), Role("group", "role.group", CATEGORICAL)),
+        options=(Option("category", "Category that is counted", (), "", required=True,
+                        kind="category", of=("outcome",), prompt="option.category", asked=True),
+                 Option("test", "Statistical method",
+                        (("fisher", "Fisher’s exact test"),
+                         ("z", "z test (χ² without correction)")), "fisher"),
+                 Option("alternative", "Alternative hypothesis", SIDES, "two-sided", asked=True,
+                        hint="option.side.groups")),
+        confirmations=(INDEPENDENT,),
+        runner=_run_two_proportions),
     MethodSpec(
         "omnibus", "omnibus", "differences",
         "Three or more groups (ANOVA / Welch ANOVA / Kruskal–Wallis)",
@@ -567,6 +890,24 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
                          "appropriate, outliers and independence between participants"),
         ),
         runner=_run_paired),
+    MethodSpec(
+        "mcnemar", "mcnemar", "differences", "Change of a share in the same people (McNemar)",
+        "The percentage of one of two categories before and after in the same people, and how many "
+        "changed in each direction.",
+        (Role("before", "role.x", CATEGORICAL), Role("after", "role.y", CATEGORICAL)),
+        options=(Option("category", "Category that is counted", (), "", required=True,
+                        kind="category", of=("before", "after"), prompt="option.category",
+                        asked=True),
+                 Option("test", "How p is calculated",
+                        (("exact", "Exact binomial test"), ("midp", "Mid-p binomial test"),
+                         ("chi2", "χ² without continuity correction"),
+                         ("corrected", "χ² with continuity correction")), "exact"),
+                 Option("alternative", "Alternative hypothesis", SIDES, "two-sided", asked=True,
+                        hint="option.side.pairs")),
+        confirmations=(Confirmation("same_people",
+                                    "Each row contains two measurements from the SAME participant",
+                                    kind="design", about=("before", "after")),),
+        runner=_run_mcnemar),
     MethodSpec(
         "repeated", "repeated", "differences",
         "Three or more repeated measurements (RM ANOVA / Friedman)",
@@ -718,7 +1059,7 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
         runner=_process_runner(None)),
 )}
 
-FAMILIES = ("describe", "measurement", "relationships", "differences", "models")
+FAMILIES = ("describe", "measurement", "one_sample", "relationships", "differences", "models")
 
 
 def default_options(spec: MethodSpec) -> dict[str, str]:
@@ -744,6 +1085,9 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
             role: sorted(_names(roles.get(role))) for role in confirmation.about}}
         if ANSWERS_SET in (options or {}):
             scope["definition"] = str(options[ANSWERS_SET])     # its answers and codes too (D42)
+        if confirmation.options:        # a reference value is confirmed as it stands (D55)
+            settled = settled_options(METHODS[method], options)
+            scope["options"] = {key: str(settled.get(key) or "") for key in confirmation.options}
         if confirmation.applies_to:
             # Review integration F1: a design confirmation of one option
             # value (Model 7, Model 14) is given for that value too, so it
@@ -752,7 +1096,8 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
             scope["applies"] = sorted({str(v) for v in effective.values()}
                                       & set(confirmation.applies_to))
         return scope
-    effective = {**default_options(METHODS[method]), **(options or {})}
+    effective = settled_options(METHODS[method],
+                                {**default_options(METHODS[method]), **(options or {})})
     variables = {role: sorted(_names(value)) for role, value in sorted((roles or {}).items())
                  if _names(value)}
     names = sorted({name for value in variables.values() for name in value})
@@ -846,6 +1191,11 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
                     "name": roles["group"], "count": count, "most": MAX_GROUPS}))
     if spec.key in PROCESS_METHODS:
         problems += process_problems(roles, session)
+    if spec.key == "partial_correlation":
+        for name in _names(roles.get("controls")):
+            info = session.variables.get(name)
+            if info is not None and info.confirmed == "nominal" and not info.binary:
+                problems.append(("block.control_nominal", {"name": name}))
     if spec.key == "linear_model":
         problems += linear_problems(roles, session)
     return problems
@@ -910,17 +1260,19 @@ def run_method(key: str, session, roles: dict, options: dict, confirms: dict):
     if not session.has_data:
         raise ValueError("Open a dataset first.")
     problems = role_problems(spec, roles, session)
-    effective = {**default_options(spec), **options}
+    effective = settled_options(spec, {**default_options(spec), **options})
     problems += [("block.choose_option", {"option": option.prompt or option.label})
                  for option in unchosen_options(spec, effective)]
+    if not problems:
+        problems += option_problems(spec, roles, effective, session)
     if problems:
         raise RoleProblems(problems)
     return spec.runner(session.df, roles, effective, confirms, session)
 
 
 # ------------------------------------------------------------ guided advice
-GOALS = ("compare", "change", "relate", "associate", "predict", "process", "scale", "structure",
-         "describe")
+GOALS = ("compare", "change", "known", "relate", "associate", "predict", "process", "scale",
+         "structure", "describe")
 
 GOAL_ROLES: dict[str, tuple[Role, ...]] = {
     # Optional covariates turn the comparison into ANCOVA (adjusted means).
@@ -928,8 +1280,15 @@ GOAL_ROLES: dict[str, tuple[Role, ...]] = {
                 Role("group", "role.group", CATEGORICAL),
                 Role("covariates", "role.adjust_for", ("scale",), multiple=True, optional=True,
                      maximum=3)),
-    "change": (Role("measures", "role.measures", ORDERED, multiple=True, minimum=2, maximum=8),),
-    "relate": (Role("x", "role.x", ANY), Role("y", "role.y_many", ANY, multiple=True)),
+    # Two categories asked twice are a change too: McNemar's test (docs D55).
+    "change": (Role("measures", "role.measures", ANY, multiple=True, minimum=2, maximum=8),),
+    # One sample against what the researcher knows already: a norm, the middle
+    # of a scale, equal shares (docs D55).
+    "known": (Role("variable", "role.variable", ANY),),
+    # Optional control variables turn the correlation into a partial one (D55).
+    "relate": (Role("x", "role.x", ANY), Role("y", "role.y_many", ANY, multiple=True),
+               Role("controls", "role.hold_constant", ANY, multiple=True, optional=True,
+                    maximum=8)),
     "associate": (Role("a", "role.a", CATEGORICAL), Role("b", "role.b", CATEGORICAL)),
     "predict": (Role("outcome", "role.outcome", ANY),
                 Role("predictors", "role.predictors", ANY, multiple=True, maximum=8)),
@@ -954,6 +1313,9 @@ class Alternative:
     method: str
     options: dict
     note: str          # workspace_text key
+    # The variables in the roles of this method, where it names them in another
+    # way than the recommended one; then none of its options are taken over.
+    roles: dict | None = None
 
 
 @dataclass(frozen=True)
@@ -969,6 +1331,15 @@ class Advice:
     @property
     def ready(self) -> bool:
         return self.method is not None and not self.blockers
+
+    def plan(self, method: str, options: dict) -> tuple[str, dict, dict]:
+        """(method, options, roles) when ``method`` is chosen in the place of
+        the recommended one, with ``options`` over the recommended ones."""
+        own = next((a.roles for a in self.alternatives
+                    if a.method == method and a.roles is not None), None)
+        if method == self.method or own is None:
+            return method, {**self.options, **options}, self.roles
+        return method, dict(options), own
 
 
 def _names(value) -> list[str]:
@@ -1042,7 +1413,7 @@ def advise(goal: str, selection: dict, session) -> Advice:
         return Advice(blockers=tuple(blockers))
     level = session.level
     advice = {
-        "compare": _compare, "change": _change, "relate": _relate,
+        "compare": _compare, "change": _change, "known": _known, "relate": _relate,
         "associate": _associate, "predict": _predict, "process": _process, "scale": _scale,
         "structure": _structure, "describe": _describe,
     }[goal](selection, session, level)
@@ -1082,6 +1453,7 @@ def _compare(sel, session, level):
         return Advice(
             "chi", {}, {"a": group, "b": outcome},
             reasons=(("why.nominal_outcome", {"outcome": outcome}),),
+            alternatives=_two_shares(group, outcome, session) if count == 2 else (),
             design_checks=("categorical",))
     if count < 2 or count > 8:
         return Advice(blockers=(("block.group_count", {"name": group, "count": count}),))
@@ -1182,7 +1554,11 @@ def _change(sel, session, level):
         return Advice(blockers=(("block.mixed_levels", {}),))
     common = levels.pop()
     if common == "nominal":
-        return Advice(blockers=(("block.nominal_repeated", {}),))
+        found = {label for name in items for label in session.group_labels(name)}
+        if len(items) != 2 or len(found) > 2:
+            return Advice(blockers=(("block.nominal_repeated", {}),))
+        return Advice("mcnemar", {}, {"before": items[0], "after": items[1]},
+                      reasons=(("why.mcnemar", {}),), design_checks=("same_people",))
     if len(items) == 2:
         roles = {"before": items[0], "after": items[1]}
         if common == "ordinal":
@@ -1204,8 +1580,64 @@ def _change(sel, session, level):
                   design_checks=("same_people", "assumptions"))
 
 
+def _known(sel, session, level):
+    """One sample against a value, a share or a distribution that the
+    researcher knows from elsewhere (docs D55). The three tests of a value ask
+    different questions; which one is meant is said, never decided by the data."""
+    name = sel["variable"]
+    roles, own = {"variable": name}, level(name)
+    ranks = Alternative("one_sample", {"method": "wilcoxon"}, "alt.one_sample_wilcoxon")
+    fit = Alternative("goodness_of_fit", {}, "alt.goodness_of_fit", roles)
+    if own == "scale":
+        return Advice("one_sample", {"method": "t"}, roles,
+                      reasons=(("why.one_sample_t", {"name": name}),),
+                      alternatives=(ranks, Alternative("one_sample", {"method": "sign"}, "alt.sign")),
+                      design_checks=("reference", "assumptions"))
+    if own == "ordinal":
+        return Advice("one_sample", {"method": "sign"}, roles, reasons=(("why.sign", {"name": name}),),
+                      alternatives=(ranks, fit), design_checks=("reference", "assumptions"))
+    count = len(session.group_labels(name))
+    if count <= 2:
+        return Advice("one_proportion", {}, roles, reasons=(("why.one_proportion", {"name": name}),),
+                      alternatives=(fit,), design_checks=("categorical",))
+    return Advice("goodness_of_fit", {}, roles,
+                  reasons=(("why.goodness_of_fit", {"name": name, "count": count}),),
+                  alternatives=(Alternative("one_proportion", {}, "alt.one_proportion", roles),),
+                  design_checks=("categorical",))
+
+
+def _two_shares(a, b, session) -> tuple[Alternative, ...]:
+    """Two shares compared, beside the χ² test, where ``a`` or else ``b``
+    makes two groups."""
+    for group, outcome in ((a, b), (b, a)):
+        if len(session.group_labels(group)) == 2:
+            return (Alternative("two_proportions", {}, "alt.two_proportions",
+                                {"outcome": outcome, "group": group}),)
+    return ()
+
+
+def _relate_holding(x, ys, controls, level) -> Advice:
+    """The relation with control variables held constant (docs D55)."""
+    if "nominal" in (level(x), *map(level, ys)):
+        return Advice(blockers=(("block.nominal_relation", {}),))
+    roles = {"x": x, "ys": list(ys), "controls": list(controls)}
+    reasons = (("why.partial", {"controls": ", ".join(controls)}),)
+    if len(ys) > 1:
+        reasons = (("why.batch_family", {"count": len(ys)}), *reasons)
+    if "ordinal" in (level(x), *map(level, ys)):
+        return Advice("partial_correlation", {"method": "spearman"}, roles,
+                      reasons=(*reasons, ("why.spearman", {})), design_checks=("controls",))
+    return Advice("partial_correlation", {"method": "pearson"}, roles,
+                  reasons=(*reasons, ("why.pearson", {})),
+                  alternatives=(Alternative("partial_correlation", {"method": "spearman"},
+                                            "alt.partial_spearman"),),
+                  design_checks=("controls", "pearson"))
+
+
 def _relate(sel, session, level):
     x, ys = sel["x"], _names(sel["y"])
+    if _names(sel.get("controls")):
+        return _relate_holding(x, ys, _names(sel["controls"]), level)
     if len(ys) > 1:
         return _relate_many(x, ys, level)
     y = ys[0]
@@ -1213,7 +1645,8 @@ def _relate(sel, session, level):
     if lx == "nominal" or ly == "nominal":
         if lx in CATEGORICAL and ly in CATEGORICAL:
             return Advice("chi", {}, {"a": x, "b": y},
-                          reasons=(("why.categories", {}),), design_checks=("categorical",))
+                          reasons=(("why.categories", {}),),
+                          alternatives=_two_shares(x, y, session), design_checks=("categorical",))
         return Advice(blockers=(("block.nominal_relation", {}),),
                       alternatives=(Alternative("groups", {}, "alt.compare_instead"),))
     if "ordinal" in (lx, ly):
@@ -1250,7 +1683,9 @@ def _relate_many(x, ys, level) -> Advice:
 
 def _associate(sel, session, level):
     return Advice("chi", {}, {"a": sel["a"], "b": sel["b"]},
-                  reasons=(("why.categories", {}),), design_checks=("categorical",))
+                  reasons=(("why.categories", {}),),
+                  alternatives=_two_shares(sel["a"], sel["b"], session),
+                  design_checks=("categorical",))
 
 
 def _predict(sel, session, level):

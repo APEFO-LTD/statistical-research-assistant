@@ -214,6 +214,7 @@ TEXT = {
                         "{version} ({runs} result(s) in the project), recorded {when}. "
                         "Reason: {reason}",
         "about.H-DIR-TWOSIDED": "a directional hypothesis, two-sided p-values",
+        "about.H-DIR-SIDE": "a test of another side than the plan",
         "about.H-DIR-OMNIBUS": "a directional hypothesis, a test without direction",
         "about.H-FAMILY-UNCORRECTED": "several tests without an adjustment",
         "about.H-FAMILY-SPLIT": "one family over several analyses",
@@ -387,6 +388,7 @@ TEXT = {
         "removed_line": "H{number} ({priority}): “{text}” izņemta no plāna {version}. versijā "
                         "(rezultāti projektā: {runs}), ierakstīts {when}. Iemesls: {reason}",
         "about.H-DIR-TWOSIDED": "virziena hipotēze, divpusējas p vērtības",
+        "about.H-DIR-SIDE": "tests citai pusei nekā plānā",
         "about.H-DIR-OMNIBUS": "virziena hipotēze, tests bez virziena",
         "about.H-FAMILY-UNCORRECTED": "vairāki testi bez korekcijas",
         "about.H-FAMILY-SPLIT": "viena saime vairākās analīzēs",
@@ -562,6 +564,7 @@ TEXT = {
         "removed_line": "H{number} ({priority}): «{text}» исключена из плана в версии {version} "
                         "(результатов в проекте: {runs}), записано {when}. Причина: {reason}",
         "about.H-DIR-TWOSIDED": "направленная гипотеза, двусторонние p-значения",
+        "about.H-DIR-SIDE": "критерий другой стороны, чем в плане",
         "about.H-DIR-OMNIBUS": "направленная гипотеза, критерий без направления",
         "about.H-FAMILY-UNCORRECTED": "несколько проверок без поправки",
         "about.H-FAMILY-SPLIT": "одно семейство в нескольких анализах",
@@ -1058,11 +1061,12 @@ def method_label(method: str, options: dict | None = None, result=None) -> str:
 
 
 def calculation(language: str, method: str, options: dict | None, *, label_en: str = "",
-                tests: int | None = None, correction: str = "") -> str:
+                tests: int | None = None, correction: str = "",
+                numbers: NumberStyle = PROGRAM) -> str:
     """The method and its options as the report writes them: the test, the
     number of tests and the correction of a batch (the engine's own values),
     then the other options, in the report's language."""
-    from workspace_methods import METHODS
+    from workspace_methods import METHODS, relevant_options
     from workspace_text import label
 
     from research_workflow import METHOD_ALIASES
@@ -1075,7 +1079,11 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
     if tests:
         parts.append(text(language, "calc.tests", count=tests))
     spec = METHODS.get(method)
-    for option in (spec.options if spec is not None else ()):
+    # An option without which another has no effect (docs D55): a role that is
+    # not known here counts as given, but for the adjustment of one test.
+    given = {r.key: [r.key] * (tests or 1) if r.multiple else r.key
+             for r in (spec.roles if spec is not None else ())}
+    for option in (relevant_options(spec, given, options) if spec is not None else ()):
         choices = dict(option.choices)
         if option.key == "adjust":
             adjust = correction or str(options.get("adjust") or "")
@@ -1084,11 +1092,31 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
                                   adjust=label(language, choices.get(adjust, adjust))))
         elif option.key == "spearman_p" and options.get("method") != "spearman":
             continue       # review R6: it has no effect on a Pearson or Kendall run
+        elif option.kind == "expected":
+            parts.append(f"{label(language, option.label)}: "
+                         f"{_expected(language, options.get(option.key), numbers)}")
         elif option.key not in _TITLE_OPTIONS and option.key in options:
             value = str(options[option.key])
-            parts.append(f"{label(language, option.label)} = "
-                         f"{label(language, choices.get(value, value))}")
+            if value and not (option.needs and value == "none"):       # nothing was compared
+                parts.append(f"{label(language, option.label)} = " + (
+                    numbers(value) if option.kind == "number" else
+                    label(language, choices.get(value, value))))
     return "; ".join(parts)
+
+
+def _expected(language: str, value, numbers: NumberStyle = PROGRAM) -> str:
+    """What was expected of each category (docs D55), as the researcher gave it."""
+    from categorical_tests import read_expected
+
+    try:
+        found = read_expected(value)
+    except ValueError:
+        return "—"
+    if found["kind"] == "equal":
+        return f"{_ui(language, 'expected.equal')} ({', '.join(map(str, found.get('codes') or ()))})"
+    listed = "; ".join(f"{code}: {numbers(f'{float(x):g}')}"
+                       for code, x in (found.get("values") or {}).items())
+    return f"{_ui(language, 'expected.' + found['kind'])} ({listed})"
 
 
 def _plan_fact(language: str, value) -> str:
@@ -1298,7 +1326,7 @@ def hypothesis_rows(evidence: HypothesisEvidence, hypothesis: dict, language: st
                           calculation=calculation(
                               language, analysis.method, analysis.options,
                               label_en=analysis.method_label, tests=analysis.tests,
-                              correction=analysis.correction)))
+                              correction=analysis.correction, numbers=numbers)))
     for result in evidence.results:
         lines.append(text(language, "result_line", number=number, title=result.title,
                           state=text(language, f"cell.{result.state}"),
@@ -1415,7 +1443,7 @@ def evidence_table(inputs: ReportInputs, language: str) -> list[Item]:
             rows.append((name, source, version or "—",
                          calculation(language, result.method, result.options,
                                      label_en=result.method_label, tests=result.tests,
-                                     correction=result.correction),
+                                     correction=result.correction, numbers=inputs.numbers),
                          text(language, "cell.review", reviewed=result.reviewed,
                               total=result.assumptions,
                               note=text(language, f"note.{result.note}")),
@@ -1725,6 +1753,8 @@ def _note_state(entry, task) -> str:
 def _family(entry) -> tuple[int | None, str]:
     """(tests, adjustment) of a batch result, as the engine saved them."""
     result = getattr(entry.run, "result", None)
+    if entry.method == "partial_correlation" and len((entry.roles or {}).get("ys") or ()) > 1:
+        return len(entry.roles["ys"]), str((entry.options or {}).get("adjust") or "")
     size = getattr(result, "family_size", None)
     tests = int(size) if isinstance(size, int) and not isinstance(size, bool) else None
     return tests, str(getattr(result, "adjustment", "") or "")

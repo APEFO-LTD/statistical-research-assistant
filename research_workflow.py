@@ -30,31 +30,36 @@ from dataclasses import dataclass, field
 import hashlib
 import json
 
-QUESTION_TYPES = ("compare", "change", "relate", "associate", "predict", "process", "scale",
-                  "structure", "describe")
+QUESTION_TYPES = ("compare", "change", "known", "relate", "associate", "predict", "process",
+                  "scale", "structure", "describe")
 # Question types whose hypotheses have an H0 and a direction (scale, structure
 # and describe questions state expectations, the measurement layer of 37.1).
-TESTABLE = ("compare", "change", "relate", "associate", "predict", "process")
+TESTABLE = ("compare", "change", "known", "relate", "associate", "predict", "process")
 DIRECTIONS = ("two-sided", "greater", "less")
 DESIGNATIONS = ("primary", "secondary", "exploratory")
 STEP_KEYS = ("hypothesis", "variables", "design", "method", "result", "checks",
              "interpretation", "report")
 
-# Every method of this version reports two-sided p-values only (no method has
-# a sidedness option). Tests of three or more groups or occasions, and a
-# chi-square test beyond 2 × 2, have no direction at all.
-OMNIBUS_METHODS = ("omnibus", "repeated")
+# Most methods report two-sided p-values only. Tests of three or more groups or
+# occasions, and a chi-square test beyond 2 × 2, have no direction at all. The
+# methods of docs D55 can test one side, which the researcher chooses; that
+# "greater" means the same as in the plan can be told for all but the
+# comparison of two groups, whose order the plan does not know.
+OMNIBUS_METHODS = ("omnibus", "repeated", "goodness_of_fit")
 GROUP_METHODS = ("batch_groups", "chi")
-FAMILY_METHODS = ("batch_correlation", "batch_groups")
-CORRELATION_METHODS = ("batch_correlation", "correlation")
+SIDED_METHODS = ("one_sample", "one_proportion", "mcnemar", "two_proportions")
+FAMILY_METHODS = ("batch_correlation", "batch_groups", "partial_correlation")
+CORRELATION_METHODS = ("batch_correlation", "correlation", "partial_correlation")
 ENGINE_ALPHA = 0.05
 
-CHECK_KEYS = ("H-NO-TASK", "H-DIR-TWOSIDED", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED", "H-ALPHA",
+CHECK_KEYS = ("H-NO-TASK", "H-DIR-TWOSIDED", "H-DIR-SIDE", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED",
+              "H-ALPHA",
               "H-ASSUMPTIONS-OPEN", "H-RESULT-STALE", "H-ADDED-AFTER", "H-DESIGNATION-CHANGED",
               "H-PLAN-CHANGED", "H-METHOD-DIFFERS", "H-VARIABLES-DIFFER", "H-SPEC-CHANGED",
               "H-LINKED-LATE", "H-DIR-SIGN", "H-FAMILY-SPLIT")
 # How a warning is resolved by a record of the researcher (kind of record).
-ACKNOWLEDGE = ("H-DIR-TWOSIDED", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED", "H-FAMILY-SPLIT",
+ACKNOWLEDGE = ("H-DIR-TWOSIDED", "H-DIR-SIDE", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED",
+               "H-FAMILY-SPLIT",
                "H-ALPHA")
 DEVIATION = {"H-METHOD-DIFFERS": "method", "H-VARIABLES-DIFFER": "variables",
              "H-SPEC-CHANGED": "method"}
@@ -253,6 +258,31 @@ def _is_omnibus(analysis: AnalysisFacts) -> bool:
     return analysis.method in GROUP_METHODS and analysis.groups > 2
 
 
+def _side_check(add, h: HypothesisFacts, a: AnalysisFacts) -> None:
+    """The side of a test that has one against the direction of the hypothesis
+    (docs D55). A test that is still two-sided for a hypothesis with a
+    direction is a warning, as for every other method, but here the researcher
+    can choose the side; another side than the planned one is a warning too."""
+    side = str(a.options.get("alternative") or "two-sided")
+    one_sided = h.direction in ("greater", "less")
+    facts = {"direction": h.direction, "method": a.method, "side": side}
+    params = {"h": h.number, "direction": h.direction, "side": side}
+    if side == h.direction and a.method != "two_proportions":
+        if one_sided:
+            add("H-DIR-SIDE", "passed", "check.dir_same", h, task_id=a.task_id, facts=facts,
+                params=params)
+    elif side == "two-sided":
+        if one_sided:
+            add("H-DIR-TWOSIDED", "warning", "check.dir_choose", h, task_id=a.task_id, facts=facts,
+                params=params, resolution="acknowledge")
+    elif a.method == "two_proportions" and one_sided:
+        add("H-DIR-SIDE", "info", "check.dir_groups", h, task_id=a.task_id, facts=facts,
+            params=params)
+    else:
+        add("H-DIR-SIDE", "warning", "check.dir_side", h, task_id=a.task_id, facts=facts,
+            params=params, resolution="acknowledge")
+
+
 def _resolved(records, kind: str, check: str, hypothesis_id: str, task_id: str | None,
               print_: str) -> dict | None:
     for record in records:
@@ -302,7 +332,9 @@ def hypothesis_checks(h: HypothesisFacts, analyses=(), records=(), *, peers=(),
     for a in analyses:
         tid = a.task_id
         latest = a.results[-1] if a.results else None
-        if one_sided and a.method:
+        if a.method in SIDED_METHODS:
+            _side_check(add, h, a)
+        elif one_sided and a.method:
             if _is_omnibus(a):
                 add("H-DIR-OMNIBUS", "warning", "check.dir_omnibus", h, task_id=tid,
                     facts={"direction": h.direction, "method": a.method, "groups": a.groups,
@@ -576,7 +608,7 @@ def check_message(check: Check, language: str = "en", written=str) -> str:
     params = check.params
     values = {}
     for name, value in params.items():
-        if name == "direction":
+        if name in ("direction", "side"):
             values[name] = t(language, f"plan.direction.{value}")
         elif name in ("from", "to"):
             values[name] = t(language, f"plan.priority.{value}") if value else "—"
@@ -902,6 +934,9 @@ def result_facts(entry) -> ResultFacts:
         coefficient = getattr(structured, "coefficient", None)
         if isinstance(coefficient, (int, float)) and not isinstance(coefficient, bool):
             estimates = ((str(getattr(structured, "y_name", "") or "r"), float(coefficient)),)
+    elif entry.method == "partial_correlation" and structured is not None:
+        estimates = tuple((q.key.partition("~")[2], float(q.value))
+                          for q in getattr(structured, "quantities", ()) if q.ok)
     return ResultFacts(
         key=str(entry.id), method=entry.method or "", options=dict(entry.options or {}),
         names=tuple(names), alpha=float(alpha) if isinstance(alpha, (int, float)) else ENGINE_ALPHA,
@@ -962,7 +997,9 @@ def task_facts(task, session, *, plan_ids=frozenset(), selection: dict | None = 
     """The facts of a task's steps. ``selection`` (and ``method``/``options``)
     are what the Analyze page shows while the task is open; by default the
     task as saved."""
-    from workspace_methods import GOAL_ROLES, METHODS, holding_confirmations, required_confirmations
+    from workspace_methods import (
+        GOAL_ROLES, METHODS, holding_confirmations, option_problems, required_confirmations,
+    )
 
     selection = task.selection if selection is None else selection
     roles = GOAL_ROLES.get(task.goal, ())
@@ -974,13 +1011,15 @@ def task_facts(task, session, *, plan_ids=frozenset(), selection: dict | None = 
     design = False
     if chosen:
         key = method or task.method or advice.method
-        opts = {**advice.options, **(options if options is not None else
-                                     (task.options if key == task.method else {}))}
+        key, opts, used = advice.plan(key, options if options is not None else
+                                      (task.options if key == task.method else {}))
         if key in METHODS:
             needed = required_confirmations(METHODS[key], opts)
-            held = holding_confirmations(key, advice.roles, opts, task.confirms,
+            held = holding_confirmations(key, used, opts, task.confirms,
                                          (task.state or {}).get("confirm_scopes") or {}, session)
-            design = all(c.key in held for c in needed)
+            # A reference value still to be typed is a part of the design (D55).
+            design = all(c.key in held for c in needed) and \
+                not option_problems(METHODS[key], used, opts, session)
     entries = session.task_results(task.id)
     latest = entries[-1] if entries else None
     result, total, reviewed, note, report = "none", 0, 0, False, "none"
@@ -1040,7 +1079,7 @@ def plan_facts(plan: dict, status: dict) -> list[HypothesisFacts]:
 
 # The checks that can be judged before Run (design §7.10, step 4): direction,
 # method, variables, family and α of the analysis on screen against the plan.
-PRE_RUN = ("H-DIR-TWOSIDED", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED", "H-ALPHA",
+PRE_RUN = ("H-DIR-TWOSIDED", "H-DIR-SIDE", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED", "H-ALPHA",
            "H-METHOD-DIFFERS", "H-VARIABLES-DIFFER")
 
 

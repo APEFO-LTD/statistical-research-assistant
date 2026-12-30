@@ -262,9 +262,9 @@ class ResultTests(unittest.TestCase):
         self.assertIn("Nobody changed, so there is nothing to test.", ct.sentences(result))
 
     def test_the_direction_of_a_change(self):
-        for table, word in (((5, 2, 20, 9), "more"), ((5, 20, 2, 9), "less")):
+        for table, word in (((5, 2, 20, 9), "rose"), ((5, 20, 2, 9), "fell")):
             result = ct.mcnemar(pairs(*table), "t1", "t2", "1", same_people=True)
-            self.assertIn(f"became {word} frequent", ct.sentences(result)[-1])
+            self.assertIn(f"the share of “1” {word}.", ct.sentences(result)[-1])
 
     def test_a_labelled_category_that_nobody_chose_is_a_share_of_zero(self):
         frame = pd.DataFrame({"x": [1, 2, 1, 2, 2, 1, 1]})

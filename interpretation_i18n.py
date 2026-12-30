@@ -25,6 +25,66 @@ METHOD_TEXT = {
       "limitation": "Распределение само по себе не доказывает ни причинность, ни репрезентативность."
     }
   },
+  "one_sample": {
+    "lv": {
+      "rationale": "Salīdziniet vienu mainīgo ar vērtību, kas zināma no citurienes. T tests attiecas uz vidējo, zīmju rangu tests – uz simetriju ap šo vērtību, zīmju tests – uz mediānu.",
+      "limitation": "Atšķirība no atsauces vērtības pati sevi neizskaidro, un salīdzinājums ir tikai tik labs, cik laba ir atsauce."
+    },
+    "ru": {
+      "rationale": "Сравните одну переменную со значением, известным из другого источника. t-критерий относится к среднему, критерий знаковых рангов — к симметрии вокруг этого значения, критерий знаков — к медиане.",
+      "limitation": "Отличие от опорного значения само себя не объясняет, и сравнение хорошо лишь настолько, насколько хорош ориентир."
+    }
+  },
+  "one_proportion": {
+    "lv": {
+      "rationale": "Novērtējiet vienas kategorijas daļu un, ja ir no citurienes zināms procents, salīdziniet ar to.",
+      "limitation": "Intervāls attiecas uz nejaušu izlasi; tas nekoriģē to, ka daļa cilvēku nepiedalījās."
+    },
+    "ru": {
+      "rationale": "Оцените долю одной категории и, если есть процент, известный из другого источника, сравните с ним.",
+      "limitation": "Интервал верен для случайной выборки; он не исправляет того, что часть людей не участвовала."
+    }
+  },
+  "goodness_of_fit": {
+    "lv": {
+      "rationale": "Salīdziniet novēroto kategoriju biežumu ar biežumu, kas sagaidāms pēc pētnieka norādītajām daļām.",
+      "limitation": "Tests attiecas uz visu sadalījumu; tas nepasaka, kāpēc kāda kategorija atšķiras."
+    },
+    "ru": {
+      "rationale": "Сравните наблюдаемые частоты категорий с частотами, ожидаемыми по долям, которые указал исследователь.",
+      "limitation": "Критерий относится ко всему распределению; он не говорит, почему какая-то категория отличается."
+    }
+  },
+  "two_proportions": {
+    "lv": {
+      "rationale": "Salīdziniet vienas kategorijas daļu divās dažādu cilvēku grupās.",
+      "limitation": "Atšķirības pašas par sevi nenozīmē cēlonisku efektu."
+    },
+    "ru": {
+      "rationale": "Сравните долю одной категории в двух группах разных людей.",
+      "limitation": "Различия сами по себе не означают причинный эффект."
+    }
+  },
+  "mcnemar": {
+    "lv": {
+      "rationale": "Salīdziniet kategorijas daļu tiem pašiem cilvēkiem divos laikos; par izmaiņām kaut ko saka tikai tie, kuru atbilde mainījās.",
+      "limitation": "Viena cilvēka vērtību izmaiņas pašas par sevi nepierāda iejaukšanās efektu."
+    },
+    "ru": {
+      "rationale": "Сравните долю категории у одних и тех же людей в два момента; об изменении что-то говорят только те, у кого ответ изменился.",
+      "limitation": "Изменения значений одного человека сами по себе не доказывают эффект вмешательства."
+    }
+  },
+  "partial_correlation": {
+    "lv": {
+      "rationale": "Novērtējiet divu mainīgo saistību, kas paliek, kad kontroles mainīgie ar lineāro regresiju turēti nemainīgi.",
+      "limitation": "Statistiski turēt mainīgos nemainīgus nav eksperiments: var palikt citi cēloņi."
+    },
+    "ru": {
+      "rationale": "Оцените связь двух переменных, которая остаётся, когда контрольные переменные удерживаются постоянными с помощью линейной регрессии.",
+      "limitation": "Статистически удерживать переменные постоянными — не эксперимент: другие причины могут остаться."
+    }
+  },
   "reliability": {
     "lv": {
       "rationale": "Novērtējiet to apgalvojumu iekšējo saskaņotību, kuri paredzēti viena konstrukta mērīšanai.",
@@ -208,6 +268,42 @@ METHOD_TEXT = {
 }
 
 ASSUMPTION_TEXT = {
+  "Confirm where the reference value comes from, and that it was chosen before the data were seen": {
+    "lv": "Pārbaudīt, no kurienes nāk atsauces vērtība un vai tā izvēlēta, pirms redzēti dati",
+    "ru": "Проверить, откуда взято опорное значение и что оно выбрано до просмотра данных"
+  },
+  "Check that the chosen test answers the question: mean, symmetry around the value, or median": {
+    "lv": "Pārbaudīt, vai izvēlētais tests atbild uz jautājumu: vidējais, simetrija ap vērtību vai mediāna",
+    "ru": "Проверить, что выбранный критерий отвечает на вопрос: среднее, симметрия вокруг значения или медиана"
+  },
+  "Confirm the category that is counted and what a missing answer means": {
+    "lv": "Pārbaudīt, kura kategorija tiek skaitīta un ko nozīmē trūkstoša atbilde",
+    "ru": "Проверить, какая категория считается и что значит отсутствие ответа"
+  },
+  "Confirm independent observations: one row for each person": {
+    "lv": "Pārbaudīt, vai novērojumi ir neatkarīgi: katram cilvēkam viena rinda",
+    "ru": "Проверить независимость наблюдений: одна строка на человека"
+  },
+  "Confirm where a reference percentage comes from": {
+    "lv": "Pārbaudīt, no kurienes nāk atsauces procents",
+    "ru": "Проверить, откуда взят опорный процент"
+  },
+  "Confirm where the expected shares come from: not from these data": {
+    "lv": "Pārbaudīt, no kurienes nāk sagaidāmās daļas: ne no šiem datiem",
+    "ru": "Проверить, откуда взяты ожидаемые доли: не из этих данных"
+  },
+  "Name the control variables from theory before seeing results, never by p-values": {
+    "lv": "Noteikt kontroles mainīgos pēc teorijas pirms rezultātu apskates, nekad pēc p vērtībām",
+    "ru": "Задать контрольные переменные по теории до просмотра результатов, никогда по p-значениям"
+  },
+  "Inspect linearity and outliers, also between the control variables and the others": {
+    "lv": "Pārbaudīt linearitāti un izlecošās vērtības, arī starp kontroles mainīgajiem un pārējiem",
+    "ru": "Проверить линейность и выбросы, в том числе между контрольными переменными и остальными"
+  },
+  "Check that no control variable is a consequence of both variables": {
+    "lv": "Pārbaudīt, vai kāds kontroles mainīgais nav abu mainīgo sekas",
+    "ru": "Проверить, что ни одна контрольная переменная не является следствием обеих переменных"
+  },
   "Compare each column and its answer with the wording of the questionnaire": {
     "lv": "Salīdzināt katru kolonnu un tās atbildi ar aptaujas formulējumu",
     "ru": "Сверить каждый столбец и его ответ с формулировкой в анкете"

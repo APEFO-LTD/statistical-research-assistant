@@ -26,6 +26,7 @@ from correlation_matrix_charts import make_correlation_matrix_chart
 from correlation_reporting import apa_p_value, format_correlation_report
 from decimals import at_most, cell, number, p_value, size, wanted
 from descriptive_charts import make_descriptive_chart
+from effect_intervals import without_interval
 from explore_analysis import explore_quantitative, format_explore_report, make_explore_chart
 from factor_charts import make_factor_chart
 from factor_exploration import analyze_factor_exploration, as_written
@@ -504,44 +505,150 @@ def _pairs_written(result, items: list[str]) -> AnalysisRun:
                 "seed": given["seed"], "resamples": given["resamples"]})
 
 
+def _structured(section: str, result, sentences, draw=None, png: bytes | None = None,
+                **inputs) -> AnalysisRun:
+    """A run of a result that has its tables, notes and numbers in itself
+    (docs D42, D55); ``sentences`` say it in words."""
+    said = sentences(result)
+    lines: list[str] = []
+    for table in result.tables:
+        lines += [table.title, " | ".join(table.columns),
+                  *(" | ".join(row) for row in table.rows), ""]
+    report = "\n".join([*lines, "Interpretation:", *said, "", "Notes:", *result.warnings])
+    return AnalysisRun(
+        section, result.title, report, png, result, summary="\n".join(said),
+        interpretation="\n".join(said), guide="\n".join(result.warnings),
+        warnings=tuple(result.warnings),
+        tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in result.tables),
+        inputs=inputs, draw=draw)
+
+
+# ------------------------------------------- the essential methods (docs D55)
+def run_one_sample(df: pd.DataFrame, variable: str, *, method: str, reference, scale: str,
+                   alternative: str = "two-sided", confirmed: bool = False) -> AnalysisRun:
+    """One variable against a value that the researcher names."""
+    from essential_charts import make_one_sample_chart
+    from one_sample import analyze, sentences
+
+    if reference is None:
+        raise ValueError("Enter the reference value as a number.")
+    result = analyze(df, variable, method=method, reference=reference, scale=scale,
+                     alternative=alternative, assumptions_confirmed=confirmed)
+    values = pd.to_numeric(df[variable], errors="coerce").dropna().to_numpy(dtype=float)
+    png, draw = _drawn(make_one_sample_chart, result, values)
+    return _written(partial(_structured, "one_sample", result, sentences, draw, png,
+                            variable=variable, method=method, reference=reference,
+                            alternative=alternative))
+
+
+def run_one_proportion(df: pd.DataFrame, variable: str, category: str, *, reference=None,
+                       alternative: str = "two-sided", labels: dict | None = None,
+                       confirmed: bool = False) -> AnalysisRun:
+    """The share of one category, and against a percentage that is known."""
+    from categorical_tests import one_proportion, sentences
+    from essential_charts import make_shares_chart
+
+    result = one_proportion(df, variable, category, reference=reference, alternative=alternative,
+                            labels=labels, confirmed=confirmed)
+    png, draw = _drawn(make_shares_chart, result)
+    return _written(partial(_structured, "one_proportion", result, sentences, draw, png,
+                            variable=variable, category=category, reference=reference,
+                            alternative=alternative))
+
+
+def run_two_proportions(df: pd.DataFrame, group: str, outcome: str, category: str, *,
+                        test: str = "fisher", alternative: str = "two-sided",
+                        group_names: dict | None = None, outcome_names: dict | None = None,
+                        confirmed: bool = False) -> AnalysisRun:
+    """The share of one category in two groups of different people."""
+    from categorical_tests import sentences, two_proportions
+    from essential_charts import make_shares_chart
+
+    result = two_proportions(df, group, outcome, category, test=test, alternative=alternative,
+                             group_names=group_names, outcome_names=outcome_names,
+                             confirmed=confirmed)
+    png, draw = _drawn(make_shares_chart, result)
+    return _written(partial(_structured, "two_proportions", result, sentences, draw, png,
+                            group=group, outcome=outcome, category=category, test=test,
+                            alternative=alternative))
+
+
+def run_mcnemar(df: pd.DataFrame, before: str, after: str, category: str, *, test: str = "exact",
+                alternative: str = "two-sided", labels: dict | None = None,
+                same_people: bool = False) -> AnalysisRun:
+    """The share of one category in the same people at two times."""
+    from categorical_tests import mcnemar, sentences
+    from essential_charts import make_shares_chart
+
+    result = mcnemar(df, before, after, category, test=test, alternative=alternative, labels=labels,
+                     same_people=same_people)
+    png, draw = _drawn(make_shares_chart, result)
+    return _written(partial(_structured, "mcnemar", result, sentences, draw, png, before=before,
+                            after=after, category=category, test=test, alternative=alternative))
+
+
+def run_goodness_of_fit(df: pd.DataFrame, variable: str, expected, *, p_value: str = "asymptotic",
+                        labels: dict | None = None, confirmed: bool = False) -> AnalysisRun:
+    """A distribution against the one that the researcher expects."""
+    from categorical_tests import goodness_of_fit, sentences
+    from essential_charts import make_fit_chart
+
+    result = goodness_of_fit(df, variable, expected, p_value=p_value, labels=labels,
+                             confirmed=confirmed)
+    png, draw = _drawn(make_fit_chart, result)
+    return _written(partial(_structured, "goodness_of_fit", result, sentences, draw, png,
+                            variable=variable, expected=result.inputs["expected"], p_value=p_value))
+
+
+def run_partial_correlation(df: pd.DataFrame, x: str, others: list[str], controls: list[str], *,
+                            method: str = "pearson", adjust: str = "holm",
+                            assumptions_confirmed: bool = False,
+                            controls_confirmed: bool = False) -> AnalysisRun:
+    """A correlation, or several, with control variables held constant."""
+    from essential_charts import make_partial_forest, make_partial_scatter
+    from partial_correlation import analyze, left_over, sentences
+
+    result = analyze(df, x, others, controls, method=method, adjust=adjust,
+                     assumptions_confirmed=assumptions_confirmed,
+                     controls_confirmed=controls_confirmed)
+    if len(others) == 1:
+        png, draw = _drawn(make_partial_scatter, result,
+                           left_over(df, x, others[0], controls, method))
+    else:
+        png, draw = _drawn(make_partial_forest, result)
+    return _written(partial(_structured, "partial_correlation", result, sentences, draw, png, x=x,
+                            others=list(others), controls=list(controls), method=method,
+                            adjust=adjust))
+
+
 def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered",
                           order: str = "listed", group: str | None = None,
-                          labels: dict | None = None, confirmed: bool = False) -> AnalysisRun:
+                          labels: dict | None = None, confirmed: bool = False,
+                          compare: str = "none", adjust: str = "holm") -> AnalysisRun:
     """The answers to a question that allows several (docs D42): ``definition``
     is a ``response_sets.ResponseSet`` that the researcher has confirmed.
-    ``group``: a column whose codes (named by ``labels``) divide the people."""
+    ``group``: a column whose codes (named by ``labels``) divide the people;
+    ``compare``: test the groups as well (docs D55)."""
     from response_charts import make_response_chart
     from response_sets import analyze, interpretation
 
     if not confirmed:
         raise ValueError("Confirm that these columns are the answers to one question first.")
-    result = analyze(df, definition, base=base, order=order, group=group, labels=labels)
+    result = analyze(df, definition, base=base, order=order, group=group, labels=labels,
+                     compare=compare, adjust=adjust)
     png, draw = _drawn(make_response_chart, result)
-
-    def write() -> AnalysisRun:
-        sentences = interpretation(result)
-        lines: list[str] = []
-        for table in result.tables:
-            lines += [table.title, " | ".join(table.columns),
-                      *(" | ".join(row) for row in table.rows), ""]
-        report = "\n".join([*lines, "Interpretation:", *sentences, "", "Notes:", *result.warnings])
-        return AnalysisRun(
-            "multiple_response", result.title, report, png, result,
-            summary="\n".join(sentences), interpretation="\n".join(sentences),
-            guide="\n".join(result.warnings), warnings=tuple(result.warnings),
-            tables=tuple(ResultTable(t.title, t.columns, t.rows) for t in result.tables),
-            inputs={"question": definition.label, "columns": list(definition.columns),
-                    "base": base, "order": order, **({"group": group} if group else {})},
-            draw=draw)
-
-    return _written(write)
+    return _written(partial(
+        _structured, "multiple_response", result, interpretation, draw, png,
+        question=definition.label, columns=list(definition.columns), base=base, order=order,
+        **({"group": group} if group else {}),
+        **({"compare": compare, "adjust": adjust} if compare != "none" else {})))
 
 
 def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> AnalysisRun:
     analysis = analyze_chi_square(df, a, b, bool(confirmed))
     png, draw = _drawn(make_chi_square_chart, analysis)
 
-    def write() -> AnalysisRun:
+    def write(analysis=analysis) -> AnalysisRun:
         report = format_chi_square_report(analysis)
         return AnalysisRun(
             "chi", "Chi-square independence",
@@ -552,7 +659,7 @@ def run_chi_square(df: pd.DataFrame, a: str, b: str, confirmed: bool) -> Analysi
             draw=draw,
         )
 
-    return _written(write)
+    return _written(write, partial(write, without_interval(analysis)))
 
 
 # ------------------------------------------------------- group differences
@@ -563,7 +670,7 @@ def run_groups(df: pd.DataFrame, group: str, outcome: str, method: str, scale: s
     )
     png, draw = _drawn(make_group_comparison_chart, comparison)
 
-    def write() -> AnalysisRun:
+    def write(comparison=comparison) -> AnalysisRun:
         text = format_group_comparison(comparison)
         return AnalysisRun(
             "groups", "Independent-group comparison",
@@ -573,7 +680,7 @@ def run_groups(df: pd.DataFrame, group: str, outcome: str, method: str, scale: s
             draw=draw,
         )
 
-    return _written(write)
+    return _written(write, partial(write, without_interval(comparison)))
 
 
 def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: str,
@@ -583,7 +690,7 @@ def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: st
     )
     png, draw = _drawn(make_paired_chart, analysis)
 
-    def write() -> AnalysisRun:
+    def write(analysis=analysis) -> AnalysisRun:
         report = format_paired_report(analysis)
         return AnalysisRun(
             "paired", "Paired comparison",
@@ -596,7 +703,7 @@ def run_paired(df: pd.DataFrame, before: str, after: str, method: str, scale: st
             draw=draw,
         )
 
-    return _written(write)
+    return _written(write, partial(write, without_interval(analysis)))
 
 
 def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: str,
@@ -606,7 +713,7 @@ def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: 
     )
     png, draw = _drawn(make_omnibus_chart, analysis)
 
-    def write() -> AnalysisRun:
+    def write(analysis=analysis) -> AnalysisRun:
         report = format_omnibus_report(analysis)
         return AnalysisRun(
             "omnibus", "ANOVA / Kruskal–Wallis",
@@ -618,16 +725,16 @@ def run_omnibus(df: pd.DataFrame, group: str, outcome: str, method: str, scale: 
             draw=draw,
         )
 
-    return _written(write)
+    return _written(write, partial(write, without_interval(analysis)))
 
 
 def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
     """Pairwise follow-up of a completed omnibus run (classic composition)."""
     if omnibus.section != "omnibus" or omnibus.result is None:
         raise ValueError("Run the omnibus test first.")
-    comparisons = analyze_posthoc(omnibus.result)
+    comparisons, before = analyze_posthoc(omnibus.result), omnibus.as_before()
 
-    def write() -> AnalysisRun:
+    def write(omnibus=omnibus) -> AnalysisRun:
         first = omnibus.with_decimals(wanted())
         text_report = format_posthoc_report(comparisons)
         if comparisons.omnibus_method == "kruskal":
@@ -666,7 +773,7 @@ def run_posthoc(omnibus: AnalysisRun) -> AnalysisRun:
             draw=first.draw,
         )
 
-    return _written(write)
+    return _written(write, None if before is None else partial(write, before))
 
 
 def run_repeated(df: pd.DataFrame, items: list[str], method: str, scale: str,
@@ -880,7 +987,7 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
     # Its own copy of the columns drawn, so that the table can change or go.
     png, draw = _drawn(group_boxplots, df[list(dict.fromkeys([group, *outcomes]))].copy(), family)
 
-    def write() -> AnalysisRun:
+    def write(family=family) -> AnalysisRun:
         table = family.table()
         # Kruskal–Wallis: groups (n, median, mean rank) and Dunn's pairs follow
         # the omnibus table (review finding K5).
@@ -888,10 +995,11 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
         extra = family.tables()[1:] if several else ()
         interpretation = interpret_groups(family, language)
         report = _family_report(table, interpretation, method_lines, family.warnings, extra)
-        before = family.tables(before_d41=True) if several else (family.table(before_d41=True),)
+        d41 = family if several else family.without_intervals()
+        before = d41.tables(before_d41=True) if several else (d41.table(before_d41=True),)
         return AnalysisRun(
             "batch_groups", table.title, report, png, result=family,
-            earlier=_family_report(before[0], interpretation, method_lines, family.warnings,
+            earlier=_family_report(before[0], interpretation, method_lines, d41.warnings,
                                    before[1:]),
             summary="\n".join(interpretation), interpretation="\n".join(interpretation),
             guide="\n".join(method_lines), warnings=tuple(family.warnings),
@@ -899,7 +1007,7 @@ def run_batch_groups(df: pd.DataFrame, group: str, outcomes: list[str], *, scale
             inputs={"group": group, "outcomes": list(outcomes), "adjust": adjust,
                     "two_group_method": two_group_method if count == 2 else None}, draw=draw)
 
-    return _written(write)
+    return _written(write, partial(write, family.without_intervals()) if count == 2 else None)
 
 
 # ------------------------------------------------- Stage 37 (Issue #66): models

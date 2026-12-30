@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 import app_identity as _identity
+from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
 from requirement_text import TEXTS as _REQUIREMENTS
 
 LANGS = ("en", "lv", "ru")
@@ -4045,7 +4046,8 @@ _SAI_TEXTS = {
 }
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 # app.long_name: what the program is, in the words of its website (D44).
-SAI_DRAFT_KEYS = frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
+SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
+                  | frozenset(_ESSENTIAL))
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -4405,9 +4407,13 @@ T.update({
     "block.mixed_levels": ("Repeated measurements must share one confirmed measurement level.",
                            "Atkārtotajiem mērījumiem jābūt ar vienu apstiprinātu mērījuma līmeni.",
                            "Повторные измерения должны иметь один подтверждённый уровень измерения."),
-    "block.nominal_repeated": ("Nominal repeated measurements are not supported yet.",
-                               "Nominālie atkārtotie mērījumi vēl netiek atbalstīti.",
-                               "Номинальные повторные измерения пока не поддерживаются."),
+    "block.nominal_repeated": (
+        "Repeated categories are compared for two measurements with the same two categories "
+        "(McNemar). For more measurements or categories the program has no test.",
+        "Atkārtotas kategorijas salīdzina diviem mērījumiem ar tām pašām divām kategorijām "
+        "(Maknemara tests). Vairāk mērījumiem vai kategorijām programmā testa nav.",
+        "Повторные категории сравниваются для двух измерений с одними и теми же двумя категориями "
+        "(Мак-Немар). Для большего числа измерений или категорий критерия в программе нет."),
     "block.nominal_relation": ("A relationship with a nominal variable is a group comparison or a chi-square question.",
                                "Sakarība ar nominālu mainīgo ir grupu salīdzinājuma vai hī kvadrāta jautājums.",
                                "Связь с номинальной переменной — это вопрос сравнения групп или хи-квадрата."),
@@ -7557,6 +7563,11 @@ T.update(_SAI_TEXTS)
 
 # Own requirement profiles (docs D54): a table of their own.
 T.update(_REQUIREMENTS)
+
+
+# The essential methods (docs D55): tables of their own.
+T.update(_ESSENTIAL)
+LABELS.update(_ESSENTIAL_LABELS)
 
 
 def _name_the_product(table: dict) -> None:

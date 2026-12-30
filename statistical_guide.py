@@ -88,6 +88,32 @@ SOURCES = {
         "Psychological Association* (7th ed.).",
         "https://doi.org/10.1037/0000165-000",
     ),
+    "bilder2004": Source(
+        "Bilder, C. R., & Loughin, T. M. (2004). Testing for marginal independence between "
+        "two categorical variables with multiple responses. *Biometrics*, *60*(1), 241–248.",
+        "https://doi.org/10.1111/j.0006-341X.2004.00147.x",
+    ),
+    "brown2001": Source(
+        "Brown, L. D., Cai, T. T., & DasGupta, A. (2001). Interval estimation for a "
+        "binomial proportion. *Statistical Science*, *16*(2), 101–133.",
+        "https://doi.org/10.1214/ss/1009213286",
+    ),
+    "mcnemar1947": Source(
+        "McNemar, Q. (1947). Note on the sampling error of the difference between "
+        "correlated proportions or percentages. *Psychometrika*, *12*(2), 153–157.",
+        "https://doi.org/10.1007/BF02295996",
+    ),
+    "newcombe1998": Source(
+        "Newcombe, R. G. (1998). Interval estimation for the difference between "
+        "independent proportions: Comparison of eleven methods. *Statistics in Medicine*, "
+        "*17*(8), 873–890.",
+        "https://doi.org/10.1002/(SICI)1097-0258(19980430)17:8<873::AID-SIM779>3.0.CO;2-I",
+    ),
+    "wilcoxon1945": Source(
+        "Wilcoxon, F. (1945). Individual comparisons by ranking methods. *Biometrics "
+        "Bulletin*, *1*(6), 80–83.",
+        "https://doi.org/10.2307/3001968",
+    ),
     "appelbaum2018": Source(
         "Appelbaum, M., Cooper, H., Kline, R. B., Mayo-Wilson, E., Nezu, A. M., & Rao, S. "
         "M. (2018). Journal article reporting standards for quantitative research in "
@@ -430,6 +456,55 @@ TERMS = {
              "Korekcija sfēriskuma pieņēmumam atkārtotos mērījumos.",
              "Коррекция нарушений сферичности повторных измерений.",
              "gg"),
+        Term("proportion", "Proportion, %", "Share of one category among the "
+             "values. Wilson’s interval stays between 0 and 100% and holds "
+             "for small samples too.",
+             "Vienas kategorijas daļa starp vērtībām. Vilsona intervāls "
+             "paliek starp 0 un 100% un der arī mazām izlasēm.",
+             "Доля одной категории среди значений. Интервал Уилсона остаётся "
+             "между 0 и 100% и годится и для малых выборок.", "brown2001"),
+        Term("difference", "Difference of proportions", "Difference between two "
+             "shares in percentage points. Their ratio says nothing about how "
+             "common the category is.",
+             "Divu daļu starpība procentpunktos. To attiecība neko nesaka "
+             "par to, cik bieži kategorija sastopama.",
+             "Разность двух долей в процентных пунктах. Их отношение ничего "
+             "не говорит о том, насколько часта категория.", "newcombe1998"),
+        Term("mcnemar", "McNemar’s test", "Compares the share of a category in "
+             "the same people at two times; only those who changed count.",
+             "Salīdzina kategorijas daļu tiem pašiem cilvēkiem divos laikos; "
+             "nozīme ir tikai tiem, kuru atbilde mainījās.",
+             "Сравнивает долю категории у одних и тех же людей в два момента; "
+             "важны только те, у кого ответ изменился.", "mcnemar1947"),
+        Term("signed", "Wilcoxon W⁺", "Sum of the ranks of the distances above "
+             "the reference value. The test asks whether the values lie "
+             "symmetrically around it; it is not always a test of the median.",
+             "To attālumu rangu summa, kuri ir virs atsauces vērtības. Tests "
+             "jautā, vai vērtības ap to izvietotas simetriski; tas ne vienmēr "
+             "ir mediānas tests.",
+             "Сумма рангов расстояний выше опорного значения. Критерий "
+             "спрашивает, симметрично ли значения расположены вокруг него; "
+             "это не всегда проверка медианы.", "wilcoxon1945"),
+        Term("cohenw", "Cohen’s w", "Size of the departure of the observed "
+             "shares from the expected ones; 0 means none.",
+             "Cik ļoti novērotās daļas atšķiras no sagaidāmajām; 0 nozīmē, "
+             "ka atšķirības nav.",
+             "Насколько наблюдаемые доли отличаются от ожидаемых; 0 означает, "
+             "что отличия нет.", "cohen1988"),
+        Term("partial", "Partial r / ρ", "Correlation of what is left of two "
+             "variables when the control variables have explained what they "
+             "can; it is not evidence of a cause.",
+             "Korelācija tam, kas paliek no diviem mainīgajiem, kad kontroles "
+             "mainīgie izskaidrojuši, ko var; tā nepierāda cēloni.",
+             "Корреляция того, что остаётся от двух переменных, когда "
+             "контрольные переменные объяснили что могли; причины она не "
+             "доказывает.", "cohen2003"),
+        Term("raoscott", "Rao–Scott correction", "Corrects χ² when one person can "
+             "give several answers, because those answers are not independent.",
+             "Koriģē χ², ja viens cilvēks var dot vairākas atbildes, jo šīs "
+             "atbildes nav neatkarīgas.",
+             "Исправляет χ², когда один человек может дать несколько ответов: "
+             "такие ответы не независимы.", "bilder2004"),
         Term("adjusted", "Adjusted means", "Model-estimated group means at "
              "specified covariate values; not raw group means.",
              "Modeļa grupu vidējie pie noteiktām kovariātu vērtībām.",
@@ -465,6 +540,13 @@ NAMES: dict[str, tuple[str, str]] = {
     "or": ("Izredžu attiecība (OR)", "Отношение шансов (OR)"),
     "gg": ("Grīnhausa–Geisera ε", "ε Гринхауса–Гейссера"),
     "adjusted": ("Koriģētie vidējie", "Скорректированные средние"),
+    "proportion": ("Daļa, %", "Доля, %"),
+    "difference": ("Daļu starpība", "Разность долей"),
+    "mcnemar": ("Maknemara tests", "Критерий Мак-Немара"),
+    "signed": ("Vilkoksona W⁺", "W⁺ Уилкоксона"),
+    "cohenw": ("Koena w", "w Коэна"),
+    "partial": ("Parciālais r / ρ", "Частная r / ρ"),
+    "raoscott": ("Rao–Skota korekcija", "Поправка Рао–Скотта"),
 }
 
 SCREEN_TERMS = {
@@ -473,7 +555,13 @@ SCREEN_TERMS = {
     "preparation": ("missing", "mean", "sd"),
     "survey": ("missing", "alpha", "omega", "itemrest"),
     "descriptive": ("n", "missing", "mean", "median", "sd", "normality", "levene"),
-    "multiple_response": ("n", "missing", "share", "ci"),
+    "multiple_response": ("n", "missing", "share", "ci", "raoscott"),
+    "one_sample": ("t", "d", "signed", "p", "ci"),
+    "one_proportion": ("proportion", "p", "ci"),
+    "goodness_of_fit": ("chi", "cohenw", "p", "ci"),
+    "two_proportions": ("proportion", "difference", "or", "p", "ci"),
+    "mcnemar": ("mcnemar", "proportion", "difference", "p", "ci"),
+    "partial_correlation": ("partial", "holm", "p", "ci"),
     "reliability": ("alpha", "omega", "ci", "itemrest", "alphadelete"),
     "factor": ("loading", "eigen", "parallel", "ci"),
     "correlation": ("r", "rho", "p", "ci"),

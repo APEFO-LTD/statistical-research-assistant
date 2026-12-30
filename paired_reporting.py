@@ -1,5 +1,6 @@
 """APA 7-style text for within-participant comparisons."""
 
+import effect_intervals
 from correlation_reporting import apa_p_value
 from reliability_reporting import apa_coefficient
 
@@ -32,7 +33,8 @@ def format_paired_report(result) -> str:
                 f"Mean change (after − before) = {result.mean_change:.2f}, "
                 f"95% CI [{result.ci_low:.2f}, {result.ci_high:.2f}]."
             ),
-            f"Cohen’s dz = {result.effect_size:.2f}.",
+            f"Cohen’s dz = {result.effect_size:.2f}"
+            f"{effect_intervals.text(result, '{:.2f}'.format)}.",
         ]
     else:
         lines += [
@@ -46,7 +48,8 @@ def format_paired_report(result) -> str:
             ),
             (
                 f"Matched-pairs rank-biserial r = "
-                f"{apa_coefficient(result.effect_size)}."
+                f"{apa_coefficient(result.effect_size)}"
+                f"{effect_intervals.text(result, apa_coefficient)}."
             ),
             f"Unchanged pairs: {result.n_unchanged} (removed from ranks).",
         ]

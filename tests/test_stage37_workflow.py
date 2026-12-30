@@ -97,6 +97,13 @@ def every_check() -> list:
     out += rw.hypothesis_checks(hypothesis(direction="greater"), (analysis(
         goal="compare", method="omnibus", options={"method": "kruskal"}, family_size=1,
         results=()),))
+    # docs D55: the side of a test that has one, against the plan.
+    for planned, side, method in (("greater", "two-sided", "one_sample"),
+                                  ("greater", "less", "mcnemar"), ("less", "less", "one_proportion"),
+                                  ("greater", "greater", "two_proportions")):
+        out += rw.hypothesis_checks(hypothesis(direction=planned), (analysis(
+            goal="known", method=method, options={"alternative": side}, family_size=1,
+            results=()),))
     # Stage 37.0b (review S8): a result calculated for a direction the plan no longer has.
     out += rw.hypothesis_checks(hypothesis(), (analysis(results=(result(snapshot={
         "id": H, "plan_version": 1, "priority": "primary", "direction": "less",
@@ -339,9 +346,28 @@ class CheckTests(unittest.TestCase):
             for language in range(len(LANGS)):
                 self.assertNotIn("support", T[c.text][language].lower())
 
+    def test_the_side_of_a_test_against_the_plan(self):
+        """docs D55: the only methods with a side say so when it is not the planned one."""
+        def state(planned, side, method="one_sample"):
+            checks = rw.hypothesis_checks(hypothesis(direction=planned), (analysis(
+                goal="known", method=method, options={"alternative": side}, family_size=1,
+                results=()),))
+            return {c.key: (c.state, c.text) for c in checks if c.key.startswith("H-DIR")}
+
+        self.assertEqual(state("two-sided", "two-sided"), {})
+        self.assertEqual(state("greater", "greater"), {"H-DIR-SIDE": ("passed", "check.dir_same")})
+        self.assertEqual(state("greater", "two-sided"),
+                         {"H-DIR-TWOSIDED": ("open", "check.dir_choose")})
+        for planned, side in (("greater", "less"), ("two-sided", "greater")):
+            self.assertEqual(state(planned, side), {"H-DIR-SIDE": ("open", "check.dir_side")})
+        # The plan does not know which of the two groups comes first.
+        self.assertEqual(state("greater", "greater", "two_proportions"),
+                         {"H-DIR-SIDE": ("info", "check.dir_groups")})
+        self.assertEqual(set(state("greater", "two-sided", "goodness_of_fit")), {"H-DIR-OMNIBUS"})
+
     def test_every_check_reads_in_three_languages(self):
         checks = every_check()
-        self.assertEqual({c.key for c in checks}, set(rw.CHECK_KEYS), "all 16 checks covered")
+        self.assertEqual({c.key for c in checks}, set(rw.CHECK_KEYS), "all 17 checks covered")
         for c in checks:
             for language in LANGS:
                 with self.subTest(check=c.key, text=c.text, language=language):

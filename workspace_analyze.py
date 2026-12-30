@@ -29,9 +29,11 @@ import workspace_handbook
 import workspace_tokens as tk
 from workspace_methods import (
     ANSWERS_SET, FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
-    confirmation_scope, default_options, method_confirmations, required_confirmations,
-    run_method, settle_confirmations, shaped, total_score_problem, unchosen_options,
+    asked_answers, confirmation_scope, default_options, method_confirmations, option_problems,
+    relevant_options, required_confirmations, run_method, settle_confirmations, settled_options,
+    shaped, total_score_problem, unchosen_options,
 )
+from workspace_options import OptionFields
 from workspace_state import LEVELS, ResearchTask
 from workspace_text import count_text, label as engine_label, source_name
 import workspace_variables as wv
@@ -42,6 +44,7 @@ REPEAT_ICON_ROOM = tk.CONTROL_HEIGHT
 
 GOAL_ICONS = {
     "compare": ft.Icons.COMPARE_ARROWS, "change": ft.Icons.TIMELINE,
+    "known": ft.Icons.STRAIGHTEN,
     "relate": ft.Icons.SCATTER_PLOT_OUTLINED, "associate": ft.Icons.GRID_ON,
     "predict": ft.Icons.TRENDING_UP, "process": ft.Icons.HUB_OUTLINED,
     "scale": ft.Icons.FACT_CHECK_OUTLINED,
@@ -110,10 +113,14 @@ def selection_from_run(goal: str, method: str, roles: dict | None) -> dict | Non
         if method in pairs:
             first, second = pairs[method]
             return {"x": r.get(first), "y": _names(r.get(second))}
+        if method == "two_proportions":
+            return {"x": r.get("group"), "y": _names(r.get("outcome"))}
+        if method == "partial_correlation":
+            return {"x": r.get("x"), "y": _names(r.get("ys")), "controls": _names(r.get("controls"))}
     if goal == "compare":
         if method == "batch_groups":
             return {"outcome": _names(r.get("outcomes")), "group": r.get("group")}
-        if method in ("groups", "omnibus"):
+        if method in ("groups", "omnibus", "two_proportions"):
             return {"outcome": _names(r.get("outcome")), "group": r.get("group")}
         if method == "chi":
             return {"outcome": _names(r.get("b")), "group": r.get("a")}
@@ -121,12 +128,16 @@ def selection_from_run(goal: str, method: str, roles: dict | None) -> dict | Non
             return {"outcome": _names(r.get("outcome")), "group": r.get("group"),
                     "covariates": _names(r.get("covariates"))}
     if goal == "change":
-        if method == "paired":
+        if method in ("paired", "mcnemar"):
             return {"measures": [n for n in (r.get("before"), r.get("after")) if n]}
         if method == "repeated":
             return {"measures": _names(r.get("measures"))}
+    if goal == "known" and method in ("one_sample", "one_proportion", "goodness_of_fit"):
+        return {"variable": r.get("variable")}
     if goal == "associate" and method == "chi":
         return {"a": r.get("a"), "b": r.get("b")}
+    if goal == "associate" and method == "two_proportions":
+        return {"a": r.get("group"), "b": r.get("outcome")}
     if goal == "predict":
         if method in ("regression", "logistic"):
             return {"outcome": r.get("outcome"), "predictors": _names(r.get("predictors"))}
@@ -209,11 +220,30 @@ class AnalyzePage:
         self.copy_of: dict | None = None
         self.opened: set[str] = set()      # D17: the Guided options fold, once opened
         self.shown_method: str | None = None    # D29: the method on screen now
+        # docs D55: what the guided question asks beside the variables (the
+        # reference value, the category that is counted), and the fields for it.
+        self.typed: dict[str, str] = {}
+        self.asked = OptionFields(app, "guided", self._guided_now, self.typed_answer)
+        self.fields = OptionFields(app, "form", self._form_now, self._form_answer)
 
     def handbook_article(self) -> str | None:
         """The article about the method on screen: the recommended (or chosen)
         one, the open form's, else how to choose one (D29)."""
         return rh.article_for(method=self.shown_method) or rh.article_for(place="analyze")
+
+    # ------------------------------------------- answers beside variables (D55)
+    def _guided_now(self):
+        found = self._chosen(advise(self.goal, self.selection, self.app.session)) if self.goal else None
+        return found and (found[0], found[2], found[1])
+
+    def typed_answer(self, key: str, value: str) -> None:
+        self.typed[key] = value
+
+    def _form_now(self):
+        return (self.method, self.form_roles, self.form_options) if self.method else None
+
+    def _form_answer(self, key: str, value: str) -> None:
+        self.form_options[key] = value
 
     def rerun(self, entry) -> None:
         """Open a saved result's analysis for the current data. The researcher
@@ -230,7 +260,7 @@ class AnalyzePage:
 
     def reset(self) -> None:
         """Forget choices made for another project's data."""
-        self.goal, self.selection, self.override = None, {}, None
+        self.goal, self.selection, self.override, self.typed = None, {}, None, {}
         self.confirms, self.confirm_scopes, self.reconfirm = {}, {}, set()
         self.choosing_goal = False
         self.task_id = None              # a task belongs to the project it was made in
@@ -267,15 +297,19 @@ class AnalyzePage:
     def _missing(key: str, options: dict, holding: dict) -> list:
         return [c for c in required_confirmations(METHODS[key], options) if c.key not in holding]
 
-    @staticmethod
-    def _unchosen_text(ui, key: str, options: dict) -> str | None:
-        """Stage 37: what the researcher still has to choose (an option with
-        no default, such as the moderated path), or None."""
-        unchosen = unchosen_options(METHODS[key], {**default_options(METHODS[key]), **options})
-        if not unchosen:
-            return None
-        return "\n".join(ui.t("block.choose_option", option=ui.t(o.prompt) if o.prompt
-                              else engine_label(ui.language, o.label)) for o in unchosen)
+    def _open_text(self, key: str, options: dict, roles: dict) -> str | None:
+        """What the researcher still has to choose (Stage 37: an option with no
+        default, such as the moderated path) or to type (docs D55: a reference
+        value, what is expected of a category), or None."""
+        ui, spec = self.app.ui, METHODS[key]
+        effective = {**default_options(spec), **options}
+        lines = [ui.t("block.choose_option", option=ui.t(o.prompt) if o.prompt
+                      else engine_label(ui.language, o.label))
+                 for o in unchosen_options(spec, effective)]
+        lines += [problem_text(ui, name, {k: engine_label(ui.language, v) if k == "option" else v
+                                          for k, v in params.items()})
+                  for name, params in option_problems(spec, roles, effective, self.app.session)]
+        return "\n".join(lines) or None
 
     # ----------------------------------------------------------- layout
     def build(self) -> ft.Control:
@@ -391,7 +425,7 @@ class AnalyzePage:
         if goal != self.goal:
             session = self.app.session
             task = session.task(self.task_id)
-            self.goal, self.selection, self.override = goal, {}, None
+            self.goal, self.selection, self.override, self.typed = goal, {}, None, {}
             self.confirms, self.confirm_scopes, self.reconfirm = {}, {}, set()
             self.filters, self.copy_of = {}, None     # another question: not a copy
             self.message = None
@@ -430,12 +464,28 @@ class AnalyzePage:
                 # Stage 37 (Issue #68, UX-3): search, name groups, ranges and
                 # only the variables this role can take (D7), with the reason
                 # for every other one.
-                controls.append(self._panel(
-                    f"role-{role.key}", role, roles, self.selection,
-                    quick=self._quick_select(role, _variable_options(ui, s)),
-                    on_toggle=lambda n, v, r=role.key: self._toggle(r, n, v),
-                    on_add=lambda names, r=role.key: self._add(r, names),
-                    on_remove=lambda names, r=role.key: self._remove(r, names)))
+                def panel(role=role):
+                    return self._panel(
+                        f"role-{role.key}", role, roles, self.selection,
+                        quick=self._quick_select(role, _variable_options(ui, s)),
+                        on_toggle=lambda n, v, r=role.key: self._toggle(r, n, v),
+                        on_add=lambda names, r=role.key: self._add(r, names),
+                        on_remove=lambda names, r=role.key: self._remove(r, names))
+
+                if role.key != "controls":
+                    controls.append(panel())
+                    continue
+                # A second list of every variable (docs D55): folded until it is
+                # wanted, and open while something in it is chosen.
+                chosen = self.selection.get(role.key) or []
+                if chosen:
+                    self.opened.add("role-controls")
+                controls.append(wc.expansion(
+                    ui, wc.text(ui, ui.t(role.label), tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
+                    key="role-controls", opened=self.opened, data="role-controls-fold",
+                    subtitle=wc.caption(ui, ", ".join(chosen) or ui.t("role.none")),
+                    build=lambda panel=panel: [ft.Container(panel(), padding=tk.SPACE_4)],
+                    on_open=self.app.render))
             else:
                 options = _variable_options(ui, s)
                 if role.optional:
@@ -475,7 +525,12 @@ class AnalyzePage:
 
     def _pick(self, role: str, value):
         self.selection[role] = value or None
-        self.override = None
+        self._chosen_anew()
+
+    def _chosen_anew(self) -> None:
+        """Other variables: another method may fit, and a reference value or a
+        category typed for the former ones says nothing about these (D55)."""
+        self.override, self.typed = None, {}
         self.app.render()
 
     def _toggle(self, role: str, name: str, value: bool):
@@ -485,8 +540,7 @@ class AnalyzePage:
         if not value and name in chosen:
             chosen.remove(name)
         self.selection[role] = chosen
-        self.override = None
-        self.app.render()
+        self._chosen_anew()
 
     def _add(self, role: str, names: list[str]):
         """A name group, the shown variables or Enter in the search: added to
@@ -566,8 +620,7 @@ class AnalyzePage:
 
     def _select(self, role: str, names: list[str]):
         self.selection[role] = list(names)
-        self.override = None
-        self.app.render()
+        self._chosen_anew()
 
     # ------------------------------------------- hypotheses (Stage 37.0a)
     def _project(self):
@@ -725,7 +778,8 @@ class AnalyzePage:
                         confirms=dict(self.confirms),
                         state={**(task.state or {}), "confirm_scopes": dict(self.confirm_scopes)})
         plan_ids = frozenset(h["id"] for h in self._plan_hypotheses())
-        method, options = (self.override if self.override else (None, None))
+        method, options, _ = self._chosen(advise(self.goal, self.selection, session)) or \
+            (*(self.override or (None, None)), None)
         return rw.task_steps(rw.task_facts(shown, session, plan_ids=plan_ids, method=method,
                                            options=options))
 
@@ -787,12 +841,14 @@ class AnalyzePage:
         self.confirm_scopes = dict((task.state or {}).get("confirm_scopes") or {})
         self.reconfirm = set()
         self.override = (task.method, dict(task.options)) if task.method else None
+        self.typed = asked_answers(task.method, task.options)
         self.choosing_goal, self.message = False, None
         if render:
             self.app.render()
 
     def _new_task(self, e=None):
         self.task_id, self.goal, self.selection, self.override = None, None, {}, None
+        self.typed = {}
         self.confirms, self.confirm_scopes, self.reconfirm = {}, {}, set()
         self.choosing_goal, self.message = False, None
         self.pending_hypothesis = None
@@ -834,13 +890,15 @@ class AnalyzePage:
         self.confirms, self.confirm_scopes, self.reconfirm = {}, {}, set()
         self.pending_hypothesis = None
         self.choosing_goal, self.message, self.filters = False, None, {}
-        self.override = None
+        self.override, self.typed = None, asked_answers(method, options)
         if method in METHODS:
-            # The method of the original, unless it is what is recommended anyway.
-            advice = advise(goal, self.selection, app.session)
-            if not (advice.ready and advice.method == method and all(
-                    (options or {}).get(k) == v for k, v in advice.options.items())):
-                self.override = (method, dict(options or {}))
+            # The method of the original with its options, unless it is what is
+            # recommended anyway.
+            advice, old = advise(goal, self.selection, app.session), dict(options or {})
+            fresh = {**default_options(METHODS[method]), **advice.options, **self.typed}
+            if not (advice.ready and advice.method == method
+                    and all(old.get(k, v) == v for k, v in fresh.items())):
+                self.override = (method, old)
         self.copy_of = {"title": title, "task": source}
         app.navigate("analyze", section="variables")
 
@@ -958,10 +1016,11 @@ class AnalyzePage:
     def _chosen(self, advice):
         if not advice.ready:
             return None
-        if self.override and self.override[0] in METHODS:
-            key, options = self.override
-            return key, {**advice.options, **options}, advice.roles
-        return advice.method, advice.options, advice.roles
+        key, options = self.override if self.override and self.override[0] in METHODS \
+            else (advice.method, {})
+        key, options, roles = advice.plan(key, options)
+        asked = {option.key for option in METHODS[key].options if option.asked}
+        return key, {**options, **{k: v for k, v in self.typed.items() if k in asked}}, roles
 
     def _design(self, advice, chosen, holding=None) -> list[ft.Control]:
         ui, s = self.app.ui, self.app.session
@@ -1002,6 +1061,12 @@ class AnalyzePage:
             if key == "design.groups_found":
                 controls.append(wc.chip(ui, ui.t(key, **params), "info", icon=ft.Icons.GROUPS))
         if chosen:
+            asked = [o for o in relevant_options(METHODS[chosen[0]], chosen[2], chosen[1]) if o.asked]
+            if asked:
+                controls += [wc.section_label(ui, ui.t("form.compared")),
+                             ft.Row(self.asked.controls(asked), wrap=True, spacing=tk.SPACE_4,
+                                    run_spacing=tk.SPACE_3, data="design-asked",
+                                    vertical_alignment=ft.CrossAxisAlignment.START)]
             needed = required_confirmations(METHODS[chosen[0]], chosen[1])
             for confirmation in needed:
                 controls.append(wc.check_line(
@@ -1063,7 +1128,7 @@ class AnalyzePage:
                           data=f"alt-{alternative.method}-{alternative.options.get('method', '')}"),
             ], vertical_alignment=ft.CrossAxisAlignment.CENTER))
         missing = self._missing(key, options, holding)
-        unchosen = self._unchosen_text(ui, key, options)
+        unchosen = self._open_text(key, options, roles)
         run = wc.button(ui, ui.t("rec.run", method=label), self._run_guided, kind="primary",
                         icon=ft.Icons.PLAY_ARROW,
                         disabled=bool(missing or unchosen) or self.running,
@@ -1201,7 +1266,7 @@ class AnalyzePage:
         if not chosen:
             return
         holding = self._holding(chosen)
-        unchosen = self._unchosen_text(self.app.ui, chosen[0], chosen[1])
+        unchosen = self._open_text(*chosen)
         if unchosen or self._missing(chosen[0], chosen[1], holding):
             self.app.status(unchosen or self.app.t("disabled.confirm_first"), "warning")
             self.app.render()
@@ -1218,7 +1283,7 @@ class AnalyzePage:
 
     async def _execute(self, key: str, roles: dict, options: dict, confirms: dict, *,
                        scopes: dict | None = None):
-        app = self.app
+        app, options = self.app, settled_options(METHODS[key], options)
         self.running, self.message = True, None
         app.render()
         # A result belongs to the data and project it was calculated on.
@@ -1416,12 +1481,13 @@ class AnalyzePage:
                     ui, ui.t(role.label), options, self.form_roles.get(role.key),
                     on_select=lambda e, r=role.key: self._form_pick(r, e.control.value),
                     width=340, data=f"form-{role.key}"))
-        option_controls = [wc.dropdown(
-            ui, engine_label(ui.language, option.label),
-            [(k, engine_label(ui.language, v)) for k, v in option.choices],
-            self.form_options.get(option.key, option.default),
-            on_select=lambda e, k=option.key: self._form_option(k, e.control.value),
-            width=320, data=f"form-option-{option.key}") for option in spec.options]
+        shown = relevant_options(spec, self.form_roles, self.form_options)
+        # What belongs to the question stands before the options of the method,
+        # and with it a test that the researcher has to name (docs D55).
+        asks = any(o.asked for o in spec.options)
+        first = [o for o in shown if o.asked or (asks and o.required)]
+        rest = [o for o in shown if o not in first]
+        option_controls = self.fields.controls(rest)
         # D5: chosen "items" that look like totals are explained before Run and
         # need an explicit confirmation here (the guided advice refuses them).
         totals = total_score_problem(spec, self.form_roles, s)
@@ -1443,18 +1509,23 @@ class AnalyzePage:
             on_select=lambda e, n=name: self._confirm_level(n, e.control.value), width=300,
             data=f"form-level-{name}") for name in unknown]
         missing = [c for c in needed if c.key not in holding]
-        unchosen = self._unchosen_text(ui, self.method, self.form_options)
+        unchosen = self._open_text(self.method, self.form_options, self.form_roles)
         content: list[ft.Control] = [
             ft.Row(roles, wrap=True, spacing=tk.SPACE_4) if not any(r.multiple for r in spec.roles)
             else ft.Column(roles, spacing=tk.SPACE_2)]
         if level_fixes:
             content.append(ft.Row(level_fixes, wrap=True, spacing=tk.SPACE_3))
+        if first:
+            content += [wc.section_label(ui, ui.t("form.compared")),
+                        ft.Row(self.fields.controls(first), wrap=True, spacing=tk.SPACE_4,
+                               run_spacing=tk.SPACE_3, data="form-asked",
+                               vertical_alignment=ft.CrossAxisAlignment.START)]
         if option_controls and self.app.guided:
             # SAI Phase 4 (D17): Guided folds a method's options under the
             # values in use, named on the fold, so a changed option is never
             # out of sight; an option still to be chosen opens the fold.
             key = f"form-options-{spec.key}"
-            if unchosen:
+            if unchosen and not first:
                 self.opened.add(key)
             content.append(wc.expansion(
                 ui, wc.text(ui, ui.t("form.options_fold"), tk.TYPE_LABEL,
@@ -1462,7 +1533,7 @@ class AnalyzePage:
                 [ft.Container(ft.Row(option_controls, wrap=True, spacing=tk.SPACE_3),
                               padding=tk.SPACE_4)],
                 key=key, opened=self.opened,
-                subtitle=wc.caption(ui, self._options_in_use(ui, spec),
+                subtitle=wc.caption(ui, self._options_in_use(ui, rest),
                                     data="form-options-values"),
                 data="form-options-fold"))
         elif option_controls:
@@ -1535,17 +1606,19 @@ class AnalyzePage:
         self.form_options = {**self.form_options, ANSWERS_SET: definition}
         if any(d.to_json() == definition for d in self.app.pages["data"].answers.ready()):
             for confirmation in METHODS[self.method].confirmations:
+                if confirmation.about != ("items",):
+                    continue            # that the groups are different people (D55)
                 self.form_confirms[confirmation.key] = True
                 self.form_scopes[confirmation.key] = confirmation_scope(
                     confirmation, self.method, self.form_roles, self.form_options, self.app.session)
         self.app.render()
 
-    def _options_in_use(self, ui, spec) -> str:
+    def _options_in_use(self, ui, options) -> str:
         """The values a method runs with, as the Guided fold names them
         ("Bootstrap samples: 5000 · Confidence level: 95%"); an option still
         to be chosen is left out (its notice says so)."""
         shown = []
-        for option in spec.options:
+        for option in options:
             value = self.form_options.get(option.key, option.default)
             choices = dict(option.choices)
             if value is None or value not in choices:
@@ -1572,10 +1645,6 @@ class AnalyzePage:
             chosen.remove(name)
         self.form_roles[role] = chosen
         self.form_confirms.pop(ITEMS_NOT_TOTALS.key, None)   # given for other columns
-        self.app.render()
-
-    def _form_option(self, key, value):
-        self.form_options[key] = value
         self.app.render()
 
     def _form_confirm(self, key, value):
@@ -1605,7 +1674,7 @@ class AnalyzePage:
         needed = list(required_confirmations(spec, self.form_options))
         if totals:
             needed.append(ITEMS_NOT_TOTALS)
-        unchosen = self._unchosen_text(self.app.ui, self.method, self.form_options)
+        unchosen = self._open_text(self.method, self.form_options, self.form_roles)
         if unchosen or [c for c in needed if c.key not in holding]:
             self.app.status(unchosen or self.app.t("disabled.confirm_first"), "warning")
             self.app.render()

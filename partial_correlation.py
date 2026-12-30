@@ -275,6 +275,18 @@ def _row(columns, x: str, y: str, controls: list[str], method: str) -> dict:
                 ", an approximation for ranks" if method == "spearman" else "")}
 
 
+def left_over(df: pd.DataFrame, x: str, y: str, controls, method: str
+              ) -> tuple[np.ndarray, np.ndarray]:
+    """What the control variables leave of ``x`` and of ``y`` for each complete
+    row, in the units of the variable or of its ranks: the points of the figure
+    for one pair."""
+    values = pd.DataFrame({name: _numbers(df, name) for name in (x, y, *controls)}
+                          ).dropna().to_numpy()
+    if method == "spearman":
+        values = stats.rankdata(values, axis=0)
+    return residuals(values[:, 0], values[:, 2:]), residuals(values[:, 1], values[:, 2:])
+
+
 # ------------------------------------------------------------------- in words
 def sentences(result) -> list[str]:
     from correlation_reporting import apa_p_value

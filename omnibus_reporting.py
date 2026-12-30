@@ -1,5 +1,6 @@
 """APA 7-style text and concise summaries for three-plus group tests."""
 
+import effect_intervals
 from correlation_reporting import apa_p_value
 from reliability_reporting import apa_coefficient
 
@@ -14,6 +15,7 @@ def format_omnibus_summary(result) -> str:
         f"{result.p_method}\n"
         f"{stat}  |  {apa_p_value(result.p_value)}\n"
         f"{result.effect_name} = {apa_coefficient(result.effect_size)}"
+        f"{effect_intervals.text(result, apa_coefficient)}"
         f"  |  N = {result.n_complete}  |  Groups = {len(result.labels)}"
     )
 

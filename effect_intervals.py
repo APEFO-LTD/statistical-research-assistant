@@ -42,6 +42,7 @@ An interval that a method cannot give is ``None``, and the result says why.
 
 from __future__ import annotations
 
+from dataclasses import replace
 import math
 
 import numpy as np
@@ -53,6 +54,60 @@ stats = OnFirstUse("scipy.stats")
 optimize = OnFirstUse("scipy.optimize")
 
 Interval = tuple[float, float]
+
+# What a result says of the interval of its effect size, or why it has none.
+NOTES = {
+    "g": "The interval of Hedges’ g is about the difference of the means in units of the SD that both "
+         "populations share; it assumes normal distributions with equal variances.",
+    "dz": "The interval of Cohen’s dz is about the mean change in units of the SD of the changes; it "
+          "assumes normally distributed changes.",
+    "eta2": "The interval of η² assumes normal distributions with equal variances. It is the 95% one, "
+            "and the F test at .05 matches the 90% interval, so its lower end can be 0 although p is "
+            "below .05.",
+    "eta2_welch": "η² has no interval here: the usual one assumes equal variances, which Welch’s test "
+                  "does not.",
+    "rank_eta2": "The rank-based effect size has no interval here: no method for it was validated.",
+    "r": "The interval of the rank-biserial r assumes nothing of the distributions; it is approximate in "
+         "groups of fewer than ten.",
+    "r_none": "The rank-biserial r has no interval, because the values of the two groups do not overlap.",
+    "r_paired": "Ties/zero differences affect exact inference. SciPy selects the p-value method "
+                "automatically. The interval of the rank-biserial r comes from leaving out one pair at "
+                "a time; it is approximate for fewer than ten changes.",
+    "r_paired_none": "Ties/zero differences affect exact inference. SciPy selects the p-value method "
+                     "automatically. The rank-biserial r has no interval, because every change goes the "
+                     "same way.",
+    "v": "The interval of Cramér’s V rests on the same approximation as the χ² test and is about the "
+         "population; the V of a sample is a little too large on average.",
+    "v_none": "Cramér’s V has no interval: χ² is smaller than chance alone would make it in 39 of 40 "
+              "tables without any association.",
+    "failed": "The interval of the effect size could not be calculated.",
+}
+
+
+def with_interval(result, limits: Interval | None, note: str, why_not: str = "failed",
+                  before: str = ""):
+    """``result`` (one of the engine's dataclasses) with the interval of its
+    effect size, and with the sentence about it among its warnings, in the
+    place of the sentence ``before`` that earlier versions had there."""
+    said = NOTES[note if limits else why_not]
+    warnings = [said if w == before else w for w in result.warnings] if before else \
+        [*result.warnings, said]
+    return replace(result, effect_low=limits and limits[0], effect_high=limits and limits[1],
+                   effect_note=said, effect_before=before, warnings=warnings)
+
+
+def without_interval(result):
+    """The result as a version before docs D55 had it."""
+    warnings = [result.effect_before if w == result.effect_note else w for w in result.warnings]
+    return replace(result, effect_low=None, effect_high=None, effect_note="", effect_before="",
+                   warnings=[w for w in warnings if w])
+
+
+def text(result, write) -> str:
+    """``, 95% CI [0.08, 0.72]`` after an effect size, or nothing."""
+    if result.effect_low is None:
+        return ""
+    return f", 95% CI [{write(result.effect_low)}, {write(result.effect_high)}]"
 
 
 # ------------------------------------------------ non-central distributions

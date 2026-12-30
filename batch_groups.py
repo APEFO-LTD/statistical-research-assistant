@@ -28,7 +28,7 @@ small or very unequal groups (warnings, not refusals).
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 import numpy as np
 import pandas as pd
@@ -443,6 +443,11 @@ class TwoGroupRow:
     ci_high: float | None = None
     medians: tuple[float, ...] = ()
     warnings: tuple[str, ...] = ()
+    # The 95 % interval of the effect size and what it assumes, or why it has
+    # none (docs D55); a family saved before has neither.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
 
 
 @dataclass(frozen=True)
@@ -469,19 +474,30 @@ class TwoGroupFamily:
         heads = p_heads(self.adjustment)
         if before_d41:
             heads = ("p (raw)", heads[-1])
+        interval = ("Individual 95% CI",) if any(row.effect_note for row in self.rows) else ()
         rows = []
         for row in self.rows:
             ns = ", ".join(f"{label}: {n}" for label, n in zip(row.labels, row.ns))
             if row.status != "ok":
-                rows.append((row.outcome, ns, "Calculation failed", *("" for _ in heads), "", ""))
+                rows.append((row.outcome, ns, "Calculation failed", *("" for _ in heads), "", "",
+                             *("" for _ in interval)))
                 continue
+            limits = "—" if row.effect_low is None else \
+                f"[{size(row.effect_low)}, {size(row.effect_high)}]"
             rows.append((row.outcome, ns, f"{row.statistic:.2f}",
                          *(_p(row.p_raw), _p(row.p_adjusted))[:len(heads)],
-                         row.effect_name, size(row.effect_size)))
+                         row.effect_name, size(row.effect_size), *(limits for _ in interval)))
         title = ("Mann–Whitney U" if self.method == "mannwhitney" else "Welch t")
         return Table(f"{title}: {len(self.rows)} outcomes by {self.group}",
-                     ("Outcome", "n per group", statistic, *heads, "Effect", "Size"),
+                     ("Outcome", "n per group", statistic, *heads, "Effect", "Size", *interval),
                      tuple(rows))
+
+    def without_intervals(self) -> "TwoGroupFamily":
+        """The family as a version before docs D55 had it."""
+        notes = {row.effect_note for row in self.rows}
+        return replace(self, warnings=tuple(w for w in self.warnings if w not in notes),
+                       rows=tuple(replace(row, effect_low=None, effect_high=None, effect_note="")
+                                  for row in self.rows))
 
     def structured(self) -> StructuredResult:
         quantities = []
@@ -491,10 +507,8 @@ class TwoGroupFamily:
             if row.status != "ok":
                 quantities.append(Quantity.missing(key, label, "failed", row.note))
                 continue
-            quantities.append(Quantity(key, label, row.effect_size, ci_low=row.ci_low
-                                       if row.effect_name.startswith("Mean") else None,
-                                       ci_high=row.ci_high if row.effect_name.startswith("Mean")
-                                       else None, p=row.p_raw, p_method=row.p_method,
+            quantities.append(Quantity(key, label, row.effect_size, ci_low=row.effect_low,
+                                       ci_high=row.effect_high, p=row.p_raw, p_method=row.p_method,
                                        adjustment=self.adjustment, p_adjusted=row.p_adjusted,
                                        note=f"adjusted p = {_p(row.p_adjusted)}"))
         return StructuredResult(
@@ -552,7 +566,8 @@ def compare_two_many(df: pd.DataFrame, group: str, outcomes: list[str], *,
                 effect_name=result.effect_name, effect_size=float(result.effect_size),
                 mean_difference=result.mean_difference, ci_low=result.ci_low,
                 ci_high=result.ci_high, medians=(float(result.median_a), float(result.median_b)),
-                warnings=tuple(result.warnings)))
+                warnings=tuple(result.warnings), effect_low=result.effect_low,
+                effect_high=result.effect_high, effect_note=result.effect_note))
         except ValueError as error:
             sizes = group_sizes(df, group, outcome)
             rows.append(TwoGroupRow(outcome, group, tuple(sizes), tuple(sizes.values()),
@@ -566,6 +581,7 @@ def compare_two_many(df: pd.DataFrame, group: str, outcomes: list[str], *,
         "Group differences do not establish causation; a non-significant result does not show "
         "that the groups are equal.",
         *unadjusted_warning(adjust, adjustment.family_size),
+        *dict.fromkeys(row.effect_note for row in rows if row.effect_note),
     )
     return TwoGroupFamily(group, method, tuple(rows), adjust, adjustment.description,
                           adjustment.family_size, alpha, warnings,

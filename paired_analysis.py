@@ -7,7 +7,13 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from effect_intervals import rank_biserial_paired, standardized_one, with_interval
 from variable_rules import looks_like_identifier
+
+
+# What versions before docs D55 said in the place of the interval.
+NO_INTERVAL = ("Ties/zero differences affect exact inference. SciPy selects the p-value method "
+               "automatically; no confidence interval is shown.")
 
 
 @dataclass
@@ -37,6 +43,12 @@ class PairedResult:
     warnings: list[str]
     before_values: np.ndarray
     after_values: np.ndarray
+    # The 95 % interval of the effect size and what it assumes (docs D55); the
+    # sentence is one of the warnings too. None and a reason where it has none.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
+    effect_before: str = ""         # the sentence of earlier versions that it replaces
 
 
 def recommend_paired_test(outcome_scale: str, paired: bool) -> str:
@@ -171,12 +183,9 @@ def analyze_paired(
             warnings.append(
                 f"{zeros} unchanged pairs were excluded from Wilcoxon ranking."
             )
-        warnings.append(
-            "Ties/zero differences affect exact inference. SciPy selects the "
-            "p-value method automatically; no confidence interval is shown."
-        )
+        warnings.append(NO_INTERVAL)
 
-    return PairedResult(
+    found = PairedResult(
         before_name=before_name,
         after_name=after_name,
         method=method,
@@ -203,3 +212,7 @@ def analyze_paired(
         before_values=before,
         after_values=after,
     )
+    if method == "paired_t":
+        return with_interval(found, standardized_one(found.mean_change, sd_diff, n), "dz")
+    return with_interval(found, rank_biserial_paired(nz), "r_paired", "r_paired_none",
+                         before=NO_INTERVAL)

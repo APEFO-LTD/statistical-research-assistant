@@ -241,12 +241,39 @@ class ReportTests(unittest.TestCase):
                                    ("ru", "Корреляции (r Пирсона)", "*** p < 0,001")):
             with self.subTest(language=language):
                 plan, inputs = report(language, "correlation_table")
-                triangle, pairs = items(plan)
+                triangle, pairs, listwise, _ = items(plan)
                 self.assertEqual(triangle.title, title)
                 self.assertRegex(triangle.note, r"^N = 156–160 \(.+\)\. " + re.escape(p) + ";")
                 self.assertNotIn("** p <", triangle.note.replace("*** p <", ""), "a level not used")
                 self.assertEqual((len(pairs.columns), len(pairs.rows)), (7, 6))
+                # Listwise every number is of the same people: one N for the table.
+                self.assertRegex(listwise.note, r"^N = \d+ \(")
+                self.assertEqual(len(listwise.columns), len(triangle.columns) - 1)
                 self.assertEqual(list(inputs.words().unknown), [])
+
+    def test_n_m_and_sd_stand_in_the_triangle_and_not_in_a_table_of_their_own(self):
+        """APA 7, Table 7.10 (docs D55): the engine's own numbers, once."""
+        for listwise in (False, True):
+            run = run_of("correlation_table", missing="listwise" if listwise else "pairwise")
+            own = {row[0]: row[1:] for row in run.tables[1].rows}
+            table = items(rr.plan_report(rr.ReportInputs(language="en", results=[
+                info(1, "correlation_table", run, {"method": "pearson", "adjust": "holm"})],
+                numbers=NumberStyle(usual("en")).naming(*own))))[0]
+            with self.subTest(listwise=listwise):
+                first = 1 if listwise else 0
+                self.assertEqual(table.columns[1:4 - first], ("n", "M", "SD")[first:])
+                for row in table.rows:
+                    self.assertEqual(row[1:4 - first], own[row[0].split(". ", 1)[1]][first:])
+                self.assertIn("same people as the correlations" if listwise else
+                              "of all values of a variable", table.note)
+
+    def test_a_table_saved_before_has_no_means_in_its_triangle(self):
+        run = run_of("correlation_table", missing="pairwise").as_before()
+        table = items(rr.plan_report(rr.ReportInputs(language="en", results=[
+            info(1, "correlation_table", run, {"method": "pearson", "adjust": "holm"})],
+            numbers=NumberStyle(usual("en")).naming(*run.inputs["items"]))))[0]
+        self.assertEqual(table.columns, ("Variable", "1", "2", "3", "4"))
+        self.assertNotIn("M and SD", table.note)
 
     def test_a_table_without_stars_says_so(self):
         run = run_of("correlation_table")

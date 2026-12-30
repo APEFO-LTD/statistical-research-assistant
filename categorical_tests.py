@@ -35,6 +35,7 @@ import pandas as pd
 
 from effect_intervals import cohens_w
 from lazy_module import OnFirstUse
+from one_sample import ALTERNATIVES, SIDED
 from proportions import (
     LEVEL, clopper_pearson, koopman, miettinen_nurminen, newcombe, newcombe_paired, odds_of,
     odds_ratio, wilson,
@@ -45,7 +46,6 @@ from variable_rules import looks_like_identifier
 
 stats = OnFirstUse("scipy.stats")
 
-ALTERNATIVES = ("two-sided", "greater", "less")
 MAX_CATEGORIES = 30
 MONTE_CARLO = 10_000
 SEED = 55
@@ -167,7 +167,7 @@ def one_proportion(df: pd.DataFrame, variable: str, category: str, *,
     p_method = ""
     if reference is not None:
         p = float(stats.binomtest(count, n, reference / 100, alternative=alternative).pvalue)
-        p_method = f"exact binomial test, {alternative}"
+        p_method = f"exact binomial test, {SIDED[alternative]}"
         difference = share.value - reference
         quantities += [
             Quantity("reference", "Reference percentage", reference, digits=1),
@@ -245,14 +245,15 @@ def two_proportions(df: pd.DataFrame, group: str, outcome: str, category: str, *
         z = difference / math.sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))
         p = {"two-sided": 2 * float(stats.norm.sf(abs(z))), "greater": float(stats.norm.sf(z)),
              "less": float(stats.norm.cdf(z))}[alternative]
-        p_method = f"z test with the pooled share (Pearson’s χ² without correction), {alternative}"
+        p_method = ("z test with the pooled share (Pearson’s χ² without correction), "
+                    f"{SIDED[alternative]}")
         head, row = ("z", "p"), (f"{z:.2f}", _p_cell(p))
         quantities += [Quantity("difference", f"Difference {first} − {second}, percentage points",
                                 100 * difference, ci_low=100 * apart[0], ci_high=100 * apart[1],
                                 ci_level=LEVEL, ci_method="Newcombe hybrid score interval", digits=1),
                        Quantity("z", "z", z, p=p, p_method=p_method)]
     else:
-        p, p_method = exact, f"Fisher’s exact test, {alternative}"
+        p, p_method = exact, f"Fisher’s exact test, {SIDED[alternative]}"
         head, row = ("p (Fisher)",), (_p_cell(p),)
         quantities.append(Quantity(
             "difference", f"Difference {first} − {second}, percentage points", 100 * difference,
@@ -261,7 +262,7 @@ def two_proportions(df: pd.DataFrame, group: str, outcome: str, category: str, *
     ratio_limits, odds = koopman(x1, n1, x2, n2), odds_ratio(x1, n1, x2, n2)
     odds_limits = miettinen_nurminen(x1, n1, x2, n2)
     quantities += [
-        _ratio("ratio", f"Ratio {first} / {second}", ratio, ratio_limits,
+        _ratio("ratio", f"Ratio “{first}” / “{second}”", ratio, ratio_limits,
                "Koopman asymptotic score interval"),
         _ratio("odds_ratio", "Odds ratio", odds, odds_limits,
                "Miettinen–Nurminen asymptotic score interval"),
@@ -269,7 +270,7 @@ def two_proportions(df: pd.DataFrame, group: str, outcome: str, category: str, *
     sparse = smallest < 5
     if test == "z" and sparse:
         quantities.append(Quantity("fisher", "Fisher’s exact test beside the z test", exact, p=exact,
-                                   p_method=f"Fisher’s exact test, {alternative}", digits=3))
+                                   p_method=f"Fisher’s exact test, {SIDED[alternative]}", digits=3))
     rows = tuple((label, str(x), str(size), f"{100 * x / size:.1f}", _pair(wilson(x, size), 100))
                  for label, (x, size) in zip((first, second), counts))
     show = lambda value: "—" if math.isnan(value) else "∞" if math.isinf(value) else f"{value:.2f}"  # noqa: E731
@@ -303,7 +304,8 @@ def two_proportions(df: pd.DataFrame, group: str, outcome: str, category: str, *
         "two_proportions", f"Two independent proportions: “{name}” by {group}",
         {"n_total": int(len(df)), "n_used": n, "n_missing": excluded},
         {"group": group, "outcome": outcome, "category": category, "category_name": name,
-         "groups": [first, second], "counts": [list(pair) for pair in counts], "test": test,
+         "groups": [first, second], "group_codes": list(groups),
+         "counts": [list(pair) for pair in counts], "test": test,
          "alternative": alternative, "level": LEVEL, "p_method": p_method},
         tuple(quantities), warnings=tuple(notes), tables=tuple(tables), provenance=_provenance())
 
@@ -377,7 +379,7 @@ def mcnemar(df: pd.DataFrame, before: str, after: str, category: str, *, test: s
              "twice count for the percentages.",
              "The rows must be the same people at both times. For two groups of different people "
              "compare two independent proportions."]
-    p_method = f"{MCNEMAR[test]}, {alternative}"
+    p_method = f"{MCNEMAR[test]}, {SIDED[alternative]}"
     if changed:
         p, chi2 = mcnemar_p(gained, lost, test, alternative)
         quantities.append(Quantity("change", label, 100 * change, p=p, p_method=p_method,
@@ -411,8 +413,8 @@ def mcnemar(df: pd.DataFrame, before: str, after: str, category: str, *, test: s
     if n < len(df):
         notes.append(f"Excluded {len(df) - n} records without both answers.")
     tables = [
-        Table(f"The same people in {before} and {after}",
-              (f"{before} / {after}", f"“{name}”", f"“{other}”", "Total"),
+        Table(f"The same people: {before} in the rows, {after} in the columns",
+              ("Category", f"“{name}”", f"“{other}”", "Total"),
               ((f"“{name}”", str(both), str(lost), str(both + lost)),
                (f"“{other}”", str(gained), str(neither), str(gained + neither)),
                ("Total", str(both + gained), str(lost + neither), str(n)))),
@@ -434,14 +436,51 @@ def mcnemar(df: pd.DataFrame, before: str, after: str, category: str, *, test: s
 SHARE_OFF = 0.005                   # 33.3 + 33.3 + 33.3 is meant to be 100
 
 
+class ExpectedProblem(ValueError):
+    """What is wrong with the expected values; ``key`` and ``params`` name it
+    for the page, which says it in the researcher's language."""
+
+    def __init__(self, key: str, message: str, **params):
+        super().__init__(message)
+        self.key, self.params = key, params
+
+
 def read_expected(text) -> dict:
     """What the researcher expects, as the options keep it: ``{"kind":
     "equal", "codes": [...]}``, or ``{"kind": "share" | "count", "values":
     {code: number}}``."""
-    found = json.loads(text) if isinstance(text, str) else dict(text or {})
-    if found.get("kind") not in ("equal", "share", "count"):
-        raise ValueError("Say what you expect: equal shares, your own shares or your own counts.")
+    try:
+        found = json.loads(text) if isinstance(text, str) else dict(text or {})
+    except json.JSONDecodeError:
+        found = {}
+    if not isinstance(found, dict) or found.get("kind") not in ("equal", "share", "count"):
+        raise ExpectedProblem("kind", "Say what you expect: equal shares, your own shares or your "
+                                      "own counts.")
     return found
+
+
+def _typed(value) -> float:
+    """A number as it was typed: with a decimal point or a decimal comma."""
+    return float(str(value).strip().replace(",", "."))
+
+
+def settled_expected(expected) -> str:
+    """The expected values as they are kept with a result: the same JSON
+    whatever the notation they were typed in; a text that says nothing yet
+    stays as it is."""
+    try:
+        found = read_expected(expected)
+        if found["kind"] == "equal":
+            kept = {"kind": "equal", "codes": sorted(map(str, found.get("codes") or ()),
+                                                     key=_code_order)}
+        else:
+            values = {str(code): _typed(value) for code, value in (found.get("values") or {}).items()
+                      if str(value).strip()}
+            kept = {"kind": found["kind"],
+                    "values": {code: values[code] for code in sorted(values, key=_code_order)}}
+    except (ValueError, TypeError):
+        return expected if isinstance(expected, str) else json.dumps(expected, ensure_ascii=False)
+    return json.dumps(kept, ensure_ascii=False)
 
 
 def expected_shares(expected, observed: dict[str, int]) -> tuple[dict[str, float], list[str]]:
@@ -454,34 +493,42 @@ def expected_shares(expected, observed: dict[str, int]) -> tuple[dict[str, float
     else:
         values = {}
         for code, value in (expected.get("values") or {}).items():
+            if not str(value).strip():
+                continue                    # an empty field is no value
             try:
-                values[str(code)] = float(value)
+                values[str(code)] = _typed(value)
             except (TypeError, ValueError):
-                raise ValueError(f"The expected value of “{code}” is not a number.") from None
+                raise ExpectedProblem("number", f"The expected value of “{code}” is not a number.",
+                                      code=str(code)) from None
     bad = [code for code, value in values.items() if not math.isfinite(value) or value < 0]
     if bad:
-        raise ValueError(f"The expected value of “{bad[0]}” must be 0 or more.")
+        raise ExpectedProblem("negative", f"The expected value of “{bad[0]}” must be 0 or more.",
+                              code=bad[0])
     unexpected = [code for code, count in observed.items() if count and not values.get(code)]
     if unexpected:
-        raise ValueError(f"“{unexpected[0]}” occurs in the data and has no expected value. A category "
-                         "that is there cannot be expected never to occur.")
+        raise ExpectedProblem(
+            "missing", f"“{unexpected[0]}” occurs in the data and has no expected value. A category "
+            "that is there cannot be expected never to occur.", code=unexpected[0])
     values = {code: value for code, value in values.items() if value > 0}
     if len(values) < 2:
-        raise ValueError("At least two categories with an expected value are required.")
+        raise ExpectedProblem("two", "At least two categories with an expected value are required.")
     if len(values) > MAX_CATEGORIES:
-        raise ValueError(f"At most {MAX_CATEGORIES} categories are supported.")
+        raise ExpectedProblem("many", f"At most {MAX_CATEGORIES} categories are supported.",
+                              most=MAX_CATEGORIES)
     total, notes = sum(values.values()), []
     if expected["kind"] == "share":
         whole = 1 if abs(total - 1) <= SHARE_OFF * 2 else 100
         if abs(total - whole) > SHARE_OFF * whole:
-            raise ValueError(f"The expected shares add up to {_number(round(total, 4))}; they must "
-                             "add up to 100 (percent) or to 1.")
+            raise ExpectedProblem("sum", f"The expected shares add up to {_number(round(total, 4))}; "
+                                  "they must add up to 100 (percent) or to 1.",
+                                  total=_number(round(total, 4)))
         if abs(total - whole) > 1e-9 * whole:
             notes.append(f"The expected shares add up to {_number(round(total, 4))} and were scaled "
                          f"to {whole}.")
     elif expected["kind"] == "count" and abs(total - n) > SHARE_OFF * n:
-        raise ValueError(f"The expected counts add up to {_number(round(total, 4))}, and there are "
-                         f"{n} values. Enter counts for this sample, or enter shares.")
+        raise ExpectedProblem("count", f"The expected counts add up to {_number(round(total, 4))}, "
+                              f"and there are {n} values. Enter counts for this sample, or enter "
+                              "shares.", total=_number(round(total, 4)), n=n)
     return {code: values[code] / total for code in sorted(values, key=_code_order)}, notes
 
 
@@ -537,7 +584,7 @@ def goodness_of_fit(df: pd.DataFrame, variable: str, expected, *, p_value: str =
     rows.append(("Total", str(n), f"{n:.1f}", "100.0", "—", "100.0", "—"))
     tables = [
         Table(f"{variable}: observed and expected",
-              ("Category", "Observed", "Expected", "Observed, %", "Individual 95% CI", "Expected, %",
+              ("Category", "Observed, n", "Expected, n", "Observed, %", "Individual 95% CI", "Expected, %",
                "Adjusted residual"), tuple(rows)),
         Table("Chi-square test of goodness of fit", ("χ²", "df", "p", "Cohen’s w", "95% CI of w"),
               ((f"{chi2:.2f}", str(dof), _p_cell(p), f"{w:.2f}", _pair(limits, digits=2)),))]
@@ -555,21 +602,25 @@ def goodness_of_fit(df: pd.DataFrame, variable: str, expected, *, p_value: str =
                      + (" and at least one is below 1" if tiny else "")
                      + ". The χ² distribution is then a poor approximation: choose the simulated "
                      "p-value.")
+    if limits is None:
+        notes.append("Cohen’s w has no interval: χ² is smaller than chance alone would make it in 39 of 40 "
+                     "samples of the expected distribution.")
     missing = len(df) - n
     if missing:
         notes.append(f"Left out because {variable} is missing: n = {missing}.")
     return StructuredResult(
         "goodness_of_fit", f"Goodness of fit: {variable}",
         {"n_total": int(len(df)), "n_used": n, "n_missing": missing},
-        {"variable": variable, "expected": read_expected(expected), "p_value": p_value,
-         "categories": list(names[code] for code in shares), "observed": [int(c) for c in counts],
+        {"variable": variable, "expected": json.loads(settled_expected(expected)),
+         "p_value": p_value,
+         "codes": list(shares), "categories": [names[code] for code in shares],
+         "observed": [int(c) for c in counts],
          "expected_counts": [float(x) for x in wanted], "level": LEVEL, "p_method": p_method,
          **({"seed": SEED, "resamples": MONTE_CARLO} if p_value == "monte_carlo" else {})},
         tuple(quantities), warnings=tuple(notes), tables=tuple(tables), provenance=_provenance())
 
 
 # ------------------------------------------------------------------- in words
-SIDES = {"two-sided": "two-sided", "greater": "one-sided (greater)", "less": "one-sided (less)"}
 NOT_SHOWN = ("The test is not significant at .05. This does not show that there is no difference: the "
              "interval says which differences the data allow.")
 
@@ -586,7 +637,7 @@ def sentences(result) -> list[str]:
                  f"have “{name}”."]
         gap = q("difference")
         if gap is not None:
-            found.append(f"Exact binomial test, {SIDES[i['alternative']]}, against "
+            found.append(f"Exact binomial test, {SIDED[i['alternative']]}, against "
                          f"{_number(i['reference'])}%: {apa_p_value(gap.p)}. Difference = "
                          f"{gap.value:.1f} percentage points, {interval(gap)}.")
             found.append(NOT_SHOWN if gap.p >= 0.05 else
@@ -599,28 +650,29 @@ def sentences(result) -> list[str]:
         test = q("z") if i["test"] == "z" else gap
         said = f"z = {test.value:.2f}, " if i["test"] == "z" else ""
         kind = "z test" if i["test"] == "z" else "Fisher’s exact test"
-        return [f"“{name}”: {a.value:.1f}% in {first} and {b.value:.1f}% in {second}. Difference = "
-                f"{gap.value:.1f} percentage points, {interval(gap)}.",
-                f"{kind}, {SIDES[i['alternative']]}: {said}{apa_p_value(test.p)}.",
-                NOT_SHOWN if test.p >= 0.05 else
-                f"At the .05 level “{name}” is {'more' if gap.value > 0 else 'less'} frequent in "
-                f"{first} than in {second}. This does not show why."]
+        # A sentence that ends with a name of the researcher's stands alone.
+        return [f"“{name}”: {a.value:.1f}% in {first} and {b.value:.1f}% in {second}.",
+                f"Difference = {gap.value:.1f} percentage points, {interval(gap)}.",
+                f"{kind}, {SIDED[i['alternative']]}: {said}{apa_p_value(test.p)}.",
+                *([NOT_SHOWN] if test.p >= 0.05 else [
+                    f"At the .05 level “{name}” is {'more' if gap.value > 0 else 'less'} frequent in "
+                    f"{first} than in {second}.", "This does not show why."])]
     if result.method_id == "mcnemar":
         name, change = i["category_name"], q("change")
         found = [f"“{name}”: {q('before').value:.1f}% in {i['before']} and {q('after').value:.1f}% in "
-                 f"{i['after']} for the same {q('n').value} people. Change = {change.value:.1f} "
-                 f"percentage points, {interval(change)}.",
+                 f"{i['after']} for the same {q('n').value} people.",
+                 f"Change = {change.value:.1f} percentage points, {interval(change)}.",
                  f"Changed to “{name}”: n = {q('gained').value}; changed from it: n = "
                  f"{q('lost').value}."]
         if change.p is None:
             return [*found, "Nobody changed, so there is nothing to test."]
         chi2 = q("chi2")
-        found.append(f"McNemar’s test ({i['p_method']}): "
+        found.append(f"McNemar’s test ({MCNEMAR[i['test']]}), {SIDED[i['alternative']]}: "
                      + (f"χ²(1) = {chi2.value:.2f}, " if chi2 is not None else "")
                      + f"{apa_p_value(change.p)}.")
         found.append(NOT_SHOWN if change.p >= 0.05 else
-                     f"At the .05 level “{name}” became {'more' if change.value > 0 else 'less'} "
-                     "frequent. A change alone does not show what caused it.")
+                     f"At the .05 level the share of “{name}” {'rose' if change.value > 0 else 'fell'}. "
+                     "A change alone does not show what caused it.")
         return found
     chi2, w = q("chi2"), q("w")
     around = f", 95% CI {_pair((w.ci_low, w.ci_high), digits=2)}" if w.has_ci else ""

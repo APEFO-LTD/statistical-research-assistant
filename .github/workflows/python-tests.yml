@@ -19,12 +19,15 @@ jobs:
         with:
           python-version: "3.12.16"
           cache: pip
-      - name: Install local OCR engine and ENG/LAV/RUS language data
+      - name: Install local OCR engine and ENG/LAV/RUS language data, and base R
+        # R runs the scripts of the export bundle (tests/test_essential_r.py,
+        # tests/test_stage37_export.py); without it those tests are skipped.
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q tesseract-ocr tesseract-ocr-eng tesseract-ocr-lav tesseract-ocr-rus
+          sudo apt-get install -y -q tesseract-ocr tesseract-ocr-eng tesseract-ocr-lav tesseract-ocr-rus r-base-core
           tesseract --version
           tesseract --list-langs
+          Rscript --version
       - name: Install dependencies
         # The development lock adds the test-only oracle pingouin (Stage 37);
         # the pruned-runtime job below keeps the runtime lock alone.

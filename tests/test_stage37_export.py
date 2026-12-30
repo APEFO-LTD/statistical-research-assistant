@@ -859,7 +859,8 @@ class ResultsAndBundleTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which("Rscript"), "R is not installed here")
     def test_the_r_unprotect_is_the_program_s_restore(self):
         """The R scripts undo the CSV protection exactly as csv_safety.restore."""
-        header = eb.R_HEADER.format(title="t", version="v", number=1, script="s", csv='"x"')
+        header = eb.R_HEADER.format(title="t", version="v", number=1, script="s", csv='"x"',
+                                    product="p", product_long="q")
         function = header[header.index("unprotect <-"):header.index("names(d) <-")]
         generator = random.Random(67)
         alphabet = "'=+-@\t\r\nab ,;\"\uff1d\uff0b\uff0d\uff20Ж"

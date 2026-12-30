@@ -409,8 +409,9 @@ def r_syntax(number: int, entry, df: pd.DataFrame, csv_name: str, version: str
                              csv=_r_string(f"data/{csv_name}"))
     var = lambda name: f"num({_r_string(name)})"  # noqa: E731
     text = lambda name: f"txt({_r_string(name)})"  # noqa: E731
-    used = [roles.get(k) for k in ("x", "y", "outcome", "group") if roles.get(k)] + \
-        list(roles.get("predictors") or [])
+    used = [roles.get(k) for k in ("x", "y", "outcome", "group", "variable", "before", "after")
+            if roles.get(k)] + [name for k in ("predictors", "ys", "controls")
+                                for name in roles.get(k) or []]
     if any(str(name) not in df.columns for name in used):
         return None, "a variable of this result is not in the dataset", {}
     if method == "correlation" and options.get("method") == "pearson":
@@ -469,6 +470,12 @@ def r_syntax(number: int, entry, df: pd.DataFrame, csv_name: str, version: str
         expected = {"F": result.statistic, "df1": result.df1, "df2": result.df2,
                     "p": result.p_value}
         return header + body, "", expected
+    from essential_r import script
+
+    found = script(method, roles, options, result, string=_r_string,
+                   levels=lambda column, codes: _levels_literal(df, column, codes))
+    if found is not None:                   # one sample, shares, McNemar, partial r (docs D55)
+        return header + found[0], "", found[1]
     return None, "no verified syntax for this method in this version", {}
 
 

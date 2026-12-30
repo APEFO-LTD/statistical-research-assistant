@@ -27,6 +27,9 @@ NOTE = ("Note. Bars are percentages of the respondents in the base; lines are in
 GROUPS_NOTE = ("Note. Points are percentages of the respondents of each group; lines are "
                "individual 95% intervals (Wilson). The groups are described side by side; "
                "differences between them were not tested.")
+# When the groups were compared (docs D55).
+TESTED_NOTE = ("Note. Points are percentages of the respondents of each group; lines are individual "
+               "95% intervals (Wilson). The tests of the differences are in the tables.")
 # Told apart by their marks too, not by colour alone.
 GROUPS = (("#1F5FAD", "o"), ("#B45309", "s"), ("#2F7D4F", "^"), ("#7A3E9D", "D"),
           ("#A11B3A", "v"), ("#4B5563", "P"))
@@ -123,7 +126,8 @@ def _groups_chart(result, groups: list[str]) -> bytes:
             ax.spines[side].set_visible(False)
         ax.legend(loc="lower left", ncols=min(3, len(groups)), frameon=False, fontsize=9,
                   bbox_to_anchor=(0, 1), borderaxespad=0.2)
-        fig.text(0.02, 0.08 / height, textwrap.fill(GROUPS_NOTE, width=112), fontsize=8.5,
+        note = GROUPS_NOTE if result.inputs.get("compare", "none") == "none" else TESTED_NOTE
+        fig.text(0.02, 0.08 / height, textwrap.fill(note, width=112), fontsize=8.5,
                  va="bottom", color="#333333")
         buffer = BytesIO()
         savefig(fig, buffer, format="png", dpi=115, metadata={"Software": None})

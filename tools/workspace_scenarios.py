@@ -40,6 +40,7 @@ SCENARIOS = (
     "questionnaire-file-save", "questionnaire-file-open", "questionnaire-file-confirm",
     "requirements", "requirements-documents", "requirements-conflicts", "requirements-report",
     "requirements-applied", "requirements-list",
+    "known-value", "expected-shares", "control-variables", "changed-share",
 )
 
 
@@ -240,6 +241,9 @@ async def apply(app, name: str) -> None:
         app.navigate("data")
         if name == "data-export":
             app.pages["data"]._set_view("data-view-export")
+        return
+    if name in {"known-value", "expected-shares", "control-variables", "changed-share"}:
+        await essential(app, name)
         return
     if name in {"data", "guided", "results", "catalog", "form", "reports", "results-checks"}:
         await app.load_sample("sample_scale.csv")
@@ -492,6 +496,37 @@ async def classic(page, name: str) -> None:
                 if "Compare groups" in str(text):
                     button.on_click(None)
         page.update()
+
+
+async def essential(app, name: str) -> None:
+    """The essential methods (docs D55) on the Handbook's fictional study."""
+    import json
+
+    await app.load_sample("handbook_study.csv")
+    for info in list(app.session.variables.values()):
+        app.session.confirm_level(info.name, info.suggested)
+    page = app.pages["analyze"]
+    if name == "expected-shares":
+        page.mode = "all"
+        page._open_method("goodness_of_fit")
+        page.form_roles = {"variable": "faculty"}
+        page.form_options["expected"] = json.dumps({"kind": "share", "values": {
+            "Business": "40", "Engineering": "30", "Social sciences": "25"}})
+        app.navigate("analyze")
+        return
+    goal, selection, typed = {
+        "known-value": ("known", {"variable": "exam_2"}, {"reference": "57.5"}),
+        "control-variables": ("relate", {"x": "exam_2", "y": ["exam_1", "sleep_hours"],
+                                         "controls": ["study_hours"]}, {}),
+        "changed-share": ("change", {"measures": ["works", "passed_first_try"]}, {"category": "1"}),
+    }[name]
+    page._set_goal(goal)
+    page.selection, page.typed = selection, typed
+    app.navigate("analyze")
+    if name != "changed-share":
+        return
+    page._confirm("same_people", True)
+    await page._run_guided()
 
 
 def serve(scenario: str, port: int, language: str, theme: str) -> None:

@@ -99,6 +99,42 @@ def _steps():
         ("ancova", lambda: runs.run_ancova(_sample("sample_ancova.csv"), "wellbeing", "group",
                                            ["baseline_score"], "ancova", True)),
         ("multiple_response", _several_answers),
+        *_essential(runs, regression, lambda: _sample("sample_categorical.csv")),
+    )
+
+
+def _essential(runs, regression, categorical):
+    """The essential methods of docs D55; the simulations with their seeds."""
+    from data_loader import load_dataset_with_report
+
+    def volunteers():
+        return load_dataset_with_report(EXAMPLES / "sample_volunteering.sav")
+
+    def one_sample(method):
+        return lambda: runs.run_one_sample(regression(), "stress_score", method=method,
+                                           reference=30, scale="scale", confirmed=True)
+
+    def by_age():
+        frame, report = volunteers()
+        news = next(d for d in report.response_sets if d.name == "news")
+        return runs.run_multiple_response(frame, news, group="age_group", confirmed=True,
+                                          compare="permutation")
+
+    return (
+        *((f"one_sample_{method}", one_sample(method)) for method in ("t", "wilcoxon", "sign")),
+        ("one_proportion", lambda: runs.run_one_proportion(
+            categorical(), "outcome", "Improved", reference=50, confirmed=True)),
+        ("two_proportions", lambda: runs.run_two_proportions(
+            categorical(), "group", "outcome", "Improved", confirmed=True)),
+        ("goodness_of_fit", lambda: runs.run_goodness_of_fit(
+            categorical(), "group", {"kind": "equal", "codes": sorted(set(categorical().group))},
+            p_value="monte_carlo", confirmed=True)),
+        ("mcnemar", lambda: runs.run_mcnemar(volunteers()[0], "news_tv", "news_social", "1",
+                                             same_people=True)),
+        ("partial_correlation", lambda: runs.run_partial_correlation(
+            regression(), "stress_score", ["study_hours"], ["sleep_hours"], method="spearman",
+            assumptions_confirmed=True, controls_confirmed=True)),
+        ("answers_by_group", by_age),
     )
 
 

@@ -89,6 +89,13 @@ MATRIX = (
     ("requirements_report", "requirements-report", 1440, 1200, 1, "en", "light"),
     ("requirements_applied", "requirements-applied", 1440, 1400, 1, "en", "light"),
     ("requirements_list_ru", "requirements-list", 1100, 900, 1, "ru", "light"),
+    # The essential methods (docs D55): a reference value, expected shares,
+    # control variables, and a result with a change of a share.
+    ("known_value", "known-value", 1440, 1500, 1, "en", "light"),
+    ("known_value_ru_dark", "known-value", 1100, 1700, 1, "ru", "dark"),
+    ("expected_shares_lv", "expected-shares", 1280, 900, 1.25, "lv", "light"),
+    ("control_variables", "control-variables", 1440, 1700, 1, "en", "light"),
+    ("changed_share_result", "changed-share", 1440, 1500, 1, "en", "light"),
     ("classic_home", "classic-home", 1440, 900, 1, "en", "light"),
     ("classic_groups", "classic-groups", 1440, 2200, 1, "en", "light"),
 )

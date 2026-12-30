@@ -43,6 +43,54 @@ METHOD_PROFILES: dict[str, MethodProfile] = {
          "Check who was asked and who did not answer"),
         "The percentages describe the people in the base. The answers of one person are not "
         "independent, so ordinary tests of frequencies do not apply to them."),
+    # docs D55: one sample against what is known, shares, and correlations with
+    # control variables.
+    "one_sample": MethodProfile(
+        "Compare one variable with a value that is known from elsewhere. The t test is about the "
+        "mean, the signed-rank test about symmetry around the value, the sign test about the median.",
+        ("Confirm where the reference value comes from, and that it was chosen before the data "
+         "were seen",
+         "Inspect missing values and outliers",
+         "Check that the chosen test answers the question: mean, symmetry around the value, or "
+         "median"),
+        "A difference from a reference value does not explain itself, and the comparison is only as "
+        "good as the reference."),
+    "one_proportion": MethodProfile(
+        "Estimate the share of one category, and compare it with a percentage that is known from "
+        "elsewhere, if there is one.",
+        ("Confirm the category that is counted and what a missing answer means",
+         "Confirm independent observations: one row for each person",
+         "Confirm where a reference percentage comes from"),
+        "The interval holds for a random sample; it does not correct for people who did not take "
+        "part."),
+    "goodness_of_fit": MethodProfile(
+        "Compare the observed counts of the categories with the counts expected from shares that "
+        "the researcher names.",
+        ("Confirm where the expected shares come from: not from these data",
+         "Confirm independent observations: one row for each person",
+         "Check expected cell counts and sparse tables"),
+        "The test is about the whole distribution; it does not say why a category differs."),
+    "two_proportions": MethodProfile(
+        "Compare the share of one category in two groups of different people.",
+        ("Confirm independent participants and grouping",
+         "Confirm the category that is counted and what a missing answer means",
+         "Check expected cell counts and sparse tables"),
+        "Differences do not automatically imply causal effects."),
+    "mcnemar": MethodProfile(
+        "Compare the share of a category in the same people at two times; only those who changed "
+        "say anything about a change.",
+        ("Verify subject-level matching and order of measurements",
+         "Confirm the category that is counted and what a missing answer means",
+         "Check missing pairs and unusual changes"),
+        "Within-person changes alone do not prove an intervention effect."),
+    "partial_correlation": MethodProfile(
+        "Estimate the association of two variables that remains when control variables are held "
+        "constant by linear regression.",
+        ("Name the control variables from theory before seeing results, never by p-values",
+         "Inspect linearity and outliers, also between the control variables and the others",
+         "Check that no control variable is a consequence of both variables",
+         "Check how incomplete pairs were handled"),
+        "Holding variables constant statistically is not an experiment: other causes can remain."),
     "reliability": MethodProfile(
         "Estimate internal consistency for items intended to measure the same construct.",
         ("Confirm theoretical coherence and dimensionality of items",
@@ -351,16 +399,20 @@ def build_analysis_evidence(
         elif section == "chi":
             rows.extend(filter(None, [
                 _row("χ²", getattr(result, "chi2", None), p=getattr(result, "p_value", None)),
-                _row("Cramér’s V", getattr(result, "cramers_v", None)),
+                _row("Cramér’s V", getattr(result, "cramers_v", None),
+                     low=getattr(result, "effect_low", None),
+                     high=getattr(result, "effect_high", None)),
             ]))
         elif section in {"groups", "paired"}:
-            # In these modules the CI belongs to a mean difference, NOT to
-            # Cohen's d or an unrelated rank effect.
+            # ci_low and ci_high belong to a mean difference, NOT to Cohen's d
+            # or an unrelated rank effect; an effect size has its own (D55).
             rows.extend(filter(None, [
                 _row("Test statistic", getattr(result, "statistic", None),
                      p=getattr(result, "p_value", None)),
                 _row(str(getattr(result, "effect_name", "Effect size")),
-                     getattr(result, "effect_size", None)),
+                     getattr(result, "effect_size", None),
+                     low=getattr(result, "effect_low", None),
+                     high=getattr(result, "effect_high", None)),
                 _row("Mean difference" if section == "groups" else "Mean change",
                      getattr(result, "mean_difference", None) if section == "groups"
                      else getattr(result, "mean_change", None),
@@ -373,7 +425,9 @@ def build_analysis_evidence(
                      p=getattr(result, "p_primary", None) if section == "repeated"
                      else getattr(result, "p_value", None)),
                 _row(str(getattr(result, "effect_name", "Effect size")),
-                     getattr(result, "effect_size", None)),
+                     getattr(result, "effect_size", None),
+                     low=getattr(result, "effect_low", None),
+                     high=getattr(result, "effect_high", None)),
             ]))
         elif section == "regression":
             rows.extend(filter(None, [

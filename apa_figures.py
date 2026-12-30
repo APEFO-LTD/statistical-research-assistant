@@ -54,6 +54,15 @@ SECTION_NOTES = {
     "multiple_response": "Note. Bars are percentages of the respondents in the base; lines are "
                          "individual 95% intervals (Wilson). One person can select several "
                          "answers, so the bars can add up to more than 100%.",
+    "one_sample": "Note. Bars show how many people have each value. The dashed line is the "
+                  "reference value; the point is the estimate with its 95% interval.",
+    "one_proportion": "Note. Bars are percentages; lines are individual 95% intervals (Wilson).",
+    "two_proportions": "Note. Bars are percentages; lines are individual 95% intervals (Wilson).",
+    "mcnemar": "Note. Bars are percentages; lines are individual 95% intervals (Wilson).",
+    "goodness_of_fit": "Note. Bars are observed percentages with individual 95% intervals (Wilson); "
+                       "diamonds are the expected percentages.",
+    "partial_correlation": "Note. Correlations with control variables held constant. A partial "
+                           "correlation does not show a cause.",
     "reliability": "Note. Error bars apply only to the full-scale Cronbach alpha. "
                    "Item-deletion estimates have no displayed confidence intervals. "
                    "Reliability does not establish construct validity.",

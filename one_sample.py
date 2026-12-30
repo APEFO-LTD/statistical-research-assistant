@@ -42,6 +42,8 @@ stats = OnFirstUse("scipy.stats")
 
 METHODS = ("t", "wilcoxon", "sign")
 ALTERNATIVES = ("two-sided", "greater", "less")
+# How a side is called in a text; "greater" alone says too little.
+SIDED = {"two-sided": "two-sided", "greater": "one-sided (greater)", "less": "one-sided (less)"}
 LEVEL = 0.95
 EXACT_RANKS = 400                   # 2 · 400 · 401 / 2 steps of the exact distribution
 WALSH = 5000                        # 12.5 million averages of two values
@@ -206,11 +208,11 @@ def _t(values, variable, reference, alternative) -> dict:
     half = float(stats.t.ppf(0.5 + LEVEL / 2, df)) * error
     d, d_limits = difference / sd, standardized_one(difference, sd, n)
     around = (difference - half, difference + half)
-    p_method = f"one-sample Student t test, {alternative}, df = {df}"
+    p_method = f"one-sample Student t test, {SIDED[alternative]}, df = {df}"
     quantities = [
         *_described(values),
         Quantity("reference", "Reference value", reference),
-        Quantity("difference", "Mean difference from the reference value", difference,
+        Quantity("difference", "Difference from the reference value", difference,
                  ci_low=around[0], ci_high=around[1], ci_level=LEVEL,
                  ci_method="t distribution, df = n - 1"),
         Quantity("t", "t", t, p=p, p_method=p_method),
@@ -220,15 +222,15 @@ def _t(values, variable, reference, alternative) -> dict:
                  ci_method="non-central t distribution")]
     tables = [
         Table(f"{variable} against the reference value",
-              ("n", "M", "SD", "Reference value", "Mean difference", "95% CI"),
+              ("n", "M", "SD", "Reference value", "Difference", "95% CI"),
               ((str(n), f"{mean:.2f}", f"{sd:.2f}", _plain(reference), f"{difference:.2f}",
                 _interval(around)),)),
         Table("One-sample t test", ("t", "df", "p", "Cohen’s d", "95% CI of d"),
               ((f"{t:.2f}", str(df), _p_cell(p), f"{d:.2f}", _interval(d_limits)),))]
     notes = ["The test is about the mean. It assumes independent observations; with few values it "
              "also needs a distribution without strong skew or outliers.",
-             "Cohen’s d is the mean difference divided by the SD of the sample; its interval "
-             "assumes a normal distribution."]
+             "Cohen’s d is the difference divided by the SD of the sample; its interval assumes a "
+             "normal distribution."]
     if n < 30:
         notes.append(f"Small sample (n = {n}): look at the distribution before trusting the "
                      "interval and the p-value.")
@@ -247,9 +249,10 @@ def _wilcoxon(values, variable, reference, alternative) -> dict:
     total = n * (n + 1) / 2
     r, r_limits = 2 * plus / total - 1, rank_biserial_paired(used)
     exact = how == "exact"
-    p_method = (f"Wilcoxon signed-rank test, {alternative}, exact distribution of the observed ranks"
+    side = SIDED[alternative]
+    p_method = (f"Wilcoxon signed-rank test, {side}, exact distribution of the observed ranks"
                 if exact else
-                f"Wilcoxon signed-rank test, {alternative}, normal approximation corrected for ties")
+                f"Wilcoxon signed-rank test, {side}, normal approximation corrected for ties")
     centre, around = (pseudomedian(values) if len(values) <= WALSH else (None, None))
     middle = Quantity("pseudomedian", "Hodges–Lehmann pseudomedian", centre,
                       ci_low=around and around[0], ci_high=around and around[1],
@@ -296,7 +299,7 @@ def _sign(values, variable, reference, alternative) -> dict:
         raise ValueError("The sign test needs at least five values that differ from the reference "
                          f"value; {variable} has {n}.")
     p = float(stats.binomtest(above, n, 0.5, alternative=alternative).pvalue)
-    p_method = f"exact binomial test, {alternative}"
+    p_method = f"exact binomial test, {SIDED[alternative]}"
     limits, around = clopper_pearson(above, n), median_interval(values)
     quantities = [
         *(q if q.key != "median" else Quantity(
@@ -346,7 +349,8 @@ def sentences(result) -> list[str]:
             f"{side} one-sample t test compared the mean of {name} (n = {q('n').value}, M = "
             f"{q('mean').value:.2f}, SD = {q('sd').value:.2f}) with the reference value {reference}: "
             f"t({q('df').value}) = {test.value:.2f}, {apa_p_value(test.p)}.",
-            f"Mean difference = {q('difference').value:.2f}{limits(q('difference'))}; Cohen’s d = "
+            f"Difference (M − {reference}) = {q('difference').value:.2f}"
+            f"{limits(q('difference'))}; Cohen’s d = "
             f"{q('d').value:.2f}{limits(q('d'))}."]
         thing, sign = "mean", q("difference").value
     elif i["method"] == "wilcoxon":

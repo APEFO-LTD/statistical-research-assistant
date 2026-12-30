@@ -1,5 +1,6 @@
 """Short companion summaries for paired tests (APA report stays separate)."""
 
+import effect_intervals
 from correlation_reporting import apa_p_value
 from reliability_reporting import apa_coefficient
 
@@ -9,14 +10,16 @@ def paired_main_result(result) -> str:
         return (
             f"Paired t-test | t({result.df:.0f}) = {result.statistic:.2f}\n"
             f"{apa_p_value(result.p_value)}  |  Cohen’s dz = "
-            f"{result.effect_size:.2f}  |  N = {result.n_complete}\n"
+            f"{result.effect_size:.2f}{effect_intervals.text(result, '{:.2f}'.format)}"
+            f"  |  N = {result.n_complete}\n"
             f"95% CI for mean change "
             f"[{result.ci_low:.2f}, {result.ci_high:.2f}]"
         )
     return (
         f"Wilcoxon signed-rank | W = {result.statistic:.2f}\n"
         f"{apa_p_value(result.p_value)}  |  Matched-pairs rank-biserial "
-        f"r = {apa_coefficient(result.effect_size)}  |  "
+        f"r = {apa_coefficient(result.effect_size)}"
+        f"{effect_intervals.text(result, apa_coefficient)}  |  "
         f"N = {result.n_complete}"
     )
 

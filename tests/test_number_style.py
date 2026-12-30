@@ -58,6 +58,7 @@ LEVELS = {**{name: "scale" for name in (*SCALES, "age", "sleep_hours", "study_ho
           **{name: "nominal" for name in ("faculty", "course_format", "works",
                                           "passed_first_try")}}
 PATH = {"x": "study_hours", "y": "exam_2"}
+EQUAL_FACULTIES = '{"kind": "equal", "codes": ["Business", "Engineering", "Social sciences"]}'
 QUICK = {"resamples": "1000"}
 # One job for each method, and the variants whose texts differ.
 JOBS = (
@@ -100,6 +101,27 @@ JOBS = (
          "applies", "What applies to you?", columns=("works", "passed_first_try"),
          answers=(Answer("1", "I work", "works"), Answer("2", "I passed", "passed_first_try")),
      ).to_json()}),
+    # The essential methods of docs D55, and what they added to two others.
+    ("multiple_response", {"items": ["works", "passed_first_try"], "group": "faculty"},
+     {"set": ResponseSet(
+         "applies", "What applies to you?", columns=("works", "passed_first_try"),
+         answers=(Answer("1", "I work", "works"), Answer("2", "I passed", "passed_first_try")),
+     ).to_json(), "compare": "asymptotic"}),
+    ("correlation_table", {"items": SCALES}, {"missing": "listwise"}),
+    ("one_sample", {"variable": "exam_2"}, {"method": "t", "reference": "57.5"}),
+    ("one_sample", {"variable": "exam_2"},
+     {"method": "wilcoxon", "reference": "57.5", "alternative": "greater"}),
+    ("one_sample", {"variable": "stress_1"}, {"method": "sign", "reference": "3"}),
+    ("one_proportion", {"variable": "works"}, {"category": "1", "reference": "37.5"}),
+    ("goodness_of_fit", {"variable": "faculty"}, {"expected": EQUAL_FACULTIES}),
+    ("two_proportions", {"outcome": "passed_first_try", "group": "course_format"},
+     {"category": "1"}),
+    ("mcnemar", {"before": "works", "after": "passed_first_try"},
+     {"category": "1", "test": "corrected"}),
+    ("partial_correlation", {"x": "exam_2", "ys": ["stress"], "controls": ["study_hours"]},
+     {"method": "pearson"}),
+    ("partial_correlation", {"x": "exam_2", "ys": ["stress", "engagement"],
+                             "controls": ["study_hours", "age"]}, {"method": "spearman"}),
 )
 
 

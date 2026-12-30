@@ -556,6 +556,8 @@ class EngineSourceTests(unittest.TestCase):
         correlation_matrix_charts descriptive_charts factor_charts group_comparison_charts
         logistic_charts omega_charts omnibus_charts paired_charts process_charts
         regression_charts reliability_charts repeated_charts
+        effect_intervals one_sample categorical_tests partial_correlation response_tests
+        essential_charts
     """.split()
     # Where a text stands (a function, "=" and a name it is given to, "()" and
     # the call it is given to) and why no report has it.
@@ -566,7 +568,7 @@ class EngineSourceTests(unittest.TestCase):
         "_style", "running_text", "=title_paragraph", "()fig.savefig",
         # what the program says before a method runs: advice, refusals, choices
         "recommend_method", "recommend_group_test", "recommend_omnibus_test",
-        "recommend_paired_test", "=CONSTRUCT_MESSAGE", "=LINEAR_MODEL_MESSAGE",
+        "recommend_paired_test", "=CONFIRM_INDEPENDENT", "=CONSTRUCT_MESSAGE", "=LINEAR_MODEL_MESSAGE",
         "=TOTALS_MESSAGE", "=MAGNITUDE_RULES", "item_response_problems",
         "confirmed_reverse_keys", "_check_inputs",
         # how a saved number was obtained: kept in the project, not in a report

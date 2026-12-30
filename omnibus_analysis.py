@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from effect_intervals import eta_squared, with_interval
 from variable_rules import looks_like_identifier
 
 
@@ -29,6 +30,12 @@ class OmnibusResult:
     warnings: list[str]
     # Stage 36: the chi-square p of H when a permutation p is primary.
     p_asymptotic: float | None = None
+    # The 95 % interval of the effect size and what it assumes (docs D55); the
+    # sentence is one of the warnings too. None and a reason where it has none.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
+    effect_before: str = ""         # the sentence of earlier versions that it replaces
 
 
 def recommend_omnibus_test(scale: str, independent: bool) -> str:
@@ -217,7 +224,7 @@ def analyze_omnibus(
             "not be too small."
         )
 
-    return OmnibusResult(
+    found = OmnibusResult(
         group_name=group_name,
         outcome_name=outcome_name,
         method=method,
@@ -235,3 +242,6 @@ def analyze_omnibus(
         warnings=warnings,
         p_asymptotic=p_asymptotic,
     )
+    if method == "anova":
+        return with_interval(found, eta_squared(statistic, df1, df2, n), "eta2")
+    return with_interval(found, None, "", "eta2_welch" if method == "welch" else "rank_eta2")
