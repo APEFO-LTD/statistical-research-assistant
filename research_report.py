@@ -1068,13 +1068,33 @@ def method_label(method: str, options: dict | None = None, result=None) -> str:
     return method_title(method, options or {})
 
 
+def option_value(language: str, option, value, numbers: NumberStyle = PROGRAM) -> str:
+    """What was chosen for an option of a method, in words: the name of a
+    choice, a number, the reference category of each variable, or what was
+    expected of each category. A category or a variable of the researcher's
+    keeps its name. Empty when nothing was given."""
+    from workspace_methods import read_references
+    from workspace_text import label
+
+    if value in (None, ""):
+        return ""
+    if option.kind == "expected":
+        return _expected(language, value, numbers)
+    if option.kind == "references":
+        return "; ".join(f"{name} = {code}" for name, code in read_references(value).items())
+    if option.kind == "number":
+        return numbers(str(value))
+    choices = dict(option.choices)
+    return label(language, choices[value]) if value in choices else str(value)
+
+
 def calculation(language: str, method: str, options: dict | None, *, label_en: str = "",
                 tests: int | None = None, correction: str = "",
                 numbers: NumberStyle = PROGRAM) -> str:
     """The method and its options as the report writes them: the test, the
     number of tests and the correction of a batch (the engine's own values),
     then the other options, in the report's language."""
-    from workspace_methods import METHODS, read_references, relevant_options
+    from workspace_methods import METHODS, relevant_options
     from workspace_text import label
 
     from research_workflow import METHOD_ALIASES
@@ -1102,21 +1122,16 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
                                   adjust=label(language, choices.get(adjust, adjust))))
         elif option.key == "spearman_p" and options.get("method") != "spearman":
             continue       # review R6: it has no effect on a Pearson or Kendall run
-        elif option.kind == "expected":
-            parts.append(f"{label(language, option.label)}: "
-                         f"{_expected(language, options.get(option.key), numbers)}")
-        elif option.kind == "references":
-            named = read_references(options.get(option.key))
-            if named:
-                parts.append(f"{label(language, option.label)}: " + "; ".join(
-                    f"{name} = {code}" for name, code in named.items()))
+        elif option.kind in ("expected", "references"):
+            value = option_value(language, option, options.get(option.key), numbers)
+            if value or option.kind == "expected":
+                parts.append(f"{label(language, option.label)}: {value or '—'}")
         elif option.key not in _TITLE_OPTIONS and option.key in options:
             value = str(options[option.key])
             nothing = value == "none" and (option.needs or option.key == "compare")
             if value and not nothing:                                  # nothing was compared
-                parts.append(f"{label(language, option.label)} = " + (
-                    numbers(value) if option.kind == "number" else
-                    label(language, choices.get(value, value))))
+                parts.append(f"{label(language, option.label)} = "
+                             f"{option_value(language, option, value, numbers)}")
     return "; ".join(parts)
 
 

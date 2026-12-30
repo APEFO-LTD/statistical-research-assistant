@@ -2247,6 +2247,7 @@ class ResultsPage:
         """What the numbers rest on (Issue #32): the dataset version, complete
         cases, how each variable was coded, the method's options and who
         confirmed what. Nothing here is estimated or invented."""
+        from research_report import option_value
         from workspace_methods import METHODS
 
         ui, run, facts = self.app.ui, entry.run, entry.provenance or {}
@@ -2279,10 +2280,14 @@ class ResultsPage:
                 f"{k} = {v}" for k, v in run.inputs.items() if v not in (None, "", []))))
         spec = METHODS.get(entry.method) if entry.method else None
         if spec is not None:
+            # As the report writes them; "—": it was not given. The definition
+            # of a question with several answers has lines of its own below.
+            chosen, numbers = entry.options or {}, NumberStyle(self.app.session.notation)
             options = "; ".join(
-                f"{engine_label(ui.language, o.label)} = "
-                f"{engine_label(ui.language, dict(o.choices).get((entry.options or {}).get(o.key, o.default), ''))}"
-                for o in spec.options)
+                f"{engine_label(ui.language, o.label)}{': ' if o.kind in ('expected', 'references') else ' = '}"
+                f"{option_value(ui.language, o, chosen.get(o.key, o.default), numbers) or '—'}"
+                for o in (relevant_options(spec, entry.roles, chosen) if entry.roles else spec.options)
+                if o.key != ANSWERS_SET)
             rows.append(wc.labeled(ui, ui.t("prov.method"), engine_label(ui.language, spec.title)
                                    + (f" · {options}" if options else "")))
             if (entry.options or {}).get(ANSWERS_SET):

@@ -52,6 +52,7 @@ from test_number_style import (  # noqa: E402
 from test_result_language import LANGUAGES, NAMES, english_in, latin_in, wording  # noqa: E402
 from workspace_components import label_of  # noqa: E402
 from workspace_harness import Workspace  # noqa: E402
+import workspace_methods as wm  # noqa: E402
 from workspace_methods import METHODS, default_options, required_confirmations  # noqa: E402
 from workspace_state import ResearchSession  # noqa: E402
 from workspace_text import label as engine_label, t  # noqa: E402
@@ -327,6 +328,37 @@ class PageTests(ScreenCase):
         task.title = named["en"]
         ws.app.set_language("lv")
         self.assertEqual(session.task_name(task), named["en"], "not known to be the program's")
+
+    def test_the_provenance_names_everything_that_was_chosen(self):
+        """docs D55: an event, a reference category and a typed value have no
+        list of choices, and the page left them empty ("Reference categories = ;")."""
+        chosen = ("one_sample", "one_proportion", "two_proportions", "goodness_of_fit", "mcnemar",
+                  "partial_correlation", "logistic_model", "factorial", "correlation_table",
+                  "multiple_response", "paired", "linear_model")
+        ws = self.workspace("ru", chosen)
+        seen = set()
+        for entry in ws.app.session.results:
+            self.show(ws, entry, "provenance")
+            shown = next(text for text in texts(ws, ws.find("result-provenance"))
+                         if text.startswith(engine_label("ru", METHODS[entry.method].title)))
+            with self.subTest(entry.method):
+                self.assertNotRegex(shown, r"[=:] *(;|$)")
+                seen.add(entry.method)
+                for name, code in wm.read_references((entry.options or {}).get("references")).items():
+                    self.assertIn(f"{name} = {code}", shown)
+                for key in ("event", "category", "squares"):
+                    option = next((o for o in METHODS[entry.method].options if o.key == key), None)
+                    if option and entry.options.get(key):
+                        value = dict(option.choices).get(entry.options[key], entry.options[key])
+                        self.assertIn(f"{engine_label('ru', option.label)} = {engine_label('ru', value)}", shown)
+        self.assertEqual(seen, set(chosen))
+
+    def test_a_category_of_the_data_is_no_word_of_the_program(self):
+        event = next(o for o in METHODS["logistic_model"].options if o.key == "event")
+        centre = next(o for o in METHODS["logistic_model"].options if o.key == "center")
+        self.assertEqual(rr.option_value("lv", event, "Yes"), "Yes", "a category of the researcher's")
+        self.assertEqual(rr.option_value("lv", centre, "yes"), "Jā")
+        self.assertIn("= Yes", rr.calculation("lv", "logistic_model", {"event": "Yes"}))
 
     def test_methods_and_confirmations_are_in_the_language_of_the_page(self):
         ws = self.workspace("lv", ("paired",))
