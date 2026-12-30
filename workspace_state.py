@@ -471,9 +471,34 @@ class ResearchSession:
         name = self.source_name or "Dataset"
         # Before the "dataset" event: the project stores them with this version.
         self.pending_transformations.extend(dict(record) for record in records)
-        # No source file to read it again from, as for any prepared table.
+        # No source file to read it again from, as for any prepared table; the
+        # questionnaire that its answers come from stays known (docs D56C).
         self.set_dataset(frame, name if name.endswith("(prepared)") else f"{name} (prepared)",
-                         origin="prepared")
+                         origin="prepared", survey_id=self.dataset_survey_id)
+
+    def rows_gone(self, survey, numbers, kind: str = "withdrawn") -> None:
+        """Responses that were taken back leave the table on screen, in a
+        session without a project; the results that used it are marked (docs
+        D56C). With a project everything is read from it again."""
+        from survey_storage import number_column
+
+        column, before = number_column(survey), self.df
+        if before is None or self.dataset_survey_id != survey.survey_id or column not in before.columns:
+            return
+        kept = before[~before[column].isin(list(numbers))].reset_index(drop=True)
+        gone = len(before) - len(kept)
+        if not gone:
+            return
+        reason = f"{'withdrawn' if kind == 'withdrawn' else 'deleted'} {gone} of {len(before)} responses"
+        for entry in self.results:
+            if entry.dataset == self.source_name and entry.rows == len(before):
+                entry.stale_reasons = (*entry.stale_reasons, reason)
+                entry.charts, entry.run = None, replace(entry.run, png=None, draw=None)      # they can show one person
+        self.df, self._digest = (kept if len(kept) else None), None
+        if not len(kept):
+            self.source_name, self.dataset_origin, self.dataset_survey_id, self.variables, self.response_sets = "", "", None, {}, []
+        self.notify("dataset")
+        self.notify("results")
 
     def add_derived_column(self, frame: pd.DataFrame, column: str, level: str,
                            record: dict) -> None:

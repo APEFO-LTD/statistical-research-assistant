@@ -48,7 +48,7 @@ QUESTIONS = [{"key": "town", "kind": "single_choice", "prompt": "Where do you li
              *({"key": f"calm_{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": AGREE, "missing_options": {"DK": "I do not know"}} for n in (1, 2, 3)),
              {"key": "media", "kind": "multiple_choice", "prompt": "What do you read?", "options": ["Books", "Newspapers", "Nothing"]},
              {"key": "street", "kind": "short_text", "prompt": "In which street?"}, {"key": "work", "kind": "long_text", "prompt": "What do you do?"}]
-LEVELS = {"town": ("nominal", "data"), "age": ("quantitative", "data"), **{f"calm_{n}": ("ordinal", "data") for n in (1, 2, 3)}}
+LEVELS = {"town": ("nominal", "data"), "age": ("scale", "data"), **{f"calm_{n}": ("ordinal", "data") for n in (1, 2, 3)}}
 
 
 def person(r: random.Random) -> dict:
@@ -127,7 +127,7 @@ class World:
         frame = project.load_frame(dataset)
         run = runs.run_groups(frame[frame["town"].isin(["Rīga", "Liepāja"])], "town", "age", "welch", "scale", True, True)
         return project.record_run(run, method="groups", dataset_id=dataset, roles={"group": "town", "outcome": "age"}, options={"method": "welch"},
-                                  confirms={"independent": True}, levels={"town": "nominal", "age": "quantitative"}).id
+                                  confirms={"independent": True}, levels={"town": "nominal", "age": "scale"}).id
 
     @staticmethod
     def quoting(project, dataset: str) -> str:
@@ -521,7 +521,7 @@ class HistoryTests(unittest.TestCase):
                 with self.assertRaises(sqlite3.IntegrityError):
                     db.execute(change)
         kinds = [entry.kind for entry in history.listed(one.root, one.survey.survey_id)]
-        self.assertEqual(kinds, ["key", "imported"])
+        self.assertEqual(kinds, ["key", "imported", "exported"])
         with self.assertRaises(ValueError):
             history.note(one.root, one.survey.survey_id, "gossip")
 

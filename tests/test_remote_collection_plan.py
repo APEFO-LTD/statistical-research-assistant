@@ -31,11 +31,18 @@ class WhatIsThereTests(unittest.TestCase):
         self.assertIn("docs/REMOTE_COLLECTION.md", online["evidence"])
 
     def test_the_program_offers_no_service(self):
-        """No server, no address to send to, nothing of the prototype."""
+        """No server, no address to send to, nothing of the prototype. The
+        one thing that listens is the preview of the researcher's own page
+        (docs D57 S4): on the loopback address, for who has its random word,
+        and it takes no answers."""
         for path in sorted(ROOT.glob("*.py")):
             source = path.read_text(encoding="utf-8")
             for word in ("http.server", "socketserver", "measurements/d56", "ThreadingHTTPServer"):
-                self.assertNotIn(word, source, path.name)
+                if path.name != "page_preview.py" or word == "measurements/d56":
+                    self.assertNotIn(word, source, path.name)
+        preview = (ROOT / "page_preview.py").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r'HTTPServer\(\(([^,]+),', preview), ['"127.0.0.1"'])
+        self.assertNotIn("do_POST", preview)
         for path in (ROOT / "respondent").iterdir():
             source = path.read_text(encoding="utf-8")
             for word in ("fetch(", "XMLHttpRequest", "http://", "https://"):

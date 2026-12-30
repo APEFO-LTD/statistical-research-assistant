@@ -25,7 +25,7 @@ from __future__ import annotations
 import asyncio
 import atexit
 import json
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -36,7 +36,7 @@ import weakref
 import decimals
 from project_store import (
     DB_NAME, Project, ProjectError, ProjectInfo, ProjectStore, RunRecord, load_verified,
-    sha256_bytes,
+    sha256_bytes, sha256_file,
 )
 from response_sets import register_from_json, register_json
 from workspace_state import LEVELS, ReportSettings, ResearchSession
@@ -199,6 +199,7 @@ class ProjectBinding:
         self.project: Project | None = None
         self.dataset_id: str | None = None
         self.unavailable: str | None = None   # why projects cannot be used here
+        self.survey_root: Path | None = None  # the questionnaires of this computer
         try:
             self.store: ProjectStore | None = ProjectStore(self.root)
         except OSError as error:
@@ -275,11 +276,39 @@ class ProjectBinding:
         self.project = project
         self.generation += 1
         self.message = ("project.recovered", "warning") if project.recovered else None
+        if self._tidy(project):
+            self.message = ("project.rows_gone", "warning")
         if keep_session:
             self._adopt_session()
         else:
             self._restore()
         return self.info()
+
+    @contextmanager
+    def put_down(self):
+        """The open project is closed while something else changes its tables,
+        and opened again: what is on screen comes from the project then."""
+        before = self.project.id if self.project is not None else None
+        if before is not None:
+            self.close()
+        try:
+            yield
+        finally:
+            if before is not None:
+                self.open(before)
+
+    def _tidy(self, project: Project) -> int:
+        """Answers that were taken back while this project was somewhere else
+        go from its tables, and codes of participants in them become numbers
+        (docs D56C). A project that cannot be looked through opens as it is."""
+        if self.survey_root is None or project.read_only:
+            return 0
+        import survey_withdrawal
+
+        try:
+            return survey_withdrawal.tidy(self.survey_root, self.root, project.path)
+        except (OSError, ValueError, sqlite3.Error, ProjectError):
+            return 0
 
     def close(self, *, clear: bool = True) -> None:
         if self.project is None:
@@ -313,6 +342,36 @@ class ProjectBinding:
         if self.project is not None and self.project.id == project_id:
             self.close()
         return self._store().set_archived(project_id, archived)
+
+    # ------------------------------------------- answers of a questionnaire
+    def surveys_of(self, dataset_ids=()) -> set[str]:
+        """The questionnaires whose answers are in these datasets, or in the
+        one on screen: also in one that was made from another."""
+        found = {self.session.dataset_survey_id} if not dataset_ids and self.session.dataset_survey_id else set()
+        if self.project is None:
+            return found
+        records = {record.id: record for record in self.project.datasets()}
+        for dataset_id in dataset_ids or [self.dataset_id]:
+            while (record := records.get(dataset_id)) is not None:
+                if record.survey_id:
+                    found.add(record.survey_id)
+                    break
+                records.pop(dataset_id)             # no way round in a circle
+                dataset_id = record.parent_id
+        return found
+
+    def note_export(self, what: str, path, rows: int = 0, dataset_ids=()) -> None:
+        """A file with these answers was written: the questionnaire remembers
+        it, so that somebody who has to replace it can find out (docs D56C)."""
+        if self.survey_root is None:
+            return
+        import survey_history
+
+        for survey_id in self.surveys_of(dataset_ids):
+            try:
+                survey_history.note(self.survey_root, survey_id, "exported", what=what, rows=int(rows), sha256=sha256_file(Path(path)))
+            except (OSError, sqlite3.Error):
+                continue                            # the file is written; the list is a help
 
     def delete(self, project_id: str) -> Path:
         """Move to the trash (``restore_deleted`` brings it back)."""

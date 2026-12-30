@@ -31,6 +31,7 @@ from pathlib import Path
 import re
 import uuid
 
+import app_identity
 from workspace_tokens import contrast_ratio
 
 FORMAT, VERSION = "sayviq-theme", 1
@@ -135,7 +136,7 @@ def _theme(name: str, light: str, dark: str, letters: dict, shape: dict, progres
 
 BUILT_IN: dict[str, dict] = {
     # The look that the page has had since D56B.
-    "default": _theme("SAYVIQ Default",
+    "default": _theme(f"{app_identity.PRODUCT} Default",
                       "#ffffff #ffffff #14181f #2a333f #556173 #ccd4df #6b7785 #163a5f #ffffff #e6edf6 #1b4b8a",
                       "#10161d #17202a #f4f7fb #dbe2ea #a7b4c3 #2c3947 #8494a6 #9cc2ee #0d1a29 #22344a #d3e6fc", {}, {}, "steps"),
     "academic": _theme("Academic",

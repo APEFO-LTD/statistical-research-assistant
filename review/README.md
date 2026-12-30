@@ -27,6 +27,8 @@ The rest:
 | `stored_cases/` | 343 more cases that the tests of the program use, with their R scripts and results |
 | `MANIFEST.json` | version, the commit of the program, versions of all software, SHA-256 of every file |
 
+**Version 1.1** (2026-12-30) differs from 1.0 in no number. The refusal of case LGT-91 says now that the predictors separate the outcome together, where it said that one of them does; and the example of students has a number for each response in place of an identifier.
+
 ## Kinds of cases
 
 *ordinary*: data as a study has them. *edge*: very small samples, ties, empty cells, everybody with the same answer. *missing*: gaps, gaps that depend on another variable, no common cases. *assumption*: unequal spreads, a typing error, an item that was not recoded, slopes that differ, whole classes instead of pupils. *numerical*: values that differ in the tenth digit, awkward units, predictors that are nearly copies, outcomes that are separated, data whose answer is known by construction.

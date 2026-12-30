@@ -44,7 +44,7 @@ import survey_collection as sc
 import survey_forms
 import survey_history as history
 import survey_keys as keys
-from survey_storage import SurveyDefinition, _database, _numbered, get_survey, list_surveys, responses_dataframe
+from survey_storage import SurveyDefinition, _database, _numbered, get_survey, list_surveys, number_column, numbers, responses_dataframe
 
 SIGNS = 16                              # of the identifier; they are the code that a participant has
 KINDS = ("withdrawn", "time_over")      # taken back; the time of keeping was over
@@ -71,6 +71,7 @@ class Found:
     of: int = 0                                         # responses in the questionnaire
     day: str = ""                                       # of one response: when it was given
     came: str = ""                                      # "file" or "here"
+    since: str = ""                                     # the day on which it came in; files written before it do not hold it
     until: str | None = None                            # the last day for taking back that this person was told
     projects: tuple[pr.Affected, ...] = ()
     bin: tuple[pr.Affected, ...] = ()
@@ -170,7 +171,7 @@ def find(root: str | Path, projects: str | Path, survey: SurveyDefinition, text:
         raise WithdrawalError("several_responses")
     (response_id, day), origin = rows[0], sc.origins(root, survey.survey_id).get(rows[0][0], {})
     told = {one.fingerprint: one.content for one in survey_forms.kept(root, survey.survey_id, "information")}.get(origin.get("information"))
-    return _found(root, projects, survey, [response_id], "withdrawn", day=str(day)[:10], came="file" if origin else "here",
+    return _found(root, projects, survey, [response_id], "withdrawn", day=str(day)[:10], came="file" if origin else "here", since=str(origin.get("imported_on") or day)[:10],
                   until=told["withdraw_until"] if told else None)
 
 
@@ -186,7 +187,7 @@ def _has(root, survey_id: str, code: str) -> bool:
         return bool(db.execute("SELECT 1 FROM responses WHERE substr(response_id, 1, ?) = ?", (SIGNS, code)).fetchone()) or Marks(db).of(code) is not None
 
 
-def _found(root, projects, survey: SurveyDefinition, responses: list[str], kind: str, **more) -> Found:
+def _found(root, projects, survey: SurveyDefinition, responses: list[str], kind: str, *, since: str = "", **more) -> Found:
     wanted = _gone(root, survey, responses)
     here = [one for folder in _folders(projects) if (one := pr.look(folder, wanted)) is not None]
     thrown = [one for folder in _bin(projects) if (one := pr.look(folder, wanted)) is not None]
@@ -194,7 +195,7 @@ def _found(root, projects, survey: SurveyDefinition, responses: list[str], kind:
         of = db.execute("SELECT COUNT(*) FROM responses").fetchone()[0]
     entries = history.listed(root, survey.survey_id)
     return Found(survey, kind, tuple(responses), tuple(sorted(row["number"] for row in wanted.rows.values())), of, projects=tuple(here), bin=tuple(thrown),
-                 exported=tuple(one for one in entries if one.kind == "exported"), copies=tuple(one.day for one in entries if one.kind == "copy_saved"), **more)
+                 since=since, exported=tuple(one for one in entries if one.kind == "exported" and one.day >= since), copies=tuple(one.day for one in entries if one.kind == "copy_saved"), **more)
 
 
 def _gone(root, survey: SurveyDefinition, responses: Iterable[str]) -> pr.Gone:
@@ -400,6 +401,22 @@ def end(root: str | Path, survey: SurveyDefinition) -> None:
 
 
 # ------------------------------------------------ what comes back from a backup
+def tidy(root: str | Path, projects: str | Path, folder: str | Path) -> int:
+    """When a project is opened: rows that were taken back while it was
+    somewhere else go, and identifiers in its tables become numbers. Gives how
+    many rows went."""
+    count = catch_up(root, projects, folder)
+    with closing(ps._connect(Path(folder) / ps.DB_NAME, read_only=True)) as db:
+        surveys = {row["survey_id"] for row in db.execute("SELECT survey_id FROM datasets") if row["survey_id"]}
+    for survey_id in surveys:
+        try:
+            survey = get_survey(root, survey_id)
+        except (OSError, ValueError, sqlite3.Error):
+            continue                                        # its codes are nowhere else: they stay in the project, and leave no export
+        pr.number_codes(Path(folder), survey_id, number_column(survey), numbers(root, survey_id))
+    return count
+
+
 def catch_up(root: str | Path, projects: str | Path, folder: str | Path) -> int:
     """A project that was restored from a backup can hold rows that were taken
     back since. They are known by their numbers, if the other rows show that
@@ -454,4 +471,4 @@ def _returned(root, folder: Path, survey: SurveyDefinition, marks: Marks, tied: 
     return found
 
 
-__all__ = ["Done", "Found", "KINDS", "Marks", "WithdrawalError", "catch_up", "code_of", "end", "everything", "find", "finish", "gone", "shown", "withdraw"]
+__all__ = ["Done", "Found", "KINDS", "Marks", "WithdrawalError", "catch_up", "code_of", "end", "everything", "find", "finish", "gone", "shown", "tidy", "withdraw"]

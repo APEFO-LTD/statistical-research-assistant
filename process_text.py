@@ -445,7 +445,7 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                         "t testiem ir).",
         "warn.bp": "{outcome} vienādojums: Breuša–Pagana p = {p} norāda uz nevienādu atlikumu "
                    "dispersiju; iespējams izmantot HC3 standartkļūdas.",
-        "warn.alone": "{outcome} vienādojums: cilvēki, kas vieni paši nosaka kādu koeficientu, jo tikai "
+        "warn.alone": "{outcome} vienādojums: cilvēki, no kuriem vien ir atkarīgs kāds koeficients, jo tikai "
                       "viņiem ir cita vērtība: {count}. Viņu atbildi vienādojums dod precīzi, "
                       "koeficients un tā bootstrap intervāls balstās uz viņiem, un Kuka attālums viņiem "
                       "nav definēts.",

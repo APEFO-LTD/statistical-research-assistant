@@ -3,7 +3,7 @@
   "survey_id": "c9cd1300d13243599755158469f1f996",
   "title": "Fictional student survey: sources and work",
   "description": "Synthetic answers; no real people.",
-  "response_id": "Random identifier, not an anonymization guarantee",
+  "response_number": "Number of the response in this questionnaire; no code that a participant knows",
   "questions": [
     {
       "key": "consent",
@@ -250,8 +250,8 @@
   ],
   "data_file": {
     "name": "sample_students.csv",
-    "sha256": "abca99911b20fed649d5b4d4509ba8deb678c3ffa5720f7724cf00d61c54412f",
-    "bytes": 21110,
+    "sha256": "2a90472890dde7c64275197af9f1d719ac1bc43a4e6f1228dbc97e3d4e7e38a2",
+    "bytes": 16946,
     "format": "csv",
     "encoding": "utf-8",
     "formula_protection": {

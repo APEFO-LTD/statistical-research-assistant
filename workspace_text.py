@@ -15,6 +15,7 @@ import re
 
 import app_identity as _identity
 from appearance_text import TEXTS as _APPEARANCE
+from care_text import TEXTS as _CARE
 from collection_text import TEXTS as _COLLECTION
 from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
 from model_text import LABELS as _MODEL_LABELS, TEXTS as _MODELS
@@ -7320,6 +7321,7 @@ def source_name(language: str, name: str) -> str:
     return name
 
 
+_RESPONSES_GONE = re.compile(r"(?P<how>withdrawn|deleted) (?P<count>\d+) of (?P<of>\d+) responses")     # project_rows.marked
 _LEVEL_CHANGE = re.compile(
     r"^measurement level of (?P<name>.+) changed \((?P<old>\S+) → (?P<new>[^)]+)\)$")
 
@@ -7331,6 +7333,8 @@ def stale_reason(language: str, reason: str) -> str:
                        ("recalculated", "differs"), ("removed from", "removed")):
         if reason.startswith(start):
             return t(language, f"project.stale.{key}")
+    if (gone := _RESPONSES_GONE.match(reason)) is not None:
+        return t(language, f"project.stale.{gone['how']}", count=gone["count"], of=gone["of"])
     match = _LEVEL_CHANGE.match(reason)
     if match is None:
         return reason
@@ -7641,6 +7645,7 @@ T.update(_MODELS)
 T.update(_COLLECTION)
 # Its look, and what participants are told (docs D57, D56C).
 T.update(_APPEARANCE)
+T.update(_CARE)
 LABELS.update(_ESSENTIAL_LABELS)
 LABELS.update(_MODEL_LABELS)
 

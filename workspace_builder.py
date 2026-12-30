@@ -223,6 +223,13 @@ class QuestionnairesPage:
                 self.about.get("project", "") not in ("", self._project()):
             self.open, self.feedback, self._form = False, None, None
 
+    def show_care(self, survey) -> None:
+        """The care of the answers of a published version (docs D56C)."""
+        self.app.navigate("questionnaires")
+        self.given_out.visit(survey)
+        self.app.request_focus("qcare-step", first_inside=True)
+        self.app.render()
+
     def project_drafts(self) -> list[drafts.Draft]:
         """What was written in the open project, the last one first."""
         project = self._project()

@@ -513,4 +513,8 @@ def export_survey_responses(root: str | Path, survey_id: str,
     written = save_survey_csv(root, survey_id, path)
     codebook = save_survey_codebook(root, survey_id, csv_safety.codebook_path(written),
                                     data_file=written)
+    import survey_history
+
+    survey_history.note(root, survey_id, "exported", what="responses", rows=response_count(root, survey_id),
+                        sha256=hashlib.sha256(written.read_bytes()).hexdigest())
     return written, codebook

@@ -240,6 +240,10 @@ def save_prepared_dataset(
     # Original dataframe and original file are never modified. A text cell
     # that begins with = + - @ gets a leading apostrophe (csv_safety); the
     # log records it, so the program's importer gives the text back.
+    from project_rows import without_codes
+
+    df = without_codes(df)                      # no code of a participant leaves the program (docs D56C)
+    payload["final_columns"] = [str(x) for x in df.columns]
     protected, cells = csv_safety.protect_frame(df)
     protected.to_csv(path, index=False, encoding="utf-8-sig")
     payload["data_file"] = csv_safety.data_file(path, cells)

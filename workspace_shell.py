@@ -157,6 +157,7 @@ class WorkspaceApp:
         # D54: own requirement profiles, beside the projects and questionnaires.
         self.requirement_root = self.project_root.parent / "requirements"
         self.projects = ProjectBinding(self.session, self.project_root)
+        self.projects.survey_root = self.survey_root
         self.page_preview = None        # page_preview.Preview, once a preview was opened
         # Before an in-app update closes the program, close the open project.
         import update_ui
@@ -336,8 +337,8 @@ class WorkspaceApp:
         self.responses_picker = ft.FilePicker(on_result=self._on_responses_picked)
         self.key_picker = ft.FilePicker(on_result=self._on_key_picked)
         self.theme_picker = ft.FilePicker(on_result=self._on_theme_picked)
-        self.logo_picker = ft.FilePicker(on_result=lambda e: self._on_picture_picked(e, "logo"))
-        self.background_picker = ft.FilePicker(on_result=lambda e: self._on_picture_picked(e, "background"))
+        self.logo_picker = ft.FilePicker(on_result=self._on_logo_picked)
+        self.background_picker = ft.FilePicker(on_result=self._on_background_picked)
         for picker in (self.data_picker, self.document_picker, self.questionnaire_picker,
                        self.responses_picker, self.key_picker, self.theme_picker, self.logo_picker,
                        self.background_picker, self.save_picker):
@@ -384,6 +385,12 @@ class WorkspaceApp:
     async def _on_theme_picked(self, e):
         if files := getattr(e, "files", None):
             self._look_view().theme_picked(files[0])
+
+    async def _on_logo_picked(self, e):
+        await self._on_picture_picked(e, "logo")
+
+    async def _on_background_picked(self, e):
+        await self._on_picture_picked(e, "background")
 
     async def _on_picture_picked(self, e, place: str):
         if files := getattr(e, "files", None):
@@ -1132,7 +1139,20 @@ class WorkspaceApp:
         if hasattr(self.page, "on_platform_brightness_change"):
             self.page.on_platform_brightness_change = self._on_brightness
         self.adopt_classic_dataset()
+        self._finish_withdrawals()
         self.render()
+
+    def _finish_withdrawals(self) -> None:
+        """What a stopped program left to do with answers that were taken back
+        (docs D56C), before anything is shown."""
+        import survey_withdrawal
+
+        try:
+            left = survey_withdrawal.finish(self.survey_root, self.project_root)
+        except Exception as error:              # the start of the program does not depend on it
+            left = [("—", str(error))]
+        if left:
+            self.status(self.t("qcare.waits", names=", ".join(dict.fromkeys(name for name, _ in left)), error=left[0][1]), "warning")
 
     def _on_resize(self, e=None):
         """Re-layout only when the size changes enough to matter."""
@@ -1700,7 +1720,7 @@ class HomePage:
         body = ft.Column([
             wc.page_header(ui, ui.t("home.title"), ui.t("home.subtitle"),
                            badge=workspace_handbook.link(app)),
-            *self._continue(),
+            *self._continue(), *self._due(),
             # SAI Phase 3 (audit: Home buried the research projects below the
             # fold): the projects lead, and the other ways to start follow.
             ft.Column(app.hub.section(), spacing=tk.SPACE_3, data="home-projects",
@@ -1746,6 +1766,26 @@ class HomePage:
                                         icon=ft.Icons.PLAY_ARROW_OUTLINED,
                                         data="home-continue")],
                           data="home-continue-card")]
+
+    def _due(self) -> list[ft.Control]:
+        """Answers whose time of keeping is over or nearly over (docs D56C).
+        The program reminds; it deletes nothing by itself."""
+        import survey_keeping
+
+        app, ui = self.app, self.app.ui
+        try:
+            due = survey_keeping.due(app.survey_root)
+        except Exception:                       # a file that cannot be read says so on its own page
+            return []
+
+        def opener(survey):
+            def open_(e=None):
+                app.pages["questionnaires"].show_care(survey)
+            return open_
+
+        return [wc.notice(ui, ui.t(f"qcare.home.{now.state}", title=survey.title, day=now.until, days=now.days), "danger" if now.state == "over" else "warning",
+                          actions=[wc.button(ui, ui.t("qcare.home.open"), opener(survey), kind="quiet", data=f"home-due-{number}-open")], data=f"home-due-{number}")
+                for number, (survey, now) in enumerate(due[:5])]
 
     def _equalize(self, tiles: ft.ResponsiveRow) -> None:
         """Same height for every start tile, estimated from the longest text.

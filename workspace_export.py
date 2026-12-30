@@ -62,6 +62,7 @@ class ExportPanel:
         self._chosen: str | None = None
         self._layout: str | None = None
         self._bom: bool | None = None
+        self._table: tuple | None = None       # (the session's table, the same without codes)
         self._cache: tuple | None = None       # (key, codebook)
         self._plans: tuple | None = None       # (key, {"xlsx": …, "sav": …})
         self._facts: dict = {}
@@ -149,6 +150,16 @@ class ExportPanel:
             return s.report_entries()
         return list(s.results)
 
+    def table(self):
+        """The table in use as it leaves the program: without the codes of
+        participants, if it is one that still has them (docs D56C, C2)."""
+        from project_rows import without_codes
+
+        frame = self.app.session.df
+        if self._table is None or self._table[0] is not frame:
+            self._table = frame, without_codes(frame)
+        return self._table[1]
+
     def codebook(self):
         """The codebook of the dataset in use (cached while nothing changes)."""
         import app_identity
@@ -177,8 +188,7 @@ class ExportPanel:
             self._plans = (key, {})
         plans = self._plans[1]
         if fmt not in plans:
-            plans[fmt] = de.plan_xlsx(self.app.session.df) if fmt == "xlsx" else \
-                de.plan_sav(self.app.session.df, book)
+            plans[fmt] = de.plan_xlsx(self.table()) if fmt == "xlsx" else de.plan_sav(self.table(), book)
         return plans[fmt]
 
     def _stem(self) -> str:
@@ -263,7 +273,7 @@ class ExportPanel:
 
         ui, s = self.app.ui, self.app.session
         try:
-            found = de.sensitive_columns(s.df, levels={
+            found = de.sensitive_columns(self.table(), levels={
                 n: (v.confirmed, v.suggested) for n, v in s.variables.items()})
         except Exception:
             found = []
@@ -376,6 +386,8 @@ class ExportPanel:
         self._facts = {}
         outcome = await app.save_file(app.t(f"export.save.{fmt}"), name, EXTENSIONS[fmt], writer,
                                       announce=self._announce)
+        if outcome.saved:
+            app.projects.note_export(fmt, outcome.path, len(s.df) if fmt != "results" and s.has_data else 0)
         self.feedback = (outcome.message, outcome.tone)
         app.render()
 
@@ -391,7 +403,7 @@ class ExportPanel:
         app, s = self.app, self.app.session
         stem = self._stem()
         progress = self._progress(loop)
-        df = s.df.copy() if s.has_data else None
+        df = self.table().copy() if s.has_data else None
         book = self.codebook() if s.has_data else None
         if fmt == "xlsx":
             sections = set(self.sections)

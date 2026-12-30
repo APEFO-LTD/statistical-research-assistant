@@ -3,7 +3,8 @@ on which the researcher makes the key, writes what participants are told (docs
 D56C), chooses how it looks (docs D57), saves the file, takes the answers that
 came back, and goes on to the analysis.
 
-Five steps stand under each other, and each says what is missing before it.
+Six steps stand under each other, and each says what is missing before it; the
+last one is the care of the answers (docs D56C).
 Editing is somewhere else: what is here belongs to one published version,
 which never changes. Nothing is sent by the program, and nothing is online.
 
@@ -23,6 +24,7 @@ import flet as ft
 import app_identity
 import survey_forms
 from workspace_appearance import About, AppearanceView, beyond_said, readable
+from workspace_care import CareStep
 import workspace_components as wc
 import workspace_handbook
 import workspace_tokens as tk
@@ -41,6 +43,7 @@ class CollectionView:
         self.survey_id = ""
         self.opened_keys: dict[str, object] = {}     # for as long as the program runs
         self.told = InformationStep(self)
+        self.care = CareStep(self)
         self.look = AppearanceView(self.app, self._about_look, self._look, self._keep_look, published=True)
         self._reset()
 
@@ -58,6 +61,7 @@ class CollectionView:
         self.designing = False                       # the look is on the page
         self._kept_look: dict | None = None
         self.told.reset()
+        self.care.reset()
         self.look.said = None
 
     @property
@@ -162,7 +166,7 @@ class CollectionView:
                           data="qcol-notice"),
                 self._key_step(survey, collection), self.told.build(survey, 2, collection is not None and collection.ready),
                 self._page_step(survey, collection),
-                self._import_step(survey, collection), self._analysis_step(survey, count, how)]
+                self._import_step(survey, collection), self._analysis_step(survey, count, how), self.care.build(survey, 6, count)]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
 

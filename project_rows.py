@@ -27,7 +27,10 @@ from datetime import date
 import json
 import math
 from pathlib import Path
+import re
 import sqlite3
+
+import pandas as pd
 
 import project_store as ps
 
@@ -70,6 +73,7 @@ class Affected:
     unsure: list[str] = field(default_factory=list)                 # names of tables in which the row cannot be told
     linked: list[str] = field(default_factory=list)                 # files of the researcher that a project only points at
     packages: list[tuple[str, str]] = field(default_factory=list)   # (day, name) of backups that were written
+    reports: list[str] = field(default_factory=list)                # days on which a report with such a result was written
     notes: int = 0                                                  # notes of the researcher that quote such words
 
     @property
@@ -177,8 +181,13 @@ def look(folder: Path, gone: Gone, database: Path | None = None) -> Affected | N
             if step["dataset_id"] in concerned and _from_all(json.loads(step["params"])):
                 found.groups += [name for name in json.loads(step["output_columns"]) if name not in found.groups]
         if found.any:
-            for event in db.execute("SELECT at, detail FROM events WHERE kind = 'exported' ORDER BY id"):
-                found.packages.append((event["at"][:10], str(json.loads(event["detail"]).get("file", ""))))
+            concerned = {one for one, *_ in (*found.results, *found.quoting)}
+            for event in db.execute("SELECT at, kind, detail FROM events WHERE kind IN ('exported', ?) ORDER BY id", (ps.Project.REPORT_EXPORTED,)):
+                detail, day = json.loads(event["detail"]), event["at"][:10]
+                if event["kind"] == "exported":
+                    found.packages.append((day, str(detail.get("file", ""))))
+                elif concerned & set(detail.get("runs") or ()) and day not in found.reports:
+                    found.reports.append(day)
     return found if found.any else None
 
 
@@ -287,6 +296,65 @@ def rewrite(database: Path, work: dict, *, folder: Path | None = None, known: di
     return counts
 
 
+def number_codes(folder: Path, survey_id: str, column: str, numbers: dict[str, int]) -> int:
+    """Tables of D56B carry the identifiers of participants. They get the
+    numbers of the responses in their place (docs D56C, C2), in every version,
+    so that no export can carry a code. Nothing is calculated with this column:
+    the results stay what they are. Gives how many tables were changed."""
+    folder = Path(folder)
+    with closing(ps._connect(folder / ps.DB_NAME, read_only=True)) as db:
+        tied = _tied(db.execute("SELECT * FROM datasets").fetchall(), survey_id)
+        versions = db.execute("SELECT DISTINCT dataset_id, sha256, stored_path FROM dataset_versions WHERE stored_path IS NOT NULL").fetchall()
+    changed: dict[str, tuple[str, str, int]] = {}
+    for version in versions:
+        path = folder / version["stored_path"]
+        if version["dataset_id"] not in tied or version["sha256"] in changed or path.suffix.lower() != ".csv" or not path.is_file() or IDENTIFIER not in _header(path):
+            continue
+        frame = ps._load_frame(path)
+        given = [numbers.get(value) for value in frame[IDENTIFIER]]
+        frame[IDENTIFIER] = pd.array(given, dtype="Int64" if None in given else "int64")
+        changed[version["sha256"]] = _store(folder, frame.rename(columns={IDENTIFIER: column}))
+    if not changed:
+        return 0
+    with closing(ps._connect(folder / ps.DB_NAME)) as db:
+        db.execute("BEGIN IMMEDIATE")
+        try:
+            for sha256, new in changed.items():
+                db.execute("UPDATE dataset_versions SET sha256 = ?, stored_path = ?, rows = ? WHERE sha256 = ?", (*new, sha256))
+                db.execute("UPDATE datasets SET sha256 = ?, stored_path = ?, rows = ? WHERE sha256 = ? AND origin != 'link'", (*new, sha256))
+                for run in db.execute("SELECT id, charts FROM runs WHERE dataset_sha256 = ?", (sha256,)).fetchall():
+                    charts = json.loads(run["charts"]) if run["charts"] else None
+                    if charts and charts.get("dataset_sha256") == sha256:
+                        charts["dataset_sha256"] = new[0]
+                    db.execute("UPDATE runs SET dataset_sha256 = ?, charts = ? WHERE id = ?", (new[0], json.dumps(charts, separators=(",", ":")) if charts else None, run["id"]))
+            for dataset_id in tied:
+                db.execute("UPDATE OR IGNORE variables SET name = ? WHERE dataset_id = ? AND name = ?", (column, dataset_id, IDENTIFIER))
+            ps._log(db, "codes_numbered", {"tables": len(changed)})
+            kept = {row["stored_path"] for row in db.execute("SELECT stored_path FROM dataset_versions")}
+            db.execute("COMMIT")
+        except BaseException:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            raise
+    for sha256 in changed:
+        _unlink(folder, sha256, kept)
+    return len(changed)
+
+
+def without_codes(frame):
+    """A table for a file that leaves the program: a column with identifiers
+    of participants (a file that D56B exported, a project whose questionnaire
+    is not on this computer) becomes the number of the row."""
+    if IDENTIFIER not in frame.columns:
+        return frame
+    values = [value for value in frame[IDENTIFIER] if isinstance(value, str) and value]
+    if not values or not all(re.fullmatch(r"[0-9a-f]{32}", value) for value in values):
+        return frame
+    frame = frame.copy()
+    frame[IDENTIFIER] = range(1, len(frame) + 1)
+    return frame.rename(columns={IDENTIFIER: "row_number" if "row_number" not in frame.columns else "row_number_of_response"})
+
+
 def _stored(database: Path, folder: Path, sha256: str) -> Path | None:
     with closing(ps._connect(database)) as db:
         for row in db.execute("SELECT stored_path FROM dataset_versions WHERE sha256 = ? AND stored_path IS NOT NULL", (sha256,)):
@@ -298,7 +366,10 @@ def _stored(database: Path, folder: Path, sha256: str) -> Path | None:
 def _without(folder: Path, path: Path, rows: list[int]) -> tuple[str, str, int]:
     """The table without these rows, stored under the name of its content."""
     frame = ps._load_frame(path)
-    kept = frame.drop(index=frame.index[rows]).reset_index(drop=True)
+    return _store(folder, frame.drop(index=frame.index[rows]).reset_index(drop=True))
+
+
+def _store(folder: Path, kept) -> tuple[str, str, int]:
     data = kept.to_csv(index=False, lineterminator="\n").encode("utf-8")
     sha256 = ps.sha256_bytes(data)
     target = folder / "datasets" / f"{sha256}.csv"
@@ -371,4 +442,4 @@ def marked(provenance: dict) -> tuple[str, ...]:
     return tuple(f"{name} {mark[kind]} of {mark.get('of') or 0} responses" for kind, name in (("withdrawn", "withdrawn"), ("time_over", "deleted")) if mark.get(kind))
 
 
-__all__ = ["Affected", "Gone", "Table", "look", "marked", "positions", "rewrite"]
+__all__ = ["Affected", "Gone", "Table", "look", "marked", "number_codes", "positions", "rewrite", "without_codes"]

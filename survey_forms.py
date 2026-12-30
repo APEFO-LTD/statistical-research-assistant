@@ -115,10 +115,12 @@ def kept(root: str | Path, survey_id: str, kind: str) -> list[Kept]:
 
 def settings(root: str | Path, survey_id: str) -> dict:
     """What the researcher has chosen for the next file: ``presentation``,
-    ``theme``, ``welcome``, ``end``, ``information``. What cannot be read is left out."""
+    ``theme``, ``welcome``, ``end``, ``information``; and ``longer``, a later end
+    of the time of keeping (``survey_keeping``). What cannot be read is left out."""
     from survey_collection import _rows
+    from survey_keeping import checked_longer
 
-    checks = {"presentation": qp.checked, "theme": qt.checked, "welcome": lambda one: words(one, WELCOME), "end": lambda one: words(one, END),
+    checks = {"longer": checked_longer, "presentation": qp.checked, "theme": qt.checked, "welcome": lambda one: words(one, WELCOME), "end": lambda one: words(one, END),
               "information": si.checked}
     found = {}
     try:

@@ -126,7 +126,9 @@ def codebook_for(session, *, project=None, dataset_id: str | None = None,
                         "created_at": "", "dataset": session.source_name})
     stamp = (now or dt.datetime.now()).isoformat(sep=" ", timespec="seconds")
     metadata = session.metadata() if hasattr(session, "metadata") else {}
-    return de.build_codebook(session.df, session.source_name or "Dataset", levels=levels,
+    from project_rows import without_codes
+
+    return de.build_codebook(without_codes(session.df), session.source_name or "Dataset", levels=levels,
                              metadata=metadata, questionnaires=books, history=history,
                              sha256=session.dataset_sha256(), created=stamp,
                              app_version=app_version,

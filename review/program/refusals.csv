@@ -7,5 +7,5 @@ REG-90,regression,"Predictors are perfectly collinear, or so nearly that only ro
 REG-91,regression,"Predictors are perfectly collinear, or so nearly that only rounding tells them apart: almost. Remove redundant columns. If the values of one are large and differ little, subtract a typical value from it first."
 ANC-90,ancova,Group-by-covariate interaction detected (p < .05). Common-slope ANCOVA is not reported as valid here. Review plots and fit the Interaction GLM to report effects at specified covariate reference values.
 LGT-90,logistic,Perfect separation: a predictor completely distinguishes the outcome classes (hours). Standard logistic MLE is not reliable.
-LGT-91,logistic,"Perfect separation: a predictor completely distinguishes the outcome classes (part, other). Standard logistic MLE is not reliable."
+LGT-91,logistic,"Perfect separation: predictors together completely distinguish the outcome classes (part, other). Standard logistic MLE is not reliable."
 LGM-90,logistic_model,"Quasi-complete separation: predictors split the people with the event from those without it, and these odds ratios have no finite estimate: course = C (vs A). Join categories or leave a predictor out; a penalized model needs another program."

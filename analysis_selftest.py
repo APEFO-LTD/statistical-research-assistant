@@ -377,7 +377,7 @@ def _questionnaire_file(errors: list[str]) -> dict:
             # The pages, with a key that is the same at every run.
             fixed = sc.Collection("0" * 32, survey.survey_id, "0" * 32, 1, sc.content_fingerprint(survey),
                                   keys.public_text(keys._from_scalar(keys.to_text(bytes([1] * 32)))), "2026-01-01",
-                                  {"copy_checked_on": "2026-01-01"})
+                                  state={"copy_checked_on": "2026-01-01"})
             # What participants are told, and a look and a way of showing that are not the usual ones.
             told = survey_information.checked({"fields": dict.fromkeys(survey_information.NEEDED, "Invented."), "kept_until": "9999-12-31",
                                                "choices": [{"id": "quote", "content": "I may be quoted."}]})

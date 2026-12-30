@@ -236,7 +236,8 @@ class FileTests(unittest.TestCase):
             self.assertEqual((len(qt.shelf(shelf)), (shelf / "broken.json").exists()), (1, True))
             with self.assertRaises(qt.ThemeError):
                 qt.keep(shelf, qt.built_in(), "../x")
-            self.assertTrue(json.loads(next(shelf.glob("[0-9a-f]*.json")).read_text(encoding="utf-8")))
+            for key in qt.shelf(shelf):
+                self.assertEqual(json.loads((shelf / f"{key}.json").read_text(encoding="utf-8"))["format"], "sayviq-theme")
 
 
 if __name__ == "__main__":
