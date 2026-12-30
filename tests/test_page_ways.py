@@ -46,6 +46,7 @@ import survey_storage as ss  # noqa: E402
 from test_respondent_page import engines, node_path  # noqa: E402
 
 ALL = os.environ.get("SRA_WAYS") == "all"
+COUNTED = ("short", "branching", "likert60", "scales120")
 SIZES = ((320, 568), (375, 667), (390, 844), (430, 932), (768, 1024), (1024, 768), (1920, 1080), (568, 320), (844, 390), (1024, 600))
 WAYS = (*qp.WAYS, "mixed")
 
@@ -155,11 +156,21 @@ class Walks:
             file.write_text(survey_form.page("An invented survey", "", SCENES[questions], collection=None, presentation=qp.checked({"way": way, "auto_advance": advance})), encoding="utf-8")
             scenes[name] = {"file": str(file)}
 
+        # What docs/measurements/d57 counted on a drawing, now on the page itself.
+        measured = {}
+        for name in COUNTED:
+            questions = QUESTIONNAIRES[name]()
+            for way in (*qp.WAYS, *(("advance",) if name == "likert60" else ())):
+                file = self.root / f"measured_{name}_{way}.html"
+                shown = qp.checked({"way": "single" if way == "advance" else way, "auto_advance": way == "advance"}, questions)
+                file.write_text(survey_form.page("An invented survey", "", questions, collection=None, presentation=shown), encoding="utf-8")
+                measured[f"{name} {way}"] = {"file": str(file), "questions": ss.validate_questions(questions), "given": person(ss.validate_questions(questions), 1), "language": "en", "advance": way == "advance"}
+
         def drive(job) -> dict:
-            engine, part, of, scenes = job
+            engine, part, of, scenes, counted = job
             there, back = self.root / f"{engine}_{part}.json", self.root / f"{engine}_{part}_told.json"
             mine = [walk for n, walk in enumerate(walks) if n % of == part]
-            there.write_text(json.dumps({"engine": engine, "executable": engines()[engine], "axe": os.environ.get("SRA_AXE", ""), "walks": mine, "scenes": scenes,
+            there.write_text(json.dumps({"engine": engine, "executable": engines()[engine], "axe": os.environ.get("SRA_AXE", ""), "walks": mine, "scenes": scenes, "measured": counted,
                                          "together": 1 if engine == "firefox" else 2}), encoding="utf-8")
             with open(self.root / f"{engine}_{part}.log", "w+", encoding="utf-8") as log:
                 try:
@@ -170,16 +181,17 @@ class Walks:
                 log.seek(0)
                 return json.loads(back.read_text(encoding="utf-8")) if done == 0 else {"stopped": f"{done}: {log.read()[-2000:]}"}
 
-        jobs = [(engine, part, 2, scenes if part == 0 else {}) for engine in engines() for part in range(2)]
+        jobs = [(engine, part, 2, scenes if part == 0 else {}, measured if part == 1 else {}) for engine in engines() for part in range(2)]
         with ThreadPoolExecutor(4) as pool:
             parts = list(pool.map(drive, jobs))
         self.told = {}
-        for (engine, part, of, _), told in zip(jobs, parts):
-            mine = self.told.setdefault(engine, {"walks": {}, "scenes": {}, "stopped": ""})
+        for (engine, part, of, *_), told in zip(jobs, parts):
+            mine = self.told.setdefault(engine, {"walks": {}, "scenes": {}, "measured": {}, "stopped": ""})
             if "stopped" in told:
                 mine["stopped"] = told["stopped"]
                 continue
             mine["scenes"] |= told["scenes"]
+            mine["measured"] |= told["measured"]
             mine["walks"] |= {part + of * n: one for n, one in enumerate(told["walks"])}
 
     def study(self, name: str):
@@ -255,6 +267,18 @@ class InABrowser:
                 self.assertGreater(told["compact"], 0, name)
             if row["way"] == "compact" and row["questionnaire"] == "points" and row["size"][0] <= 430:
                 self.assertTrue(told["compact"] and told["lists"], f"{name}: eleven answers do not fit on a phone, five do")
+
+    def test_sixty_items_on_a_phone(self):
+        """The criteria of docs/QUESTIONNAIRE_EXPERIENCE_D57.md, section 14."""
+        told = self.told["measured"]
+        self.assertEqual([one["stopped"] for one in told.values() if "stopped" in one], [])
+        if os.environ.get("SRA_COUNTED"):
+            Path(os.environ["SRA_COUNTED"]).write_text(json.dumps(told, indent=1), encoding="utf-8")
+        before, compact, single, advance = (told[f"likert60 {way}"] for way in ("classic", "compact", "single", "advance"))
+        self.assertLessEqual(compact["scrolled"], before["scrolled"] / 2)
+        self.assertEqual(compact["presses"], 60 + 7, "an answer each, and one press for each of the screens")
+        self.assertLess(single["scrolled"], .1)
+        self.assertEqual(advance["presses"], 60 + 2, "with the press that begins, and the one that ends")
 
     # ------------------------------------------------------- going on by itself
     def test_a_tap_brings_the_next_question_and_nothing_else_does(self):

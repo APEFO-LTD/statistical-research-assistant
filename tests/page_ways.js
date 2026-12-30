@@ -178,10 +178,29 @@ const scenes = {
   },
 };
 
+// How far a way is: taps and scrolling, as docs/measurements/d57 counted them on a drawing.
+async function measured({ file, questions, given, language, advance }) {
+  const { page, context } = await open(file, 390, 844);
+  try {
+    if (!advance) { const told = await page.evaluate(walk, { questions, given, comma: language !== 'en' }); return { presses: told.presses, scrolled: told.scrolled + told.around, screens: told.screens }; }
+    // Going on by itself: real taps, and a wait for the next question.
+    let presses = 1; await tap(page, '#next');
+    for (;;) {
+      await settled(page); const [place] = await at(page), q = questions[place - 1], codes = Object.keys(q.value_labels ?? {});
+      await page.locator(`#q-${place} .choice`).nth(codes.indexOf(String(given[q.key]))).tap(); presses++;
+      if (place === questions.length) break;
+      await page.waitForFunction((place) => document.querySelector(`#q-${place}`), place + 1);
+    }
+    await tap(page, '#next'); presses++; await page.waitForSelector('#save');
+    return { presses, scrolled: 0, screens: questions.length + 2 };
+  } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 700) }; } finally { await context.close(); }
+}
+
 (async () => {
   browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
-  const told = { walks: [], scenes: {}, version: browser.version() };
-  const waiting = [...what.walks.map((data, n) => async () => { told.walks[n] = await one(data); }),
+  const told = { walks: [], scenes: {}, measured: {}, version: browser.version() };
+  const waiting = [...Object.entries(what.measured).map(([name, data]) => async () => { told.measured[name] = await measured(data); }),
+    ...what.walks.map((data, n) => async () => { told.walks[n] = await one(data); }),
     ...Object.entries(what.scenes).map(([name, data]) => async () => { told.scenes[name] = await scenes[name](data).catch((error) => ({ stopped: String(error.stack ?? error).slice(0, 900) })); })];
   await Promise.all(Array.from({ length: what.together }, async () => { while (waiting.length) await waiting.shift()(); }));
   await browser.close(); writeFileSync(process.argv[3], JSON.stringify(told)); process.exit(0);
