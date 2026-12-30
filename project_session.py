@@ -351,7 +351,7 @@ class ProjectBinding:
         if self.project is None:
             return found
         records = {record.id: record for record in self.project.datasets()}
-        for dataset_id in dataset_ids or [self.dataset_id]:
+        for dataset_id in list(dataset_ids) or [self.dataset_id]:
             while (record := records.get(dataset_id)) is not None:
                 if record.survey_id:
                     found.add(record.survey_id)

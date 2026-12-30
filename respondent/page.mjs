@@ -308,8 +308,17 @@ function go(target, question = null, remember = true) {
   at = target;
   pressed = remember;                                   // the browser's own button stands somewhere else
   if (at === LAST) returning = false;
-  if (remember) history.pushState({ at }, "");
+  if (remember) entered();
   show(question);
+}
+
+// Safari takes a hundred entries in half a minute and then an error. Without
+// an entry the browser's own back button passes this screen by; nothing else
+// is different, and nobody stands still.
+function entered() {
+  try {
+    history.pushState({ at }, "");
+  } catch { /* the screen is shown all the same */ }
 }
 
 // The next place that asks this person something.

@@ -737,6 +737,9 @@ class ReportInputs:
     question: str = ""
     hypotheses: list[dict] = field(default_factory=list)   # text, h0, priority, standing
     questionnaires: list[str] = field(default_factory=list)
+    # How the answers behind the results came (survey_provenance.Came), one
+    # for each questionnaire: forms, limits of instruments, what was taken back.
+    came: list = field(default_factory=list)
     transformations: list[dict] = field(default_factory=list)   # dataset, kind, outputs
     libraries: dict = field(default_factory=dict)
     results: list[ResultInfo] = field(default_factory=list)
@@ -1568,9 +1571,9 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     add("data", data_items)
 
     # 6. Instruments and scales
-    add("instruments", [Item("paragraph", text(language, "questionnaires",
-                                               items="; ".join(inputs.questionnaires)))]
-        if inputs.questionnaires else [])
+    add("instruments", [*([Item("paragraph", text(language, "questionnaires", items="; ".join(inputs.questionnaires)))]
+                          if inputs.questionnaires else []),
+                        *(Item("paragraph", " ".join(one.told)) for one in inputs.came)])
 
     # 7. Reliability and measurement quality
     reliability_items = _result_blocks(measurement, counts, writer, words, figures=False)
@@ -1654,6 +1657,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
     stale = [r for r in results if r.stale]
     if stale:
         limits.append(text(language, "limit.stale", count=len(stale)))
+    limits += [sentence for one in inputs.came for sentence in one.limits]
     engine = []
     for result in results:
         for warning in result.warnings:

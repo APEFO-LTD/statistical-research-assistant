@@ -335,6 +335,90 @@ class SmallAndFormsTests(Care):
         self.assertFalse(self.there("qcare-back"))
 
 
+class ReportTests(Care):
+    """What a Word report says about how the answers came (docs D57 S6, D56C)."""
+
+    def told(self, language: str = "en"):
+        from survey_provenance import came
+
+        return came(self.app.survey_root, self.survey.survey_id, language)
+
+    def shown_in(self, *forms: dict) -> None:
+        """Answers that name forms that were made here."""
+        import questionnaire_presentation as qp
+
+        root = self.app.survey_root
+        for given in forms:
+            form = sf.keep(root, self.survey.survey_id, "form", sf.make(page=2, language="en", presentation=qp.checked(given, QUESTIONS), information=self.information.fingerprint))
+            for _ in range(3):
+                file = cases.response_text(self.collection, {"town": "Rīga", "age": 40, "calm": 3, "work": "Work"}, cases.identifier(self.r), day=date.today().isoformat(),
+                                           form=form.fingerprint, information=self.information.fingerprint, choices={}).encode()
+                self.assertEqual(sr.take(root, self.survey, sr.examine(root, self.survey, [("a", file)], key_of=lambda _: self.key))["taken"], 1)
+
+    def test_every_form_is_named_with_its_number_and_day(self):
+        self.shown_in({"way": "section"}, {"way": "single", "auto_advance": True, "limits": {"ways": ["classic"], "source": "Invented manual, p. 3", "opened": True}})
+        told = self.told()
+        self.assertEqual(told.told[0], "Questionnaire “Invented calm”, version 1: 18 responses; 18 came as files from the page for participants, 0 were given on the researcher's computer.")
+        self.assertIn(f"form 1, by section, theme SAYVIQ Default, made on {date.today()}: 3; form 2, one question at a time, theme SAYVIQ Default, made on {date.today()}: 3; a form made on another computer: 12", told.told[1])
+        self.assertEqual(told.limits, ("“Invented calm”: the questions were shown in more than one form. Whether the forms measure the same was not examined here.",
+                                       "“Invented calm”: form 2 goes beyond the rules of the instrument (Invented manual, p. 3): the way of showing. The researcher allowed it."))
+
+    def test_the_report_names_what_was_taken_back(self):
+        self.with_project()
+        self.visit()
+        self.take_back()
+        reports = self.app.pages["reports"]
+        for language, said in (("en", "responses that participants took back: 1."), ("lv", "dalībnieku atsauktās atbildes: 1."), ("ru", "ответов, отозванных участниками: 1.")):
+            self.app.navigate("reports")
+            self.w.choose("reports-language", language)
+            inputs = reports.report_inputs()
+            import research_report as rr
+
+            text = str(rr.plan_report(inputs))
+            self.assertIn(said, text)
+            self.assertIn("Invented calm", text)
+
+    def test_a_report_without_such_answers_says_nothing_of_it(self):
+        self.app.projects.create("Another thesis")
+        session = self.app.session
+        import pandas as pd
+
+        session.set_dataset(pd.DataFrame({"a": [1.0, 2, 3, 4, 5]}), "Own table")
+        entry = session.add_result(runs.run_descriptive(session.df, "a", "scale"), method="descriptive", roles={"variable": "a"})
+        session.toggle_report(entry.id)
+        self.assertEqual(self.app.pages["reports"].report_inputs().came, [])
+
+
+class LeastTests(Page):
+    """Before publishing, what asks for much is named; nothing is forbidden."""
+
+    def test_the_reasons_go_with_the_version(self):
+        builder = self.app.pages["questionnaires"]
+        builder.load_draft([{"key": "name", "kind": "short_text", "prompt": "Your full name"}, {"key": "born", "kind": "date", "prompt": "Date of birth"},
+                            {"key": "calm", "kind": "rating_scale", "prompt": "I am calm.", "value_labels": AGREE}, {"key": "more", "kind": "long_text", "prompt": "Anything else?"}],
+                           title="Asks for much", description="")
+        self.app.render()
+        self.click("q-publish")
+        said = self.words("q-least")
+        for part in ("1. Your full name — a name", "2. Date of birth — the day of birth", "A year, or a group of ages, is often enough.", "4. an open answer", "Only known words are looked for"):
+            self.assertIn(part, said)
+        self.assertNotIn("I am calm", said)
+        self.type("q-least-born", "To compare with the invented register.")
+        self.type("q-least-name", "x")
+        self.type("q-least-name", "")
+        self.click("q-publish-confirm")
+        survey = next(one for one in store.list_surveys(self.app.survey_root) if one.title == "Asks for much")
+        self.assertEqual(survey.about["needed"], {"born": "To compare with the invented register."})
+        self.assertEqual(survey.about["fingerprint"], store.fingerprint(survey.title, survey.description, list(survey.questions)), "no part of the questionnaire")
+
+    def test_an_ordinary_questionnaire_is_only_confirmed(self):
+        builder = self.app.pages["questionnaires"]
+        builder.load_draft([QUESTIONS[2]], title="Asks for little", description="")
+        self.app.render()
+        self.click("q-publish")
+        self.assertFalse(self.there("q-least"))
+
+
 class LatvianTests(Care):
     language = "lv"
 

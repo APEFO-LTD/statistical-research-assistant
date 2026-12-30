@@ -3077,7 +3077,26 @@ class ReportsPage:
                 for step in project.transformations(dataset_id):
                     inputs.transformations.append({"dataset": name, "kind": step["kind"],
                                                    "outputs": step["output_columns"]})
+        inputs.came = self._came(entries, language)
         return inputs
+
+    def _came(self, entries, language: str) -> list:
+        """How the answers behind these results came (docs D57 S6, D56C)."""
+        import sqlite3
+
+        from survey_provenance import came
+
+        app, project = self.app, self.app.projects.project
+        datasets = [run.dataset_id for run in project.runs() if run.dataset_id and run.id in {e.record_id for e in entries}] if project is not None else []
+        if project is not None and not datasets:
+            return []
+        found = []
+        for survey_id in sorted(app.projects.surveys_of(dict.fromkeys(datasets))):
+            try:
+                found.append(came(app.survey_root, survey_id, language))
+            except (OSError, ValueError, sqlite3.Error):
+                continue                # the questionnaire is not on this computer
+        return found
 
     async def write_figures(self, inputs) -> None:
         """Before a report is written, its figures are drawn once more for its

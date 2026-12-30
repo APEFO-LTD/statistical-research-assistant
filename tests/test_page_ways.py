@@ -118,7 +118,7 @@ SCENES = {
     "taps": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 16)],
     "turned": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 12)],
 }
-SHOWN = {"advance": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
+SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
          "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False)}
 
 
@@ -275,6 +275,9 @@ class InABrowser:
         self.assertEqual((out["next_twice"], out["answer_twice"]), ([1], [2]))
         self.assertEqual(out["rhythm"], [12])
         self.assertEqual(out["answers"][:11], ["4 — rather yes"] * 11)
+
+    def test_a_browser_that_refuses_the_history_stops_nobody(self):
+        self.assertEqual(self.scene("refused"), {"on": [2], "back": [[1], True], "said": []})
 
     # ------------------------------------------------------------ keys and focus
     def test_with_keys_alone_one_question_at_a_time(self):

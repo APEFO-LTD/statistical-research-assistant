@@ -47,7 +47,7 @@ NARROW = 860                 # below it the list and the editor take turns
 LINKED = 1000                # from here the link to the Handbook fits beside the views
 BESIDE = 1240                # from here the respondent's view fits beside the editor
 FIND_FROM = 12               # so many questions have a search field
-KEPT = ("source", "based_on", "imported", "language")     # what a version knows of its draft
+KEPT = ("source", "based_on", "imported", "language", "needed")     # what a version knows of its draft
 ROW, HEAD = 36, 26           # heights in the list: a question, a page or section above it
 PHONE, DESKTOP = 390, 760    # the widths of the preview
 
@@ -1736,14 +1736,45 @@ class QuestionnairesPage:
             self._to_problem(found[0])
             return
         ui = self.app.ui
+        asks = self._asks_for_much()
         self.app.page.show_dialog(ft.AlertDialog(
-            modal=True,
+            modal=True, scrollable=True,
             title=wc.heading(ui, ui.t("q.publish").rstrip("…"), tk.TYPE_TITLE_S),
-            content=ft.Container(wc.text(ui, ui.t("q.publish_confirm"), tk.TYPE_BODY_L), width=480),
+            content=ft.Container(ft.Column([wc.text(ui, ui.t("q.publish_confirm"), tk.TYPE_BODY_L), *asks], spacing=tk.SPACE_4, tight=True),
+                                 width=600 if asks else 480),
             actions=[wc.button(ui, ui.t("common.cancel"), lambda e: self.app.page.pop_dialog(),
                                kind="quiet"),
                      wc.button(ui, ui.t("q.publish").rstrip("…"), self._publish, kind="primary",
                                data="q-publish-confirm", autofocus=True)]))
+
+    def _asks_for_much(self) -> list[ft.Control]:
+        """Questions that ask for what names a person, what would be enough,
+        and room for the reason (docs D56C, section 7). It forbids nothing."""
+        import survey_least
+
+        ui, found = self.app.ui, survey_least.asks_for(self.draft)
+        if not found:
+            return []
+        rows: list[ft.Control] = [wc.section_label(ui, ui.t("qleast.title")), wc.text(ui, ui.t("qleast.body"), tk.TYPE_BODY)]
+        for one in [one for one in found if one.what != "open"]:
+            question = self.draft[one.index]
+            field = wc.text_field(ui, ui.t("qleast.needed"), (self.about.get("needed") or {}).get(question["key"], ""), data=f"q-least-{question['key']}",
+                                  on_change=lambda e, key=question["key"]: self._needed(key, e.control.value or ""))
+            field.max_length = 300
+            rows.append(ft.Column([wc.text(ui, f"{one.index + 1}. {question['prompt']} — {ui.t(f'qleast.{one.what}')}", tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+                                   wc.caption(ui, ui.t(f"qleast.{one.what}.instead")), wc.wide(field)], spacing=tk.SPACE_1))
+        if open_ := [str(one.index + 1) for one in found if one.what == "open"]:
+            rows.append(ft.Column([wc.text(ui, f"{', '.join(open_)}. {ui.t('qleast.open')}", tk.TYPE_BODY, weight=ft.FontWeight.W_600),
+                                   wc.caption(ui, ui.t("qleast.open.instead"))], spacing=tk.SPACE_1))
+        return [ft.Column([*rows, wc.caption(ui, ui.t("qleast.not_found"))], spacing=tk.SPACE_3, data="q-least")]
+
+    def _needed(self, key: str, text: str) -> None:
+        """What a question is needed for goes with the draft and with the
+        version; it is no part of the questionnaire that people see."""
+        self.about["needed"] = {**(self.about.get("needed") or {}), key: text}
+        if not text.strip():
+            self.about["needed"].pop(key)
+        self._save()
 
     def _publish(self, e=None):
         import questionnaire_file

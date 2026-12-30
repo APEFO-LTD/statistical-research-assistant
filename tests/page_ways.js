@@ -142,6 +142,14 @@ const scenes = {
     await press('Space', 'Enter'); out.focus.push(await active()); await press('Enter'); out.wrong = [await at(page), await page.evaluate(() => document.activeElement.className), await page.isVisible('#q-6 .error')];
     await page.locator('#q-6 input').nth(1).focus(); await press('Space'); out.mended = await page.isVisible('#q-6 .error'); await press('Enter'); out.end = await page.evaluate(() => document.activeElement.tagName); out.review = await page.locator('dl > div').count(); await context.close(); return out;
   },
+  // Safari refuses more than a hundred entries in half a minute: the page goes on without them.
+  async refused({ file }) {
+    const { page, context, said } = await open(file, 390, 844), out = {};
+    await page.evaluate(() => { history.pushState = () => { throw new DOMException('too many', 'SecurityError'); }; });
+    await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1'); await page.waitForFunction(() => document.querySelector('#q-2')); out.on = await at(page);
+    await settled(page); await tap(page, '#back'); await settled(page); out.back = [await at(page), await page.isChecked('#q-1 input >> nth=1')]; out.said = said;
+    await context.close(); return out;
+  },
   // Turned on its side and made narrow while somebody answers: the same fields, the same answers, the same focus.
   async turned({ file }) {
     const { page, context } = await open(file, 390, 844), out = {}, state = () => page.evaluate(() => ({ row: getComputedStyle(document.querySelector('.head')).display !== 'none', chosen: [...document.querySelectorAll('input:checked')].map((one) => `${one.name} ${one.value}`), focus: `${document.activeElement.name} ${document.activeElement.value}`, wide: document.documentElement.scrollWidth - innerWidth, same: window.mark?.isConnected }));
