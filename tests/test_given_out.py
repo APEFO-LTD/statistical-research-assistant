@@ -13,6 +13,7 @@ import re
 import sqlite3
 import sys
 import unittest
+import urllib.request
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -90,7 +91,15 @@ class Page(unittest.TestCase):
         self.assertTrue(collection.ready)
         return collection
 
+    def tell(self) -> None:
+        """Write what participants are told, field by field."""
+        for name in ("responsible", "contact", "purpose", "asked", "kept", "withdraw"):
+            self.type(f"qinfo-{name}", cases.INFORMATION["fields"][name])
+        self.type("qinfo-kept_until", "9998-12-31")
+
     def save_page(self) -> str:
+        if self.view.told.missing(self.view._survey()):
+            self.tell()
         self.w.check("qcol-rights")
         self.click("qcol-page-save")
         return self.w.saved[-1].read_text(encoding="utf-8")
@@ -105,6 +114,8 @@ class WayTests(Page):
         self.assertTrue(self.there("qcol-experimental") and self.there("qcol-notice"))
         self.assertTrue(self.there("qcol-step-page") and not self.there("qcol-page-save"))
         collection = self.ready()
+        self.assertFalse(self.there("qcol-page-save"), "first what participants are told")
+        self.tell()
         self.assertEqual(list(self.kept.kept), [f"StatisticalResearchAssistant/collection/{collection.id}"])
         self.type("qcol-returns", "Send it to anna@example.org")
         page = self.save_page()
@@ -170,6 +181,7 @@ class WayTests(Page):
     def test_the_limits_stand_before_the_button(self):
         """Not in a fold, and not only after the file is out."""
         self.ready()
+        self.tell()
         shown = self.w.controls()
         order = [getattr(c, "data", None) for c in shown]
         self.assertLess(order.index("qcol-limits"), order.index("qcol-page-save"))
@@ -181,6 +193,7 @@ class WayTests(Page):
 
     def test_the_language_of_the_questions_is_not_that_of_the_buttons(self):
         self.ready()
+        self.tell()
         self.assertEqual((self.w.find("qcol-asks-in").value, self.w.find("qcol-language").value), ("lv", "lv"))
         self.w.choose("qcol-asks-in", "de")
         self.w.choose("qcol-language", "en")
@@ -197,6 +210,7 @@ class WayTests(Page):
 
     def test_the_right_to_give_it_out_is_the_researcher_s_to_state(self):
         self.ready()
+        self.tell()
         self.assertTrue(self.w.find("qcol-page-save").disabled)
         self.type("qcol-returns", "x" * 501)
         self.assertTrue(self.there("qcol-returns-long"))
@@ -393,7 +407,7 @@ class WayTests(Page):
         self.type("qcol-password-one", PASSWORD)
         self.type("qcol-password-two", PASSWORD)
         self.click("qcol-password-save")
-        self.assertTrue(self.there("qcol-copy-waits") and self.there("qcol-page-save"))
+        self.assertTrue(self.there("qcol-copy-waits") and self.there("qinfo-responsible"))
         self.type("qcol-check-password", PASSWORD)
         self.click("qcol-check")
         self.assertFalse(self.there("qcol-unprotected") or self.there("qcol-copy-waits"))
@@ -478,20 +492,25 @@ class WayTests(Page):
 
     def test_a_preview_opens_in_the_browser_and_can_save_nothing(self):
         opened = []
-        with mock.patch("workspace_library.open_with_system", side_effect=opened.append):
+        self.addCleanup(lambda: self.app.page_preview and self.app.page_preview.stop())
+
+        def page() -> str:
+            with urllib.request.urlopen(f"{opened[-1]}page", timeout=10) as answer:
+                return answer.read().decode()
+
+        with mock.patch("page_preview.open_address", side_effect=opened.append):
             self.view.visit(self.survey)
             self.click("qcol-preview")
             self.assertEqual(len(opened), 1)
-            page = opened[0].read_text(encoding="utf-8")
-            self.assertIn('"preview":true', page)
-            self.assertIn('"collection":null', page)
+            self.assertIn('"preview":true', page())
+            self.assertIn('"collection":null', page())
             self.view.close()
             # Also from the draft, as long as it is complete.
             builder = self.app.pages["questionnaires"]
             builder.load_draft(cases.every_kind()[:3], title="A draft", description="")
             builder._set_mode("preview")
             self.click("q-preview-browser")
-            self.assertIn("A draft", opened[1].read_text(encoding="utf-8"))
+            self.assertIn("A draft", page())
             builder.draft[1]["prompt"] = ""
             builder._set_mode("preview")
             self.click("q-preview-browser")

@@ -68,7 +68,7 @@ class ThousandPeopleTests(unittest.TestCase):
         cls.collection, key = sc.create(cls.root, cls.filed)
         people = {cases.identifier(r): alike(r, cases.person(r, questions)) for _ in range(PEOPLE)}
         study = {"collection": cls.collection.id, "questionnaire": cls.collection.questionnaire,
-                 "key": cls.collection.public_key, "page": 1}
+                 "key": cls.collection.public_key, "page": 2, "form": "f" * 64, "information": "e" * 64, "choices": {}}
         files = page(files=[{"study": study, "answers": given, "identifier": name}
                             for name, given in people.items()])["files"]
         r.shuffle(files)
@@ -84,7 +84,8 @@ class ThousandPeopleTests(unittest.TestCase):
 
     def test_everybody_arrived_once(self):
         self.assertEqual(self.numbers, {"received": PEOPLE, "taken": PEOPLE, "known": 0, "twice": 0, "refused": {}})
-        self.assertEqual(list(self.back.frame["response_id"]), sorted(self.people))
+        self.assertEqual(list(ss.numbers(self.root, self.filed.survey_id)), sorted(self.people))
+        self.assertEqual(list(self.back.frame["response_number"]), list(range(1, PEOPLE + 1)))
         days = {origin["day"] for origin in sc.origins(self.root, self.filed.survey_id).values()}
         self.assertEqual(days, {date.today().isoformat()})
 
@@ -96,7 +97,7 @@ class ThousandPeopleTests(unittest.TestCase):
         """The steps make a length coarser. They do not take it away, and no
         text may say so (docs D56B.1)."""
         study = {"collection": self.collection.id, "questionnaire": self.collection.questionnaire,
-                 "key": self.collection.public_key, "page": 1}
+                 "key": self.collection.public_key, "page": 2, "form": "f" * 64, "information": "e" * 64, "choices": {}}
         key = next(q["key"] for q in cases.every_kind() if q["kind"] == "long_text")
         short, long_ = page(files=[{"study": study, "answers": {"consent": True, key: "ā" * letters},
                                     "identifier": "1" * 32} for letters in (1, 2000)])["files"]
@@ -104,8 +105,7 @@ class ThousandPeopleTests(unittest.TestCase):
         self.assertGreater(len(long_), len(short) + 5000)
 
     def test_the_same_table(self):
-        pd.testing.assert_frame_equal(self.here.frame.drop(columns="response_id"),
-                                      self.back.frame.drop(columns="response_id"))
+        pd.testing.assert_frame_equal(self.here.frame, self.back.frame)
         self.assertEqual(self.here.metadata, self.back.metadata)
         self.assertEqual([s.to_dict() for s in self.here.response_sets], [s.to_dict() for s in self.back.response_sets])
         self.assertGreater(self.back.frame["calm_1__missing_reason"].notna().sum(), 0)
@@ -114,7 +114,8 @@ class ThousandPeopleTests(unittest.TestCase):
     def test_what_somebody_gave_is_what_stands_in_the_table(self):
         """Held against the answers themselves, not against another table:
         every value, every empty cell and the reason for it."""
-        rows = {row["response_id"]: row for row in self.back.frame.to_dict("records")}
+        by_number = {row["response_number"]: row for row in self.back.frame.to_dict("records")}
+        rows = {name: by_number[number] for name, number in ss.numbers(self.root, self.filed.survey_id).items()}
         sources, seen = self.back.response_sets[0], {"values": 0, "empty": 0, "reasons": 0}
         for name, given in self.people.items():
             row = rows[name]
@@ -208,7 +209,7 @@ class ThousandPeopleTests(unittest.TestCase):
 
         def results(survey, table):
             session = ResearchSession()
-            session.set_dataset(self.scored(table).frame.drop(columns="response_id"), "responses", origin="survey",
+            session.set_dataset(self.scored(table).frame.drop(columns="response_number"), "responses", origin="survey",
                                 survey_id=survey.survey_id)
             session.set_metadata(table.metadata)
             for info in list(session.variables.values()):

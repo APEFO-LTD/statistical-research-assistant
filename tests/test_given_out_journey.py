@@ -37,7 +37,7 @@ class GivenOutJourneyTests(unittest.TestCase):
             walked = [run_journey(name, gui, work) for name in ("portable-questionnaire", "given-out")]
         for journey in walked:
             self.assertEqual([s["step"] for s in journey.steps if not s["ok"]], [])
-        self.assertEqual(len(walked[1].steps), 7)
+        self.assertEqual(len(walked[1].steps), 8)
         self.assertGreater(walked[1].facts["page"]["bytes"], 40_000)
         self.assertEqual(store.kept, {}, "the key of the trial is taken away again")
 

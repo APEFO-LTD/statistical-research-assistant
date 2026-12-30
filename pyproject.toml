@@ -18,7 +18,7 @@ copyright = "Copyright (c) 2026 APEFO LTD"
 # 36.8; `flet build` reads requirements.txt itself). `examples/` stays: the
 # sample datasets are opened from the interface.
 [tool.flet.app]
-exclude = ["tests", "tools", "docs", "review", "packaging", "release-notes", "README.md",
+exclude = ["tests", "tools", "docs", "review", "validation", "packaging", "release-notes", "README.md",
            "ROADMAP.md", "diagnostics", "experiments", "requirements.in", "requirements-dev.in",
            "requirements-dev.txt"]
 

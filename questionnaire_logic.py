@@ -279,6 +279,24 @@ def usable(questions: list[dict]) -> list[dict]:
     return found
 
 
+def complete(questions: list[dict]) -> list[dict]:
+    """The questions that could be published as they are, for a preview beside
+    the writing: one without words or without answers is left out until it has
+    them, and so is a rule about it. The order stays, and the pages are counted
+    anew."""
+    wrong = {p.index for p in problems(questions) if p.index is not None and not p.key.startswith(("rule", "page", "consent_rule"))}
+    kept = [q for index, q in enumerate(usable(questions)) if index not in wrong]
+    earlier, found, page, last, title = set(), [], 0, None, ""
+    for q in kept:
+        if (q.get("page") or 1) != last:
+            page, last, title = page + 1, q.get("page") or 1, ""
+        title = title or str(q.get("page_title") or "")
+        found.append({**{k: v for k, v in q.items() if k not in ("condition", "page_title") or k == "condition" and v["question"] in earlier},
+                      "page": page, **({"page_title": title} if title else {})})
+        earlier.add(q["key"])
+    return found
+
+
 def never_shown(questions: list[dict]) -> dict[int, int | None]:
     """{question: the question that is never shown either and on which it
     depends, or None when no answer fulfils its own rule}."""

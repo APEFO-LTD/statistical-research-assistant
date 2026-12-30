@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 
 import app_identity as _identity
+from appearance_text import TEXTS as _APPEARANCE
 from collection_text import TEXTS as _COLLECTION
 from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
 from model_text import LABELS as _MODEL_LABELS, TEXTS as _MODELS
@@ -4113,7 +4114,7 @@ T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI te
 # app.long_name: what the program is, in the words of its website (D44).
 SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
                   | frozenset(_ESSENTIAL) | frozenset(_PLANNING) | frozenset(_MODELS)
-                  | frozenset(_COLLECTION))
+                  | frozenset(_COLLECTION) | frozenset(_APPEARANCE))
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -7638,6 +7639,8 @@ T.update(_MODELS)
 
 # A questionnaire as a file for participants (docs D56B): a table of its own.
 T.update(_COLLECTION)
+# Its look, and what participants are told (docs D57, D56C).
+T.update(_APPEARANCE)
 LABELS.update(_ESSENTIAL_LABELS)
 LABELS.update(_MODEL_LABELS)
 

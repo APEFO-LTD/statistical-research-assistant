@@ -22,7 +22,10 @@ for path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(path))
 
 import respondent_cases as cases  # noqa: E402
+import questionnaire_presentation as qp  # noqa: E402
 import survey_collection as sc  # noqa: E402
+import survey_forms as sf  # noqa: E402
+import survey_information as si  # noqa: E402
 import survey_keys as keys  # noqa: E402
 import survey_responses as sr  # noqa: E402
 import survey_storage as ss  # noqa: E402
@@ -75,8 +78,8 @@ class TakenTests(Study):
         kept = json.loads(answers)
         self.assertEqual({k: v for k, v in kept.items() if v is not None}, {**GIVEN, "consent": 1})
         self.assertEqual(sc.origins(self.root, self.survey.survey_id), {name: {
-            "came": "file", "collection": self.collection.id, "day": TODAY, "imported_on": TODAY, "page": 1,
-            "questionnaire": self.collection.questionnaire}})
+            "came": "file", "collection": self.collection.id, "day": TODAY, "imported_on": TODAY, "page": 2,
+            "questionnaire": self.collection.questionnaire, **cases.SHOWN}})
         self.assertEqual(sc.imports(self.root, self.survey.survey_id), [{
             "collection": self.collection.id, "on": TODAY, "received": 1, "taken": 1, "known": 0, "twice": 0,
             "refused": {}}])
@@ -119,8 +122,8 @@ class TakenTests(Study):
         names = [cases.identifier(self.r) for _ in range(12)]
         files = [self.text(name=name) for name in names]
         sr.take(self.root, self.survey, self.examine(*files))
-        frame = ss.responses_dataframe(self.root, self.survey.survey_id)
-        self.assertEqual(list(frame["response_id"]), sorted(names))
+        self.assertEqual(ss.numbers(self.root, self.survey.survey_id), {name: n for n, name in enumerate(sorted(names), 1)})
+        self.assertEqual(list(ss.responses_dataframe(self.root, self.survey.survey_id)["response_number"]), list(range(1, 13)))
 
     def test_a_mail_may_break_the_lines(self):
         text = self.text().decode()
@@ -139,7 +142,8 @@ class TakenTests(Study):
         long_ago, later = "2001-01-01", (date.today() + timedelta(days=5)).isoformat()
         report = self.examine(self.text(day=long_ago), self.text(day=later), self.text(),
                               self.text(day=(date.today() + timedelta(days=1)).isoformat()))
-        self.assertEqual([item.warnings for item in report.items], [["day_before"], ["day_after"], [], []])
+        unknown = ["form_unknown", "information_unknown"]           # nothing was given out from this computer
+        self.assertEqual([item.warnings for item in report.items], [["day_before", *unknown], ["day_after", *unknown], unknown, unknown])
         self.assertEqual({item.state for item in report.items}, {"new"})
 
 
@@ -151,7 +155,7 @@ class RefusedTests(Study):
                                (b"{\"format\": \"sayviq-questionnaire\"}", "other"), (page, "page"),
                                (self.root / "gone.txt", "unreadable"), (self.root, "unreadable"),
                                (b"x" * (sr.MOST_BYTES + 1), "too_large"),
-                               (self.text().replace(b"response.1.", b"response.2."), "newer"),
+                               (self.text().replace(b"response.2.", b"response.3."), "newer"),
                                (self.text()[:60], "damaged"), (b"sayviq-response.1.xyz.AAAA", "damaged")):
             self.assertEqual(self.refusal(source)[0], reason, str(source)[:60])
         big = self.root / "big.txt"
@@ -160,12 +164,12 @@ class RefusedTests(Study):
 
     def test_a_changed_character_anywhere(self):
         text = self.text()
-        prefix = len(f"sayviq-response.1.{self.collection.id}.")
+        prefix = len(f"sayviq-response.2.{self.collection.id}.")
         for place in [*range(prefix), *range(prefix, len(text), 7), len(text) - 1]:
             other = b"A" if text[place:place + 1] != b"A" else b"B"
             item, = self.examine(text[:place] + other + text[place + 1:]).items
             self.assertEqual(item.state, "refused", place)
-            self.assertIn(item.reason, {"other", "damaged", "newer", "unknown_collection", "sealed"}, place)
+            self.assertIn(item.reason, {"other", "damaged", "newer", "older_page", "unknown_collection", "sealed"}, place)
         for source in (text[:-3], text + b"AAAA", text[:prefix] + b"AAAA"):
             self.assertIn(self.refusal(source)[0], {"sealed", "damaged"})
 
@@ -173,6 +177,7 @@ class RefusedTests(Study):
         self.assertEqual(self.refusal(self.text(key=keys.public_text(keys.new_key())))[0], "sealed")
         self.assertEqual(self.refusal(self.text(bound=keys.info(self.collection.id, "0" * 64)))[0], "sealed")
         self.assertEqual(self.refusal(self.text(bound=b""))[0], "sealed")
+        self.assertEqual(self.refusal(self.text(bound=self.collection.bound(1)))[0], "sealed", "bound as one of format 1")
         # When the key here is the wrong one, the file is not to blame (docs D56B.1).
         self.assertEqual(self.refusal(self.text(), key_of=lambda _: keys.new_key())[0], "no_key")
         self.assertEqual(self.refusal(self.text(), key_of=lambda _: None)[0], "no_key")
@@ -198,8 +203,11 @@ class RefusedTests(Study):
 
     def test_what_stands_inside_is_checked_part_by_part(self):
         for changed, reason, part in (
-                ({"format": "x"}, "inside", "format"), ({"format_version": 2}, "newer", None),
-                ({"format_version": "1"}, "newer", None), ({"format_version": True}, "newer", None),
+                ({"format": "x"}, "inside", "format"), ({"format_version": 1}, "inside", "format_version"),
+                ({"format_version": "2"}, "inside", "format_version"), ({"format_version": True}, "inside", "format_version"),
+                ({"form": ...}, "inside", "form"), ({"form": "x"}, "inside", "form"), ({"form": 5}, "inside", "form"), ({"form": "F" * 64}, "inside", "form"),
+                ({"information": None}, "inside", "information"), ({"information": ""}, "inside", "information"), ({"choices": []}, "inside", "choices"),
+                ({"choices": {"quote": "yes"}}, "inside", "choices"), ({"choices": {"quote": 1}}, "inside", "choices"), ({"choices": {"a b": True}}, "inside", "choices"),
                 ({"collection": "0" * 32}, "inside", "collection"), ({"response_id": "x"}, "inside", "response_id"),
                 ({"response_id": 5}, "inside", "response_id"), ({"completed_on": "2026-13-01"}, "inside", "completed_on"),
                 ({"completed_on": "2026-12-30T10:00"}, "inside", "completed_on"), ({"page": 0}, "inside", "page"),
@@ -252,6 +260,82 @@ class RefusedTests(Study):
         self.assertEqual(by_collection[""]["refused"], {"other": 1})
         self.assertEqual(by_collection[self.collection.id]["received"], 7)
         self.assertNotIn("file 1.txt", json.dumps(sc.imports(self.root, self.survey.survey_id)))
+
+
+class ShownTests(Study):
+    """What a response says of the page (docs D57 S1, D56C C1)."""
+
+    def setUp(self):
+        super().setUp()
+        root, survey_id = self.root, self.survey.survey_id
+        self.told = sf.keep(root, survey_id, "information", cases.INFORMATION)
+        self.forms = [sf.keep(root, survey_id, "form", sf.make(page=2, language="en", information=self.told.fingerprint, presentation=qp.checked({"way": way})))
+                      for way in ("section", "compact")]
+
+    def shown(self, form: int = 0, **choices) -> bytes:
+        return self.text(form=self.forms[form].fingerprint, information=self.told.fingerprint, choices={"quote": None, "reuse": None, **choices})
+
+    def test_each_form_and_each_text_has_a_number(self):
+        root, survey_id = self.root, self.survey.survey_id
+        self.assertEqual([one.number for one in sf.kept(root, survey_id, "form")], [1, 2])
+        self.assertEqual(sf.keep(root, survey_id, "form", self.forms[0].content).number, 1, "the same again is the same")
+        other = si.checked({**cases.INFORMATION, "withdraw_until": ""})
+        self.assertEqual((sf.keep(root, survey_id, "information", other).number, len(sf.kept(root, survey_id, "information"))), (2, 2))
+        self.assertEqual(sf.kept(root, survey_id, "information")[0].content, cases.INFORMATION, "none is written over")
+
+    def test_what_was_shown_and_chosen_is_kept_with_the_response(self):
+        sr.take(self.root, self.survey, self.examine(self.shown(quote=True, reuse=False)))
+        origin, = sc.origins(self.root, self.survey.survey_id).values()
+        self.assertEqual((origin["form"], origin["information"], origin["choices"]),
+                         (self.forms[0].fingerprint, self.told.fingerprint, {"quote": True, "reuse": False}))
+        self.assertEqual(self.examine(self.shown()).items[0].warnings, [])
+
+    def test_the_table_has_a_column_for_each_choice(self):
+        sr.take(self.root, self.survey, self.examine(self.shown(quote=True, reuse=False)))
+        ss.submit_response(self.root, self.survey.survey_id, {**GIVEN, "consent": True})        # typed here: nothing was offered
+        table = ss.response_table(self.root, self.survey.survey_id)
+        self.assertEqual([[None if value != value else value for value in table.frame[name]] for name in ("choice_quote", "choice_reuse")], [["Yes", None], ["No", None]])
+        self.assertEqual(table.metadata["choice_quote"]["label"], "Words of mine may be quoted without my name.")
+        self.assertNotIn("form_shown", table.frame, "all in one form")
+
+    def test_the_table_names_the_form_when_there_is_more_than_one(self):
+        sr.take(self.root, self.survey, self.examine(self.shown(0), self.shown(1), self.shown(1)))
+        table = ss.response_table(self.root, self.survey.survey_id)
+        self.assertEqual(sorted(table.frame["form_shown"]), [1, 2, 2])
+        self.assertEqual(table.metadata["form_shown"]["value_labels"], {"1": "Form 1: section, SAYVIQ Default", "2": "Form 2: compact, SAYVIQ Default"})
+
+    def test_a_question_of_that_name_keeps_its_name(self):
+        survey = ss.create_survey(self.root, "Names that meet", "", [{"key": "response_number", "prompt": "Which number?", "kind": "number"},
+                                                                     {"key": "choice_quote", "prompt": "Quote?", "kind": "short_text"}])
+        collection, key = sc.create(self.root, survey)
+        text = cases.response_text(collection, {"response_number": 7, "choice_quote": "mine"}, "a" * 32).encode()
+        sr.take(self.root, survey, sr.examine(self.root, survey, [("x", text)], key_of=lambda _: key))
+        row = ss.response_table(self.root, survey.survey_id).frame.iloc[0]
+        self.assertEqual((row["response_number"], row["choice_quote"], row["response_number_2"], row["choice_quote_2"]), (7, "mine", 1, "Yes"))
+
+    def test_choices_that_were_not_offered(self):
+        for changed in ({"choices": {"quote": True}}, {"choices": {"reuse": True, "quote": True}}, {"choices": {"quote": True, "reuse": True, "sell": True}}):
+            text = self.text(form=self.forms[0].fingerprint, information=self.told.fingerprint, **changed)
+            self.assertEqual(self.refusal(text), ("inside", {"part": "choices"}), str(changed))
+        other = sf.keep(self.root, self.survey.survey_id, "information", si.checked({**cases.INFORMATION, "choices": []}))
+        self.assertEqual(self.refusal(self.text(form=self.forms[0].fingerprint, information=other.fingerprint, choices={})),
+                         ("inside", {"part": "information"}), "this form showed another text")
+
+    def test_a_page_from_another_computer(self):
+        """The answers are taken, and what is not known here is said."""
+        item, = self.examine(self.text()).items
+        self.assertEqual((item.state, item.warnings), ("new", ["form_unknown", "information_unknown"]))
+        sr.take(self.root, self.survey, self.examine(self.text(), self.shown()))
+        self.assertEqual(sorted(ss.response_table(self.root, self.survey.survey_id).frame["form_shown"]), [-1, 1])
+
+    def test_the_exported_table_and_its_codebook_say_the_same(self):
+        from data_loader import load_dataset_with_report
+
+        sr.take(self.root, self.survey, self.examine(self.shown(0, quote=True), self.shown(1)))
+        written, book = ss.export_survey_responses(self.root, self.survey.survey_id, self.root / "out.csv")
+        frame, report = load_dataset_with_report(written)
+        self.assertEqual(sorted(frame["form_shown"].astype(int)), [1, 2])
+        self.assertIn("choice_quote", [one["name"] for one in json.loads(book.read_text(encoding="utf-8"))["variables"]])
 
 
 class CollectionTests(Study):

@@ -28,16 +28,20 @@ import re
 from typing import Callable, Iterable
 
 import survey_collection as sc
+import survey_forms
 import survey_keys as keys
 from survey_rules import AnswerError, clean_answers
 from survey_storage import SurveyDefinition
 
-FORMAT, VERSION = "sayviq-response", 1
+FORMAT, VERSION = "sayviq-response", 2
 MOST_BYTES = 3_000_000           # 200 answers of 2,000 characters fit in
 _FILE = re.compile(r"sayviq-response\.(\d{1,4})\.([0-9a-f]{32})\.([A-Za-z0-9_-]+)")
 _ID = re.compile(r"[0-9a-f]{32}")
-PARTS = {"format", "format_version", "collection", "questionnaire", "response_id", "completed_on", "page",
-         "answers"}
+_SHA = re.compile(r"[0-9a-f]{64}")
+_BEFORE = {"format", "format_version", "collection", "questionnaire", "response_id", "completed_on", "page", "answers"}
+# What stands in a response, by the version of its format. Since version 2 it
+# names the form and the information that were shown, and what was chosen.
+PARTS = {1: _BEFORE, 2: _BEFORE | {"form", "information", "choices"}}
 
 
 class Refused(ValueError):
@@ -63,6 +67,9 @@ class Item:
     response_id: str = ""
     day: str = ""
     page: int = 0
+    form: str = ""                                         # fingerprints (survey_forms); "" on a page of D56B
+    information: str = ""
+    choices: dict = field(default_factory=dict)            # {id: True, False or None: nothing was chosen}
     answers: dict | None = None                            # as they are stored
 
 
@@ -124,33 +131,36 @@ def _content(source: bytes | str | Path) -> str:
     return "".join(text.split())
 
 
-def envelope(source: bytes | str | Path) -> tuple[str, bytes]:
-    """(the collection it names, the sealed message)."""
+def envelope(source: bytes | str | Path) -> tuple[int, str, bytes]:
+    """(the version of its format, the collection it names, the sealed message)."""
     text = _content(source)
     match = _FILE.fullmatch(text)
     if match is None:
         raise Refused("damaged" if text.startswith("sayviq-response.") else "other")
     version, collection, sealed = match.groups()
-    if int(version) != VERSION:
+    if int(version) not in PARTS:
         raise Refused("newer" if int(version) > VERSION else "damaged")
     try:
-        return collection, keys.from_text(sealed)
+        return int(version), collection, keys.from_text(sealed)
     except ValueError:
         raise Refused("damaged") from None
 
 
-def read(message: bytes, survey: SurveyDefinition, collection: sc.Collection) -> Item:
+def read(message: bytes, survey: SurveyDefinition, collection: sc.Collection, version: int = VERSION,
+         known: dict[str, dict] | None = None) -> Item:
     """The response in an opened message, checked: an :class:`Item` that is
-    ``new``, or :class:`Refused`."""
+    ``new``, or :class:`Refused`. ``version``: what its envelope says;
+    ``known``: the forms and the texts of information that were given out
+    here, by kind and fingerprint."""
     try:
         data = sc.strict_json(message)
     except ValueError:
         raise Refused("inside", part="JSON") from None
     if data.get("format") != FORMAT:
         raise Refused("inside", part="format")
-    if data.get("format_version") != VERSION or type(data.get("format_version")) is not int:
-        raise Refused("newer")
-    if unknown := set(data) ^ PARTS:
+    if data.get("format_version") != version or type(data.get("format_version")) is not int:
+        raise Refused("inside", part="format_version")
+    if unknown := set(data) ^ PARTS[version]:
         raise Refused("inside", part=str(min(unknown))[:40])
     if data["collection"] != collection.id:
         raise Refused("inside", part="collection")
@@ -170,8 +180,32 @@ def read(message: bytes, survey: SurveyDefinition, collection: sc.Collection) ->
         raise Refused(f"answer.{error.reason}", question=error.question[:64]) from None
     except (ValueError, OverflowError):
         raise Refused("inside", part="answers") from None
+    shown = _shown(data, known or {"form": {}, "information": {}}) if version > 1 else {"warnings": []}
     return Item("", "new", collection=collection.id, response_id=data["response_id"], day=data["completed_on"],
-                page=data["page"], answers=answers, warnings=_warnings(data["completed_on"], collection))
+                page=data["page"], answers=answers,
+                **{**shown, "warnings": [*_warnings(data["completed_on"], collection), *shown["warnings"]]})
+
+
+def _shown(data: dict, known: dict[str, dict]) -> dict:
+    """The form, the information and the choices that a response names. One
+    that is not known here can come from a page that was made on another
+    computer: that is said, and the answers are taken."""
+    form, information, choices = data["form"], data["information"], data["choices"]
+    if not isinstance(form, str) or not _SHA.fullmatch(form):
+        raise Refused("inside", part="form")
+    if not isinstance(information, str) or not _SHA.fullmatch(information):
+        raise Refused("inside", part="information")
+    if not isinstance(choices, dict) or len(choices) > 50 or any(
+            not re.fullmatch(r"[a-z][a-z0-9_]{0,23}", name) or value not in (True, False, None) or type(value) is int
+            for name, value in choices.items()):
+        raise Refused("inside", part="choices")
+    text = known["information"].get(information)
+    if text is not None and [one["id"] for one in text["choices"]] != list(choices):
+        raise Refused("inside", part="choices")
+    if form in known["form"] and known["form"][form]["information"] != information:
+        raise Refused("inside", part="information")
+    return {"form": form, "information": information, "choices": choices,
+            "warnings": [f"{kind}_unknown" for kind, name in (("form", form), ("information", information)) if name not in known[kind]]}
 
 
 def _named_version(asked) -> str:
@@ -198,13 +232,15 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
     own, misplaced = {}, {}
     for collection in sc.of_survey(root, survey.survey_id):
         (own if sc.belongs(collection, survey) else misplaced)[collection.id] = collection
+    known = {kind: {one.fingerprint: one.content for one in survey_forms.kept(root, survey.survey_id, kind)}
+             for kind in ("form", "information")}
     opened: dict[str, object] = {}
     elsewhere: dict[str, Refused] = {}
     report = Report()
     for number, (name, source) in enumerate(files, 1):
         item = Item(str(name)[:200])
         try:
-            named, sealed = envelope(source)
+            version, named, sealed = envelope(source)
             item.collection = named
             if named in misplaced:
                 raise Refused("misplaced", version=misplaced[named].version)
@@ -212,6 +248,8 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
                 if named not in elsewhere:
                     elsewhere[named] = _of_another(root, survey, named)
                 raise elsewhere[named]
+            if version not in own[named].takes:
+                raise Refused("older_page")
             if named not in opened:
                 key = key_of(named)
                 # A key that does not fit is as good as none: the file is not to blame.
@@ -220,10 +258,10 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
             if opened[named] is None:
                 raise Refused("no_key")
             try:
-                message = keys.open_sealed(opened[named], own[named].bound, sealed)
+                message = keys.open_sealed(opened[named], own[named].bound(version), sealed)
             except keys.NotOpened:
                 raise Refused("sealed") from None
-            found = read(message, survey, own[named])
+            found = read(message, survey, own[named], version, known)
             found.name, item = item.name, found
         except Refused as refused:
             item.reason, item.values = refused.reason, refused.values
@@ -296,7 +334,8 @@ def take(root: str | Path, survey: SurveyDefinition, report: Report) -> dict:
                        (item.response_id, item.day, json.dumps(item.answers, ensure_ascii=False)))
             db.execute("INSERT INTO origins VALUES (?, ?)", (item.response_id, json.dumps({
                 "came": "file", "collection": item.collection, "day": item.day, "imported_on": today,
-                "page": item.page, "questionnaire": known[item.collection].questionnaire})))
+                "page": item.page, "questionnaire": known[item.collection].questionnaire,
+                **({"form": item.form, "information": item.information, "choices": item.choices} if item.form else {})})))
         for collection, part in sorted(report.by_collection(set(known)).items()):
             db.execute("INSERT INTO imports (collection, report) VALUES (?, ?)",
                        (collection, json.dumps({"on": today, **part.numbers()})))

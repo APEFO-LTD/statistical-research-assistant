@@ -87,15 +87,17 @@ export function today(now = new Date()) {
   return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-// The text of the file: sayviq-response.1.<collection>.<sealed>
+// The text of the file: sayviq-response.2.<collection>.<sealed>. It says in
+// which form the questions were shown, which information was, and what was
+// chosen (docs D57, D56C). Nothing about the device or the hour is in it.
 export async function responseFile(study, answers, identifier, day) {
   const text = JSON.stringify({
-    format: "sayviq-response", format_version: 1, collection: study.collection,
+    format: "sayviq-response", format_version: 2, collection: study.collection,
     questionnaire: study.questionnaire, response_id: identifier, completed_on: day,
-    page: study.page, answers,
+    page: study.page, form: study.form, information: study.information, choices: study.choices, answers,
   });
   const plain = bytes(text), full = new Uint8Array(Math.ceil(plain.length / FULL) * FULL).fill(0x20);
   full.set(plain);
-  const info = bytes(`sayviq-response/1 ${study.collection} ${study.questionnaire.fingerprint}`);
-  return `sayviq-response.1.${study.collection}.${toText(await seal(fromText(study.key), info, full))}`;
+  const info = bytes(`sayviq-response/2 ${study.collection} ${study.questionnaire.fingerprint}`);
+  return `sayviq-response.2.${study.collection}.${toText(await seal(fromText(study.key), info, full))}`;
 }

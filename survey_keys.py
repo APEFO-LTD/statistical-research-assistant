@@ -31,7 +31,7 @@ import re
 from typing import NamedTuple
 import unicodedata
 
-INFO = "sayviq-response/1 {collection} {fingerprint}"
+INFO = "sayviq-response/{version} {collection} {fingerprint}"
 PASSWORD_LEAST, PASSWORD_MOST = 12, 200         # characters
 ROUNDS = 600_000                                # PBKDF2 with HMAC-SHA-512
 ROUNDS_KNOWN = (100_000, 10_000_000)            # what a copy may ask for
@@ -117,9 +117,10 @@ def _suite():
     return hpke.Suite(hpke.KEM.P256, hpke.KDF.HKDF_SHA256, hpke.AEAD.AES_256_GCM)
 
 
-def info(collection: str, fingerprint: str) -> bytes:
-    """What a message is bound to: this format, collection and content."""
-    return INFO.format(collection=collection, fingerprint=fingerprint).encode("ascii")
+def info(collection: str, fingerprint: str, version: int = 2) -> bytes:
+    """What a message is bound to: the version of its format, the collection
+    and the content. One of version 1 cannot pass for one of version 2."""
+    return INFO.format(version=version, collection=collection, fingerprint=fingerprint).encode("ascii")
 
 
 def seal(public: str, bound: bytes, message: bytes) -> bytes:

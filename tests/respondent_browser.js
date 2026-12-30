@@ -26,6 +26,10 @@ async function open(file, { view = 'desktop', language, ...more } = {}) {
   return { page, context, seen };
 }
 
+// After a press that brings a new screen the page takes no other for 0.3 seconds
+// (the second press of two): a person is not that fast, this program is.
+const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'));
+const press_ = async (page, at) => { await page.click(at); await settled(page); };
 const box = (questions, key) => `#q-${questions.findIndex((one) => one.key === key) + 1}`;
 const rating = (question) => ['likert5', 'likert7', 'rating_scale'].includes(question.kind);
 const codes = (question) => question.kind === 'rating_scale'
@@ -65,13 +69,15 @@ async function kept(page) {
 }
 
 // One person, from the first screen to the saved file.
-async function person({ file, questions, given, language, view, looked }) {
+async function person({ file, questions, given, language, view, looked, chosen = {} }) {
   const { page, context, seen } = await open(file, { view, ...(looked && axe ? { bypassCSP: true } : {}) }), asked = [], looks = [], remembered = [];
   const look_ = async () => {
     remembered.push(...await page.$$eval('input, textarea, select', (all) => all.filter((one) => !one.readOnly && one.getAttribute('autocomplete') !== 'off').map((one) => one.id || one.name)));
     if (looked) looks.push(await look(page));
   };
-  await page.waitForSelector('#next'); await look_(); await page.click('#next');
+  await page.waitForSelector('#next'); await look_(); await press_(page, '#next');
+  for (const [id, yes] of Object.entries(chosen)) await page.locator(`#choice-${id} input`).nth(yes ? 0 : 1).check();
+  if (Object.keys(chosen).length) { await look_(); await press_(page, '#next'); }
   while (!await page.$('#save')) {
     for (let again = true; again;) {                      // an answer can bring up another question
       again = false;
@@ -82,7 +88,7 @@ async function person({ file, questions, given, language, view, looked }) {
         if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key], language !== 'en');
       }
     }
-    await look_(); await page.click('#next');
+    await look_(); await press_(page, '#next');
     if (await page.$('.summary')) throw new Error(`stopped: ${await page.textContent('.summary')}`);
   }
   await look_();
@@ -100,48 +106,48 @@ const scenes = {
   async mistakes({ file, questions }) {
     const { page, context, seen } = await open(file), out = {}, at = (key) => box(questions, key);
     const error = async (key) => (await page.isVisible(`${at(key)} .error`)) ? page.textContent(`${at(key)} .error`) : '';
-    await page.click('#next'); await page.click('#next');
+    await press_(page, '#next'); await press_(page, '#next');
     out.consent = await error('consent'); out.focus = await page.evaluate(() => document.activeElement.className);
     out.described = await page.getAttribute(`${at('consent')}-field`, 'aria-describedby') === `${at('consent').slice(1)}-error`;
     await page.click('.summary button'); out.linked = await page.evaluate(() => document.activeElement.id);
     await page.check(`${at('consent')}-field`); out.taken_back = [await error('consent'), await page.$$eval('.summary', (all) => all.length)];
-    await page.click('#next'); await page.click('#next');
+    await press_(page, '#next'); await press_(page, '#next');
     out.required = [await error('programme'), await error('works'), await page.$$eval('.summary li', (all) => all.length)];
     await answer(page, questions, 'programme', 'Business'); out.one_left = [await error('programme'), await error('works') !== '', await page.$$eval('.summary li', (all) => all.length)];
     await answer(page, questions, 'works', 'Yes'); out.numbers = {};
     for (const text of ['many', '1,000', '25 h', '2000000000000', '-4', '12 500', '38']) {
-      await page.fill(`${at('hours')}-field`, text); await page.click('#next');
+      await page.fill(`${at('hours')}-field`, text); await press_(page, '#next');
       out.numbers[text] = await error('hours') || 'taken';
-      if (await page.isVisible('#back') && !await page.$(at('hours'))) await page.click('#back');
+      if (await page.isVisible('#back') && !await page.$(at('hours'))) await press_(page, '#back');
     }
-    await page.fill(`${at('tired')}-field`, 'x'.repeat(2001)); out.count = await page.textContent(`${at('tired')} .count`); await page.click('#next');
+    await page.fill(`${at('tired')}-field`, 'x'.repeat(2001)); out.count = await page.textContent(`${at('tired')} .count`); await press_(page, '#next');
     out.long = await error('tired'); out.whole = (await page.inputValue(`${at('tired')}-field`)).length;
-    await page.fill(`${at('tired')}-field`, ''); await page.click('#next');
+    await page.fill(`${at('tired')}-field`, ''); await press_(page, '#next');
     out.next_page = await page.isVisible(at('sources')); out.messages = seen.messages; await context.close(); return out;
   },
   // A question that is not asked has no answer in the file, and its text is there again when it is asked.
   async hidden({ file, questions }) {
     const { page, context } = await open(file), out = {}, at = (key) => box(questions, key), set = (key, value) => answer(page, questions, key, value);
-    await page.click('#next'); await set('consent', true); await page.click('#next');
+    await press_(page, '#next'); await set('consent', true); await press_(page, '#next');
     await set('programme', 'Something else'); await set('other', 'Kept text'); await set('programme', 'Business');
     out.gone = !await page.isVisible(at('other')); await set('programme', 'Something else'); out.back = await page.inputValue(`${at('other')}-field`);
     await set('programme', 'Business'); await set('works', 'Yes'); await set('hours', 30); await set('tired', 'Never sent'); await set('works', 'No');
     out.cascade = [await page.isVisible(at('hours')), await page.isVisible(at('tired'))];
-    await page.click('#next'); await set('sources', ['University library', 'Open-access journals']); await page.locator(`${at('sources')} input`).nth(3).check();
+    await press_(page, '#next'); await set('sources', ['University library', 'Open-access journals']); await page.locator(`${at('sources')} input`).nth(3).check();
     out.none = await page.$$eval(`${at('sources')} input`, (all) => all.map((one) => one.checked));
-    for (const key of ['calm_1', 'calm_2', 'calm_3']) await set(key, 3); await page.click('#next'); await set('mood', 2); out.clear = await page.isVisible(`${at('mood')} .clear`);
-    await page.click(`${at('mood')} .clear`); out.cleared = await page.$$eval(`${at('mood')} input`, (all) => all.filter((one) => one.checked).length); await set('sure', 7); await page.click('#next');
+    for (const key of ['calm_1', 'calm_2', 'calm_3']) await set(key, 3); await press_(page, '#next'); await set('mood', 2); out.clear = await page.isVisible(`${at('mood')} .clear`);
+    await page.click(`${at('mood')} .clear`); out.cleared = await page.$$eval(`${at('mood')} input`, (all) => all.filter((one) => one.checked).length); await set('sure', 7); await press_(page, '#next');
     // From the look at all: another answer, which asks something new that has to be answered.
-    out.listed = await page.$$eval('dt', (all) => all.map((one) => one.textContent)); await page.locator('dl .link').nth(1).click();
+    out.listed = await page.$$eval('dt', (all) => all.map((one) => one.textContent)); await page.locator('dl .link').nth(1).click(); await settled(page);
     out.on_question = await page.evaluate(() => document.activeElement.closest('.question').id); out.label = await page.textContent('#next');
-    await set('programme', 'Something else'); await page.fill(`${at('other')}-field`, ''); await page.click('#next'); out.asked_again = await page.isVisible(`${at('other')} .error`);
-    await set('other', 'Data science'); await page.click('#next'); const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+    await set('programme', 'Something else'); await page.fill(`${at('other')}-field`, ''); await press_(page, '#next'); out.asked_again = await page.isVisible(`${at('other')} .error`);
+    await set('other', 'Data science'); await press_(page, '#next'); const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
     out.content = readFileSync(await saved.path(), 'utf8'); await context.close(); return out;
   },
   // The buttons of the browser itself.
   async history({ file, questions }) {
     const { page, context } = await open(file), out = {}, at = (key) => box(questions, key), set = (key, value) => answer(page, questions, key, value);
-    await page.click('#next'); await set('consent', true); await page.click('#next'); await set('programme', 'Business'); await set('works', 'No'); await page.click('#next');
+    await press_(page, '#next'); await set('consent', true); await press_(page, '#next'); await set('programme', 'Business'); await set('works', 'No'); await press_(page, '#next');
     await page.goBack(); await page.waitForSelector(at('works')); out.back = await page.locator(`${at('works')} input`).nth(1).isChecked();
     await page.goBack(); await page.waitForSelector(at('consent')); out.further = await page.isChecked(`${at('consent')}-field`);
     await page.goForward(); await page.waitForSelector(at('works')); out.forward = await page.locator(`${at('programme')} input`).nth(0).isChecked();
@@ -165,9 +171,9 @@ const scenes = {
   },
   // Words of the questionnaire that would be HTML, a script or a style.
   async hostile({ file, questions }) {
-    const { page, context, seen } = await open(file), out = {}; out.title = await page.textContent('h1'); out.about = await page.textContent('.about'); await page.click('#next');
+    const { page, context, seen } = await open(file), out = {}; out.title = await page.textContent('h1'); out.about = await page.textContent('.about'); await press_(page, '#next');
     out.prompt = await page.textContent('#q-1 legend'); out.options = await page.$$eval('#q-1 label', (all) => all.map((one) => one.textContent)); out.section = await page.textContent('section h2');
-    await page.locator('#q-1 input').nth(1).check(); await page.fill('#q-2-field', '<img src=x onerror=alert(1)>'); await page.locator('#q-3 input').nth(0).check(); await page.click('#next'); out.review = await page.$$eval('dd:not(.change)', (all) => all.map((one) => one.innerText));
+    await page.locator('#q-1 input').nth(1).check(); await page.fill('#q-2-field', '<img src=x onerror=alert(1)>'); await page.locator('#q-3 input').nth(0).check(); await press_(page, '#next'); out.review = await page.$$eval('dd:not(.change)', (all) => all.map((one) => one.innerText));
     const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); out.content = readFileSync(await saved.path(), 'utf8'); out.returns = await page.textContent('ol strong');
     out.elements = await page.evaluate(() => ({ img: document.images.length, frames: document.querySelectorAll('iframe, object, embed, link[rel=stylesheet]').length, scripts: document.scripts.length, attacked: Boolean(window.attacked) }));
     out.dialogs = seen.dialogs; out.messages = seen.messages; await context.close(); return out;
@@ -203,8 +209,8 @@ const scenes = {
     const out = {}; let one = await browser.newContext(); let page = await one.newPage();
     await page.addInitScript(() => Object.defineProperty(Crypto.prototype, 'subtle', { get: () => undefined })); await page.goto(`file://${file}`); out.none = await page.innerText('main'); out.no_button = await page.$$eval('button', (all) => all.length); await one.close();
     one = await browser.newContext({ javaScriptEnabled: false }); page = await one.newPage(); await page.goto(`file://${file}`); out.still = await page.innerText('main'); await one.close();
-    one = await browser.newContext({ acceptDownloads: true }); page = await one.newPage(); const saved = []; page.on('download', (d) => saved.push(d)); await page.goto(`file://${file}`); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    one = await browser.newContext({ acceptDownloads: true }); page = await one.newPage(); const saved = []; page.on('download', (d) => saved.push(d)); await page.goto(`file://${file}`); await press_(page, '#next');
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await press_(page, '#next'); }
     await page.evaluate(() => { window.real = SubtleCrypto.prototype.encrypt; SubtleCrypto.prototype.encrypt = () => Promise.reject(new DOMException('x', 'OperationError')); });
     await page.click('#save'); await page.waitForSelector('.summary'); out.failed = await page.textContent('.summary'); out.files = saved.length; out.answers = await page.$$eval('dd:not(.change)', (all) => all.length);
     await page.evaluate(() => { SubtleCrypto.prototype.encrypt = window.real; }); const [file_] = await Promise.all([page.waitForEvent('download'), page.click('#save')]); out.content = readFileSync(await file_.path(), 'utf8'); await one.close(); return out;
@@ -213,21 +219,21 @@ const scenes = {
   async preview({ file, questions, given }) {
     const { page, context, seen } = await open(file), out = {}; let files = 0; page.on('download', () => { files++; });
     await page.evaluate(() => { window.sealed = 0; const real = SubtleCrypto.prototype.encrypt; SubtleCrypto.prototype.encrypt = function (...all) { window.sealed++; return real.apply(this, all); }; });
-    out.ribbon = await page.textContent('.ribbon'); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    out.ribbon = await page.textContent('.ribbon'); await press_(page, '#next');
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await press_(page, '#next'); }
     await page.click('#save'); await page.waitForTimeout(300); out.end = await page.innerText('main'); out.sealed = await page.evaluate(() => window.sealed); out.files = files; out.messages = seen.messages; await context.close(); return out;
   },
   // The end: the same file again, as text, and handed to another program.
   async ending({ file, questions, given }) {
     const out = {}, one = await browser.newContext({ acceptDownloads: true }), page = await one.newPage();
     await page.addInitScript(() => { navigator.canShare = (data) => data.files?.length === 1; navigator.share = async (data) => { window.shared = [data.files[0].name, data.files[0].type, await data.files[0].text()]; }; });
-    let asked = 0; page.on('dialog', (dialog) => { asked++; dialog.dismiss().catch(() => {}); }); await page.goto(`file://${file}`); await page.click('#next');
-    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await page.click('#next'); }
+    let asked = 0; page.on('dialog', (dialog) => { asked++; dialog.dismiss().catch(() => {}); }); await page.goto(`file://${file}`); await press_(page, '#next');
+    while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await press_(page, '#next'); }
     const read = async (button) => { const [saved] = await Promise.all([page.waitForEvent('download'), page.click(button)]); return [saved.suggestedFilename(), readFileSync(await saved.path(), 'utf8')]; };
-    out.first = await read('#save'); out.title = await page.textContent('h1'); out.not_sent = await page.textContent('.not-sent');
+    out.first = await read('#save'); await settled(page); out.title = await page.textContent('h1'); out.not_sent = await page.textContent('.not-sent');
     out.order = await page.evaluate(() => [...document.querySelectorAll('main > *')].map((one) => one.className || one.tagName).filter((name) => ['not-sent', 'how'].includes(name)));
     out.again = await read('#again'); await page.click('#share'); await page.waitForFunction(() => window.shared); out.shared = await page.evaluate(() => window.shared);
-    await page.click('summary'); out.text = await page.inputValue('#as-text'); await page.click('#copy'); await page.waitForTimeout(200); out.said = await page.textContent('.said');
+    await page.click('summary'); out.text = await page.inputValue('#as-text'); await page.click('#copy'); await page.waitForTimeout(200); out.said = await page.textContent('.said-all');
     await page.goBack().catch(() => {}); await page.waitForTimeout(150); out.stays = await page.isVisible('#number'); out.fields = await page.$$eval('.question', (all) => all.length); await one.close(); return out;
   },
 };
@@ -238,8 +244,10 @@ const scenes = {
   try {
     told.people = []; told.seconds = {};
     const timed = async (name, work) => { const start = Date.now(); const made = await work(); told.seconds[name] = (Date.now() - start) / 1000; if (process.env.SRA_LOUD) console.error(what.engine, name, told.seconds[name]); return made; };
-    for (const one of what.people ?? []) told.people.push(await timed(one.study, () => person(one)));
-    for (const [name, data] of Object.entries(what.scenes ?? {})) told[name] = await timed(name, () => scenes[name](data).catch((error) => ({ stopped: String(error.stack ?? error).slice(0, 900) })));
+    // Several at the same time: each has a window of its own.
+    const waiting = [...(what.people ?? []).map((one, n) => async () => { told.people[n] = await timed(one.study, () => person(one)); }),
+      ...Object.entries(what.scenes ?? {}).map(([name, data]) => async () => { told[name] = await timed(name, () => scenes[name](data).catch((error) => ({ stopped: String(error.stack ?? error).slice(0, 900) }))); })];
+    await Promise.all(Array.from({ length: what.together ?? 4 }, async () => { while (waiting.length) await waiting.shift()(); }));
   } finally { await browser.close(); }
   writeFileSync(process.argv[3], JSON.stringify(told));
   process.exit(0);                                      // a connection of the test server may still be open

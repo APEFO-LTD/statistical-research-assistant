@@ -46,8 +46,46 @@ PAGE: dict[str, tuple[str, str, str]] = {
                           "Uz jautājumiem ar * jāatbild obligāti.",
                           "На вопросы со звёздочкой * нужно ответить обязательно."),
     "rp.start.begin": ("Begin", "Sākt", "Начать"),
+    "rp.start.advance": (
+        "After a tap on an answer the next question comes by itself. You can always go back.",
+        "Pēc pieskāriena atbildei nākamais jautājums parādās pats. Vienmēr var atgriezties.",
+        "После касания ответа следующий вопрос появляется сам. Вернуться можно всегда."),
+    # What the researcher has written about the study (docs D56C); here are only the heads.
+    "rp.told.title": ("About this study", "Par šo pētījumu", "Об этом исследовании"),
+    "rp.told.responsible": ("Who is responsible", "Kas ir atbildīgs", "Кто отвечает за исследование"),
+    "rp.told.contact": ("How to reach them", "Kā sazināties", "Как связаться"),
+    "rp.told.office": ("Whom else you can ask", "Kam vēl var jautāt", "К кому ещё можно обратиться"),
+    "rp.told.purpose": ("What the study is for", "Kāpēc notiek pētījums", "Зачем проводится исследование"),
+    "rp.told.asked": ("What you are asked, and how long it takes", "Kas jums tiek jautāts un cik ilgi tas aizņem",
+                      "О чём вас спрашивают и сколько это занимает"),
+    "rp.told.basis": ("The legal basis for using your data", "Juridiskais pamats jūsu datu izmantošanai",
+                      "Правовое основание использования ваших данных"),
+    "rp.told.recipients": ("Who receives your answers", "Kas saņem jūsu atbildes", "Кто получит ваши ответы"),
+    "rp.told.kept": ("How long your answers are kept", "Cik ilgi jūsu atbildes tiek glabātas",
+                     "Как долго хранятся ваши ответы"),
+    "rp.told.rights": ("Your rights", "Jūsu tiesības", "Ваши права"),
+    "rp.told.withdraw": ("Taking your answers back", "Atbilžu atsaukšana", "Как отозвать ответы"),
+    "rp.told.complaint": ("Where you can complain", "Kur var sūdzēties", "Куда можно пожаловаться"),
+    "rp.told.kept_until": ("They are kept until {day} at the latest.", "Pēdējā glabāšanas diena: {day}.",
+                           "Они хранятся не дольше чем до {day}."),
+    "rp.told.withdraw_until": (
+        "You can take your answers back until {day}. The researcher needs the code that you see at the end.",
+        "Pēdējā diena, kad atbildes var atsaukt: {day}. Pētniekam vajadzēs kodu, ko redzēsiet beigās.",
+        "Отозвать ответы можно до {day}. Исследователю понадобится код, который вы увидите в конце."),
+    "rp.told.withdraw_never": (
+        "Once you have given the file back, your answers cannot be taken back.",
+        "Kad fails ir atdots, atbildes vairs nevar atsaukt.",
+        "После того как файл передан, отозвать ответы нельзя."),
+    "rp.choices.title": ("Your choices", "Jūsu izvēles", "Ваш выбор"),
+    "rp.choices.body": (
+        "You can say no to each of these and still take part. If you choose nothing, it counts as no.",
+        "Uz katru no šiem punktiem varat atbildēt ar „nē” un tomēr piedalīties. Ja neko neizvēlēsieties, "
+        "tas tiks uzskatīts par „nē”.",
+        "На каждый из этих пунктов можно ответить «нет» и всё равно участвовать. Если ничего не "
+        "выбрать, это считается ответом «нет»."),
     # ------------------------------------------------------------- the questions
     "rp.page": ("Page {page} of {pages}", "{page}. lapa no {pages}", "Страница {page} из {pages}"),
+    "rp.place": ("{page} of {pages}", "{page} no {pages}", "{page} из {pages}"),
     "rp.page_name": ("Page {page}", "{page}. lapa", "Страница {page}"),
     "rp.back": ("Back", "Atpakaļ", "Назад"),
     "rp.next": ("Next", "Tālāk", "Далее"),
@@ -169,6 +207,19 @@ PAGE: dict[str, tuple[str, str, str]] = {
         "jautāt par savām atbildēm.",
         "Он случайный и ничего о вас не говорит. Сохраните его, если позже захотите спросить "
         "исследователя о своих ответах."),
+    "rp.done.number_never": ("It is random and says nothing about you.", "Tas ir nejaušs un neko nestāsta par jums.",
+                             "Он случайный и ничего о вас не говорит."),
+    "rp.receipt.save": ("Save a receipt", "Saglabāt apliecinājumu", "Сохранить подтверждение"),
+    "rp.receipt.done": (
+        "The receipt is saved. It holds the code and none of your answers.",
+        "Apliecinājums ir saglabāts. Tajā ir kods, bet nav jūsu atbilžu.",
+        "Подтверждение сохранено. В нём есть код и нет ваших ответов."),
+    "rp.receipt.saved": ("Answers saved as a file: {day}.", "Atbildes saglabātas failā: {day}.",
+                         "Ответы сохранены в файл: {day}."),
+    "rp.receipt.none": (
+        "This receipt holds none of your answers. Give the code to nobody but the researcher.",
+        "Šajā apliecinājumā nav jūsu atbilžu. Kodu dodiet tikai pētniekam.",
+        "В этом подтверждении нет ваших ответов. Код сообщайте только исследователю."),
     "rp.preview.end": ("Here the file with the answers would be saved",
                        "Šeit tiktu saglabāts fails ar atbildēm",
                        "Здесь сохранился бы файл с ответами"),
@@ -674,6 +725,10 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "странице."),
     "qcol.refused.damaged": ("The file is damaged or incomplete.", "Fails ir bojāts vai nepilnīgs.",
                              "Файл повреждён или неполный."),
+    "qcol.refused.older_page": (
+        "The file was written by a page that this collection never had.",
+        "Failu uzrakstījusi lapa, kādas šai vākšanai nekad nav bijis.",
+        "Файл записан страницей, которой у этого сбора никогда не было."),
     "qcol.refused.newer": ("A newer version of the program made the questionnaire for it.",
                            "Anketu tam izveidojusi jaunāka programmas versija.",
                            "Анкету для него создала более новая версия программы."),
@@ -760,6 +815,17 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
     "qcol.warning.day_after": ("{name}: the day of the answers is in the future ({day}).",
                                "{name}: atbilžu diena ir nākotnē ({day}).",
                                "{name}: день ответов в будущем ({day})."),
+    "qcol.warning.form_unknown": (
+        "New files whose page is not known on this computer: {count}. The page was probably made on another one, so "
+        "it is not known here how the questions were shown.",
+        "Jaunie faili, kuru lapa šajā datorā nav zināma: {count}. Lapa, visticamāk, veidota citā datorā, tāpēc šeit nav "
+        "zināms, kā jautājumi tika rādīti.",
+        "Новых файлов, страница которых на этом компьютере неизвестна: {count}. Скорее всего, она сделана на другом, "
+        "поэтому здесь неизвестно, как показывались вопросы."),
+    "qcol.warning.information_unknown": (
+        "New files whose participants read information that is not known on this computer: {count}.",
+        "Jaunie faili, kuru dalībnieki lasīja informāciju, kas šajā datorā nav zināma: {count}.",
+        "Новых файлов, участники которых читали информацию, неизвестную на этом компьютере: {count}."),
     "qcol.warning.day_before": (
         "{name}: the day of the answers is before the key was made ({day}). The clock of the device "
         "may be wrong.",

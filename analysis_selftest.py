@@ -357,8 +357,11 @@ def _questionnaire_file(errors: list[str]) -> dict:
 
     started = time.monotonic()
     try:
+        import questionnaire_presentation
+        import questionnaire_theme
         import survey_collection as sc
         import survey_form
+        import survey_information
         import survey_keys as keys
         import survey_responses as sr
         from survey_storage import create_survey, responses_dataframe
@@ -375,9 +378,13 @@ def _questionnaire_file(errors: list[str]) -> dict:
             fixed = sc.Collection("0" * 32, survey.survey_id, "0" * 32, 1, sc.content_fingerprint(survey),
                                   keys.public_text(keys._from_scalar(keys.to_text(bytes([1] * 32)))), "2026-01-01",
                                   {"copy_checked_on": "2026-01-01"})
+            # What participants are told, and a look and a way of showing that are not the usual ones.
+            told = survey_information.checked({"fields": dict.fromkeys(survey_information.NEEDED, "Invented."), "kept_until": "9999-12-31",
+                                               "choices": [{"id": "quote", "content": "I may be quoted."}]})
             pages = [re.sub(r'<meta name="generator"[^>]*>', "", survey_form.page(
-                survey.title, survey.description, survey.questions, collection=fixed, language=language))
-                for language in survey_form.LANGUAGES]
+                survey.title, survey.description, survey.questions, collection=fixed, language=language, information=told,
+                presentation=questionnaire_presentation.checked({"way": way}), theme=questionnaire_theme.built_in(look, "device")))
+                for language, way, look in zip(survey_form.LANGUAGES, ("section", "compact", "single"), ("default", "modern", "contrast"))]
             # A response on its way back, and the copy of the key: a changed one does not open.
             collection, key = sc.create(folder, survey)
             password = "synthetic password"
@@ -392,10 +399,11 @@ def _questionnaire_file(errors: list[str]) -> dict:
             message = json.dumps({
                 "format": sr.FORMAT, "format_version": sr.VERSION, "collection": collection.id,
                 "questionnaire": collection.questionnaire, "response_id": "1" * 32, "completed_on": "2026-01-02",
-                "page": survey_form.PAGE_VERSION, "answers": given}, ensure_ascii=False).encode("utf-8")
-            sealed = keys.to_text(keys.seal(collection.public_key, collection.bound, message))
+                "page": survey_form.PAGE_VERSION, "form": "2" * 64, "information": "3" * 64, "choices": {"quote": True},
+                "answers": given}, ensure_ascii=False).encode("utf-8")
+            sealed = keys.to_text(keys.seal(collection.public_key, collection.bound(), message))
             report = sr.examine(folder, survey, [
-                ("a.txt", f"sayviq-response.1.{collection.id}.{sealed}".encode())], key_of=lambda _: opened)
+                ("a.txt", f"sayviq-response.2.{collection.id}.{sealed}".encode())], key_of=lambda _: opened)
             sr.take(folder, survey, report)
             row = responses_dataframe(folder, survey.survey_id).iloc[0]
             stored = {name: str(row[name]) for name in given}

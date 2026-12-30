@@ -1,7 +1,7 @@
 """The questionnaire workspace (docs D45): start or continue a questionnaire,
 then build it, look at its rules, try it as a respondent and collect answers.
 
-One questionnaire is open at a time, in one of four views. What is written is
+One questionnaire is open at a time, in one of five views. What is written is
 saved as a draft at every change (``questionnaire_drafts``), so opening another
 questionnaire never replaces this one. Publishing makes a version that never
 changes (``survey_storage``); the next change starts the version after it.
@@ -12,11 +12,13 @@ themselves, and the title, the state, the views and *Publish* stay in sight.
 
 from __future__ import annotations
 
+import contextlib
 import copy
 from datetime import datetime
 import json
 from pathlib import Path
 import re
+import sqlite3
 from typing import NamedTuple
 
 import flet as ft
@@ -26,6 +28,8 @@ import questionnaire_drafts as drafts
 import one_window
 import questionnaire_logic as logic
 import same_look
+import survey_forms
+from workspace_appearance import About, AppearanceView, readable
 from workspace_collection import CollectionView
 import workspace_components as wc
 from workspace_exchange import QuestionnaireFiles
@@ -36,7 +40,7 @@ from workspace_questionnaires import (
 )
 from workspace_text import count_text, source_name
 
-MODES = ("build", "logic", "preview", "responses")
+MODES = ("build", "logic", "appearance", "preview", "responses")
 OUTLINE_WIDTH, OUTLINE_WIDE = 300, 440       # of the list of questions; the edge can be moved
 EDITOR_WIDTH = 480           # what the editor beside it keeps
 NARROW = 860                 # below it the list and the editor take turns
@@ -146,6 +150,7 @@ class QuestionnairesPage:
         self.hosted_now: list[ft.Control] = []
         self.scroll_area: ft.Control | None = None
         self._form: tuple | None = None      # (for what, the form of the preview)
+        self._looked: tuple | None = None    # (for what, the look of it)
         self._shown: tuple = ()              # what the last render said beside the fields
         self._list: ft.Control | None = None
         self._tops: list[int] = []           # where each question starts in the list
@@ -153,6 +158,7 @@ class QuestionnairesPage:
         self.reveal = False                  # the list has to show the chosen question
         self.files = QuestionnaireFiles(self)
         self.given_out = CollectionView(self)    # a version as a file for participants
+        self.look = AppearanceView(app, self._about_look, self._look, self._keep_look)
 
     # ------------------------------------------------- a questionnaire opens
     @property
@@ -483,7 +489,7 @@ class QuestionnairesPage:
         ui = self.app.ui
         self._shown = self._signature()
         found = self.problems()
-        view = {"build": self._build_view, "logic": self._logic_view,
+        view = {"build": self._build_view, "logic": self._logic_view, "appearance": self._appearance_view,
                 "preview": self._preview_view, "responses": self._responses_view}[self.mode](found)
         messages = [wc.notice(ui, self.feedback[0], self.feedback[1], data="q-feedback")] \
             if self.feedback else []
@@ -1667,6 +1673,32 @@ class QuestionnairesPage:
         return self._scrolling([controls, ft.Row([frame],
                                                  alignment=ft.MainAxisAlignment.CENTER)])
 
+    # =========================================================== Appearance
+    def _appearance_view(self, found) -> ft.Control:
+        return self._scrolling([self.look.build()], data="q-appearance")
+
+    def _look(self) -> dict:
+        """The look that is kept with the draft (docs D57), or with the version
+        that was published just now: a look makes no new version."""
+        version = self.about.get("based_on") if self.published is not None else None
+        key = (self.draft_id, version, id(self.about.get("appearance")), tuple(q.get("key") for q in self.draft))
+        if self._looked is None or self._looked[0] != key:
+            kept = survey_forms.settings(self.app.survey_root, version) if version else self.about.get("appearance")
+            self._looked = key, readable(kept, logic.usable(self.draft))
+        return self._looked[1]
+
+    def _keep_look(self, look: dict) -> None:
+        self._looked = None
+        if self.published is not None:
+            survey_forms.choose(self.app.survey_root, self.about["based_on"], **look)
+            return
+        self.about["appearance"] = look
+        self._save()
+
+    def _about_look(self) -> About:
+        return About(self.title.strip() or self.app.t("q.untitled"), self.description, logic.complete(self.draft), self.about.get("language", ""),
+                     information=self.about.get("information"))
+
     def _set_preview_width(self, value: str) -> None:
         self.preview_width = value
         self.app.render()
@@ -1682,8 +1714,7 @@ class QuestionnairesPage:
         if found:
             self._to_problem(found[0])
             return
-        self.feedback = await self.given_out.show_in_browser(
-            self.title, self.description, self.draft, self.about.get("language", ""))
+        self.feedback = await self.look.show()
         self.app.render()
 
     # ============================================================ Responses
@@ -1731,6 +1762,9 @@ class QuestionnairesPage:
             self.feedback = (self.app.t("q.invalid", error=error), "danger")
             self.app.render()
             return None
+        # The next file for participants looks as it was chosen for the draft.
+        with contextlib.suppress(OSError, sqlite3.Error):
+            survey_forms.choose(root, survey.survey_id, **self._look(), **({"information": self.about["information"]} if self.about.get("information") else {}))
         # Published while a project is open: the form belongs to that project.
         try:
             self.app.projects.link_questionnaire(survey.survey_id, survey.title, "published")
@@ -1747,10 +1781,15 @@ class QuestionnairesPage:
         return survey
 
     def _new_version(self, survey) -> None:
-        """A draft with the questions of a published version, which stays."""
+        """A draft with the questions of a published version, which stays. Its
+        look and the information for participants come along."""
+        kept = survey_forms.settings(self.app.survey_root, survey.survey_id)
+        look = {name: kept[name] for name in ("presentation", "theme", "welcome", "end") if name in kept}
         self.load_draft(list(survey.questions), title=survey.title, description=survey.description,
                         about={**{name: survey.about[name] for name in KEPT
                                   if survey.about.get(name)},
+                               **({"appearance": look} if look else {}),
+                               **({"information": kept["information"]} if "information" in kept else {}),
                                "family": survey.family, "based_on": survey.survey_id})
         self.app.render()
 

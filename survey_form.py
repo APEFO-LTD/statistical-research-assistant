@@ -10,6 +10,11 @@ library, and the same questionnaire gives the same file, byte for byte.
 What a participant does not need stays out of it: which scale an item belongs
 to, which items are reversed, where the questionnaire comes from, who may use
 it, and everything of the project.
+
+The questions are drawn in the way and with the look of a form (docs D57):
+``questionnaire_presentation`` and ``questionnaire_theme`` give values, and
+``respondent/`` draws. The same page is the file for participants and the
+preview of it.
 """
 
 from __future__ import annotations
@@ -24,11 +29,18 @@ import re
 
 import app_identity
 from collection_text import PAGE
+import questionnaire_presentation as qp
+import questionnaire_theme as qt
 from survey_collection import Collection
+import survey_forms
+import survey_information as si
 from survey_rules import validate_questions
 
 SOURCES = Path(__file__).resolve().parent / "respondent"
-PAGE_VERSION = 1                                # a response names the page that wrote it
+PAGE_VERSION = 2                                # a response names the page that wrote it
+MODULES = ("rules.mjs", "seal.mjs", "flow.mjs", "parts.mjs", "ways.mjs", "page.mjs")
+# Compact scales: so many answers need so much width (respondent/page.css).
+ROWS = ((".n2, .n3, .n4, .n5", 13.75), (".n6", 16.5), (".n7", 19.25), (".n8, .n9", 24.75), (".n10, .n11", 30.25))
 LANGUAGES = ("en", "lv", "ru")                  # of the page's own words
 RETURNS_MOST = 500                              # characters: how to give the file back
 SUFFIX = ".html"
@@ -51,10 +63,10 @@ def _sha256(text: str) -> str:
 
 @lru_cache(maxsize=1)
 def script() -> str:
-    """The three parts of the program as one script. They are modules, so that
-    the tests can take them one by one; a file cannot load modules."""
+    """The parts of the program as one script. They are modules, so that the
+    tests can take them one by one; a file cannot load modules."""
     parts = []
-    for name in ("rules.mjs", "seal.mjs", "page.mjs"):
+    for name in MODULES:
         source = (SOURCES / name).read_text(encoding="utf-8")
         source = re.sub(r'^import \{[^}]*\} from "\./\w+\.mjs";\n', "", source, flags=re.M)
         parts.append(re.sub(r"^export (?=(async )?function|const|class)", "", source, flags=re.M))
@@ -66,7 +78,11 @@ def script() -> str:
 
 @lru_cache(maxsize=1)
 def style() -> str:
-    return (SOURCES / "page.css").read_text(encoding="utf-8")
+    """The style that every look has; ``questionnaire_theme.css`` adds the
+    values of one."""
+    source = (SOURCES / "page.css").read_text(encoding="utf-8")
+    rule = re.search(r"^@container scale \(min-width: WIDTH\) \{\n.*?^\}\n", source, re.S | re.M)[0]
+    return source.replace(rule, "".join(rule.replace("ROWS", rows).replace("WIDTH", f"{width}rem") for rows, width in ROWS))
 
 
 def texts(language: str) -> dict[str, str]:
@@ -92,24 +108,50 @@ def _data(content: dict) -> str:
 
 
 def page(title: str, description: str, questions, *, collection: Collection | None, language: str = "en",
-         asks_in: str = "", returns: str = "") -> str:
-    """The file for participants. ``collection`` None: a preview, which saves
-    nothing. ``language``: of the page's own words; ``asks_in``: the code of
-    the questionnaire's language, if it is known; ``returns``: how the file is
-    to be given back, in the words of the researcher."""
+         asks_in: str = "", returns: str = "", presentation: dict | None = None, theme: dict | None = None,
+         welcome: dict | None = None, end: dict | None = None, information: dict | None = None) -> str:
+    """The file for participants (:func:`made` without its form)."""
+    return made(title, description, questions, collection=collection, language=language, asks_in=asks_in, returns=returns,
+                presentation=presentation, theme=theme, welcome=welcome, end=end, information=information)[0]
+
+
+def made(title: str, description: str, questions, *, collection: Collection | None, language: str = "en",
+         asks_in: str = "", returns: str = "", presentation: dict | None = None, theme: dict | None = None,
+         welcome: dict | None = None, end: dict | None = None, information: dict | None = None) -> tuple[str, dict]:
+    """The file for participants and the form that it shows (``survey_forms``).
+    ``collection`` None: a preview, which saves nothing. ``language``: of the
+    page's own words; ``asks_in``: the code of the questionnaire's language, if
+    it is known; ``returns``: how the file is to be given back, in the words of
+    the researcher; ``information``: what participants are told. Without it, or
+    with a gap in it, only a preview is made."""
     if language not in LANGUAGES:
         raise ValueError(f"no words in {language!r}")
     returns = returns.strip()
     if len(returns) > RETURNS_MOST:
         raise ValueError("too long")
-    if collection is not None and not collection.ready:
-        raise ValueError("the copy of the key was not checked")
+    if collection is not None:
+        if not collection.ready:
+            raise ValueError("the copy of the key was not checked")
+        if information is None or si.missing(information):
+            raise ValueError("what participants have to be told is not complete")
+        if theme and qt.unreadable(theme):
+            raise ValueError("the colours of the look cannot be read")
+        if presentation and qp.beyond(presentation, bool(theme and (theme["logo"] or theme["background"]))) and not presentation["limits"]["opened"]:
+            raise ValueError("the look goes beyond the rules of the instrument")
     words = texts(language)
+    told = si.for_page(information, survey_forms.fingerprint(information)) if information else None
+    form = survey_forms.make(page=PAGE_VERSION, language=language, asks_in=asks_in, returns=returns, presentation=presentation, theme=theme,
+                             welcome=welcome, end=end, information=told["fingerprint"] if told else "")
+    theme = form["theme"]
     study = {"page": PAGE_VERSION, "preview": collection is None, "title": title, "description": description,
-             "language": asks_in, "returns": returns,
+             "language": asks_in, "returns": returns, "form": survey_forms.fingerprint(form),
+             "presentation": {name: form["presentation"][name] for name in ("way", "sections", "auto_advance", "progress")},
+             "progress": theme["progress"], "logo": {"image": theme["logo"]["image"], "says": theme["logo"]["says"]} if theme["logo"] else None,
+             "welcome": form["welcome"], "end": form["end"], "information": told,
              "collection": collection.definition() if collection else None,
              "questions": asked(questions), "texts": words}
-    policy = (f"default-src 'none'; script-src {_sha256(script())}; style-src {_sha256(style())}; img-src data:; "
+    look = style() + qt.css(theme)
+    policy = (f"default-src 'none'; script-src {_sha256(script())}; style-src {_sha256(look)}; img-src data:; "
               "form-action 'none'; base-uri 'none'")
     icon = "data:image/svg+xml," + _MARK.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ').replace(
         "#", "%23").replace('"', "'")
@@ -117,8 +159,9 @@ def page(title: str, description: str, questions, *, collection: Collection | No
     safe = {name: html.escape(text) for name, text in {
         "title": title, "ribbon": ribbon, "still": words["still.title"], "body": words["still.body"],
         "footer": words["footer"]}.items()}
+    shape = theme["shape"]
     return f"""<!doctype html>
-<html lang="{language}" translate="no">
+<html lang="{language}" translate="no" data-answers="{shape["answers"]}" data-buttons="{shape["buttons"]}"{" data-picture" if theme["background"] else ""}>
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="{policy}">
@@ -130,7 +173,7 @@ def page(title: str, description: str, questions, *, collection: Collection | No
 <meta name="generator" content="{app_identity.PRODUCT} {app_identity.build_info().version}">
 <link rel="icon" href="{icon}">
 <title>{safe["title"]}</title>
-<style>{style()}</style>
+<style>{look}</style>
 </head>
 <body>
 {f'<header class="ribbon">{safe["ribbon"]}</header>' if ribbon else ""}
@@ -143,7 +186,7 @@ def page(title: str, description: str, questions, *, collection: Collection | No
 <script>{script()}</script>
 </body>
 </html>
-"""
+""", form
 
 
 def file_name(title: str, version: int) -> str:

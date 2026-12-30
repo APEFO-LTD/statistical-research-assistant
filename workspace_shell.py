@@ -157,6 +157,7 @@ class WorkspaceApp:
         # D54: own requirement profiles, beside the projects and questionnaires.
         self.requirement_root = self.project_root.parent / "requirements"
         self.projects = ProjectBinding(self.session, self.project_root)
+        self.page_preview = None        # page_preview.Preview, once a preview was opened
         # Before an in-app update closes the program, close the open project.
         import update_ui
 
@@ -334,8 +335,12 @@ class WorkspaceApp:
         self.questionnaire_picker = ft.FilePicker(on_result=self._on_questionnaire_picked)
         self.responses_picker = ft.FilePicker(on_result=self._on_responses_picked)
         self.key_picker = ft.FilePicker(on_result=self._on_key_picked)
+        self.theme_picker = ft.FilePicker(on_result=self._on_theme_picked)
+        self.logo_picker = ft.FilePicker(on_result=lambda e: self._on_picture_picked(e, "logo"))
+        self.background_picker = ft.FilePicker(on_result=lambda e: self._on_picture_picked(e, "background"))
         for picker in (self.data_picker, self.document_picker, self.questionnaire_picker,
-                       self.responses_picker, self.key_picker, self.save_picker):
+                       self.responses_picker, self.key_picker, self.theme_picker, self.logo_picker,
+                       self.background_picker, self.save_picker):
             self.page.services.append(picker)
         web = bool(getattr(self.page, "web", False))
         self.open_data_action = ft.PickFiles(
@@ -355,6 +360,13 @@ class WorkspaceApp:
         self.open_key_action = ft.PickFiles(
             self.key_picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
             allowed_extensions=["json"], with_data=web)
+        self.open_theme_action = ft.PickFiles(
+            self.theme_picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
+            allowed_extensions=["json"], with_data=web)
+        self.open_picture_actions = {
+            place: ft.PickFiles(picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
+                                allowed_extensions=["png", "jpg", "jpeg", "webp"], with_data=web)
+            for place, picker in (("logo", self.logo_picker), ("background", self.background_picker))}
 
     async def _on_responses_picked(self, e):
         if files := getattr(e, "files", None):
@@ -363,6 +375,19 @@ class WorkspaceApp:
     async def _on_key_picked(self, e):
         if files := getattr(e, "files", None):
             self.pages["questionnaires"].given_out.key_picked(files[0])
+
+    def _look_view(self):
+        """The view Appearance that is on the page: of a version or of the draft."""
+        page = self.pages["questionnaires"]
+        return page.given_out.look if page.given_out.survey_id else page.look
+
+    async def _on_theme_picked(self, e):
+        if files := getattr(e, "files", None):
+            self._look_view().theme_picked(files[0])
+
+    async def _on_picture_picked(self, e, place: str):
+        if files := getattr(e, "files", None):
+            await self._look_view().picture_picked(files[0], place)
 
     async def _on_questionnaire_picked(self, e):
         files = getattr(e, "files", None)

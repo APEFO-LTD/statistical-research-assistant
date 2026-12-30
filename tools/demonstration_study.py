@@ -26,9 +26,13 @@ for _path in (ROOT, ROOT / "tests"):
         sys.path.insert(0, str(_path))
 
 import questionnaire_file as qf  # noqa: E402
+import questionnaire_presentation as qp  # noqa: E402
+import questionnaire_theme as qt  # noqa: E402
 import respondent_cases as cases  # noqa: E402
 import survey_collection as sc  # noqa: E402
 import survey_form  # noqa: E402
+import survey_forms  # noqa: E402
+import survey_information as si  # noqa: E402
 import survey_keys as keys  # noqa: E402
 from survey_rules import clean_answers, validate_questions  # noqa: E402
 from survey_storage import fingerprint  # noqa: E402
@@ -42,6 +46,15 @@ IDENTITY, COLLECTION = (hashlib.sha256(f"demonstration {part}".encode()).hexdige
 RETURNS = {"en": "This is a demonstration: open the file in the program yourself.",
            "lv": "Šī ir demonstrācija: atveriet failu programmā paši.",
            "ru": "Это демонстрация: откройте файл в программе сами."}
+# What the invented people are told. A real study writes its own.
+INFORMATION = si.checked({
+    "fields": {"responsible": "Nobody: this is a demonstration with invented people.", "contact": "This address does not exist: study@example.org",
+               "purpose": "To show how a questionnaire is given out and comes back.", "asked": "Thirteen questions about an invented examination. About three minutes.",
+               "kept": "As long as you keep these files.", "withdraw": "Send the code of your answers to the address above."},
+    "kept_until": "2036-12-31", "withdraw_until": "2027-06-30",
+    "choices": [{"id": "quote", "content": "Words of mine may be quoted without my name."}, {"id": "reuse", "content": "My answers may be kept for another invented study."}]})
+# The scale compact, everything else by section.
+PRESENTATION = {"way": "section"}
 HARD = ("Not enough sleep", "Lectures in the morning after a late shift", "Maz laika mācībām",
         "Мало времени на учёбу", "Exams and work\nin the same week", "=nothing, really")
 ANSWERS = "15_answers"
@@ -104,12 +117,29 @@ def people() -> list[tuple[str, str, dict]]:
     return made
 
 
+def look() -> dict:
+    """How the page of the demonstration shows its questions."""
+    first = next(q["key"] for q in questions() if q.get("section"))
+    return {"presentation": qp.checked({**PRESENTATION, "sections": {first: "compact"}}, questions()), "theme": qt.built_in("default", "device"),
+            "welcome": {"heading": "Welcome"}, "end": {"heading": "Thank you", "text": "You are very kind, for somebody who was invented."}}
+
+
+def shown(code: str) -> dict:
+    """What a response says of the page: the one in English, with the choices
+    of this invented person."""
+    r = random.Random(code)
+    form = survey_form.made(TITLE, ABOUT, questions(), collection=collection(), language="en", asks_in="en", returns=RETURNS["en"],
+                            information=INFORMATION, **look())[1]
+    return {"form": survey_forms.fingerprint(form), "information": survey_forms.fingerprint(INFORMATION),
+            "choices": {"quote": r.choice((True, True, False)), "reuse": r.choice((True, False, None))}}
+
+
 def answer_files() -> dict[str, bytes]:
     """What came back: 40 responses, two of them twice, and five files that
     are no response to this questionnaire."""
     study, everybody = collection(), people()
     name = "sayviq-answers-{}.txt".format
-    found = {name(code[:8]): cases.response_text(study, given, code, day=day).encode()
+    found = {name(code[:8]): cases.response_text(study, given, code, day=day, **shown(code)).encode()
              for code, day, given in everybody}
     for code, _, _ in everybody[4:6]:                    # as a browser names a second download
         found[name(f"{code[:8]} (1)")] = found[name(code[:8])]
@@ -120,7 +150,7 @@ def answer_files() -> dict[str, bytes]:
     other = sc.Collection(**{**study.__dict__, "id": hashlib.sha256(b"another study").hexdigest()[:32]})
     found[name("of-another-study")] = cases.response_text(other, everybody[1][2], "a" * 32).encode()
     found[name("made-by-hand")] = cases.response_text(
-        study, {**everybody[2][2], "sure": 9}, "b" * 32).encode()
+        study, {**everybody[2][2], "sure": 9}, "b" * 32, **shown("b" * 32)).encode()
     found[survey_form.file_name(TITLE, 1)] = page("en").encode()
     found["photo of the noticeboard.png"] = b"\x89PNG\r\n\x1a\n" + bytes(200)
     return found
@@ -128,7 +158,7 @@ def answer_files() -> dict[str, bytes]:
 
 def page(language: str) -> str:
     return survey_form.page(TITLE, ABOUT, questions(), collection=collection(), language=language,
-                            asks_in="en", returns=RETURNS[language])
+                            asks_in="en", returns=RETURNS[language], information=INFORMATION, **look())
 
 
 def files() -> dict[str, bytes]:

@@ -44,11 +44,11 @@ def _cells(frame, order: list | None = None) -> dict:
     import pandas as pd
 
     if order is not None:
-        frame = frame.set_index("response_id").loc[order].reset_index()
+        frame = frame.set_index(frame.columns[0]).loc[order].reset_index()
     out = {}
     for name in frame.columns:
         out[name] = [None if pd.isna(v) else (v if isinstance(v, str) else float(v)) for v in frame[name]]
-    out.pop("response_id", None)
+    out.pop(frame.columns[0])               # the number of the response: no question
     return out
 
 
@@ -157,7 +157,8 @@ def _files(wanted: list) -> dict:
             names = [_identifier(form, k) for k in range(len(people))]
             studies[form.id] = home, survey, collection, key, people, names
             told.append({"questions": list(survey.questions), "day": DAY, "study": {
-                "collection": collection.id, "questionnaire": collection.questionnaire, "key": collection.public_key, "page": 1},
+                "collection": collection.id, "questionnaire": collection.questionnaire, "key": collection.public_key, "page": 2,
+                "form": "f" * 64, "information": "e" * 64, "choices": {}},
                 "people": [{"identifier": name, "answers": given} for name, given in zip(names, people)]})
         (root / "told.json").write_text(json.dumps({"forms": told}), encoding="utf-8")
         subprocess.run([node, str(HERE / "page.mjs"), str(root / "told.json"), str(root / "back.json")], check=True)
@@ -184,7 +185,8 @@ def _taken(form, back, home, survey, collection, key, people, names):
         sr.take(home, survey, report)
         wanted = forms.expected(form, people)
         table = ss.response_table(home, survey.survey_id)
-        wrong += _differences("from files", _cells(table.frame, names), wanted)
+        known = ss.numbers(home, survey.survey_id)
+        wrong += _differences("from files", _cells(table.frame, [known[name] for name in names]), wanted)
         again = sr.examine(home, survey, files, key_of=lambda _: key)
         if len(again.new) or len(again.of("known")) != len(files):
             wrong.append(("the same files again", len(files), again.numbers()))

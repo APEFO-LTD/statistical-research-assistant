@@ -87,7 +87,7 @@ class SurveyDatasetNavigationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(self.seen[0], pd.DataFrame)
         self.assertEqual(self.seen[0]["experience"].iloc[0], 4)
         self.assertEqual(self.seen[0]["customer"].iloc[0], "Yes")
-        self.assertIn("response_id", self.seen[0].columns)
+        self.assertIn("response_number", self.seen[0].columns, "its number, not the code that a participant knows")
         self.assertEqual(
             self.seen[0].attrs["research_source_name"],
             "Questionnaire: Fictional marketing responses",

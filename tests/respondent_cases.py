@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import random
 
+import survey_information as si
 import survey_keys as keys
 from survey_rules import clean_answers, question_is_visible, validate_questions
 
@@ -159,24 +160,32 @@ def identifier(r: random.Random) -> str:
     return f"{r.getrandbits(128):032x}"
 
 
-def response_text(study, given: dict, name: str, *, day: str = "2026-12-30", key: str = "",
+INFORMATION = si.checked({
+    "fields": {"responsible": "An invented researcher, Institute of Made-up Studies", "contact": "study@example.org", "purpose": "To try a page.",
+               "asked": "Some questions. Five minutes.", "kept": "On one computer.", "withdraw": "Write to the address above and give the code."},
+    "kept_until": "9998-12-31", "withdraw_until": "9998-06-30",
+    "choices": [{"id": "quote", "content": "Words of mine may be quoted without my name."}, {"id": "reuse", "content": "My answers may be kept for later research."}]})
+SHOWN = {"form": "f" * 64, "information": "e" * 64, "choices": {"quote": True, "reuse": None}}
+
+
+def response_text(study, given: dict, name: str, *, day: str = "2026-12-30", key: str = "", version: int = 2,
                   bound: bytes | None = None, plain_letters: bool = False, **changed) -> str:
     """A response file as the page writes it (respondent/seal.mjs) for the
-    collection ``study``; ``changed`` puts other things into it, as somebody
-    could who builds one by hand."""
-    data = {"format": "sayviq-response", "format_version": 1, "collection": study.id,
-            "questionnaire": study.questionnaire, "response_id": name, "completed_on": day, "page": 1,
-            "answers": given}
+    collection ``study``; ``version`` 1: as the page of D56B did; ``changed``
+    puts other things into it, as somebody could who builds one by hand."""
+    data = {"format": "sayviq-response", "format_version": version, "collection": study.id,
+            "questionnaire": study.questionnaire, "response_id": name, "completed_on": day, "page": version,
+            **(SHOWN if version > 1 else {}), "answers": given}
     for part, value in changed.items():
         if value is ...:
             data.pop(part)
         else:
             data[part] = value
     plain = json.dumps(data, ensure_ascii=plain_letters, separators=(",", ":"))
-    return sealed_text(study, plain.encode("utf-8", "surrogatepass"), key=key, bound=bound)
+    return sealed_text(study, plain.encode("utf-8", "surrogatepass"), key=key, bound=bound, version=version)
 
 
-def sealed_text(study, plain: bytes, *, key: str = "", bound: bytes | None = None) -> str:
+def sealed_text(study, plain: bytes, *, key: str = "", bound: bytes | None = None, version: int = 2) -> str:
     full = plain + b" " * (-len(plain) % 2048)
-    sealed = keys.seal(key or study.public_key, study.bound if bound is None else bound, full)
-    return f"sayviq-response.1.{study.id}.{keys.to_text(sealed)}"
+    sealed = keys.seal(key or study.public_key, study.bound(version) if bound is None else bound, full)
+    return f"sayviq-response.{version}.{study.id}.{keys.to_text(sealed)}"

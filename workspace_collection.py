@@ -1,8 +1,9 @@
 """A published questionnaire as a file for participants (docs D56B): the page
-on which the researcher makes the key, saves the file, takes the answers that
+on which the researcher makes the key, writes what participants are told (docs
+D56C), chooses how it looks (docs D57), saves the file, takes the answers that
 came back, and goes on to the analysis.
 
-Four steps stand under each other, and each says what is missing before it.
+Five steps stand under each other, and each says what is missing before it.
 Editing is somewhere else: what is here belongs to one published version,
 which never changes. Nothing is sent by the program, and nothing is online.
 
@@ -16,15 +17,17 @@ import asyncio
 from datetime import date
 from pathlib import Path
 import sqlite3
-import tempfile
 
 import flet as ft
 
 import app_identity
+import survey_forms
+from workspace_appearance import About, AppearanceView, beyond_said, readable
 import workspace_components as wc
 import workspace_handbook
 import workspace_tokens as tk
 from workspace_exchange import LANGUAGES
+from workspace_information import InformationStep
 
 SHOWN = 8                       # so many refused files are listed at first
 WHERE = ("1", "2", "3", "4")    # qcol.page.where.<n>
@@ -37,6 +40,8 @@ class CollectionView:
         self.builder = page
         self.survey_id = ""
         self.opened_keys: dict[str, object] = {}     # for as long as the program runs
+        self.told = InformationStep(self)
+        self.look = AppearanceView(self.app, self._about_look, self._look, self._keep_look, published=True)
         self._reset()
 
     def _reset(self) -> None:
@@ -50,6 +55,10 @@ class CollectionView:
         self.busy = ""
         self.all_refused = False
         self.expanded: set[str] = set()
+        self.designing = False                       # the look is on the page
+        self._kept_look: dict | None = None
+        self.told.reset()
+        self.look.said = None
 
     @property
     def app(self):
@@ -130,6 +139,8 @@ class CollectionView:
         if survey is None:
             self.survey_id = ""
             return self.builder.build()
+        if self.designing:
+            return self._designing(survey)
         collection = self._collection()
         count = response_count(app.survey_root, survey.survey_id)
         files = len(sc.origins(app.survey_root, survey.survey_id))
@@ -149,10 +160,63 @@ class CollectionView:
         body = [head, about,
                 wc.notice(ui, ui.t("qcol.notice"), "warning", title=ui.t("qcol.notice_title"),
                           data="qcol-notice"),
-                self._key_step(survey, collection), self._page_step(survey, collection),
+                self._key_step(survey, collection), self.told.build(survey, 2, collection is not None and collection.ready),
+                self._page_step(survey, collection),
                 self._import_step(survey, collection), self._analysis_step(survey, count, how)]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4,
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+
+    # ----------------------------------------------------------------- the look
+    def _look(self) -> dict:
+        """The look of the next file: what was chosen for this version, else
+        that of the version before, else the one that it always had."""
+        if self._kept_look is None:
+            from survey_storage import get_survey, list_surveys
+
+            root = self.app.survey_root
+            survey, kept = get_survey(root, self.survey_id), survey_forms.settings(root, self.survey_id)
+            if "theme" not in kept:
+                before = [one for one in list_surveys(root) if one.family == survey.family and one.version < survey.version]
+                for one in sorted(before, key=lambda one: one.version, reverse=True):
+                    if "theme" in (earlier := survey_forms.settings(root, one.survey_id)):
+                        kept = earlier
+                        break
+            self._kept_look = readable(kept, list(survey.questions), before=True)
+        return self._kept_look
+
+    def _keep_look(self, look: dict) -> None:
+        self._kept_look = look
+        survey_forms.choose(self.app.survey_root, self.survey_id, **look)
+
+    def _about_look(self) -> About:
+        survey = self._survey()
+        information = self.told.now(survey)
+        return About(survey.title, survey.description, list(survey.questions), self._asks_in(survey), self.returns, self.language,
+                     information if information["fields"] or information["choices"] else None)
+
+    def design(self, e=None) -> None:
+        self.designing = True
+        self.app.render()
+
+    def _designing(self, survey) -> ft.Control:
+        ui = self.app.ui
+
+        def back(e=None):
+            self.designing, self.look.said = False, None
+            self.app.render()
+
+        head = ft.Row([wc.icon_button(ui, ft.Icons.ARROW_BACK, ui.t("qlook.back"), back, data="qlook-back"),
+                       wc.heading(ui, ui.t("qlook.title"), tk.TYPE_TITLE_L), wc.caption(ui, ui.t("qcol.recover.version", title=survey.title, version=survey.version))],
+                      wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)
+        return self.app.constrained(ft.Column([head, self.look.build()], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH))
+
+    def _look_line(self) -> ft.Control:
+        """How the next file will look, in a line, and the way to change it."""
+        ui, look = self.app.ui, self._look()
+        ways = dict.fromkeys([look["presentation"]["way"], *look["presentation"]["sections"].values()])
+        return ft.Row([wc.text(ui, f"{ui.t('qlook.title')}: {', '.join(ui.t(f'qlook.way.{way}') for way in ways)} · {look['theme']['name']}", tk.TYPE_BODY, data="qcol-look"),
+                       wc.button(ui, ui.t("qlook.open"), self.design, kind="quiet", icon=ft.Icons.PALETTE_OUTLINED, data="qcol-look-open")],
+                      wrap=True, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER)
 
     def _told(self, step: str) -> list[ft.Control]:
         if step not in self.said:
@@ -457,7 +521,7 @@ class CollectionView:
         self.said.pop("key", None)
         self.app.render()
 
-    # ---------------------------------------------------------- 2. the file to give out
+    # ---------------------------------------------------------- 3. the file to give out
     def _page_step(self, survey, collection) -> ft.Control:
         from survey_form import LANGUAGES as SPOKEN, RETURNS_MOST
 
@@ -465,9 +529,19 @@ class CollectionView:
         preview = wc.button(ui, ui.t("qcol.page.preview"), wc.handler(self.preview, survey),
                             icon=ft.Icons.OPEN_IN_BROWSER, tooltip=ui.t("qcol.page.preview_tip"),
                             data="qcol-preview")
-        if not ready:
-            return wc.step_card(ui, 2, ui.t("qcol.page"), [ft.Row([preview]), *self._told("page")],
-                                state="locked", summary=ui.t("qcol.page.locked"), data="qcol-step-page")
+        if not ready or self.told.missing(survey):
+            return wc.step_card(ui, 3, ui.t("qcol.page"), [self._look_line(), ft.Row([preview]), *self._told("page")],
+                                state="locked", summary=ui.t("qinfo.first" if ready else "qcol.page.locked"), data="qcol-step-page")
+        import questionnaire_theme as qt
+
+        look = self._look()
+        beyond = beyond_said(ui, look) if not look["presentation"]["limits"].get("opened") else ""
+        stopped = [wc.notice(ui, f"{beyond} {ui.t('qlook.limits.stops')}", "danger", data="qcol-beyond")] if beyond else []
+        if qt.unreadable(look["theme"]):
+            stopped.append(wc.notice(ui, ui.t("qlook.contrast.stops"), "danger", title=ui.t("qlook.contrast.title"), data="qcol-unreadable"))
+        low = qt.contrast(look["theme"]) if not stopped else []
+        low_said = [wc.notice(ui, "\n".join(f"• {ui.t(f'qlook.colour.{one['front']}')} / {ui.t(f'qlook.colour.{one['behind']}')}" for one in low), "warning",
+                              title=ui.t("qlook.contrast.title"), data="qcol-contrast")] if low else []
         too_long = len(self.returns.strip()) > RETURNS_MOST
         returns = wc.text_field(ui, ui.t("qcol.page.returns"), self.returns, multiline=True,
                                 on_change=self._typed_returns, data="qcol-returns")
@@ -478,7 +552,7 @@ class CollectionView:
             data="qcol-where")
         pages = collection.pages
         if pages and not self.once_more:             # done: what is next stands below
-            return wc.step_card(ui, 2, ui.t("qcol.page"), [*self._told("page"), ft.Row([
+            return wc.step_card(ui, 3, ui.t("qcol.page"), [*self._told("page"), self._look_line(), ft.Row([
                 preview, wc.button(ui, ui.t("qcol.page.once_more"), self._make_again, kind="quiet",
                                    data="qcol-page-again")], wrap=True, spacing=tk.SPACE_2), where],
                 state="done", summary=ui.t("qcol.page.made", day=_day(pages[-1].get("on", ""))),
@@ -503,14 +577,15 @@ class CollectionView:
             wc.caption(ui, ui.t("qcol.page.returns_hint")) if not too_long else
             wc.caption(ui, ui.t("qcol.page.returns_long", count=len(self.returns.strip()), most=RETURNS_MOST),
                        color=ui.p.danger, data="qcol-returns-long"),
+            self._look_line(), *stopped, *low_said,
             wc.check_line(ui, ui.t("qcol.page.rights"), self.rights, on_change=self._confirmed_rights,
                           data="qcol-rights"),
             ft.Row([preview, wc.button(ui, ui.t("qcol.page.save"), wc.handler(self.save_page, survey),
                                        kind="primary", icon=ft.Icons.SAVE_ALT,
-                                       disabled=not self.rights or too_long, data="qcol-page-save")],
+                                       disabled=not self.rights or too_long or bool(stopped), data="qcol-page-save")],
                    wrap=True, spacing=tk.SPACE_2),
             *self._told("page"), where]
-        return wc.step_card(ui, 2, ui.t("qcol.page"), content, state="done" if pages else "active",
+        return wc.step_card(ui, 3, ui.t("qcol.page"), content, state="done" if pages else "active",
                             summary=made, data="qcol-step-page")
 
     def _make_again(self, e=None) -> None:
@@ -544,24 +619,21 @@ class CollectionView:
         self.rights = bool(e.control.value)
         self.app.render()
 
-    def _page_of(self, title: str, description: str, questions, collection, asks_in: str = "") -> str:
-        """The page; its own words are in the language that was chosen, else
-        in that of the questionnaire, if the page speaks it."""
-        import survey_form
-
-        language = self.language or (asks_in if asks_in in survey_form.LANGUAGES else self.app.ui.language)
-        return survey_form.page(title, description, questions, collection=collection, asks_in=asks_in,
-                                language=language, returns=self.returns)
-
     async def save_page(self, survey) -> None:
+        """The file for participants. The form and the text that it shows are
+        kept first: a response can name them even when the program stops
+        between the two steps."""
         import survey_collection as sc
         import survey_form
 
-        app, collection = self.app, self._collection()
+        app, collection, root = self.app, self._collection(), self.app.survey_root
+        information = self.told.now(survey)
         try:
-            page = self._page_of(survey.title, survey.description, survey.questions, collection,
-                                 self._asks_in(survey))
-        except ValueError as error:
+            page, form = survey_form.made(survey.title, survey.description, survey.questions, collection=collection, asks_in=self._asks_in(survey),
+                                          language=self.language or self.app.ui.language, returns=self.returns, information=information, **self._look())
+            text = survey_forms.keep(root, survey.survey_id, "information", information)
+            kept = survey_forms.keep(root, survey.survey_id, "form", form)
+        except (OSError, sqlite3.Error, ValueError) as error:
             self._say("page", "qcol.import.failed", error=error)
             return
         outcome = await app.save_file(
@@ -569,42 +641,22 @@ class CollectionView:
             lambda path: Path(path).write_text(page, encoding="utf-8", newline="\n") and path,
             announce=lambda path: app.t("qcol.page.saved", path=path))
         if outcome.saved:
-            sc.note_page(app.survey_root, collection, page, language=self.language, asks_in=self._asks_in(survey))
-            self.once_more = False
+            sc.note_page(root, collection, page, language=self.language, asks_in=self._asks_in(survey), form=kept.number, information=text.number)
+            self.once_more = self.told.editing = False
             self.expanded.add("qcol-where")          # now it matters
         self.said["page"] = (outcome.message, outcome.tone)
         app.render()
 
     async def preview(self, survey) -> None:
-        self.said["page"] = await self.show_in_browser(
-            survey.title, survey.description, survey.questions, self._asks_in(survey))
+        """The page as participants get it, as a trial that saves nothing."""
+        self.said["page"] = await self.look.show()
         self.app.render()
 
-    async def show_in_browser(self, title: str, description: str, questions, asks_in: str = "") -> tuple[str, str]:
-        """The page as participants get it, as a trial that saves nothing. It
-        opens from this computer in the browser that the system uses."""
-        import survey_form
-        from workspace_library import open_with_system
-
-        def work():
-            page = self._page_of(title, description, questions, None, asks_in)
-            folder = Path(tempfile.gettempdir()) / app_identity.PRODUCT
-            folder.mkdir(parents=True, exist_ok=True)
-            path = folder / f"preview{survey_form.SUFFIX}"
-            path.write_text(page, encoding="utf-8", newline="\n")
-            open_with_system(path)
-
-        try:
-            await asyncio.to_thread(work)
-        except (OSError, ValueError) as error:
-            return self.app.t("qcol.page.preview_failed", error=error), "danger"
-        return self.app.t("qcol.page.preview_opened"), "success"
-
-    # --------------------------------------------------- 3. the files that came back
+    # --------------------------------------------------- 4. the files that came back
     def _import_step(self, survey, collection) -> ft.Control:
         ui = self.app.ui
         if collection is None or not collection.ready:
-            return wc.step_card(ui, 3, ui.t("qcol.import"), [], state="locked",
+            return wc.step_card(ui, 4, ui.t("qcol.import"), [], state="locked",
                                 summary=ui.t("qcol.page.locked"), data="qcol-step-import")
         choose = wc.button(ui, ui.t("qcol.import.again" if self.report else "qcol.import.choose"),
                            action=self.app.open_responses_action, icon=ft.Icons.FILE_OPEN_OUTLINED,
@@ -620,7 +672,7 @@ class CollectionView:
             content.append(ft.Row([choose]))
         # It stays open, but is not the next thing to do before a file is out.
         expected = collection.pages or collection.state.get("attached_on") or self.report or self.busy
-        return wc.step_card(ui, 3, ui.t("qcol.import"), [*content, *self._told("import")],
+        return wc.step_card(ui, 4, ui.t("qcol.import"), [*content, *self._told("import")],
                             state="active" if expected else "locked", data="qcol-step-import")
 
     def _reported(self) -> list[ft.Control]:
@@ -636,8 +688,11 @@ class CollectionView:
         if refused:
             chips.append(wc.chip(ui, ui.t("qcol.n.refused", count=len(refused)), "danger", data="qcol-n-refused"))
         shown: list[ft.Control] = [ft.Row(chips, wrap=True, spacing=tk.SPACE_2)]
+        unknown = ("form_unknown", "information_unknown")      # of a page they are said once, not for each file
         warned = [ui.t(f"qcol.warning.{name}", name=short(item.name), day=item.day)
-                  for item in report.new for name in item.warnings]
+                  for item in report.new for name in item.warnings if name not in unknown]
+        warned += [ui.t(f"qcol.warning.{name}", count=count) for name in unknown
+                   if (count := sum(name in item.warnings for item in report.new))]
         shown += self._list("qcol.import.warnings_title", warned, "warning", "qcol-warnings")
         shown += self._list("qcol.import.refused_title", [
             f"{short(item.name)} — {ui.t(f'qcol.refused.{item.reason}', **item.values)}" for item in refused],
@@ -711,13 +766,13 @@ class CollectionView:
         self.report = None
         self._say("import", "qcol.import.taken", "success", count=numbers["taken"])
 
-    # -------------------------------------------------------------- 4. the analysis
+    # -------------------------------------------------------------- 5. the analysis
     def _analysis_step(self, survey, count: int, how: str) -> ft.Control:
         ui = self.app.ui
         if not count:
-            return wc.step_card(ui, 4, ui.t("qcol.analysis"), [], state="locked",
+            return wc.step_card(ui, 5, ui.t("qcol.analysis"), [], state="locked",
                                 summary=ui.t("qcol.analysis.locked"), data="qcol-step-analysis")
-        return wc.step_card(ui, 4, ui.t("qcol.analysis"), [
+        return wc.step_card(ui, 5, ui.t("qcol.analysis"), [
             wc.text(ui, ui.t("qcol.analysis.body", how=how), tk.TYPE_BODY),
             ft.Row([wc.button(ui, ui.t("q.analyze_responses"), lambda e: self.builder._analyze(survey),
                               kind="primary" if self.report is None else "secondary",

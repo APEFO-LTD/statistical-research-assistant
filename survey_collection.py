@@ -8,8 +8,8 @@ its own, so it travels with a project's backup, and a program from before
 reads the questionnaire and the responses as ever. **The private key is never
 here** (``survey_keys``).
 
-The definition of a collection never changes (``sayviq-collection``, version 1,
-docs/QUESTIONNAIRE_AS_A_FILE.md). What happens to it later is its ``state``.
+The definition of a collection never changes (``sayviq-collection``, version 2,
+docs/QUESTIONNAIRE_AS_A_FILE.md; one of version 1 stays one). What happens to it later is its ``state``.
 
 **A collection stands only under the version that its participants answered**
 (:func:`belongs`): the same questionnaire, the same version, the same words.
@@ -46,7 +46,11 @@ import same_look
 import survey_keys as keys
 from survey_storage import SurveyDefinition, _database, create_survey, fingerprint, get_survey, list_surveys
 
-FORMAT, VERSION = "sayviq-collection", 1
+FORMAT, VERSION = "sayviq-collection", 2
+# Since version 2 a response says in which form the questions were shown and
+# what the participant was told (docs D57, D56C). A collection of version 1 can
+# have pages out there that do not know this, so it takes both; one of version
+# 2 has none, and takes nothing that says less.
 # Format 1 protected the key and the identifier of the collection; since
 # format 2 everything that stands in the file is protected (docs D56B.1).
 COPY_FORMAT, COPY_VERSION, COPY_PROTECTED = "sayviq-key", 2, 2
@@ -86,6 +90,7 @@ class Collection:
     fingerprint: str                             # of the version's content
     public_key: str
     created_on: str                              # a day
+    format: int = VERSION                        # of its definition
     state: dict = field(default_factory=dict)    # copy_saved_on, copy_checked_on, pages
 
     @property
@@ -109,13 +114,17 @@ class Collection:
         """The files for participants that were made of it."""
         return list(self.state.get("pages") or ())
 
+    def bound(self, version: int = 2) -> bytes:
+        """What a sealed response of this version of the format is bound to."""
+        return keys.info(self.id, self.fingerprint, version)
+
     @property
-    def bound(self) -> bytes:
-        """What a sealed response is bound to."""
-        return keys.info(self.id, self.fingerprint)
+    def takes(self) -> tuple[int, ...]:
+        """The versions of ``sayviq-response`` that can come from its pages."""
+        return (1, 2) if self.format == 1 else (2,)
 
     def definition(self) -> dict:
-        return {"format": FORMAT, "format_version": VERSION, "id": self.id,
+        return {"format": FORMAT, "format_version": self.format, "id": self.id,
                 "questionnaire": self.questionnaire, "created_on": self.created_on,
                 "public_key": self.public_key}
 
@@ -168,7 +177,7 @@ def _defined(data) -> dict:
         raise CollectionError("newer")
     return {"id": data["id"], "identity": asks["identity"], "version": asks["version"],
             "fingerprint": asks["fingerprint"], "public_key": data["public_key"],
-            "created_on": data["created_on"]}
+            "created_on": data["created_on"], "format": data["format_version"]}
 
 
 # ------------------------------------------------------------------- storing

@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UrEMluVO76tUtRMNmK5+T1qVCauA9RqFbkc7c4qojbg='; style-src 'sha256-ME5oU2mTX+n+8pF602E+eSF3oApTjaL2LLwXb3SW9MA='; img-src data:; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="google" content="notranslate">
+<meta name="format-detection" content="telephone=no, email=no, address=no, date=no">
+<meta name="generator" content="SAYVIQ 1.0.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256' aria-hidden='true'><path fill='%23163a5f' d='M56 8h144a48 48 0 0 1 48 48v144a48 48 0 0 1-48 48H56a48 48 0 0 1-48-48V56A48 48 0 0 1 56 8z'/><path fill='%23fff' d='M56 120h148v12H56zM124 52h12v148h-12zM152 60h44v12h-16v24h16v12h-44V96h16V72h-16zM64 144h44v12H92v24h16v12H64v-12h16v-24H64z'/></svg>">
+<title>An invented survey of 2026</title>
+<style>:root {
+  color-scheme: only light;
+  --navy: #163a5f; --ink: #14181f; --text: #2a333f; --muted: #556173; --line: #ccd4df; --edge: #6b7785;
+  --quiet: #f2f4f8; --wrong: #a11212; --serif: Georgia, "Times New Roman", serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0; background: #fff; color: var(--text); overflow-wrap: anywhere;
+  font: 1.0625rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+main, footer, .ribbon { width: 100%; max-width: 42rem; margin: 0 auto; padding: 0 1.25rem; }
+main { padding-top: 2rem; padding-bottom: 3rem; }
+h1, h2, p, ul, ol, dl, dd, fieldset { margin: 0; }
+h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.2; color: var(--navy); }
+h1 { font-size: clamp(1.6rem, 5vw, 2.1rem); margin-bottom: 1.25rem; }
+h1:focus { outline: none; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
+p + p { margin-top: .75rem; }
+.about { white-space: pre-line; }
+.ribbon { max-width: none; padding: .6rem 1.25rem; background: #fff3d6; color: #54370a; text-align: center; font-size: .95rem; }
+footer { padding-top: 1rem; padding-bottom: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+footer svg { width: 1.25rem; height: 1.25rem; vertical-align: -.25rem; margin-right: .4rem; }
+
+/* Where a person is: an axis with a step for each page. */
+.where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; color: var(--muted); font-size: .95rem; margin-bottom: 1.25rem; }
+.study { flex: 1 1 12rem; }
+.axis { display: flex; flex: 1 0 100%; gap: 3px; margin-top: .4rem; }
+.axis i { flex: 1; height: 5px; background: var(--line); }
+.axis i.on { background: var(--navy); }
+
+/* A question. */
+.question { min-width: 0; padding: 1.4rem 0; border: 0; border-top: 1px solid var(--line); }
+.block > .question:first-of-type { border-top: 0; }
+.block > h2 + .question { padding-top: .6rem; }
+/* A legend that floats stands in its box and not on the line above it. */
+legend { float: left; width: 100%; }
+legend + * { clear: both; }
+legend, .question > label:not(.choice) { display: block; padding: 0; font-weight: 600; color: var(--ink); white-space: pre-line; }
+.star { color: var(--wrong); }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.options { padding-top: .6rem; }
+.choice { display: flex; gap: .75rem; align-items: center; min-height: 2.9rem; padding: .4rem .75rem; border-radius: 6px; cursor: pointer; }
+.choice:hover { background: var(--quiet); }
+.choice.on { background: #e6edf6; color: var(--ink); }
+.choice input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--navy); }
+/* The answers of a scale stand on one axis; "I do not know" stands beside it. */
+.scale { border-left: 2px solid var(--edge); }
+.scale .choice { position: relative; padding-left: 1.4rem; border-radius: 0 6px 6px 0; }
+.scale .choice::before { content: ""; position: absolute; left: 0; top: 50%; width: .8rem; border-top: 2px solid var(--edge); }
+.scale + .choice { margin-top: .75rem; }
+.question input:not([type=radio], [type=checkbox]), textarea {
+  display: block; width: 100%; margin-top: .6rem; padding: .7rem .75rem; min-height: 2.9rem;
+  border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); font: inherit;
+}
+.question.number input, .question.date input { max-width: 16rem; }
+.beside { display: flex; gap: .5rem; align-items: flex-end; }
+textarea { min-height: 8rem; resize: vertical; }
+.hint { margin-top: .4rem; color: var(--muted); font-size: .95rem; }
+.error { margin-top: .6rem; color: var(--wrong); font-weight: 600; }
+.wrong { border-left: 4px solid var(--wrong); padding-left: 1rem; }
+.wrong input:not([type=radio], [type=checkbox]), .wrong textarea { border-color: var(--wrong); }
+.summary { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 2px solid var(--wrong); border-radius: 6px; color: var(--wrong); }
+.summary ul { margin-top: .4rem; padding: 0; list-style: none; }
+
+/* What can be pressed. */
+button {
+  min-height: 2.9rem; padding: .5rem 1.4rem; border: 1px solid var(--navy); border-radius: 6px;
+  background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
+}
+button:hover { background: var(--quiet); }
+button.main { background: var(--navy); color: #fff; }
+button.main:hover { background: #102b47; }
+button:disabled { opacity: .6; cursor: default; }
+button.link { min-height: 2rem; padding: .25rem 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: .2em; font-weight: 400; }
+.summary button.link { color: var(--wrong); }
+button.minus { display: none; flex: none; width: 2.9rem; height: 2.9rem; padding: 0; }
+@media (pointer: coarse) { button.minus { display: block; } }
+.steps { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.steps .main:only-child { margin-left: 0; }
+.steps.left { justify-content: flex-start; border-top: 0; padding-top: 0; }
+:focus-visible, input:focus, textarea:focus { outline: 3px solid #1b4b8a; outline-offset: 2px; }
+
+/* The information, the look at all answers, the end. */
+.how { padding-left: 1.3rem; }
+.how li + li { margin-top: .5rem; }
+.how + p { margin-top: 1.25rem; }
+dl > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
+dt { color: var(--muted); font-size: .95rem; grid-column: 1; }
+dd { grid-column: 1; color: var(--ink); white-space: pre-line; }
+dd.none { color: var(--muted); font-style: italic; }
+dd.change { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+.file { display: inline-block; margin-bottom: 1.25rem; padding: .6rem .9rem; background: var(--quiet); border-radius: 6px; font: 1rem/1.4 ui-monospace, Consolas, Menlo, monospace; color: var(--ink); }
+.not-sent { margin-bottom: 1.25rem; padding-left: 1rem; border-left: 4px solid var(--navy); color: var(--ink); }
+.said { min-height: 1.6rem; margin: .75rem 0; color: var(--navy); font-weight: 600; }
+details { margin: 1rem 0 1.5rem; }
+summary { cursor: pointer; color: var(--navy); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; }
+details label { display: block; margin-top: .6rem; }
+details textarea { font: .85rem/1.4 ui-monospace, Consolas, Menlo, monospace; word-break: break-all; }
+details button { margin-top: .75rem; }
+@media (max-width: 26rem) { .steps button { flex: 1 1 auto; } main, footer { padding-left: 1rem; padding-right: 1rem; } }
+@media (forced-colors: active) { .axis i.on { background: Highlight; } .choice.on { outline: 2px solid Highlight; } }
+</style>
+</head>
+<body>
+<header class="ribbon">Trial version: please give invented answers only.</header>
+<main>
+<h1>The questionnaire has not started</h1>
+<p>You probably see a preview, for example in a mail program or among the files of a phone. A preview cannot run a questionnaire. Save the file, best on a computer, and open it in a browser: Chrome, Edge, Firefox or Safari. An iPhone or iPad usually shows only this preview: please use a computer.</p>
+</main>
+<footer><svg viewBox="0 0 256 256" aria-hidden="true"><path fill="#163a5f" d="M56 8h144a48 48 0 0 1 48 48v144a48 48 0 0 1-48 48H56a48 48 0 0 1-48-48V56A48 48 0 0 1 56 8z"/><path fill="#fff" d="M56 120h148v12H56zM124 52h12v148h-12zM152 60h44v12h-16v24h16v12h-44V96h16V72h-16zM64 144h44v12H92v24h16v12H64v-12h16v-24H64z"/></svg>Made with SAYVIQ. Its makers do not receive your answers.</footer>
+<script type="application/json" id="study">{"page":1,"preview":false,"title":"An invented survey of 2026","description":"Invented answers only.\nThree minutes.","language":"en","returns":"To study@example.org","collection":{"format":"sayviq-collection","format_version":1,"id":"85c578aa7f624985b4750bec5e0d0a82","questionnaire":{"identity":"cf98757a4daa4913bef841704a7fe903","version":1,"fingerprint":"cefa18b06181e9b2df99aa4b9e5006aa570b1c7b5b1ba8d573bc6a259e43df6e"},"created_on":"2026-12-30","public_key":"BAiwvtf4xp3RGoFyVr-4PtVCrc9xA1yQzTllS_in-nNv7qn1DhYxcS930-IPQSrgHBCOzOMne6av9QfS2qA5uR8"},"questions":[{"key":"consent","prompt":"I have read the information and agree to take part.","kind":"consent","required":true,"page":1,"page_title":"Before you begin"},{"key":"programme","prompt":"What do you study?","kind":"single_choice","required":true,"options":["Business","Engineering","Mākslas","Something else"],"section":"Studies","page":2,"page_title":"About you"},{"key":"other","prompt":"Which programme?","kind":"short_text","required":true,"section":"Studies","page":2,"page_title":"About you","condition":{"question":"programme","operator":"equals","value":"Something else"}},{"key":"works","prompt":"Do you have a job beside your studies?","kind":"yes_no","required":true,"section":"Work","page":2,"page_title":"About you"},{"key":"hours","prompt":"How many hours a week do you work?","kind":"number","required":false,"section":"Work","page":2,"page_title":"About you","condition":{"question":"works","operator":"equals","value":"Yes"}},{"key":"tired","prompt":"What makes long hours hard?","kind":"long_text","required":false,"section":"Work","page":2,"page_title":"About you","condition":{"question":"hours","operator":"greater","value":20.0}},{"key":"sources","prompt":"Where did you look for literature last month?","kind":"multiple_choice","required":true,"options":["University library","Academic search engine","Open-access journals","None of these"],"none_option":"None of these","page":3},{"key":"calm_1","prompt":"I slept well before the last examination.","kind":"rating_scale","required":true,"page":3,"value_labels":{"1":"Strongly disagree","2":"Disagree","3":"Neither","4":"Agree","5":"Strongly agree"},"missing_options":{"DK":"I do not know","PNA":"I prefer not to answer"}},{"key":"calm_2","prompt":"I knew what to expect.","kind":"rating_scale","required":true,"page":3,"value_labels":{"1":"Strongly disagree","2":"Disagree","3":"Neither","4":"Agree","5":"Strongly agree"},"missing_options":{"DK":"I do not know","PNA":"I prefer not to answer"}},{"key":"calm_3","prompt":"I was afraid to fail.","kind":"rating_scale","required":true,"page":3,"value_labels":{"1":"Strongly disagree","2":"Disagree","3":"Neither","4":"Agree","5":"Strongly agree"},"missing_options":{"DK":"I do not know","PNA":"I prefer not to answer"}},{"key":"mood","prompt":"How was the last week?","kind":"likert5","required":false,"page":4,"value_labels":{"1":"very bad","2":"bad","3":"so-so","4":"good","5":"very good"}},{"key":"examined","prompt":"When was the last examination?","kind":"date","required":false,"page":4},{"key":"sure","prompt":"How sure are you of your answers?","kind":"likert7","required":true,"page":4,"min_label":"not at all","max_label":"completely"}],"texts":{"ribbon.trial":"Trial version: please give invented answers only.","ribbon.preview":"Preview for the researcher. Nothing is saved.","start.how":"How it works","start.offline":"You answer here, on this device. The page needs no internet and sends nothing.","start.sealed":"At the end your answers are encrypted and saved as a file. It opens only with the researcher's key.","start.back":"Nothing is sent by itself: you give this file back. The last page says how.","start.keep":"If you close the page before the end, your answers are lost: the browser keeps nothing.","start.required":"Questions marked with * need an answer.","start.begin":"Begin","page":"Page {page} of {pages}","page_name":"Page {page}","back":"Back","next":"Next","required":"needs an answer","yes":"Yes","no":"No","clear":"Clear the answer","number":"A number, for example 12 or 12.5","minus":"Change the sign: plus or minus","count":"{count} of {most} characters","error.title":"Please look at these questions:","error.required":"Please answer this question.","error.option":"Please choose one of the answers.","error.number":"Please write a number with digits, for example 12 or 12.5.","error.thousands":"This number can be read in two ways. Please write 1250 if it is more than a thousand, or 1.25 if it is a little more than one.","error.large":"This number is too large.","error.text":"This text is too long: {count} characters, and {most} fit.","error.date":"Please choose a complete date.","error.consent":"The questionnaire goes on only if you agree. If you do not want to take part, close this page: nothing is saved.","review.title":"Check your answers","review.body":"You can still change everything. Once the file is saved, the answers in it cannot be changed.","review.change":"Change","review.none":"No answer","review.return":"Back to the check","review.save":"Save my answers as a file","saving":"Your answers are being encrypted…","failed":"The answers could not be encrypted, and no file was saved ({reason}). They are still on this page: please try again, or tell the researcher.","done.title":"One more step: give this file back","done.not_sent":"Your answers are in it, encrypted. This page has sent nothing: the researcher has your answers only when you have given back the file.","done.find":"Find the file on this device. It is usually among the downloads. If it is not there, use one of the ways below.","done.back":"Give it back:","done.back_none":"Send it to the person who gave you this questionnaire.","done.close":"Then close this page.","done.again":"Save the file again","done.saved":"Saved again. It is the same file.","done.share":"Send or share…","done.share_failed":"Sending did not work here. Please send the saved file.","done.text":"No file was saved? Show the encrypted answers as text","done.text_body":"Copy the whole text and send it in a message. Only the researcher's key opens it.","done.copy":"Copy the text","done.copied":"The text is copied.","done.copy_failed":"Copying did not work. Please mark the text and copy it yourself.","done.number":"Code of your answers:","done.number_body":"It is random and says nothing about you. Keep it if you may want to ask the researcher about your answers later.","preview.end":"Here the file with the answers would be saved","preview.end_body":"The preview makes no file. The participant would read here what to do with it:","nocrypto.title":"This browser cannot encrypt your answers","nocrypto.body":"That is why the questionnaire does not begin here. Please save the file on a computer and open it in an up-to-date Chrome, Edge, Firefox or Safari.","still.title":"The questionnaire has not started","still.body":"You probably see a preview, for example in a mail program or among the files of a phone. A preview cannot run a questionnaire. Save the file, best on a computer, and open it in a browser: Chrome, Edge, Firefox or Safari. An iPhone or iPad usually shows only this preview: please use a computer.","footer":"Made with SAYVIQ. Its makers do not receive your answers."}}</script>
+<script>(() => {
+"use strict";
+// The rules of a questionnaire in the language of browsers: which question is
+// asked, and what a valid answer is (docs D56B). They are those of
+// survey_rules.py, which has the last word: the program checks every response
+// again when it comes back. tests/test_respondent_rules.py lets both judge the
+// same random questionnaires and answers. No line here draws or stores anything.
+
+const RATING = new Set(["likert5", "likert7", "rating_scale"]);
+const LIMITS = { short_text: 500, long_text: 2000 };           // characters
+// What Python's str.strip() takes for a space; the browser's trim() differs.
+const SPACE = "\\t-\\r\\x1c-\\x20\\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000";
+const AROUND = new RegExp(`^[${SPACE}]+|[${SPACE}]+$`, "g");
+// Control characters except the tab and the new line; halves of characters.
+const CONTROL = /[\x00-\x08\x0b-\x1f\x7f]/gu, HALF = /[\ud800-\udfff]/gu;
+
+// A variable may be called "constructor": only what was put there is read.
+const has = (object, name) => Object.prototype.hasOwnProperty.call(object, name);
+const read = (object, name) => (has(object, name) ? object[name] ?? null : null);
+const strip = (text) => text.replace(AROUND, "");
+const size = (text) => [...text].length;                       // as Python counts
+const isRating = (question) => RATING.has(question.kind);
+
+function codes(question) {
+  return question.kind === "rating_scale"
+    ? Object.keys(question.value_labels).map(Number).sort((a, b) => a - b)
+    : Array.from({ length: Number(question.kind.slice(-1)) }, (_, i) => i + 1);
+}
+
+class Invalid extends Error {
+  constructor(question, reason) {
+    super(`${question}: ${reason}`);
+    this.question = question;
+    this.reason = reason;
+  }
+}
+
+// ------------------------------------------------------ which question is asked
+function visible(question, earlier) {
+  const rule = question.condition;
+  if (!rule) return true;
+  const parent = read(earlier, rule.question);
+  if (parent === null) return false;                    // also a question that was not asked
+  const { operator, value } = rule;
+  if (typeof value === "number" && typeof parent !== "number") return false;   // "do not know" is no score
+  if (operator === "equals") return parent === value;
+  if (operator === "not_equals") return parent !== value;
+  if (typeof parent !== "number") return false;
+  return operator === "greater" ? parent > value : parent < value;
+}
+
+// The questions that a person sees after these answers.
+function asked(questions, answers) {
+  const earlier = {}, found = new Set();
+  for (const question of questions) {
+    const shown = visible(question, earlier);
+    if (shown) found.add(question.key);
+    earlier[question.key] = shown ? read(answers, question.key) : null;
+  }
+  return found;
+}
+
+// ------------------------------------------------------- what a valid answer is
+// The answer as it is stored, or Invalid. An answer has one way to be written:
+// a code and a number are numbers, a date is 2026-12-30, a text has no spaces
+// around it, several answers stand in the order of the questionnaire.
+function clean(question, answer) {
+  const { kind, key } = question;
+  const wrong = (reason) => { throw new Invalid(key, reason); };
+  if (answer === null || answer === undefined || (typeof answer === "string" && strip(answer) === "")
+      || (kind === "multiple_choice" && Array.isArray(answer) && answer.length === 0)) {
+    if (question.required) wrong("required");
+    return answer === null || answer === undefined ? null : wrong("form");
+  }
+  if (RATING.has(kind)) {
+    if (typeof answer === "string" && has(question.missing_options ?? {}, answer)) return answer;
+    return typeof answer === "number" && codes(question).includes(answer) ? answer : wrong("code");
+  }
+  if (kind === "single_choice") {
+    return typeof answer === "string" && question.options.includes(answer) ? answer : wrong("option");
+  }
+  if (kind === "multiple_choice") {
+    if (!Array.isArray(answer) || new Set(answer.map(String)).size !== answer.length) wrong("distinct");
+    if (answer.some((one) => typeof one !== "string" || !question.options.includes(one))) wrong("option");
+    if (question.none_option && answer.includes(question.none_option) && answer.length > 1) wrong("none");
+    const inOrder = question.options.filter((option) => answer.includes(option));
+    return inOrder.every((option, place) => option === answer[place]) ? answer : wrong("form");
+  }
+  if (kind === "yes_no") return answer === "Yes" || answer === "No" ? answer : wrong("option");
+  if (kind === "number") {
+    return typeof answer === "number" && Number.isFinite(answer) && Math.abs(answer) <= 1e12 ? answer : wrong("number");
+  }
+  if (has(LIMITS, kind)) {
+    if (typeof answer !== "string" || size(strip(answer)) > LIMITS[kind]) wrong("text");
+    return typedText(answer) === answer ? answer : wrong("form");
+  }
+  if (kind === "date") return typeof answer === "string" && isDate(answer) ? answer : wrong("date");
+  if (kind === "consent") return answer === true ? 1 : wrong("consent");
+  return wrong("kind");
+}
+
+function isDate(text) {
+  const parts = /^(\d{4})-(\d\d)-(\d\d)$/.exec(text);
+  if (!parts || parts[1] === "0000") return false;
+  const day = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().startsWith(text);
+}
+
+// A whole response as it is stored: null for a question that was not asked.
+function response(questions, answers) {
+  const known = new Set(questions.map((question) => question.key));
+  for (const key of Object.keys(answers)) if (!known.has(key)) throw new Invalid(key, "unknown");
+  const cleaned = {};
+  for (const question of questions) {
+    const given = read(answers, question.key);
+    if (visible(question, cleaned)) cleaned[question.key] = clean(question, given);
+    else if (given !== null) throw new Invalid(question.key, "not_asked");
+    else cleaned[question.key] = null;
+  }
+  return cleaned;
+}
+
+// ----------------------------------------------------- from a field to an answer
+// The answers to a question that allows several after one was ticked or
+// unticked. "None of these" unticks the others, and any other unticks it.
+function choose(question, chosen, option, ticked) {
+  const none = question.none_option;
+  let kept = new Set((chosen ?? []).filter((one) => one !== option));
+  if (ticked) {
+    if (option === none) kept = new Set([option]);
+    else { kept.delete(none); kept.add(option); }
+  }
+  return question.options.filter((one) => kept.has(one));
+}
+
+// A typed number: 12.5 and 12,5, also 12 500 with spaces between thousands.
+// "1,250" on an English page can be a thousand or one and a quarter, and so can
+// "1.250" on a Latvian one: the person is asked, nothing is guessed. sign: how
+// the language of the page writes decimals.
+function typedNumber(text, sign = ".") {
+  let written = strip(text).replace(/^[\u2212\u2013]/, "-");
+  if (/^[+-]?\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(written)) {
+    written = written.replace(/[ \u00a0\u202f]/g, "");
+  } else {
+    const groups = /^[+-]?[1-9]\d{0,2}((?:([.,'\u2019])\d{3})+)([.,]\d+)?$/.exec(written);
+    if (groups && (groups[2] !== sign || groups[1].length > 4 || groups[3])) return { reason: "thousands" };
+  }
+  if (!/^[+-]?(?:\d+[.,]?\d*|[.,]\d+)$/.test(written)) return { reason: "number" };
+  return { value: Number(written.replace(",", ".")) };
+}
+
+// A typed text as it is kept: without spaces around it, and without characters
+// that cannot be written (a paste can bring them; nobody types them).
+function typedText(text) {
+  return strip(text.replace(/\r\n?/g, "\n").replace(HALF, "\ufffd").replace(CONTROL, " "));
+}
+
+// A response becomes a file that only the researcher can open (docs D56B).
+//
+// HPKE, RFC 9180, base mode, one message: DHKEM(P-256, HKDF-SHA256),
+// HKDF-SHA256, AES-256-GCM. Every calculation is one of the browser's own
+// (WebCrypto); here they are only put in the order that the standard gives.
+// tests/test_survey_keys.py compares each step with the published test vectors.
+// The program opens the message with its library (survey_keys.py).
+
+const bytes = (text) => new TextEncoder().encode(text);
+const two = (number) => new Uint8Array([number >> 8, number & 255]);
+const NOTHING = new Uint8Array(0);
+const CURVE = { name: "ECDH", namedCurve: "P-256" };
+const KEM = join(bytes("KEM"), two(0x0010));
+const HPKE = join(bytes("HPKE"), two(0x0010), two(0x0001), two(0x0002));
+
+function join(...parts) {
+  const whole = new Uint8Array(parts.reduce((length, part) => length + part.length, 0));
+  let at = 0;
+  for (const part of parts) { whole.set(part, at); at += part.length; }
+  return whole;
+}
+
+async function hmac(key, message) {
+  const made = await crypto.subtle.importKey("raw", key.length ? key : new Uint8Array(32),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", made, message));
+}
+
+// LabeledExtract and LabeledExpand, RFC 9180, section 4.
+const extract = (suite, salt, label, material) =>
+  hmac(salt, join(bytes("HPKE-v1"), suite, bytes(label), material));
+
+async function expand(suite, secret, label, info, length) {
+  const labelled = join(two(length), bytes("HPKE-v1"), suite, bytes(label), info);
+  let block = NOTHING, made = NOTHING;
+  for (let count = 1; made.length < length; count++) {
+    block = await hmac(secret, join(block, labelled, new Uint8Array([count])));
+    made = join(made, block);
+  }
+  return made.slice(0, length);
+}
+
+// Encap and KeySchedule, sections 4.1 and 5.1: from the researcher's public
+// key and a key pair that is used once, the key and the nonce of the message.
+async function schedule(publicKey, info, pair) {
+  const theirs = await crypto.subtle.importKey("raw", publicKey, CURVE, false, []);
+  const enc = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
+  const dh = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: theirs }, pair.privateKey, 256));
+  const shared = await expand(KEM, await extract(KEM, NOTHING, "eae_prk", dh), "shared_secret",
+    join(enc, publicKey), 32);
+  const context = join(new Uint8Array([0]), await extract(HPKE, NOTHING, "psk_id_hash", NOTHING),
+    await extract(HPKE, NOTHING, "info_hash", info));
+  const secret = await extract(HPKE, shared, "secret", NOTHING);
+  return { enc, shared, key: await expand(HPKE, secret, "key", context, 32),
+    nonce: await expand(HPKE, secret, "base_nonce", context, 12) };
+}
+
+async function seal(publicKey, info, message, pair, additional = NOTHING) {
+  const once = pair ?? await crypto.subtle.generateKey(CURVE, false, ["deriveBits"]);
+  const { enc, key, nonce } = await schedule(publicKey, info, once);
+  const made = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
+  return join(enc, new Uint8Array(await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce, additionalData: additional }, made, message)));
+}
+
+// A browser offers encryption to pages from a file and over HTTPS only.
+const canSeal = () => Boolean(globalThis.crypto && crypto.subtle && crypto.getRandomValues);
+
+function toText(data) {                                       // base64url, RFC 4648
+  let binary = "";
+  for (let at = 0; at < data.length; at += 8192) binary += String.fromCharCode(...data.subarray(at, at + 8192));
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function fromText(text) {
+  const binary = atob(text.replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(binary, (one) => one.charCodeAt(0));
+}
+
+const FULL = 2048;                              // steps, so that a length tells less; a long text still shows
+const newIdentifier = () =>
+  [...crypto.getRandomValues(new Uint8Array(16))].map((one) => one.toString(16).padStart(2, "0")).join("");
+
+// The day by the clock of this device; the hour is not written.
+function today(now = new Date()) {
+  const [year, month, day] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
+  return `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+// The text of the file: sayviq-response.1.<collection>.<sealed>
+async function responseFile(study, answers, identifier, day) {
+  const text = JSON.stringify({
+    format: "sayviq-response", format_version: 1, collection: study.collection,
+    questionnaire: study.questionnaire, response_id: identifier, completed_on: day,
+    page: study.page, answers,
+  });
+  const plain = bytes(text), full = new Uint8Array(Math.ceil(plain.length / FULL) * FULL).fill(0x20);
+  full.set(plain);
+  const info = bytes(`sayviq-response/1 ${study.collection} ${study.questionnaire.fingerprint}`);
+  return `sayviq-response.1.${study.collection}.${toText(await seal(fromText(study.key), info, full))}`;
+}
+
+// The page for participants (docs D56B): information, one screen for each page
+// of the questionnaire, a look at all answers, and the encrypted file.
+//
+// The answers stand in this page's memory and nowhere else: no storage of the
+// browser, no address, no log, no connection. What the page shows from the
+// questionnaire is always shown as text, never as HTML.
+
+const study = JSON.parse(document.getElementById("study").textContent);
+const { questions, texts, collection } = study;
+const main = document.querySelector("main");
+const typed = new Map();                        // what stands in the fields, by question
+let at = 0;                                     // 0 the information, then the pages, then the look at all
+let returning = false;                          // from the look at all, to change something
+let finished = null;                            // the file, once it was made
+let complaints = new Map();                     // what this screen has marked as missing or not clear
+
+// ------------------------------------------------------------------ small parts
+function text(name, values = {}) {
+  return texts[name].replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
+}
+
+function element(tag, properties = {}, ...children) {
+  const made = document.createElement(tag);
+  for (const [name, value] of Object.entries(properties)) {
+    if (/^aria[A-Z]/.test(name)) made.setAttribute(`aria-${name.slice(4).toLowerCase()}`, value);
+    else if (name in made) made[name] = value;
+    else made.setAttribute(name, value);
+  }
+  made.append(...children);
+  return made;
+}
+
+// Words of the questionnaire: in its own language, not in that of the page.
+const words = (tag, content, properties = {}) =>
+  element(tag, { textContent: content, dir: "auto", ...(study.language ? { lang: study.language } : {}), ...properties });
+
+const button = (label, onclick, properties = {}) => element("button", { type: "button", textContent: label, onclick, ...properties });
+const sign = ["lv", "ru"].includes(document.documentElement.lang) ? "," : ".";       // of decimals
+
+// ---------------------------------------------------------------- the answers
+// What stands in a field as the file writes it: {answer}, or {reason} when it
+// cannot be one.
+function given(question) {
+  const raw = typed.get(question.key) ?? null;
+  if (raw === null || raw === "" || raw === false) return { answer: null };
+  if (question.kind === "number") {
+    if (strip(raw) === "") return { answer: null };
+    const number = typedNumber(raw, sign);
+    return "value" in number ? { answer: number.value } : { reason: number.reason };
+  }
+  if (question.kind in LIMITS) return { answer: typedText(raw) || null };
+  if (isRating(question)) return { answer: codes(question).map(String).includes(raw) ? Number(raw) : raw };
+  return { answer: raw };
+}
+
+// The questions that are asked after these answers, and their answers.
+function standing() {
+  const all = Object.create(null), answers = Object.create(null);
+  for (const question of questions) all[question.key] = given(question).answer ?? null;
+  const seen = asked(questions, all);
+  for (const key of seen) if (all[key] !== null) answers[key] = all[key];
+  return { seen, answers };
+}
+
+// Pages without a question for this person are left out.
+function pages(seen = standing().seen) {
+  return [...new Set(questions.filter((one) => seen.has(one.key)).map((one) => one.page ?? 1))];
+}
+
+// What is missing or not clear on these pages: question → reason.
+function problems(numbers) {
+  const { seen } = standing(), found = new Map();
+  for (const question of questions) {
+    if (!seen.has(question.key) || !numbers.includes(question.page ?? 1)) continue;
+    const { answer, reason } = given(question);
+    if (reason) { found.set(question, reason); continue; }
+    try {
+      clean(question, answer);
+    } catch (error) {
+      if (!(error instanceof Invalid)) throw error;
+      found.set(question, error.reason);
+    }
+  }
+  return found;
+}
+
+function explained(question, reason) {
+  if (question.kind === "consent") return text("error.consent");
+  if (reason === "text") return text("error.text", { count: size(typedText(typed.get(question.key))), most: LIMITS[question.kind] });
+  if (reason === "number" && Number.isFinite(given(question).answer ?? NaN)) return text("error.large");
+  return text(`error.${reason}` in texts ? `error.${reason}` : "error.option");
+}
+
+// ------------------------------------------------------------- one question
+const place = (question) => `q-${questions.indexOf(question) + 1}`;
+
+function heading(question, tag, properties = {}) {
+  const made = words(tag, question.prompt, properties);
+  if (question.required) {
+    made.append(element("span", { className: "star", textContent: " *", ariaHidden: "true" }),
+      element("span", { className: "unseen", textContent: ` (${text("required")})` }));
+  }
+  return made;
+}
+
+function answered(question, value) {
+  if (value === null) typed.delete(question.key);
+  else typed.set(question.key, value);
+  refresh();
+  if (complaints.size) settle();
+}
+
+function choice(question, type, value, label, inScale = false) {
+  const input = element("input", { type, name: place(question), value, autocomplete: "off" });
+  const chosen = typed.get(question.key);
+  input.checked = Array.isArray(chosen) ? chosen.includes(value) : chosen === value;
+  input.addEventListener("change", () => {
+    if (type === "radio") return answered(question, value);
+    const now = choose(question, typed.get(question.key), value, input.checked);
+    for (const other of input.closest("fieldset").querySelectorAll("input")) other.checked = now.includes(other.value);
+    return answered(question, now.length ? now : null);
+  });
+  return element("label", { className: inScale ? "choice step" : "choice" }, input, words("span", label));
+}
+
+function options(question) {
+  if (question.kind === "yes_no") return [choice(question, "radio", "Yes", text("yes")), choice(question, "radio", "No", text("no"))];
+  if (!isRating(question)) {
+    return question.options.map((one) => choice(question, question.kind === "multiple_choice" ? "checkbox" : "radio", one, one));
+  }
+  // A scale stands on an axis; "do not know" is not a part of it.
+  const labels = question.value_labels ?? {}, all = codes(question), last = all[all.length - 1];
+  const name = (code) => labels[code] || (code === 1 ? question.min_label : "") || (code === last && question.kind !== "rating_scale" ? question.max_label : "");
+  const scale = all.map((code) => choice(question, "radio", String(code), name(code) ? `${code} — ${name(code)}` : String(code), true));
+  const missing = Object.entries(question.missing_options ?? {}).map(([code, label]) => choice(question, "radio", code, label));
+  return [element("div", { className: "scale" }, ...scale), ...missing];
+}
+
+function field(question) {
+  const id = place(question), { kind } = question, wrong = element("p", { className: "error", id: `${id}-error`, hidden: true });
+  if (kind === "consent") {
+    const input = element("input", { type: "checkbox", id: `${id}-field`, autocomplete: "off", required: true });
+    input.checked = typed.get(question.key) === true;
+    input.addEventListener("change", () => answered(question, input.checked || null));
+    return element("div", { className: "question", id }, element("label", { className: "choice" }, input, heading(question, "span")), wrong);
+  }
+  if (["single_choice", "multiple_choice", "yes_no"].includes(kind) || isRating(question)) {
+    const group = element("fieldset", { className: "question", id }, heading(question, "legend"),
+      element("div", { className: "options" }, ...options(question)));
+    if (!question.required && kind !== "multiple_choice") {
+      group.append(button(text("clear"), () => {
+        for (const input of group.querySelectorAll("input")) input.checked = false;
+        answered(question, null);
+        group.querySelector("input").focus();
+      }, { className: "link clear", hidden: true, "aria-describedby": `${id}-legend` }));
+      group.querySelector("legend").id = `${id}-legend`;
+    }
+    group.append(wrong);
+    return group;
+  }
+  const input = kind === "long_text" ? element("textarea", { rows: 5 }) : element("input", { type: kind === "date" ? "date" : "text" });
+  input.id = `${id}-field`;
+  input.setAttribute("autocomplete", "off");
+  input.setAttribute("spellcheck", "false");            // some browsers send texts to a spelling service
+  if (kind === "number") input.setAttribute("inputmode", "decimal");
+  if (kind === "date") input.max = "9999-12-31";
+  input.value = typed.get(question.key) ?? "";
+  const count = element("p", { className: "hint count", hidden: true });
+  const changed = () => {
+    // A date that is not complete has no value: it is a mistake, not "no answer".
+    answered(question, input.validity.badInput ? "?" : input.value || null);
+    if (kind in LIMITS) {
+      const used = size(typedText(input.value));
+      count.hidden = used < LIMITS[kind] * 0.8;
+      count.textContent = text("count", { count: used, most: LIMITS[kind] });
+    }
+  };
+  input.addEventListener("input", changed);
+  input.addEventListener("change", changed);
+  const parts = [heading(question, "label", { htmlFor: input.id }), input];
+  if (kind === "number") {
+    // The number pad of some phones has no minus.
+    const minus = button("\u2212", () => {
+      input.value = /^\s*[-\u2212]/.test(input.value) ? input.value.replace(/^\s*[-\u2212]/, "") : `-${input.value}`;
+      changed();
+      input.focus();
+    }, { className: "minus", ariaLabel: text("minus") });
+    parts.splice(1, 1, element("div", { className: "beside" }, input, minus),
+      element("p", { className: "hint", id: `${id}-hint`, textContent: text("number") }));
+  }
+  return element("div", { className: `question ${kind}`, id }, ...parts, count, wrong);
+}
+
+// After an answer other questions may be asked, or none of a page.
+function refresh() {
+  const { seen } = standing();
+  for (const question of questions) {
+    const there = document.getElementById(place(question));
+    if (!there) continue;
+    there.hidden = !seen.has(question.key);
+    const clear = there.querySelector(".clear");
+    if (clear) clear.hidden = !typed.has(question.key);
+    for (const label of there.querySelectorAll("label.choice")) label.classList.toggle("on", label.querySelector("input").checked);
+  }
+  for (const section of main.querySelectorAll("section.block")) section.hidden = !section.querySelector(".question:not([hidden])");
+  const place_ = main.querySelector(".where");
+  if (place_) place_.replaceChildren(...where(pages(seen)));
+}
+
+function mark(found) {
+  for (const question of questions) {
+    const there = document.getElementById(place(question));
+    if (!there) continue;
+    const wrong = there.querySelector(".error"), reason = found.get(question), inputs = there.querySelectorAll("input, textarea");
+    wrong.hidden = !reason;
+    wrong.textContent = reason ? explained(question, reason) : "";
+    there.classList.toggle("wrong", Boolean(reason));
+    const described = [reason ? wrong.id : "", there.querySelector(`#${there.id}-hint`)?.id ?? ""].filter(Boolean).join(" ");
+    for (const one of there.tagName === "FIELDSET" ? [there] : inputs) {
+      if (described) one.setAttribute("aria-describedby", described);
+      else one.removeAttribute("aria-describedby");
+    }
+    for (const input of inputs) {
+      if (reason) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    }
+  }
+}
+
+// What was marked is taken back as soon as it is right. Nothing new is marked
+// while a person is still answering.
+function settle() {
+  const now = problems([currentPage()]);
+  for (const question of [...complaints.keys()]) {
+    if (now.has(question)) complaints.set(question, now.get(question));
+    else complaints.delete(question);
+  }
+  mark(complaints);
+  listed(complaints);
+}
+
+// ----------------------------------------------------------------- the screens
+function where(numbers) {
+  const now = numbers.indexOf(currentPage()) + 1, axis = element("span", { className: "axis", ariaHidden: "true" });
+  for (let one = 1; one <= numbers.length; one++) axis.append(element("i", { className: one <= now ? "on" : "" }));
+  return [words("span", study.title, { className: "study" }),
+    element("span", { textContent: text("page", { page: now, pages: numbers.length }) }), axis];
+}
+
+function currentPage() {
+  return allPages()[at - 1];
+}
+
+const allPages = () => [...new Set(questions.map((question) => question.page ?? 1))];
+const last = () => allPages().length + 1;
+
+function screen(title, ...parts) {
+  complaints = new Map();
+  const top = element("h1", { tabIndex: -1 }, title);
+  main.replaceChildren(top, ...parts);
+  document.title = at === 0 ? study.title : `${top.textContent} · ${study.title}`;
+  top.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+  return top;
+}
+
+function information() {
+  const parts = [];
+  if (study.description) parts.push(words("p", study.description, { className: "about" }));
+  const list = element("ul", { className: "how" }, ...["offline", "sealed", "back", "keep"].map((name) => element("li", { textContent: text(`start.${name}`) })));
+  parts.push(element("h2", { textContent: text("start.how") }), list);
+  if (questions.some((question) => question.required)) parts.push(element("p", { textContent: text("start.required") }));
+  parts.push(element("div", { className: "steps" }, button(text("start.begin"), forward, { className: "main", id: "next" })));
+  const top = screen(words("span", study.title), ...parts);
+  if (!typed.size) top.blur();                         // the page has only just opened
+}
+
+function questionPage() {
+  const number = currentPage(), mine = questions.filter((question) => (question.page ?? 1) === number), blocks = [];
+  for (const question of mine) {
+    const name = question.section ?? "", before = blocks[blocks.length - 1];
+    if (!before || before.name !== name) blocks.push({ name, items: [] });
+    blocks[blocks.length - 1].items.push(field(question));
+  }
+  const title = mine.find((question) => question.page_title)?.page_title;
+  const form = element("form", { noValidate: true, autocomplete: "off" }, ...blocks.map(({ name, items }) =>
+    element("section", { className: "block" }, ...(name ? [words("h2", name)] : []), ...items)));
+  form.addEventListener("submit", (event) => event.preventDefault());
+  const top = screen(title ? words("span", title) : text("page_name", { page: pages().indexOf(number) + 1 }), element("div", { id: "problems" }), form,
+    element("div", { className: "steps" }, button(text("back"), back, { id: "back" }),
+      button(text(returning ? "review.return" : "next"), forward, { className: "main", id: "next" })));
+  if (!title) top.classList.add("unseen");              // the line above says the same
+  main.prepend(element("p", { className: "where" }));
+  refresh();
+}
+
+function shown(question, answer) {
+  const { kind } = question;
+  if (answer === undefined) return element("dd", { className: "none", textContent: text("review.none") });
+  if (kind === "consent") return element("dd", { textContent: "✓" });
+  if (kind === "yes_no") return element("dd", { textContent: text(answer === "Yes" ? "yes" : "no") });
+  if (kind === "number") return element("dd", { textContent: String(answer).replace(".", sign) });
+  if (kind === "date") {
+    const day = new Date(`${answer}T00:00:00Z`);
+    return element("dd", { textContent: new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "long", timeZone: "UTC" }).format(day) });
+  }
+  if (kind === "multiple_choice") return element("dd", {}, ...answer.map((one) => words("div", one)));
+  if (!isRating(question)) return words("dd", answer);
+  const chosen = options(question).flatMap((one) => [...one.querySelectorAll("input"), ...(one.matches("label") ? [one.querySelector("input")] : [])])
+    .find((input) => input.value === String(answer));
+  return words("dd", chosen.closest("label").textContent);
+}
+
+function review() {
+  const { seen, answers } = standing(), parts = [];
+  for (const number of pages(seen)) {
+    const mine = questions.filter((question) => (question.page ?? 1) === number && seen.has(question.key));
+    const title = mine.find((question) => question.page_title)?.page_title, list = element("dl", {});
+    for (const question of mine) {
+      const change = button(text("review.change"), () => { returning = true; go(allPages().indexOf(number) + 1, question); },
+        { className: "link", ariaLabel: `${text("review.change")}: ${question.prompt}` });
+      list.append(element("div", {}, words("dt", question.prompt), shown(question, answers[question.key]),
+        element("dd", { className: "change" }, change)));
+    }
+    parts.push(title ? words("h2", title) : element("h2", { textContent: text("page_name", { page: pages(seen).indexOf(number) + 1 }) }), list);
+  }
+  screen(text("review.title"), element("p", { textContent: text("review.body") }), element("div", { id: "problems" }), ...parts,
+    element("div", { className: "steps" }, button(text("back"), back, { id: "back" }),
+      button(text("review.save"), finish, { className: "main", id: "save" })));
+}
+
+function show(question) {
+  if (finished) return ending();
+  if (at === 0) information();
+  else if (at < last()) questionPage();
+  else review();
+  if (question) document.getElementById(place(question))?.querySelector("input, textarea")?.focus();
+  return undefined;
+}
+
+// ---------------------------------------------------------------- going about
+function listed(found) {
+  const box = document.getElementById("problems");
+  if (!found.size) { box.replaceChildren(); return; }
+  const list = element("ul", {}, ...[...found.keys()].map((question) => element("li", {}, words("button", question.prompt, {
+    type: "button", className: "link", onclick: () => {
+      const there = document.getElementById(place(question));
+      there.scrollIntoView({ block: "center" });
+      there.querySelector("input, textarea").focus({ preventScroll: true });
+    } }))));
+  if (box.firstChild) box.querySelector("ul").replaceWith(list);
+  else box.append(element("div", { className: "summary", role: "alert", tabIndex: -1 }, element("strong", { textContent: text("error.title") }), list));
+}
+
+function complain(found) {
+  complaints = found;
+  mark(found);
+  listed(found);
+  document.getElementById("problems").firstChild.focus();
+  window.scrollTo(0, 0);
+}
+
+// To another screen. The browser's own Back button does the same.
+function go(target, question = null, remember = true) {
+  at = target;
+  if (at === last()) returning = false;
+  if (remember) history.pushState({ at }, "");
+  show(question);
+}
+
+function forward() {
+  const all = allPages();
+  const checked = returning ? all : at === 0 ? [] : [currentPage()];
+  const found = problems(checked);
+  if (found.size) {
+    const first = Math.min(...[...found.keys()].map((question) => question.page ?? 1));
+    if (at === 0 || first !== currentPage()) go(all.indexOf(first) + 1);
+    complain(problems([first]));
+    return;
+  }
+  if (returning) { go(last()); return; }
+  const open = pages();                                 // the next page that asks this person something
+  let next = at + 1;
+  while (next < last() && !open.includes(all[next - 1])) next++;
+  go(next);
+}
+
+function back() {
+  const all = allPages(), open = pages();
+  returning = false;
+  let before = at - 1;
+  while (before > 0 && !open.includes(all[before - 1])) before--;
+  go(before);
+}
+
+addEventListener("popstate", (event) => {
+  const target = event.state?.at ?? 0;
+  if (target > at) {                                    // forward again: not past what is not clear
+    const all = allPages(), found = problems(all.slice(0, target - 1));
+    const first = found.size ? Math.min(...[...found.keys()].map((question) => question.page ?? 1)) : 0;
+    go(first ? all.indexOf(first) + 1 : target, null, false);
+    if (first) complain(problems([first]));
+    return;
+  }
+  go(target, null, false);
+});
+
+addEventListener("beforeunload", (event) => {
+  if (typed.size && !finished) event.preventDefault();
+});
+
+// ------------------------------------------------------------------- the file
+async function finish() {
+  const found = problems(allPages());
+  if (found.size) { returning = true; forward(); return; }
+  const save = document.getElementById("save"), box = document.getElementById("problems");
+  if (study.preview) { finished = { preview: true }; ending(); return; }
+  save.disabled = true;
+  box.replaceChildren(element("p", { role: "status", textContent: text("saving") }));
+  try {
+    const identifier = newIdentifier();
+    const content = await responseFile({ collection: collection.id, questionnaire: collection.questionnaire,
+      key: collection.public_key, page: study.page }, standing().answers, identifier, today());
+    finished = { content, name: `sayviq-answers-${identifier.slice(0, 8)}.txt`,
+      number: identifier.slice(0, 16).toUpperCase().match(/.{4}/g).join("-") };
+    typed.clear();                                      // they are in the file now
+  } catch (error) {
+    save.disabled = false;
+    box.replaceChildren(element("div", { className: "summary", role: "alert", tabIndex: -1,
+      textContent: text("failed", { reason: error?.name ?? "?" }) }));
+    box.firstChild.focus();
+    return;
+  }
+  ending();
+  download();
+}
+
+function download() {
+  const address = URL.createObjectURL(new Blob([finished.content], { type: "text/plain" }));
+  const link = element("a", { href: address, download: finished.name, hidden: true });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(address), 60_000);
+}
+
+function ending() {
+  if (finished.preview) {
+    screen(text("preview.end"), element("p", { textContent: text("preview.end_body") }), returnsWords());
+    return;
+  }
+  const said = element("p", { role: "status", className: "said" });
+  const step = (...parts) => element("li", {}, ...parts);
+  const again = [button(text("done.again"), () => { download(); said.textContent = text("done.saved"); }, { id: "again" })];
+  const file = typeof File === "function" ? new File([finished.content], finished.name, { type: "text/plain" }) : null;
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    again.push(button(text("done.share"), async () => {
+      try {
+        await navigator.share({ files: [file] });
+      } catch (error) {
+        if (error?.name !== "AbortError") said.textContent = text("done.share_failed");
+      }
+    }, { id: "share" }));
+  }
+  const area = element("textarea", { readOnly: true, rows: 6, value: finished.content, id: "as-text", spellcheck: false });
+  area.addEventListener("focus", () => area.select());
+  const asText = element("details", {}, element("summary", { textContent: text("done.text") }),
+    element("label", { htmlFor: "as-text", textContent: text("done.text_body") }), area,
+    button(text("done.copy"), async () => {
+      area.select();
+      let copied = false;
+      try { await navigator.clipboard.writeText(finished.content); copied = true; } catch { copied = document.execCommand("copy"); }
+      said.textContent = text(copied ? "done.copied" : "done.copy_failed");
+    }, { id: "copy" }));
+  screen(text("done.title"),
+    element("p", { className: "file", textContent: finished.name }),
+    element("p", { className: "not-sent", textContent: text("done.not_sent") }),
+    element("ol", { className: "how" }, step(text("done.find")), step(returnsWords()), step(text("done.close"))),
+    element("div", { className: "steps left" }, ...again), said, asText,
+    element("p", { className: "hint" }, `${text("done.number")} `, element("b", { id: "number", textContent: finished.number })),
+    element("p", { className: "hint", textContent: text("done.number_body") }));
+}
+
+const returnsWords = () => (study.returns ? element("span", {}, `${text("done.back")} `, words("strong", study.returns)) : element("span", { textContent: text("done.back_none") }));
+
+// ----------------------------------------------------------------- the start
+// Whether this browser can encrypt is tried before the first question.
+async function begin() {
+  try {
+    if (!study.preview) {
+      if (!canSeal()) throw new Error("no encryption");
+      await seal(fromText(collection.public_key), new Uint8Array(0), new Uint8Array(1));
+    }
+  } catch {
+    screen(text("nocrypto.title"), element("p", { textContent: text("nocrypto.body") }));
+    return;
+  }
+  history.replaceState({ at: 0 }, "");
+  show();
+}
+
+begin();
+
+})();
+</script>
+</body>
+</html>

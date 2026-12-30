@@ -1,103 +1,158 @@
-:root {
-  color-scheme: only light;
-  --navy: #163a5f; --ink: #14181f; --text: #2a333f; --muted: #556173; --line: #ccd4df; --edge: #6b7785;
-  --quiet: #f2f4f8; --wrong: #a11212; --serif: Georgia, "Times New Roman", serif;
-}
+/* The page for participants. What a theme may change is a value from :root
+   (questionnaire_theme.py), and only that: what has to be told, what is wrong
+   and that this is a trial have colours of their own, which no theme reaches. */
+:root { --says: #a11212; --says-on: #fff5f4; --trial: #54370a; --trial-on: #fff3d6; }
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { font-size: var(--size); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body {
-  margin: 0; background: #fff; color: var(--text); overflow-wrap: anywhere;
-  font: 1.0625rem/1.55 "Segoe UI", system-ui, -apple-system, sans-serif;
+  margin: 0; background: var(--page) center / cover fixed; color: var(--text); overflow-wrap: anywhere;
+  font: 1rem/var(--lines) var(--body); letter-spacing: var(--spacing);
 }
-main, footer, .ribbon { width: 100%; max-width: 42rem; margin: 0 auto; padding: 0 1.25rem; }
-main { padding-top: 2rem; padding-bottom: 3rem; }
-h1, h2, p, ul, ol, dl, dd, fieldset { margin: 0; }
-h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.2; color: var(--navy); }
-h1 { font-size: clamp(1.6rem, 5vw, 2.1rem); margin-bottom: 1.25rem; }
+main, footer { width: 100%; max-width: var(--width); margin: 0 auto; padding: 0 1.2rem; background: var(--page); }
+main { padding-top: 1.9rem; padding-bottom: 2.8rem; }
+h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0; }
+h1, h2, h3 { font-family: var(--head); font-weight: 600; line-height: 1.2; color: var(--accent); }
+h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin-bottom: 1.2rem; }
 h1:focus { outline: none; }
-h2 { font-size: 1.25rem; margin: 2rem 0 .5rem; }
-p + p { margin-top: .75rem; }
+h2 { font-size: 1.18rem; margin: 1.9rem 0 .5rem; }
+h3 { font-size: 1rem; margin: 1.1rem 0 .15rem; }
+p + p { margin-top: .7rem; }
 .about { white-space: pre-line; }
-.ribbon { max-width: none; padding: .6rem 1.25rem; background: #fff3d6; color: #54370a; text-align: center; font-size: .95rem; }
-footer { padding-top: 1rem; padding-bottom: 2rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
-footer svg { width: 1.25rem; height: 1.25rem; vertical-align: -.25rem; margin-right: .4rem; }
+.logo { display: block; max-width: min(100%, 20rem); max-height: 7rem; margin-bottom: 1.2rem; }
+h1 + .logo { margin-top: 0; }
+.ribbon { width: 100%; padding: .55rem 1.2rem; background: var(--trial-on); color: var(--trial); text-align: center; font-size: .9rem; }
+footer { padding-top: .95rem; padding-bottom: 1.9rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+footer svg { width: 1.2rem; height: 1.2rem; vertical-align: -.25rem; margin-right: .4rem; }
 
-/* Where a person is: an axis with a step for each page. */
-.where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; color: var(--muted); font-size: .95rem; margin-bottom: 1.25rem; }
-.study { flex: 1 1 12rem; }
+/* What a participant is told: open, whole, and in a colour that can be read. */
+.told, .told h2, .told h3, .told p, .told li, .question.consent, .question.consent span { color: var(--told); }
+.told { font-size: 1rem; }
+.told .until { margin-top: .2rem; font-weight: 600; }
+.how { padding-left: 1.25rem; }
+.how li + li { margin-top: .5rem; }
+.how + p { margin-top: 1.2rem; }
+.advance { margin-top: 1.4rem; border: 1px solid var(--line); }
+
+/* Where a person is. */
+.where { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.4rem; color: var(--muted); font-size: .9rem; margin-bottom: 1.2rem; }
+.study { flex: 1 1 11rem; }
 .axis { display: flex; flex: 1 0 100%; gap: 3px; margin-top: .4rem; }
 .axis i { flex: 1; height: 5px; background: var(--line); }
-.axis i.on { background: var(--navy); }
+.axis i.on { background: var(--accent); }
+.axis.whole { gap: 0; }
+.axis.whole i { flex: 0 1 0; }
+.part { color: var(--muted); font-size: .9rem; }
 
 /* A question. */
-.question { min-width: 0; padding: 1.4rem 0; border: 0; border-top: 1px solid var(--line); }
-.block > .question:first-of-type { border-top: 0; }
+.question { min-width: 0; padding: var(--gap) 0; border: 0; border-top: 1px solid var(--line); }
+.block > .question:first-of-type, .part + #problems + form .question { border-top: 0; }
 .block > h2 + .question { padding-top: .6rem; }
 /* A legend that floats stands in its box and not on the line above it. */
 legend { float: left; width: 100%; }
 legend + * { clear: both; }
 legend, .question > label:not(.choice) { display: block; padding: 0; font-weight: 600; color: var(--ink); white-space: pre-line; }
-.star { color: var(--wrong); }
+.star { color: var(--says); }
+[data-picture] main { margin-top: clamp(3rem, 14vh, 8rem); border-radius: var(--round) var(--round) 0 0; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .options { padding-top: .6rem; }
-.choice { display: flex; gap: .75rem; align-items: center; min-height: 2.9rem; padding: .4rem .75rem; border-radius: 6px; cursor: pointer; }
-.choice:hover { background: var(--quiet); }
-.choice.on { background: #e6edf6; color: var(--ink); }
-.choice input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: var(--navy); }
+.choice { display: flex; gap: .7rem; align-items: center; min-height: 2.75rem; padding: .4rem .7rem; border-radius: var(--round); cursor: pointer; }
+.choice:hover { background: var(--chosen); }
+.choice.on { background: var(--chosen); color: var(--ink); }
+.choice input { flex: none; width: 1.3rem; height: 1.3rem; margin: 0; accent-color: var(--accent); }
 /* The answers of a scale stand on one axis; "I do not know" stands beside it. */
 .scale { border-left: 2px solid var(--edge); }
-.scale .choice { position: relative; padding-left: 1.4rem; border-radius: 0 6px 6px 0; }
-.scale .choice::before { content: ""; position: absolute; left: 0; top: 50%; width: .8rem; border-top: 2px solid var(--edge); }
-.scale + .choice { margin-top: .75rem; }
+.scale .choice { position: relative; padding-left: 1.35rem; border-radius: 0 var(--round) var(--round) 0; }
+.scale .choice::before { content: ""; position: absolute; left: 0; top: 50%; width: .75rem; border-top: 2px solid var(--edge); }
+.scale + .choice { margin-top: .7rem; }
+.code { font-weight: inherit; }
+[data-answers=framed] .choice { border: 1px solid var(--edge); background: var(--card); }
+[data-answers=framed] .options > .choice + .choice, [data-answers=framed] .scale > .choice + .choice { margin-top: var(--near); }
+[data-answers=framed] .scale { border-left: 0; }
+[data-answers=framed] .scale .choice { padding-left: .7rem; border-radius: var(--round); }
+[data-answers=framed] .scale .choice::before { content: none; }
+[data-answers=framed] .choice.on { background: var(--chosen); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .question input:not([type=radio], [type=checkbox]), textarea {
-  display: block; width: 100%; margin-top: .6rem; padding: .7rem .75rem; min-height: 2.9rem;
-  border: 1px solid var(--edge); border-radius: 6px; background: #fff; color: var(--ink); font: inherit;
+  display: block; width: 100%; margin-top: .6rem; padding: .65rem .7rem; min-height: 2.75rem;
+  border: 1px solid var(--edge); border-radius: var(--round); background: var(--card); color: var(--ink); font: inherit;
 }
-.question.number input, .question.date input { max-width: 16rem; }
+.question.number input, .question.date input { max-width: 15rem; }
 .beside { display: flex; gap: .5rem; align-items: flex-end; }
-textarea { min-height: 8rem; resize: vertical; }
-.hint { margin-top: .4rem; color: var(--muted); font-size: .95rem; }
-.error { margin-top: .6rem; color: var(--wrong); font-weight: 600; }
-.wrong { border-left: 4px solid var(--wrong); padding-left: 1rem; }
-.wrong input:not([type=radio], [type=checkbox]), .wrong textarea { border-color: var(--wrong); }
-.summary { margin: 0 0 1.5rem; padding: 1rem 1.25rem; border: 2px solid var(--wrong); border-radius: 6px; color: var(--wrong); }
+textarea { min-height: 7.5rem; resize: vertical; }
+.hint { margin-top: .4rem; color: var(--muted); font-size: .9rem; }
+.said { display: none; }
+
+/* What is wrong is said on a ground of its own, in every theme. */
+.error { margin-top: .6rem; padding: .35rem .6rem; border-left: 4px solid var(--says); background: var(--says-on); color: var(--says); font-weight: 600; }
+.wrong input:not([type=radio], [type=checkbox]), .wrong textarea { border-color: var(--says); box-shadow: 0 0 0 1px var(--says); }
+.summary { margin: 0 0 1.4rem; padding: .95rem 1.2rem; border: 2px solid var(--says); border-radius: 6px; background: var(--says-on); color: var(--says); }
 .summary ul { margin-top: .4rem; padding: 0; list-style: none; }
+
+/* Compact: items with the same answers under one head, their codes on one
+   axis. Where a finger would not hit an answer, the list comes back by itself:
+   the width of the block decides, not that of the screen, and nothing is drawn
+   anew for it. A cell is 2.75rem: at least 44 pixels. survey_form.py writes
+   the next rules once for each number of answers (ROWS, WIDTH). */
+.compact { container: scale / inline-size; }
+.head { display: none; }
+@container scale (min-width: WIDTH) {
+  .compact:is(ROWS) .head { display: flex; flex-wrap: wrap; gap: .1rem .9rem; padding: .5rem 0; list-style: none; background: var(--page); border-bottom: 1px solid var(--line); font-size: .85rem; }
+  .compact:is(ROWS) .head.stays { position: sticky; top: 0; z-index: 1; }
+  .compact:is(ROWS) .head b { color: var(--accent); }
+  .compact:is(ROWS) .rated { padding: .8rem 0 .35rem; }
+  .compact:is(ROWS) .options { display: flex; flex-wrap: wrap; gap: .2rem .9rem; }
+  .compact:is(ROWS) .scale { position: relative; display: flex; flex: 1 1 100%; justify-content: space-between; max-width: 32rem; border-left: 0; }
+  .compact:is(ROWS) .scale::before { content: ""; position: absolute; left: 1.375rem; right: 1.375rem; top: 50%; border-top: 2px solid var(--edge); }
+  .compact:is(ROWS) .scale > .choice { flex: none; justify-content: center; width: 2.75rem; height: 2.75rem; min-height: 0; margin: 0; padding: 0; border: 1px solid var(--edge); border-radius: 50%; background: var(--card); font-weight: 600; }
+  .compact:is(ROWS) .scale > .choice::before { content: none; }
+  .compact:is(ROWS) .scale > .choice.on { background: var(--accent); border-color: var(--accent); color: var(--on); }
+  .compact:is(ROWS) .scale > .choice:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .compact:is(ROWS) .scale input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .compact:is(ROWS) .scale .says { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .compact:is(ROWS) .scale + .choice, .compact:is(ROWS) .options > .choice { margin-top: 0; font-size: .9rem; }
+  .compact:is(ROWS) .said { display: block; min-height: 1.5em; margin: .1rem 0 0; font-size: .85rem; color: var(--accent); }
+}
 
 /* What can be pressed. */
 button {
-  min-height: 2.9rem; padding: .5rem 1.4rem; border: 1px solid var(--navy); border-radius: 6px;
-  background: #fff; color: var(--navy); font: inherit; font-weight: 600; cursor: pointer;
+  min-height: 2.75rem; padding: .5rem 1.35rem; border: 1px solid var(--accent); border-radius: var(--round);
+  background: var(--card); color: var(--accent); font: inherit; font-weight: 600; letter-spacing: inherit; cursor: pointer;
 }
-button:hover { background: var(--quiet); }
-button.main { background: var(--navy); color: #fff; }
-button.main:hover { background: #102b47; }
+button:hover { background: var(--chosen); }
+button.main { background: var(--accent); color: var(--on); }
+[data-buttons=outlined] button.main { background: var(--card); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+button.main:hover { filter: brightness(.88); }
 button:disabled { opacity: .6; cursor: default; }
 button.link { min-height: 2rem; padding: .25rem 0; border: 0; background: none; text-align: left; text-decoration: underline; text-underline-offset: .2em; font-weight: 400; }
-.summary button.link { color: var(--wrong); }
-button.minus { display: none; flex: none; width: 2.9rem; height: 2.9rem; padding: 0; }
+.summary button.link { color: var(--says); }
+button.minus { display: none; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; }
 @media (pointer: coarse) { button.minus { display: block; } }
-.steps { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-.steps .main:only-child { margin-left: 0; }
+.steps { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: space-between; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--line); }
 .steps.left { justify-content: flex-start; border-top: 0; padding-top: 0; }
-:focus-visible, input:focus, textarea:focus { outline: 3px solid #1b4b8a; outline-offset: 2px; }
+:focus-visible, input:focus, textarea:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
 
-/* The information, the look at all answers, the end. */
-.how { padding-left: 1.3rem; }
-.how li + li { margin-top: .5rem; }
-.how + p { margin-top: 1.25rem; }
+/* One question at a time: it stands where the eye is, and the buttons under it. */
+[data-way=single] legend, [data-way=single] .question > label { font: 600 1.25rem/1.35 var(--head); }
+[data-way=single] .steps { border-top: 0; padding-top: 0; }
+
+/* The look at all answers, the end. */
 dl > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }
-dt { color: var(--muted); font-size: .95rem; grid-column: 1; }
+dt { color: var(--muted); font-size: .9rem; grid-column: 1; }
 dd { grid-column: 1; color: var(--ink); white-space: pre-line; }
 dd.none { color: var(--muted); font-style: italic; }
 dd.change { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-.file { display: inline-block; margin-bottom: 1.25rem; padding: .6rem .9rem; background: var(--quiet); border-radius: 6px; font: 1rem/1.4 ui-monospace, Consolas, Menlo, monospace; color: var(--ink); }
-.not-sent { margin-bottom: 1.25rem; padding-left: 1rem; border-left: 4px solid var(--navy); color: var(--ink); }
-.said { min-height: 1.6rem; margin: .75rem 0; color: var(--navy); font-weight: 600; }
-details { margin: 1rem 0 1.5rem; }
-summary { cursor: pointer; color: var(--navy); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; }
+.file { display: inline-block; margin-bottom: 1.2rem; padding: .6rem .9rem; background: var(--chosen); border-radius: var(--round); font: .95rem/1.4 ui-monospace, Consolas, Menlo, monospace; color: var(--ink); }
+.not-sent { margin-bottom: 1.2rem; padding-left: 1rem; border-left: 4px solid var(--accent); color: var(--told); }
+.said-all { min-height: 1.6rem; margin: .7rem 0; color: var(--accent); font-weight: 600; }
+.code-of { margin-top: 1.4rem; }
+.thanks { margin-top: 1.9rem; padding-top: .2rem; border-top: 1px solid var(--line); }
+details { margin: .95rem 0 1.4rem; }
+summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; }
 details label { display: block; margin-top: .6rem; }
-details textarea { font: .85rem/1.4 ui-monospace, Consolas, Menlo, monospace; word-break: break-all; }
-details button { margin-top: .75rem; }
+details textarea { font: .8rem/1.4 ui-monospace, Consolas, Menlo, monospace; word-break: break-all; }
+details button { margin-top: .7rem; }
 @media (max-width: 26rem) { .steps button { flex: 1 1 auto; } main, footer { padding-left: 1rem; padding-right: 1rem; } }
+/* A phone on its side: the height belongs to the question. */
+@media (max-height: 30rem) and (orientation: landscape) { main { padding-top: .8rem; } .where { margin-bottom: .6rem; } h1 { margin-bottom: .6rem; } .ribbon { padding: .2rem 1rem; } }
 @media (forced-colors: active) { .axis i.on { background: Highlight; } .choice.on { outline: 2px solid Highlight; } }
+@media (prefers-contrast: more) { .question, dl > div { border-color: var(--edge); } }

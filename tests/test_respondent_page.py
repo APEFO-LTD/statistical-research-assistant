@@ -34,9 +34,12 @@ for path in (ROOT, ROOT / "tests"):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+import questionnaire_presentation as qp  # noqa: E402
+import questionnaire_theme as qt  # noqa: E402
 import respondent_cases as cases  # noqa: E402
 import survey_collection as sc  # noqa: E402
 import survey_form as form  # noqa: E402
+import survey_information as si  # noqa: E402
 import survey_keys as keys  # noqa: E402
 import survey_responses as sr  # noqa: E402
 import survey_storage as ss  # noqa: E402
@@ -96,7 +99,8 @@ class Folder(unittest.TestCase):
 
     @classmethod
     def page(cls, survey, collection, **more) -> str:
-        return form.page(survey.title, survey.description, survey.questions, collection=collection, **more)
+        return form.page(survey.title, survey.description, survey.questions, collection=collection,
+                         **{"information": cases.INFORMATION, **more})
 
 
 class FileTests(Folder):
@@ -111,7 +115,8 @@ class FileTests(Folder):
 
     def test_only_what_a_participant_needs(self):
         self.assertEqual(set(self.data), {"page", "preview", "title", "description", "language", "returns", "collection",
-                                          "questions", "texts"})
+                                          "questions", "texts", "form", "presentation", "progress", "logo", "welcome", "end", "information"})
+        self.assertEqual(set(self.data["presentation"]), {"way", "sections", "auto_advance", "progress"})
         self.assertEqual(self.data["collection"], self.collection.definition())
         names = {name for question in self.data["questions"] for name in question}
         self.assertLessEqual(names, set(form.ASKED))
@@ -149,7 +154,7 @@ class FileTests(Folder):
     def test_the_same_questionnaire_gives_the_same_file(self):
         again = self.page(self.survey, self.collection, language="lv", asks_in="en", returns=" To anna@example.org ")
         self.assertEqual(self.text, again)
-        self.assertLess(len(self.text.encode()), 70_000)
+        self.assertLess(len(self.text.encode()), 100_000, "without pictures")
 
     def test_the_line_endings_of_a_checkout_change_nothing(self):
         """A browser reads every line ending as one sign before it compares
@@ -174,10 +179,14 @@ class FileTests(Folder):
 
     def test_a_page_without_a_checked_copy_of_the_key_is_not_made(self):
         fresh, _ = sc.create(self.root, self.survey)
+        gap = si.checked({**cases.INFORMATION, "fields": {k: v for k, v in cases.INFORMATION["fields"].items() if k != "contact"}})
+        pale = qt.checked({**qt.built_in(), "light": {**qt.built_in()["light"], "text": "#eeeeee"}})
         for wrong in ({"collection": fresh}, {"collection": self.collection, "returns": "x" * 501},
-                      {"collection": self.collection, "language": "de"}):
-            with self.assertRaises(ValueError):
-                form.page(self.survey.title, "", self.survey.questions, **wrong)
+                      {"collection": self.collection, "language": "de"}, {"collection": self.collection, "information": None},
+                      {"collection": self.collection, "information": gap}, {"collection": self.collection, "theme": pale},
+                      {"collection": self.collection, "information": {**cases.INFORMATION, "kept_until": "2020-01-01"}}):
+            with self.assertRaises(ValueError, msg=str(wrong)[:80]):
+                form.page(self.survey.title, "", self.survey.questions, **{"information": cases.INFORMATION, **wrong})
 
     def test_words_that_are_html_stay_words(self):
         survey, collection, _ = self.study(cases.every_kind()[:2], title="<b>" + HOSTILE[:80], description=HOSTILE)
@@ -188,12 +197,13 @@ class FileTests(Folder):
         self.assertIn("<title>&lt;b&gt;&lt;/script&gt;", text)
 
     def test_every_word_of_the_page_is_there_and_used(self):
-        source = "".join((form.SOURCES / name).read_text(encoding="utf-8") for name in ("page.mjs",))
+        source = "".join((form.SOURCES / name).read_text(encoding="utf-8") for name in form.MODULES)
         used = set(re.findall(r'\btext\((?:[\w.]+ \? )?"([\w.]+)"', source)) | set(
             re.findall(r'text\([^)]*\? "([\w.]+)" : "([\w.]+)"\)', source) and
             [name for pair in re.findall(r'\? "([\w.]+)" : "([\w.]+)"\)', source) for name in pair])
         used |= {"start." + name for name in ("offline", "sealed", "back", "keep")}
         used |= {f"error.{reason}" for reason in ("required", "number", "thousands", "date", "text", "option")}
+        used |= {f"told.{name}" for name in si.FIELDS} | {"place", "page_name", "page"}
         used |= {"ribbon.trial", "ribbon.preview", "still.title", "still.body", "footer"}       # survey_form.py
         self.assertEqual({name.removeprefix("rp.") for name in PAGE}, used)
         for name, row in PAGE.items():
@@ -215,6 +225,7 @@ class Walk:
         for language, view in (("lv", "small"), ("ru", "phone")):
             self.add(f"long_{language}", LONG, LONG_GIVEN, language, view, looked=True, title=WORD + " " + "Long title " * 5,
                      description=f"{WORD * 4}. " + "A long description of the study. " * 30, returns=f"{WORD * 3}@example.org")
+        self.ways(r)
         for number in range(RANDOM):
             questions = cases.questionnaire(r, 10)
             self.add(f"random_{number}", questions, cases.person(r, questions), form.LANGUAGES[number % 3],
@@ -240,7 +251,8 @@ class Walk:
 
         def drive(engine: str) -> dict:
             there, back = self.root / f"{engine}.json", self.root / f"{engine}_told.json"
-            there.write_text(json.dumps({**what, "engine": engine, "executable": engines()[engine]}), encoding="utf-8")
+            # Firefox gives what is typed to the window in front: one after the other there.
+            there.write_text(json.dumps({**what, "engine": engine, "executable": engines()[engine], "together": 1 if engine == "firefox" else 4}), encoding="utf-8")
             # Into a file: a helper of a browser can hold a pipe open for ever.
             with open(self.root / f"{engine}.log", "w+", encoding="utf-8") as log:
                 try:
@@ -256,17 +268,27 @@ class Walk:
         with ThreadPoolExecutor(4) as pool:
             self.told = dict(zip(engines(), pool.map(drive, engines())))
 
+    def ways(self, r) -> None:
+        """The same questionnaire in every way of showing, and in looks that
+        are not the usual one; for each engine another choice of them."""
+        for number, (way, look, scheme) in enumerate((("section", "modern", "light"), ("compact", "contrast", "dark"), ("single", "academic", "light"),
+                                                      ("compact", "minimal", "device"), ("single", "modern", "dark"))):
+            self.add(f"way_{way}_{look}", cases.every_kind(), GIVEN, form.LANGUAGES[number % 3], ("phone", "small", "desktop")[number % 3], looked=True,
+                     presentation=qp.checked({"way": way}), theme=qt.built_in(look, scheme), welcome={"heading": "Welcome <b>", "text": "Two\nlines"},
+                     end={"heading": "Thank you", "text": "It helped."}, chosen={"quote": True, "reuse": False})
+
     def add(self, name, questions, given, language="en", view="desktop", looked=False, title="An invented survey",
-            description="Invented answers only.\nThree minutes.", returns="") -> dict:
+            description="Invented answers only.\nThree minutes.", returns="", chosen=None, **look) -> dict:
         survey = ss.create_survey(self.root, title, description, questions)
         collection, key = sc.create(self.root, survey)
         collection = sc.note(self.root, collection, copy_checked_on="2026-12-30")
         file = self.root / f"{name}.html"
+        information = cases.INFORMATION if chosen else si.checked({**cases.INFORMATION, "choices": []})
         file.write_text(form.page(title, description, survey.questions, collection=collection, language=language,
-                                  asks_in="en", returns=returns), encoding="utf-8")
+                                  asks_in="en", returns=returns, information=information, **look), encoding="utf-8")
         self.studies[name] = survey, key
         self.people.append({"file": str(file), "questions": list(survey.questions), "given": given,
-                            "language": language, "view": view, "looked": looked, "study": name})
+                            "language": language, "view": view, "looked": looked, "study": name, "chosen": chosen or {}})
         return self.people[-1]
 
 
@@ -309,13 +331,14 @@ class InABrowser:
             self.assertEqual(back["name"], f"sayviq-answers-{item.response_id[:8]}.txt")
             self.assertEqual(back["code"].replace("-", "").lower(), item.response_id[:16])
             self.assertEqual(back["text"], back["content"])
+            self.assertEqual(item.choices, one["chosen"])
 
     def test_the_questions_that_a_person_sees(self):
         told = self.told
         for one, back in zip(self.walk.people, told["people"], strict=True):
             typed = cases.typed(one["questions"], one["given"])
             self.assertEqual(set(back["asked"]), ss.questions_asked(one["questions"], typed))
-            self.assertEqual(len(back["review"]), len(back["asked"]))
+            self.assertEqual(len(back["review"]), len(back["asked"]) + len(one["chosen"]))
 
     def test_nothing_is_kept_and_nobody_is_asked(self):
         for back in self.told["people"]:

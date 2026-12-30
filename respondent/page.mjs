@@ -1,108 +1,65 @@
-// The page for participants (docs D56B): information, one screen for each page
-// of the questionnaire, a look at all answers, and the encrypted file.
+// The page for participants (docs D56B, D57): the information, choices, one
+// screen after another, a look at all answers, and the encrypted file.
 //
 // The answers stand in this page's memory and nowhere else: no storage of the
-// browser, no address, no log, no connection. What the page shows from the
-// questionnaire is always shown as text, never as HTML.
-import { asked, choose, clean, codes, Invalid, isRating, LIMITS, size, strip, typedNumber, typedText } from "./rules.mjs";
+// browser, no address, no log, no connection.
+import { asked, clean, Invalid } from "./rules.mjs";
 import { canSeal, fromText, newIdentifier, responseFile, seal, today } from "./seal.mjs";
+import { blocks, goesOn, open, screens } from "./flow.mjs";
+import { button, day, element, explained, given, place, questions, shown, study, text, texts, typed, words } from "./parts.mjs";
+import { drawn, saying, settled } from "./ways.mjs";
 
-const study = JSON.parse(document.getElementById("study").textContent);
-const { questions, texts, collection } = study;
+const { collection, presentation, information } = study;
 const main = document.querySelector("main");
-const typed = new Map();                        // what stands in the fields, by question
-let at = 0;                                     // 0 the information, then the pages, then the look at all
+const all = screens(questions, presentation), choices = information?.choices ?? [];
+const chosen = new Map();                       // the choices: id → true or false
+// Where a person can be: 0 the information, 1 the choices if there are any,
+// then the screens, then the look at all answers.
+const FIRST = choices.length ? 2 : 1, LAST = FIRST + all.length;
+const PAUSE = 260;                              // ms: so long a chosen answer is seen before the next question comes
+// ms after a new screen in which a press is not taken: it is the second of two
+// and meant the screen before. After a screen that came by itself only the
+// buttons wait so long: who answers in a rhythm loses nothing.
+const FRESH = 300, SOON = 100;
+let at = 0;
 let returning = false;                          // from the look at all, to change something
 let finished = null;                            // the file, once it was made
 let complaints = new Map();                     // what this screen has marked as missing or not clear
+let going = presentation.auto_advance;          // on by itself; a person can switch it off
+let hand = false, moving = 0, drawnAt = 0, unanswered = false, itself = false, pressed = false, quiet = 0;
 
-// ------------------------------------------------------------------ small parts
-function text(name, values = {}) {
-  return texts[name].replace(/\{(\w+)\}/g, (whole, key) => (key in values ? String(values[key]) : whole));
-}
-
-function element(tag, properties = {}, ...children) {
-  const made = document.createElement(tag);
-  for (const [name, value] of Object.entries(properties)) {
-    if (/^aria[A-Z]/.test(name)) made.setAttribute(`aria-${name.slice(4).toLowerCase()}`, value);
-    else if (name in made) made[name] = value;
-    else made.setAttribute(name, value);
-  }
-  made.append(...children);
-  return made;
-}
-
-// Words of the questionnaire: in its own language, not in that of the page.
-const words = (tag, content, properties = {}) =>
-  element(tag, { textContent: content, dir: "auto", ...(study.language ? { lang: study.language } : {}), ...properties });
-
-const button = (label, onclick, properties = {}) => element("button", { type: "button", textContent: label, onclick, ...properties });
-const sign = ["lv", "ru"].includes(document.documentElement.lang) ? "," : ".";       // of decimals
-
-// ---------------------------------------------------------------- the answers
-// What stands in a field as the file writes it: {answer}, or {reason} when it
-// cannot be one.
-function given(question) {
-  const raw = typed.get(question.key) ?? null;
-  if (raw === null || raw === "" || raw === false) return { answer: null };
-  if (question.kind === "number") {
-    if (strip(raw) === "") return { answer: null };
-    const number = typedNumber(raw, sign);
-    return "value" in number ? { answer: number.value } : { reason: number.reason };
-  }
-  if (question.kind in LIMITS) return { answer: typedText(raw) || null };
-  if (isRating(question)) return { answer: codes(question).map(String).includes(raw) ? Number(raw) : raw };
-  return { answer: raw };
-}
+const here = () => all[at - FIRST];             // the screen, when there is one
+const placeOf = (question) => FIRST + all.findIndex(({ items }) => items.includes(question));
 
 // The questions that are asked after these answers, and their answers.
 function standing() {
-  const all = Object.create(null), answers = Object.create(null);
-  for (const question of questions) all[question.key] = given(question).answer ?? null;
-  const seen = asked(questions, all);
-  for (const key of seen) if (all[key] !== null) answers[key] = all[key];
+  const every = Object.create(null), answers = Object.create(null);
+  for (const question of questions) every[question.key] = given(question).answer ?? null;
+  const seen = asked(questions, every);
+  for (const key of seen) if (every[key] !== null) answers[key] = every[key];
   return { seen, answers };
 }
 
-// Pages without a question for this person are left out.
-function pages(seen = standing().seen) {
-  return [...new Set(questions.filter((one) => seen.has(one.key)).map((one) => one.page ?? 1))];
-}
+// Screens without a question for this person are left out.
+const numbers = (seen = standing().seen) => open(all, seen).map((one) => one + FIRST);
 
-// What is missing or not clear on these pages: question → reason.
-function problems(numbers) {
+// What is missing or not clear on these screens: question → reason.
+function problems(where_) {
   const { seen } = standing(), found = new Map();
-  for (const question of questions) {
-    if (!seen.has(question.key) || !numbers.includes(question.page ?? 1)) continue;
-    const { answer, reason } = given(question);
-    if (reason) { found.set(question, reason); continue; }
-    try {
-      clean(question, answer);
-    } catch (error) {
-      if (!(error instanceof Invalid)) throw error;
-      found.set(question, error.reason);
+  for (const number of where_) {
+    for (const question of all[number - FIRST]?.items ?? []) {
+      if (!seen.has(question.key)) continue;
+      const { answer, reason } = given(question);
+      if (reason) { found.set(question, reason); continue; }
+      try {
+        clean(question, answer);
+      } catch (error) {
+        if (!(error instanceof Invalid)) throw error;
+        found.set(question, error.reason);
+      }
     }
   }
   return found;
-}
-
-function explained(question, reason) {
-  if (question.kind === "consent") return text("error.consent");
-  if (reason === "text") return text("error.text", { count: size(typedText(typed.get(question.key))), most: LIMITS[question.kind] });
-  if (reason === "number" && Number.isFinite(given(question).answer ?? NaN)) return text("error.large");
-  return text(`error.${reason}` in texts ? `error.${reason}` : "error.option");
-}
-
-// ------------------------------------------------------------- one question
-const place = (question) => `q-${questions.indexOf(question) + 1}`;
-
-function heading(question, tag, properties = {}) {
-  const made = words(tag, question.prompt, properties);
-  if (question.required) {
-    made.append(element("span", { className: "star", textContent: " *", ariaHidden: "true" }),
-      element("span", { className: "unseen", textContent: ` (${text("required")})` }));
-  }
-  return made;
 }
 
 function answered(question, value) {
@@ -110,109 +67,38 @@ function answered(question, value) {
   else typed.set(question.key, value);
   refresh();
   if (complaints.size) settle();
+  clearTimeout(moving);
+  // Only a finger or a mouse goes on by itself, and only after the first
+  // answer: with the arrow keys a person walks over the answers and has chosen
+  // none yet, and who came back to change something decides when to go on.
+  if (going && hand && unanswered && value !== null && !returning && goesOn(here())) {
+    moving = setTimeout(() => {
+      if (following() === LAST) return;
+      itself = true;
+      forward();
+      itself = false;
+    }, PAUSE);
+  }
 }
 
-function choice(question, type, value, label, inScale = false) {
-  const input = element("input", { type, name: place(question), value, autocomplete: "off" });
-  const chosen = typed.get(question.key);
-  input.checked = Array.isArray(chosen) ? chosen.includes(value) : chosen === value;
-  input.addEventListener("change", () => {
-    if (type === "radio") return answered(question, value);
-    const now = choose(question, typed.get(question.key), value, input.checked);
-    for (const other of input.closest("fieldset").querySelectorAll("input")) other.checked = now.includes(other.value);
-    return answered(question, now.length ? now : null);
-  });
-  return element("label", { className: inScale ? "choice step" : "choice" }, input, words("span", label));
-}
-
-function options(question) {
-  if (question.kind === "yes_no") return [choice(question, "radio", "Yes", text("yes")), choice(question, "radio", "No", text("no"))];
-  if (!isRating(question)) {
-    return question.options.map((one) => choice(question, question.kind === "multiple_choice" ? "checkbox" : "radio", one, one));
-  }
-  // A scale stands on an axis; "do not know" is not a part of it.
-  const labels = question.value_labels ?? {}, all = codes(question), last = all[all.length - 1];
-  const name = (code) => labels[code] || (code === 1 ? question.min_label : "") || (code === last && question.kind !== "rating_scale" ? question.max_label : "");
-  const scale = all.map((code) => choice(question, "radio", String(code), name(code) ? `${code} — ${name(code)}` : String(code), true));
-  const missing = Object.entries(question.missing_options ?? {}).map(([code, label]) => choice(question, "radio", code, label));
-  return [element("div", { className: "scale" }, ...scale), ...missing];
-}
-
-function field(question) {
-  const id = place(question), { kind } = question, wrong = element("p", { className: "error", id: `${id}-error`, hidden: true });
-  if (kind === "consent") {
-    const input = element("input", { type: "checkbox", id: `${id}-field`, autocomplete: "off", required: true });
-    input.checked = typed.get(question.key) === true;
-    input.addEventListener("change", () => answered(question, input.checked || null));
-    return element("div", { className: "question", id }, element("label", { className: "choice" }, input, heading(question, "span")), wrong);
-  }
-  if (["single_choice", "multiple_choice", "yes_no"].includes(kind) || isRating(question)) {
-    const group = element("fieldset", { className: "question", id }, heading(question, "legend"),
-      element("div", { className: "options" }, ...options(question)));
-    if (!question.required && kind !== "multiple_choice") {
-      group.append(button(text("clear"), () => {
-        for (const input of group.querySelectorAll("input")) input.checked = false;
-        answered(question, null);
-        group.querySelector("input").focus();
-      }, { className: "link clear", hidden: true, "aria-describedby": `${id}-legend` }));
-      group.querySelector("legend").id = `${id}-legend`;
-    }
-    group.append(wrong);
-    return group;
-  }
-  const input = kind === "long_text" ? element("textarea", { rows: 5 }) : element("input", { type: kind === "date" ? "date" : "text" });
-  input.id = `${id}-field`;
-  input.setAttribute("autocomplete", "off");
-  input.setAttribute("spellcheck", "false");            // some browsers send texts to a spelling service
-  if (kind === "number") input.setAttribute("inputmode", "decimal");
-  if (kind === "date") input.max = "9999-12-31";
-  input.value = typed.get(question.key) ?? "";
-  const count = element("p", { className: "hint count", hidden: true });
-  const changed = () => {
-    // A date that is not complete has no value: it is a mistake, not "no answer".
-    answered(question, input.validity.badInput ? "?" : input.value || null);
-    if (kind in LIMITS) {
-      const used = size(typedText(input.value));
-      count.hidden = used < LIMITS[kind] * 0.8;
-      count.textContent = text("count", { count: used, most: LIMITS[kind] });
-    }
-  };
-  input.addEventListener("input", changed);
-  input.addEventListener("change", changed);
-  const parts = [heading(question, "label", { htmlFor: input.id }), input];
-  if (kind === "number") {
-    // The number pad of some phones has no minus.
-    const minus = button("\u2212", () => {
-      input.value = /^\s*[-\u2212]/.test(input.value) ? input.value.replace(/^\s*[-\u2212]/, "") : `-${input.value}`;
-      changed();
-      input.focus();
-    }, { className: "minus", ariaLabel: text("minus") });
-    parts.splice(1, 1, element("div", { className: "beside" }, input, minus),
-      element("p", { className: "hint", id: `${id}-hint`, textContent: text("number") }));
-  }
-  return element("div", { className: `question ${kind}`, id }, ...parts, count, wrong);
-}
-
-// After an answer other questions may be asked, or none of a page.
+// After an answer other questions may be asked, or none of a screen.
 function refresh() {
   const { seen } = standing();
-  for (const question of questions) {
+  for (const question of here()?.items ?? []) {
     const there = document.getElementById(place(question));
-    if (!there) continue;
     there.hidden = !seen.has(question.key);
     const clear = there.querySelector(".clear");
     if (clear) clear.hidden = !typed.has(question.key);
     for (const label of there.querySelectorAll("label.choice")) label.classList.toggle("on", label.querySelector("input").checked);
+    saying(question, there, typed.get(question.key));
   }
-  for (const section of main.querySelectorAll("section.block")) section.hidden = !section.querySelector(".question:not([hidden])");
-  const place_ = main.querySelector(".where");
-  if (place_) place_.replaceChildren(...where(pages(seen)));
+  for (const one of main.querySelectorAll("section.block, .compact")) one.hidden = !one.querySelector(".question:not([hidden])");
+  main.querySelector(".where")?.replaceChildren(...where(numbers(seen)));
 }
 
 function mark(found) {
-  for (const question of questions) {
+  for (const question of here()?.items ?? []) {
     const there = document.getElementById(place(question));
-    if (!there) continue;
     const wrong = there.querySelector(".error"), reason = found.get(question), inputs = there.querySelectorAll("input, textarea");
     wrong.hidden = !reason;
     wrong.textContent = reason ? explained(question, reason) : "";
@@ -232,7 +118,7 @@ function mark(found) {
 // What was marked is taken back as soon as it is right. Nothing new is marked
 // while a person is still answering.
 function settle() {
-  const now = problems([currentPage()]);
+  const now = problems([at]);
   for (const question of [...complaints.keys()]) {
     if (now.has(question)) complaints.set(question, now.get(question));
     else complaints.delete(question);
@@ -242,101 +128,145 @@ function settle() {
 }
 
 // ----------------------------------------------------------------- the screens
-function where(numbers) {
-  const now = numbers.indexOf(currentPage()) + 1, axis = element("span", { className: "axis", ariaHidden: "true" });
-  for (let one = 1; one <= numbers.length; one++) axis.append(element("i", { className: one <= now ? "on" : "" }));
-  return [words("span", study.title, { className: "study" }),
-    element("span", { textContent: text("page", { page: now, pages: numbers.length }) }), axis];
-}
+const STEPS_MOST = 24;                          // more steps than this are no steps to the eye
 
-function currentPage() {
-  return allPages()[at - 1];
+function where(places) {
+  const now = places.indexOf(at) + 1, count = places.length, made = [words("span", study.title, { className: "study" })];
+  if (!presentation.progress) return made;
+  made.push(element("span", { textContent: text(here().way === "classic" ? "page" : "place", { page: now, pages: count }) }));
+  if (study.progress === "words" || count < 2) return made;
+  const axis = element("span", { className: "axis", ariaHidden: "true" });
+  if (study.progress === "steps" && count <= STEPS_MOST) {
+    for (let one = 1; one <= count; one++) axis.append(element("i", { className: one <= now ? "on" : "" }));
+  } else {
+    const done = element("i", { className: "on" }), left = element("i", {});
+    done.style.flexGrow = String(now);
+    left.style.flexGrow = String(count - now);
+    axis.append(done, left);
+    axis.classList.add("whole");
+  }
+  return [...made, axis];
 }
-
-const allPages = () => [...new Set(questions.map((question) => question.page ?? 1))];
-const last = () => allPages().length + 1;
 
 function screen(title, ...parts) {
   complaints = new Map();
+  clearTimeout(moving);
   const top = element("h1", { tabIndex: -1 }, title);
   main.replaceChildren(top, ...parts);
   document.title = at === 0 ? study.title : `${top.textContent} · ${study.title}`;
+  drawnAt = performance.now();
+  if (hand && pressed) {
+    main.dataset.fresh = "";
+    quiet = itself ? SOON : FRESH;
+    setTimeout(() => { if (performance.now() - drawnAt >= FRESH - 20) delete main.dataset.fresh; }, FRESH);
+  }
   top.focus({ preventScroll: true });
   window.scrollTo(0, 0);
   return top;
 }
 
-function information() {
-  const parts = [];
+const steps = (...parts) => element("div", { className: "steps" }, ...parts);
+const passage = (name, content, more = "") => [element("h3", { textContent: text(`told.${name}`) }),
+  words("p", content, { className: "about" }), ...(more ? [element("p", { className: "until", textContent: more })] : [])];
+
+// What a participant is told before the first question (docs D56C). It stands
+// open: no look folds it, shortens it or takes its colour away.
+function told() {
+  if (!information) return [];
+  const until = { kept: information.kept_until && text("told.kept_until", { day: day(information.kept_until) }),
+    withdraw: information.withdraw_until ? text("told.withdraw_until", { day: day(information.withdraw_until) }) : text("told.withdraw_never") };
+  return [element("section", { className: "told", id: "told" }, element("h2", { textContent: text("told.title") }),
+    ...information.fields.flatMap(({ name, content }) => passage(name, content, until[name] ?? "")))];
+}
+
+function start() {
+  const { welcome = {} } = study, parts = [];
+  if (study.logo) parts.push(element("img", { className: "logo", src: study.logo.image, alt: study.logo.says }));
   if (study.description) parts.push(words("p", study.description, { className: "about" }));
+  if (welcome.heading) parts.push(words("h2", welcome.heading));
+  if (welcome.text) parts.push(words("p", welcome.text, { className: "about" }));
+  parts.push(...told());
   const list = element("ul", { className: "how" }, ...["offline", "sealed", "back", "keep"].map((name) => element("li", { textContent: text(`start.${name}`) })));
-  parts.push(element("h2", { textContent: text("start.how") }), list);
-  if (questions.some((question) => question.required)) parts.push(element("p", { textContent: text("start.required") }));
-  parts.push(element("div", { className: "steps" }, button(text("start.begin"), forward, { className: "main", id: "next" })));
+  parts.push(element("section", { className: "told" }, element("h2", { textContent: text("start.how") }), list,
+    ...(questions.some((question) => question.required) ? [element("p", { textContent: text("start.required") })] : [])));
+  if (presentation.auto_advance && all.some(goesOn)) {
+    const input = element("input", { type: "checkbox", id: "advance", checked: going, autocomplete: "off" });
+    input.addEventListener("change", () => { going = input.checked; input.parentElement.classList.toggle("on", going); });
+    parts.push(element("label", { className: `choice advance${going ? " on" : ""}` }, input, element("span", { textContent: text("start.advance") })));
+  }
+  parts.push(steps(button(welcome.begin || text("start.begin"), forward, { className: "main", id: "next" })));
   const top = screen(words("span", study.title), ...parts);
-  if (!typed.size) top.blur();                         // the page has only just opened
+  if (!typed.size && !chosen.size) top.blur();         // the page has only just opened
 }
 
-function questionPage() {
-  const number = currentPage(), mine = questions.filter((question) => (question.page ?? 1) === number), blocks = [];
-  for (const question of mine) {
-    const name = question.section ?? "", before = blocks[blocks.length - 1];
-    if (!before || before.name !== name) blocks.push({ name, items: [] });
-    blocks[blocks.length - 1].items.push(field(question));
-  }
-  const title = mine.find((question) => question.page_title)?.page_title;
-  const form = element("form", { noValidate: true, autocomplete: "off" }, ...blocks.map(({ name, items }) =>
-    element("section", { className: "block" }, ...(name ? [words("h2", name)] : []), ...items)));
-  form.addEventListener("submit", (event) => event.preventDefault());
-  const top = screen(title ? words("span", title) : text("page_name", { page: pages().indexOf(number) + 1 }), element("div", { id: "problems" }), form,
-    element("div", { className: "steps" }, button(text("back"), back, { id: "back" }),
-      button(text(returning ? "review.return" : "next"), forward, { className: "main", id: "next" })));
-  if (!title) top.classList.add("unseen");              // the line above says the same
+// Things that a person may refuse and still take part. Nothing is chosen in
+// advance, and "no" is as near as "yes".
+function choosing() {
+  const fields = choices.map(({ id, content }) => {
+    const pick = (value, label) => {
+      const input = element("input", { type: "radio", name: `choice-${id}`, value: String(value), checked: chosen.get(id) === value, autocomplete: "off" });
+      input.addEventListener("change", () => {
+        chosen.set(id, value);
+        for (const one of input.closest("fieldset").querySelectorAll("label")) one.classList.toggle("on", one.querySelector("input").checked);
+      });
+      return element("label", { className: `choice${input.checked ? " on" : ""}` }, input, element("span", { textContent: label }));
+    };
+    return element("fieldset", { className: "question", id: `choice-${id}` }, words("legend", content),
+      element("div", { className: "options" }, pick(true, text("yes")), pick(false, text("no"))));
+  });
+  screen(text("choices.title"), element("p", { textContent: text("choices.body") }),
+    element("form", { noValidate: true, autocomplete: "off", onsubmit: (event) => event.preventDefault() }, ...fields),
+    steps(button(text("back"), back, { id: "back" }), button(text(returning ? "review.return" : "next"), forward, { className: "main", id: "next" })));
+}
+
+function questionScreen() {
+  const { way, page, items } = here(), first = all.findIndex((one) => one.page === page) === at - FIRST;
+  const headed = questions.find((question) => (question.page ?? 1) === page && question.page_title)?.page_title;
+  const section = way === "classic" ? "" : items[0].section ?? "", title = (way === "classic" || first ? headed : "") || (way === "single" ? "" : section);
+  const places = numbers(), spoken = text(way === "classic" ? "page_name" : "place", { page: places.indexOf(at) + 1, pages: places.length });
+  const form = drawn(here(), answered);
+  if (way === "single") form.addEventListener("submit", forward);          // the keyboard's own "next"
+  const top = screen(title && way !== "single" ? words("span", title) : spoken, element("div", { id: "problems" }), form,
+    steps(button(text("back"), back, { id: "back" }), button(text(returning ? "review.return" : "next"), forward, { className: "main", id: "next" })));
+  if (!title || way === "single") top.classList.add("unseen");             // the line above says the same
+  if (way === "single" && (title || section)) top.after(words("p", title || section, { className: "part" }));
+  if (title && title === section) form.querySelector("h2")?.remove();      // it is the head of this screen
+  main.dataset.way = way;
   main.prepend(element("p", { className: "where" }));
+  unanswered = way === "single" && !typed.has(items[0].key);
   refresh();
-}
-
-function shown(question, answer) {
-  const { kind } = question;
-  if (answer === undefined) return element("dd", { className: "none", textContent: text("review.none") });
-  if (kind === "consent") return element("dd", { textContent: "✓" });
-  if (kind === "yes_no") return element("dd", { textContent: text(answer === "Yes" ? "yes" : "no") });
-  if (kind === "number") return element("dd", { textContent: String(answer).replace(".", sign) });
-  if (kind === "date") {
-    const day = new Date(`${answer}T00:00:00Z`);
-    return element("dd", { textContent: new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "long", timeZone: "UTC" }).format(day) });
-  }
-  if (kind === "multiple_choice") return element("dd", {}, ...answer.map((one) => words("div", one)));
-  if (!isRating(question)) return words("dd", answer);
-  const chosen = options(question).flatMap((one) => [...one.querySelectorAll("input"), ...(one.matches("label") ? [one.querySelector("input")] : [])])
-    .find((input) => input.value === String(answer));
-  return words("dd", chosen.closest("label").textContent);
+  settled(main);
+  if (way === "single" && !hand) form.querySelector("input:checked, input, textarea")?.focus({ preventScroll: true });
 }
 
 function review() {
-  const { seen, answers } = standing(), parts = [];
-  for (const number of pages(seen)) {
-    const mine = questions.filter((question) => (question.page ?? 1) === number && seen.has(question.key));
-    const title = mine.find((question) => question.page_title)?.page_title, list = element("dl", {});
-    for (const question of mine) {
-      const change = button(text("review.change"), () => { returning = true; go(allPages().indexOf(number) + 1, question); },
-        { className: "link", ariaLabel: `${text("review.change")}: ${question.prompt}` });
-      list.append(element("div", {}, words("dt", question.prompt), shown(question, answers[question.key]),
-        element("dd", { className: "change" }, change)));
-    }
-    parts.push(title ? words("h2", title) : element("h2", { textContent: text("page_name", { page: pages(seen).indexOf(number) + 1 }) }), list);
+  const { seen, answers } = standing(), parts = [], places = numbers(seen);
+  const change = (label, target, question) => button(text("review.change"), () => { returning = true; go(target, question); },
+    { className: "link", ariaLabel: `${text("review.change")}: ${label}` });
+  if (choices.length) {
+    parts.push(element("h2", { textContent: text("choices.title") }), element("dl", { className: "chosen" }, ...choices.map(({ id, content }) =>
+      element("div", {}, words("dt", content), element("dd", { textContent: text(chosen.get(id) ? "yes" : "no") }), element("dd", { className: "change" }, change(content, 1))))));
+  }
+  for (const { page, section, items } of blocks(questions)) {
+    const mine = items.filter((question) => seen.has(question.key));
+    if (!mine.length) continue;
+    const title = section || questions.find((question) => (question.page ?? 1) === page && question.page_title)?.page_title;
+    const list = element("dl", {}, ...mine.map((question) => element("div", {}, words("dt", question.prompt), shown(question, answers[question.key]),
+      element("dd", { className: "change" }, change(question.prompt, placeOf(question), question)))));
+    parts.push(title ? words("h2", title) : element("h2", { textContent: text("page_name", { page: places.indexOf(placeOf(mine[0])) + 1 }) }), list);
   }
   screen(text("review.title"), element("p", { textContent: text("review.body") }), element("div", { id: "problems" }), ...parts,
-    element("div", { className: "steps" }, button(text("back"), back, { id: "back" }),
-      button(text("review.save"), finish, { className: "main", id: "save" })));
+    steps(button(text("back"), back, { id: "back" }), button(text("review.save"), finish, { className: "main", id: "save" })));
 }
 
 function show(question) {
+  delete main.dataset.way;
   if (finished) return ending();
-  if (at === 0) information();
-  else if (at < last()) questionPage();
-  else review();
-  if (question) document.getElementById(place(question))?.querySelector("input, textarea")?.focus();
+  if (at === 0) start();
+  else if (at === LAST) review();
+  else if (at < FIRST) choosing();
+  else questionScreen();
+  if (question) document.getElementById(place(question))?.querySelector("input:checked, input, textarea")?.focus();
   return undefined;
 }
 
@@ -365,42 +295,55 @@ function complain(found) {
 // To another screen. The browser's own Back button does the same.
 function go(target, question = null, remember = true) {
   at = target;
-  if (at === last()) returning = false;
+  pressed = remember;                                   // the browser's own button stands somewhere else
+  if (at === LAST) returning = false;
   if (remember) history.pushState({ at }, "");
   show(question);
 }
 
+// The next place that asks this person something.
+function following() {
+  if (at === 0 && choices.length) return 1;
+  return numbers().find((number) => number > at) ?? LAST;
+}
+
 function forward() {
-  const all = allPages();
-  const checked = returning ? all : at === 0 ? [] : [currentPage()];
-  const found = problems(checked);
+  const found = problems(returning ? numbers() : [at]);
   if (found.size) {
-    const first = Math.min(...[...found.keys()].map((question) => question.page ?? 1));
-    if (at === 0 || first !== currentPage()) go(all.indexOf(first) + 1);
+    const first = Math.min(...[...found.keys()].map(placeOf));
+    if (first !== at) go(first);
     complain(problems([first]));
     return;
   }
-  if (returning) { go(last()); return; }
-  const open = pages();                                 // the next page that asks this person something
-  let next = at + 1;
-  while (next < last() && !open.includes(all[next - 1])) next++;
-  go(next);
+  go(returning ? LAST : following());
 }
 
 function back() {
-  const all = allPages(), open = pages();
   returning = false;
-  let before = at - 1;
-  while (before > 0 && !open.includes(all[before - 1])) before--;
-  go(before);
+  go([...numbers()].reverse().find((number) => number < at) ?? (at > 1 && choices.length ? 1 : 0));
 }
+
+addEventListener("pointerdown", () => { hand = true; }, true);
+addEventListener("keydown", () => { hand = false; }, true);
+// The second press of two meant what stood there before.
+addEventListener("click", (event) => {
+  if (!event.isTrusted || !hand || !("fresh" in main.dataset)) return;      // the page itself presses its link to the file
+  if (performance.now() - drawnAt < quiet || event.target.closest?.("#next, #back, #save")) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+let wide = innerWidth, high = innerHeight;
+addEventListener("resize", () => {
+  if (innerWidth !== wide || innerHeight !== high) { wide = innerWidth; high = innerHeight; settled(main); }
+});
 
 addEventListener("popstate", (event) => {
   const target = event.state?.at ?? 0;
   if (target > at) {                                    // forward again: not past what is not clear
-    const all = allPages(), found = problems(all.slice(0, target - 1));
-    const first = found.size ? Math.min(...[...found.keys()].map((question) => question.page ?? 1)) : 0;
-    go(first ? all.indexOf(first) + 1 : target, null, false);
+    const found = problems(numbers().filter((number) => number < target));
+    const first = found.size ? Math.min(...[...found.keys()].map(placeOf)) : 0;
+    go(first || target, null, false);
     if (first) complain(problems([first]));
     return;
   }
@@ -408,22 +351,23 @@ addEventListener("popstate", (event) => {
 });
 
 addEventListener("beforeunload", (event) => {
-  if (typed.size && !finished) event.preventDefault();
+  if (typed.size && !finished && !study.preview) event.preventDefault();
 });
 
 // ------------------------------------------------------------------- the file
 async function finish() {
-  const found = problems(allPages());
+  const found = problems(numbers());
   if (found.size) { returning = true; forward(); return; }
   const save = document.getElementById("save"), box = document.getElementById("problems");
   if (study.preview) { finished = { preview: true }; ending(); return; }
   save.disabled = true;
   box.replaceChildren(element("p", { role: "status", textContent: text("saving") }));
   try {
-    const identifier = newIdentifier();
-    const content = await responseFile({ collection: collection.id, questionnaire: collection.questionnaire,
-      key: collection.public_key, page: study.page }, standing().answers, identifier, today());
-    finished = { content, name: `sayviq-answers-${identifier.slice(0, 8)}.txt`,
+    const identifier = newIdentifier(), on = today();
+    const content = await responseFile({ collection: collection.id, questionnaire: collection.questionnaire, key: collection.public_key,
+      page: study.page, form: study.form, information: information?.fingerprint ?? null,
+      choices: Object.fromEntries(choices.map(({ id }) => [id, chosen.get(id) ?? null])) }, standing().answers, identifier, on);
+    finished = { content, on, name: `sayviq-answers-${identifier.slice(0, 8)}.txt`, short: identifier.slice(0, 8),
       number: identifier.slice(0, 16).toUpperCase().match(/.{4}/g).join("-") };
     typed.clear();                                      // they are in the file now
   } catch (error) {
@@ -434,26 +378,41 @@ async function finish() {
     return;
   }
   ending();
-  download();
+  download(finished.name, finished.content);
 }
 
-function download() {
-  const address = URL.createObjectURL(new Blob([finished.content], { type: "text/plain" }));
-  const link = element("a", { href: address, download: finished.name, hidden: true });
+function download(name, content) {
+  const address = URL.createObjectURL(new Blob([content], { type: "text/plain" }));
+  const link = element("a", { href: address, download: name, hidden: true });
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(address), 60_000);
 }
 
+// What a person needs to take the answers back, and none of the answers.
+function receipt() {
+  const said = Object.fromEntries((information?.fields ?? []).map(({ name, content }) => [name, content]));
+  const lines = [study.title, "", text("receipt.saved", { day: day(finished.on) }), `${text("done.number")} ${finished.number}`, ""];
+  for (const name of ["responsible", "contact", "office", "withdraw"]) if (said[name]) lines.push(`${text(`told.${name}`)}`, said[name], "");
+  if (information) lines.push(information.withdraw_until ? text("told.withdraw_until", { day: day(information.withdraw_until) }) : text("told.withdraw_never"), "");
+  return [...lines, text("receipt.none"), ""].join("\r\n");
+}
+
+const thanks = () => {
+  const { end = {} } = study;
+  return end.heading || end.text ? [element("section", { className: "thanks" }, ...(end.heading ? [words("h2", end.heading)] : []),
+    ...(end.text ? [words("p", end.text, { className: "about" })] : []))] : [];
+};
+
 function ending() {
   if (finished.preview) {
-    screen(text("preview.end"), element("p", { textContent: text("preview.end_body") }), returnsWords());
+    screen(text("preview.end"), element("p", { textContent: text("preview.end_body") }), returnsWords(), ...thanks());
     return;
   }
-  const said = element("p", { role: "status", className: "said" });
+  const said = element("p", { role: "status", className: "said-all" });
   const step = (...parts) => element("li", {}, ...parts);
-  const again = [button(text("done.again"), () => { download(); said.textContent = text("done.saved"); }, { id: "again" })];
+  const again = [button(text("done.again"), () => { download(finished.name, finished.content); said.textContent = text("done.saved"); }, { id: "again" })];
   const file = typeof File === "function" ? new File([finished.content], finished.name, { type: "text/plain" }) : null;
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
     again.push(button(text("done.share"), async () => {
@@ -479,8 +438,12 @@ function ending() {
     element("p", { className: "not-sent", textContent: text("done.not_sent") }),
     element("ol", { className: "how" }, step(text("done.find")), step(returnsWords()), step(text("done.close"))),
     element("div", { className: "steps left" }, ...again), said, asText,
-    element("p", { className: "hint" }, `${text("done.number")} `, element("b", { id: "number", textContent: finished.number })),
-    element("p", { className: "hint", textContent: text("done.number_body") }));
+    element("section", { className: "code-of" }, element("p", {}, `${text("done.number")} `, element("b", { id: "number", textContent: finished.number })),
+      element("p", { className: "hint", textContent: text(information && !information.withdraw_until ? "done.number_never" : "done.number_body") }),
+      element("div", { className: "steps left" }, button(text("receipt.save"), () => {
+        download(`sayviq-receipt-${finished.short}.txt`, receipt());
+        said.textContent = text("receipt.done");
+      }, { id: "receipt" }))), ...thanks());
 }
 
 const returnsWords = () => (study.returns ? element("span", {}, `${text("done.back")} `, words("strong", study.returns)) : element("span", { textContent: text("done.back_none") }));
@@ -499,6 +462,18 @@ async function begin() {
   }
   history.replaceState({ at: 0 }, "");
   show();
+  if (study.preview) globalThis.sayviqPreview = lookedAt;       // for the window that shows a preview beside its settings
 }
+
+// Where the preview stands and what was tried in it, so that it is there again
+// after its settings changed. A page for participants has no such door.
+const lookedAt = {
+  get: () => ({ at, count: LAST, typed: [...typed], chosen: [...chosen], finished: Boolean(finished) }),
+  set: (kept) => {
+    for (const [key, value] of kept.typed) if (questions.some((question) => question.key === key)) typed.set(key, value);
+    for (const [key, value] of kept.chosen) chosen.set(key, value);
+    go(Math.max(0, Math.min(kept.at, LAST)));
+  },
+};
 
 begin();

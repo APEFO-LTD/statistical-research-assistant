@@ -227,18 +227,44 @@ def response_count(root: str | Path, survey_id: str) -> int:
         return int(db.execute("SELECT COUNT(*) FROM responses").fetchone()[0])
 
 
+def numbers(root: str | Path, survey_id: str) -> dict[str, int]:
+    """{response: its number in this questionnaire}, in the order in which
+    they were stored. **The number stands in tables and exports, the
+    identifier never does** (docs D56C, C2): a participant can have its first
+    signs on a receipt, and whoever saw that could find the row in a file that
+    was published. Which number belongs to which stays in this database. A
+    number that was given is never given again."""
+    db_path = _database(Path(root).expanduser().resolve(), survey_id)
+    with closing(sqlite3.connect(db_path, timeout=10)) as db, db:
+        return _numbered(db)
+
+
+def _numbered(db: sqlite3.Connection) -> dict[str, int]:
+    db.execute("CREATE TABLE IF NOT EXISTS numbers (number INTEGER PRIMARY KEY AUTOINCREMENT, response_id TEXT UNIQUE)")
+    db.execute("INSERT INTO numbers (response_id) SELECT response_id FROM responses "
+               "WHERE response_id NOT IN (SELECT response_id FROM numbers WHERE response_id IS NOT NULL) ORDER BY rowid")
+    return dict(db.execute("SELECT response_id, number FROM numbers WHERE response_id IS NOT NULL ORDER BY number"))
+
+
+def number_column(definition: SurveyDefinition) -> str:
+    """The name of the column with the numbers: one that no question has."""
+    from response_sets import identifier
+
+    return identifier("response_number", [q["key"] for q in definition.questions])
+
+
 def responses_dataframe(root: str | Path, survey_id: str) -> pd.DataFrame:
     definition = get_survey(root, survey_id)
     db_path = _database(Path(root).expanduser().resolve(), survey_id)
-    with closing(sqlite3.connect(db_path)) as db:
-        data = db.execute(
-            "SELECT response_id, answers_json FROM responses ORDER BY rowid ASC"
+    with closing(sqlite3.connect(db_path, timeout=10)) as db, db:
+        known, data = _numbered(db), db.execute(
+            "SELECT response_id, answers_json FROM responses"
         ).fetchall()
-    rows = []
-    for response_id, encoded in data:
+    first, rows = number_column(definition), []
+    for number, encoded in sorted((known[name], encoded) for name, encoded in data):
         answers = json.loads(encoded)
         row = {
-            "response_id": response_id,
+            first: number,
             **{q["key"]: answers.get(q["key"]) for q in definition.questions},
         }
         for q in definition.questions:
@@ -259,7 +285,7 @@ def responses_dataframe(root: str | Path, survey_id: str) -> pd.DataFrame:
         rows.append(row)
     frame = pd.DataFrame(
         rows, columns=[
-            "response_id", *[q["key"] for q in definition.questions],
+            first, *[q["key"] for q in definition.questions],
             *[q["key"] + "__missing_reason" for q in definition.questions
               if q.get("missing_options")],
         ]
@@ -278,6 +304,8 @@ class ResponseTable:
     frame: pd.DataFrame
     metadata: dict[str, dict]       # {column: label, value labels, measurement level}
     response_sets: tuple            # ``response_sets.ResponseSet``, confirmed
+    number_column: str = "response_number"      # which response a row is (:func:`numbers`)
+    beside: tuple = ()              # the columns of choices and forms (:func:`_beside`)
 
 
 def response_table(root: str | Path, survey_id: str, *, selected: str = "Selected",
@@ -289,7 +317,11 @@ def response_table(root: str | Path, survey_id: str, *, selected: str = "Selecte
     column ``media`` with the list of answers stays, for what was made with it.
 
     The questionnaire is the definition of these questions: which columns, what
-    the codes mean, which answer is "None of these", and who was asked."""
+    the codes mean, which answer is "None of these", and who was asked.
+
+    After them stand what is known of the page that a person saw (docs D57,
+    D56C): a column for each choice that the information offered, and, as soon
+    as the questions were shown in more than one form, the number of the form."""
     from response_sets import answer_columns, identifier
 
     definition = get_survey(root, survey_id)
@@ -312,14 +344,45 @@ def response_table(root: str | Path, survey_id: str, *, selected: str = "Selecte
         sets.append(made.confirm())
     from data_loader import codebook_metadata
 
-    book = _described(definition, sets, selected, unselected)
+    beside = _beside(root, survey_id, list(frame.columns))
+    for one in beside:
+        frame[one["name"]] = [one["values"].get(name) for name in numbers(root, survey_id)]
+    book = _described(definition, sets, selected, unselected, beside)
     metadata = codebook_metadata(book)
     for entry in metadata.values():
         entry["source"] = "questionnaire"
     for question in definition.questions:           # words and dates have no level to suggest
         if question["kind"] in {"short_text", "long_text", "date"}:
             metadata[question["key"]]["measure"] = None
-    return ResponseTable(frame, metadata, tuple(sets))
+    return ResponseTable(frame, metadata, tuple(sets), str(frame.columns[0]), tuple(beside))
+
+
+def _beside(root: str | Path, survey_id: str, taken: list[str]) -> list[dict]:
+    """The columns that no question has: {name, label, level, value_labels,
+    values: {response: value}}."""
+    from response_sets import identifier
+    import survey_collection
+    import survey_forms
+
+    came, found = survey_collection.origins(root, survey_id), []
+    offered = {}                        # {choice: its words}, the last ones that were used
+    for text in survey_forms.kept(root, survey_id, "information"):
+        offered |= {one["id"]: one["content"] for one in text.content["choices"]}
+    for name in dict.fromkeys(key for origin in came.values() for key in origin.get("choices") or {}):
+        words = {True: "Yes", False: "No"}
+        found.append({"name": identifier(f"choice_{name}", [*taken, *(one["name"] for one in found)]),
+                      "label": offered.get(name, name), "level": "nominal", "value_labels": {},
+                      "values": {response: words.get((origin.get("choices") or {}).get(name)) for response, origin in came.items()}})
+    forms = {one.fingerprint: one for one in survey_forms.kept(root, survey_id, "form")}
+    # 0: a page of D56B, which named none; -1: a page that was made on another computer.
+    shown = {response: forms[origin["form"]].number if origin.get("form") in forms else -1 if origin.get("form") else 0
+             for response, origin in came.items()}
+    if len(set(shown.values())) > 1:
+        says = {-1: "A form that is not known here", 0: "The page of D56B",
+                **{one.number: f"Form {one.number}: {one.content['presentation']['way']}, {one.content['theme']['name']}" for one in forms.values()}}
+        found.append({"name": identifier("form_shown", [*taken, *(one["name"] for one in found)]), "label": "Form in which the questions were shown",
+                      "level": "nominal", "value_labels": {str(number): says[number] for number in sorted(set(shown.values()))}, "values": shown})
+    return found
 
 
 def _places(options: list[str], cell, key: str) -> set[int] | None:
@@ -344,12 +407,12 @@ def joined_in(definition: SurveyDefinition, sets) -> list[str]:
 
 
 def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
-    return _described(get_survey(root, survey_id),
-                      response_table(root, survey_id).response_sets)
+    table = response_table(root, survey_id)
+    return _described(get_survey(root, survey_id), table.response_sets, beside=table.beside)
 
 
 def _described(definition: SurveyDefinition, sets, selected: str = "Selected",
-               unselected: str = "Not selected") -> dict[str, Any]:
+               unselected: str = "Not selected", beside=()) -> dict[str, Any]:
     """The codebook of a questionnaire."""
     several = [q["key"] for q in definition.questions if q["kind"] == "multiple_choice"]
     columns = {key: {answer.column: answer.label for answer in made.answers}
@@ -358,7 +421,7 @@ def _described(definition: SurveyDefinition, sets, selected: str = "Selected",
         "survey_id": definition.survey_id,
         "title": definition.title,
         "description": definition.description,
-        "response_id": "Random identifier, not an anonymization guarantee",
+        number_column(definition): "Number of the response in this questionnaire; no code that a participant knows",
         "questions": [
             {**q, "measurement_level": (
                 "ordinal" if q["kind"] in {"likert5", "likert7", "rating_scale"}
@@ -383,6 +446,8 @@ def _described(definition: SurveyDefinition, sets, selected: str = "Selected",
             "labels": list(pair.texts), "reason": pair.reason,
             **({"columns": [list(columns[key])[place - 1] for place in (pair.first, pair.second)]}
                if (key := definition.questions[pair.index]["key"]) in columns else {})} for pair in pairs]
+    if beside:                      # read by the program's importer as variables
+        book["variables"] = [{name: one[name] for name in ("name", "label", "level", "value_labels")} for one in beside]
     if sets:                        # read by the program's importer (docs D42)
         book["response_sets"] = [{name: value for name, value in made.to_dict().items()
                                   if name != "confirmed"} for made in sets]

@@ -6445,7 +6445,8 @@ def open_given_out(gui: Gui, title: str) -> None:
 def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
     """D56B on the packaged program: a published version is given out as a
     file. The copy of its key is refused with a wrong password and opened with
-    the right one before a file can be saved; the page for participants is the
+    the right one before a file can be saved, and what participants are told
+    has to be written first (D56C); the page for participants is the
     one that the source makes, and the private key is not in it. The driver
     answers in the place of two invented participants, with the public key
     alone. The program takes a file once and refuses a damaged one. After a
@@ -6462,6 +6463,7 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
     import secret_store
     import survey_collection as sc
     import survey_form
+    import survey_forms
     import survey_keys as keys
     from survey_storage import list_surveys, response_count
 
@@ -6504,6 +6506,14 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
         collection, = sc.of_survey(root, survey.survey_id)
         key = sc.read_copy(copy).open(GIVEN_OUT_PASSWORD)
         expect(collection.ready and keys.fits(key, collection.public_key), "the copy does not fit the collection")
+    with journey.step("what participants are told, before a file can be saved"):
+        gui.wait_text(T("qinfo.first"))
+        for name in ("responsible", "contact", "purpose", "asked", "kept", "withdraw"):
+            gui.type_into(T(f"qinfo.field.{name}") + " *", cases.INFORMATION["fields"][name])
+        gui.type_into(T("qinfo.kept_until") + " *", "2036-12-31")
+        gui.wait_text(T("qcol.page.limits_title"))
+        told = survey_forms.settings(root, survey.survey_id)["information"]
+        expect(told["fields"] == cases.INFORMATION["fields"], f"the text is not what was typed: {told['fields']}")
     with journey.step("the file for participants is the page of the source, without the private key"):
         gui.check(T("qcol.page.rights"))
         gui.click(T("qcol.page.save"), control_type="Button")
@@ -6511,18 +6521,21 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
         gui.wait_text(T("qcol.page.saved", path=page), timeout=40)
         generator = re.compile(r'<meta name="generator"[^>]*>')
         saved = page.read_text(encoding="utf-8")
+        look = {name: value for name, value in survey_forms.settings(root, survey.survey_id).items() if name != "information"}
         made = survey_form.page(survey.title, survey.description, survey.questions, collection=collection,
-                                language="en", asks_in=survey.about.get("language", ""))
+                                language="en", asks_in=survey.about.get("language", ""), information=told, **look)
         journey.facts["page"] = {"bytes": page.stat().st_size, "sha256": hashlib.sha256(page.read_bytes()).hexdigest()}
         expect(generator.sub("", saved) == generator.sub("", made), "the page differs from that of the source")
         expect(keys._scalar(key) not in saved, "the private key is in the page")
         expect(sc.of_survey(root, survey.survey_id)[0].pages[-1]["sha256"] == journey.facts["page"]["sha256"],
                "the program does not know the page that it saved")
+        form, = survey_forms.kept(root, survey.survey_id, "form")
+        shown = {"form": form.fingerprint, "information": survey_forms.fingerprint(told), "choices": {}}
     r, files = random.Random(3), []
     for number in range(2):
         files.append(work / f"calm-answers-{number + 1}.txt")
         files[-1].write_text(cases.response_text(
-            collection, cases.person(r, list(survey.questions)), cases.identifier(r)), encoding="utf-8")
+            collection, cases.person(r, list(survey.questions)), cases.identifier(r), **shown), encoding="utf-8")
     damaged = work / "calm-answers-damaged.txt"
     damaged.write_text(files[0].read_text(encoding="utf-8")[:-9] + "AAAAAAAAA", encoding="utf-8")
     with journey.step("a file that came back is taken once, and a damaged one is refused"):
