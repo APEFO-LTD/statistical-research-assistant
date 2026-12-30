@@ -260,4 +260,48 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qleast.open": ("an open answer", "brīva atbilde", "свободный ответ"),
     "qleast.open.instead": ("People write names and stories into it. Read the answers before you share the table.", "Cilvēki tajā raksta vārdus un stāstus. Izlasiet atbildes, pirms dodat tabulu citiem.",
                             "Люди пишут туда имена и истории. Прочитайте ответы, прежде чем делиться таблицей."),
+    # ---------------------------------------------- what a report says of it
+    "qcame.way.section": ("by section", "pa sadaļām", "по разделам"),
+    "qcame.way.compact": ("compact scale", "kompakta skala", "компактная шкала"),
+    "qcame.way.single": ("one question at a time", "pa vienam jautājumam", "по одному вопросу"),
+    "qcame.way.classic": ("as written", "kā uzrakstīts", "как написано"),
+    "qcame.version": (
+        "Questionnaire “{title}”, version {version}: {count} responses",
+        "Anketa „{title}“, versija {version}: atbildes {count}",
+        "Анкета «{title}», версия {version}: ответов {count}"),
+    "qcame.came": (
+        "{files} came as files from the page for participants, {here} were given on the researcher's computer",
+        "no dalībnieku lapas failiem {files}, pētnieka datorā {here}",
+        "файлами со страницы для участников {files}, на компьютере исследователя {here}"),
+    "qcame.form": (
+        "form {number}, {way}, theme {theme}, made on {day}: {count}",
+        "forma {number}, {way}, tēma {theme}, izveidota {day}: {count}",
+        "форма {number}, {way}, тема {theme}, создана {day}: {count}"),
+    "qcame.before": ("the page of the trial build: {count}", "izmēģinājuma versijas lapa: {count}", "страница пробной версии: {count}"),
+    "qcame.unknown": ("a form made on another computer: {count}", "citā datorā izveidota forma: {count}", "форма, созданная на другом компьютере: {count}"),
+    "qcame.forms": ("The questions were shown in this form: {forms}.", "Jautājumi tika rādīti šādā formā: {forms}.", "Вопросы показывались в такой форме: {forms}."),
+    "qcame.forms_several": (
+        "The questions were shown in several forms: {forms}.",
+        "Jautājumi tika rādīti vairākās formās: {forms}.",
+        "Вопросы показывались в нескольких формах: {forms}."),
+    "qcame.not_same": (
+        "“{title}”: the questions were shown in more than one form. Whether the forms measure the same was not examined here.",
+        "„{title}“: jautājumi tika rādīti vairāk nekā vienā formā. Vai formas mēra to pašu, šeit nav pētīts.",
+        "«{title}»: вопросы показывались больше чем в одной форме. Измеряют ли эти формы одно и то же, здесь не проверялось."),
+    "qcame.beyond": (
+        "“{title}”: form {number} goes beyond the rules of the instrument ({source}): {what}. The researcher allowed it.",
+        "„{title}“: forma {number} pārsniedz instrumenta noteikumus ({source}): {what}. Pētnieks to atļāva.",
+        "«{title}»: форма {number} выходит за правила методики ({source}): {what}. Исследователь это разрешил."),
+    "qcame.beyond.ways": ("the way of showing", "rādīšanas veids", "способ показа"),
+    "qcame.beyond.no_advance": ("going on by itself", "automātiska pāreja", "автоматический переход"),
+    "qcame.beyond.no_pictures": ("a picture behind the questions", "attēls aiz jautājumiem", "изображение за вопросами"),
+    "qcame.no_source": ("no source given", "avots nav norādīts", "источник не указан"),
+    "qcame.withdrawn": (
+        "“{title}”: responses that participants took back: {count}. They are deleted; results that were calculated with them are marked.",
+        "„{title}“: dalībnieku atsauktās atbildes: {count}. Tās ir dzēstas; ar tām aprēķinātie rezultāti ir atzīmēti.",
+        "«{title}»: ответов, отозванных участниками: {count}. Они удалены; рассчитанные с ними результаты помечены."),
+    "qcame.time_over": (
+        "“{title}”: responses that were deleted when their time of keeping was over: {count}. The results that stay cannot be calculated again.",
+        "„{title}“: atbildes, kas dzēstas, beidzoties glabāšanas laikam: {count}. Atlikušos rezultātus vairs nevar pārrēķināt.",
+        "«{title}»: ответов, удалённых по окончании срока хранения: {count}. Оставшиеся результаты больше нельзя пересчитать."),
 }

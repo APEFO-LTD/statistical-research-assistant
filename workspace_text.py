@@ -4115,7 +4115,7 @@ T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI te
 # app.long_name: what the program is, in the words of its website (D44).
 SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
                   | frozenset(_ESSENTIAL) | frozenset(_PLANNING) | frozenset(_MODELS)
-                  | frozenset(_COLLECTION) | frozenset(_APPEARANCE))
+                  | frozenset(_COLLECTION) | frozenset(_APPEARANCE) | frozenset(_CARE))
 
 
 # Guided advisor explanations (workspace_methods.advise).
