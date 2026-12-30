@@ -7,12 +7,13 @@ A question is easy to change before the first answer and impossible to change af
 
 ## In the program
 
-*Questionnaires* shows one questionnaire in four ways:
+*Questionnaires* shows one questionnaire in five ways:
 
 | View | What it is for |
 |---|---|
 | *Build* | Write, order and group the questions. *Find* leads to any of them |
 | *Logic* | Who is asked what, and which rule does not work |
+| *Appearance* | How participants will see it; see [How a questionnaire looks to participants](questionnaire-look.md). Experimental |
 | *Preview* | Answer it yourself, in the width of a computer or a phone. Nothing is saved |
 | *Responses* | Publish a version, enter responses on this computer, take them to the analysis |
 

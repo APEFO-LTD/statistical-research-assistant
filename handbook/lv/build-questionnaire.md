@@ -7,12 +7,13 @@ Pirms pirmās atbildes jautājumu mainīt ir viegli, pēc tās – vairs nav ies
 
 ## Programmā
 
-*Anketas* rāda vienu anketu četros veidos:
+*Anketas* rāda vienu anketu piecos veidos:
 
 | Skats | Kam tas der |
 |---|---|
 | *Veidot* | Rakstīt, kārtot un grupēt jautājumus. *Atrast* aizved pie jebkura no tiem |
 | *Nosacījumi* | Kam ko jautā un kurš nosacījums nedarbojas |
+| *Izskats* | Kā to redzēs dalībnieki; skat. [Kā anketa izskatās dalībniekiem](questionnaire-look.md). Eksperimentāli |
 | *Priekšskatīt* | Atbildēt pašam datora vai tālruņa platumā. Nekas netiek saglabāts |
 | *Atbildes* | Publicēt versiju, ievadīt atbildes šajā datorā, nodot tās analīzei |
 
