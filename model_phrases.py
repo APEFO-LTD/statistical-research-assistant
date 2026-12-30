@@ -17,8 +17,6 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Odds ratio of “{event:own}”": (
         "Izredžu attiecība: “{event}”", "Отношение шансов: «{event}»"),
     "Odds ratio of {x:terms}": ("Izredžu attiecība: {x}", "Отношение шансов: {x}"),
-    # A predictor beside its odds ratio in the figure.
-    "{x} = {a:own} (vs {b:own})": ("{x} = {a} (pret {b})", "{x} = {a} (относительно {b})"),
     "95% CI of the odds ratio": ("Izredžu attiecības 95% TI", "95% ДИ отношения шансов"),
     "Predictor": ("Prediktors", "Предиктор"),
     "Reference categories": ("Atsauces kategorijas", "Опорные категории"),
@@ -308,6 +306,8 @@ WHERE = (*(tuple(f" ({{at{kind}}} = {words})" for kind, words in zip((":own", ""
 # column "Where", and the row of the spread within the combinations.
 CELLS: dict[str, tuple[str, str]] = {
     "{x:own} and its product": ("{x} un tā reizinājums", "{x} и её произведение"),
+    # A category as a predictor: in the figure, and where a model is refused.
+    "{x} = {a:own} (vs {b:own})": ("{x} = {a} (pret {b})", "{x} = {a} (относительно {b})"),
     **{f"{{at:own}} = {en}": (f"{{at}} = {lv}", f"{{at}} = {ru}") for en, lv, ru in _AT},
 }
 COLUMNS: dict[str, dict[str, tuple[str, str]]] = {

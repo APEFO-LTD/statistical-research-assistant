@@ -37,6 +37,7 @@ from functools import lru_cache
 
 import essential_phrases
 import model_phrases
+import refusal_phrases
 
 # Sentences, titles, table heads and names of estimates: English → (LV, RU).
 SENTENCES: dict[str, tuple[str, str]] = {
@@ -3841,7 +3842,8 @@ def sentences() -> dict[str, tuple[str, str]]:
                 METHOD_TEXT[section][language][name] for language in _LANGUAGES[1:])
     # Who is counted: the rows of its table, and the same words as estimates.
     # The essential methods first: what stands in both is said as here (docs D55).
-    return {**found, **COLUMNS["Respondents"], **essential_phrases.sentences(),
+    return {**found, **COLUMNS["Respondents"], **refusal_phrases.SENTENCES,
+            **essential_phrases.sentences(),
             **model_phrases.sentences(), **SENTENCES}
 
 

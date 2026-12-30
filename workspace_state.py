@@ -687,6 +687,13 @@ class ResearchSession:
             kept = entry.wording = (entry.run, language, notation, words)
         return kept[3]
 
+    def refusal(self, error: Exception) -> str:
+        """Why the engine calculated nothing: in the interface's language where
+        the sentence has a translation, else as the engine wrote it (docs D55)."""
+        from result_language import Wording
+
+        return Wording(self.language, NumberStyle(self.notation).naming(*self.variables))(str(error))
+
     def result_title(self, entry: ResultEntry) -> str:
         """The name a result has on every page."""
         return self.words(entry)(entry.run.title)

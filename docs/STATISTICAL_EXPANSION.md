@@ -56,6 +56,10 @@ R code read the same result object; none of them calculates a statistic.
 - **Levels:** intervals are two-sided 95 % intervals, also beside a one-sided
   test. The side of a test is part of the result and is compared with the plan
   (check `H-DIR-SIDE`).
+- **A refusal says why, in the language of the interface.** What the data cannot
+  answer is no number and no guess but a sentence (`refusal_phrases.py`): too few
+  people, a constant, a split that has no finite estimate. The reasons of the
+  methods from before D55 are still in English.
 - **Full precision inside.** Rounding happens where a number is written, by the
   number style of the report (D35–D41). Requirements of a university (D54)
   change only how a number is written.

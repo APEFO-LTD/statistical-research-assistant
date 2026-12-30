@@ -609,6 +609,16 @@ class EngineSourceTests(unittest.TestCase):
         r"|Pearson requires |Welch’s t test requires |Bootstrap replications |Seed must "
         r"|Confidence level |alpha and the CI |The batch group |The bootstrap interval is used "
         r"|\x00 (?:holds text|is an identifier)")
+    # The methods of docs D55 say why they refuse data in every language. What
+    # the page asks for before it runs them is a text of the interface.
+    REFUSING = ("one_sample", "categorical_tests", "partial_correlation", "response_tests",
+                "model_design", "logistic_model", "factorial_anova")
+    ASKED = re.compile(
+        r"Choose |Confirm |Unknown |Identifiers |An identifier |A one-sample t test requires |Enter "
+        r"|Say what you expect|The expected |At least two categories with an expected "
+        r"|At most \x00 categories |A variable was chosen twice|A product needs "
+        r"|The answers of one question |“\x00” occurs in the data"
+        r"|\x00 (?:is an identifier|looks like an identifier|is no category variable)")
     GAP = "\x00"
 
     def texts(self, module, raised=False):
@@ -703,6 +713,15 @@ class EngineSourceTests(unittest.TestCase):
                 for places, line, text in self.texts(module, raised=True)
                 if "raise" in places and not self.BEFORE.match(text)]
         self.assertGreater(len(read), 15)
+        missing = list(self.missing(read))
+        self.assertEqual(missing, [], "\n".join(missing))
+
+    def test_every_refusal_of_the_new_methods_has_a_translation(self):
+        """They are read on the page as well (tests/test_refusals.py)."""
+        read = [(f"{module}.py:{line}", text) for module in self.REFUSING
+                for places, line, text in self.texts(module, raised=True)
+                if "raise" in places and not self.ASKED.match(text)]
+        self.assertGreater(len(read), 35)
         missing = list(self.missing(read))
         self.assertEqual(missing, [], "\n".join(missing))
 

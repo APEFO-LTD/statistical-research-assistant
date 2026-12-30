@@ -1317,7 +1317,7 @@ class AnalyzePage:
             return None
         except Exception as error:
             self.running = False
-            self.message = (app.t("run.failed", error=error), "danger")
+            self.message = (app.t("run.failed", error=app.session.refusal(error)), "danger")
             app.render()
             return None
         self.running = False
@@ -2475,7 +2475,8 @@ class ResultsPage:
         try:
             run = await asyncio.to_thread(run_posthoc, entry.run)
         except Exception as error:
-            self.feedback[entry_id] = (self.app.t("run.failed", error=error), "danger")
+            self.feedback[entry_id] = (
+                self.app.t("run.failed", error=self.app.session.refusal(error)), "danger")
             self.app.render()
             return
         if entry.method == "omnibus":

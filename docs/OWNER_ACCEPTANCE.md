@@ -80,6 +80,6 @@ Before you give a value or a category, look at the page once: it names what is m
 | **37. A model that has no answer** | Open `10_nobody_failed_in_one_course.csv`. *Predict an outcome*: `passed` by `hours` and `course`, event yes, reference category A | No odds ratio at all. The program names course C, where everybody passed, and says what can be done |
 | **38. The report** | Add the results of 26, 29, 35 and 36 to the report, *Export Word report…*, open it in Word | Tables that can be edited; the figure of 35 has a dashed line at 1; the reference categories and the type of the sums of squares are in the method details. The numbers are those of the screen |
 | **39. A project from before** | Open a project that you made with an earlier preview | Every result has the numbers and the text it had, and none is marked as changed |
-| **40. Your language** | Switch to Latvian or Russian and look at 32, 35 and the report again | No English sentence is left except what the data themselves contain |
+| **40. Your language** | Switch to Latvian or Russian and look at 32, 35, 37 and the report again | No English sentence is left except what the data themselves contain |
 
 What to look at with a critical eye: whether any sentence claims a cause, whether "not significant" is anywhere told as "no difference", and whether you always know which decision was yours.

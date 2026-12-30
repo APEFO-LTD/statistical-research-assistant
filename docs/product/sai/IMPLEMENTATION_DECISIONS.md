@@ -1450,6 +1450,7 @@ The owner asked for practical statistical methods in three slices: essential met
 - **What decides the answer is asked for and has no default:** the reference value, the counted category, the expected distribution, the event, each reference category, the type of the sums of squares, how categories are averaged. Until it is given the analysis does not run, and the page names what is missing. An answer about a category goes when its variable goes.
 - **No test chooses a test.** Assumption checks are shown; the researcher chooses, and the alternatives say which question they answer.
 - **An effect size gets an interval that was checked by counting,** not the usual one because it is usual. For the rank-biserial correlation the usual interval held the true value in 88 to 89 of 100 samples on average and in 62 at worst, so the program has another one (`docs/measurements/d55/README.md`). Where an interval is weak, the result or the Handbook says so.
+- **A refusal is an answer too, and is said in the language of the interface.** The reasons of the engine were English in all three languages, for every method; those of the new methods are translated, and tests bring out each of them with data. The reasons of the older methods stay in English for now.
 - **One comparison is no family:** a single comparison has no adjusted *p*, in the engine, the figure and the report.
 
 **Decisions, essential methods (D55A)**
