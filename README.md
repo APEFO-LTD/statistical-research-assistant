@@ -53,7 +53,7 @@ The **research workspace** runs next to the unchanged classic interface (since S
 * **Analyze** in two modes: *Guided* (goal → variables → design check → recommended method with reasons and alternatives; never chosen by a normality p value) and *All methods* (every analysis, with its options and confirmations).
 * **One variable dictionary** with researcher-confirmed measurement levels used by every analysis.
 * **Results log**: summary, verified estimates, APA-style tables without "Sig." columns, figure, assumption review, conservative interpretation, provenance and TXT/PNG/Word exports through save dialogs. **Reports** collects results (session only — project saving is not implemented).
-* **Questionnaires**: a list of questions and their editor (in four views today, see *Questionnaires* above), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a workspace with the source beside the items and a blocking checklist.
+* **Questionnaires**: a list of questions and their editor (in five views today, see *Questionnaires* above), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a workspace with the source beside the items and a blocking checklist.
 * Light and dark themes from WCAG-checked tokens, keyboard shortcuts (Ctrl+1…6, Ctrl+B, Ctrl+O, Ctrl+Enter, F1), 125/150 % scaling.
 
 Design rationale, audit, concepts, tokens, components and the web-respondent proposal: [docs/UX_STAGE33_SPEC.md](docs/UX_STAGE33_SPEC.md). Parity is enforced by `tests/test_analysis_runs.py` (identical engine results) and the route-map tests.

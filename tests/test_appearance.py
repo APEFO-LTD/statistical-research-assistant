@@ -390,7 +390,7 @@ class LatvianTests(Page):
             if english != latvian and "{" not in english and len(english) > 12:
                 self.assertNotIn(english, shown, key)
         self.assertIn("Kā tiek rādīti jautājumi", shown)
-        self.assertIn("Vēl trūkst: „Kas ir atbildīgs“", shown)
+        self.assertIn("Vēl trūkst: “Kas ir atbildīgs”", shown)
 
 
 if __name__ == "__main__":

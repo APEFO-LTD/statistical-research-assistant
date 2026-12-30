@@ -1950,7 +1950,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qinfo.choice.own` | Something else | Kaut kas cits | Что-то другое |
 | `qinfo.choice.quote` | Quote their words | Citēt viņu vārdus | Цитировать их слова |
 | `qinfo.choice.reuse` | Keep the answers for later research | Glabāt atbildes vēlākiem pētījumiem | Хранить ответы для будущих исследований |
-| `qinfo.choice.words` | What the participant says yes or no to | Kam dalībnieks saka „jā” vai „nē” | На что участник отвечает «да» или «нет» |
+| `qinfo.choice.words` | What the participant says yes or no to | Kam dalībnieks saka “jā” vai “nē” | На что участник отвечает «да» или «нет» |
 | `qinfo.choices` | Things that a participant may refuse | Ko dalībnieks var atteikt | От чего участник может отказаться |
 | `qinfo.choices.body` | Each is asked on its own, nothing is chosen in advance, and who says no takes part all the same. The answers stand in the table as columns. | Par katru jautā atsevišķi, nekas nav izvēlēts iepriekš, un, kas atsakās, tik un tā piedalās. Atbildes tabulā ir atsevišķās kolonnās. | О каждом спрашивают отдельно, заранее ничего не выбрано, и отказавшийся всё равно участвует. Ответы стоят в таблице отдельными столбцами. |
 | `qinfo.close` | Done | Gatavs | Готово |
@@ -2024,7 +2024,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.colours.light` | Colours of the light look | Gaišā izskata krāsas | Цвета светлого вида |
 | `qlook.colours.more` | Every colour on its own | Katra krāsa atsevišķi | Каждый цвет отдельно |
 | `qlook.contrast.good` | Everything that has to be read has the contrast that WCAG 2.2 asks for (level AA). | Visam, kas jāizlasa, ir kontrasts, ko prasa WCAG 2.2 (AA līmenis). | У всего, что нужно прочитать, контраст, которого требует WCAG 2.2 (уровень AA). |
-| `qlook.contrast.low` | {front} on “{behind}”: {ratio} : 1, and {least} : 1 is needed. | {front} uz „{behind}”: {ratio} : 1, bet vajag {least} : 1. | {front} на «{behind}»: {ratio} : 1, а нужно {least} : 1. |
+| `qlook.contrast.low` | {front} on “{behind}”: {ratio} : 1, and {least} : 1 is needed. | {front} uz “{behind}”: {ratio} : 1, bet vajag {least} : 1. | {front} на «{behind}»: {ratio} : 1, а нужно {least} : 1. |
 | `qlook.contrast.mend` | Take the nearest colours that can be read | Izmantot tuvākās izlasāmās krāsas | Взять ближайшие читаемые цвета |
 | `qlook.contrast.stops` | Below 3 : 1 nobody can read it: with these colours no file for participants is made. | Zem 3 : 1 to neviens nevar izlasīt: ar šīm krāsām dalībnieku fails netiek veidots. | Ниже 3 : 1 прочитать не может никто: с такими цветами файл для участников не создаётся. |
 | `qlook.contrast.title` | Hard to read | Grūti izlasāms | Трудно прочитать |
@@ -2062,11 +2062,11 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.limits.beyond.no_advance` | going on by itself | pāreja pati no sevis | переход сам по себе |
 | `qlook.limits.beyond.no_pictures` | pictures | attēli | картинки |
 | `qlook.limits.beyond.ways` | the way of showing | rādīšanas veids | вид показа |
-| `qlook.limits.body` | Some instruments say in their manual or licence how they may be shown. What you state here is noted with every form and named in the report. | Daži instrumenti rokasgrāmatā vai licencē nosaka, kā tos drīkst rādīt. Šeit norādītais tiek atzīmēts pie katras formas un minēts pārskatā. | У некоторых методик в руководстве или лицензии сказано, как их можно показывать. То, что вы укажете здесь, отмечается у каждой формы и называется в отчёте. |
+| `qlook.limits.body` | Some instruments say in their manual or licence how they may be shown. What you state here is noted with every form and named in the report. | Daži instrumenti rokasgrāmatā vai licencē nosaka, kā tos drīkst rādīt. Šeit norādītais tiek atzīmēts pie katras formas un minēts atskaitē. | У некоторых методик в руководстве или лицензии сказано, как их можно показывать. То, что вы укажете здесь, отмечается у каждой формы и называется в отчёте. |
 | `qlook.limits.has` | This questionnaire has such rules | Šai anketai ir šādi noteikumi | У этой анкеты есть такие правила |
 | `qlook.limits.no_advance` | The next question must not come by itself | Nākamais jautājums nedrīkst parādīties pats | Следующий вопрос не должен появляться сам |
 | `qlook.limits.no_pictures` | No pictures | Bez attēliem | Без картинок |
-| `qlook.limits.open` | I go beyond them on purpose. The form and the report say so. | Es apzināti tos pārsniedzu. Forma un pārskats to pasaka. | Я намеренно выхожу за них. Форма и отчёт это скажут. |
+| `qlook.limits.open` | I go beyond them on purpose. The form and the report say so. | Es apzināti tos pārsniedzu. Forma un atskaite to pasaka. | Я намеренно выхожу за них. Форма и отчёт это скажут. |
 | `qlook.limits.source` | Where that is written | Kur tas rakstīts | Где это написано |
 | `qlook.limits.stops` | Until you confirm it, no file for participants is made. | Kamēr to neapstiprināsiet, dalībnieku fails netiks veidots. | Пока вы это не подтвердите, файл для участников не создаётся. |
 | `qlook.limits.ways` | It may be shown | To drīkst rādīt | Её можно показывать |
@@ -2099,7 +2099,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.scheme.light` | Light | Gaišs | Светлая |
 | `qlook.sections` | Sections in their own way | Sadaļas ar savu veidu | Разделы со своим видом |
 | `qlook.sections.as_all` | Like the rest | Kā pārējās | Как остальные |
-| `qlook.sections.unnamed` | Questions from “{question}” | Jautājumi, sākot ar „{question}” | Вопросы, начиная с «{question}» |
+| `qlook.sections.unnamed` | Questions from “{question}” | Jautājumi, sākot ar “{question}” | Вопросы, начиная с «{question}» |
 | `qlook.shape` | Letters and shape | Burti un forma | Буквы и форма |
 | `qlook.shape.answers` | Answers | Atbildes | Ответы |
 | `qlook.shape.buttons` | Buttons | Pogas | Кнопки |
@@ -2143,7 +2143,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.window.title` | Preview: {title} | Priekšskatījums: {title} | Предпросмотр: {title} |
 | `qlook.window.turn` | Turn on its side | Pagriezt sāniski | Повернуть набок |
 | `qlook.window.waits` | The program is not answering. The preview shows the last state. | Programma neatbild. Priekšskatījumā redzams pēdējais stāvoklis. | Программа не отвечает. Показано последнее состояние. |
-| `rp.choices.body` | You can say no to each of these and still take part. If you choose nothing, it counts as no. | Uz katru no šiem punktiem varat atbildēt ar „nē” un tomēr piedalīties. Ja neko neizvēlēsieties, tas tiks uzskatīts par „nē”. | На каждый из этих пунктов можно ответить «нет» и всё равно участвовать. Если ничего не выбрать, это считается ответом «нет». |
+| `rp.choices.body` | You can say no to each of these and still take part. If you choose nothing, it counts as no. | Uz katru no šiem punktiem varat atbildēt ar “nē” un tomēr piedalīties. Ja neko neizvēlēsieties, tas tiks uzskatīts par “nē”. | На каждый из этих пунктов можно ответить «нет» и всё равно участвовать. Если ничего не выбрать, это считается ответом «нет». |
 | `rp.choices.title` | Your choices | Jūsu izvēles | Ваш выбор |
 | `rp.done.number_never` | It is random and says nothing about you. | Tas ir nejaušs un neko nestāsta par jums. | Он случайный и ничего о вас не говорит. |
 | `rp.place` | {page} of {pages} | {page} no {pages} | {page} из {pages} |
@@ -2177,24 +2177,24 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `project.stale.deleted` | {count} of its {of} responses were deleted when their time was over | atbildes, kas dzēstas, beidzoties glabāšanas laikam: {count} no {of} | удалено ответов по окончании срока хранения: {count} из {of} |
 | `project.stale.withdrawn` | {count} of its {of} responses were taken back later | atbildes, kas vēlāk atsauktas: {count} no {of} | позже отозвано ответов: {count} из {of} |
 | `qcame.before` | the page of the trial build: {count} | izmēģinājuma versijas lapa: {count} | страница пробной версии: {count} |
-| `qcame.beyond` | “{title}”: form {number} goes beyond the rules of the instrument ({source}): {what}. The researcher allowed it. | „{title}“: forma {number} pārsniedz instrumenta noteikumus ({source}): {what}. Pētnieks to atļāva. | «{title}»: форма {number} выходит за правила методики ({source}): {what}. Исследователь это разрешил. |
+| `qcame.beyond` | “{title}”: form {number} goes beyond the rules of the instrument ({source}): {what}. The researcher allowed it. | “{title}”: forma {number} pārsniedz instrumenta noteikumus ({source}): {what}. Pētnieks to atļāva. | «{title}»: форма {number} выходит за правила методики ({source}): {what}. Исследователь это разрешил. |
 | `qcame.beyond.no_advance` | going on by itself | automātiska pāreja | автоматический переход |
 | `qcame.beyond.no_pictures` | a picture behind the questions | attēls aiz jautājumiem | изображение за вопросами |
 | `qcame.beyond.ways` | the way of showing | rādīšanas veids | способ показа |
 | `qcame.came` | {files} came as files from the page for participants, {here} were given on the researcher's computer | no dalībnieku lapas failiem {files}, pētnieka datorā {here} | файлами со страницы для участников {files}, на компьютере исследователя {here} |
-| `qcame.form` | form {number}, {way}, theme {theme}, made on {day}: {count} | forma {number}, {way}, tēma {theme}, izveidota {day}: {count} | форма {number}, {way}, тема {theme}, создана {day}: {count} |
+| `qcame.form` | form {number}, {way}, theme {theme}, made on {day}: {count} | forma {number}, {way}, motīvs {theme}, izveidota {day}: {count} | форма {number}, {way}, тема {theme}, создана {day}: {count} |
 | `qcame.forms` | The questions were shown in this form: {forms}. | Jautājumi tika rādīti šādā formā: {forms}. | Вопросы показывались в такой форме: {forms}. |
 | `qcame.forms_several` | The questions were shown in several forms: {forms}. | Jautājumi tika rādīti vairākās formās: {forms}. | Вопросы показывались в нескольких формах: {forms}. |
 | `qcame.no_source` | no source given | avots nav norādīts | источник не указан |
-| `qcame.not_same` | “{title}”: the questions were shown in more than one form. Whether the forms measure the same was not examined here. | „{title}“: jautājumi tika rādīti vairāk nekā vienā formā. Vai formas mēra to pašu, šeit nav pētīts. | «{title}»: вопросы показывались больше чем в одной форме. Измеряют ли эти формы одно и то же, здесь не проверялось. |
-| `qcame.time_over` | “{title}”: responses that were deleted when their time of keeping was over: {count}. The results that stay cannot be calculated again. | „{title}“: atbildes, kas dzēstas, beidzoties glabāšanas laikam: {count}. Atlikušos rezultātus vairs nevar pārrēķināt. | «{title}»: ответов, удалённых по окончании срока хранения: {count}. Оставшиеся результаты больше нельзя пересчитать. |
+| `qcame.not_same` | “{title}”: the questions were shown in more than one form. Whether the forms measure the same was not examined here. | “{title}”: jautājumi tika rādīti vairāk nekā vienā formā. Vai formas mēra to pašu, šeit nav pētīts. | «{title}»: вопросы показывались больше чем в одной форме. Измеряют ли эти формы одно и то же, здесь не проверялось. |
+| `qcame.time_over` | “{title}”: responses that were deleted when their time of keeping was over: {count}. The results that stay cannot be calculated again. | “{title}”: atbildes, kas dzēstas, beidzoties glabāšanas laikam: {count}. Atlikušos rezultātus vairs nevar pārrēķināt. | «{title}»: ответов, удалённых по окончании срока хранения: {count}. Оставшиеся результаты больше нельзя пересчитать. |
 | `qcame.unknown` | a form made on another computer: {count} | citā datorā izveidota forma: {count} | форма, созданная на другом компьютере: {count} |
-| `qcame.version` | Questionnaire “{title}”, version {version}: {count} responses | Anketa „{title}“, versija {version}: atbildes {count} | Анкета «{title}», версия {version}: ответов {count} |
+| `qcame.version` | Questionnaire “{title}”, version {version}: {count} responses | Anketa “{title}”, versija {version}: atbildes {count} | Анкета «{title}», версия {version}: ответов {count} |
 | `qcame.way.classic` | as written | kā uzrakstīts | как написано |
 | `qcame.way.compact` | compact scale | kompakta skala | компактная шкала |
 | `qcame.way.section` | by section | pa sadaļām | по разделам |
 | `qcame.way.single` | one question at a time | pa vienam jautājumam | по одному вопросу |
-| `qcame.withdrawn` | “{title}”: responses that participants took back: {count}. They are deleted; results that were calculated with them are marked. | „{title}“: dalībnieku atsauktās atbildes: {count}. Tās ir dzēstas; ar tām aprēķinātie rezultāti ir atzīmēti. | «{title}»: ответов, отозванных участниками: {count}. Они удалены; рассчитанные с ними результаты помечены. |
+| `qcame.withdrawn` | “{title}”: responses that participants took back: {count}. They are deleted; results that were calculated with them are marked. | “{title}”: dalībnieku atsauktās atbildes: {count}. Tās ir dzēstas; ar tām aprēķinātie rezultāti ir atzīmēti. | «{title}»: ответов, отозванных участниками: {count}. Они удалены; рассчитанные с ними результаты помечены. |
 | `qcare.back` | Take a response back… | Atsaukt atbildi… | Отозвать ответ… |
 | `qcare.back.body` | A participant can send you the code from the receipt. The program finds the response, says what will happen, and does not show the answers. Leaving somebody out after a look at the results is something else, and not done here. | Dalībnieks var jums atsūtīt apliecinājuma kodu. Programma atrod atbildi, pasaka, kas notiks, un atbildes nerāda. Izslēgt kādu pēc rezultātu apskatīšanas ir kas cits, un šeit tas netiek darīts. | Участник может прислать вам код из подтверждения. Программа находит ответ, говорит, что произойдёт, и сами ответы не показывает. Исключить кого-то после просмотра результатов — это другое, и здесь этого не делают. |
 | `qcare.back.code` | Code from the receipt | Kods no apliecinājuma | Код из подтверждения |
@@ -2218,11 +2218,11 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qcare.error.already` | This response was already deleted on {day}. Its number was {number}. | Šī atbilde jau tika dzēsta {day}. Tās numurs bija {number}. | Этот ответ уже удалён {day}. Его номер был {number}. |
 | `qcare.error.busy` | Another window of the program is at work. Try again in a moment. Nothing was changed. | Strādā cits programmas logs. Pēc brīža mēģiniet vēlreiz. Nekas netika mainīts. | Сейчас работает другое окно программы. Попробуйте ещё раз через минуту. Ничего не изменено. |
 | `qcare.error.code_length` | This code has {count} signs; it needs {signs}. | Šajā kodā ir {count} zīmes; vajag {signs}. | В этом коде {count} знаков, а нужно {signs}. |
-| `qcare.error.elsewhere` | This code belongs to “{title}”, version {version}. Open that one. | Šis kods pieder anketai „{title}“, versija {version}. Atveriet to. | Этот код относится к анкете «{title}», версия {version}. Откройте её. |
+| `qcare.error.elsewhere` | This code belongs to “{title}”, version {version}. Open that one. | Šis kods pieder anketai “{title}”, versija {version}. Atveriet to. | Этот код относится к анкете «{title}», версия {version}. Откройте её. |
 | `qcare.error.no_code` | There is no code in this text. A code has {signs} signs, for example 3F2A-90BC-00D1-E7F4. | Šajā tekstā koda nav. Kodā ir {signs} zīmes, piemēram, 3F2A-90BC-00D1-E7F4. | В этом тексте нет кода. В коде {signs} знаков, например 3F2A-90BC-00D1-E7F4. |
 | `qcare.error.no_space` | There is not enough room on the disk; {megabytes} MB are needed. Nothing was changed. | Diskā nepietiek vietas; vajag {megabytes} MB. Nekas netika mainīts. | На диске мало места, нужно {megabytes} МБ. Ничего не изменено. |
 | `qcare.error.not_writable` | A file cannot be written: {error}. Nothing was changed. | Failā nevar rakstīt: {error}. Nekas netika mainīts. | В файл нельзя записать: {error}. Ничего не изменено. |
-| `qcare.error.project_open` | The project “{title}” is open in another window. Close it there and try again. Nothing was changed. | Projekts „{title}“ ir atvērts citā logā. Aizveriet to tur un mēģiniet vēlreiz. Nekas netika mainīts. | Проект «{title}» открыт в другом окне. Закройте его там и попробуйте ещё раз. Ничего не изменено. |
+| `qcare.error.project_open` | The project “{title}” is open in another window. Close it there and try again. Nothing was changed. | Projekts “{title}” ir atvērts citā logā. Aizveriet to tur un mēģiniet vēlreiz. Nekas netika mainīts. | Проект «{title}» открыт в другом окне. Закройте его там и попробуйте ещё раз. Ничего не изменено. |
 | `qcare.error.several_codes` | There is more than one code in this text. Take them one after the other. | Šajā tekstā ir vairāki kodi. Ņemiet tos pa vienam. | В этом тексте несколько кодов. Берите их по одному. |
 | `qcare.error.several_responses` | More than one response begins with this code. Nothing was changed. | Ar šo kodu sākas vairākas atbildes. Nekas netika mainīts. | С этого кода начинается несколько ответов. Ничего не изменено. |
 | `qcare.error.unknown` | There is no response with the code {code} here. Perhaps its file was not taken in yet; then delete that file. | Šeit nav atbildes ar kodu {code}. Varbūt tās fails vēl nav ieņemts; tad dzēsiet šo failu. | Ответа с кодом {code} здесь нет. Возможно, его файл ещё не приняли; тогда удалите этот файл. |
@@ -2233,16 +2233,16 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qcare.forms.several` | Answers came in more than one form. The table has a column for it, so that you can compare. That the forms measure the same is not known. | Atbildes saņemtas vairākās formās. Tabulā tam ir kolonna, lai varētu salīdzināt. Vai formas mēra to pašu, nav zināms. | Ответы пришли в нескольких формах. В таблице для этого есть столбец, чтобы можно было сравнить. Одинаково ли измеряют эти формы, неизвестно. |
 | `qcare.forms.unknown` | a form that is not known here: {count} | šeit nezināma forma: {count} | неизвестная здесь форма: {count} |
 | `qcare.goes` | Will be deleted | Tiks dzēsts | Будет удалено |
-| `qcare.goes.bin` | project “{title}” in the bin: the rows in {tables} | projekts „{title}“ atkritnē: rindas tabulās {tables} | проект «{title}» в корзине: строки в таблицах {tables} |
-| `qcare.goes.key` | the key of this collection on this computer: files that come later cannot be opened any more | šīs vākšanas atslēga šajā datorā: vēlāk saņemtos failus vairs nevarēs atvērt | ключ этого сбора на этом компьютере: файлы, которые придут позже, открыть уже нельзя |
+| `qcare.goes.bin` | project “{title}” in the bin: the rows in {tables} | projekts “{title}” atkritnē: rindas tabulās {tables} | проект «{title}» в корзине: строки в таблицах {tables} |
+| `qcare.goes.key` | the key of this collection on this computer: files that come later cannot be opened any more | šīs vākšanas atslēga šajā datorā: vēlāk saņemtos failus vairs nevarēs atvērt | ключ этого сбора на этом компьютере: файлы, которые придут позже, уже нельзя будет открыть |
 | `qcare.goes.pictures` | the pictures and chart values of the results that stay: they can show a single person | saglabāto rezultātu attēli un diagrammu vērtības: tajos var redzēt atsevišķu cilvēku | рисунки и значения диаграмм у остающихся результатов: на них может быть виден отдельный человек |
 | `qcare.goes.quoting` | results that show words which only this person wrote: {titles} | rezultāti, kuros ir tikai šī cilvēka rakstīti vārdi: {titles} | результаты, где есть слова, которые написал только этот человек: {titles} |
 | `qcare.goes.quoting.all` | results that show words from these answers: {titles} | rezultāti, kuros ir vārdi no šīm atbildēm: {titles} | результаты, где есть слова из этих ответов: {titles} |
 | `qcare.goes.response` | the response in the questionnaire, and how it came | atbilde anketā un ziņas par tās saņemšanu | ответ в анкете и сведения о том, как он пришёл |
 | `qcare.goes.responses` | all responses of this version: {count} | visas šīs versijas atbildes: {count} | все ответы этой версии: {count} |
-| `qcare.goes.table` | “{name}” | „{name}“ | «{name}» |
-| `qcare.goes.table.versions` | “{name}” ({count} versions) | „{name}“ (versijas: {count}) | «{name}» (версий: {count}) |
-| `qcare.goes.tables` | project “{title}”: the rows in {tables} | projekts „{title}“: rindas tabulās {tables} | проект «{title}»: строки в таблицах {tables} |
+| `qcare.goes.table` | “{name}” | “{name}” | «{name}» |
+| `qcare.goes.table.versions` | “{name}” ({count} versions) | “{name}” (versijas: {count}) | «{name}» (версий: {count}) |
+| `qcare.goes.tables` | project “{title}”: the rows in {tables} | projekts “{title}”: rindas tabulās {tables} | проект «{title}»: строки в таблицах {tables} |
 | `qcare.history` | What was done | Kas ir paveikts | Что было сделано |
 | `qcare.history.attached` | the collection was brought here with a copy of its key | vākšana pārnesta šeit ar atslēgas kopiju | сбор перенесён сюда с копией ключа |
 | `qcare.history.copy_opened` | a copy of the key was opened and tried | atslēgas kopija atvērta un pārbaudīta | копия ключа открыта и проверена |
@@ -2260,8 +2260,8 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qcare.history.restored` | this version was put back with a copy of a key | šī versija atjaunota ar atslēgas kopiju | эта версия возвращена с копией ключа |
 | `qcare.history.withdrawn` | response no. {number} was taken back; results marked: {results} | atbilde Nr. {number} atsaukta; atzīmētie rezultāti: {results} | ответ № {number} отозван; помечено результатов: {results} |
 | `qcare.home.open` | Open | Atvērt | Открыть |
-| `qcare.home.over` | “{title}”: the time of keeping the answers ended on {day}. | „{title}“: atbilžu glabāšanas laiks beidzās {day}. | «{title}»: срок хранения ответов закончился {day}. |
-| `qcare.home.soon` | “{title}”: the answers are kept until {day}, {days} days are left. | „{title}“: atbildes glabā līdz {day}, atlikušas dienas: {days}. | «{title}»: ответы хранятся до {day}, осталось дней: {days}. |
+| `qcare.home.over` | “{title}”: the time of keeping the answers ended on {day}. | “{title}”: atbilžu glabāšanas laiks beidzās {day}. | «{title}»: срок хранения ответов закончился {day}. |
+| `qcare.home.soon` | “{title}”: the answers are kept until {day}, {days} days are left. | “{title}”: atbildes glabā līdz {day}, atlikušas dienas: {days}. | «{title}»: ответы хранятся до {day}, осталось дней: {days}. |
 | `qcare.locked` | There are no responses yet. | Atbilžu vēl nav. | Ответов пока нет. |
 | `qcare.longer` | Keep longer… | Glabāt ilgāk… | Хранить дольше… |
 | `qcare.longer.body` | Participants were told that their answers are kept until {told}. A later day needs a reason that you can stand by, and often a new consent. The day and the reason are noted in the history. | Dalībniekiem tika teikts, ka atbildes glabās līdz {told}. Vēlākai dienai vajadzīgs iemesls, ko varat pamatot, un bieži arī jauna piekrišana. Diena un iemesls tiek ierakstīti vēsturē. | Участникам сказали, что ответы хранятся до {told}. Для более позднего дня нужна причина, которую вы сможете обосновать, а часто и новое согласие. День и причина записываются в историю. |
@@ -2281,12 +2281,12 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qcare.small.least` | Smallest group | Mazākā grupa | Наименьшая группа |
 | `qcare.small.none` | Every combination is shared by at least {least} people. | Katra kombinācija ir vismaz {least} cilvēkiem. | Каждое сочетание есть не меньше чем у {least} человек. |
 | `qcare.small.note` | {least} is a setting and no limit of a law. Open answers, and what else is known about people, are not looked at. This count does not make data anonymous. | {least} ir iestatījums, nevis likuma robeža. Brīvās atbildes un tas, kas par cilvēkiem zināms citur, netiek vērtēts. Šī skaitīšana nepadara datus par anonīmiem. | {least} — это настройка, а не предел закона. Свободные ответы и то, что известно о людях из других мест, не проверяется. От этого подсчёта данные не становятся анонимными. |
-| `qcare.small.without` | Without “{question}”: {people} | Bez „{question}“: {people} | Без «{question}»: {people} |
+| `qcare.small.without` | Without “{question}”: {people} | Bez “{question}”: {people} | Без «{question}»: {people} |
 | `qcare.stays` | Will stay | Paliks | Останется |
 | `qcare.stays.groups` | {names}: the limits of these groups were taken from all answers. Make the groups anew. | {names}: šo grupu robežas tika ņemtas no visām atbildēm. Izveidojiet grupas no jauna. | {names}: границы этих групп взяты по всем ответам. Сделайте группы заново. |
 | `qcare.stays.mark` | a mark without answers, so that the same file is not taken in again | atzīme bez atbildēm, lai to pašu failu neieņemtu vēlreiz | отметка без ответов, чтобы тот же файл не приняли снова |
 | `qcare.stays.questions` | the questionnaire, its forms and the history | anketa, tās formas un vēsture | анкета, её формы и история |
-| `qcare.stays.results` | results that were calculated with it: {count}. They are marked, and enter a new report only when you allow it. “Recalculate with current data” makes a new one | ar to aprēķinātie rezultāti: {count}. Tie tiek atzīmēti un jaunā atskaitē nonāk tikai ar jūsu atļauju. „Pārrēķināt ar pašreizējiem datiem“ izveido jaunu | рассчитанные с ним результаты: {count}. Они помечаются и попадают в новый отчёт только с вашего разрешения. «Пересчитать на текущих данных» делает новый |
+| `qcare.stays.results` | results that were calculated with it: {count}. They are marked, and enter a new report only when you allow it. “Recalculate with current data” makes a new one | ar to aprēķinātie rezultāti: {count}. Tie tiek atzīmēti un jaunā atskaitē nonāk tikai ar jūsu atļauju. “Pārrēķināt ar pašreizējiem datiem” izveido jaunu | рассчитанные с ним результаты: {count}. Они помечаются и попадают в новый отчёт только с вашего разрешения. «Пересчитать на текущих данных» делает новый |
 | `qcare.stays.values` | A result can still name one value of one person, for example the largest. | Rezultātā joprojām var būt viena cilvēka vērtība, piemēram, lielākā. | В результате всё ещё может стоять одно значение одного человека, например наибольшее. |
 | `qcare.time` | How long | Cik ilgi | Как долго |
 | `qcare.time.longer` | Participants were told {told}. You noted a later day on {on}. Reason: {reason} | Dalībniekiem tika teikts: {told}. Vēlāku dienu jūs norādījāt {on}. Iemesls: {reason} | Участникам был назван день {told}. Более поздний день вы записали {on}. Причина: {reason} |
@@ -2304,22 +2304,22 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qcare.what.sav` | SPSS file | SPSS fails | Файл SPSS |
 | `qcare.what.xlsx` | Excel file | Excel fails | Файл Excel |
 | `qcare.yours` | What the program cannot reach | Ko programma nevar aizsniegt | До чего программа не дотянется |
-| `qcare.yours.backup` | the backup “{name}” of {day} | rezerves kopija „{name}“, {day} | резервная копия «{name}» от {day} |
+| `qcare.yours.backup` | the backup “{name}” of {day} | rezerves kopija “{name}”, {day} | резервная копия «{name}» от {day} |
 | `qcare.yours.copies` | copies of the system or a cloud, and what was sent or published | sistēmas vai mākoņa kopijas un viss, kas nosūtīts vai publicēts | копии системы или облака и то, что отправлено или опубликовано |
 | `qcare.yours.exported` | {what}, written on {day}: {rows} rows | {what}, saglabāts {day}: rindas {rows} | {what}, записан {day}: строк {rows} |
 | `qcare.yours.file` | the file that came to you, and the mail or message that brought it | jums atsūtītais fails un vēstule vai ziņa, ar ko tas atnāca | присланный вам файл и письмо или сообщение, с которым он пришёл |
 | `qcare.yours.files` | the files that came to you, and the mails or messages that brought them | jums atsūtītie faili un vēstules vai ziņas, ar kurām tie atnāca | присланные вам файлы и письма или сообщения, с которыми они пришли |
 | `qcare.yours.keys` | the copies of the key that you saved: {days} | jūsu saglabātās atslēgas kopijas: {days} | копии ключа, которые вы сохранили: {days} |
-| `qcare.yours.linked` | the linked file of “{name}” (project “{title}”) | saistītais fails „{name}“ (projekts „{title}“) | связанный файл «{name}» (проект «{title}») |
+| `qcare.yours.linked` | the linked file of “{name}” (project “{title}”) | saistītais fails “{name}” (projekts “{title}”) | связанный файл «{name}» (проект «{title}») |
 | `qcare.yours.notes` | your notes that quote words of this person: {count} | jūsu piezīmes, kurās citēti šī cilvēka vārdi: {count} | ваши заметки, где приведены слова этого человека: {count} |
 | `qcare.yours.number` | In exported tables it is the row with number {number}. | Eksportētajās tabulās tā ir rinda ar numuru {number}. | В выгруженных таблицах это строка с номером {number}. |
-| `qcare.yours.report` | a report with such results, written on {day} (project “{title}”) | atskaite ar šādiem rezultātiem, saglabāta {day} (projekts „{title}“) | отчёт с такими результатами, записан {day} (проект «{title}») |
-| `qcare.yours.unsure` | “{name}” (project “{title}”): the program is not certain which row it is. Look yourself. | „{name}“ (projekts „{title}“): programma nav droša, kura rinda tā ir. Pārbaudiet paši. | «{name}» (проект «{title}»): программа не уверена, какая это строка. Посмотрите сами. |
+| `qcare.yours.report` | a report with such results, written on {day} (project “{title}”) | atskaite ar šādiem rezultātiem, saglabāta {day} (projekts “{title}”) | отчёт с такими результатами, записан {day} (проект «{title}») |
+| `qcare.yours.unsure` | “{name}” (project “{title}”): the program is not certain which row it is. Look yourself. | “{name}” (projekts “{title}”): programma nav droša, kura rinda tā ir. Pārbaudiet paši. | «{name}» (проект «{title}»): программа не уверена, какая это строка. Посмотрите сами. |
 | `qcare.yours.written` | {what}, written on {day} | {what}, saglabāts {day} | {what}, записан {day} |
 | `qcol.refused.time_over` | the answers of this study were deleted on {day} | šī pētījuma atbildes tika dzēstas {day} | ответы этого исследования удалены {day} |
 | `qcol.refused.withdrawn` | this response was taken back on {day} | šī atbilde tika atsaukta {day} | этот ответ отозван {day} |
 | `qleast.age` | the exact age | precīzs vecums | точный возраст |
-| `qleast.age.instead` | If you do not calculate with it, groups of ages are enough. | Ja ar to nerēķina, pietiek ar vecuma grupām. | Если с ним не считают, достаточно возрастных групп. |
+| `qleast.age.instead` | If you do not calculate with it, groups of ages are enough. | Ja ar to nerēķina, pietiek ar vecuma grupām. | Если он не входит в расчёты, достаточно возрастных групп. |
 | `qleast.birth` | the day of birth | dzimšanas diena | день рождения |
 | `qleast.birth.instead` | A year, or a group of ages, is often enough. | Bieži pietiek ar gadu vai vecuma grupu. | Часто достаточно года или возрастной группы. |
 | `qleast.body` | These questions ask for something that can show who a person is. The program forbids nothing. For yourself and for an ethics committee, write what each is needed for. | Šie jautājumi prasa kaut ko, kas var atklāt cilvēku. Programma neko neaizliedz. Sev un ētikas komisijai uzrakstiet, kam katrs vajadzīgs. | Эти вопросы просят о том, что может выдать человека. Программа ничего не запрещает. Для себя и для этической комиссии напишите, зачем нужен каждый. |
@@ -2334,5 +2334,5 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qleast.open` | an open answer | brīva atbilde | свободный ответ |
 | `qleast.open.instead` | People write names and stories into it. Read the answers before you share the table. | Cilvēki tajā raksta vārdus un stāstus. Izlasiet atbildes, pirms dodat tabulu citiem. | Люди пишут туда имена и истории. Прочитайте ответы, прежде чем делиться таблицей. |
 | `qleast.place` | an exact place | precīza vieta | точное место |
-| `qleast.place.instead` | A region, or city or countryside, is often enough. | Bieži pietiek ar reģionu vai „pilsēta vai lauki“. | Часто достаточно региона или «город или село». |
+| `qleast.place.instead` | A region, or city or countryside, is often enough. | Bieži pietiek ar reģionu vai “pilsēta vai lauki”. | Часто достаточно региона или «город или село». |
 | `qleast.title` | Is everything needed? | Vai viss ir vajadzīgs? | Всё ли это нужно? |

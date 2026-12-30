@@ -79,8 +79,8 @@ PAGE: dict[str, tuple[str, str, str]] = {
     "rp.choices.title": ("Your choices", "Jūsu izvēles", "Ваш выбор"),
     "rp.choices.body": (
         "You can say no to each of these and still take part. If you choose nothing, it counts as no.",
-        "Uz katru no šiem punktiem varat atbildēt ar „nē” un tomēr piedalīties. Ja neko neizvēlēsieties, "
-        "tas tiks uzskatīts par „nē”.",
+        "Uz katru no šiem punktiem varat atbildēt ar “nē” un tomēr piedalīties. Ja neko neizvēlēsieties, "
+        "tas tiks uzskatīts par “nē”.",
         "На каждый из этих пунктов можно ответить «нет» и всё равно участвовать. Если ничего не "
         "выбрать, это считается ответом «нет»."),
     # ------------------------------------------------------------- the questions

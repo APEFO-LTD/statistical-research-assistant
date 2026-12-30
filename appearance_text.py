@@ -54,7 +54,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
         "Для одного исследования выберите один вид."),
     "qlook.sections": ("Sections in their own way", "Sadaļas ar savu veidu", "Разделы со своим видом"),
     "qlook.sections.as_all": ("Like the rest", "Kā pārējās", "Как остальные"),
-    "qlook.sections.unnamed": ("Questions from “{question}”", "Jautājumi, sākot ar „{question}”", "Вопросы, начиная с «{question}»"),
+    "qlook.sections.unnamed": ("Questions from “{question}”", "Jautājumi, sākot ar “{question}”", "Вопросы, начиная с «{question}»"),
     "qlook.propose": (
         "{section}: {count} statements in a row have the same answers. The compact scale saves most of the scrolling on a phone.",
         "{section}: {count} apgalvojumiem pēc kārtas ir vienādas atbildes. Kompaktā skala tālrunī ietaupa lielāko daļu ritināšanas.",
@@ -122,7 +122,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qlook.contrast.title": ("Hard to read", "Grūti izlasāms", "Трудно прочитать"),
     "qlook.contrast.low": (
         "{front} on “{behind}”: {ratio}\u00a0:\u00a01, and {least}\u00a0:\u00a01 is needed.",
-        "{front} uz „{behind}”: {ratio}\u00a0:\u00a01, bet vajag {least}\u00a0:\u00a01.",
+        "{front} uz “{behind}”: {ratio}\u00a0:\u00a01, bet vajag {least}\u00a0:\u00a01.",
         "{front} на «{behind}»: {ratio}\u00a0:\u00a01, а нужно {least}\u00a0:\u00a01."),
     "qlook.contrast.mend": ("Take the nearest colours that can be read", "Izmantot tuvākās izlasāmās krāsas", "Взять ближайшие читаемые цвета"),
     "qlook.contrast.stops": (
@@ -197,7 +197,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
         "Some instruments say in their manual or licence how they may be shown. What you state here is noted with every form "
         "and named in the report.",
         "Daži instrumenti rokasgrāmatā vai licencē nosaka, kā tos drīkst rādīt. Šeit norādītais tiek atzīmēts pie katras formas "
-        "un minēts pārskatā.",
+        "un minēts atskaitē.",
         "У некоторых методик в руководстве или лицензии сказано, как их можно показывать. То, что вы укажете здесь, отмечается "
         "у каждой формы и называется в отчёте."),
     "qlook.limits.has": ("This questionnaire has such rules", "Šai anketai ir šādi noteikumi", "У этой анкеты есть такие правила"),
@@ -214,7 +214,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qlook.limits.beyond.no_pictures": ("pictures", "attēli", "картинки"),
     "qlook.limits.open": (
         "I go beyond them on purpose. The form and the report say so.",
-        "Es apzināti tos pārsniedzu. Forma un pārskats to pasaka.",
+        "Es apzināti tos pārsniedzu. Forma un atskaite to pasaka.",
         "Я намеренно выхожу за них. Форма и отчёт это скажут."),
     "qlook.limits.stops": (
         "Until you confirm it, no file for participants is made.", "Kamēr to neapstiprināsiet, dalībnieku fails netiks veidots.",
@@ -335,7 +335,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qinfo.choice.quote": ("Quote their words", "Citēt viņu vārdus", "Цитировать их слова"),
     "qinfo.choice.reuse": ("Keep the answers for later research", "Glabāt atbildes vēlākiem pētījumiem", "Хранить ответы для будущих исследований"),
     "qinfo.choice.own": ("Something else", "Kaut kas cits", "Что-то другое"),
-    "qinfo.choice.words": ("What the participant says yes or no to", "Kam dalībnieks saka „jā” vai „nē”", "На что участник отвечает «да» или «нет»"),
+    "qinfo.choice.words": ("What the participant says yes or no to", "Kam dalībnieks saka “jā” vai “nē”", "На что участник отвечает «да» или «нет»"),
     "qinfo.choice.add": ("Add:", "Pievienot:", "Добавить:"),
     "qinfo.need.kept_until": ("the last day on which the answers are kept", "pēdējā glabāšanas diena", "последний день хранения"),
     "qinfo.need.kept_over": ("a day of keeping that is not over", "glabāšanas diena, kas nav pagājusi", "день хранения, который ещё не прошёл"),
