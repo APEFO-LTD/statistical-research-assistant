@@ -153,7 +153,7 @@ def inventory(records: list[dict]) -> dict:
     reasons |= {"options_alike", "labels_alike"}
     reached = {reason: [r["id"] for r in records if r["kind"] == "invalid questionnaire" and reason in r["expected"]["says"]] for reason in sorted(reasons)}
     assert questionnaire_logic
-    return {"methods": methods, "refusals": failures, "warnings": dict(warnings.most_common()), "checks": checks, "question_kinds": kinds,
+    return {"methods": methods, "refusals": failures, "warnings": dict(sorted(warnings.items(), key=lambda one: (-one[1], one[0]))), "checks": checks, "question_kinds": kinds,
             "reasons_why_a_questionnaire_is_not_published": reached}
 
 
