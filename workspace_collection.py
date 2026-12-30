@@ -164,7 +164,10 @@ class CollectionView:
         ui = self.app.ui
         have = wc.button(ui, ui.t("qcol.key.have"), action=self.app.open_key_action, kind="quiet",
                          icon=ft.Icons.FILE_OPEN_OUTLINED, data="qcol-key-have")
-        misplaced = self._misplaced()
+        misplaced = [*self._misplaced(), *(alike := self._alike(survey))]
+        if collection is None and alike:            # nothing new is given out (docs D56B.2)
+            return wc.step_card(ui, 1, ui.t("qcol.key"), [*misplaced, ft.Row([have]), *self._told("key")],
+                                data="qcol-step-key")
         if collection is None:
             return wc.step_card(ui, 1, ui.t("qcol.key"), [
                 *misplaced, wc.text(ui, ui.t("qcol.key.body"), tk.TYPE_BODY),
@@ -193,6 +196,11 @@ class CollectionView:
         return wc.step_card(ui, 1, ui.t("qcol.key"), [
             *content, *self._told("key"), ft.Row([again, have], wrap=True, spacing=tk.SPACE_2)], state="done",
             data="qcol-step-key", summary=ui.t("qcol.key.done" if kept else "qcol.key.not_kept", day=day))
+
+    def _alike(self, survey) -> list[ft.Control]:
+        from workspace_builder import alike_notices
+
+        return alike_notices(self.app.ui, survey)
 
     def _misplaced(self) -> list[ft.Control]:
         """What an early trial version left here: a key under a version that
@@ -299,6 +307,9 @@ class CollectionView:
         root = self.app.survey_root
         try:
             collection, key = sc.create(root, survey)
+        except sc.CollectionError as error:
+            self._say("key", f"qcol.error.{error.reason}", **error.values)
+            return
         except OSError as error:
             self._say("key", "qcol.import.failed", error=error)
             return

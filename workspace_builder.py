@@ -24,6 +24,7 @@ import flet as ft
 import question_groups as groups
 import questionnaire_drafts as drafts
 import questionnaire_logic as logic
+import same_look
 from workspace_collection import CollectionView
 import workspace_components as wc
 from workspace_exchange import QuestionnaireFiles
@@ -1052,7 +1053,7 @@ class QuestionnairesPage:
         body = self._start_editor() if self.selected is None else self._question_editor()
         mine = [p for p in found if p.index == self.selected]
         if mine:
-            body.append(wc.notice(ui, "\n".join(ui.t(f"qcheck.{p.key}", **p.values) for p in mine),
+            body.append(wc.notice(ui, "\n".join(logic.said(p, ui.t) for p in mine),
                                   "warning", data="editor-problems"))
         body[:0] = self._undo_notice()
         return ft.Container(ft.Column([self._editor_head(), self._scrolling(body)],
@@ -1554,7 +1555,7 @@ class QuestionnairesPage:
         wrong = {}
         for p in found:
             if p.key.startswith("rule") or p.key == "consent_rule":
-                wrong.setdefault(p.index, []).append(ui.t(f"qcheck.{p.key}", **p.values))
+                wrong.setdefault(p.index, []).append(logic.said(p, ui.t))
         never = logic.never_shown(self.draft)
         rows = [self._rule_card(rule, wrong.get(rule.index, []), never)
                 for rule in logic.rules(self.draft)]
@@ -1814,7 +1815,8 @@ class QuestionnairesPage:
             wc.button(ui, ui.t("q.new_version"), lambda e: self._new_version(survey), kind="quiet",
                       icon=ft.Icons.CONTENT_COPY, tooltip=ui.t("q.new_version_tip"),
                       data=f"new-version-{name}")], wrap=True, spacing=tk.SPACE_1)
-        return ft.Container(ft.Column([head, buttons], spacing=tk.SPACE_1), data=f"survey-{name}",
+        return ft.Container(ft.Column([head, *alike_notices(ui, survey), buttons], spacing=tk.SPACE_1),
+                            data=f"survey-{name}",
                             key=f"survey-{name}", padding=ft.Padding.symmetric(vertical=tk.SPACE_2))
 
     # -------------------------------------------------- a response, by hand
@@ -1918,6 +1920,14 @@ class QuestionnairesPage:
         app.pages["analyze"].reset()
         app.status(app.t("responses.loaded", name=name, count=len(table.frame)), "success")
         app.navigate("data")
+
+
+def alike_notices(ui, survey) -> list[ft.Control]:
+    """What is said of a published version with answers that look the same
+    (``same_look``): it was published before this was asked for."""
+    return [wc.notice(ui, ui.t("q.alike", number=pair.index + 1, first=pair.first, second=pair.second,
+                               label=same_look.look(pair.texts[0])), "warning",
+                      data=f"q-alike-{survey.survey_id}") for pair in same_look.in_questions(survey.questions)[:3]]
 
 
 def _when(moment: str) -> str:

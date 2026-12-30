@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 
 from letter_spacing import pdf_page_lines
+from same_look import Printed, from_print
 from survey_storage import validate_questions
 
 MAX_FILE_BYTES = 20_000_000
@@ -72,7 +73,7 @@ def _pdf_lines(path: Path) -> list[str]:
 def parse_question_lines(lines: list[str], source_name: str) -> DocumentSurveyDraft:
     if len(lines) > 30_000:
         raise ValueError("Document contains too many lines.")
-    cleaned = [" ".join(line.strip().split()) for line in lines if line.strip()]
+    cleaned = [Printed(" ".join(line.split()), line.strip()) for line in lines if line.strip()]
     if not cleaned:
         raise ValueError(
             "No selectable text found. Scanned PDFs need external OCR "
@@ -104,7 +105,9 @@ def parse_question_lines(lines: list[str], source_name: str) -> DocumentSurveyDr
             continue
         answer = OPTION.match(line)
         if answer and len(active["options"]) < 12:
-            active["options"].append(answer.group(1).strip())
+            written = OPTION.match(line.written)
+            active["options"].append(Printed(
+                answer.group(1).strip(), written.group(1).strip() if written else None))
         elif line.endswith("?") and not active["options"]:
             # A wrapped question, only when it is clearly a continuation.
             revised = active["prompt"] + " " + line
@@ -134,7 +137,9 @@ def parse_question_lines(lines: list[str], source_name: str) -> DocumentSurveyDr
             "Compare the draft with the original document."
         )
     for i, item in enumerate(found, 1):
-        opts = list(dict.fromkeys(item["options"]))
+        opts, twice = from_print(item["options"])
+        warnings += [f"Question {i}: the answer “{label}” is printed twice; it was taken once."
+                     for label in twice]
         if len(opts) >= 2:
             kind = "multiple_choice" if MULTI.search(item["prompt"]) else "single_choice"
         else:

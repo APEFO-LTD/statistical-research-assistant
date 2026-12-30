@@ -44,6 +44,7 @@ from response_scales import (
     normalize_tokens, parse_code_legend, parse_legend, split_row_tokens,
     strip_trailing_scale_tokens, whole_legends,
 )
+from same_look import Printed, from_print
 from scoring_evidence import (
     ReviewEvidence, about_reverse, is_sum, parse_scoring_evidence, referenced_missing,
     reverse_items_said, sequence_gaps,
@@ -88,6 +89,7 @@ NUMBER_LABEL = re.compile(
     r"(?<!\w)(-?\d{1,2})\s*[-–]\s*([A-Za-z][A-Za-z ]{1,35}?)"
     r"(?=\s+-?\d{1,2}\s*[-–]|\s*$)"
 )
+MAX_CHOICES = 12                # so many answers can a question have here
 MULTIPLE = re.compile(
     r"(?:choose|select|tick)\s+all|multiple answers|"
     r"выберите все|несколько вариантов|atzīmējiet visus", re.I
@@ -1897,7 +1899,15 @@ def parse_scientific_lines(
             )
             current["pending"] = None
             return
-        opts = list(dict.fromkeys(pending["options"]))[:12]
+        opts, twice = from_print(pending["options"])
+        for label in twice:
+            current["warnings"].append(
+                f"Question {pending['number']}: the answer “{label}” is printed twice; it was taken once.")
+        if len(opts) > MAX_CHOICES:
+            current["warnings"].append(
+                f"Question {pending['number']} has {len(opts)} printed answers; the first {MAX_CHOICES} were "
+                "taken. Not taken: " + "; ".join(opts[MAX_CHOICES:]) + ".")
+            opts = opts[:MAX_CHOICES]
         link = None
         structured = pending.get("structured")
         if pending.get("block_item") is not None:
@@ -2383,8 +2393,9 @@ def parse_scientific_lines(
         if answer and current["pending"].get("closed"):
             return
         if answer:
-            if len(current["pending"]["options"]) < 12:
-                current["pending"]["options"].append(answer.group(1).strip())
+            written = CHOICE.match(str(raw).strip())
+            current["pending"]["options"].append(Printed(
+                answer.group(1).strip(), written.group(1).strip() if written else None))
             return
         if line.lstrip().startswith("|") and "[ " in line:
             labels = re.findall(r"\[\s*\]\s*([^|]+)", line)

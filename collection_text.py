@@ -442,6 +442,15 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "Version {version} is here again, with its key. Its answers are kept apart from the others.",
         "{version}. versija atkal ir šeit ar savu atslēgu. Tās atbildes glabājas atsevišķi no citām.",
         "Версия {version} снова здесь, со своим ключом. Её ответы хранятся отдельно от остальных."),
+    "qcol.error.alike": (
+        "In question {number} the answers {first} and {second} look the same: “{label}”. Nobody can "
+        "choose between them, so this version is not given out. Make a new version and give them "
+        "different words.",
+        "{number}. jautājumā atbildes {first} un {second} izskatās vienādi: “{label}”. Starp tām nevar "
+        "izvēlēties, tāpēc šī versija netiek izsniegta. Izveidojiet jaunu versiju un dodiet tām "
+        "dažādus vārdus.",
+        "В вопросе {number} ответы {first} и {second} выглядят одинаково: «{label}». Выбрать между ними "
+        "нельзя, поэтому эта версия не выдаётся. Создайте новую версию и дайте им разные слова."),
     "qcol.error.other_content": (
         "This copy belongs to a questionnaire with other content. Open the questionnaire that the "
         "participants answered, publish it here, and then open the copy there.",

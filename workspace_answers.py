@@ -26,6 +26,7 @@ import flet as ft
 
 from questionnaire_logic import SIGNS
 import response_sets as rs
+from same_look import look
 import workspace_components as wc
 import workspace_tokens as tk
 import workspace_variables as wv
@@ -94,6 +95,7 @@ class AnswersCard:
         self.messages: list[tuple[str, str]] = []
         self.running = False
         self.group = ""                  # also count for each group of this variable
+        self.ways: dict[str, dict] = {}  # {column: answers written in several ways}: to be decided
         self._facts: dict = {}           # what the table says about a definition
         self._offers: tuple | None = None
         self._shown: tuple = ()          # what the last render showed beside the fields
@@ -111,7 +113,7 @@ class AnswersCard:
         if marker != self._loaded_for:
             self._loaded_for = marker
             self.editing, self.messages, self.filters = None, [], {}
-            self._facts, self._offers = {}, None
+            self._facts, self._offers, self.ways = {}, None, {}
         if self.editing is not None and self.editing >= len(self.definitions):
             self.editing = None
 
@@ -159,8 +161,11 @@ class AnswersCard:
 
     def _trimmed(self) -> None:
         def clean(d):
+            # The words of a questionnaire are its own: a space in them can be
+            # all that tells two answers apart (docs D56B.2).
+            tidy = str.strip if d.source == "questionnaire" else lambda text: " ".join(text.split())
             made = replace(d, name=d.name.strip(), label=" ".join(d.label.split()), answers=tuple(
-                replace(a, label=" ".join(a.label.split())) for a in d.answers))
+                replace(a, label=tidy(a.label)) for a in d.answers))
             return d if made == d else made
         self._keep([clean(d) for d in self.definitions])
 
@@ -311,15 +316,23 @@ class AnswersCard:
                    for d in self.definitions)
 
     # ----------------------------------------------------------------- actions
-    def _split(self, name: str, separator: str) -> None:
+    def _split(self, name: str, separator: str, together: bool | None = None) -> None:
+        """``together``: what the researcher said about answers that are
+        written in several ways which look the same; it is asked first."""
         s = self.app.session
         label = s.variables[name].label or name
+        ways = rs.written_ways(s.df[name], separator) if together is None else {}
+        if ways:
+            self.ways[name] = ways
+            self.app.render()
+            return
         try:
-            frame, record, made = rs.split_answers(s.df, name, separator, label=label)
+            frame, record, made = rs.split_answers(s.df, name, separator, label=label, together=together)
         except ValueError as error:
             self.messages = [(self.app.t("answers.split_failed", name=name, error=error), "danger")]
             self.app.render()
             return
+        self.ways.pop(name, None)
         taken = [d.name for d in self.definitions]
         made = replace(made, name=rs.identifier(made.name, taken))
         s.add_prepared_columns(frame, [record])
@@ -423,12 +436,26 @@ class AnswersCard:
         self.app.session.selected_result = entry_id
         self.app.navigate("results")
 
+    def _joined(self) -> list[str]:
+        """Questions whose answers this table of responses counted together."""
+        from survey_storage import get_survey, joined_in
+
+        s = self.app.session
+        if not s.dataset_survey_id or not any(d.source == "questionnaire" for d in self.definitions):
+            return []
+        try:
+            return joined_in(get_survey(self.app.survey_root, s.dataset_survey_id), self.definitions)
+        except (OSError, ValueError):
+            return []                           # the questionnaire is not here any more
+
     # ----------------------------------------------------------------- render
     def build(self) -> ft.Control:
         self._load()
         self._shown = self._signature()
         ui = self.app.ui
-        content: list[ft.Control] = []
+        content: list[ft.Control] = [
+            wc.notice(ui, ui.t("answers.joined", label=label, button=ui.t("q.analyze_responses")),
+                      "warning", data="answers-joined") for label in self._joined()]
         for index, definition in enumerate(self.definitions):
             content.append(self._row(index, definition))
             if index == self.editing:
@@ -470,6 +497,9 @@ class AnswersCard:
             for name, separator in list(cells.items())[:6]:
                 found = rs.answers_in(self.app.session.df[name].head(LOOKED_AT), separator)
                 shown = ", ".join(list(found)[:6]) + (" …" if len(found) > 6 else "")
+                if name in self.ways:
+                    parts.append(self._which_ways(name, separator))
+                    continue
                 parts.append(ft.Row([
                     wc.text(ui, ui.t("answers.split_row", name=name, answers=shown), tk.TYPE_BODY),
                     wc.button(ui, ui.t("answers.split_use"),
@@ -477,6 +507,19 @@ class AnswersCard:
                               icon=ft.Icons.VIEW_COLUMN_OUTLINED, data=f"answers-split-{name}")],
                     wrap=True, spacing=tk.SPACE_3))
         return parts
+
+    def _which_ways(self, name: str, separator: str) -> ft.Control:
+        """One answer or several: the program does not decide it."""
+        ui = self.app.ui
+        shown = "; ".join(f"“{look(usual)}” ({len(forms)})" for usual, forms in self.ways[name].items())
+        return ft.Column([
+            wc.notice(ui, ui.t("answers.split_ways", name=name, answers=shown), "warning",
+                      data=f"answers-ways-{name}"),
+            ft.Row([wc.button(ui, ui.t(f"answers.split_{how}"),
+                              lambda e, one=together: self._split(name, separator, one),
+                              kind="primary" if together else "secondary", data=f"answers-{how}-{name}")
+                    for how, together in (("together", True), ("apart", False))],
+                   wrap=True, spacing=tk.SPACE_2)], spacing=tk.SPACE_2)
 
     def _offered_set(self, d: rs.ResponseSet) -> rs.ResponseSet:
         return replace(d, name=rs.identifier(d.name, [other.name for other in self.definitions]))

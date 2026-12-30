@@ -417,6 +417,10 @@ class ResearchSession:
         sets = list(self.response_sets)
         for d in definitions:
             at = next((i for i, o in enumerate(sets) if o.columns == d.columns), None)
+            if at is None and d.source == "questionnaire":
+                # The same question as an earlier table had it, where a column
+                # stood for another answer (docs D56B.2).
+                sets = [o for o in sets if o.holds or o.source != d.source or not set(o.columns) & set(d.columns)]
             if at is None or d.holds and not sets[at].holds:
                 others = [other.name for i, other in enumerate(sets) if i != at]
                 d = replace(d, name=identifier(d.name, others))

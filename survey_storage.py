@@ -18,6 +18,7 @@ from typing import Any
 
 import pandas as pd
 
+import same_look
 # The rules have a module of their own (docs D56B): what a questionnaire may
 # hold, which question is asked, what a valid answer is.
 from survey_rules import (  # noqa: F401 - read from here by the rest of the program
@@ -113,6 +114,17 @@ def next_version(root: str | Path, family: str) -> int:
     return 1 + max((s.version for s in list_surveys(root) if s.family == family), default=0)
 
 
+def validate_new(questions: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The questions of a questionnaire that is to be published. Nobody can
+    choose between two answers that look the same (``same_look``, D56B.2). A
+    questionnaire that was published before this was asked is read as it is."""
+    items = validate_questions(questions)
+    for pair in same_look.in_questions(items):
+        raise ValueError(f"Question {items[pair.index]['key']}: the answers {pair.first} and "
+                         f"{pair.second} look the same to a reader: {pair.texts[0]!r}, {pair.texts[1]!r}.")
+    return items
+
+
 def create_survey(
     root: str | Path, title: str, description: str,
     questions: list[dict[str, Any]], *, about: dict[str, Any] | None = None,
@@ -126,7 +138,7 @@ def create_survey(
     description = str(description).strip()
     if not 3 <= len(title) <= 120 or len(description) > 2000:
         raise ValueError("Use a title of 3–120 and a description of up to 2,000 characters.")
-    items = validate_questions(questions)
+    items = (validate_questions if (about or {}).get("restored") else validate_new)(questions)
     directory = Path(root).expanduser().resolve()
     directory.mkdir(parents=True, exist_ok=True)
     survey_id = uuid.uuid4().hex
@@ -278,19 +290,23 @@ def response_table(root: str | Path, survey_id: str, *, selected: str = "Selecte
 
     The questionnaire is the definition of these questions: which columns, what
     the codes mean, which answer is "None of these", and who was asked."""
-    from response_sets import identifier, split_answers
+    from response_sets import answer_columns, identifier
 
     definition = get_survey(root, survey_id)
     frame, sets = responses_dataframe(root, survey_id), []
     for question in definition.questions:
         if question["kind"] != "multiple_choice":
             continue
-        frame, _, made = split_answers(frame, question["key"], ";", label=question["prompt"],
-                                       answers=question["options"])
+        # An answer is found by its exact text in the version it was given to:
+        # two that differ in a space are two (docs D56B.2).
+        options, key = question["options"], question["key"]
+        frame, made = answer_columns(
+            frame, key, [_places(options, cell, key) for cell in frame[key]], options,
+            label=question["prompt"])
         none, rule = question.get("none_option"), question["condition"]
         made = replace(
             made, source="questionnaire", name=identifier(made.name, [d.name for d in sets]),
-            none_answer=next((a.code for a in made.answers if a.label == none), ""),
+            none_answer=str(options.index(none) + 1) if none else "",
             asked={"column": rule["question"], "operator": rule["operator"],
                    "value": rule["value"]} if rule else None)
         sets.append(made.confirm())
@@ -304,6 +320,27 @@ def response_table(root: str | Path, survey_id: str, *, selected: str = "Selecte
         if question["kind"] in {"short_text", "long_text", "date"}:
             metadata[question["key"]]["measure"] = None
     return ResponseTable(frame, metadata, tuple(sets))
+
+
+def _places(options: list[str], cell, key: str) -> set[int] | None:
+    """The places of the answers in ``cell``, the list as it is stored."""
+    if cell is None or not isinstance(cell, str):
+        return None                         # no answer, or not asked
+    given = json.loads(cell)
+    unknown = [one for one in given if one not in options]
+    if unknown:
+        raise ValueError(f"A stored answer to {key} is not one of its options: {unknown[0]!r}")
+    return {options.index(one) for one in given}
+
+
+def joined_in(definition: SurveyDefinition, sets) -> list[str]:
+    """The questions of this questionnaire whose answers a table counted
+    together: until D56B.2 answers that differ in spaces only had one column.
+    ``sets``: the definitions that the table came with."""
+    counted = {d.label: len(d.answers) for d in sets if d.source == "questionnaire"}
+    return [q["prompt"] for q in definition.questions if q["kind"] == "multiple_choice"
+            and len({" ".join(option.split()) for option in q["options"]}) < len(q["options"])
+            and counted.get(q["prompt"], len(q["options"])) < len(q["options"])]
 
 
 def survey_codebook(root: str | Path, survey_id: str) -> dict[str, Any]:
@@ -339,6 +376,13 @@ def _described(definition: SurveyDefinition, sets, selected: str = "Selected",
             "been reversed, and scale totals have not been calculated."
         ),
     }
+    pairs = same_look.in_questions(definition.questions)
+    if pairs:                       # published before this was asked for (docs D56B.2)
+        book["labels_that_look_the_same"] = [{
+            "question": definition.questions[pair.index]["key"], "answers": [pair.first, pair.second],
+            "labels": list(pair.texts), "reason": pair.reason,
+            **({"columns": [list(columns[key])[place - 1] for place in (pair.first, pair.second)]}
+               if (key := definition.questions[pair.index]["key"]) in columns else {})} for pair in pairs]
     if sets:                        # read by the program's importer (docs D42)
         book["response_sets"] = [{name: value for name, value in made.to_dict().items()
                                   if name != "confirmed"} for made in sets]

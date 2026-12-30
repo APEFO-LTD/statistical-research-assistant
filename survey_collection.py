@@ -33,6 +33,7 @@ import shutil
 import sqlite3
 import uuid
 
+import same_look
 import survey_keys as keys
 from survey_storage import SurveyDefinition, _database, create_survey, fingerprint, get_survey, list_surveys
 
@@ -190,7 +191,11 @@ def _insert(root, survey_id: str, parts: dict, state: dict) -> Collection:
 
 def create(root: str | Path, survey: SurveyDefinition) -> tuple[Collection, object]:
     """A collection of a published version, with a key pair of its own. The
-    private key is given back and kept nowhere by this function."""
+    private key is given back and kept nowhere by this function. A version
+    with answers that nobody can tell apart is not given out (docs D56B.2)."""
+    for pair in same_look.in_questions(survey.questions):
+        raise CollectionError("alike", number=pair.index + 1, first=pair.first, second=pair.second,
+                              label=same_look.look(pair.texts[0])[:60])
     key = keys.new_key()
     return _insert(root, survey.survey_id, {
         "id": uuid.uuid4().hex, "identity": survey.family, "version": survey.version,

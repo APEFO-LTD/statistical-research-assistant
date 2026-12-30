@@ -54,6 +54,7 @@ import numpy as np
 import pandas as pd
 
 from proportions import wilson
+from same_look import look, told_apart
 
 FORMAT = 1
 DICHOTOMY, CATEGORY = "dichotomy", "category"
@@ -339,9 +340,8 @@ def problems(definition: ResponseSet, df: pd.DataFrame | None) -> list[tuple[str
     labels = [answer.label.strip() for answer in d.answers]
     if any(not label for label in labels):
         found.append(("answers.need.labels", {}))
-    elif len({label.casefold() for label in labels}) < len(labels):
-        twice = next(label for label in labels
-                     if [x.casefold() for x in labels].count(label.casefold()) > 1)
+    elif len(seen := [look(label).casefold() for label in labels]) > len(set(seen)):
+        twice = next(label for label, key in zip(labels, seen) if seen.count(key) > 1)
         found.append(("answers.need.distinct", {"label": twice}))
     if not d.counted_answers():
         found.append(("answers.need.answers", {}))
@@ -473,12 +473,14 @@ class GroupCount:
 
 def group_labels(column: pd.Series, labels: dict | None = None) -> dict[str, str]:
     """The name of each code of a grouping variable, in the order of the
-    codes: its label, with the code where two codes have the same label."""
+    codes: its label, with the code (or its number) where two look the same."""
     labels = labels or {}
     codes = sorted((code for code in counted(column) if code), key=_code_order)
     names = {code: str(labels.get(code) or code).strip() for code in codes}
-    shared = {name for name in names.values() if list(names.values()).count(name) > 1}
-    return {code: f"{name} ({code})" if name in shared else name for code, name in names.items()}
+    seen = [look(name) for name in names.values()]
+    return {code: name if seen.count(look(name)) == 1 else
+            f"{name} ({code})" if look(code) != look(name) else f"{name} [{number}]"
+            for number, (code, name) in enumerate(names.items(), 1)}
 
 
 def group_counts(df: pd.DataFrame, definition: ResponseSet, group: str, base: str,
@@ -624,8 +626,9 @@ SPLIT = "split_answers"             # the kind of this step in the data's histor
 
 
 def _once(parts) -> list[str]:
-    """The answers of a cell without empty ones and repetitions."""
-    return list(dict.fromkeys(filter(None, (" ".join(part.split()) for part in parts))))
+    """The answers of a cell without empty ones and repetitions. Spaces around
+    an answer belong to the separator; those in it are a part of the answer."""
+    return list(dict.fromkeys(filter(None, (part.strip() for part in parts))))
 
 
 def _parts(cell, separator: str) -> list[str] | None:
@@ -661,6 +664,19 @@ def answers_in(column: pd.Series, separator: str) -> dict[str, int]:
     return {part: found[part] for part in sorted(found, key=lambda text: (text.casefold(), text))}
 
 
+def written_ways(column: pd.Series, separator: str) -> dict[str, list[str]]:
+    """{the usual form: every form} of the answers that are written in ways
+    which a reader cannot tell apart: with two spaces, with one that does not
+    break. The usual form is the most frequent one."""
+    found = answers_in(column, separator)
+    ways: dict[str, list[str]] = {}
+    for answer in found:
+        ways.setdefault(look(answer), []).append(answer)
+    # Of forms that are as frequent, the one that is written as it looks.
+    return {max(forms, key=lambda form: (found[form], form == look(form))): forms
+            for forms in ways.values() if len(forms) > 1}
+
+
 def splittable(df: pd.DataFrame) -> dict[str, str]:
     """{column: separator} of the text columns whose cells look like lists of
     answers from one short list."""
@@ -680,50 +696,78 @@ def splittable(df: pd.DataFrame) -> dict[str, str]:
             if separator == "," and all(map(_number, answers)) and \
                     max(len(_parts(cell, separator) or ()) for cell in cells) < 3:
                 continue                        # 1,5 is a number, not two answers
-            given = sum(answers.values())
+            given, different = sum(answers.values()), len(set(map(look, answers)))
             # Few answers, used again and again: not sentences with commas.
-            if 2 <= len(answers) <= MAX_ANSWERS and len(answers) <= given / 3:
+            if 2 <= different and len(answers) <= MAX_ANSWERS and different <= given / 3:
                 found[str(name)] = separator
                 break
     return found
 
 
+def answer_columns(df: pd.DataFrame, column: str, chosen, labels, *, name: str = "",
+                   label: str = "") -> tuple[pd.DataFrame, ResponseSet]:
+    """The table with a 0/1 column for each of ``labels``, and the definition
+    of the question. ``chosen``: for each row the places of the answers that
+    were given, or None for no answer. An answer is its place in the list and
+    nothing else: two that look the same are two. The source column stays as
+    it is."""
+    chosen, labels = list(chosen), told_apart(labels)
+    if len(chosen) != len(df):
+        raise ValueError("The answers and the rows of the table do not belong together.")
+    if not 2 <= len(labels) <= MAX_ANSWERS:
+        raise ValueError(f"The cells of {column} hold {len(labels)} different answers; a question "
+                         f"needs 2–{MAX_ANSWERS}.")
+    taken = {str(existing) for existing in df.columns}
+    stem, made = identifier(name or column, ()), []
+    for number in range(1, len(labels) + 1):
+        made.append(identifier(f"{stem}_{number}", taken | set(made)))
+    frame = df.copy()
+    for place, new in enumerate(made):
+        frame[new] = pd.Series([np.nan if places is None else float(place in places)
+                                for places in chosen], index=df.index, dtype=float)
+    return frame, ResponseSet(
+        stem, label or column, DICHOTOMY, tuple(made),
+        tuple(Answer(str(number), text, new)
+              for number, (new, text) in enumerate(zip(made, labels), start=1)))
+
+
 def split_answers(df: pd.DataFrame, column: str, separator: str, *, name: str = "",
-                  label: str = "", answers=None) -> tuple[pd.DataFrame, dict, ResponseSet]:
-    """The table with a 0/1 column for each answer of ``column``, the record of
-    this step for the data's history, and the definition of the question. A
-    person with an empty cell has empty cells: no answer, not "nothing". The
-    source column stays as it is."""
+                  label: str = "", answers=None, together: bool | None = None,
+                  ) -> tuple[pd.DataFrame, dict, ResponseSet]:
+    """:func:`answer_columns` of a text column with several answers in a cell,
+    and the record of this step for the data's history. A person with an empty
+    cell has empty cells: no answer, not "nothing".
+
+    ``together``: answers that are written in ways which look the same are one
+    answer (True, and the record says which forms were joined) or not (False).
+    It is a decision about the data, so without one it is refused."""
     if column not in df.columns:
         raise ValueError(f"Unknown variable: {column}")
-    # In the cells an answer has single spaces between its words; its label is
-    # the one that was given.
-    listed = {" ".join(answer.split()): answer for answer in answers} if answers is not None \
-        else {answer: answer for answer in answers_in(df[column], separator)}
-    if not 2 <= len(listed) <= MAX_ANSWERS:
-        raise ValueError(f"The cells of {column} hold {len(listed)} different answers; a question "
-                         f"needs 2–{MAX_ANSWERS}.")
+    joined: dict[str, str] = {}
+    if answers is None:
+        listed, ways = list(answers_in(df[column], separator)), written_ways(df[column], separator)
+        if ways and together is None:
+            form, forms = next(iter(ways.items()))
+            raise ValueError(f"{len(forms)} answers of {column} look the same: “{form}”. Say whether "
+                             "they are one answer.")
+        if together:
+            joined = {form: usual for usual, forms in ways.items() for form in forms if form != usual}
+            listed = [answer for answer in listed if answer not in joined]
+    else:
+        listed = list(dict.fromkeys(map(str, answers)))
+    places = {answer: place for place, answer in enumerate(listed)}
+    places.update({form: places[usual] for form, usual in joined.items()})
     cells = [_parts(cell, separator) for cell in df[column]]
-    other = sorted({part for parts in cells for part in parts or ()} - set(listed))
+    other = sorted({part for parts in cells for part in parts or ()} - set(places))
     if other:
         raise ValueError("Not in the list of answers: " + ", ".join(other[:5]))
-    taken = {str(existing) for existing in df.columns}
-    stem = identifier(name or column, ())
-    made: dict[str, str] = {}
-    for number, answer in enumerate(listed, start=1):
-        made[identifier(f"{stem}_{number}", taken | set(made))] = answer
-    labels = {new: listed[answer] for new, answer in made.items()}
-    frame = df.copy()
-    for new, answer in made.items():
-        frame[new] = pd.Series([np.nan if parts is None else float(answer in parts)
-                                for parts in cells], index=df.index, dtype=float)
+    frame, definition = answer_columns(
+        df, column, [None if parts is None else {places[part] for part in parts} for parts in cells],
+        listed, name=name, label=label)
     record = {"kind": SPLIT, "params": {"column": column, "separator": separator,
-                                        "answers": labels},
-              "output_columns": list(made)}
-    definition = ResponseSet(
-        stem, label or column, DICHOTOMY, tuple(made),
-        tuple(Answer(str(number), label, new)
-              for number, (new, label) in enumerate(labels.items(), start=1)))
+                                        "answers": {a.column: a.label for a in definition.answers},
+                                        **({"joined": joined} if joined else {})},
+              "output_columns": list(definition.columns)}
     return frame, record, definition
 
 

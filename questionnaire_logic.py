@@ -1,7 +1,7 @@
 """What a questionnaire still needs, question by question, and its rules
 (docs D45).
 
-``survey_storage.validate_questions`` decides whether a questionnaire can be
+``survey_storage.validate_new`` decides whether a questionnaire can be
 published, and stops at the first fault with a sentence in English. The page
 needs all of them, each at its question and in the researcher's language, while
 the questionnaire is being written. :func:`problems` finds none exactly when
@@ -17,6 +17,7 @@ import math
 import re
 from typing import NamedTuple
 
+import same_look
 from survey_storage import ALLOWED_TYPES, CONDITION_OPS, NAME_PATTERN
 
 RESERVED = {"response_id", "submitted_at", "survey_id"}
@@ -44,6 +45,14 @@ class Rule(NamedTuple):
     parent: int | None          # None: the rule names no earlier question
     operator: str
     value: object
+
+
+def said(problem: Problem, t) -> str:
+    """The sentence of a problem; ``t`` gives the text of a key."""
+    values = dict(problem.values)
+    if "reason" in values:              # why two answers look the same
+        values["reason"] = t(f"qcheck.alike.{values['reason']}")
+    return t(f"qcheck.{problem.key}", **values)
 
 
 def _text(question: dict, name: str) -> str:
@@ -114,6 +123,10 @@ def _check(found, index: int, q: dict, earlier: dict, page_titles: dict, previou
             say("page_title_differs", page=page, title=page_titles[page])
         page_titles.setdefault(page, title)
     _check_scale(say, q, kind)
+    for pair in same_look.in_questions([q]):
+        if pair.part == "options" and kind in CHOICE or pair.part == "labels" and kind in RATING:
+            say(f"{pair.part}_alike", first=pair.first, second=pair.second,
+                label=same_look.look(pair.texts[0])[:60], reason=pair.reason)
     condition = q.get("condition")
     if condition:
         _check_rule(say, condition, earlier)

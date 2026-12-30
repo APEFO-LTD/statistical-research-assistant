@@ -15,6 +15,7 @@ import flet as ft
 
 import app_identity
 import questionnaire_file as qf
+import questionnaire_logic as logic
 import workspace_components as wc
 import workspace_tokens as tk
 from workspace_text import count_text
@@ -184,7 +185,7 @@ class QuestionnaireFiles:
         lines += self._listed("qfile.left_title", left, "qfile-left")
         wrong = []
         for problem in reading.problems():
-            text = t(f"qcheck.{problem.key}", **problem.values)
+            text = logic.said(problem, t)
             wrong.append(text if problem.index is None else
                          t("qfile.problem", number=problem.index + 1, text=text))
         lines += self._listed("qfile.problems_title", wrong, "qfile-problems")

@@ -204,6 +204,13 @@ SENTENCES: dict[str, tuple[str, ...]] = {
     "Question {n:n} is empty or too long and was not imported.": (
         "Jautājums {n} ir tukšs vai pārāk garš; tas nav importēts.",
         "Пункт {n} пустой или слишком длинный; он не импортирован."),
+    "Question {n:n}: the answer “{label:own}” is printed twice; it was taken once.": (
+        "Jautājums {n}: atbilde “{label}” ir iespiesta divreiz; tā paņemta vienreiz.",
+        "Пункт {n}: ответ «{label}» напечатан дважды; он взят один раз."),
+    "Question {n:n} has {count:n} printed answers; the first {most:n} were taken. "
+    "Not taken: {labels:own}.": (
+        "Jautājumam {n} iespiestu atbilžu: {count}; paņemtas pirmās {most}. Nav paņemtas: {labels}.",
+        "У пункта {n} напечатано ответов: {count}; взяты первые {most}. Не взяты: {labels}."),
     "Question {n:n} has only one detected option.": (
         "Jautājumam {n} atrasta tikai viena atbilde.",
         "У пункта {n} найден только один вариант ответа."),

@@ -2459,6 +2459,28 @@ _SAI_TEXTS = {
         "Make a column for each answer",
         "Izveidot kolonnu katrai atbildei",
         "Сделать столбец для каждого ответа"),
+    "answers.split_ways": (
+        "{name}: some answers are written in more than one way that looks the same: {answers}. The "
+        "ways differ in spaces or in signs that are hard to see. Is each of them one answer?",
+        "{name}: dažas atbildes ir uzrakstītas vairākos veidos, kas izskatās vienādi: {answers}. Veidi "
+        "atšķiras ar atstarpēm vai grūti pamanāmām zīmēm. Vai katra no tām ir viena atbilde?",
+        "{name}: некоторые ответы записаны несколькими способами, которые выглядят одинаково: "
+        "{answers}. Разница в пробелах или малозаметных знаках. Каждый из них — один ответ?"),
+    "answers.split_together": ("Yes, one answer each", "Jā, katra ir viena atbilde",
+                               "Да, это один ответ"),
+    "answers.split_apart": ("No, keep them apart", "Nē, tās ir dažādas atbildes",
+                            "Нет, это разные ответы"),
+    # A table of responses from before D56B.2.
+    "answers.joined": (
+        "An earlier version of the program made this table. It counted answers of “{label}” that "
+        "look the same as one answer. Open the responses again on the page Questionnaires (“{button}”): "
+        "the answers themselves were kept apart.",
+        "Šo tabulu izveidoja agrāka programmas versija. Jautājuma “{label}” atbildes, kas izskatās "
+        "vienādi, tā skaitīja kā vienu. Atveriet atbildes no jauna lapā Anketas (“{button}”): pašas "
+        "atbildes ir saglabātas atsevišķi.",
+        "Эту таблицу сделала прежняя версия программы. Ответы на «{label}», которые выглядят "
+        "одинаково, она посчитала за один. Откройте ответы заново на странице «Анкеты» («{button}»): "
+        "сами ответы сохранены раздельно."),
     "answers.split_done": (
         "New columns: {count}. The column {name} stays as it is. Now compare the question with "
         "the questionnaire.",
@@ -3131,6 +3153,17 @@ _SAI_TEXTS = {
         "kādas ir.",
         "Открывает черновик с теми же вопросами. Опубликованная версия и её ответы останутся "
         "как есть."),
+    # A version from before D56B.2, when nobody asked how its answers look.
+    "q.alike": (
+        "In question {number} the answers {first} and {second} look the same to a reader: “{label}”. "
+        "What people chose is stored and counted separately, but they could not tell these answers "
+        "apart. Make a new version and give them different words.",
+        "{number}. jautājumā atbildes {first} un {second} lasītājam izskatās vienādi: “{label}”. Cilvēku "
+        "izvēles glabā un skaita atsevišķi, taču viņi šīs atbildes nevarēja atšķirt. Izveidojiet "
+        "jaunu versiju un dodiet tām dažādus vārdus.",
+        "В вопросе {number} ответы {first} и {second} выглядят одинаково: «{label}». Выбор людей "
+        "хранится и считается раздельно, но различить эти ответы они не могли. Создайте новую версию "
+        "и дайте им разные слова."),
     # What a questionnaire still needs (questionnaire_logic.problems).
     "qcheck.title_short": ("The title needs at least {least} characters.",
                            "Nosaukumā jābūt vismaz {least} rakstzīmēm.",
@@ -3174,6 +3207,33 @@ _SAI_TEXTS = {
                            "Вариант «{option}…» длиннее {most} знаков."),
     "qcheck.option_twice": ("The choice “{option}” is there twice.", "Izvēle “{option}” ir divreiz.",
                             "Вариант «{option}» повторяется."),
+    "qcheck.options_alike": (
+        "Choices {first} and {second} look the same to a reader: “{label}”. They differ only in {reason}.",
+        "{first}. un {second}. izvēle lasītājam izskatās vienādi: “{label}”. Tās atšķiras tikai ar "
+        "{reason}.",
+        "Варианты {first} и {second} читатель не различит: «{label}». Разница только {reason}."),
+    "qcheck.labels_alike": (
+        "The answers {first} and {second} look the same to a reader: “{label}”. They differ only in "
+        "{reason}.",
+        "Atbildes {first} un {second} lasītājam izskatās vienādi: “{label}”. Tās atšķiras tikai ar "
+        "{reason}.",
+        "Ответы {first} и {second} читатель не различит: «{label}». Разница только {reason}."),
+    # In what they differ, inside the two sentences above.
+    "qcheck.alike.spaces": ("their spaces", "atstarpēm", "в пробелах"),
+    "qcheck.alike.composed": ("how an accented letter is stored", "to, kā glabāts burts ar zīmi",
+                              "в том, как записана буква со знаком"),
+    "qcheck.alike.invisible": ("signs that are not shown", "zīmēm, kuras nav redzamas",
+                               "в знаках, которых не видно"),
+    "qcheck.alike.signs": ("the form of a dash, a quotation mark or dots",
+                           "domuzīmes, pēdiņu vai punktu veidu",
+                           "в виде тире, кавычек или многоточия"),
+    "qcheck.alike.letters": ("letters of another alphabet", "cita alfabēta burtiem",
+                             "в буквах другого алфавита"),
+    "qcheck.alike.several": ("spaces, letters or signs that are hard to see",
+                             "grūti pamanāmām atstarpēm, burtiem vai zīmēm",
+                             "в малозаметных пробелах, буквах или знаках"),
+    "qcheck.alike.same": ("their code: the words are the same", "kodu: vārdi ir vieni un tie paši",
+                          "в коде: слова одни и те же"),
     "qcheck.options_extra": ("This answer type has no choices.", "Šim atbildes veidam nav izvēļu.",
                              "У этого типа ответа нет вариантов."),
     "qcheck.none_option": ("“{option}” must be one of the choices.",

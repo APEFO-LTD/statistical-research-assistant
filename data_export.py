@@ -436,8 +436,11 @@ def _describe_step(kind: str, params: dict) -> str:
         groups = "; ".join(str(g.get("label", "")) for g in params.get("groups") or [])
         return f"groups of {source} ({rule.get('method', '')}): {groups}"
     if kind == "split_answers":
+        joined = params.get("joined") or {}
         return (f"an answer of {params.get('column', '')} (several in one cell): 1 selected, "
-                "0 not selected, empty no answer")
+                "0 not selected, empty no answer"
+                + (f"; written in more than one way that looks the same, taken as one answer: "
+                   f"{', '.join(dict.fromkeys(joined.values()))}" if joined else ""))
     shown = ", ".join(f"{k}={v}" for k, v in params.items() if k not in ("target",))
     return f"{kind}: {shown}"
 
