@@ -29,6 +29,7 @@ from typing import Callable, Iterable
 
 import survey_collection as sc
 import survey_forms
+import survey_history as history
 import survey_keys as keys
 from survey_rules import AnswerError, clean_answers
 from survey_storage import SurveyDefinition
@@ -268,8 +269,21 @@ def examine(root: str | Path, survey: SurveyDefinition, files: Iterable[tuple[st
         report.items.append(item)
         if told is not None:
             told(number)
+    with closing(sc._open(root, survey.survey_id)) as db:
+        _taken_back(report, db)
     _compare(report, _stored(root, survey.survey_id))
     return report
+
+
+def _taken_back(report: Report, db) -> None:
+    """A response that was taken back, or whose time was over, does not come
+    in again (docs D56C, section 4)."""
+    from survey_withdrawal import Marks
+
+    marks = Marks(db)
+    for item in report.new:
+        if (mark := marks.of(item.response_id)) is not None:
+            item.state, item.reason, item.values, item.answers = "refused", mark[2], {"day": mark[1]}, None
 
 
 def _of_another(root, survey: SurveyDefinition, identifier: str) -> Refused:
@@ -326,6 +340,7 @@ def take(root: str | Path, survey: SurveyDefinition, report: Report) -> dict:
             raise sc.CollectionError("gone")
         here = {name: json.loads(answers) for name, answers in
                 db.execute("SELECT response_id, answers_json FROM responses")}
+        _taken_back(report, db)
         _compare(report, here)
         # In the order of their random names: the order in which the files
         # came says nothing about who sent them.
@@ -336,7 +351,9 @@ def take(root: str | Path, survey: SurveyDefinition, report: Report) -> dict:
                 "came": "file", "collection": item.collection, "day": item.day, "imported_on": today,
                 "page": item.page, "questionnaire": known[item.collection].questionnaire,
                 **({"form": item.form, "information": item.information, "choices": item.choices} if item.form else {})})))
+        history.begin(db)
         for collection, part in sorted(report.by_collection(set(known)).items()):
             db.execute("INSERT INTO imports (collection, report) VALUES (?, ?)",
                        (collection, json.dumps({"on": today, **part.numbers()})))
+            history.add(db, "imported", collection=collection, **part.numbers())
     return report.numbers()

@@ -496,8 +496,8 @@ class ProjectBinding:
             return None
         try:
             record = self.project.run(entry.record_id)
-            if not record.dataset_id:
-                return None
+            if not record.dataset_id or record.provenance.get("withdrawn"):
+                return None                 # the table it was calculated on does not exist any more
             files = self.project.version_files(record.dataset_id, record.dataset_sha256)
         except ProjectError:
             return None

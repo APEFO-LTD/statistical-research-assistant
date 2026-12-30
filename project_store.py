@@ -2204,7 +2204,9 @@ class Project:
             _log(db, "charts", {"run": run_id, "views": len((charts or {}).get("views") or ())})
 
     def run_status(self, run: RunRecord) -> RunStatus:
-        reasons = []
+        from project_rows import marked
+
+        reasons = list(marked(run.provenance))      # its responses were taken back (docs D56C)
         if run.dataset_id:
             try:
                 record = self.dataset(run.dataset_id)
@@ -2218,7 +2220,7 @@ class Project:
                     now_level = current.get(name, {}).get("level")
                     if now_level != level:
                         reasons.append(f"measurement level of {name} changed ({level} → {now_level})")
-        elif run.dataset_sha256:
+        elif run.dataset_sha256 and not reasons:
             reasons.append("dataset removed")
         return RunStatus(run.id, bool(reasons), tuple(reasons))
 

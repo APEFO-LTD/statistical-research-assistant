@@ -43,6 +43,7 @@ import uuid
 
 import one_window
 import same_look
+import survey_history as history
 import survey_keys as keys
 from survey_storage import SurveyDefinition, _database, create_survey, fingerprint, get_survey, list_surveys
 
@@ -215,7 +216,9 @@ def _insert(root, survey_id: str, parts: dict, state: dict) -> Collection:
     made = Collection(survey_id=survey_id, state=state, **parts)
     with closing(_open(root, survey_id)) as db, db:
         tables(db)
+        history.begin(db)
         _write(db, made)
+        history.add(db, "key", collection=made.id)
     return made
 
 
@@ -270,23 +273,28 @@ def find(root: str | Path, identifier: str, at: str = "") -> tuple[SurveyDefinit
     return max(places, key=lambda place: (belongs(place[1], place[0]), place[0].survey_id == at), default=None)
 
 
-def _change(root: str | Path, collection: Collection, how) -> Collection:
+def _change(root: str | Path, collection: Collection, how, *told) -> Collection:
     """``how`` makes the new state from the one that stands in the database
-    now: another window can have changed it since ``collection`` was read."""
+    now: another window can have changed it since ``collection`` was read.
+    ``told``: (kind, detail) for the history."""
     with closing(_open(root, collection.survey_id)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT state FROM collections WHERE id = ?", (collection.id,)).fetchone()
         if row is None:
             raise CollectionError("gone")
         state = how(json.loads(row[0]))
+        history.begin(db)
         db.execute("UPDATE collections SET state = ? WHERE id = ?",
                    (json.dumps(state, ensure_ascii=False), collection.id))
+        for kind, detail in told:
+            history.add(db, kind, collection=collection.id, **detail)
     return Collection(**{**collection.__dict__, "state": state})
 
 
 def note(root: str | Path, collection: Collection, **changes) -> Collection:
     """Write into the state of a collection what happened."""
-    return _change(root, collection, lambda state: {**state, **changes})
+    told = [(kind, {}) for part, kind in (("copy_saved_on", "copy_saved"), ("copy_checked_on", "copy_opened")) if changes.get(part)]
+    return _change(root, collection, lambda state: {**state, **changes}, *told)
 
 
 def note_page(root: str | Path, collection: Collection, page: str, **about) -> Collection:
@@ -294,7 +302,8 @@ def note_page(root: str | Path, collection: Collection, page: str, **about) -> C
     file is the one that this program wrote."""
     made = {"on": date.today().isoformat(), "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(), **about}
     return _change(root, collection, lambda state: {**state, "pages": [
-        *(one for one in state.get("pages") or [] if one.get("sha256") != made["sha256"]), made]})
+        *(one for one in state.get("pages") or [] if one.get("sha256") != made["sha256"]), made]},
+        ("page", {name: value for name, value in made.items() if name != "on"}))
 
 
 def discard(root: str | Path, collection: Collection) -> None:
@@ -307,7 +316,9 @@ def discard(root: str | Path, collection: Collection) -> None:
         if here.pages or here.state.get("attached_on") or count(root, here):
             raise CollectionError("in_use")
         with closing(_open(root, here.survey_id)) as db, db:
+            history.begin(db)
             db.execute("DELETE FROM collections WHERE id = ?", (here.id,))
+            history.add(db, "discarded", collection=here.id)
         keys.forget(here.id, here.public_key)
 
 
@@ -524,7 +535,9 @@ def _put_in(root, plan: Recovery, usable: bool) -> Collection:
         if plan.copy.protected:
             state.pop("unprotected", None)
         made = Collection(survey_id=survey_id, state=state, **parts)
+        history.begin(db)
         _write(db, made)
+        history.add(db, "copy_opened" if plan.action == "known" else "attached", collection=made.id)
         if usable:
             keys.secure(made.id, plan.key, made.public_key)
     return made
@@ -547,7 +560,9 @@ def _put_back(root, plan: Recovery, usable: bool) -> Collection:
             raise CollectionError("other_content")
         with closing(_open(folder, survey.survey_id)) as db, db:
             tables(db)
+            history.begin(db)
             _write(db, made)
+            history.add(db, "restored", collection=made.id)
         if usable:
             keys.secure(made.id, plan.key, made.public_key)
         os.replace(_database(folder, survey.survey_id), _database(root, survey.survey_id))
