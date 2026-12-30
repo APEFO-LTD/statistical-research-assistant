@@ -160,7 +160,7 @@ PAGE: dict[str, tuple[str, str, str]] = {
         "Your answers are in it, encrypted. This page has sent nothing: the researcher has your answers only "
         "when you have given back the file.",
         "Tajā ir jūsu atbildes, šifrētas. Šī lapa neko nav nosūtījusi: pētnieks saņems jūsu atbildes tikai "
-        "tad, kad būsiet atdevuši failu.",
+        "tad, kad fails būs atdots.",
         "В нём ваши ответы, зашифрованные. Эта страница ничего не отправила: ответы попадут к исследователю, "
         "только когда вы передадите файл."),
     "rp.done.find": (

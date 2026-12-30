@@ -113,7 +113,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
     "qlook.colour.edge": ("Edges of fields", "Lauku malas", "Края полей"),
     "qlook.colour.on": ("Words on buttons", "Teksts uz pogām", "Текст на кнопках"),
     "qlook.colour.chosen": ("Behind a chosen answer", "Zem izvēlētās atbildes", "Под выбранным ответом"),
-    "qlook.colour.focus": ("Frame of what has the keyboard", "Tastatūras fokusa rāmis", "Рамка того, что под клавиатурой"),
+    "qlook.colour.focus": ("Frame of what has the keyboard", "Tastatūras fokusa rāmis", "Рамка фокуса клавиатуры"),
     "qlook.colour.wrong": ("For example #163a5f", "Piemēram, #163a5f", "Например, #163a5f"),
     "qlook.contrast.good": (
         "Everything that has to be read has the contrast that WCAG 2.2 asks for (level AA).",

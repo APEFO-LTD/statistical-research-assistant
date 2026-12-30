@@ -1732,7 +1732,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `rp.saving` | Your answers are being encrypted… | Jūsu atbildes tiek šifrētas… | Ваши ответы шифруются… |
 | `rp.failed` | The answers could not be encrypted, and no file was saved ({reason}). They are still on this page: please try again, or tell the researcher. | Atbildes neizdevās šifrēt, un fails nav saglabāts ({reason}). Tās joprojām ir šajā lapā: mēģiniet vēlreiz vai pastāstiet pētniekam. | Ответы не удалось зашифровать, файл не сохранён ({reason}). Они всё ещё на этой странице: попробуйте ещё раз или сообщите исследователю. |
 | `rp.done.title` | One more step: give this file back | Vēl viens solis: atdodiet šo failu | Ещё один шаг: передайте этот файл |
-| `rp.done.not_sent` | Your answers are in it, encrypted. This page has sent nothing: the researcher has your answers only when you have given back the file. | Tajā ir jūsu atbildes, šifrētas. Šī lapa neko nav nosūtījusi: pētnieks saņems jūsu atbildes tikai tad, kad būsiet atdevuši failu. | В нём ваши ответы, зашифрованные. Эта страница ничего не отправила: ответы попадут к исследователю, только когда вы передадите файл. |
+| `rp.done.not_sent` | Your answers are in it, encrypted. This page has sent nothing: the researcher has your answers only when you have given back the file. | Tajā ir jūsu atbildes, šifrētas. Šī lapa neko nav nosūtījusi: pētnieks saņems jūsu atbildes tikai tad, kad fails būs atdots. | В нём ваши ответы, зашифрованные. Эта страница ничего не отправила: ответы попадут к исследователю, только когда вы передадите файл. |
 | `rp.done.find` | Find the file on this device. It is usually among the downloads. If it is not there, use one of the ways below. | Atrodiet failu šajā ierīcē. Parasti tas ir lejupielāžu mapē. Ja tā tur nav, izmantojiet kādu no veidiem zemāk. | Найдите файл на этом устройстве. Обычно он лежит в загрузках. Если его там нет, воспользуйтесь одним из способов ниже. |
 | `rp.done.back` | Give it back: | Atdodiet to: | Передайте его обратно: |
 | `rp.done.back_none` | Send it to the person who gave you this questionnaire. | Nosūtiet to cilvēkam, kurš jums iedeva šo anketu. | Отправьте его человеку, который дал вам эту анкету. |
@@ -2010,7 +2010,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `qlook.colour.card` | Behind fields | Zem laukiem | Под полями |
 | `qlook.colour.chosen` | Behind a chosen answer | Zem izvēlētās atbildes | Под выбранным ответом |
 | `qlook.colour.edge` | Edges of fields | Lauku malas | Края полей |
-| `qlook.colour.focus` | Frame of what has the keyboard | Tastatūras fokusa rāmis | Рамка того, что под клавиатурой |
+| `qlook.colour.focus` | Frame of what has the keyboard | Tastatūras fokusa rāmis | Рамка фокуса клавиатуры |
 | `qlook.colour.ink` | Questions | Jautājumi | Вопросы |
 | `qlook.colour.line` | Lines | Līnijas | Линии |
 | `qlook.colour.muted` | Hints | Norādes | Подсказки |
