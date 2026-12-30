@@ -108,6 +108,8 @@ class CommandPalette:
                              lambda: app.pages["handbook"].read()))
         found.append(Command("page-requirements", ui.t("req.page.title"), page, "",
                              lambda: app.navigate("requirements")))
+        found.append(Command("page-planner", ui.t("planner.title"), page, "",
+                             lambda: app.navigate("planner")))
         return found
 
     def articles(self) -> list[Command]:

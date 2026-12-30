@@ -145,6 +145,20 @@ class BookTests(unittest.TestCase):
             text = next(b.text for b in blocks if ".39" in b.text)
             for number in ("30", ".50", "85", ".30", "780", ".10", "50"):
                 self.assertIn(number, text, language)
+        # The example of the planner (docs D55B), as the planner calculates it.
+        import sample_planning as sp
+
+        marks = sp.plan(sp.Assumptions("two_means", values={"difference": 5, "sd": 10}, dropout=15))
+        smaller = {round(effect.size * 10, 1): (power, needed)
+                   for effect, power, needed in sp.what_if(marks)}[4.0]
+        found = sp.plan(sp.Assumptions("two_means", "detect", way="d", n=50)).detect["d"]
+        width = [sp.plan(sp.Assumptions("one_proportion", "width", values={"share": 50}, width=w)).total
+                 for w in (5, 10)]
+        for language, book in self.books.items():
+            text = " ".join(b.text for b in book.article("sample-size").blocks)
+            for number in (marks.groups[0], marks.total, marks.recruit_total,
+                           f"{100 * smaller[0]:.0f}%", 2 * smaller[1], f"{found:.2f}", *width):
+                self.assertRegex(text, rf"(?<!\d){re.escape(str(number))}(?!\d)", (language, number))
 
     def test_every_method_of_the_program_has_an_article(self):
         from workspace_methods import METHODS

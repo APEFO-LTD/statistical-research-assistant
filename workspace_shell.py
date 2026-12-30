@@ -240,6 +240,7 @@ class WorkspaceApp:
         from workspace_analyze import AnalyzePage, ReportsPage, ResultsPage
         from workspace_charts import ChartStudioPage
         from workspace_library import LibraryPage
+        from workspace_planner import PlannerPage
         from workspace_projects import ProjectHub, ProjectPage
         from workspace_builder import QuestionnairesPage
         from workspace_questionnaires import ImportPage
@@ -266,6 +267,8 @@ class WorkspaceApp:
             "handbook": workspace_handbook.HandbookPage(self),
             # SAI (D54): requirements from the researcher's own documents (from Reports).
             "requirements": RequirementsPage(self),
+            # docs D55B: how many people a study needs (from Home and Project).
+            "planner": PlannerPage(self),
         }
         self.session.subscribe(self._on_session_change)
         from survey_storage import get_survey
@@ -589,7 +592,7 @@ class WorkspaceApp:
     CONTINUE_ROUTES = {"project": "project", "data": "data", "analyze": "analyze",
                        "results": "results", "reports": "reports",
                        "questionnaires": "questionnaires", "import": "questionnaires",
-                       "charts": "results", "requirements": "reports"}
+                       "charts": "results", "requirements": "reports", "planner": "project"}
 
     def _remember_place(self) -> None:
         """Keep the open project and its page for the next start (D2). Pages
@@ -761,7 +764,8 @@ class WorkspaceApp:
     # Pages that belong to an area of the sidebar (Chart Studio is part of Results,
     # the research library of the open project is part of its Project page).
     SUB_ROUTES = {"import": "questionnaires", "charts": "results", "library": "project",
-                  "review": "home", "handbook": "help", "requirements": "reports"}
+                  "review": "home", "handbook": "help", "requirements": "reports",
+                  "planner": "project"}
     SECTION_KEYS = {("data", "data"): "data-top", ("data", "variables"): "data-variables",
                     ("analyze", "design"): "step-design", ("analyze", "method"): "step-method",
                     ("analyze", "variables"): "step-variables",
@@ -1660,6 +1664,11 @@ class HomePage:
                       horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
             wc.heading(ui, ui.t("home.start"), tk.TYPE_TITLE_M, data="home-start"),
             tiles,
+            # docs D55B: the first step of a study that has no data yet.
+            ft.Row([wc.text(ui, ui.t("home.planner"), color=ui.p.text_secondary),
+                    wc.button(ui, ui.t("planner.open"), lambda e: app.navigate("planner"), kind="quiet",
+                              icon=ft.Icons.CALCULATE_OUTLINED, data="home-planner")],
+                   wrap=True, spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER),
             *how, *going,
             wc.notice(ui, ui.t("home.privacy"), "neutral", data="home-privacy"),
         ], spacing=tk.SPACE_4, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)

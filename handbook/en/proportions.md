@@ -1,5 +1,5 @@
 ---
-title: Percentages: one share, or two groups
+title: Percentages: one share, or the difference of two
 summary: The interval of one percentage, a test against a known share, and the difference between two groups in percentage points.
 keywords: proportion, percentage, share, one-proportion test, two proportions, binomial test, Wilson interval, Newcombe, risk difference, risk ratio, odds ratio, percentage points, rule of three
 ---

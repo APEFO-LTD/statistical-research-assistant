@@ -54,7 +54,8 @@ from result_language import LANGUAGES, Wording
 from workspace_text import source_name
 
 SECTIONS = (
-    "title", "question", "hypotheses", "data", "instruments", "reliability", "preparation",
+    "title", "question", "hypotheses", "sample_plan", "data", "instruments", "reliability",
+    "preparation",
     "descriptives", "assumptions", "tests", "effects", "figures", "interpretation",
     "limitations", "appendix",
 )
@@ -73,7 +74,7 @@ _GROUP_SIZES = re.compile(f"{_SMALL_GROUP.pattern}|{_UNEQUAL.pattern}", re.I)
 TEXT = {
     "en": {
         "title": "Title", "question": "Research question", "hypotheses": "Hypotheses",
-        "data": "Data and sample", "instruments": "Instruments and scales",
+        "sample_plan": "Sample size", "data": "Data and sample", "instruments": "Instruments and scales",
         "reliability": "Reliability and measurement quality", "preparation": "Data preparation",
         "descriptives": "Descriptive statistics", "assumptions": "Assumption checks",
         "tests": "Hypothesis tests", "effects": "Effects and confidence intervals",
@@ -215,6 +216,7 @@ TEXT = {
                         "Reason: {reason}",
         "about.H-DIR-TWOSIDED": "a directional hypothesis, two-sided p-values",
         "about.H-DIR-SIDE": "a test of another side than the plan",
+        "about.H-N-PLANNED": "fewer people than planned",
         "about.H-DIR-OMNIBUS": "a directional hypothesis, a test without direction",
         "about.H-FAMILY-UNCORRECTED": "several tests without an adjustment",
         "about.H-FAMILY-SPLIT": "one family over several analyses",
@@ -247,7 +249,7 @@ TEXT = {
     },
     "lv": {
         "title": "Nosaukums", "question": "Pētījuma jautājums", "hypotheses": "Hipotēzes",
-        "data": "Dati un izlase", "instruments": "Instrumenti un skalas",
+        "sample_plan": "Izlases lielums", "data": "Dati un izlase", "instruments": "Instrumenti un skalas",
         "reliability": "Ticamība un mērījumu kvalitāte", "preparation": "Datu sagatavošana",
         "descriptives": "Aprakstošā statistika", "assumptions": "Pieņēmumu pārbaude",
         "tests": "Hipotēžu pārbaude", "effects": "Efekti un ticamības intervāli",
@@ -389,6 +391,7 @@ TEXT = {
                         "(rezultāti projektā: {runs}), ierakstīts {when}. Iemesls: {reason}",
         "about.H-DIR-TWOSIDED": "virziena hipotēze, divpusējas p vērtības",
         "about.H-DIR-SIDE": "tests citai pusei nekā plānā",
+        "about.H-N-PLANNED": "mazāk cilvēku, nekā plānots",
         "about.H-DIR-OMNIBUS": "virziena hipotēze, tests bez virziena",
         "about.H-FAMILY-UNCORRECTED": "vairāki testi bez korekcijas",
         "about.H-FAMILY-SPLIT": "viena saime vairākās analīzēs",
@@ -420,7 +423,7 @@ TEXT = {
     },
     "ru": {
         "title": "Название", "question": "Исследовательский вопрос", "hypotheses": "Гипотезы",
-        "data": "Данные и выборка", "instruments": "Инструменты и шкалы",
+        "sample_plan": "Объём выборки", "data": "Данные и выборка", "instruments": "Инструменты и шкалы",
         "reliability": "Надёжность и качество измерения", "preparation": "Подготовка данных",
         "descriptives": "Описательные статистики", "assumptions": "Проверка допущений",
         "tests": "Проверка гипотез", "effects": "Эффекты и доверительные интервалы",
@@ -565,6 +568,7 @@ TEXT = {
                         "(результатов в проекте: {runs}), записано {when}. Причина: {reason}",
         "about.H-DIR-TWOSIDED": "направленная гипотеза, двусторонние p-значения",
         "about.H-DIR-SIDE": "критерий другой стороны, чем в плане",
+        "about.H-N-PLANNED": "меньше людей, чем планировалось",
         "about.H-DIR-OMNIBUS": "направленная гипотеза, критерий без направления",
         "about.H-FAMILY-UNCORRECTED": "несколько проверок без поправки",
         "about.H-FAMILY-SPLIT": "одно семейство в нескольких анализах",
@@ -743,6 +747,10 @@ class ReportInputs:
     # Review A: hypotheses withdrawn from the plan after results, as
     # (withdrawal record, the records written for it before), oldest first.
     removed: list = field(default_factory=list)
+    # docs D55B: the decisions about the number of people (planning_record), as
+    # (record, number of its hypothesis or None).
+    sample_plans: list = field(default_factory=list)
+    grey: bool = False                # their figures in black and white (D38)
     # How numbers are written, with the names it must not touch (D34).
     numbers: NumberStyle = PROGRAM
     # The decimals the results were written with, but for p; None: as calculated (D40).
@@ -1454,7 +1462,7 @@ def evidence_table(inputs: ReportInputs, language: str) -> list[Item]:
 
 
 def plan_report(inputs: ReportInputs) -> ReportPlan:
-    """The fifteen-section plan of the report (sections without content are
+    """The sixteen-section plan of the report (sections without content are
     left out; the researcher chose ``inputs.sections``)."""
     language = inputs.language if inputs.language in TEXT else "en"
     inputs, numbers, words = as_written(inputs), inputs.numbers, inputs.words()
@@ -1506,7 +1514,22 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
         hypotheses += table
     add("hypotheses", hypotheses)
 
-    # 4. Data and sample
+    # 4. Sample size, planned before the data (docs D55B)
+    planned: list[Item] = []
+    for record, hypothesis in inputs.sample_plans:
+        from planning_record import RecordError, items as planned_items, line
+
+        try:
+            made = planned_items(record, language, numbers, hypothesis=hypothesis,
+                                 grey=inputs.grey)
+        except RecordError:
+            continue
+        if len(inputs.sample_plans) > 1:
+            made.insert(0, Item("subheading", line(language, record)))
+        planned += made
+    add("sample_plan", planned)
+
+    # 5. Data and sample
     data_items: list[Item] = []
     if results:
         data_items.append(Item("table", title=text(language, "data"),
@@ -1521,12 +1544,12 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
             data_items.append(Item("note", text(language, "one_version", sha=versions[0][:12])))
     add("data", data_items)
 
-    # 5. Instruments and scales
+    # 6. Instruments and scales
     add("instruments", [Item("paragraph", text(language, "questionnaires",
                                                items="; ".join(inputs.questionnaires)))]
         if inputs.questionnaires else [])
 
-    # 6. Reliability and measurement quality
+    # 7. Reliability and measurement quality
     reliability_items = _result_blocks(measurement, counts, writer, words, figures=False)
     low = [(r, found) for r in measurement if (found := low_reliability(r, numbers))]
     for result, (parameter, value) in low:
@@ -1535,17 +1558,17 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
             title=result.title)))
     add("reliability", reliability_items)
 
-    # 7. Data preparation
+    # 8. Data preparation
     add("preparation", [Item("list", "\n".join(
         text(language, "transformation", dataset=t.get("dataset", "—"),
              kind=_step(language, t.get("kind", "—")),
              outputs=", ".join(map(str, t.get("outputs") or ())) or "—")
         for t in inputs.transformations))] if inputs.transformations else [])
 
-    # 8. Descriptive statistics
+    # 9. Descriptive statistics
     add("descriptives", _result_blocks(descriptive, counts, writer, words, figures=False))
 
-    # 9. Assumption checks (reviews are recorded against the English text)
+    # 10. Assumption checks (reviews are recorded against the English text)
     from interpretation_i18n import translate_assumption
 
     assumption_items: list[Item] = []
@@ -1560,18 +1583,18 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
             assumption_items.append(Item("note", text(language, "no_assumptions")))
     add("assumptions", assumption_items)
 
-    # 10. Hypothesis tests
+    # 11. Hypothesis tests
     add("tests", _result_blocks(tests, counts, writer, words, figures=False))
 
-    # 11. Effects and confidence intervals
+    # 12. Effects and confidence intervals
     add("effects", _effects([(r.title, row) for r in results
                              if r.method not in DESCRIPTIVE_METHODS for row in r.rows
                              if row.ci and row.ci != "Not calculated"], language, numbers))
 
-    # 12. Figures
+    # 13. Figures
     add("figures", [_figure(r, language) for r in results if r.figure])
 
-    # 13. Interpretation
+    # 14. Interpretation
     interpretation: list[Item] = []
     for result in results:
         body = writer.paragraphs(result.interpretation)
@@ -1583,7 +1606,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
                 interpretation.append(Item("note", text(language, "researcher_note") + " " + note))
     add("interpretation", interpretation)
 
-    # 14. Limitations
+    # 15. Limitations
     limits: list[str] = []
     if post_hoc:
         limits.append(text(language, "limit.post_hoc", count=post_hoc))
@@ -1618,7 +1641,7 @@ def plan_report(inputs: ReportInputs) -> ReportPlan:
                 engine.append(warning)
     add("limitations", [Item("list", "\n".join(limits + engine))] if limits or engine else [])
 
-    # 15. Appendix: reproducibility
+    # 16. Appendix: reproducibility
     appendix_rows = tuple(
         (str(number), r.title,
          r.method + ("" if not r.options else " · " + ", ".join(

@@ -2412,6 +2412,48 @@ class Project:
                 return detail
         return {}
 
+    SAMPLE_PLAN, SAMPLE_PLAN_WITHDRAWN = "sample_plan", "sample_plan_withdrawn"
+
+    def save_sample_plan(self, record: dict) -> None:
+        """Keep a decision about the number of people (docs D55B,
+        ``planning_record``) as an entry of the activity log: format 6 is
+        unchanged and a program that does not know the kind ignores it. An
+        entry never changes; a new decision is another one."""
+        with self._write() as db:
+            _log(db, self.SAMPLE_PLAN, dict(record))
+            self._touch(db)
+
+    def withdraw_sample_plan(self, record_id: str) -> None:
+        """Take a plan out of the report. Its entry stays in the history."""
+        with self._write() as db:
+            _log(db, self.SAMPLE_PLAN_WITHDRAWN, {"id": str(record_id)})
+            self._touch(db)
+
+    def sample_plans(self, *, withdrawn: bool = False) -> list[dict]:
+        """The plans that stand, oldest first; with ``withdrawn`` every one,
+        each saying whether it was withdrawn."""
+        with self._db() as db:
+            rows = db.execute("SELECT kind, detail FROM events WHERE kind IN (?, ?) ORDER BY id",
+                              (self.SAMPLE_PLAN, self.SAMPLE_PLAN_WITHDRAWN)).fetchall()
+        plans: dict[str, dict] = {}
+        for row in rows:
+            try:
+                detail = json.loads(row["detail"] or "{}")
+            except ValueError:
+                continue
+            if not isinstance(detail, dict) or not detail.get("id"):
+                continue
+            if row["kind"] == self.SAMPLE_PLAN:
+                plans[detail["id"]] = {**detail, "withdrawn": False}
+            elif detail["id"] in plans:
+                plans[detail["id"]]["withdrawn"] = True
+        return [plan for plan in plans.values() if withdrawn or not plan["withdrawn"]]
+
+    def tests_so_far(self) -> int:
+        """How many results of tests the project holds now."""
+        with self._db() as db:
+            return _inferential_count(db)
+
     REPORT_EXPORTED = "report_exported"
 
     def record_report_export(self, run_ids: Iterable[str], fmt: str,

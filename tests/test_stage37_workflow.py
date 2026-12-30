@@ -108,6 +108,10 @@ def every_check() -> list:
     out += rw.hypothesis_checks(hypothesis(), (analysis(results=(result(snapshot={
         "id": H, "plan_version": 1, "priority": "primary", "direction": "less",
         "alpha": 0.05}),)),))
+    # docs D55B: fewer people than planned, and as many.
+    for analysed in (104, 128):
+        out += rw.hypothesis_checks(hypothesis(planned_people=128),
+                                    (analysis(results=(result(analysed=analysed),)),))
     return out
 
 
@@ -365,9 +369,21 @@ class CheckTests(unittest.TestCase):
                          {"H-DIR-SIDE": ("info", "check.dir_groups")})
         self.assertEqual(set(state("greater", "two-sided", "goodness_of_fit")), {"H-DIR-OMNIBUS"})
 
+    def test_fewer_people_than_planned(self):
+        """docs D55B: what a sample plan said is compared with what was analysed."""
+        def state(planned, analysed):
+            checks = rw.hypothesis_checks(hypothesis(planned_people=planned), (
+                analysis(results=(result(analysed=analysed),)),))
+            return [(c.severity, c.params) for c in checks if c.key == "H-N-PLANNED"]
+
+        self.assertEqual(state(0, 80), [], "nothing planned, nothing to compare")
+        self.assertEqual(state(128, 0), [], "not known how many")
+        self.assertEqual(state(128, 104), [("info", {"n": 104, "goal": 128})])
+        self.assertEqual(state(128, 128), [("passed", {"n": 128, "goal": 128})])
+
     def test_every_check_reads_in_three_languages(self):
         checks = every_check()
-        self.assertEqual({c.key for c in checks}, set(rw.CHECK_KEYS), "all 17 checks covered")
+        self.assertEqual({c.key for c in checks}, set(rw.CHECK_KEYS), "all 18 checks covered")
         for c in checks:
             for language in LANGS:
                 with self.subTest(check=c.key, text=c.text, language=language):

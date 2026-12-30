@@ -517,6 +517,7 @@
   "results": "confidence-intervals",
   "reports": "report-structure",
   "requirements": "own-requirements",
+  "planner": "sample-size",
   "charts": "tables-figures",
   "review": "reproducibility"
  }

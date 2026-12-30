@@ -25,7 +25,7 @@ The *Handbook study*: `course_format` and `passed_first_try`.
 - Give the percentages. χ² alone tells a reader nothing about the size or the direction.
 - Cramér’s *V* runs from 0 to 1. Its meaning depends on the size of the table, so do not apply one set of labels to all tables [@cohen1988].
 - In a larger table, look for the cells whose observed and expected counts differ most.
-- With two groups and a yes or no, the difference in percentage points says more than *V*: see [Percentages: one share, or two groups](proportions.md).
+- With two groups and a yes or no, the difference in percentage points says more than *V*: see [Percentages: one share, or the difference of two](proportions.md).
 
 For one categorical variable and a distribution that you expect, see [Goodness of fit: counts against an expected distribution](goodness-of-fit.md).
 

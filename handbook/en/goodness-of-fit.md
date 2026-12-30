@@ -36,4 +36,4 @@ The sample dataset *Before and after a workshop* (`sample_workshop.csv`), `progr
 - A sample can match the population in the study programme and still differ in everything else. The test speaks about this one variable.
 
 > [!NOTE]
-> For two categorical variables you need the test of independence: [Two categorical variables](chi-square.md). For one category against a known share see [Percentages: one share, or two groups](proportions.md).
+> For two categorical variables you need the test of independence: [Two categorical variables](chi-square.md). For one category against a known share see [Percentages: one share, or the difference of two](proportions.md).

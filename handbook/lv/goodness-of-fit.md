@@ -36,4 +36,4 @@ Paraugdati *Pirms un pēc semināra* (`sample_workshop.csv`), `programme`. Pieņ
 - Izlase var atbilst populācijai pēc studiju programmas un atšķirties visā pārējā. Tests runā par šo vienu mainīgo.
 
 > [!NOTE]
-> Diviem kategoriāliem mainīgajiem vajadzīgs neatkarības tests: [Divi kategoriāli mainīgie](chi-square.md). Vienai kategorijai pret zināmu daļu skat. [Procenti: viena daļa vai divas grupas](proportions.md).
+> Diviem kategoriāliem mainīgajiem vajadzīgs neatkarības tests: [Divi kategoriāli mainīgie](chi-square.md). Vienai kategorijai pret zināmu daļu skat. [Procenti: viena daļa vai divu daļu starpība](proportions.md).

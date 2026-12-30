@@ -41,6 +41,7 @@ SCENARIOS = (
     "requirements", "requirements-documents", "requirements-conflicts", "requirements-report",
     "requirements-applied", "requirements-list",
     "known-value", "expected-shares", "control-variables", "changed-share",
+    "planner", "planner-detect", "planner-width", "planner-project",
 )
 
 
@@ -49,6 +50,34 @@ def long_questionnaire(count: int = 120) -> list[dict]:
     return [{"key": f"item_{n:03d}", "kind": "likert5", "required": False,
              "prompt": f"Fictional statement {n}. I feel rested among fictional neighbours."}
             for n in range(1, count + 1)]
+
+
+async def planner(app, name: str) -> None:
+    """How many people an invented study needs (docs D55B)."""
+    page = app.pages["planner"]
+    values, page.source = {"difference": "5", "sd": "10", "dropout": "15"}, "smallest"
+    page.design = "two_means"
+    if name == "planner-detect":
+        page.question, page.design = "detect", "two_proportions"
+        values = {"share": "40", "n": "75"}
+    elif name == "planner-width":
+        page.question, page.design = "width", "one_proportion"
+        values = {"share": "50", "width": "5", "dropout": "20"}
+    page.typed |= values
+    if name == "planner-project":
+        app.projects.create("Course format and marks (fictional)")
+        app.projects.project.save_plan({"hypotheses": [
+            {"text": "Marks differ between the evening and the weekend course", "priority": "primary"}]})
+    app.navigate("planner")
+    await page.calculate()
+    page.typed |= {"source": "Half a grade (5 points) is what the department would act on.",
+                   "people": str(page.answer.recruit_total + 8),
+                   "reason": "A few more than calculated, in case one class is cancelled."}
+    if name == "planner-project":
+        page.save()
+        page.message = None
+        app.navigate("project")
+    app.render()
 
 
 async def projects(app) -> None:
@@ -420,6 +449,9 @@ async def apply(app, name: str) -> None:
         page._go("items")
         if name == "import-item":        # one item open, its place marked in the source
             page._select(46, reveal=True)
+        return
+    if name.startswith("planner"):
+        await planner(app, name)
         return
     if name.startswith("requirements"):
         # Two invented guides, one of a faculty and one of a journal (D54).

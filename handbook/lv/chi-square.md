@@ -25,7 +25,7 @@ Programma saskaita cilvēkus katrā tabulas šūnā un salīdzina šos *novērot
 - Norādiet procentus. χ² viens pats neko nepasaka par lielumu un virzienu.
 - Kramēra *V* ir no 0 līdz 1. Tā nozīme ir atkarīga no tabulas lieluma, tāpēc nelietojiet visām tabulām vienus un tos pašus apzīmējumus [@cohen1988].
 - Lielākā tabulā meklējiet šūnas, kurās novērotie un sagaidāmie biežumi atšķiras visvairāk.
-- Ja ir divas grupas un “jā” vai “nē”, starpība procentpunktos pasaka vairāk nekā *V*: skat. [Procenti: viena daļa vai divas grupas](proportions.md).
+- Ja ir divas grupas un “jā” vai “nē”, starpība procentpunktos pasaka vairāk nekā *V*: skat. [Procenti: viena daļa vai divu daļu starpība](proportions.md).
 
 Vienam kategoriālam mainīgajam un sadalījumam, ko sagaidāt, skat. [Atbilstības tests: skaiti pret sagaidāmo sadalījumu](goodness-of-fit.md).
 

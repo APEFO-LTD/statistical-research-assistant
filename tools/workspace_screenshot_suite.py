@@ -89,6 +89,11 @@ MATRIX = (
     ("requirements_report", "requirements-report", 1440, 1200, 1, "en", "light"),
     ("requirements_applied", "requirements-applied", 1440, 1400, 1, "en", "light"),
     ("requirements_list_ru", "requirements-list", 1100, 900, 1, "ru", "light"),
+    # The research planner (docs D55B).
+    ("planner", "planner", 1440, 2000, 1, "en", "light"),
+    ("planner_ru_dark", "planner-detect", 1280, 2000, 1, "ru", "dark"),
+    ("planner_lv_narrow", "planner-width", 820, 2300, 1, "lv", "light"),
+    ("planner_project", "planner-project", 1440, 1700, 1, "en", "light"),
     # The essential methods (docs D55): a reference value, expected shares,
     # control variables, and a result with a change of a share.
     ("known_value", "known-value", 1440, 1500, 1, "en", "light"),

@@ -3033,6 +3033,11 @@ class ReportsPage:
             inputs.evidence = rr.hypothesis_evidence(s, project, entries)
             inputs.removed = rr.removed_hypotheses(
                 project, [h.get("id") for h in inputs.hypotheses])
+            # docs D55B: how many people were planned, and why.
+            numbers = {h.get("id"): n for n, h in enumerate(inputs.hypotheses, start=1)}
+            inputs.sample_plans = [(record, numbers.get(record.get("hypothesis")))
+                                   for record in project.sample_plans()]
+            inputs.grey = s.report.grey
             inputs.questionnaires = [q["title"] for q in project.questionnaires()]
             names = {d.id: d.name for d in project.datasets()}
             for dataset_id, name in names.items():

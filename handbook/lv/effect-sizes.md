@@ -19,7 +19,7 @@ keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon 
 | Korelācija, parciālā korelācija | *r*, ρ, τ | Koeficients pats ir efekta lielums |
 | Hī kvadrāta tests | Kramēra *V* | Saistības ciešums, 0 līdz 1 |
 | Atbilstības tests | Koena *w* | Daļu attālums no sagaidāmajām; 0 nozīmē, ka tā nav |
-| Divas daļas, Maknemara tests | Starpība procentpunktos; attiecība; izredžu attiecība | Skat. [Procenti: viena daļa vai divas grupas](proportions.md) |
+| Divas daļas, Maknemara tests | Starpība procentpunktos; attiecība; izredžu attiecība | Skat. [Procenti: viena daļa vai divu daļu starpība](proportions.md) |
 | Regresija | *B*, *R*² | Izmaiņa uz vienu vienību; izskaidrotā dispersija |
 | Loģistiskā regresija | Izredžu attiecība | Cik reižu mainās izredzes |
 

@@ -31,7 +31,7 @@ Vai klātienes kursa studentu otrā eksāmena vērtējums atšķiras no tiešsai
 - **Brīvības pakāpes:** skaitlis iekavās aiz *t*. Velča testā tas nav vesels skaitlis, un tas ir pareizi.
 - **Virziens:** programma nosauc grupu, ko atņem. Pozitīva vērtība nozīmē, ka pirmajai grupai rādītājs ir augstāks.
 
-Manna–Vitnija testam norādiet *U*, *p*, mediānas un rangu biseriālo *r* [@kerby2014]: tiem pašiem datiem *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}}, 95% TI [{{mwu.r_low}}, {{mwu.r_high}}]. Ja rezultātam ir divas kategorijas, skat. [Procenti: viena daļa vai divas grupas](proportions.md).
+Manna–Vitnija testam norādiet *U*, *p*, mediānas un rangu biseriālo *r* [@kerby2014]: tiem pašiem datiem *U* = {{mwu.u}}, *p* {{mwu.p}}, *r* = {{mwu.r}}, 95% TI [{{mwu.r_low}}, {{mwu.r_high}}]. Ja rezultātam ir divas kategorijas, skat. [Procenti: viena daļa vai divu daļu starpība](proportions.md).
 
 > [!NOTE]
 > Studenti kursa formu izvēlējās paši. Rezultāts rāda atšķirību, nevis kursa formas efektu; skat. [Pētījuma veidi](study-designs.md).

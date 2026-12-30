@@ -1,5 +1,5 @@
 ---
-title: Procenti: viena daļa vai divas grupas
+title: Procenti: viena daļa vai divu daļu starpība
 summary: Viena procenta intervāls, tests pret zināmu daļu un divu grupu atšķirība procentpunktos.
 keywords: daļa, procenti, proporcija, vienas daļas tests, divas daļas, binomiālais tests, Vilsona intervāls, risku starpība, risku attiecība, izredžu attiecība, procentpunkti, proportion, two proportions
 ---

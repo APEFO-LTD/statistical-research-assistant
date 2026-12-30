@@ -15,6 +15,7 @@ import re
 
 import app_identity as _identity
 from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
+from planning_text import TEXTS as _PLANNING
 from requirement_text import TEXTS as _REQUIREMENTS
 
 LANGS = ("en", "lv", "ru")
@@ -4047,7 +4048,7 @@ _SAI_TEXTS = {
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 # app.long_name: what the program is, in the words of its website (D44).
 SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
-                  | frozenset(_ESSENTIAL))
+                  | frozenset(_ESSENTIAL) | frozenset(_PLANNING))
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -7567,6 +7568,7 @@ T.update(_REQUIREMENTS)
 
 # The essential methods (docs D55): tables of their own.
 T.update(_ESSENTIAL)
+T.update(_PLANNING)
 LABELS.update(_ESSENTIAL_LABELS)
 
 

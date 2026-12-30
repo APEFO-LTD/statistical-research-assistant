@@ -666,7 +666,8 @@ class HandbookPage:
 
 # Pages without a sidebar name of their own.
 PAGE_NAMES = {"handbook": "nav.handbook", "import": "imp.title", "charts": "chart.title",
-              "library": "library.title", "requirements": "req.page.title"}
+              "library": "library.title", "requirements": "req.page.title",
+              "planner": "planner.title"}
 # Pages an article can stay beside (its reader works there).
 BESIDE = ("home", "project", "data", "questionnaires", "import", "analyze", "results", "reports",
-          "charts", "library", "review", "requirements")
+          "charts", "library", "review", "requirements", "planner")

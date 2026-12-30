@@ -268,6 +268,7 @@ class ProjectHub:
             self.app.pages[name].reset()
         self.app.pages["project"].hypotheses.reset()
         self.app.pages["questionnaires"].project_changed()
+        self.app.pages["planner"].project_changed()
         # The previous project's export outcome (review integration F3), and
         # what else the Data page said about its data.
         self.app.pages["data"].forget_messages()
@@ -494,6 +495,8 @@ class ProjectPage:
         self.hypotheses = HypothesisPanel(app)
 
     def build(self) -> ft.Control:
+        from workspace_planner import records_card
+
         app, ui, binding = self.app, self.app.ui, self.app.projects
         if not binding.active:
             return wc.empty_state(ui, ft.Icons.FOLDER_OFF_OUTLINED, ui.t("context.no_project"),
@@ -540,7 +543,8 @@ class ProjectPage:
         # the plan's Q1 is the project's question, Q1 is where it is written.
         if not self.plan.shows_question():
             body.append(self._question())
-        body += [self.plan.build(), self.hypotheses.list_card(views), self._sources(datasets),
+        body += [self.plan.build(), self.hypotheses.list_card(views), records_card(app),
+                 self._sources(datasets),
                  self._questionnaires(), self._results(), self._report(), self._library()]
         return app.constrained(ft.Column(body, spacing=tk.SPACE_4, data="project-dashboard",
                                          horizontal_alignment=ft.CrossAxisAlignment.STRETCH))

@@ -8,7 +8,7 @@ the Research Handbook.
 | Slice | What | State |
 |---|---|---|
 | D55A | Essential methods and reporting | implemented and compared with R; the owner's manual acceptance is open |
-| D55B | Research planning: sample size, power, precision | see [below](#d55b-research-planning) |
+| D55B | Research planning: sample size, power, sensitivity, precision | implemented and compared with R, published tables and simulated studies; the owner's manual acceptance is open |
 | D55C | Categorical predictors and selected models | see [below](#d55c-models) |
 
 "Compared" means a calculation by other software or from the definition, never
@@ -248,3 +248,117 @@ calculated and with two decimals. `tests/test_saved_before_d55.py` keeps this.
 | Latvian and Russian | `essential_text.py` (pages), `essential_phrases.py` (sentences of the results) |
 | R code | `essential_r.py`, used by `export_bundle.py` |
 | Example with counts that can be checked by hand | `examples/sample_workshop.csv`, made by `tools/make_workshop_example.py` |
+
+## D55B: research planning
+
+*Plan the sample* (`workspace_planner.py`) is a page of its own. It needs no data
+and no project, and it is not an analysis: nothing in it takes the result of a
+study. The calculation is `sample_planning.py`, which knows no window.
+
+### Four things that are kept apart
+
+| | Question | In the program |
+|---|---|---|
+| A priori power | How many people find an effect of this size? | *How many people do I need?* |
+| Sensitivity | Which effect do these people find? | *What can I find with the people I can reach?* |
+| Precision | How many people make the interval this narrow? | *How many people for a precise estimate?* |
+| Uncertainty after the study | What do the data still allow? | the confidence interval of the result; **no power** |
+
+There is no field for an observed effect, and the page says why power from a
+result adds nothing (Hoenig & Heisey, 2001). A plan that is saved when the project
+already has tests is marked as late, on the page and in the report.
+
+### Definitions
+
+α, power (as a chance), one- or two-sided, the ratio of two groups and the share
+of people without usable data are the researcher's. α = .05, power = 80 %, equal
+groups and a two-sided test stand in the form and can be changed; **an effect, a
+spread or a share is never proposed**.
+
+| Design | Effect is stated as | Test planned for | Power |
+|---|---|---|---|
+| One mean against a known value | difference and *SD*; or *d* | one-sample *t* | non-central *t*, *n* − 1 *df* |
+| Two independent means | difference and one or two *SD*; or *d* | Welch's *t* | non-central *t* with the Welch–Satterthwaite *df* at the assumed spreads and sizes: exact for equal *SD* and sizes, else an approximation |
+| Paired means | change and *SD* of the changes; or both *SD* and their correlation; or *d*z | paired *t* | non-central *t*, *n* − 1 *df* |
+| Three to twelve means | group means and *SD*; *f*; or η² | one-way ANOVA, equal sizes | non-central *F*, λ = *f*² *N* |
+| Correlation | *r* | Pearson's *r*, ρ = 0 | exact for a bivariate normal population: the non-central *t* averaged over the χ distribution of the spread of *x* |
+| One proportion | known and expected percentage | exact binomial | every possible sample |
+| Two proportions | both percentages | Fisher's exact test, or *z* | every possible table (to 1,000 people per group); or the normal approximation |
+| Paired proportions | percentages that change each way | McNemar, exact binomial | every possible number of changes |
+
+- The planned test is the one the program recommends for the data, so plan and
+  analysis fit. With unequal *SD*, *d* uses the root of the mean variance.
+- **People to analyse**: the smallest number that reaches the power. With an exact
+  test the power goes up and down as people are added; the number given is the one
+  from which on it stays at the goal in the sizes looked at (5 % and at least 12
+  beyond the crossing), and the page says so.
+- **People to recruit** = ⌈*n* / (1 − loss)⌉ for each group. The two numbers never
+  share a name.
+- **Smallest effect** (sensitivity): the effect whose power is the goal, by root
+  finding. For shares, upwards and downwards from the given one.
+- **Precision:** half of the expected interval: *t*; Welch; Fisher's *z* for *r*;
+  Wilson; Newcombe. For a mean the page also gives the chance that the interval is
+  no wider than asked, because its width depends on the spread of the sample.
+- **If the effect is smaller:** power and people for 90 to 50 % of the assumed
+  effect, and a figure for 100, 80 and 60 %.
+
+### What it refuses or says
+
+| | |
+|---|---|
+| A value is missing, is no number or out of range | beside its field; nothing is calculated |
+| An effect of 0, equal shares, shares above 100 % together | refused with the reason |
+| More than 100,000 people per group (20,000 for exact tests of counts, 1,000 for Fisher) | refused; for Fisher the *z* test is named as the way |
+| A calculation that gives no number | refused. SciPy's non-central *t* is not a number in its far tails, and an early version turned that into a power of 1; the average over the χ distribution has no such place, and a test guards it |
+| Fewer than 10 people in a group | the number, with a warning |
+| Designs that are not here | named on the page: repeated measurements of several groups, clusters, regression and other models, ranks, equivalence |
+
+### A rule of a programme
+
+A minimum from a confirmed requirement profile (D54) stands beside the
+calculation, by its name, with the sentence that neither replaces the other. It
+changes no number. The decision, the number of people to recruit with its
+reason, is the researcher's own field.
+
+### The record
+
+`planning_record.py` keeps the assumptions, the answer, the source of the
+assumption, the decision and its reason, the minimum that was shown, the number of
+tests the project had seen, and the versions. It is an entry of the project's log
+(project format 6 unchanged); it is never changed, only withdrawn. It is shown
+as it was saved. It can be linked to a hypothesis: then the check `H-N-PLANNED` says
+when fewer people were analysed than planned. The report has a section *Sample
+size*; without a project the plan can be saved as a Word file.
+
+### Independent references
+
+`tests/reference/d55b_reference.R` (R 4.3.3; `pwr` 1.3.0, `exact2x2` 1.7.0) calculates 160
+cases; `tests/test_sample_planning.py` compares.
+
+| Part | Other software | Agreement | Also compared with |
+|---|---|---|---|
+| *t* tests | `pwr.t.test`, `power.t.test(strict = TRUE)` | the same *n*; power to 10⁻⁹ (10⁻¹² seen) | Cohen's tables (1992) |
+| Welch, unequal *SD* and sizes | R's `pt` with the same definition | 10⁻⁹ | 4,000 simulated studies: within 2 points |
+| Correlation | R's `integrate` over the χ² density | the same *n*; 10⁻¹¹ | `pwr.r.test` (an approximation): at most 2 people apart; simulation |
+| ANOVA | `pwr.anova.test`, `power.anova.test` | the same *n*; 10⁻⁹ | Cohen (1992); the example of the G\*Power 3.1 manual (10 groups, *f* = .25, power .95: 39 per group) |
+| One proportion | `binom.test` on every sample | 10⁻¹² | 500 simulated studies, analysed by the program's own test |
+| Two proportions | `fisher.test` on every table; `power2x2` | 2·10⁻⁶ (its own bound is 10⁻⁶) | the same |
+| *z* test | `power.prop.test` | the same *n*; 10⁻⁹ | – |
+| McNemar | `binom.test` on every table | 10⁻¹² | the same |
+| Widths | `qt`, `prop.test`, the formulas in R | 10⁻⁹ | asking for the width gives the same *n* again |
+
+**Known differences.** G\*Power's *t* test for two groups assumes equal spreads; with
+unequal sizes its *n* is a little smaller than here, because Welch's test has fewer
+degrees of freedom. For a correlation `pwr` uses an approximation. For one
+proportion G\*Power splits α between the tails, while the program's binomial test adds
+the outcomes that are no more likely than the observed one.
+
+### Where it is
+
+| | |
+|---|---|
+| Calculation | `sample_planning.py` |
+| Words, three languages | `planning_text.py` |
+| Figure | `planning_chart.py` |
+| Record, report, Word file | `planning_record.py`, section `sample_plan` of `research_report.py` |
+| Page | `workspace_planner.py` |

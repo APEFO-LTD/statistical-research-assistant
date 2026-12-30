@@ -56,7 +56,7 @@ CHECK_KEYS = ("H-NO-TASK", "H-DIR-TWOSIDED", "H-DIR-SIDE", "H-DIR-OMNIBUS", "H-F
               "H-ALPHA",
               "H-ASSUMPTIONS-OPEN", "H-RESULT-STALE", "H-ADDED-AFTER", "H-DESIGNATION-CHANGED",
               "H-PLAN-CHANGED", "H-METHOD-DIFFERS", "H-VARIABLES-DIFFER", "H-SPEC-CHANGED",
-              "H-LINKED-LATE", "H-DIR-SIGN", "H-FAMILY-SPLIT")
+              "H-LINKED-LATE", "H-DIR-SIGN", "H-FAMILY-SPLIT", "H-N-PLANNED")
 # How a warning is resolved by a record of the researcher (kind of record).
 ACKNOWLEDGE = ("H-DIR-TWOSIDED", "H-DIR-SIDE", "H-DIR-OMNIBUS", "H-FAMILY-UNCORRECTED",
                "H-FAMILY-SPLIT",
@@ -175,6 +175,7 @@ class ResultFacts:
     created: str = ""                  # ISO time, for the order of results
     in_report: bool = False
     note: str = ""
+    analysed: int = 0                  # people it rests on (0: not known)
 
 
 @dataclass(frozen=True)
@@ -213,6 +214,8 @@ class HypothesisFacts:
     # Review C-S16/W2: False for a version saved before 37.0b with results
     # then: which of them were inferential was not recorded.
     standing_known: bool = True
+    # docs D55B: people to analyse, as planned before any test (0: no plan).
+    planned_people: int = 0
 
 
 @dataclass(frozen=True)
@@ -439,6 +442,12 @@ def hypothesis_checks(h: HypothesisFacts, analyses=(), records=(), *, peers=(),
             add("H-LINKED-LATE", "info", "check.linked_late", h, task_id=tid,
                 params={"count": len(late)})
         latest = a.results[-1] if a.results else None
+        if h.planned_people and latest is not None and latest.analysed:
+            params = {"n": latest.analysed, "goal": h.planned_people}
+            if latest.analysed < h.planned_people:
+                add("H-N-PLANNED", "info", "check.fewer_people", h, task_id=tid, params=params)
+            else:
+                add("H-N-PLANNED", "passed", "check.people_reached", h, task_id=tid, params=params)
         if one_sided and latest is not None and a.method in CORRELATION_METHODS:
             against = [label for label, value in latest.estimates
                        if (h.direction == "less" and value > 0)
@@ -921,9 +930,10 @@ def result_facts(entry) -> ResultFacts:
     structured = getattr(entry.run, "result", None)
     alpha = getattr(structured, "alpha", None)
     try:
-        assumptions = tuple(entry.run.evidence().assumptions)
+        evidence = entry.run.evidence()
+        assumptions, analysed = tuple(evidence.assumptions), int(evidence.n_complete or 0)
     except Exception:          # an unreadable result: nothing to tick
-        assumptions = ()
+        assumptions, analysed = (), 0
     estimates = ()
     if entry.method == "batch_correlation" and structured is not None:
         estimates = tuple((str(row.y), float(row.estimate))
@@ -944,7 +954,7 @@ def result_facts(entry) -> ResultFacts:
         reviewed=frozenset(entry.reviewed), estimates=estimates,
         snapshot=(entry.provenance or {}).get("hypothesis"),
         created=entry.created.isoformat() if entry.created else "", in_report=entry.in_report,
-        note=entry.note or "")
+        note=entry.note or "", analysed=analysed)
 
 
 def _advice(task, session, selection):
@@ -1057,9 +1067,21 @@ class HypothesisView:
     progress: tuple[TaskProgress, ...] = ()
 
 
-def plan_facts(plan: dict, status: dict) -> list[HypothesisFacts]:
+def planned_people(project) -> dict[str, int]:
+    """{hypothesis id: people to analyse} from the latest sample plan that
+    names the hypothesis (docs D55B). One saved after tests is no plan."""
+    found = {}
+    for record in project.sample_plans():
+        groups = (record.get("answer") or {}).get("groups") or ()
+        if record.get("hypothesis") and not record.get("tests_before") and groups:
+            found[record["hypothesis"]] = sum(int(n) for n in groups)
+    return found
+
+
+def plan_facts(plan: dict, status: dict, people: dict | None = None) -> list[HypothesisFacts]:
     """The facts of every hypothesis of a saved plan (its order is H1, H2…),
-    with its standing from ``Project.hypothesis_status``."""
+    with its standing from ``Project.hypothesis_status`` and the ``people``
+    planned for it (:func:`planned_people`)."""
     questions = {q["id"]: q for q in plan.get("questions", [])}
     facts = []
     for number, h in enumerate(plan.get("hypotheses", []), start=1):
@@ -1073,7 +1095,8 @@ def plan_facts(plan: dict, status: dict) -> list[HypothesisFacts]:
             runs_before=int(info.get("inferential_before", info.get("runs_before", 0))),
             question_type=(questions.get(h.get("question_id", "")) or {}).get("type", ""),
             planned_version=info.get("version"), results_then=int(info.get("runs_before", 0)),
-            standing_known=bool(info.get("inferential_known", True))))
+            standing_known=bool(info.get("inferential_known", True)),
+            planned_people=(people or {}).get(h["id"], 0)))
     return facts
 
 
@@ -1129,7 +1152,7 @@ def hypothesis_views(session, project) -> tuple[HypothesisView, ...]:
         if task.hypothesis_id in plan_ids:
             tasks_of.setdefault(task.hypothesis_id, []).append(task)
             analyses_of.setdefault(task.hypothesis_id, []).append(analysis_facts(task, session))
-    facts = plan_facts(plan, status)
+    facts = plan_facts(plan, status, planned_people(project))
     views = []
     for fact, h in zip(facts, plan.get("hypotheses", [])):
         label = fact.family.strip().casefold()

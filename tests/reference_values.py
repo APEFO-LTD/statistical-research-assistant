@@ -1,6 +1,7 @@
 """The reference values that R calculated for the methods of D55
-(tests/reference/d55_reference.R says how), for the tests that compare the
-engine with them. No R is needed to run the tests."""
+(tests/reference/d55_reference.R says how) and for the research planner
+(d55b_reference.R), for the tests that compare the engine with them. No R is
+needed to run the tests."""
 
 from __future__ import annotations
 
@@ -8,16 +9,16 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-FILE = Path(__file__).resolve().parent / "reference" / "d55_reference.json"
+FOLDER = Path(__file__).resolve().parent / "reference"
 
 
-@lru_cache(maxsize=1)
-def reference() -> dict:
-    return json.loads(FILE.read_text(encoding="utf-8"))
+@lru_cache(maxsize=4)
+def reference(name: str = "d55") -> dict:
+    return json.loads((FOLDER / f"{name}_reference.json").read_text(encoding="utf-8"))
 
 
-def cases(test: str) -> list[dict]:
-    found = [row for row in reference()["results"] if row["test"] == test]
+def cases(test: str, name: str = "d55") -> list[dict]:
+    found = [row for row in reference(name)["results"] if row["test"] == test]
     assert found, f"no reference for {test}"
     return found
 

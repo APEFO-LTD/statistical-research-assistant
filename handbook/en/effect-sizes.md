@@ -19,7 +19,7 @@ A *p*-value says whether an effect was noticed. An effect size says how big it i
 | Correlation, partial correlation | *r*, ρ, τ | The coefficient is the effect size |
 | Chi-square | Cramér’s *V* | Strength of association, 0 to 1 |
 | Goodness of fit | Cohen’s *w* | Distance of the shares from the expected ones; 0 means none |
-| Two shares, McNemar | Difference in percentage points; ratio; odds ratio | See [Percentages: one share, or two groups](proportions.md) |
+| Two shares, McNemar | Difference in percentage points; ratio; odds ratio | See [Percentages: one share, or the difference of two](proportions.md) |
 | Regression | *B*, *R*² | Change per unit; explained variance |
 | Logistic regression | Odds ratio | Factor by which the odds change |
 
