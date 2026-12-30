@@ -202,6 +202,22 @@ class GivenOutTests(unittest.TestCase):
             for text in ("N = 27", "Mean = 18.09", "SD = 9.09"):
                 self.assertIn(text, told)
             self.assertEqual(int(app.session.df["sources_3"].sum()), 23)
+        with self.subTest(number=65):
+            import survey_withdrawal as withdrawal
+
+            letter = "16_mail_of_somebody_who_withdraws.txt"
+            self.assertIn(f"`{letter}`", self.row(65))
+            app.navigate("questionnaires")
+            view.visit(survey)
+            ws.click("qcare-back")
+            ws.type("qcare-code", made[letter].decode())
+            ws.click("qcare-code-look")
+            code = demo.people()[demo.WITHDRAWS][0]
+            self.assertIn("Response no.", words("qcare-found"))
+            ws.click("qcare-do")
+            self.assertEqual(store.response_count(app.survey_root, survey.survey_id), demo.PEOPLE - 1)
+            with self.assertRaises(withdrawal.WithdrawalError):
+                withdrawal.find(app.survey_root, app.project_root, survey, withdrawal.shown(code))
         with self.subTest(number=50):
             second = store.create_survey(app.survey_root, survey.title, survey.description + " Second version.",
                                          list(survey.questions), about={"family": survey.family, "version": 2})

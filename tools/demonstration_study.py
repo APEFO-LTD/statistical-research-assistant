@@ -1,7 +1,7 @@
 """A demonstration of a questionnaire as a file for participants (docs D56B):
-the questionnaire, a key with its password, the page in three languages, and
-the files that 40 invented people gave back, with some that the program has to
-refuse.
+the questionnaire, a key with its password, the page in three languages, the
+files that 40 invented people gave back, with some that the program has to
+refuse, and the mail of one of them who takes the answers back.
 
     python tools/demonstration_study.py <folder>
 
@@ -34,6 +34,7 @@ import survey_form  # noqa: E402
 import survey_forms  # noqa: E402
 import survey_information as si  # noqa: E402
 import survey_keys as keys  # noqa: E402
+import survey_withdrawal as withdrawal  # noqa: E402
 from survey_rules import clean_answers, validate_questions  # noqa: E402
 from survey_storage import fingerprint  # noqa: E402
 
@@ -58,6 +59,7 @@ PRESENTATION = {"way": "section"}
 HARD = ("Not enough sleep", "Lectures in the morning after a late shift", "Maz laika mācībām",
         "Мало времени на учёбу", "Exams and work\nin the same week", "=nothing, really")
 ANSWERS = "15_answers"
+WITHDRAWS = 11                           # the place of the invented person who changes their mind
 
 
 def questions() -> list[dict]:
@@ -156,6 +158,13 @@ def answer_files() -> dict[str, bytes]:
     return found
 
 
+def mail() -> str:
+    """What an invented person writes who takes the answers back. The code is
+    the one of the receipt that the page offers at the end."""
+    return ("To: study@example.org\nSubject: My answers\n\nHello,\n\nI took part in your study before the examination and have changed my mind. "
+            f"Please delete my answers.\n\nThe receipt has this code: {withdrawal.shown(people()[WITHDRAWS][0])}\n\nKind regards,\nsomebody who was invented\n")
+
+
 def page(language: str) -> str:
     return survey_form.page(TITLE, ABOUT, questions(), collection=collection(), language=language,
                             asks_in="en", returns=RETURNS[language], information=INFORMATION, **look())
@@ -173,7 +182,8 @@ def files() -> dict[str, bytes]:
         f"12_demo_questionnaire{qf.SUFFIX}": written(questionnaire),
         f"13_demo_key{sc.COPY_SUFFIX}": written(sc.copy_data(collection(), key(), PASSWORD, TITLE, "demonstration")),
         **{f"14_page_for_participants_{language}.html": page(language).encode() for language in survey_form.LANGUAGES},
-        **{f"{ANSWERS}/{name}": content for name, content in answer_files().items()}}
+        **{f"{ANSWERS}/{name}": content for name, content in answer_files().items()},
+        "16_mail_of_somebody_who_withdraws.txt": mail().encode()}
 
 
 def write(folder: Path) -> list[Path]:
