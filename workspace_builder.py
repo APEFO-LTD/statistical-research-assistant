@@ -24,6 +24,7 @@ import flet as ft
 import question_groups as groups
 import questionnaire_drafts as drafts
 import questionnaire_logic as logic
+from workspace_collection import CollectionView
 import workspace_components as wc
 from workspace_exchange import QuestionnaireFiles
 import workspace_handbook
@@ -149,15 +150,23 @@ class QuestionnairesPage:
         self._reopened: set = set()          # the projects whose last draft was opened
         self.reveal = False                  # the list has to show the chosen question
         self.files = QuestionnaireFiles(self)
+        self.given_out = CollectionView(self)    # a version as a file for participants
 
     # ------------------------------------------------- a questionnaire opens
     @property
     def fills(self) -> bool:
-        return self.open
+        return self.open and not self.given_out.survey_id
 
     @property
     def origin(self) -> str:
         return self.about.get("origin", "")
+
+    def handbook_article(self) -> str | None:
+        """The article about what is on the page now."""
+        import research_handbook
+
+        return research_handbook.article_for(
+            place="questionnaires/file" if self.given_out.survey_id else "questionnaires")
 
     def load_draft(self, questions: list[dict], *, title: str = "", description: str = "",
                    origin: str = "", about: dict | None = None) -> None:
@@ -330,6 +339,8 @@ class QuestionnairesPage:
     def build(self) -> ft.Control:
         self._reopen()
         self.hosted_now, self.scroll_area = [], None
+        if self.given_out.survey_id:
+            return self.given_out.build()
         page = self._workspace() if self.open else self._start()
         if self.reveal:
             self.reveal = False
@@ -1641,6 +1652,9 @@ class QuestionnairesPage:
                          self._set_preview_width, data="q-preview-width", compact=True),
             wc.button(ui, ui.t("q.preview.again"), self._again, icon=ft.Icons.REPLAY,
                       data="q-preview-again"),
+            wc.button(ui, ui.t("qcol.page.preview"), wc.handler(self._in_browser),
+                      icon=ft.Icons.OPEN_IN_BROWSER, disabled=not self.draft,
+                      tooltip=ui.t("qcol.page.preview_tip"), data="q-preview-browser"),
             wc.caption(ui, ui.t("q.preview.note"), data="q-preview-note")],
             wrap=True, spacing=tk.SPACE_3, vertical_alignment=ft.CrossAxisAlignment.CENTER)
         frame = ft.Container(ft.Column(paper, spacing=tk.SPACE_3,
@@ -1657,6 +1671,17 @@ class QuestionnairesPage:
 
     def _again(self, e=None) -> None:
         self._form = None
+        self.app.render()
+
+    async def _in_browser(self) -> None:
+        """The draft on the page that participants get (docs D56B). It has to
+        be complete: the page asks what would be published."""
+        found = [p for p in self.problems() if p.key != "confirm"]
+        if found:
+            self._to_problem(found[0])
+            return
+        self.feedback = await self.given_out.show_in_browser(
+            self.title, self.description, self.draft, self.about.get("language", ""))
         self.app.render()
 
     # ============================================================ Responses
@@ -1753,6 +1778,8 @@ class QuestionnairesPage:
                        padding=tk.SPACE_4, data="q-published")
 
     def _survey_row(self, survey, count: int) -> ft.Control:
+        """A published version: what it is, and under it what can be done with
+        it, in the order of the work: collect, use, go on writing."""
         ui, name = self.app.ui, survey.survey_id
         facts = [ui.t("q.version", number=survey.version),
                  count_text(ui.language, len(survey.questions), "questions"),
@@ -1761,26 +1788,28 @@ class QuestionnairesPage:
             facts.insert(1, ui.t("q.published_on", date=_when(survey.about["published_at"])))
         text = ft.Column([wc.text(ui, survey.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
                           wc.caption(ui, " · ".join(facts), data=f"survey-facts-{name}")],
-                         spacing=0, expand=self.app.content_width >= NARROW)
+                         spacing=0)
         buttons = ft.Row([
             wc.button(ui, ui.t("q.collect"), lambda e: self._collect(survey),
                       icon=ft.Icons.EDIT_NOTE, data=f"collect-{name}"),
-            wc.button(ui, ui.t("q.export_responses"), wc.handler(self._export, survey),
-                      kind="quiet", icon=ft.Icons.FILE_DOWNLOAD_OUTLINED, disabled=count == 0,
-                      data=f"export-responses-{name}"),
+            wc.button(ui, ui.t("qcol.open"), lambda e: self.given_out.visit(survey),
+                      icon=ft.Icons.OUTGOING_MAIL, tooltip=ui.t("qcol.open_tip"),
+                      data=f"give-out-{name}"),
             wc.button(ui, ui.t("q.analyze_responses"), lambda e: self._analyze(survey),
                       kind="quiet", icon=ft.Icons.QUERY_STATS, disabled=count == 0,
                       tooltip=None if count else ui.t("q.no_responses_yet"),
                       data=f"analyze-{name}"),
+            wc.button(ui, ui.t("q.export_responses"), wc.handler(self._export, survey),
+                      kind="quiet", icon=ft.Icons.FILE_DOWNLOAD_OUTLINED, disabled=count == 0,
+                      data=f"export-responses-{name}"),
             wc.button(ui, ui.t("q.new_version"), lambda e: self._new_version(survey), kind="quiet",
                       icon=ft.Icons.CONTENT_COPY, tooltip=ui.t("q.new_version_tip"),
                       data=f"new-version-{name}"),
             wc.icon_button(ui, ft.Icons.SAVE_ALT, ui.t("qfile.save"),
                            lambda e: self.files.ask_save(survey=survey),
                            data=f"save-file-{name}")], wrap=True, spacing=tk.SPACE_1)
-        body = ft.Row([text, buttons], vertical_alignment=ft.CrossAxisAlignment.CENTER) \
-            if self.app.content_width >= NARROW else ft.Column([text, buttons], spacing=0)
-        return ft.Container(body, data=f"survey-{name}", key=f"survey-{name}")
+        return ft.Container(ft.Column([text, buttons], spacing=tk.SPACE_1), data=f"survey-{name}",
+                            key=f"survey-{name}", padding=ft.Padding.symmetric(vertical=tk.SPACE_2))
 
     # -------------------------------------------------- a response, by hand
     def _collect(self, survey) -> None:

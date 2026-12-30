@@ -1,39 +1,53 @@
-"""Answers from people who do not have the program (docs D56A): a decision on
-paper. Nothing of it may look like a function, nothing of the prototype may
-travel with the program, and no document may promise more than was tried.
-
-When D56B is built, the first two tests change with it, in the same commit.
+"""Answers from people who do not have the program (docs D56A, D56B): what is
+there, what is only planned, and that no document promises more than was
+tried. The form as a file is experimental; a box on a server is on paper.
 """
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 PLAN = (ROOT / "docs" / "REMOTE_COLLECTION.md").read_text(encoding="utf-8")
 SECURITY = (ROOT / "docs" / "REMOTE_COLLECTION_SECURITY.md").read_text(encoding="utf-8")
 PROTOTYPE = ROOT / "docs" / "measurements" / "d56" / "prototype"
 
 
-class NotAFunctionTests(unittest.TestCase):
-    def test_the_registry_says_planned(self):
-        registry = json.loads((ROOT / "docs" / "product" / "capabilities.json").read_text(
-            encoding="utf-8"))["capabilities"]
-        for key in ("questionnaire.offline_form", "questionnaire.online"):
-            entry, = [item for item in registry if item["id"] == key]
-            self.assertEqual(entry["status"], "planned", key)
-            self.assertIn("There is no", entry["limits"], key)
-            self.assertIn("docs/REMOTE_COLLECTION.md", entry["evidence"], key)
+class WhatIsThereTests(unittest.TestCase):
+    def test_the_registry_says_what_is_tried_and_what_is_planned(self):
+        registry = {item["id"]: item for item in json.loads(
+            (ROOT / "docs" / "product" / "capabilities.json").read_text(encoding="utf-8"))["capabilities"]}
+        form, online = registry["questionnaire.offline_form"], registry["questionnaire.online"]
+        self.assertEqual((form["status"], online["status"]), ("experimental", "planned"))
+        for word in ("invented answers", "security", "legal", "phone"):
+            self.assertIn(word, form["limits"])
+        self.assertIn("There is no service", online["limits"])
+        self.assertIn("docs/REMOTE_COLLECTION.md", online["evidence"])
 
-    def test_nothing_of_it_is_in_the_program(self):
+    def test_the_program_offers_no_service(self):
+        """No server, no address to send to, nothing of the prototype."""
         for path in sorted(ROOT.glob("*.py")):
             source = path.read_text(encoding="utf-8")
-            for word in ("sayviq-response", "sayviq-collection", "http.server", "socketserver",
-                         "measurements/d56"):
+            for word in ("http.server", "socketserver", "measurements/d56", "ThreadingHTTPServer"):
                 self.assertNotIn(word, source, path.name)
+        for path in (ROOT / "respondent").iterdir():
+            source = path.read_text(encoding="utf-8")
+            for word in ("fetch(", "XMLHttpRequest", "http://", "https://"):
+                self.assertNotIn(word, source, path.name)
+
+    def test_the_page_says_that_it_is_a_trial(self):
+        """It may be switched off only when the gate of the security document
+        was passed, and then this test changes with the document."""
+        import survey_form
+
+        self.assertTrue(survey_form.TRIAL)
+        self.assertIn("## 7. The gate before the first real participant", SECURITY)
 
     def test_the_prototype_stays_on_this_computer(self):
         """It listens on the loopback address, asks nobody else and names no

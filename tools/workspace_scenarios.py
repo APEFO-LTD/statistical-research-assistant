@@ -18,6 +18,7 @@ import os
 from pathlib import Path
 import sys
 from tempfile import mkdtemp
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]
 for path in (ROOT, ROOT / "tests"):
@@ -43,6 +44,8 @@ SCENARIOS = (
     "known-value", "expected-shares", "control-variables", "changed-share",
     "reference-categories", "logistic-model", "two-way",
     "planner", "planner-detect", "planner-width", "planner-project",
+    "given-out", "given-out-password", "given-out-check", "given-out-ready", "given-out-report",
+    "given-out-done",
 )
 
 
@@ -78,6 +81,73 @@ async def planner(app, name: str) -> None:
         page.save()
         page.message = None
         app.navigate("project")
+    app.render()
+
+
+class KeptHere:
+    """A credential store for a picture: this process only."""
+
+    def __init__(self):
+        self.kept: dict[str, str] = {}
+
+    def set(self, target, secret):
+        self.kept[target] = secret
+
+    def get(self, target):
+        return self.kept.get(target)
+
+    def remove(self, target):
+        return self.kept.pop(target, None) is not None
+
+
+async def given_out(app, name: str) -> None:
+    """A published questionnaire as a file for participants (docs D56B): at
+    the start, with the copy of the key to be checked, ready to be saved, and
+    with the answers of invented people read and stored."""
+    import random
+
+    import respondent_cases as cases
+    import secret_store
+    import survey_collection as sc
+    import survey_keys as keys
+    import survey_storage as store
+
+    secret_store._BACKEND = KeptHere()
+    r, root = random.Random(7), app.survey_root
+    survey = store.create_survey(root, "Fictional calm before an examination",
+                                 "An invented study. It takes three minutes.", cases.every_kind(),
+                                 about={"language": app.ui.language})
+    view = app.pages["questionnaires"].given_out
+    app.navigate("questionnaires")
+    view.visit(survey)
+    if name == "given-out-password":
+        view.ask_password(survey)
+    if name in ("given-out", "given-out-password"):
+        return
+    collection, key = sc.create(root, survey)
+    keys.keep(collection.id, key)
+    view.copy_at[collection.id] = "C:\\Research\\Fictional_calm_before_an_examination_v1.key.json"
+    if name != "given-out-check":
+        collection = sc.note(root, collection, copy_checked_on="2026-12-30")
+    if name in ("given-out-report", "given-out-done"):
+        sc.note_page(root, collection, "a page", language="en")
+        store.submit_response(root, survey.survey_id, cases.typed(
+            list(survey.questions), cases.person(r, list(survey.questions))))
+        files = [cases.response_text(collection, cases.person(r, list(survey.questions)), cases.identifier(r))
+                 for _ in range(9)]
+        import survey_responses as sr
+        first = sr.examine(root, survey, [("first.txt", files[0].encode())], key_of=lambda _: key)
+        sr.take(root, survey, first)
+        named = [SimpleNamespace(name=f"sayviq-answers-{n:08x}.txt", bytes=text.encode(), path=None)
+                 for n, text in enumerate([*files, files[3]], 0x3F2A9C41)]
+        named += [SimpleNamespace(name="answers.zip", bytes=b"PK\x03\x04", path=None),
+                  SimpleNamespace(name="Calm_before_an_examination_v1.html", path=None,
+                                  bytes=b"<!doctype html><html>sayviq-collection"),
+                  SimpleNamespace(name="sayviq-answers-changed.txt", path=None,
+                                  bytes=(files[5][:-9] + "AAAAAAAAA").encode())]
+        await view.files_picked(named)
+        if name == "given-out-done":
+            await view.take()
     app.render()
 
 
@@ -350,6 +420,9 @@ async def apply(app, name: str) -> None:
         app.navigate("questionnaires")
         if name == "questionnaire-start":
             builder.close()
+        return
+    if name.startswith("given-out"):
+        await given_out(app, name)
         return
     if name.startswith("questionnaire-file-"):
         # Saved as a file with its rights (D46); opened on the computer that

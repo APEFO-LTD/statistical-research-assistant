@@ -332,8 +332,10 @@ class WorkspaceApp:
         self.document_picker = ft.FilePicker(on_result=self._on_document_picked)
         self.save_picker = ft.FilePicker()
         self.questionnaire_picker = ft.FilePicker(on_result=self._on_questionnaire_picked)
+        self.responses_picker = ft.FilePicker(on_result=self._on_responses_picked)
+        self.key_picker = ft.FilePicker(on_result=self._on_key_picked)
         for picker in (self.data_picker, self.document_picker, self.questionnaire_picker,
-                       self.save_picker):
+                       self.responses_picker, self.key_picker, self.save_picker):
             self.page.services.append(picker)
         web = bool(getattr(self.page, "web", False))
         self.open_data_action = ft.PickFiles(
@@ -345,6 +347,22 @@ class WorkspaceApp:
         self.open_questionnaire_action = ft.PickFiles(
             self.questionnaire_picker, allow_multiple=False,
             file_type=ft.FilePickerFileType.CUSTOM, allowed_extensions=["json"], with_data=web)
+        # Files of answers are known by what is in them: on the way a mail or a
+        # phone may have given them another name.
+        self.open_responses_action = ft.PickFiles(
+            self.responses_picker, allow_multiple=True, file_type=ft.FilePickerFileType.ANY,
+            with_data=web)
+        self.open_key_action = ft.PickFiles(
+            self.key_picker, allow_multiple=False, file_type=ft.FilePickerFileType.CUSTOM,
+            allowed_extensions=["json"], with_data=web)
+
+    async def _on_responses_picked(self, e):
+        if files := getattr(e, "files", None):
+            await self.pages["questionnaires"].given_out.files_picked(files)
+
+    async def _on_key_picked(self, e):
+        if files := getattr(e, "files", None):
+            self.pages["questionnaires"].given_out.key_picked(files[0])
 
     async def _on_questionnaire_picked(self, e):
         files = getattr(e, "files", None)
