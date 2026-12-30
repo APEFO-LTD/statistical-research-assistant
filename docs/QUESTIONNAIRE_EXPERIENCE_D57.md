@@ -32,7 +32,26 @@
 
 ### 0.3 The preview inside the program (S7)
 
-S7_RESULT
+**The preview stays a window of the browser. A preview inside the program was tried on a copy, works there in a browser, and cannot be tried here where it is needed: in the packaged program on Windows.**
+
+What was tried on 2026-12-30, on a copy that was thrown away afterwards:
+
+| | Result |
+|---|---|
+| The toolkit as it is (Flet 1.1.2) | Its web view has no part for Windows |
+| The next one (Flet 1.2.2, with `flet-webview` 1.2.2) | Has one: the page is drawn by the Edge WebView2 runtime of the computer |
+| The program with Flet 1.2.2, unchanged | S7_TESTS |
+| The live preview inside the page *Appearance*, with Flet 1.2.2, in the browser mode of the toolkit | Works, with 13 lines of code and no second renderer: the same window of `page_preview.py`. A question was answered in it; the theme and the way of showing were changed beside it; the page followed, and the answer stayed |
+| The same in the packaged program on Windows | **Not tried** |
+
+**What blocks it, exactly**
+
+1. **The toolkit would have to be raised from 1.1.2 to 1.2.2 for the whole program.** That is the client that draws every page, the start, the windows for files, the names that a screen reader is told and the 35 journeys for Windows. What was checked on Windows was checked with 1.1.2. The build (`flet build windows`) and the journeys need a Windows computer; there is none here, and the hosted ones may not be used now.
+2. **The part for Windows is new native code**, fetched during the build (`webview_all_windows` 1.5.4, MIT, with WebView2 1.0.3650 and WIL from NuGet). The size of the installer, the list of parts and licences (SBOM) and the reproducible build would have to be checked again.
+3. **What a screen reader finds is not known.** On Windows the page inside the program is a picture that the runtime draws. In the source of that part there is nothing that hands the page's own names to a screen reader (`AutomationProvider`, `WM_GETOBJECT`). The window of the browser gives them all. Therefore the button that opens the browser would stay even with a preview inside.
+4. **WebView2 may be missing** on Windows 10; the program would need the window of the browser there anyway.
+
+**What has to happen first:** the owner's yes to the newer toolkit, a Windows computer or the hosted checks, then all journeys and the state checks with 1.2.2 before anything is built on it. Nothing in the program waits for this: the window of the browser shows the same page, follows every change, and shows more of it at once than the 370 pixels beside the settings.
 
 ### 0.4 What is different from the plan
 

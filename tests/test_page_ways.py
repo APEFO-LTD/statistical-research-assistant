@@ -119,7 +119,7 @@ SCENES = {
     "taps": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 16)],
     "turned": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 12)],
 }
-SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
+SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
          "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False)}
 
 
@@ -259,6 +259,8 @@ class InABrowser:
             shown = " ".join(told["informed"].split())
             self.assertEqual([text for text in words if text not in shown], [], name)
             self.assertEqual(told["untold"], 0, name)
+            self.assertEqual(told["doubled"], [], name)
+            self.assertEqual(told["alone"], 0, f"{name}: a star stands alone in a line")
 
     def test_nothing_went_wrong_in_silence(self):
         for name, _, told in self.each():
@@ -303,6 +305,16 @@ class InABrowser:
 
     def test_a_person_can_switch_it_off(self):
         self.assertEqual(self.scene("off"), {"told": False, "stays": [1]})
+
+    def test_no_answer_looks_chosen_before_it_is(self):
+        """The next question comes under the finger or the mouse that answered
+        the last one: an answer that lit up there would suggest itself."""
+        out = self.scene("rests")
+        for hand in ("finger", "mouse"):
+            self.assertEqual(len(set(out[hand]["comes"])), 1, (hand, out[hand]))
+        plain, under = out["moved"][0], out["moved"][3]
+        self.assertNotEqual(under, plain, "a mouse that moves is answered")
+        self.assertNotEqual(under.rsplit(")", 1)[0].split(")")[0], out["mouse"]["chosen"].split(")")[0], "and not in the colour of a chosen answer")
 
     def test_two_taps_are_one_and_a_rhythm_loses_nothing(self):
         out = self.scene("taps")

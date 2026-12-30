@@ -21,7 +21,7 @@ async function open(file, width, height, more = {}) {
 // it into view, and measures each screen. Presses are those of a person; the
 // clicks themselves are made by the program, without waiting.
 function walk({ questions, given, comma }) {
-  const told = { presses: 0, scrolled: 0, around: 0, screens: 0, wide: 0, small: [], low: [], covered: 0, asked: [], compact: 0, lists: 0, untold: 0, informed: '' };
+  const told = { presses: 0, scrolled: 0, around: 0, screens: 0, wide: 0, small: [], low: [], covered: 0, asked: [], compact: 0, lists: 0, untold: 0, informed: '', doubled: [], alone: 0 };
   const rated = (q) => ['likert5', 'likert7', 'rating_scale'].includes(q.kind), there = (id) => document.getElementById(id);
   const codes = (q) => (q.kind === 'rating_scale' ? Object.keys(q.value_labels).sort((a, b) => a - b) : Array.from({ length: +q.kind.slice(-1) }, (_, i) => String(i + 1)));
   const reach = (one) => {                                  // as much scrolling as is needed, and no more
@@ -35,6 +35,8 @@ function walk({ questions, given, comma }) {
   const looked = () => {
     if (!told.screens) told.informed = document.body.innerText;           // what is hidden or folded is not in it
     const line = document.querySelector('.ribbon')?.getBoundingClientRect(); if (!line || line.height < 12 || line.width < 100) told.untold++;
+    const twice = document.body.innerText.match(/.{0,30}[^.]\.\.(?!\.)/); if (twice) told.doubled.push(twice[0]);      // "2028 г.." where a day ends a sentence
+    for (const star of document.querySelectorAll('.star')) if (star.offsetParent !== null) { const at = document.createRange(); at.selectNodeContents(star.parentElement); if (star.getBoundingClientRect().right - at.getBoundingClientRect().left < 16) told.alone++; }
     told.screens++; told.wide = Math.max(told.wide, document.documentElement.scrollWidth - innerWidth);
     for (const one of document.querySelectorAll('main button, main .choice, main input:not([type=radio], [type=checkbox]), main textarea, main summary')) {
       if (one.offsetParent === null) continue;
@@ -122,6 +124,22 @@ const scenes = {
     const { page, context } = await open(file, 390, 844), out = {};
     await tap(page, '.advance'); out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1'); await page.waitForTimeout(500); out.stays = await at(page);
     await context.close(); return out;
+  },
+  // The next question comes under the finger or the mouse that answered the
+  // last one. None of its answers may look chosen, or it suggests itself.
+  async rests({ file }) {
+    const out = {};
+    for (const [hand, width, height] of [['finger', 390, 844], ['mouse', 1280, 800]]) {
+      const { page, context } = await open(file, width, height), press = (x, y) => (hand === 'mouse' ? page.mouse.click(x, y) : page.touchscreen.tap(x, y));
+      const looks = () => page.evaluate(() => [...[...document.querySelectorAll('.question')].find((one) => one.offsetParent !== null).querySelectorAll('.choice')].map((one) => { const drawn = getComputedStyle(one); return `${drawn.backgroundColor} ${drawn.boxShadow}`; }));
+      const middle = async (place) => { const box = await page.locator(place).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+      await press(...await middle('#next')); await settled(page); const [x, y] = await middle('#q-1 .choice >> nth=3');
+      await press(x, y); const chosen = (await looks())[3]; await page.waitForFunction(() => document.querySelector('#q-2')); await settled(page); await page.waitForTimeout(250);
+      out[hand] = { chosen, comes: await looks() };
+      if (hand === 'mouse') { await page.mouse.move(x + 4, y + 2); await page.waitForTimeout(80); out.moved = await looks(); }
+      await context.close();
+    }
+    return out;
   },
   // Two taps for one, a quick rhythm, and nothing lost or skipped.
   async taps({ file }) {

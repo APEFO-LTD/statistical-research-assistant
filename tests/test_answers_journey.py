@@ -458,7 +458,7 @@ class JourneyTests(Case):
         self.confirm_all(ws)
         self.assertTrue(ws.find_all("answers-by-groups-hint"), "no level is confirmed yet")
         s, card = ws.app.session, ws.app.pages["data"].answers
-        for name in ("programme", "works", "response_id"):
+        for name in ("programme", "works", "response_number"):
             s.confirm_level(name, "nominal", "test")
         ws.app.render()
         self.assertEqual([o.key for o in ws.find("answers-by-groups").options],
@@ -499,7 +499,7 @@ class JourneyTests(Case):
         self.assertEqual(page.form_roles["group"], "programme", "another question, the same groups")
         ws.click("form-run")
         self.assertEqual(s.results[-1].roles["group"], "programme")
-        s.confirm_level("response_id", "nominal", "test")
+        s.confirm_level("response_number", "nominal", "test")
         from workspace_methods import METHODS, role_problems
 
         s.df["many"] = [str(i % 13) for i in range(len(s.df))]

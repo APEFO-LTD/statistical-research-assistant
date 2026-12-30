@@ -306,6 +306,7 @@ function complain(found) {
 // To another screen. The browser's own Back button does the same.
 function go(target, question = null, remember = true) {
   at = target;
+  main.dataset.still = "";
   pressed = remember;                                   // the browser's own button stands somewhere else
   if (at === LAST) returning = false;
   if (remember) entered();
@@ -344,6 +345,13 @@ function back() {
 }
 
 addEventListener("pointerdown", () => { hand = true; }, true);
+// A mouse that rests where a question has come says nothing about its answers.
+let rested = "";
+addEventListener("pointermove", ({ clientX, clientY }) => {
+  const now = `${clientX} ${clientY}`;
+  if (rested && now !== rested) delete main.dataset.still;
+  rested = now;
+}, { passive: true });
 addEventListener("keydown", () => { hand = false; }, true);
 // The second press of two meant what stood there before.
 addEventListener("click", (event) => {

@@ -58,7 +58,7 @@ export const place = (question) => `q-${questions.indexOf(question) + 1}`;
 function heading(question, tag, properties = {}) {
   const made = words(tag, question.prompt, properties);
   if (question.required) {
-    made.append(element("span", { className: "star", textContent: " *", ariaHidden: "true" }),
+    made.append(element("span", { className: "star", textContent: "\u00a0*", ariaHidden: "true" }),
       element("span", { className: "unseen", textContent: ` (${text("required")})` }));
   }
   return made;
@@ -173,6 +173,8 @@ export function shown(question, answer) {
   return words("dd", named(question, answer) ? `${answer} — ${named(question, answer)}` : String(answer));
 }
 
+// A day in words. In Russian a browser writes "2028 г.", which ends a sentence with two full stops.
 export function day(written) {
-  return new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${written}T00:00:00Z`));
+  return new Intl.DateTimeFormat(document.documentElement.lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${written}T00:00:00Z`))
+    .replace(/\u0433\.$/, "\u0433\u043e\u0434\u0430");
 }
