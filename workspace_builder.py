@@ -174,7 +174,8 @@ class QuestionnairesPage:
         import research_handbook
 
         return research_handbook.article_for(
-            place="questionnaires/file" if self.given_out.survey_id else "questionnaires")
+            place="questionnaires/appearance" if self.given_out.designing or not self.given_out.survey_id and self.open and self.mode == "appearance"
+            else "questionnaires/file" if self.given_out.survey_id else "questionnaires")
 
     def load_draft(self, questions: list[dict], *, title: str = "", description: str = "",
                    origin: str = "", about: dict | None = None) -> None:

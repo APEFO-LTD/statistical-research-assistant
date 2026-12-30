@@ -109,3 +109,26 @@ About an hour more, of which a quarter with an iPhone or iPad and an Android pho
 | **57. Another copy, and the limits before the export** (D56B.1) | On the page of your own key (scenario 47) *Save another copy…*, with another password, and check it. Then read the yellow part above *Save the file for participants…* | The first copy is still there under its own name. The page says for whom the file is, that it is no online survey, and has the language of the questions apart from that of the buttons |
 
 What to look at with a critical eye: whether anything sounds like an online survey, whether a participant would know what to do with the file, whether any sentence promises anonymity or complete security, and whether you would notice a refused file.
+
+## How a questionnaire looks to participants, and the care of the answers (D57, D56C, experimental)
+
+About an hour. **Invented answers only.** It needs an installer newer than preview 191, as the part before. The trial with people and phones has a list of its own: [`USABILITY_TRIAL_D57.md`](./USABILITY_TRIAL_D57.md).
+
+| # | Do this | You should see |
+|---|---|---|
+| **58. Appearance, and the page beside it** | Open the questionnaire of scenario 43 as a draft. *Appearance*, then *Open the live preview*. Put the window of the browser beside the program. Choose *Compact scale*, then *One question*, then another theme | The window follows without being loaded by hand, and what you typed in it is still there. It has buttons for a phone, a small phone, a tablet and a computer, and turns a phone on its side |
+| **59. Colours that nobody can read** | Under *Colours* open *Every colour on its own* and type a very light grey for *Other text*. Press *Take the nearest colours that can be read* | The pair is named with its number and what is needed. After mending it is gone. No colour is changed before you press |
+| **60. A theme of your own** | Change the corners and the size of the letters, *Keep as my theme…*, give it a name. *Save as a file…*. In another questionnaire choose it | The other questionnaire has the look. The file can be opened with *Open a theme file…* |
+| **61. The rules of an instrument** | Tick that the instrument has rules, forbid *One question*, write a source, then choose *One question* for the whole | It is said that the look goes beyond the rules, and no file for participants is made until you allow it |
+| **62. Before publishing** | Add the questions *Your full name* and *Date of birth*. *Publish locally…* | Both are named, with what is often enough and room for the reason. You can publish all the same |
+| **63. What participants are told** | On the page of the published version make a key and check its copy. Look at step 2 before you write anything, then fill it in. Add *Quote their words* and write the sentence | The file cannot be saved while a field that is needed is empty, and the empty ones are named. The program writes no sentence for you |
+| **64. The page for participants** | Save the file and open it. Read the first screen as somebody who knows nothing. Answer, change an answer at the end, save the file and the receipt | First who asks and why, then the choices, then the questions. The receipt has a code and none of your answers |
+| **65. Taking an answer back** | Take your file in. *Analyze responses*, calculate one result, put it into the report. Then *Care of the answers → Take a response back…* with the code of the receipt | Before anything happens: what will be deleted, what stays, and what the program cannot reach. No answer is shown. Afterwards the result says that one of its responses was taken back later, and the report asks before it takes it in |
+| **66. The same file again** | Import the file of scenario 64 once more | Refused, with the day on which the response was taken back |
+| **67. A project in another window** | Start the program a second time and open the project there. In the first window take another response back | It is refused, the project is named, and nothing was changed |
+| **68. How long, and the end** | Use a last day of keeping within the next 30 days for a new file, answer it once and take it in. Go to the first page of the program. Then *Delete all answers…* | The first page reminds. The end asks for a tick, says what goes, and names the days on which copies of the key were saved |
+| **69. Small groups** | With the 40 invented people of scenario 44: *Small groups*, choose the programme and the hours of work | How many people are in groups of fewer than five, and how many it would be without each question |
+| **70. The report** | Export the Word report of scenario 65 | It names the form in which the questions were shown and how many responses were taken back |
+| **71. A project of before** | Open a project that you made with an earlier version and an answered questionnaire | It opens as before, its results are not marked, and an exported table has `response_number` in place of `response_id` |
+
+What to look at with a critical eye: whether you would dare to press *Delete this response*, whether the three lists before it are clear at the first reading, whether any sentence sounds like legal advice, and whether a participant would read the first screen.

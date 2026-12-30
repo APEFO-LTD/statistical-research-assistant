@@ -1617,7 +1617,23 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **Weighed and rejected:** names of keys that hold their public part, so that no key can ever meet another (sound, but every key of the trial builds would have to be found under two names, and the lock is needed for the versions anyway); giving every option a code of its own in the response file (it changes the format for something that the place already gives; it can come with the next format, D57).
 
-**Next, with the owner's word: D56C,** the study around it, planned in `docs/REMOTE_COLLECTION_D56C.md`. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 57).
+**D56C, 2026-12-30: the study around the questionnaire (owner).** The owner approved the plan and asked for C1 to C5 together with D57. Built and described in `docs/DATA_LIFECYCLE.md`; the plan and what differs from it: `docs/REMOTE_COLLECTION_D56C.md`, section 0.
+
+**Decisions**
+
+- **One change of the formats, once.** `sayviq-collection` 2 and `sayviq-response` 2 carry what D56C and D57 need: the form, the information and the choices. A collection stays in the version in which it was made: one of version 1 takes both kinds of responses, because old pages can be out there; one of version 2 refuses a response that says less, because no page of its own does.
+- **The day that counts is the earliest one that somebody was told.** Each response names the text that its person saw. A later text with a later day changes nothing for those who answered before it.
+- **The answers leave the questionnaire first, together with a list of what is still to do.** Many files cannot change at one moment, and SQLite has no transaction over several databases in the mode that projects use. So there is one moment, in the database of the questionnaire, from which it only goes on; everything that could stop the work is tried before it. Going backwards after a fault was weighed: it would bring answers back that somebody was told are gone.
+- **Which row it is, is never guessed.** The number of a response alone is not enough, because one questionnaire can have been answered on two computers that number differently: the answers in the row have to be those of the response. A row that does not agree is left and named. Looking for a row by its answers alone was weighed and rejected: two people can have said the same, and the wrong row could go.
+- **A result stays and is marked, and nothing is calculated in silence.** Its picture and the values of its charts go, because a point can be a person. A result that quotes words that only this person wrote is deleted; it is named before.
+- **A number in place of the identifier in every table.** A receipt shows the first signs of the identifier, and whoever saw one could have found the row in a published file. Tables of the trial build are changed when their project opens, in one transaction, without marking a result: nothing is ever calculated with this column.
+- **A backup keeps the codes.** It is the project. Without them an answer could not be taken back after a move to another computer. The documents say that it is not made to be given away.
+- **The history is a list and no proof,** and says so. The two triggers keep this program from changing it, nobody else.
+- **The program names what it cannot reach** in the same dialog, with the days it knows, instead of a sentence that sounds complete.
+
+**Found by the tests on the way:** a project of which there were two copies lost the row and got no table in its place in the second one; a table that stood in a project under two origins was judged by the first one only; exports of a project were not noted anywhere, so nobody could have said which files hold a row.
+
+**Not done:** a lawyer or data protection officer has not read it; codes for invited people (C6) wait for a link; a table that was exported, imported again and then came back from a backup is not cleaned by itself, because its origin is not known.
 
 ## D57. An adaptive questionnaire and a Theme Studio: the plan (owner)
 
@@ -1634,4 +1650,42 @@ The owner asked for practical statistical methods in three slices: essential met
 - **No statement that two ways of showing measure the same.** The studies that were read are about their own questionnaires; they are cited for what their abstracts say.
 - **One change of the formats for D57 and D56C,** not two: the response gains its form, the information that was shown and the choices at once.
 
+**2026-12-30, later: built (owner).** S1 to S6 are in the program as an experiment; `docs/QUESTIONNAIRE_EXPERIENCE_D57.md`, section 0, has the slices, how they were tried and what is different. Decisions while building:
+
+- **The widths of the compact scale are worked out when the file is made,** a rule for each number of answers, as container queries: the page needs no measuring and no script to choose between the scale and the list, and a browser that does not know them shows the list. Measuring by script was tried in the drawing of the plan and lost a press.
+- **A second press within a third of a second after a screen came is not taken.** The walks showed that two taps for one answered the next question. It holds for presses of a person only, not for what the browser does after its own back button.
+- **The preview is a small server on this computer** (`page_preview.py`): on the loopback address, with a random word in its address, a check of the name that it was called by, and nothing that could be sent to it. A file that is written again and again was weighed: it cannot follow the settings and loses what was typed.
+- **A theme is a list of checked values,** and the style is made from them by the program. A theme file has no field for a style sheet, so nothing has to be searched for harmful parts.
+- **The researcher's draft is shown as far as it is complete.** A question without words or answers is left out of the preview until it has them, with the rules about it.
+- **101 combinations instead of 15,000.** Every value of questionnaire, way, theme, light, size, direction and language meets every other at least once; the choice is made by a rule and is the same at every run.
+
+**Found by the walks and repaired:** *Enter* did not go on from a choice when one question is shown at a time; a number that was left while its screen went away raised an error; the star of a question could not be read in dark themes; Safari refuses more than a hundred entries in its history in half a minute, and the page stood still with it.
+
 **Numbers of the roadmap.** D57 was the AI Research Assistant 2.0 since 2026-12-28, proposed and not begun. The owner gave the number to this milestone; the assistant is D61.
+
+## D62. A laboratory for the methods and the questionnaires (owner)
+
+**2026-12-30.** The owner asked for a permanent, reproducible framework with some hundred substantively different scenarios, that keeps transport, preparation of data and statistics apart, and names what it does not cover. It is `tools/validation_lab/`, run by `tools/lab.py`; what it holds and how to read it: `validation/README.md`; the numbers of the last run: `validation/COVERAGE.md` and `validation/manifest.json`. *(The first drafts of these files called it D59; that number belongs to Internationalization.)*
+
+**Decisions**
+
+- **A reference is never the engine itself.** Three kinds, and the report counts them apart: R (scripts and values are stored with their versions), a formula or a count that is written apart from the program, and a relation that has to hold (a rescaled variable, another order of rows). What cannot be compared in one of these ways is not counted as verified.
+- **A refusal is an outcome with an expectation of its own.** 976 scenarios are not 976 results: 668 end in a calculation, 308 in a refusal that was expected with its reason. An unexpected refusal fails.
+- **A scenario is a structure, a design, a method or an option, not a seed.** Another draw of the same data is not counted.
+- **The laboratory was itself tried** by faults that were put in on purpose (`tests/test_validation_lab.py`).
+- **It is an automated comparison and no scientific approval.** The review by a statistician stays open (D55D).
+
+**What it brought to light, each repaired with a test**
+
+| Fault | Repaired in | Test |
+|---|---|---|
+| Ranks of sums that differ in the last binary digit only (0.1 + 0.2 and 0.3) were different ranks | `rounding.py` | `tests/test_rounding_noise.py` |
+| A paired *t* of a change that is the same for everybody gave t = 9.1 · 10¹⁵ | `rounding.py` | `tests/test_rounding_noise.py` |
+| **One person who decides a coefficient alone** (leverage 1): Cook's distance was 0.19, 1,122, infinite or missing, and the robust *t* −13.5, 11.4 or 16.3, by rounding alone. There is no distance now, the robust errors are refused with the reason, and a warning says it | `rounding.py`, `linear_model.py`, `ancova_analysis.py`, `process_models.py` | `tests/test_one_person_decides.py` |
+| A word among numbers was left out without a word in Kendall's correlation, the table of correlations and several outcomes by groups | `stat_results.py` | `tests/test_words_among_numbers.py` |
+| A reason named the wrong variable: "no variation" where two columns had no row in common, the outcome or the groups where nobody had a complete row | the same modules | the same tests |
+| A regression of an outcome that was calculated from its predictors was reported like any other | `regression_analysis.py` | `tests/test_rounding_noise.py` |
+| A separation by several predictors together was told as one by a single predictor | `logistic_analysis.py` | `tests/test_logistic.py` |
+
+**Weighed and rejected:** thousands of random tables, because they test the same thing; a comparison with another Python library as the main reference, because it shares code with the engine; a single number for "coverage".
+

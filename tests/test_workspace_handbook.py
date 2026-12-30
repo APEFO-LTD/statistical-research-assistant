@@ -270,6 +270,13 @@ class ContextTests(_Case):
         ws.click("qcol-back")
         self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["questionnaires"]))
         seen.add("questionnaires/file")
+        # How a questionnaire looks (D57).
+        builder = ws.app.pages["questionnaires"]
+        builder.load_draft([{"key": "a", "kind": "yes_no", "prompt": "Synthetic?"}], title="A draft", description="")
+        ws.app.render()
+        ws.segment("q-mode", "appearance")
+        self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["questionnaires/appearance"]))
+        seen.add("questionnaires/appearance")
         ws.app.projects.create("Fictional study")
         ws.app.navigate("project")
         self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["project"]))

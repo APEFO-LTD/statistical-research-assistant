@@ -13,18 +13,22 @@ Participants do not need this program. You give them one file; they answer in a 
 | Step | What happens |
 |---|---|
 | *Build* | You write the questionnaire. Everything can still change |
+| *Appearance* | You choose how the questions are shown and how the page looks; see [How a questionnaire looks to participants](questionnaire-look.md) |
 | *Preview* | You try it. Nothing is saved |
 | *Publish locally* | The version is fixed on this computer. Nobody else gets it |
 | *Give out as a file…* | You save a file for participants and pass it on yourself |
 | *Files that came back* | The answers are checked and added to the responses of this version |
 | *Analyze responses* | The answers are a table, as if they had been typed in here |
+| *Care of the answers* | You keep them for the time you promised, take one back, or end the study; see [Keeping, taking back and deleting answers](care-of-answers.md) |
 
-## In four steps
+## In six steps
 
 1. **Your key.** Press *Create the key…* and choose a password. The key stays on this computer. A copy of it goes into a file, and the program opens this copy once before you can go on.
-2. **The file for participants.** Look at it with *See it in the browser*. Write how the file with the answers is to come back, and save. The scoring, the names of your scales and your data are not in the file.
-3. **The files that came back.** Choose them all at once. Before anything is stored you see how many are new, how many you have already, and why a file was refused. A participant who saved the file and did not give it back is not seen here: nothing is sent by itself.
-4. **The analysis.** Answers from files and answers typed in here make one table, with the same codes, codebook and scores.
+2. **What participants are told.** Write who asks, why, for how long, and how an answer can be taken back. Say what people may refuse. While a field that is needed is empty, no file is made.
+3. **The file for participants.** Look at it with *See it in the browser*. Write how the file with the answers is to come back, and save. The scoring, the names of your scales and your data are not in the file.
+4. **The files that came back.** Choose them all at once. Before anything is stored you see how many are new, how many you have already, and why a file was refused. A participant who saved the file and did not give it back is not seen here: nothing is sent by itself.
+5. **The analysis.** Answers from files and answers typed in here make one table, with the same codes, codebook and scores. Each row has a number. The code that a participant keeps is in no table.
+6. **The care of the answers.** The last day of keeping, answers that are taken back, and what was done.
 
 > [!IMPORTANT]
 > Without the key and without its copy nobody can open the answers, not even the makers of the program. Keep the copy away from this computer, and the password away from the copy.

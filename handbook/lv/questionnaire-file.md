@@ -13,18 +13,22 @@ Dalībniekiem šī programma nav vajadzīga. Jūs iedodat viņiem vienu failu; v
 | Solis | Kas notiek |
 |---|---|
 | *Veidot* | Jūs rakstāt anketu. Visu vēl var mainīt |
+| *Izskats* | Jūs izvēlaties, kā rāda jautājumus un kā izskatās lapa; skat. [Kā anketa izskatās dalībniekiem](questionnaire-look.md) |
 | *Priekšskatīt* | Jūs to izmēģināt. Nekas netiek saglabāts |
 | *Publicēt lokāli* | Versija ir nostiprināta šajā datorā. Neviens cits to nesaņem |
 | *Izsniegt kā failu…* | Jūs saglabājat failu dalībniekiem un nododat to viņiem |
 | *Atgrieztie faili* | Atbildes tiek pārbaudītas un pievienotas šīs versijas atbildēm |
 | *Analizēt atbildes* | Atbildes ir tabula, it kā tās būtu ievadītas šeit |
+| *Rūpes par atbildēm* | Jūs tās glabājat solīto laiku, atsaucat vienu vai pabeidzat pētījumu; skat. [Atbilžu glabāšana, atsaukšana un dzēšana](care-of-answers.md) |
 
-## Četri soļi
+## Seši soļi
 
 1. **Jūsu atslēga.** Nospiediet *Izveidot atslēgu…* un izvēlieties paroli. Atslēga paliek šajā datorā. Tās kopija nonāk failā, un programma šo kopiju vienu reizi atver, pirms jūs varat turpināt.
-2. **Fails dalībniekiem.** Apskatiet to ar *Apskatīt pārlūkprogrammā*. Uzrakstiet, kā atdodams fails ar atbildēm, un saglabājiet. Punktu skaitīšanas, jūsu skalu nosaukumu un jūsu datu failā nav.
-3. **Atgrieztie faili.** Izvēlieties tos visus reizē. Pirms kaut kas tiek saglabāts, jūs redzat, cik ir jaunu, cik jums jau ir un kāpēc kāds fails noraidīts. Dalībnieks, kurš failu saglabāja, bet neatdeva, šeit nav redzams: nekas netiek nosūtīts pats.
-4. **Analīze.** Atbildes no failiem un šeit ievadītās atbildes veido vienu tabulu ar tiem pašiem kodiem, kodu grāmatu un rādītājiem.
+2. **Ko pasaka dalībniekiem.** Uzrakstiet, kas jautā, kāpēc, cik ilgi un kā atbildi var atsaukt. Pasakiet, ko cilvēki var atteikt. Kamēr vajadzīgs lauks ir tukšs, fails netiek veidots.
+3. **Fails dalībniekiem.** Apskatiet to ar *Apskatīt pārlūkprogrammā*. Uzrakstiet, kā atdodams fails ar atbildēm, un saglabājiet. Punktu skaitīšanas, jūsu skalu nosaukumu un jūsu datu failā nav.
+4. **Atgrieztie faili.** Izvēlieties tos visus reizē. Pirms kaut kas tiek saglabāts, jūs redzat, cik ir jaunu, cik jums jau ir un kāpēc kāds fails noraidīts. Dalībnieks, kurš failu saglabāja, bet neatdeva, šeit nav redzams: nekas netiek nosūtīts pats.
+5. **Analīze.** Atbildes no failiem un šeit ievadītās atbildes veido vienu tabulu ar tiem pašiem kodiem, kodu grāmatu un rādītājiem. Katrai rindai ir numurs. Koda, ko glabā dalībnieks, nav nevienā tabulā.
+6. **Rūpes par atbildēm.** Pēdējā glabāšanas diena, atsauktās atbildes un tas, kas ir paveikts.
 
 > [!IMPORTANT]
 > Bez atslēgas un bez tās kopijas atbildes nevar atvērt neviens, arī programmas veidotāji ne. Kopiju glabājiet citur, nevis šajā datorā, bet paroli – atsevišķi no kopijas.
