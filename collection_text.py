@@ -216,6 +216,8 @@ PAGE: dict[str, tuple[str, str, str]] = {
         "Подтверждение сохранено. В нём есть код и нет ваших ответов."),
     "rp.receipt.saved": ("Answers saved as a file: {day}.", "Atbildes saglabātas failā: {day}.",
                          "Ответы сохранены в файл: {day}."),
+    "rp.receipt.until": ("With this code you can take your answers back until {day}.", "Pēdējā diena, kad ar šo kodu atbildes var atsaukt: {day}.",
+                         "С этим кодом ответы можно отозвать до {day}."),
     "rp.receipt.none": (
         "This receipt holds none of your answers. Give the code to nobody but the researcher.",
         "Šajā apliecinājumā nav jūsu atbilžu. Kodu dodiet tikai pētniekam.",

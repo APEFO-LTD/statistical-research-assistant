@@ -96,7 +96,9 @@ async function person({ file, questions, given, language, view, looked, chosen =
   const [saved] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
   const content = readFileSync(await saved.path(), 'utf8'); await look_();
   const text = await page.inputValue('#as-text', { timeout: 2000 }).catch(() => '');
-  const out = { content, text, name: saved.suggestedFilename(), code: await page.textContent('#number'), asked, review, looks, remembered, kept: await kept(page), ...seen };
+  await settled(page); const [kept_] = await Promise.all([page.waitForEvent('download'), page.click('#receipt')]);
+  const receipt = { name: kept_.suggestedFilename(), text: readFileSync(await kept_.path(), 'utf8'), lines: await page.evaluate(() => document.getElementById('number').getClientRects().length) };
+  const out = { content, text, receipt, name: saved.suggestedFilename(), code: await page.textContent('#number'), asked, review, looks, remembered, kept: await kept(page), ...seen };
   await context.close();
   return out;
 }

@@ -423,7 +423,7 @@ function receipt() {
   const said = Object.fromEntries((information?.fields ?? []).map(({ name, content }) => [name, content]));
   const lines = [study.title, "", text("receipt.saved", { day: day(finished.on) }), `${text("done.number")} ${finished.number}`, ""];
   for (const name of ["responsible", "contact", "office", "withdraw"]) if (said[name]) lines.push(`${text(`told.${name}`)}`, said[name], "");
-  if (information) lines.push(information.withdraw_until ? text("told.withdraw_until", { day: day(information.withdraw_until) }) : text("told.withdraw_never"), "");
+  if (information) lines.push(information.withdraw_until ? text("receipt.until", { day: day(information.withdraw_until) }) : text("told.withdraw_never"), "");
   return [...lines, text("receipt.none"), ""].join("\r\n");
 }
 

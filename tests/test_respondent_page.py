@@ -333,6 +333,18 @@ class InABrowser:
             self.assertEqual(back["text"], back["content"])
             self.assertEqual(item.choices, one["chosen"])
 
+    def test_the_receipt_has_the_code_and_none_of_the_answers(self):
+        """What a person keeps, to be able to take the answers back."""
+        for one, back in zip(self.walk.people, self.told["people"], strict=True):
+            receipt, place = back["receipt"], form.LANGUAGES.index(one["language"])
+            with self.subTest(study=one["study"]):
+                self.assertEqual(receipt["name"], back["name"].replace("answers", "receipt"))
+                self.assertIn(back["code"], receipt["text"])
+                self.assertEqual(receipt["lines"], 1, "the code stands in one line")
+                self.assertEqual([value for value in one["given"].values() if isinstance(value, str) and len(value) > 5 and value in receipt["text"]], [])
+                self.assertIn(PAGE["rp.receipt.until"][place].split("{day}")[0].strip(), receipt["text"], "until when, with this code")
+                self.assertNotRegex(receipt["text"], r"[^.]\.\.(?!\.)")
+
     def test_the_questions_that_a_person_sees(self):
         told = self.told
         for one, back in zip(self.walk.people, told["people"], strict=True):

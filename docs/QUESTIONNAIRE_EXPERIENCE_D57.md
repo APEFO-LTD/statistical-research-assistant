@@ -60,6 +60,7 @@ What was tried on 2026-12-30, on a copy that was thrown away afterwards:
 - **A semantic differential** and ends that differ from row to row were not drawn in a way of their own: a scale with words at its ends is shown as every scale. It stays on the list of section 10.
 - **The preview shows the whole questionnaire** from the start, with the answers that the researcher gives in it kept while settings change. A single question or a branch is reached by answering, not by a choice in the studio.
 - **A second tap** within a third of a second after a screen came does nothing. The walks showed that a double tap could answer the next question.
+- **No answer looks chosen before it is.** When the next question came by itself, the mouse that had answered the last one lay on one of its answers, and that answer lit up in the colour of a chosen one: a suggestion. A mouse is answered only after it has moved, with a line and not with that colour, and a finger leaves no trace.
 - **A file has about 85 KB** for 13 questions, where the page of D56B had 55.
 
 ## 1. In short

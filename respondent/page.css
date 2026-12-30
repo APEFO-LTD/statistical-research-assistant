@@ -150,6 +150,7 @@ dd.change { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
 .not-sent { margin-bottom: 1.2rem; padding-left: 1rem; border-left: 4px solid var(--accent); color: var(--told); }
 .said-all { min-height: 1.6rem; margin: .7rem 0; color: var(--accent); font-weight: 600; }
 .code-of { margin-top: 1.4rem; }
+#number { white-space: nowrap; }
 .thanks { margin-top: 1.9rem; padding-top: .2rem; border-top: 1px solid var(--line); }
 details { margin: .95rem 0 1.4rem; }
 summary { cursor: pointer; color: var(--accent); text-decoration: underline; text-underline-offset: .2em; min-height: 2rem; }

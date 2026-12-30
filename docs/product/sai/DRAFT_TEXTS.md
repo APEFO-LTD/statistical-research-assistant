@@ -2167,6 +2167,7 @@ Please read these as somebody who knows neither the program nor statistics. The 
 | `rp.told.withdraw` | Taking your answers back | Atbilžu atsaukšana | Как отозвать ответы |
 | `rp.told.withdraw_never` | Once you have given the file back, your answers cannot be taken back. | Kad fails ir atdots, atbildes vairs nevar atsaukt. | После того как файл передан, отозвать ответы нельзя. |
 | `rp.told.withdraw_until` | You can take your answers back until {day}. The researcher needs the code that you see at the end. | Pēdējā diena, kad atbildes var atsaukt: {day}. Pētniekam vajadzēs kodu, ko redzēsiet beigās. | Отозвать ответы можно до {day}. Исследователю понадобится код, который вы увидите в конце. |
+| `rp.receipt.until` | With this code you can take your answers back until {day}. | Pēdējā diena, kad ar šo kodu atbildes var atsaukt: {day}. | С этим кодом ответы можно отозвать до {day}. |
 
 ## The care of the answers (D56C)
 
