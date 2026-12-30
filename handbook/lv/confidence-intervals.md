@@ -50,9 +50,10 @@ Izņēmums ir pāru salīdzinājumi pēc ANOVA: Tjūkija un Games–Howell inter
 | Makdonalda ω | Butstrapa metode |
 | Regresijas koeficienti | Pēc *t* sadalījuma |
 | Izredžu attiecības | Valda metode |
+| Loģistiskā modeļa koriģētie procenti | Valda metode izredžu logaritmam, pārvērsta procentos |
 | Netiešie efekti | Butstrapa metode, 5000 izlases |
 | Hedžesa *g*, Koena *d*, *d*z | Apgriezts necentrālais *t* sadalījums |
-| Klasiskās ANOVA η² | Necentrālais *F* sadalījums [@steiger2004] |
+| Klasiskās ANOVA η², divfaktoru ANOVA daļējais η² | Necentrālais *F* sadalījums [@steiger2004] |
 | Kramēra *V*, Koena *w* | Necentrālais χ² sadalījums; lielas izlases |
 | Rangu biseriālais *r*, divas grupas | Dispersija pēc DeLong [@delong1988] logita skalā |
 | Rangu biseriālais *r*, pāri vai viena izlase | *Jackknife*: katrreiz izlaiž vienu pāri |

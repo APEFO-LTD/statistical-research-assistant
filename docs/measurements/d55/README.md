@@ -54,9 +54,34 @@ lognormal values, an item with five answers, rounded and skewed differences.
 These are invented populations. They show how the methods behave, not how good
 an interval is for a particular study.
 
+## The models with categories (D55C)
+
+`tools/measure_model_intervals.py` counts the same for two-way ANOVA (3 × 2
+combinations of 20 people each, or of 8 to 35) and for logistic regression (120,
+240 and 600 people, a base rate of 50 or 20 %, categories without a difference
+or with odds ratios of 2 and 4); 1,200 samples each, `model_intervals.json`:
+
+| Interval | Scenarios | Least | Mean | Most |
+|---|---|---|---|---|
+| partial η², Type II | 18 | .940 | .963 | .980 |
+| partial η², Type III | 18 | .940 | .961 | .980 |
+| difference of two estimated means | 6 | .936 | .949 | .963 |
+| odds ratio of a category (Wald) | 24 | .937 | .951 | .960 |
+| adjusted percentage | 36 | .935 | .953 | .974 |
+
+**Where they are weaker.** A two-way ANOVA assumes the same spread everywhere. When
+the smallest combination (8 people) varies twice as much as the others, the
+intervals of partial η² hold the true value in 85 to 96 of 100 samples and those
+of the difference in 84 to 86. The result says when the combinations are that
+unequal in size and when Levene's test finds different spreads.
+
+With 120 people and a base rate of 20 %, 4 of 1,200 samples were separated and 8
+had too few events: the program gives no estimate there.
+
 ## Again
 
 ```bash
+python tools/measure_model_intervals.py             # under a minute
 python tools/measure_effect_intervals.py            # about two minutes
 python tools/measure_effect_intervals.py --quick    # a tenth, writes nothing
 ```

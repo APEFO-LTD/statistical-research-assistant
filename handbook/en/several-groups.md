@@ -13,6 +13,8 @@ An overall test asks one question: do the groups differ at all? The pairwise com
 
 Why not several *t* tests? Each has its own risk of a false finding, and the chance of at least one grows with their number; see [Many tests at once](multiple-tests.md).
 
+When two variables form the groups, such as faculty and course format, compare them in one analysis: [Two grouping variables at once](two-way-anova.md).
+
 > [!NOTE]
 > This program does not run ANOVA when a group has fewer than five values. It offers Kruskal–Wallis with a permutation *p* instead. That is a limit of the program, not advice: a small group is no reason to prefer ranks, and with so few values no test can show much. Consider describing such a group without a test.
 

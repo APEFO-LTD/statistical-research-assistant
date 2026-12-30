@@ -16,6 +16,7 @@ Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu raks
 | [Manna–Vitnija tests](two-groups.md) | *U* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
 | [Velča ANOVA](several-groups.md) | *F*(*df*1; *df*2) = …, *p* = …, η² = …; pāri: Games–Howell *p* = … |
 | [Kraskela–Volisa tests](several-groups.md) | *H*(*df*, *N* = …) = …, *p* = …, η²H = … un tās [formula](effect-sizes.md); pāri: Danna–Holma *p* = … |
+| [Divfaktoru ANOVA](two-way-anova.md) | II vai III tips; katram mainīgajam un mijiedarbībai *F*(*df*1; *df*2) = …, *p* = …, daļējais η² = …, 95% TI […; …]; vidējie |
 | [Pāru *t* tests](paired-measurements.md) | *t*(*df*) = …, *p* = …, vidējā izmaiņa …, 95% TI […; …], *d*z = … |
 | [Vilkoksona tests](paired-measurements.md) | *W* = …, *p* = …, mediānas … un …, rangu biseriālais *r* = … |
 | [Atkārtotu mērījumu ANOVA](repeated-measures.md) | *F*(*df*1; *df*2) = …, *p* = … (Grīnhausa–Geisera korekcija, ε = …), daļējais η² = … |
@@ -26,7 +27,7 @@ Vispirms vārdiem uzrakstiet atradni, tad skaitļus, kas to pamato. Metožu raks
 | [Divas daļas](proportions.md) | abi procenti; starpība … procentpunkti, 95% TI […; …], *p* = … |
 | [Maknemara tests](change-of-share.md) | abi procenti; cik mainījās katrā virzienā; starpība …, 95% TI […; …], *p* = … |
 | [Lineārā regresija](linear-regression.md) | *R*² = …, *F*(*df*1; *df*2) = …, *p* = …; katram prediktoram *B* = …, 95% TI […; …], *p* = … |
-| [Loģistiskā regresija](logistic-regression.md) | OR = …, 95% TI […; …], *p* = …; modeļa χ²(*df*) = …, *p* = … |
+| [Loģistiskā regresija](logistic-regression.md) | notikums un katra atsauces kategorija; OR = …, 95% TI […; …], *p* = …; modeļa χ²(*df*) = …, *p* = … |
 | [ANCOVA](ancova.md) | koriģētie vidējie; *F*(*df*1; *df*2) = …, *p* = …, daļējais η² = … |
 | [Mediācija](mediation.md) | netiešais efekts …, 95% butstrapa TI […; …], izlašu skaits; *a*, *b* un *c*′ |
 | [Moderācija](moderation.md) | mijiedarbība *b* = …, 95% TI […; …], *p* = …; vienkāršie slīpumi |

@@ -15,6 +15,7 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Vai divas grupas atšķiras? | Ordināls | Dažādi cilvēki | Manna–Vitnija *U* |
 | Vai 3–8 grupas atšķiras? | Kvantitatīvs | Dažādi cilvēki | Velča ANOVA |
 | Vai 3–8 grupas atšķiras? | Ordināls | Dažādi cilvēki | Kraskela–Volisa tests |
+| Vai nozīme ir diviem grupu mainīgajiem un kopā? | Kvantitatīvs | Dažādi cilvēki | [Divfaktoru ANOVA](two-way-anova.md) |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, divreiz | Pāru *t* tests |
 | Vai cilvēki mainījās? | Ordināls | Tie paši cilvēki, divreiz | Vilkoksona zīmju rangu tests |
 | Vai cilvēki mainījās? | Kvantitatīvs | Tie paši cilvēki, 3–8 reizes | Atkārtotu mērījumu ANOVA |
@@ -27,7 +28,7 @@ Līdz metodei noved trīs fakti: jūsu jautājums, rezultāta mainīgā mērīju
 | Vai divās grupās daļa atšķiras? | Divas kategorijas | Dažādi cilvēki | [Divas daļas](proportions.md) |
 | Vai grupas izvēlas citas atbildes? | Vairākas atbildes cilvēkam | Dažādi cilvēki | [Vairākas atbildes](several-answers.md) |
 | Kas prognozē daudzumu? | Kvantitatīvs | Dažādi cilvēki | Lineārā regresija |
-| Kas prognozē “jā” vai “nē”? | Kodēts 0/1 | Dažādi cilvēki | Loģistiskā regresija |
+| Kas prognozē “jā” vai “nē”? | Divas kategorijas | Dažādi cilvēki | [Loģistiskā regresija](logistic-regression.md) |
 
 Zināma vērtība ir tā, kas nāk no ārpuses, nevis no jūsu datiem: norma, agrāka aptauja, skalas vidus. Programma to prasa un nekad pati nepiedāvā.
 

@@ -41,6 +41,7 @@ SCENARIOS = (
     "requirements", "requirements-documents", "requirements-conflicts", "requirements-report",
     "requirements-applied", "requirements-list",
     "known-value", "expected-shares", "control-variables", "changed-share",
+    "reference-categories", "logistic-model", "two-way",
     "planner", "planner-detect", "planner-width", "planner-project",
 )
 
@@ -271,7 +272,8 @@ async def apply(app, name: str) -> None:
         if name == "data-export":
             app.pages["data"]._set_view("data-view-export")
         return
-    if name in {"known-value", "expected-shares", "control-variables", "changed-share"}:
+    if name in {"known-value", "expected-shares", "control-variables", "changed-share",
+                "reference-categories", "logistic-model", "two-way"}:
         await essential(app, name)
         return
     if name in {"data", "guided", "results", "catalog", "form", "reports", "results-checks"}:
@@ -551,14 +553,26 @@ async def essential(app, name: str) -> None:
         "control-variables": ("relate", {"x": "exam_2", "y": ["exam_1", "sleep_hours"],
                                          "controls": ["study_hours"]}, {}),
         "changed-share": ("change", {"measures": ["works", "passed_first_try"]}, {"category": "1"}),
+        # The models with categories (docs D55C): a choice still open, and a result.
+        "reference-categories": ("predict", {"outcome": "passed_first_try", "predictors": [
+            "study_hours", "faculty", "course_format"]}, {
+                "event": "1", "references": json.dumps({"faculty": "Business"}), "compare": "faculty"}),
+        "logistic-model": ("predict", {"outcome": "passed_first_try", "predictors": [
+            "study_hours", "faculty", "course_format"]}, {
+                "event": "1", "references": json.dumps({"faculty": "Business", "course_format": "on site"}),
+                "compare": "faculty", "weights": "equal"}),
+        "two-way": ("compare", {"outcome": ["exam_2"], "group": "faculty", "second": "course_format"},
+                    {"squares": "III", "compare": "simple", "focus": "course_format"}),
     }[name]
     page._set_goal(goal)
     page.selection, page.typed = selection, typed
     app.navigate("analyze")
-    if name != "changed-share":
-        return
-    page._confirm("same_people", True)
-    await page._run_guided()
+    given = {"changed-share": ("same_people",), "logistic-model": ("planned", "model"),
+             "two-way": ("independent", "assumptions")}.get(name, ())
+    for key in given:
+        page._confirm(key, True)
+    if given:
+        await page._run_guided()
 
 
 def serve(scenario: str, port: int, language: str, theme: str) -> None:

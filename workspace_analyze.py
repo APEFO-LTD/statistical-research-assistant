@@ -29,7 +29,8 @@ import workspace_handbook
 import workspace_tokens as tk
 from workspace_methods import (
     ANSWERS_SET, FAMILIES, GOAL_ROLES, GOALS, ITEMS_NOT_TOTALS, METHODS, RoleProblems, advise,
-    asked_answers, confirmation_scope, default_options, method_confirmations, option_problems,
+    asked_answers, confirmation_scope, default_options, kept_answers, method_confirmations,
+    option_problems,
     relevant_options, required_confirmations, run_method, settle_confirmations, settled_options,
     shaped, total_score_problem, unchosen_options,
 )
@@ -122,6 +123,8 @@ def selection_from_run(goal: str, method: str, roles: dict | None) -> dict | Non
             return {"outcome": _names(r.get("outcomes")), "group": r.get("group")}
         if method in ("groups", "omnibus", "two_proportions"):
             return {"outcome": _names(r.get("outcome")), "group": r.get("group")}
+        if method == "factorial":
+            return {"outcome": _names(r.get("outcome")), "group": r.get("a"), "second": r.get("b")}
         if method == "chi":
             return {"outcome": _names(r.get("b")), "group": r.get("a")}
         if method == "ancova":
@@ -144,6 +147,11 @@ def selection_from_run(goal: str, method: str, roles: dict | None) -> dict | Non
         if method == "ancova":
             return {"outcome": r.get("outcome"),
                     "predictors": [*_names(r.get("group")), *_names(r.get("covariates"))]}
+        if method in ("linear_model", "logistic_model"):
+            return {"outcome": r.get("outcome"),
+                    "predictors": [*_names(r.get("predictors")), *_names(r.get("factors"))]}
+        if method == "factorial":
+            return {"outcome": r.get("outcome"), "predictors": [*_names(r.get("a")), *_names(r.get("b"))]}
     if goal in ("scale", "structure") and r.get("items"):
         return {"items": _names(r.get("items"))}
     if goal == "describe" and method in ("descriptive", "explore"):
@@ -223,6 +231,7 @@ class AnalyzePage:
         # docs D55: what the guided question asks beside the variables (the
         # reference value, the category that is counted), and the fields for it.
         self.typed: dict[str, str] = {}
+        self.typed_for: dict = {}          # the roles of the method they were asked for
         self.asked = OptionFields(app, "guided", self._guided_now, self.typed_answer)
         self.fields = OptionFields(app, "form", self._form_now, self._form_answer)
 
@@ -305,7 +314,7 @@ class AnalyzePage:
         effective = {**default_options(spec), **options}
         lines = [ui.t("block.choose_option", option=ui.t(o.prompt) if o.prompt
                       else engine_label(ui.language, o.label))
-                 for o in unchosen_options(spec, effective)]
+                 for o in unchosen_options(spec, effective, roles)]
         lines += [problem_text(ui, name, {k: engine_label(ui.language, v) if k == "option" else v
                                           for k, v in params.items()})
                   for name, params in option_problems(spec, roles, effective, self.app.session)]
@@ -529,8 +538,15 @@ class AnalyzePage:
 
     def _chosen_anew(self) -> None:
         """Other variables: another method may fit, and a reference value or a
-        category typed for the former ones says nothing about these (D55)."""
-        self.override, self.typed = None, {}
+        category typed for the former ones says nothing about these (D55). What
+        names a category of a variable that is still there stays, so that one
+        more predictor does not undo the choices for the others (D55C)."""
+        typed, self.override, self.typed = self.typed, None, {}
+        chosen = self._chosen(advise(self.goal, self.selection, self.app.session)) if typed else None
+        if chosen:
+            spec = METHODS[chosen[0]]
+            still = kept_answers(spec, typed, self.typed_for, chosen[2])
+            self.typed = {o.key: still[o.key] for o in spec.options if o.of and still.get(o.key)}
         self.app.render()
 
     def _toggle(self, role: str, name: str, value: bool):
@@ -1061,6 +1077,7 @@ class AnalyzePage:
             if key == "design.groups_found":
                 controls.append(wc.chip(ui, ui.t(key, **params), "info", icon=ft.Icons.GROUPS))
         if chosen:
+            self.typed_for = chosen[2]
             asked = [o for o in relevant_options(METHODS[chosen[0]], chosen[2], chosen[1]) if o.asked]
             if asked:
                 controls += [wc.section_label(ui, ui.t("form.compared")),
@@ -1283,7 +1300,7 @@ class AnalyzePage:
 
     async def _execute(self, key: str, roles: dict, options: dict, confirms: dict, *,
                        scopes: dict | None = None):
-        app, options = self.app, settled_options(METHODS[key], options)
+        app, options = self.app, settled_options(METHODS[key], options, roles)
         self.running, self.message = True, None
         app.render()
         # A result belongs to the data and project it was calculated on.
@@ -1628,12 +1645,15 @@ class AnalyzePage:
         return " · ".join(shown)
 
     def _form_pick(self, role, value):
-        self.form_roles[role] = value or None
-        self.form_confirms.pop(ITEMS_NOT_TOTALS.key, None)   # given for other columns
-        self.app.render()
+        self._form_change(role, value or None)
 
     def _form_set(self, role, names):
-        self.form_roles[role] = list(names)
+        self._form_change(role, list(names))
+
+    def _form_change(self, role, value):
+        before, self.form_roles = self.form_roles, {**self.form_roles, role: value}
+        self.form_options = kept_answers(METHODS[self.method], self.form_options, before,
+                                         self.form_roles)
         self.form_confirms.pop(ITEMS_NOT_TOTALS.key, None)   # given for other columns
         self.app.render()
 
@@ -1643,9 +1663,7 @@ class AnalyzePage:
             chosen.append(name)
         if not value and name in chosen:
             chosen.remove(name)
-        self.form_roles[role] = chosen
-        self.form_confirms.pop(ITEMS_NOT_TOTALS.key, None)   # given for other columns
-        self.app.render()
+        self._form_change(role, chosen)
 
     def _form_confirm(self, key, value):
         confirmation = next((c for c in method_confirmations(METHODS[self.method])

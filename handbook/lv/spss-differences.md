@@ -1,6 +1,6 @@
 ---
 title: Kāpēc skaitlis var atšķirties no SPSS
-summary: Četrpadsmit vietas, kur pareizas programmas dod dažādus skaitļus, un ar kuru SPSS rindu salīdzināt.
+summary: Sešpadsmit vietas, kur pareizas programmas dod dažādus skaitļus, un ar kuru SPSS rindu salīdzināt.
 keywords: SPSS atšķirība, cits rezultāts, nesakrīt, kvartiles, procentiles, equal variances not assumed, Bonferroni, eksakts, asimptotisks, SPSS difference
 ---
 Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīgas definīcijas vai noklusējumus. Labā kolonna balstās uz SPSS dokumentāciju [@spssdocs]. Salīdziniet vienādu ar vienādu:
@@ -12,9 +12,11 @@ Divas pareizas programmas var rādīt dažādus skaitļus, jo lieto atšķirīga
 | Hedžesa *g* | Izplatīts korekcijas tuvinājums | *Hedges’ correction*; trešais cipars aiz komata var atšķirties |
 | Manna–Vitnija *U* | Pirmās grupas *U* | SPSS rāda mazāko no divām vērtībām; *p* ir tāda pati |
 | Kraskela–Volisa pāri | Danna tests ar Holma korekciju | SPSS koriģē pēc Bonferroni, tāpēc tās koriģētā *p* ir tikpat liela vai lielāka |
+| Divi grupu mainīgie | II vai III tipu izvēlaties jūs | *Univariate* lieto III tipu, ja vien to nemaina sadaļā *Model* |
 | Atkārtoti mērījumi | Grīnhausa–Geisera korekcija | Rinda *Greenhouse-Geisser* |
 | Spīrmena ρ | *p* ar permutācijām līdz 500 gadījumiem | SPSS lieto tuvinājumu; to piedāvā arī *Korelācijas: viens mainīgais ar vairākiem* |
 | 2 × 2 tabula | Pīrsona χ² bez korekcijas | *Pearson Chi-Square*, nevis *Continuity Correction* |
+| Loģistiskā regresija ar kategorijām | Atsauces kategoriju nosaucat jūs | *Categorical* ņem pēdējo, ja vien to nemaina; ar citu atsauci atšķiras izredžu attiecības, bet ne modelis |
 | Maknemara tests | *p* no binomiālā sadalījuma jebkuram izmaiņu skaitam | *2 Related Samples* to lieto tikai tad, ja mainījās mazāk nekā 25 cilvēki; šeit var izvēlēties χ² |
 | Viena vai divas procentu vērtības | Vilsona un Ņūkomba intervāls | *Proportions* piedāvā vairākus: izvēlieties *Wilson Score* un *Newcombe* |
 | Kvartiles | Lineāra interpolācija (7. tips) [@hyndman1996] | SPSS lieto citu definīciju; mazās izlasēs atšķirība ir redzama |

@@ -50,9 +50,10 @@ The pairwise comparisons after ANOVA are the exception: the intervals of Tukey a
 | McDonald’s ω | Bootstrap |
 | Regression coefficients | From the *t* distribution |
 | Odds ratios | Wald |
+| Adjusted percentages of a logistic model | Wald on the log odds, turned back into percentages |
 | Indirect effects | Bootstrap, 5,000 samples |
 | Hedges’ *g*, Cohen’s *d*, *d*z | The non-central *t* distribution, turned round |
-| η² of the classical ANOVA | The non-central *F* distribution [@steiger2004] |
+| η² of the classical ANOVA, partial η² of the two-way ANOVA | The non-central *F* distribution [@steiger2004] |
 | Cramér’s *V*, Cohen’s *w* | The non-central χ² distribution; large samples |
 | Rank-biserial *r*, two groups | The variance of DeLong [@delong1988] on a logit scale |
 | Rank-biserial *r*, pairs or one sample | Jackknife: one pair left out at a time |

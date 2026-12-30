@@ -36,6 +36,7 @@ from __future__ import annotations
 from functools import lru_cache
 
 import essential_phrases
+import model_phrases
 
 # Sentences, titles, table heads and names of estimates: English → (LV, RU).
 SENTENCES: dict[str, tuple[str, str]] = {
@@ -3596,6 +3597,8 @@ CELLS: dict[str, tuple[str, str]] = {
     "“{name:own}”": ("“{name}”", "«{name}»"),         # a category in the table of McNemar (D55)
 }
 
+CELLS |= model_phrases.CELLS
+
 # Why a cell holds no number (never read in the first column, where "Not
 # applicable" is an answer in the researcher's data).
 STATUS: dict[str, tuple[str, str]] = {
@@ -3838,7 +3841,8 @@ def sentences() -> dict[str, tuple[str, str]]:
                 METHOD_TEXT[section][language][name] for language in _LANGUAGES[1:])
     # Who is counted: the rows of its table, and the same words as estimates.
     # The essential methods first: what stands in both is said as here (docs D55).
-    return {**found, **COLUMNS["Respondents"], **essential_phrases.sentences(), **SENTENCES}
+    return {**found, **COLUMNS["Respondents"], **essential_phrases.sentences(),
+            **model_phrases.sentences(), **SENTENCES}
 
 
 def engine_sentences() -> tuple:
@@ -3857,7 +3861,7 @@ def columns() -> dict[str, dict[str, tuple[str, str, str]]]:
     from process_text import TEXT
 
     found = {column: {word: (word, *translations) for word, translations in words.items()}
-             for column, words in (COLUMNS | essential_phrases.COLUMNS).items()}
+             for column, words in (COLUMNS | essential_phrases.COLUMNS | model_phrases.COLUMNS).items()}
     where = {}
     for key in _WHERE:
         texts = tuple(TEXT[language][key] for language in _LANGUAGES)
@@ -3885,5 +3889,5 @@ def words() -> dict[str, tuple[tuple[str, str, str], ...]]:
 
 # Words of two and more letters that are the same in all three languages.
 SYMBOLS = frozenset(
-    "AIC AUC ANCOVA ANOVA APA BH EFA GG HC HSD IQR KMO MSA Mdn ML OLS OR PC PCA PROCESS ROC SciPy "
-    "SD SE SMD VIF df dz log ns nan inf".split())
+    "AIC AUC ANCOVA ANOVA APA BH EFA GG GVIF HC HSD II III IQR KMO MSA Mdn ML OLS OR PC PCA PROCESS "
+    "ROC SciPy SD SE SMD VIF df dz log ns nan inf".split())

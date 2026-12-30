@@ -15,6 +15,7 @@ Three facts lead to the method: your question, the measurement level of the outc
 | Do two groups differ? | Ordinal | Different people | Mann–Whitney *U* |
 | Do 3–8 groups differ? | Quantitative | Different people | Welch’s ANOVA |
 | Do 3–8 groups differ? | Ordinal | Different people | Kruskal–Wallis |
+| Do two grouping variables matter, and together? | Quantitative | Different people | [Two-way ANOVA](two-way-anova.md) |
 | Did people change? | Quantitative | Same people, twice | Paired *t* test |
 | Did people change? | Ordinal | Same people, twice | Wilcoxon signed-rank |
 | Did people change? | Quantitative | Same people, 3–8 times | Repeated-measures ANOVA |
@@ -27,7 +28,7 @@ Three facts lead to the method: your question, the measurement level of the outc
 | Do two groups differ in a share? | Two categories | Different people | [Two proportions](proportions.md) |
 | Do groups choose other answers? | Several answers per person | Different people | [Several answers](several-answers.md) |
 | What predicts an amount? | Quantitative | Different people | Linear regression |
-| What predicts yes or no? | Coded 0/1 | Different people | Logistic regression |
+| What predicts yes or no? | Two categories | Different people | [Logistic regression](logistic-regression.md) |
 
 A known value is one that comes from outside your data: a norm, an earlier survey, the middle of the scale. The program asks for it and never proposes one.
 

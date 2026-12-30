@@ -13,6 +13,8 @@ Kopējais tests jautā vienu: vai grupas vispār atšķiras? Pāru salīdzināju
 
 Kāpēc ne vairākus *t* testus? Katram ir savs kļūdainas atradnes risks, un varbūtība iegūt vismaz vienu aug līdz ar testu skaitu; skat. [Daudzi testi uzreiz](multiple-tests.md).
 
+Ja grupas veido divi mainīgie, piemēram, fakultāte un kursa forma, salīdziniet tos vienā analīzē: [Divi grupu mainīgie uzreiz](two-way-anova.md).
+
 > [!NOTE]
 > Šī programma neveic ANOVA, ja kādā grupā ir mazāk par piecām vērtībām. Tās vietā tā piedāvā Kraskela–Volisa testu ar permutāciju *p*. Tā ir programmas robeža, nevis padoms: maza grupa nav iemesls izvēlēties rangus, un ar tik maz vērtībām neviens tests daudz neparādīs. Apsveriet, vai šādu grupu neaprakstīt bez testa.
 

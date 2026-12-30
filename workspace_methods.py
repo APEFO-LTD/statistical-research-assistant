@@ -61,17 +61,23 @@ class Option:
     # typed (``between``: its limits, themselves out of it); "category" is one
     # of the categories of the variables in the roles ``of``; "expected" says
     # what is expected of each of them, as JSON
-    # (``categorical_tests.read_expected``). An answer is kept as a text.
+    # (``categorical_tests.read_expected``); "references" names one category of
+    # each of those variables, as JSON {variable: code}; "variable" is one of
+    # the variables themselves. An answer is kept as a text.
     kind: str = "choice"
     of: tuple[str, ...] = ()
     between: tuple[float, float] | None = None
     # A role or an option without which there is nothing to choose here: how to
-    # adjust a single test, or the side of a test without a reference value.
-    needs: str = ""
+    # adjust a single test, or the side of a test without a reference value. Of
+    # a role of several variables more than one is needed; "option=value" needs
+    # that value; "averaged" a category variable that is averaged over
+    # (docs D55C); of several needs, each.
+    needs: str | tuple[str, ...] = ()
     # Part of the question itself: asked in the guided steps too, and not
     # folded away with the options of the method.
     asked: bool = False
     hint: str = ""                 # text key: what the answer means
+    present: bool = False          # "category": only one that is in the data
 
 
 @dataclass(frozen=True)
@@ -121,6 +127,16 @@ SIDES = (("two-sided", "Two-sided: different"), ("greater", "One-sided: greater"
 ORDERED = ("ordinal", "scale")
 CATEGORICAL = ("nominal", "ordinal")
 ANY = ("nominal", "ordinal", "scale")
+
+
+def averaging_option(needs) -> Option:
+    """How the categories of the other variables count in an adjusted mean or
+    percentage: asked for where there is something to average (docs D55C)."""
+    return Option("weights", "How the other categories are averaged",
+                  (("equal", "Every combination counts the same"),
+                   ("proportional", "As often as they occur in the data")), "", required=True,
+                  needs=needs, prompt="option.weights", asked=True, hint="option.weights.hint")
+
 
 INDEPENDENT = Confirmation(
     "independent", "I confirm that the two groups contain independent observations",
@@ -343,6 +359,27 @@ def _run_logistic(df, roles, options, confirms, session):
                              confirms.get("model", False))
 
 
+def _run_logistic_model(df, roles, options, confirms, session):
+    _require("logistic_model", options, confirms)
+    factors = list(roles.get("factors") or [])
+    product = tuple(name for name in (roles.get("product_a"), roles.get("product_b")) if name)
+    return runs.run_logistic_model(
+        df, roles["outcome"], options["event"], predictors=list(roles.get("predictors") or []),
+        factors=factors, references=read_references(options["references"]), product=product or None,
+        compare=options["compare"] or None, weights=options["weights"], adjust=options["adjust"],
+        labels={name: _labels(session, name) for name in (roles["outcome"], *factors)},
+        confirmed=True)
+
+
+def _run_factorial(df, roles, options, confirms, session):
+    _require("factorial", options, confirms)
+    names = (roles["a"], roles["b"])
+    return runs.run_factorial(
+        df, roles["outcome"], *names, squares=options["squares"], compare=options["compare"],
+        focus=options["focus"] or None, weights=options["weights"], adjust=options["adjust"],
+        labels={name: _labels(session, name) for name in names}, confirmed=True)
+
+
 def _run_ancova(df, roles, options, confirms, session):
     return runs.run_ancova(df, roles["outcome"], roles["group"],
                            list(roles.get("covariates") or []), options["mode"],
@@ -465,35 +502,85 @@ def linear_problems(roles: dict, session) -> list[tuple[str, dict]]:
     return problems
 
 
-def unchosen_options(spec: "MethodSpec", options: dict) -> tuple[Option, ...]:
-    """Options without a default that the researcher has not chosen yet."""
-    return tuple(o for o in spec.options if o.required and o.kind == "choice"
+def category_problems(spec: "MethodSpec", roles: dict, session) -> list[tuple[str, dict]]:
+    """How many categories the variables of a model with categories may have
+    (docs D55C)."""
+    if spec.key == "logistic_model":
+        name = roles.get("outcome")
+        count = len(session.group_labels(name)) if name in session.variables else 2
+        return [] if count == 2 else [("block.two_categories", {"name": name, "count": count})]
+    found = [(name, len(session.group_labels(name))) for name in (roles.get("a"), roles.get("b"))
+             if name in session.variables]
+    return [("block.group_count_factorial", {"name": name, "count": count}) for name, count in found
+            if not 2 <= count <= 6]
+
+
+def read_references(text) -> dict[str, str]:
+    """{variable: code} as an option of the kind "references" keeps it."""
+    import json
+
+    try:
+        found = json.loads(text) if text else {}
+    except (TypeError, ValueError):
+        return {}
+    return {str(k): str(v) for k, v in found.items() if v not in (None, "")} \
+        if isinstance(found, dict) else {}
+
+
+def unchosen_options(spec: "MethodSpec", options: dict, roles: dict | None = None
+                     ) -> tuple[Option, ...]:
+    """Options without a default that the researcher has not chosen yet, where
+    there is something to choose for these variables."""
+    return tuple(o for o in relevant_options(spec, roles or {}, options)
+                 if o.required and o.kind == "choice"
                  and str((options or {}).get(o.key, o.default) or "") not in
                  {k for k, _ in o.choices})
+
+
+def needs_of(option: Option) -> tuple[str, ...]:
+    return (option.needs,) if isinstance(option.needs, str) else tuple(option.needs)
 
 
 def relevant_options(spec: "MethodSpec", roles: dict, options: dict) -> tuple[Option, ...]:
     """The options that change anything for these variables and choices: one
     that ``needs`` another is left out while that has no value (or "none"),
-    and one that needs several variables while there is one."""
-    values = {**default_options(spec), **(options or {})}
+    one that needs several variables while there is one, and one about the
+    variables of a role while there are none."""
+    roles, values = roles or {}, {**default_options(spec), **(options or {})}
     several = {role.key for role in spec.roles if role.multiple}
 
-    def counts(option: Option) -> bool:
-        if not option.needs:
-            return True
-        if option.needs in several:
-            return len(_names((roles or {}).get(option.needs))) > 1
-        value = (roles or {}).get(option.needs) or values.get(option.needs)
-        return bool(str(value or "").strip()) and value != "none"
+    def averaged() -> bool:
+        """A category variable is left that is neither compared nor, through
+        the product, the one within whose categories the others are."""
+        focus, product = values.get("compare"), {roles.get("product_a"), roles.get("product_b")}
+        return any(name != focus and not {name, focus} <= product
+                   for name in _names(roles.get("factors")))
 
-    return tuple(option for option in spec.options if counts(option))
+    def met(need: str) -> bool:
+        key, _, wanted = need.partition("=")
+        if need == "averaged":
+            return averaged()
+        if key in several:
+            return len(_names(roles.get(key))) > 1
+        value = str(roles.get(key) or values.get(key) or "").strip()
+        return value == wanted if wanted else value not in ("", "none")
+
+    return tuple(option for option in spec.options if all(map(met, needs_of(option))) and (
+        option.kind not in ("references", "variable") or
+        any(_names(roles.get(role)) for role in option.of)))
 
 
-def settled_options(spec: "MethodSpec", options: dict | None) -> dict:
+def settled_options(spec: "MethodSpec", options: dict | None, roles: dict | None = None) -> dict:
     """The options with what was typed in one notation, 3,5 as 3.5: so they
-    are kept with a result, and so confirmations compare them (docs D55)."""
+    are kept with a result, and so confirmations compare them (docs D55). With
+    ``roles``, what has no effect for these variables is not kept: a reference
+    category of a variable that left the model, or how to average when there is
+    nothing to average (D55C)."""
     out = dict(options or {})
+    if roles is not None:
+        counted = relevant_options(spec, roles, out)
+        out |= {o.key: "" for o in spec.options if o not in counted and out.get(o.key) and (
+            o.kind in ("references", "variable") or o.required and not o.default)}
     for option in spec.options:
         value = str(out.get(option.key) or "").strip()
         if option.kind == "number" and value:
@@ -505,6 +592,14 @@ def settled_options(spec: "MethodSpec", options: dict | None) -> dict:
             from categorical_tests import settled_expected
 
             out[option.key] = settled_expected(value)
+        elif option.kind == "references" and value:
+            import json
+
+            kept = read_references(value)
+            if roles is not None:
+                there = {name for role in option.of for name in _names(roles.get(role))}
+                kept = {name: code for name, code in kept.items() if name in there}
+            out[option.key] = json.dumps(dict(sorted(kept.items())), ensure_ascii=False)
     return out
 
 
@@ -526,13 +621,16 @@ def side_names(spec: "MethodSpec", roles: dict, session) -> dict[str, str]:
 def option_categories(option: Option, roles: dict, session) -> dict[str, str]:
     """{code: name} of the categories that an option of the kind "category" or
     "expected" is about: those in the data and those with a label that nobody
-    has, but not the codes of a missing answer."""
+    has, but not the codes of a missing answer. For the kind "variable": the
+    variables."""
     import pandas as pd
 
     from categorical_tests import categories
 
     names = [name for role in option.of for name in _names((roles or {}).get(role))
              if session.has_data and name in session.df.columns]
+    if option.kind == "variable":
+        return {name: name for name in names}
     if not names:
         return {}
     labels: dict[str, str] = {}
@@ -542,7 +640,34 @@ def option_categories(option: Option, roles: dict, session) -> dict[str, str]:
         labels |= {code: text for code, text in info.value_labels
                    if code not in gone and code not in labels}
     column = pd.concat([session.df[name].astype(object) for name in names], ignore_index=True)
-    return categories(column, labels, also=tuple(labels))
+    return categories(column, labels, also=() if option.present else tuple(labels))
+
+
+def reference_categories(option: Option, roles: dict, session) -> dict[str, dict[str, str]]:
+    """{variable: {code: name}} of the categories in the data, for an option of
+    the kind "references" (docs D55C)."""
+    from response_sets import group_labels
+
+    return {name: group_labels(session.df[name], session.variables[name].value_label_map)
+            for role in option.of for name in _names((roles or {}).get(role))
+            if session.has_data and name in session.df.columns}
+
+
+def kept_answers(spec: "MethodSpec", options: dict | None, before: dict | None,
+                 now: dict | None) -> dict:
+    """``options`` after the variables of the method changed from ``before`` to
+    ``now``, without the answers about a variable that is no longer there: a
+    category belongs to its variable, so the "1" of one is not the "1" of
+    another (docs D55C). A reference category names its variable itself."""
+    out = dict(options or {})
+    for option in spec.options:
+        was, there = ([name for role in option.of for name in _names((roles or {}).get(role))]
+                      for roles in (before, now))
+        gone = was != there if option.kind in ("category", "expected") else \
+            option.kind == "variable" and out.get(option.key) not in there
+        if gone:
+            out.pop(option.key, None)
+    return out
 
 
 def asked_answers(method: str, options: dict | None) -> dict:
@@ -585,6 +710,14 @@ def option_problems(spec: "MethodSpec", roles: dict, options: dict, session
             problem = _expected_problem(value, roles[option.of[0]], known, session)
             if problem:
                 problems.append(problem)
+        elif option.kind == "references":
+            chosen = read_references(value)
+            problems += [("block.reference", {"name": variable})
+                         for variable, known in reference_categories(option, roles, session).items()
+                         if chosen.get(variable) not in known]
+        elif option.kind == "variable" and (value or option.required):
+            if value not in option_categories(option, roles, session):
+                problems.append(("block.choose_option", {"option": name}))
     return problems
 
 
@@ -945,6 +1078,72 @@ METHODS: dict[str, MethodSpec] = {spec.key: spec for spec in (
             "I confirmed independent observations, outcome coding, quantitative "
             "predictors and logit-linearity assumptions"),),
         runner=_run_logistic),
+    # docs D55C: categories enter a model only against a reference category that
+    # the researcher names, and means are averaged only as the researcher says.
+    MethodSpec(
+        "logistic_model", "logistic_model", "models",
+        "Logistic regression with categorical predictors",
+        "An outcome with two categories explained by quantitative and categorical predictors: odds "
+        "ratios against reference categories that you choose, an optional product term and adjusted "
+        "percentages.",
+        (Role("outcome", "role.outcome", CATEGORICAL),
+         Role("predictors", "role.quantitative_predictors", ("scale",), multiple=True,
+              optional=True, maximum=10),
+         Role("factors", "role.categorical_predictors", CATEGORICAL, multiple=True, optional=True,
+              maximum=5),
+         Role("product_a", "role.product_a", ANY, optional=True, refers=True),
+         Role("product_b", "role.product_b", ANY, optional=True, refers=True)),
+        options=(Option("event", "Event: the category that is explained", (), "", required=True,
+                        kind="category", of=("outcome",), prompt="option.event", asked=True,
+                        hint="option.event.hint", present=True),
+                 Option("references", "Reference categories", (), "", required=True,
+                        kind="references", of=("factors",), prompt="option.references", asked=True,
+                        hint="option.references.hint"),
+                 Option("compare", "Adjusted percentages of (optional)", (), "", kind="variable",
+                        of=("factors",), prompt="option.adjusted_of", asked=True,
+                        hint="option.adjusted_of.hint"),
+                 averaging_option(("compare", "averaged")),
+                 Option("adjust", "Multiple-comparison adjustment",
+                        (*ADJUSTMENTS, ("none", "None (raw p only)")), "holm", needs="compare")),
+        confirmations=(
+            Confirmation("planned",
+                         "I chose the event, the reference categories and the predictors from theory or "
+                         "the research plan, not by their p-values", kind="design",
+                         about=("outcome", "predictors", "factors"), options=("event", "references")),
+            Confirmation("model",
+                         "I reviewed the independence of the observations, outliers and whether each "
+                         "quantitative predictor changes the log odds along a straight line")),
+        runner=_run_logistic_model),
+    MethodSpec(
+        "factorial", "factorial", "differences", "Two grouping variables (two-way ANOVA)",
+        "A quantitative outcome by two grouping variables and their interaction, with the sums of "
+        "squares that you choose, estimated means and their differences.",
+        (Role("outcome", "role.outcome", ("scale",)), Role("a", "role.group_first", CATEGORICAL),
+         Role("b", "role.group_second", CATEGORICAL)),
+        options=(Option("squares", "Sums of squares",
+                        (("II", "Type II: each variable after the other, without the interaction"),
+                         ("III", "Type III: with the interaction, every combination alike")), "",
+                        required=True, prompt="option.squares", asked=True,
+                        hint="option.squares.hint"),
+                 Option("compare", "Comparison of means",
+                        (("none", "No comparison of means"),
+                         ("marginal", "Averaged over the other variable"),
+                         ("simple", "Within each category of the other variable")), "none",
+                        asked=True),
+                 Option("focus", "Whose categories are compared", (), "", required=True,
+                        kind="variable", of=("a", "b"), needs="compare", prompt="option.focus",
+                        asked=True),
+                 averaging_option("compare=marginal"),
+                 Option("adjust", "Multiple-comparison adjustment",
+                        (*ADJUSTMENTS, ("none", "None (raw p only)")), "holm", needs="compare")),
+        confirmations=(
+            Confirmation("independent",
+                         "Every person is in one combination of the two variables, and the observations "
+                         "are independent", kind="design", about=("a", "b")),
+            Confirmation("assumptions",
+                         "I reviewed the distributions, the spreads and the outliers in the "
+                         "combinations")),
+        runner=_run_factorial),
     MethodSpec(
         "ancova", "ancova", "models", "ANCOVA / general linear model",
         "Group differences adjusted for quantitative covariates (or group × covariate GLM).",
@@ -1086,7 +1285,7 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
         if ANSWERS_SET in (options or {}):
             scope["definition"] = str(options[ANSWERS_SET])     # its answers and codes too (D42)
         if confirmation.options:        # a reference value is confirmed as it stands (D55)
-            settled = settled_options(METHODS[method], options)
+            settled = settled_options(METHODS[method], options, roles)
             scope["options"] = {key: str(settled.get(key) or "") for key in confirmation.options}
         if confirmation.applies_to:
             # Review integration F1: a design confirmation of one option
@@ -1097,7 +1296,7 @@ def confirmation_scope(confirmation: Confirmation, method: str, roles: dict, opt
                                       & set(confirmation.applies_to))
         return scope
     effective = settled_options(METHODS[method],
-                                {**default_options(METHODS[method]), **(options or {})})
+                                {**default_options(METHODS[method]), **(options or {})}, roles)
     variables = {role: sorted(_names(value)) for role, value in sorted((roles or {}).items())
                  if _names(value)}
     names = sorted({name for value in variables.values() for name in value})
@@ -1196,8 +1395,10 @@ def role_problems(spec: MethodSpec, roles: dict, session) -> list[tuple[str, dic
             info = session.variables.get(name)
             if info is not None and info.confirmed == "nominal" and not info.binary:
                 problems.append(("block.control_nominal", {"name": name}))
-    if spec.key == "linear_model":
+    if spec.key in ("linear_model", "logistic_model"):
         problems += linear_problems(roles, session)
+    if spec.key in ("logistic_model", "factorial") and session.has_data:
+        problems += category_problems(spec, roles, session)
     return problems
 
 
@@ -1260,9 +1461,9 @@ def run_method(key: str, session, roles: dict, options: dict, confirms: dict):
     if not session.has_data:
         raise ValueError("Open a dataset first.")
     problems = role_problems(spec, roles, session)
-    effective = settled_options(spec, {**default_options(spec), **options})
+    effective = settled_options(spec, {**default_options(spec), **options}, roles)
     problems += [("block.choose_option", {"option": option.prompt or option.label})
-                 for option in unchosen_options(spec, effective)]
+                 for option in unchosen_options(spec, effective, roles)]
     if not problems:
         problems += option_problems(spec, roles, effective, session)
     if problems:
@@ -1278,6 +1479,8 @@ GOAL_ROLES: dict[str, tuple[Role, ...]] = {
     # Optional covariates turn the comparison into ANCOVA (adjusted means).
     "compare": (Role("outcome", "role.outcomes", ANY, multiple=True),
                 Role("group", "role.group", CATEGORICAL),
+                # A second one makes it a two-way ANOVA (docs D55C).
+                Role("second", "role.group_second_optional", CATEGORICAL, optional=True),
                 Role("covariates", "role.adjust_for", ("scale",), multiple=True, optional=True,
                      maximum=3)),
     # Two categories asked twice are a change too: McNemar's test (docs D55).
@@ -1442,6 +1645,8 @@ def _compare(sel, session, level):
     count = len(labels)
     if level(group) == "scale":
         return Advice(blockers=(("block.group_quantitative", {"name": group}),))
+    if sel.get("second"):
+        return _compare_two_ways(outcomes, group, sel["second"], _names(sel.get("covariates")), level)
     if len(outcomes) > 1:
         return _compare_many(outcomes, group, labels, sel, session, level)
     outcome = outcomes[0]
@@ -1489,6 +1694,25 @@ def _compare(sel, session, level):
                       Alternative("omnibus", {"method": "kruskal"}, "alt.kruskal")),
         design_checks=("independent", "assumptions"))
 
+
+
+def _compare_two_ways(outcomes, group, second, covariates, level) -> Advice:
+    """Two grouping variables in one analysis (docs D55C)."""
+    outcome, blockers = outcomes[0], []
+    if level(second) == "scale":
+        blockers.append(("block.group_quantitative", {"name": second}))
+    if len(outcomes) > 1:
+        blockers.append(("block.factorial_one_outcome", {}))
+    elif level(outcome) != "scale":
+        blockers.append(("block.factorial_outcome", {"name": outcome,
+                                                     "level": f"level.{level(outcome)}"}))
+    if covariates:
+        blockers.append(("block.factorial_covariates", {}))
+    if blockers:
+        return Advice(blockers=tuple(blockers))
+    return Advice("factorial", {}, {"outcome": outcome, "a": group, "b": second},
+                  reasons=(("why.factorial", {"a": group, "b": second}),),
+                  design_checks=("independent", "assumptions"))
 
 
 def _compare_many(outcomes, group, labels, sel, session, level) -> Advice:
@@ -1694,12 +1918,18 @@ def _predict(sel, session, level):
     info = session.variables[outcome]
     quantitative = [p for p in predictors if level(p) == "scale"]
     categorical = [p for p in predictors if level(p) in CATEGORICAL]
-    if info.binary and level(outcome) == "nominal":
-        if categorical:
-            return Advice(blockers=(("block.categorical_predictors", {}),))
-        return Advice("logistic", {}, {"outcome": outcome, "predictors": quantitative},
-                      reasons=(("why.logistic", {"outcome": outcome}),),
-                      design_checks=("model",))
+    if level(outcome) == "nominal" and len(session.group_labels(outcome)) == 2:
+        roles = {"outcome": outcome, "predictors": quantitative, "factors": categorical}
+        if info.binary and not categorical and len(quantitative) <= 5:
+            return Advice("logistic", {}, {"outcome": outcome, "predictors": quantitative},
+                          reasons=(("why.logistic", {"outcome": outcome}),),
+                          alternatives=(Alternative("logistic_model", {}, "alt.logistic_model",
+                                                    roles),),
+                          design_checks=("model",))
+        # docs D55C: the event and every reference category are asked for.
+        return Advice("logistic_model", {}, roles,
+                      reasons=(("why.logistic_model", {"outcome": outcome}),),
+                      design_checks=("planned", "model"))
     if level(outcome) != "scale":
         return Advice(blockers=(("block.outcome_scale", {"name": outcome}),))
     if len(categorical) == 1 and quantitative and len(quantitative) <= 3:
@@ -1717,9 +1947,14 @@ def _predict(sel, session, level):
         # as dummy codes against a stated reference category.
         reasons = ((("why.linear_model", {"factors": ", ".join(categorical)}),)
                    if categorical else (("why.linear_model_many", {"count": len(quantitative)}),))
+        two = len(categorical) == 2 and not quantitative and all(
+            2 <= len(session.group_labels(name)) <= 6 for name in categorical)
         return Advice("linear_model", {"reference": "first"},
                       {"outcome": outcome, "predictors": quantitative, "factors": categorical},
-                      reasons=reasons, design_checks=("model",))
+                      reasons=reasons, design_checks=("model",), alternatives=(Alternative(
+                          "factorial", {}, "alt.factorial",
+                          {"outcome": outcome, "a": categorical[0], "b": categorical[1]}),)
+                      if two else ())
     return Advice("regression", {"hc3": "no"}, {"outcome": outcome, "predictors": quantitative},
                   reasons=(("why.regression", {"outcome": outcome}),),
                   alternatives=(Alternative("regression", {"hc3": "yes"}, "alt.hc3"),),

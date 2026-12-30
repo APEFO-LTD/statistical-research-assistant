@@ -13,7 +13,7 @@ keywords: Koena d, Hedžesa g, eta kvadrāts, daļējais eta kvadrāts, epsilon 
 | Kraskela–Volisa tests | η²H, programmā redzama kā *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): rangu dispersijas daļa starp grupām |
 | Pāru *t* tests | *d*z | Vidējā izmaiņa izmaiņu standartnovirzēs |
 | Vilkoksona tests | Pāru rangu biseriālais *r* | Pieaugumi pret kritumiem pēc rangiem |
-| Atkārtotu mērījumu ANOVA, ANCOVA | Daļējais η² | Daļa, kad pārējie avoti atņemti |
+| Divfaktoru un atkārtotu mērījumu ANOVA, ANCOVA | Daļējais η² | Daļa, kad pārējie avoti atņemti |
 | Frīdmana tests | Kendala *W* | Cilvēku vienprātība par secību, 0 līdz 1 |
 | Viena izlase, *t* tests | Koena *d* | Vidējā attālums no atsauces vērtības standartnovirzēs |
 | Korelācija, parciālā korelācija | *r*, ρ, τ | Koeficients pats ir efekta lielums |

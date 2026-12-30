@@ -51,6 +51,27 @@ JOBS = (
                                                       "alternative": "greater"}),
     ("mcnemar", {"before": "yes", "after": "later"}, {"category": "1", "test": "chi2"}),
     ("mcnemar", {"before": "yes", "after": "later"}, {"category": "1", "test": "corrected"}),
+    # docs D55C: every kind of product, and both ways to average.
+    ("logistic_model", {"outcome": "yes", "predictors": ["age", "score"], "factors": ["cond", "arm"]},
+     {"event": "1", "references": json.dumps({"cond": "=c", "arm": "1"}), "compare": "arm",
+      "weights": "equal"}),
+    ("logistic_model", {"outcome": "yes", "predictors": ["age"], "factors": ["cond", "arm"],
+                        "product_a": "arm", "product_b": "age"},
+     {"event": "0", "references": json.dumps({"cond": "a, b", "arm": "2"}), "compare": "arm",
+      "weights": "proportional", "adjust": "bh"}),
+    ("logistic_model", {"outcome": "later", "predictors": ["score"], "factors": ["cond", "arm"],
+                        "product_a": "cond", "product_b": "arm"},
+     {"event": "1", "references": json.dumps({"cond": "=c", "arm": "01"}), "compare": "cond",
+      "adjust": "none"}),
+    ("logistic_model", {"outcome": "later", "predictors": ["score", "age"],
+                        "product_a": "age", "product_b": "score"}, {"event": "1"}),
+    ("factorial", {"outcome": "score", "a": "arm", "b": "cond"}, {"squares": "II"}),
+    ("factorial", {"outcome": "score", "a": "arm", "b": "cond"},
+     {"squares": "III", "compare": "marginal", "focus": "arm", "weights": "proportional"}),
+    ("factorial", {"outcome": "score", "a": "arm", "b": "cond"},
+     {"squares": "III", "compare": "marginal", "focus": "cond", "weights": "equal", "adjust": "bh"}),
+    ("factorial", {"outcome": "score", "a": "arm", "b": "cond"},
+     {"squares": "II", "compare": "simple", "focus": "cond", "adjust": "bonferroni"}),
     ("goodness_of_fit", {"variable": "arm"}, {"expected": SHARES}),
     ("goodness_of_fit", {"variable": "yes"}, {"expected": EQUAL, "p_value": "monte_carlo"}),
     ("partial_correlation", {"x": "score", "ys": ["item", "=long"], "controls": ["age", "yes"]},
@@ -91,7 +112,7 @@ class ScriptTests(unittest.TestCase):
             session.confirm_level(name, level)
         for key, roles, options in JOBS:
             spec = METHODS[key]
-            chosen = settled_options(spec, {**default_options(spec), **options})
+            chosen = settled_options(spec, {**default_options(spec), **options}, roles)
             given = {c.key: True for c in required_confirmations(spec, chosen)}
             session.add_result(run_method(key, session, roles, chosen, given), method=key,
                                roles=roles, options=chosen, confirms=given)

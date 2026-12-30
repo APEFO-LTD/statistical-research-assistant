@@ -173,6 +173,26 @@ METHOD_PROFILES: dict[str, MethodProfile] = {
          "Inspect separation, influential cases and linearity in the logit",
          "Check calibration and external validation separately"),
         "Odds ratios are not risk ratios; in-sample ROC is not external validation."),
+    # docs D55C.
+    "logistic_model": MethodProfile(
+        "Model the odds of an event that the researcher named with quantitative and categorical "
+        "predictors, each category against a stated reference category.",
+        ("Check that the event is the intended category and that every reference category suits the "
+         "question",
+         "Inspect whether quantitative predictors change the log odds along straight lines, and "
+         "influential cases",
+         "Check the number of people in the smaller category of the outcome for each column, and the "
+         "overlap of the predictors (GVIF)"),
+        "Odds ratios are associations given the other predictors and no ratios of percentages; they do "
+        "not show a cause."),
+    "factorial": MethodProfile(
+        "Compare the means of a quantitative outcome across two grouping variables and their "
+        "interaction, with the sums of squares that the researcher chose.",
+        ("Check that every person is in one combination and that the observations are independent",
+         "Inspect the distributions, the spreads and the outliers in the combinations",
+         "Look at the interaction before writing about one variable alone"),
+        "Differences between groups that were not formed by chance can have other reasons than the "
+        "grouping variables."),
     "ancova": MethodProfile(
         "Estimate adjusted group contrasts at specified covariate values.",
         ("Review covariate measurement and group independence",

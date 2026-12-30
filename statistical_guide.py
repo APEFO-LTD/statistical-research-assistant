@@ -208,6 +208,16 @@ SOURCES = {
         "the art. *Psychological Methods*, *7*(2), 147–177.",
         "https://doi.org/10.1037/1082-989X.7.2.147",
     ),
+    "fox1992": Source(
+        "Fox, J., & Monette, G. (1992). Generalized collinearity diagnostics. *Journal of the "
+        "American Statistical Association*, *87*(417), 178–183.",
+        "https://doi.org/10.1080/01621459.1992.10475190",
+    ),
+    "langsrud2003": Source(
+        "Langsrud, Ø. (2003). ANOVA for unbalanced data: Use Type II instead of Type III sums of "
+        "squares. *Statistics and Computing*, *13*(2), 163–167.",
+        "https://doi.org/10.1023/A:1023260610025",
+    ),
     "searle1980": Source(
         "Searle, S. R., Speed, F. M., & Milliken, G. A. (1980). Population marginal means "
         "in the linear model: An alternative to least squares means. *The American "
@@ -505,6 +515,28 @@ TERMS = {
              "atbildes nav neatkarīgas.",
              "Исправляет χ², когда один человек может дать несколько ответов: "
              "такие ответы не независимы.", "bilder2004"),
+        Term("gvif", "GVIF", "Generalized variance inflation factor: how much "
+             "a predictor with one or several columns overlaps with the "
+             "others; 1 means not at all. GVIF^(1/(2·df)) is its value for "
+             "one column.",
+             "Vispārinātais dispersijas inflācijas faktors: cik daudz "
+             "prediktors ar vienu vai vairākām kolonnām pārklājas ar "
+             "pārējiem; 1 nozīmē, ka nemaz. GVIF^(1/(2·df)) ir tā vērtība "
+             "vienai kolonnai.",
+             "Обобщённый фактор инфляции дисперсии: насколько предиктор с "
+             "одним или несколькими столбцами перекрывается с остальными; "
+             "1 — совсем нет. GVIF^(1/(2·df)) — его значение для одного "
+             "столбца.", "fox1992"),
+        Term("squares", "Type II / Type III", "Two kinds of sums of squares of "
+             "an ANOVA with two variables. With unequal groups they answer "
+             "different questions: without the interaction (II), or with it "
+             "and every combination alike (III).",
+             "Divi kvadrātu summu veidi ANOVA ar diviem mainīgajiem. Ja "
+             "grupas ir nevienādas, tie atbild uz dažādiem jautājumiem: bez "
+             "mijiedarbības (II) vai ar to un visām kombinācijām vienādi (III).",
+             "Два вида сумм квадратов ANOVA с двумя переменными. При неравных "
+             "группах они отвечают на разные вопросы: без взаимодействия (II) "
+             "или с ним и всеми сочетаниями наравне (III).", "langsrud2003"),
         Term("adjusted", "Adjusted means", "Model-estimated group means at "
              "specified covariate values; not raw group means.",
              "Modeļa grupu vidējie pie noteiktām kovariātu vērtībām.",
@@ -540,6 +572,7 @@ NAMES: dict[str, tuple[str, str]] = {
     "or": ("Izredžu attiecība (OR)", "Отношение шансов (OR)"),
     "gg": ("Grīnhausa–Geisera ε", "ε Гринхауса–Гейссера"),
     "adjusted": ("Koriģētie vidējie", "Скорректированные средние"),
+    "squares": ("II tips / III tips", "Тип II / тип III"),
     "proportion": ("Daļa, %", "Доля, %"),
     "difference": ("Daļu starpība", "Разность долей"),
     "mcnemar": ("Maknemara tests", "Критерий Мак-Немара"),
@@ -572,6 +605,8 @@ SCREEN_TERMS = {
     "omnibus": ("f", "eta", "holm", "p"),
     "regression": ("b", "r2", "vif", "se", "ci"),
     "logistic": ("b", "or", "roc", "ci", "p"),
+    "logistic_model": ("b", "or", "gvif", "roc", "holm", "p", "ci"),
+    "factorial": ("f", "eta", "squares", "holm", "p", "ci"),
     "ancova": ("f", "eta", "adjusted", "p", "ci"),
     "repeated": ("f", "w", "gg", "eta", "holm"),
 }

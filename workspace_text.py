@@ -15,6 +15,7 @@ import re
 
 import app_identity as _identity
 from essential_text import LABELS as _ESSENTIAL_LABELS, TEXTS as _ESSENTIAL
+from model_text import LABELS as _MODEL_LABELS, TEXTS as _MODELS
 from planning_text import TEXTS as _PLANNING
 from requirement_text import TEXTS as _REQUIREMENTS
 
@@ -1025,9 +1026,9 @@ T: dict[str, tuple[str, str, str]] = {
     "step.method": ("Recommended method", "Ieteiktā metode", "Рекомендуемый метод"),
     "goal.compare": ("Compare groups", "Salīdzināt grupas", "Сравнить группы"),
     "goal.compare.body": (
-        "Test whether independent groups differ on an outcome, optionally adjusted for a baseline or other covariate (ANCOVA).",
-        "Pārbaudīt, vai neatkarīgas grupas atšķiras pēc rezultāta, pēc izvēles koriģējot pēc sākuma mērījuma vai cita kovariāta (ANCOVA).",
-        "Проверить, различаются ли независимые группы по показателю, при необходимости с поправкой на исходный уровень или другую ковариату (ANCOVA).",
+        "Test whether independent groups, formed by one or two variables, differ on an outcome, optionally adjusted for a baseline or other covariate (ANCOVA).",
+        "Pārbaudīt, vai neatkarīgas grupas, ko veido viens vai divi mainīgie, atšķiras pēc rezultāta, pēc izvēles koriģējot pēc sākuma mērījuma vai cita kovariāta (ANCOVA).",
+        "Проверить, различаются ли по показателю независимые группы, заданные одной или двумя переменными, при необходимости с поправкой на исходный уровень или другую ковариату (ANCOVA).",
     ),
     "goal.change": ("Compare repeated measurements", "Salīdzināt atkārtotus mērījumus",
                     "Сравнить повторные измерения"),
@@ -4048,7 +4049,7 @@ _SAI_TEXTS = {
 T.update(_SAI_TEXTS)       # applied again at the end of this module: the SAI texts win
 # app.long_name: what the program is, in the words of its website (D44).
 SAI_DRAFT_KEYS = (frozenset(_SAI_TEXTS) | {"app.long_name"} | frozenset(_REQUIREMENTS)
-                  | frozenset(_ESSENTIAL) | frozenset(_PLANNING))
+                  | frozenset(_ESSENTIAL) | frozenset(_PLANNING) | frozenset(_MODELS))
 
 
 # Guided advisor explanations (workspace_methods.advise).
@@ -4418,9 +4419,6 @@ T.update({
     "block.nominal_relation": ("A relationship with a nominal variable is a group comparison or a chi-square question.",
                                "Sakarība ar nominālu mainīgo ir grupu salīdzinājuma vai hī kvadrāta jautājums.",
                                "Связь с номинальной переменной — это вопрос сравнения групп или хи-квадрата."),
-    "block.categorical_predictors": ("Categorical predictors need dummy coding, which is not available yet (one group factor with covariates uses ANCOVA).",
-                                     "Kategoriāliem prognozētājiem vajag fiktīvo kodēšanu, kas vēl nav pieejama (viens grupu faktors ar kovariātiem izmanto ANCOVA).",
-                                     "Категориальным предикторам нужно фиктивное кодирование, которого пока нет (один групповой фактор с ковариатами — ANCOVA)."),
     "block.outcome_scale": ("{name} must be quantitative (or coded 0/1 for logistic regression).",
                             "{name} jābūt kvantitatīvam (vai kodētam 0/1 loģistiskajai regresijai).",
                             "{name} должна быть количественной (или 0/1 для логистической регрессии)."),
@@ -7569,7 +7567,9 @@ T.update(_REQUIREMENTS)
 # The essential methods (docs D55): tables of their own.
 T.update(_ESSENTIAL)
 T.update(_PLANNING)
+T.update(_MODELS)
 LABELS.update(_ESSENTIAL_LABELS)
+LABELS.update(_MODEL_LABELS)
 
 
 def _name_the_product(table: dict) -> None:

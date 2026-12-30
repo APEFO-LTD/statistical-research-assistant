@@ -22,6 +22,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 | Paired-Samples T Test | *Two paired measurements* |
 | One-Way ANOVA with post hoc tests | *Three or more groups* and its pairwise comparisons |
 | Univariate with a covariate | *ANCOVA* |
+| Univariate with two fixed factors | *Two grouping variables (two-way ANOVA)* |
 | Repeated Measures, one factor | *Three or more repeated measurements* |
 | Nonparametric: 2 Independent Samples | *Two independent groups*, Mann–Whitney *U* |
 | Nonparametric: K Independent Samples | *Three or more groups*, Kruskal–Wallis |
@@ -32,7 +33,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 | Correlate → Bivariate | *Correlation*, or a table of many correlations |
 | Correlate → Partial | *Partial correlation* |
 | Regression → Linear | *Linear regression*; with categories *Linear model with categorical covariates* |
-| Regression → Binary Logistic | *Binary logistic regression*, quantitative predictors |
+| Regression → Binary Logistic | *Binary logistic regression*; with categories *Logistic regression with categorical predictors* |
 | Dimension Reduction → Factor | *Exploratory factor / component analysis* |
 | Scale → Reliability Analysis | *Scale quality: α, ω and item diagnostics* |
 | PROCESS Models 1, 4, 7 and 14 | *Moderation*, *Mediation*, *Conditional process* |
@@ -41,7 +42,7 @@ The left column has the English menu commands of SPSS [@spssdocs].
 ## Not available here
 
 - Select Cases, Split File and Weight Cases: prepare the subset before you open the file.
-- Factorial ANOVA with several between-subjects factors, MANOVA, mixed designs and mixed models.
+- ANOVA with three or more factors, MANOVA, mixed designs and mixed models.
 - Tests of more than two categories in the same people, such as McNemar–Bowker and Cochran’s *Q*.
 - Ordinal and multinomial regression, survival analysis, cluster analysis.
 - Syntax and macros.

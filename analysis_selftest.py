@@ -126,6 +126,14 @@ def _essential(runs, regression, categorical):
             categorical(), "outcome", "Improved", reference=50, confirmed=True)),
         ("two_proportions", lambda: runs.run_two_proportions(
             categorical(), "group", "outcome", "Improved", confirmed=True)),
+        ("logistic_model", lambda: runs.run_logistic_model(
+            _sample("handbook_study.csv"), "passed_first_try", "1", predictors=["study_hours"],
+            factors=["faculty", "course_format"],
+            references={"faculty": "Business", "course_format": "on site"}, compare="faculty",
+            weights="equal", confirmed=True)),
+        ("factorial", lambda: runs.run_factorial(
+            _sample("handbook_study.csv"), "exam_2", "faculty", "course_format", squares="III",
+            compare="marginal", focus="faculty", weights="equal", confirmed=True)),
         ("goodness_of_fit", lambda: runs.run_goodness_of_fit(
             categorical(), "group", {"kind": "equal", "codes": sorted(set(categorical().group))},
             p_value="monte_carlo", confirmed=True)),

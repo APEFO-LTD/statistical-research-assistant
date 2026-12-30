@@ -277,13 +277,13 @@ class RouteMapTests(unittest.TestCase):
             for method in routes.SCREEN_METHODS[key]:
                 self.assertEqual(METHODS[method].section, key)
         # Stage 36 adds batch analyses, Stage 37 the linear model and the path
-        # models, D42 questions with several answers, D55 the essential methods;
-        # none has a classic screen.
+        # models, D42 questions with several answers, D55 the essential methods
+        # and the models with categories; none has a classic screen.
         self.assertEqual({m.section for m in METHODS.values()} - set(analysis),
                          {"batch_correlation", "batch_groups", "linear_model", "mediation",
                           "moderation", "conditional_process", "multiple_response",
                           "one_sample", "one_proportion", "goodness_of_fit", "two_proportions",
-                          "mcnemar", "partial_correlation"})
+                          "mcnemar", "partial_correlation", "logistic_model", "factorial"})
         self.assertLessEqual(set(analysis), {m.section for m in METHODS.values()})
 
 

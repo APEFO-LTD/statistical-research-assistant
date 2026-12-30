@@ -13,7 +13,7 @@ A *p*-value says whether an effect was noticed. An effect size says how big it i
 | Kruskal–Wallis | η²H, shown by the program as *Rank ε²* | (*H* − *k* + 1) / (*N* − *k*): share of the variance of the ranks between the groups |
 | Paired *t* test | *d*z | Mean change in standard deviations of the changes |
 | Wilcoxon | Matched-pairs rank-biserial *r* | Rises against falls, by rank |
-| Repeated-measures ANOVA, ANCOVA | Partial η² | Share after other sources are removed |
+| Two-way and repeated-measures ANOVA, ANCOVA | Partial η² | Share after other sources are removed |
 | Friedman | Kendall’s *W* | Agreement of the people about the order, 0 to 1 |
 | One sample, *t* test | Cohen’s *d* | Distance of the mean from the reference value in standard deviations |
 | Correlation, partial correlation | *r*, ρ, τ | The coefficient is the effect size |

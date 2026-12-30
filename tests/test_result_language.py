@@ -565,7 +565,7 @@ class EngineSourceTests(unittest.TestCase):
         logistic_charts omega_charts omnibus_charts paired_charts process_charts
         regression_charts reliability_charts repeated_charts
         effect_intervals one_sample categorical_tests partial_correlation response_tests
-        essential_charts
+        essential_charts model_design logistic_model factorial_anova model_charts
     """.split()
     # Where a text stands (a function, "=" and a name it is given to, "()" and
     # the call it is given to) and why no report has it.

@@ -205,6 +205,26 @@ METHOD_TEXT = {
       "limitation": "Отношение шансов — не отношение рисков; ROC на этой выборке — не внешняя валидация."
     }
   },
+  "logistic_model": {
+    "lv": {
+      "rationale": "Modelējiet pētnieka norādītā notikuma izredzes ar kvantitatīviem un kategoriāliem prediktoriem; katra kategorija tiek salīdzināta ar norādīto atsauces kategoriju.",
+      "limitation": "Izredžu attiecības ir saistības pie pārējiem prediktoriem, nevis procentu attiecības; tās neparāda cēloni."
+    },
+    "ru": {
+      "rationale": "Моделируйте шансы события, которое назвал исследователь, с количественными и категориальными предикторами; каждая категория сравнивается с указанной опорной.",
+      "limitation": "Отношения шансов — это связи при остальных предикторах, а не отношения процентов; причины они не показывают."
+    }
+  },
+  "factorial": {
+    "lv": {
+      "rationale": "Salīdziniet kvantitatīva rezultāta mainīgā vidējos pa diviem grupu mainīgajiem un to mijiedarbību ar pētnieka izvēlētajām kvadrātu summām.",
+      "limitation": "Ja grupas nav veidotas nejauši, to atšķirībām var būt citi iemesli nekā grupu mainīgie."
+    },
+    "ru": {
+      "rationale": "Сравните средние количественной зависимой переменной по двум группирующим переменным и их взаимодействию с суммами квадратов, которые выбрал исследователь.",
+      "limitation": "Если группы сформированы не случайно, у их различий могут быть другие причины, чем группирующие переменные."
+    }
+  },
   "ancova": {
     "lv": {
       "rationale": "Novērtējiet koriģētās grupu atšķirības pie norādītajām kovariātu vērtībām.",
@@ -268,6 +288,30 @@ METHOD_TEXT = {
 }
 
 ASSUMPTION_TEXT = {
+  "Check that the event is the intended category and that every reference category suits the question": {
+    "lv": "Pārbaudīt, vai notikums ir iecerētā kategorija un vai katra atsauces kategorija atbilst jautājumam",
+    "ru": "Проверить, что событие — та категория, что задумана, и что каждая опорная категория подходит к вопросу"
+  },
+  "Inspect whether quantitative predictors change the log odds along straight lines, and influential cases": {
+    "lv": "Aplūkot, vai kvantitatīvie prediktori izredžu logaritmu maina pa taisnēm, un ietekmīgos novērojumus",
+    "ru": "Изучить, меняют ли количественные предикторы логарифм шансов по прямой, и влиятельные наблюдения"
+  },
+  "Check the number of people in the smaller category of the outcome for each column, and the overlap of the predictors (GVIF)": {
+    "lv": "Pārbaudīt, cik cilvēku rezultāta mainīgā mazākajā kategorijā ir uz katru modeļa kolonnu, un prediktoru pārklāšanos (GVIF)",
+    "ru": "Проверить, сколько человек в меньшей категории зависимой переменной приходится на столбец модели, и перекрытие предикторов (GVIF)"
+  },
+  "Check that every person is in one combination and that the observations are independent": {
+    "lv": "Pārbaudīt, vai katrs cilvēks ir vienā kombinācijā un vai novērojumi ir neatkarīgi",
+    "ru": "Проверить, что каждый человек входит в одно сочетание и что наблюдения независимы"
+  },
+  "Inspect the distributions, the spreads and the outliers in the combinations": {
+    "lv": "Aplūkot sadalījumus, izkliedi un izlecošās vērtības kombinācijās",
+    "ru": "Изучить распределения, разброс и выбросы в сочетаниях"
+  },
+  "Look at the interaction before writing about one variable alone": {
+    "lv": "Aplūkot mijiedarbību, pirms rakstīt tikai par vienu mainīgo",
+    "ru": "Изучить взаимодействие, прежде чем писать только об одной переменной"
+  },
   "Confirm where the reference value comes from, and that it was chosen before the data were seen": {
     "lv": "Pārbaudīt, no kurienes nāk atsauces vērtība un vai tā izvēlēta, pirms redzēti dati",
     "ru": "Проверить, откуда взято опорное значение и что оно выбрано до просмотра данных"

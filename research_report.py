@@ -1074,7 +1074,7 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
     """The method and its options as the report writes them: the test, the
     number of tests and the correction of a batch (the engine's own values),
     then the other options, in the report's language."""
-    from workspace_methods import METHODS, relevant_options
+    from workspace_methods import METHODS, read_references, relevant_options
     from workspace_text import label
 
     from research_workflow import METHOD_ALIASES
@@ -1088,8 +1088,9 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
         parts.append(text(language, "calc.tests", count=tests))
     spec = METHODS.get(method)
     # An option without which another has no effect (docs D55): a role that is
-    # not known here counts as given, but for the adjustment of one test.
-    given = {r.key: [r.key] * (tests or 1) if r.multiple else r.key
+    # not known here counts as given, but for the adjustment of one test. An
+    # answer without an effect was not kept (workspace_methods.settled_options).
+    given = {r.key: [r.key] * ((tests or 1) if r.key == "ys" else 2) if r.multiple else r.key
              for r in (spec.roles if spec is not None else ())}
     for option in (relevant_options(spec, given, options) if spec is not None else ()):
         choices = dict(option.choices)
@@ -1103,9 +1104,15 @@ def calculation(language: str, method: str, options: dict | None, *, label_en: s
         elif option.kind == "expected":
             parts.append(f"{label(language, option.label)}: "
                          f"{_expected(language, options.get(option.key), numbers)}")
+        elif option.kind == "references":
+            named = read_references(options.get(option.key))
+            if named:
+                parts.append(f"{label(language, option.label)}: " + "; ".join(
+                    f"{name} = {code}" for name, code in named.items()))
         elif option.key not in _TITLE_OPTIONS and option.key in options:
             value = str(options[option.key])
-            if value and not (option.needs and value == "none"):       # nothing was compared
+            nothing = value == "none" and (option.needs or option.key == "compare")
+            if value and not nothing:                                  # nothing was compared
                 parts.append(f"{label(language, option.label)} = " + (
                     numbers(value) if option.kind == "number" else
                     label(language, choices.get(value, value))))
@@ -1742,7 +1749,7 @@ def result_info(entry, *, reviewed=frozenset(), note: str = "", task_title: str 
         rows=tuple(evidence.rows), dataset=entry.dataset, dataset_rows=entry.rows,
         dataset_sha=str(provenance.get("dataset_sha256") or ""), complete=complete,
         created=entry.created, task_id=entry.task_id, task_title=task_title,
-        stale=tuple(entry.stale_reasons or ()), note=note, options=dict(entry.options or {}),
+        stale=tuple(entry.stale_reasons or ()), note=note, options=_options(entry),
         run_id=entry.record_id or "", as_saved=getattr(run, "write", None) is None,
         triangle=rt.triangle(entry.method or "", run.tables or (),
                              getattr(run.result, "quantities", ())))
@@ -1771,6 +1778,17 @@ def _note_state(entry, task) -> str:
         return "written"
     skipped = ((getattr(task, "state", None) or {}).get("skipped") or ()) if task else ()
     return "skipped" if "interpretation" in skipped else "none"
+
+
+def _options(entry) -> dict:
+    """The options of a result as the report names them: how p was adjusted is
+    left out where there was one comparison, or none (docs D55C)."""
+    options = dict(entry.options or {})
+    if entry.method in ("logistic_model", "factorial"):
+        used = getattr(getattr(entry.run, "result", None), "inputs", None)
+        if isinstance(used, dict) and not used.get("adjust"):
+            options.pop("adjust", None)
+    return options
 
 
 def _family(entry) -> tuple[int | None, str]:
@@ -1876,7 +1894,7 @@ def hypothesis_evidence(session, project, entries=None) -> dict[str, HypothesisE
             tests, adjustment = _family(latest)
             reviewed, total = _assumptions(latest)
             analyses.append(AnalysisLine(
-                task.title, latest.method or "", dict(latest.options or {}),
+                task.title, latest.method or "", _options(latest),
                 method_label(latest.method or "", latest.options,
                              getattr(latest.run, "result", None)),
                 tests, adjustment, "stale" if latest.stale_reasons else "current",
@@ -1898,7 +1916,7 @@ def hypothesis_evidence(session, project, entries=None) -> dict[str, HypothesisE
             results.append(EvidenceResult(
                 entry.title, entry.dataset or "",
                 str((entry.provenance or {}).get("dataset_sha256") or ""), entry.method or "",
-                dict(entry.options or {}),
+                _options(entry),
                 method_label(entry.method or "", entry.options,
                              getattr(entry.run, "result", None)),
                 tests, adjustment, "stale" if entry.stale_reasons else "current",

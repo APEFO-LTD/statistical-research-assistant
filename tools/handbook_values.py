@@ -396,7 +396,53 @@ def compute() -> dict[str, list]:
     put("table.fewest", min(pairs_n), "n")
     put("table.most", max(pairs_n), "n")
     put("table.complete", len(four.dropna()), "n")
+    _models(put, df)
     return dict(sorted(out.items()))
+
+
+def _models(put, df) -> None:
+    """The models with categories of docs D55C on the Handbook study."""
+    import factorial_anova
+    import logistic_model
+
+    model = logistic_model.analyze(
+        df, "passed_first_try", "1", predictors=["study_hours"], factors=["faculty", "course_format"],
+        references={"faculty": "Business", "course_format": "on site"}, compare="faculty",
+        weights="equal", confirmed=True).quantity
+    put("logcat.n", model("n").value, "n")
+    ratio = model("or:faculty = Engineering (vs Business)")
+    for name, value, kind in (("or", ratio.value, "f2"), ("low", ratio.ci_low, "f2"),
+                              ("high", ratio.ci_high, "f2"), ("p", ratio.p, "p")):
+        put(f"logcat.engineering_{name}", value, kind)
+    put("logcat.faculty_chi2", model("lr:faculty").value, "f2")
+    put("logcat.faculty_df", model("df:faculty").value, "n")
+    put("logcat.faculty_p", model("lr:faculty").p, "p")
+    put("logcat.hours_gvif", model("gvif:study_hours").value, "f2")
+    for name, label in (("Business", "business"), ("Engineering", "engineering"),
+                        ("Social sciences", "social")):
+        put(f"logcat.share_{label}", model(f"share:0:{name}").value, "f1")
+
+    def two_way(**changes):
+        return factorial_anova.analyze(df, "exam_2", "faculty", "course_format", squares="III",
+                                       focus="course_format", confirmed=True, **changes)
+
+    average, inside = two_way(compare="marginal", weights="equal"), two_way(compare="simple")
+    put("two.n", average.quantity("n").value, "n")
+    put("two.error", average.inputs["df_error"], "n")
+    for key, name in (("faculty", "faculty"), ("format", "course_format"),
+                      ("both", "faculty × course_format")):
+        f, eta = average.quantity(f"f:{name}"), average.quantity(f"eta:{name}")
+        put(f"two.{key}_f", f.value, "f2")
+        put(f"two.{key}_p", f.p, "p")
+        for part, value in (("eta", eta.value), ("low", eta.ci_low), ("high", eta.ci_high)):
+            put(f"two.{key}_{part}", value, "r2")
+    gap = average.quantity("pair:0:on site:online")
+    for part, value in (("gap", gap.value), ("gap_low", gap.ci_low), ("gap_high", gap.ci_high)):
+        put(f"two.{part}", value, "f2")
+    for place, label in enumerate(("business", "engineering", "social")):
+        one = inside.quantity(f"pair:{place}:on site:online")
+        put(f"two.{label}_gap", one.value, "f2")
+        put(f"two.{label}_p", one.p, "p")
 
 
 def _essential(put, workshop) -> None:

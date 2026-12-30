@@ -621,6 +621,42 @@ def run_partial_correlation(df: pd.DataFrame, x: str, others: list[str], control
                             adjust=adjust))
 
 
+def run_logistic_model(df: pd.DataFrame, outcome: str, event: str, *, predictors=(), factors=(),
+                       references: dict | None = None, product=None, compare: str | None = None,
+                       weights: str = "", adjust: str = "holm", labels: dict | None = None,
+                       confirmed: bool = False) -> AnalysisRun:
+    """Logistic regression with categorical predictors against reference
+    categories that the researcher names (docs D55C)."""
+    from logistic_model import analyze, sentences
+    from model_charts import make_logistic_model_chart
+
+    result = analyze(df, outcome, event, predictors=predictors, factors=factors,
+                     references=references, product=product, compare=compare, weights=weights,
+                     adjust=adjust, labels=labels, confirmed=confirmed)
+    png, draw = _drawn(make_logistic_model_chart, result)
+    return _written(partial(_structured, "logistic_model", result, sentences, draw, png,
+                            outcome=outcome, event=event, predictors=list(predictors),
+                            factors=list(factors), references=dict(result.inputs["references"]),
+                            product=list(product or ()), compare=compare or "", weights=weights,
+                            adjust=adjust))
+
+
+def run_factorial(df: pd.DataFrame, outcome: str, a: str, b: str, *, squares: str,
+                  compare: str = "none", focus: str | None = None, weights: str = "",
+                  adjust: str = "holm", labels: dict | None = None, confirmed: bool = False
+                  ) -> AnalysisRun:
+    """Two-way ANOVA with the sums of squares that the researcher chose (docs D55C)."""
+    from factorial_anova import analyze, sentences
+    from model_charts import make_factorial_chart
+
+    result = analyze(df, outcome, a, b, squares=squares, compare=compare, focus=focus,
+                     weights=weights, adjust=adjust, labels=labels, confirmed=confirmed)
+    png, draw = _drawn(make_factorial_chart, result)
+    return _written(partial(_structured, "factorial", result, sentences, draw, png, outcome=outcome,
+                            a=a, b=b, squares=squares, compare=compare, focus=focus or "",
+                            weights=weights, adjust=adjust))
+
+
 def run_multiple_response(df: pd.DataFrame, definition, *, base: str = "answered",
                           order: str = "listed", group: str | None = None,
                           labels: dict | None = None, confirmed: bool = False,

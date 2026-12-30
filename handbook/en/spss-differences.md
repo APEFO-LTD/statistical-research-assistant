@@ -1,6 +1,6 @@
 ---
 title: Why a number can differ from SPSS
-summary: Fourteen places where correct programs give different numbers, and which SPSS row to compare with.
+summary: Sixteen places where correct programs give different numbers, and which SPSS row to compare with.
 keywords: SPSS difference, different result, not the same, mismatch, quartiles, percentiles, equal variances not assumed, Bonferroni, exact, asymptotic
 ---
 Two correct programs can print different numbers because they use different definitions or defaults. The right column follows the documentation of SPSS [@spssdocs]. Compare like with like:
@@ -12,9 +12,11 @@ Two correct programs can print different numbers because they use different defi
 | Hedges’ *g* | A common approximation of the correction | *Hedges’ correction*; the third decimal may differ |
 | Mann–Whitney *U* | *U* of the first group | SPSS shows the smaller of the two values; *p* is the same |
 | Kruskal–Wallis pairs | Dunn’s test with Holm | SPSS corrects by Bonferroni, so its adjusted *p* is equal or larger |
+| Two grouping variables | You choose Type II or Type III | *Univariate* takes Type III unless you change it under *Model* |
 | Repeated measures | Greenhouse–Geisser | The row *Greenhouse-Geisser* |
 | Spearman’s ρ | *p* by permutation, up to 500 cases | SPSS uses an approximation; *Correlations: one variable with several* offers it too |
 | 2 × 2 table | Pearson’s χ² without correction | *Pearson Chi-Square*, not *Continuity Correction* |
+| Logistic regression with categories | You name the reference category | *Categorical* takes the last one unless you change it; with another reference the odds ratios differ, the model does not |
 | McNemar’s test | *p* from the binomial distribution, for any number of changes | *2 Related Samples* uses it only when fewer than 25 people changed; you can choose χ² here |
 | One or two percentages | Wilson’s and Newcombe’s intervals | *Proportions* offers several: choose *Wilson Score* and *Newcombe* |
 | Quartiles | Linear interpolation (type 7) [@hyndman1996] | SPSS uses another definition; small samples differ visibly |

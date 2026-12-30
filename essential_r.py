@@ -9,6 +9,8 @@ package, such as the interval of an effect size, is not in the script.
 
 from __future__ import annotations
 
+from model_r import factorial, logistic_model
+
 SIDES = {"two-sided": "two.sided", "greater": "greater", "less": "less"}
 
 
@@ -24,7 +26,8 @@ def script(method: str, roles: dict, options: dict, result, *, levels, string
     ``string``: a text as an R literal."""
     write = {"one_sample": _one_sample, "one_proportion": _one_proportion,
              "two_proportions": _two_proportions, "mcnemar": _mcnemar,
-             "goodness_of_fit": _goodness_of_fit, "partial_correlation": _partial}.get(method)
+             "goodness_of_fit": _goodness_of_fit, "partial_correlation": _partial,
+             "logistic_model": logistic_model, "factorial": factorial}.get(method)
     if write is None:
         return None
     names = {"num": lambda name: f"num({string(name)})", "txt": lambda name: f"txt({string(name)})",

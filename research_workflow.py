@@ -46,7 +46,7 @@ STEP_KEYS = ("hypothesis", "variables", "design", "method", "result", "checks",
 # "greater" means the same as in the plan can be told for all but the
 # comparison of two groups, whose order the plan does not know.
 OMNIBUS_METHODS = ("omnibus", "repeated", "goodness_of_fit")
-GROUP_METHODS = ("batch_groups", "chi")
+GROUP_METHODS = ("batch_groups", "chi", "factorial")
 SIDED_METHODS = ("one_sample", "one_proportion", "mcnemar", "two_proportions")
 FAMILY_METHODS = ("batch_correlation", "batch_groups", "partial_correlation")
 CORRELATION_METHODS = ("batch_correlation", "correlation", "partial_correlation")
@@ -994,7 +994,7 @@ def analysis_facts(task, session, *, selection: dict | None = None) -> AnalysisF
     if session.has_data:
         # Groups of a group variable, or the larger side of a contingency table.
         for role in GOAL_ROLES.get(task.goal, ()):
-            if role.key in ("group", "a", "b") and selection.get(role.key):
+            if role.key in ("group", "second", "a", "b") and selection.get(role.key):
                 groups = max(groups, len(session.group_labels(str(selection.get(role.key)))))
     results = tuple(result_facts(e) for e in session.task_results(task.id))
     family = _family_size(task.goal, selection) if method in FAMILY_METHODS else 1
@@ -1125,7 +1125,7 @@ def checks_before_run(session, project, hypothesis_id: str, *, task_id: str | No
     groups = 0
     if session.has_data:
         for role in GOAL_ROLES.get(goal, ()):
-            if role.key in ("group", "a", "b") and selection.get(role.key):
+            if role.key in ("group", "second", "a", "b") and selection.get(role.key):
                 groups = max(groups, len(session.group_labels(str(selection.get(role.key)))))
     family = _family_size(goal, selection) if method in FAMILY_METHODS else 1
     analysis = AnalysisFacts(task_id or "", "", goal, method, options, dict(selection), family,

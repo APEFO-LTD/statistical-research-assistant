@@ -35,7 +35,7 @@
   {"id": "analysis.batch", "area": "analysis", "title": "One variable with many, or groups on many outcomes, with a named correction", "status": "verified", "limits": "Up to 40 variables or outcomes.", "evidence": ["tests/test_stage36_engine.py", "tests/test_family_p_values.py", "journey:stage36-groups"]},
   {"id": "analysis.other_models", "area": "analysis", "title": "Bayesian models, structural equations, mixed models, survival, time series", "status": "planned", "limits": "Nothing of it is there. Recorded as later work without a date.", "evidence": ["ROADMAP.md"]},
 
-  {"id": "results.effects", "area": "results", "title": "Effect sizes with intervals", "status": "partial", "limits": "Eta squared of Welch's ANOVA, the rank-based effect of Kruskal–Wallis, partial eta squared and Kendall's W have no interval; the result says so.", "evidence": ["tests/test_effect_intervals.py", "docs/STATISTICAL_EXPANSION.md", "handbook/en/confidence-intervals.md"]},
+  {"id": "results.effects", "area": "results", "title": "Effect sizes with intervals", "status": "partial", "limits": "Eta squared of Welch's ANOVA, the rank-based effect of Kruskal–Wallis, partial eta squared of ANCOVA and of repeated measurements and Kendall's W have no interval; the result says so.", "evidence": ["tests/test_effect_intervals.py", "docs/STATISTICAL_EXPANSION.md", "handbook/en/confidence-intervals.md"]},
   {"id": "results.checks", "area": "results", "title": "Checks and cautions beside a result until they are confirmed", "status": "verified", "limits": "", "evidence": ["tests/test_sai_phase3.py", "journey:confirmations"]},
   {"id": "results.interpretation", "area": "results", "title": "A cautious draft of the interpretation, made by fixed rules", "status": "implemented", "limits": "", "evidence": ["tests/test_interpretation_wizard.py"]},
   {"id": "results.charts", "area": "results", "title": "Chart Studio", "status": "verified", "limits": "", "evidence": ["tests/test_chart_studio.py", "journey:stage36-charts"]},
@@ -54,7 +54,7 @@
   {"id": "reproducibility.provenance", "area": "reproducibility", "title": "Provenance of every result", "status": "verified", "limits": "", "evidence": ["tests/test_workspace_provenance.py", "journey:stage36-report"]},
   {"id": "reproducibility.review", "area": "reproducibility", "title": "Supervisor review of a project package, read-only, with comments in a file", "status": "implemented", "limits": "", "evidence": ["tests/test_sai_review.py"]},
   {"id": "reproducibility.bundle", "area": "reproducibility", "title": "Data, codebook, results, seeds and versions in one ZIP file", "status": "verified", "limits": "", "evidence": ["tests/test_stage37_export.py", "journey:export-data"]},
-  {"id": "reproducibility.r", "area": "reproducibility", "title": "R code for a result", "status": "partial", "limits": "For Pearson's correlation, Welch's t test, one-way and Welch's ANOVA, linear regression, the one-sample tests, proportions, goodness of fit, McNemar's test and partial correlation.", "evidence": ["tests/test_stage37_export.py", "tests/test_essential_r.py", "docs/STAGE37_EXPORT.md"]},
+  {"id": "reproducibility.r", "area": "reproducibility", "title": "R code for a result", "status": "partial", "limits": "For Pearson's correlation, Welch's t test, one-way and Welch's ANOVA, linear regression, the one-sample tests, proportions, goodness of fit, McNemar's test, partial correlation, logistic regression with categories and two-way ANOVA.", "evidence": ["tests/test_stage37_export.py", "tests/test_essential_r.py", "docs/STAGE37_EXPORT.md"]},
 
   {"id": "program.handbook", "area": "program", "title": "Research Handbook in the program and as a PDF manual", "status": "implemented", "limits": "A methodologist has not reviewed the text. The Latvian and Russian texts are drafts.", "evidence": ["tests/test_research_handbook.py", "docs/HANDBOOK_CORRECTIONS.md"]},
   {"id": "program.languages", "area": "program", "title": "Interface in three languages, results included", "status": "partial", "limits": "Native speakers have not reviewed the Latvian and Russian texts.", "evidence": ["tests/test_result_screen.py", "tests/test_locale_audit.py", "journey:settings-language"]},
@@ -90,7 +90,9 @@
   "paired": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "repeated": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "regression": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
-  "logistic": {"status": "verified", "limits": "Predictors with two values are refused.", "evidence": ["tests/test_logistic.py"]},
+  "logistic": {"status": "verified", "limits": "Quantitative predictors and an outcome coded 0/1; categories have a method of their own.", "evidence": ["tests/test_logistic.py"]},
+  "logistic_model": {"status": "verified", "limits": "One product of two predictors. It stops when predictors split the outcomes completely; there is no penalized model.", "evidence": ["tests/test_logistic_model.py", "tests/test_essential_r.py", "docs/STATISTICAL_EXPANSION.md"]},
+  "factorial": {"status": "verified", "limits": "Two grouping variables with 2 to 6 categories and different people in every combination. No covariate and no repeated measurements.", "evidence": ["tests/test_factorial_anova.py", "tests/test_essential_r.py", "docs/STATISTICAL_EXPANSION.md"]},
   "ancova": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "batch_correlation": {"status": "verified", "evidence": ["tests/test_stage36_engine.py"]},
   "batch_groups": {"status": "verified", "evidence": ["tests/test_stage36_engine.py"]},

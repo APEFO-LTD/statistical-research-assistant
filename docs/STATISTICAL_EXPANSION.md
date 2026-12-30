@@ -9,7 +9,7 @@ the Research Handbook.
 |---|---|---|
 | D55A | Essential methods and reporting | implemented and compared with R; the owner's manual acceptance is open |
 | D55B | Research planning: sample size, power, sensitivity, precision | implemented and compared with R, published tables and simulated studies; the owner's manual acceptance is open |
-| D55C | Categorical predictors and selected models | see [below](#d55c-models) |
+| D55C | Categorical predictors in logistic regression; two-way ANOVA | implemented and compared with R; the owner's manual acceptance is open. What was left out is [named](#not-done-in-d55c) |
 
 "Compared" means a calculation by other software or from the definition, never
 a second call of the same function. **No statistician outside the project has
@@ -362,3 +362,130 @@ the outcomes that are no more likely than the observed one.
 | Figure | `planning_chart.py` |
 | Record, report, Word file | `planning_record.py`, section `sample_plan` of `research_report.py` |
 | Page | `workspace_planner.py` |
+
+## D55C: models
+
+| New analysis | Key | Module |
+|---|---|---|
+| Logistic regression with quantitative and categorical predictors, an optional product, adjusted percentages | `logistic_model` | `logistic_model.py`, `model_design.py` |
+| Two-way ANOVA: two grouping variables and their interaction | `factorial` | `factorial_anova.py`, `model_design.py` |
+
+The methods `logistic` (quantitative predictors, 0/1 outcome), `linear_model` and
+`ancova` are unchanged, and so is every result saved with them. For the same data
+`logistic` and `logistic_model` give the same model (a test compares them).
+
+### What the researcher decides
+
+None of these has a default, and the analysis does not run before they are
+given: the **event**, the **reference category** of each categorical predictor, the
+**type of the sums of squares**, whose means are compared, and how the other
+categories are **averaged**. An answer about a category belongs to its variable:
+when the variable is changed the answer is gone. All of them are saved with the
+result, written into the report and into the R code. There is no stepwise
+selection and no choice of predictors by *p*.
+
+### Definitions
+
+**Logistic model.** logit P(event) = *b*₀ + Σ *b* *x* + Σ 0/1 columns + one product,
+maximum likelihood by Newton's method on the complete rows.
+
+| | |
+|---|---|
+| Categories | 0/1 columns, one for each category but the reference; at most 12 categories in a variable and 24 columns in a model |
+| Product | the products of the columns of two named predictors: number × number, number × category or category × category |
+| Coefficients | *b*, its standard error, Wald's *z*; odds ratio with the interval of *b*, exponentiated |
+| Each predictor as a whole | likelihood ratio χ²: 2 (log *L* with it − log *L* without it). A predictor of the product is tested together with the product |
+| Overlap | GVIF and GVIF^(1/(2·*df*)) (Fox & Monette, 1992), from the covariances of the estimates |
+| Fit | likelihood ratio χ² against the model without predictors, McFadden's *R*², AUC in the same sample, AIC, the number of steps to convergence |
+| Adjusted percentages | of one categorical predictor: the log odds at the means of the quantitative predictors, other categories averaged *equally* or *as often as their combinations occur*, with Wald's interval, turned back into percentages. If the predictor is in the product: in each category of the other one, or at its mean and one *SD* below and above |
+| Comparisons | odds ratios between all pairs of categories; the *p*-values of the table are one family. A single comparison has its own *p* and no adjustment |
+
+**Two-way ANOVA.** A mean for every combination of two variables, least squares.
+
+| | |
+|---|---|
+| Type II | each variable after the other, without the interaction: *SS*(A \| B), *SS*(B \| A) |
+| Type III | each variable after the other and the interaction, with sum-to-zero columns, so that every combination counts the same |
+| Interaction | *SS*(AB \| A, B), the same in both |
+| *F* | against the mean square within the combinations of the full model, in both types |
+| Effect size | partial η² = *SS* / (*SS* + *SS* within), with the interval of λ / (λ + *N*) from the non-central *F* distribution; "—" when *F* is smaller than chance alone allows |
+| Estimated means | averaged over the other variable (*equally* or by *frequency*) or within its categories; *t* intervals from the mean square within |
+| Spreads | Levene's test with medians |
+
+Type I is not offered: its answer depends on the order in which the variables are
+typed.
+
+### Separation
+
+Before a logistic model is fitted, a linear programme looks for a combination *b* ≠ 0
+of the columns with *s* · *x*ᵀ*b* ≥ 0 for every person (*s* = 1 for the event, −1
+otherwise). If there is one, at least one odds ratio has no finite estimate
+(Konis, 2007), and the analysis **stops**, says whether the separation is complete or
+quasi-complete, and names the predictors. Software that does not look for it
+returns odds ratios like 10⁸ with intervals from 0 to infinity. A penalized model
+(Firth) would give an estimate and is not in the program.
+
+### What it refuses or says
+
+| | |
+|---|---|
+| The outcome has not exactly two categories; a grouping variable has not 2–6 | before the run, with the number found |
+| Separation; predictors that determine one another; no convergence in 100 steps | stops with the reason; no number |
+| Fewer than 10 people, or fewer than 5 for each column, in the rarer category of the outcome | stops |
+| Fewer than 10 for each column | the result with a warning |
+| A combination of the two variables with nobody in it, or with one person; no spread within the combinations | stops |
+| Nobody with complete data in the reference category | stops and asks for another one |
+| GVIF^(1/(2·*df*)) above √5 (a VIF of 5), categories with fewer than 5 people, a smallest combination of fewer than 5, combinations that differ more than twice in size, Levene's *p* < .05 | the result with a warning |
+
+### Independent references
+
+`tests/reference/d55c_reference.R` (R 4.3.3; `car` 3.1.2, `emmeans` 1.10.0) calculates on
+`examples/handbook_study.csv`, on R's own `warpbreaks` and on invented uneven data:
+
+| Part | Other software | Agreement |
+|---|---|---|
+| Coefficients, odds ratios, fit, for four models with each kind of product | `glm` | *b* 10⁻⁸; standard errors 10⁻⁶ (`glm` takes them from the step before its last) |
+| Likelihood ratio tests | deviances of nested `glm` | 10⁻⁷ |
+| GVIF | `car::vif` | 10⁻⁷ |
+| Adjusted percentages, comparisons, both ways to average, Holm | `emmeans` | 10⁻⁷ |
+| Separation | 78 small random tables: in 47 the coefficients of `glm` grow with every step | the same 47 |
+| Type II and Type III *F*, *p*, partial η² | `car::Anova` | 10⁻⁸ |
+| Interval of partial η² | inversion of `pf` | 10⁻⁷ |
+| Estimated means and differences | `emmeans` | 10⁻⁸ |
+| `warpbreaks` | the published table: *F* = 8.50, 3.77, 4.19 | the same |
+
+The R code for the researcher (`model_r.py`) is a third way: base R alone, without
+`car` and `emmeans`, compared with the engine to 10⁻⁹ in eight analyses
+(`tests/test_essential_r.py`). How often the intervals hold the true value is in
+`docs/measurements/d55/README.md`.
+
+**Known differences.** SPSS takes Type III and, for a categorical covariate of a
+logistic regression, the last category as the reference unless told otherwise.
+`effectsize` in R divides λ by λ + *df*₂ instead of λ + *N*, so its limits of partial η²
+are a little larger (in the Handbook's example .132 instead of .128).
+
+### Not done in D55C
+
+These were weighed and left out; nothing in the program offers them.
+
+| | Why |
+|---|---|
+| Three and more factors, covariates beside two grouping variables | the number of tests and of choices grows, and each needs its own safeguards; the linear model with categories covers a covariate without estimated means |
+| Repeated measurements with a grouping variable | needs a mixed model, which D55 excludes |
+| Estimated means and contrasts for the linear model and for ANCOVA with the new choices of averaging | would change the output of validated methods; a separate step |
+| Several products, products of three predictors | one named product can still be read |
+| Penalized (Firth) or exact logistic regression | no validated implementation here; the program stops and says so |
+| Ordinal and multinomial outcomes, robust standard errors for the logistic model | not validated |
+| A test that a predictor is linear in the log odds | none is trustworthy as an automatic rule; the researcher confirms the check |
+| Tukey's method for the pairs of a two-way table | Holm, Benjamini–Hochberg and Bonferroni are offered |
+
+### Where it is
+
+| | |
+|---|---|
+| Columns, reference categories, averaging | `model_design.py` |
+| Engine | `logistic_model.py`, `factorial_anova.py` |
+| Figures | `model_charts.py` |
+| Latvian and Russian | `model_text.py` (pages), `model_phrases.py` (sentences of the results) |
+| R code | `model_r.py` |
+| Fields for reference categories and variables | `workspace_options.py`, the kinds `references` and `variable` in `workspace_methods.py` |

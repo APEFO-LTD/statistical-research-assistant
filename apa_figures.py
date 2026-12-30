@@ -63,6 +63,10 @@ SECTION_NOTES = {
                        "diamonds are the expected percentages.",
     "partial_correlation": "Note. Correlations with control variables held constant. A partial "
                            "correlation does not show a cause.",
+    "logistic_model": "Note. Points are odds ratios with 95% intervals (Wald) on a logarithmic axis. "
+                      "The dashed line at 1 marks no association.",
+    "factorial": "Note. Points are the means of the combinations with individual 95% intervals, from "
+                 "the spread within all combinations together.",
     "reliability": "Note. Error bars apply only to the full-scale Cronbach alpha. "
                    "Item-deletion estimates have no displayed confidence intervals. "
                    "Reliability does not establish construct validity.",

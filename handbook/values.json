@@ -647,6 +647,54 @@
    1e-06,
    "p"
   ],
+  "logcat.engineering_high": [
+   2.036931,
+   "f2"
+  ],
+  "logcat.engineering_low": [
+   0.329437,
+   "f2"
+  ],
+  "logcat.engineering_or": [
+   0.819171,
+   "f2"
+  ],
+  "logcat.engineering_p": [
+   0.667795,
+   "p"
+  ],
+  "logcat.faculty_chi2": [
+   0.613468,
+   "f2"
+  ],
+  "logcat.faculty_df": [
+   2,
+   "n"
+  ],
+  "logcat.faculty_p": [
+   0.735846,
+   "p"
+  ],
+  "logcat.hours_gvif": [
+   1.180295,
+   "f2"
+  ],
+  "logcat.n": [
+   160,
+   "n"
+  ],
+  "logcat.share_business": [
+   64.677992,
+   "f1"
+  ],
+  "logcat.share_engineering": [
+   59.999688,
+   "f1"
+  ],
+  "logcat.share_social": [
+   68.039443,
+   "f1"
+  ],
   "logit.auc": [
    0.737281,
    "r2"
@@ -1510,6 +1558,110 @@
   "table.most": [
    160,
    "n"
+  ],
+  "two.both_eta": [
+   0.025055,
+   "r2"
+  ],
+  "two.both_f": [
+   1.927446,
+   "f2"
+  ],
+  "two.both_high": [
+   0.082591,
+   "r2"
+  ],
+  "two.both_low": [
+   0.0,
+   "r2"
+  ],
+  "two.both_p": [
+   0.149106,
+   "p"
+  ],
+  "two.business_gap": [
+   2.439683,
+   "f2"
+  ],
+  "two.business_p": [
+   0.808568,
+   "p"
+  ],
+  "two.engineering_gap": [
+   2.285484,
+   "f2"
+  ],
+  "two.engineering_p": [
+   0.808568,
+   "p"
+  ],
+  "two.error": [
+   150,
+   "n"
+  ],
+  "two.faculty_eta": [
+   0.043198,
+   "r2"
+  ],
+  "two.faculty_f": [
+   3.386105,
+   "f2"
+  ],
+  "two.faculty_high": [
+   0.111884,
+   "r2"
+  ],
+  "two.faculty_low": [
+   0.0,
+   "r2"
+  ],
+  "two.faculty_p": [
+   0.036447,
+   "p"
+  ],
+  "two.format_eta": [
+   0.049624,
+   "r2"
+  ],
+  "two.format_f": [
+   7.832268,
+   "f2"
+  ],
+  "two.format_high": [
+   0.127726,
+   "r2"
+  ],
+  "two.format_low": [
+   0.004141,
+   "r2"
+  ],
+  "two.format_p": [
+   0.005807,
+   "p"
+  ],
+  "two.gap": [
+   4.628883,
+   "f2"
+  ],
+  "two.gap_high": [
+   7.897007,
+   "f2"
+  ],
+  "two.gap_low": [
+   1.360759,
+   "f2"
+  ],
+  "two.n": [
+   156,
+   "n"
+  ],
+  "two.social_gap": [
+   9.161481,
+   "f2"
+  ],
+  "two.social_p": [
+   0.003846,
+   "p"
   ],
   "welch.df": [
    153.724719,

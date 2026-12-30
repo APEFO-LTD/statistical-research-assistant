@@ -42,6 +42,15 @@ def p_heads(procedure: str) -> tuple[str, ...]:
     return (UNADJUSTED, adjusted) if adjusted else (UNADJUSTED,)
 
 
+def family(pvalues, procedure: str) -> tuple[list[float], str, tuple[str, ...]]:
+    """(p after the adjustment, the procedure used, the heads of the p values)
+    of the comparisons of one table: a comparison on its own is no family, so
+    it has its own p and no adjustment (docs D55C)."""
+    if len(pvalues) < 2:
+        return list(pvalues), "", ("p",)
+    return list(adjust(pvalues, procedure).adjusted), procedure, p_heads(procedure)
+
+
 @dataclass(frozen=True)
 class Adjustment:
     procedure: str                 # key of PROCEDURES

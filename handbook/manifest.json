@@ -82,6 +82,7 @@
     "partial-correlation",
     "two-groups",
     "several-groups",
+    "two-way-anova",
     "paired-measurements",
     "change-of-share",
     "repeated-measures",
@@ -264,6 +265,9 @@
    "sample": "handbook_study.csv"
   },
   "several-groups": {
+   "sample": "handbook_study.csv"
+  },
+  "two-way-anova": {
    "sample": "handbook_study.csv"
   },
   "paired-measurements": {
@@ -498,7 +502,9 @@
   "two_proportions": "proportions",
   "goodness_of_fit": "goodness-of-fit",
   "mcnemar": "change-of-share",
-  "partial_correlation": "partial-correlation"
+  "partial_correlation": "partial-correlation",
+  "logistic_model": "logistic-regression",
+  "factorial": "two-way-anova"
  },
  "places": {
   "home": "study-path",

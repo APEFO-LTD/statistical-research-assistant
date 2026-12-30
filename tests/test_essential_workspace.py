@@ -356,8 +356,10 @@ class RegistryTests(unittest.TestCase):
             keys = {o.key for o in spec.options} | {r.key for r in spec.roles}
             for option in spec.options:
                 with self.subTest(spec.key, option=option.key):
-                    self.assertIn(option.kind, ("choice", "number", "category", "expected"))
-                    self.assertTrue(not option.needs or option.needs in keys)
+                    self.assertIn(option.kind, ("choice", "number", "category", "expected",
+                                                "references", "variable"))
+                    self.assertLessEqual({need.partition("=")[0] for need in wm.needs_of(option)},
+                                         keys | {"averaged"})
                     self.assertTrue(set(option.of) <= {r.key for r in spec.roles})
                     if option.kind == "choice":
                         self.assertTrue(option.choices)

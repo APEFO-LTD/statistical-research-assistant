@@ -22,6 +22,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 | Paired-Samples T Test | *Divi saistīti mērījumi* |
 | One-Way ANOVA ar post hoc testiem | *Trīs vai vairākas grupas* un tās pāru salīdzinājumi |
 | Univariate ar kovariātu | *ANCOVA* |
+| Univariate ar diviem fiksētiem faktoriem | *Divi grupu mainīgie (divfaktoru ANOVA)* |
 | Repeated Measures, viens faktors | *Trīs vai vairāki atkārtoti mērījumi* |
 | Nonparametric: 2 Independent Samples | *Divas neatkarīgas grupas*, Manna–Vitnija *U* |
 | Nonparametric: K Independent Samples | *Trīs vai vairākas grupas*, Kraskela–Volisa tests |
@@ -32,7 +33,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 | Correlate → Bivariate | *Korelācija* vai daudzu korelāciju tabula |
 | Correlate → Partial | *Parciālā korelācija* |
 | Regression → Linear | *Lineārā regresija*; ar kategorijām – *Lineārais modelis ar kategoriāliem kovariātiem* |
-| Regression → Binary Logistic | *Binārā loģistiskā regresija*, kvantitatīvi prediktori |
+| Regression → Binary Logistic | *Binārā loģistiskā regresija*; ar kategorijām – *Loģistiskā regresija ar kategoriāliem prediktoriem* |
 | Dimension Reduction → Factor | *Izpētošā faktoru / komponentu analīze* |
 | Scale → Reliability Analysis | *Skalas kvalitāte: α, ω un apgalvojumu diagnostika* |
 | PROCESS 1., 4., 7. un 14. modelis | *Moderācija*, *Mediācija*, *Nosacīts process* |
@@ -41,7 +42,7 @@ Kreisajā kolonnā ir SPSS angļu izvēlnes komandas [@spssdocs].
 ## Kas šeit nav pieejams
 
 - Select Cases, Split File un Weight Cases: apakškopu sagatavojiet pirms faila atvēršanas.
-- Daudzfaktoru ANOVA ar vairākiem starpgrupu faktoriem, MANOVA, jauktie plānojumi un jauktie modeļi.
+- ANOVA ar trim vai vairāk faktoriem, MANOVA, jauktie plānojumi un jauktie modeļi.
 - Testi vairāk nekā divām kategorijām tiem pašiem cilvēkiem, piemēram, McNemar–Bowker un Cochran *Q*.
 - Ordinālā un multinominālā regresija, izdzīvošanas analīze, klasteru analīze.
 - Sintakse un makro.

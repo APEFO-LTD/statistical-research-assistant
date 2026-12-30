@@ -1,10 +1,11 @@
 """The fields of what a method asks beside its variables (docs D55).
 
 The registry (``workspace_methods.Option``) says what kind of answer an option
-takes: one of its choices, a typed number, a category of the data, or what is
-expected of each category. The guided steps and the form of a method show the
-same fields; both keep the answers as texts, and what is wrong with an answer
-is said by ``workspace_methods.option_problems``, never decided here.
+takes: one of its choices, a typed number, a category of the data, what is
+expected of each category, a reference category for each variable, or one of
+the variables. The guided steps and the form of a method show the same fields;
+both keep the answers as texts, and what is wrong with an answer is said by
+``workspace_methods.option_problems``, never decided here.
 
 A typed answer is kept with every key. The page is drawn again only when what
 is typed becomes usable or stops being so, and when the field is left.
@@ -18,7 +19,9 @@ import flet as ft
 
 import workspace_components as wc
 import workspace_tokens as tk
-from workspace_methods import METHODS, option_categories, option_problems, side_names
+from workspace_methods import (
+    METHODS, option_categories, option_problems, read_references, reference_categories, side_names,
+)
 from workspace_text import label as engine_label
 
 WIDTH = 320
@@ -76,10 +79,14 @@ class OptionFields:
                 field.error = ui.t("options.not_usable")
         elif option.kind == "expected":
             return self._expected(option, name, data, value, roles)
+        elif option.kind == "references":
+            return self._references(option, name, data, value, roles)
         else:
             choices = [(k, engine_label(ui.language, v)) for k, v in option.choices] \
                 if option.kind == "choice" else \
                 list(option_categories(option, roles, self.app.session).items())
+            if option.kind == "variable" and not option.required:
+                choices.insert(0, ("", ui.t("role.none")))
             field = wc.dropdown(ui, name, choices, value if value in dict(choices) else None,
                                 on_select=lambda e: self._keep(option.key, e.control.value),
                                 width=WIDTH, data=data)
@@ -88,6 +95,32 @@ class OptionFields:
         words = side_names(METHODS[key], roles, self.app.session)
         return ft.Column([field, wc.caption(ui, ui.t(option.hint, **words), data=f"{data}-hint")],
                          spacing=tk.SPACE_1, tight=True, width=WIDTH)
+
+    # ---------------------------------------------------- reference categories
+    def _references(self, option, name: str, data: str, value, roles: dict) -> ft.Control:
+        """One category of each variable, with how many people it has."""
+        from response_sets import counted
+
+        ui, session = self.app.ui, self.app.session
+        chosen = read_references(value)
+
+        def pick(variable: str, code: str) -> None:
+            now = read_references(self.now()[2].get(option.key))
+            self._keep(option.key, json.dumps({**now, variable: code or ""}, ensure_ascii=False))
+
+        fields = []
+        for place, (variable, known) in enumerate(reference_categories(option, roles, session).items()):
+            people = counted(session.df[variable])
+            fields.append(wc.dropdown(
+                ui, ui.t("option.reference_of", name=variable),
+                [(code, ui.t("expected.row", name=text, n=people.get(code, 0)))
+                 for code, text in known.items()],
+                chosen.get(variable) if chosen.get(variable) in known else None,
+                on_select=lambda e, v=variable: pick(v, e.control.value), width=WIDTH,
+                data=f"{data}-{place}"))
+        return ft.Column([ft.Row(fields, wrap=True, spacing=tk.SPACE_4, run_spacing=tk.SPACE_3),
+                          wc.caption(ui, ui.t(option.hint), data=f"{data}-hint")],
+                         spacing=tk.SPACE_1, tight=True, data=f"{data}-block")
 
     # ----------------------------------------------- the expected distribution
     def _expected(self, option, name: str, data: str, value, roles: dict) -> ft.Control:

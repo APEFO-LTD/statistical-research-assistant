@@ -61,6 +61,7 @@ PATH = {"x": "study_hours", "y": "exam_2"}
 EQUAL_FACULTIES = '{"kind": "equal", "codes": ["Business", "Engineering", "Social sciences"]}'
 QUICK = {"resamples": "1000"}
 # One job for each method, and the variants whose texts differ.
+REFERENCES = '{"faculty": "Business", "course_format": "on site"}'
 JOBS = (
     ("descriptive", {"variable": "exam_1"}, {}), ("descriptive", {"variable": "faculty"}, {}),
     ("explore", {"variable": "exam_2", "group": "faculty"}, {}),
@@ -118,6 +119,17 @@ JOBS = (
      {"category": "1"}),
     ("mcnemar", {"before": "works", "after": "passed_first_try"},
      {"category": "1", "test": "corrected"}),
+    # docs D55C: the models with categories, in every situation of a comparison.
+    ("logistic_model", {"outcome": "passed_first_try", "predictors": ["study_hours"],
+                        "factors": ["faculty", "course_format"]},
+     {"event": "1", "references": REFERENCES, "compare": "faculty", "weights": "equal"}),
+    ("logistic_model", {"outcome": "passed_first_try", "predictors": ["study_hours", "sleep_hours"],
+                        "factors": ["faculty"], "product_a": "faculty", "product_b": "study_hours"},
+     {"event": "0", "references": REFERENCES, "compare": "faculty", "adjust": "none"}),
+    ("factorial", {"outcome": "exam_2", "a": "faculty", "b": "course_format"},
+     {"squares": "III", "compare": "marginal", "focus": "faculty", "weights": "proportional"}),
+    ("factorial", {"outcome": "exam_2", "a": "faculty", "b": "course_format"},
+     {"squares": "II", "compare": "simple", "focus": "course_format", "adjust": "bh"}),
     ("partial_correlation", {"x": "exam_2", "ys": ["stress"], "controls": ["study_hours"]},
      {"method": "pearson"}),
     ("partial_correlation", {"x": "exam_2", "ys": ["stress", "engagement"],

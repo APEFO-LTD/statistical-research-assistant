@@ -101,6 +101,10 @@ MATRIX = (
     ("expected_shares_lv", "expected-shares", 1280, 900, 1.25, "lv", "light"),
     ("control_variables", "control-variables", 1440, 1700, 1, "en", "light"),
     ("changed_share_result", "changed-share", 1440, 1500, 1, "en", "light"),
+    ("reference_categories", "reference-categories", 1440, 2900, 1, "en", "light"),
+    ("reference_categories_narrow_lv", "reference-categories", 640, 3900, 1, "lv", "light"),
+    ("logistic_model_dark_ru", "logistic-model", 1440, 2600, 1, "ru", "dark"),
+    ("two_way_result", "two-way", 1440, 2600, 1, "en", "light"),
     ("classic_home", "classic-home", 1440, 900, 1, "en", "light"),
     ("classic_groups", "classic-groups", 1440, 2200, 1, "en", "light"),
 )
