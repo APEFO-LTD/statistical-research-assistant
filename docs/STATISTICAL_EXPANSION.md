@@ -494,8 +494,8 @@ Since D55D every regression model (ordinary, hierarchical, linear with categorie
 logistic, path models, moderation, ANCOVA) looks at its columns before it calculates.
 In the order in which they were chosen, each column is compared with what the ones
 before it can say (QR decomposition of the columns scaled to length 1). If less than
-10⁻⁷ of its length is left, it holds nothing of its own, the analysis stops, and the
-predictors are named. It is the rule and the limit of R's `lm`, which leaves such a
+10⁻⁷ of its length is left, it holds nothing of its own: the analysis stops and names
+it. It is the rule and the limit of R's `lm`, which leaves such a
 column out and shows `NA` for it; here the researcher decides which one to leave out. Strong correlation that is not a copy is a warning (VIF), not a refusal.
 
 Before, the equations were solved whatever the columns were, and the answer consisted

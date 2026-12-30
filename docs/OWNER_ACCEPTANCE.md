@@ -60,7 +60,7 @@ What to look at with a critical eye: whether you always know which document a ru
 
 ## Statistics, the plan for the sample, and models with categories (D55)
 
-About an hour more, with the same installer. The data are invented: the two samples of the program (*Load sample data*) and the file `10_nobody_failed_in_one_course.csv` of the same folder. Confirm the levels of the variables as they are proposed. The numbers below were calculated outside the program too; *p* and the limits have to be the same to the last figure.
+About an hour more, with the same installer. The data are invented: the two samples of the program (*Load sample data*) and the files `10_nobody_failed_in_one_course.csv` and `11_a_copy_and_a_year.csv` of the same folder. Confirm the levels of the variables as they are proposed. The numbers below were calculated outside the program too; *p* and the limits have to be the same to the last figure.
 
 Before you give a value or a category, look at the page once: it names what is missing, and the analysis cannot be run. That is part of every scenario from 26 to 36.
 
@@ -81,5 +81,7 @@ Before you give a value or a category, look at the page once: it names what is m
 | **38. The report** | Add the results of 26, 29, 35 and 36 to the report, *Export Word report…*, open it in Word | Tables that can be edited; the figure of 35 has a dashed line at 1; the reference categories and the type of the sums of squares are in the method details. The numbers are those of the screen |
 | **39. A project from before** | Open a project that you made with an earlier preview | Every result has the numbers and the text it had, and none is marked as changed |
 | **40. Your language** | Switch to Latvian or Russian and look at 32, 35, 37 and the report again | No English sentence is left except what the data themselves contain |
+| **41. Two predictors that say the same** | Open `11_a_copy_and_a_year.csv`; `minutes` are the `hours` times 60. *Predict an outcome*: `score` by `hours` and `minutes`. Then `hours` alone | With both: no number at all, and the program names `minutes`. With `hours` alone: one hour more goes with 2.89 points more [2.63, 3.16]. Before D55D the first model gave numbers that meant nothing |
+| **42. A calendar year** | In the same file: `passed` by `year`, event yes | Odds ratio for one year more 1.32 [1.11, 1.58], *p* = .002. The constant has no odds ratio ("—"), because nobody lived in the year 0 of the data |
 
 What to look at with a critical eye: whether any sentence claims a cause, whether "not significant" is anywhere told as "no difference", and whether you always know which decision was yours.

@@ -114,7 +114,7 @@ Levels 1 to 7 need no service: the box listens on 127.0.0.1 inside the test. The
 
 ## 7. The gate before the first real participant
 
-All of these, in writing. Until then the program itself says that remote collection is for trying out with invented answers.
+All of these, in writing. Until then the program itself says that remote collection is for trying out with invented answers. For the form as a file alone, without any server, 4 and 5 and the phase D56D fall away; the others do not.
 
 1. D56B, D56C and D56D have met their criteria, and every threat that says *planned* says *covered* or is accepted by name.
 2. An independent person has reviewed the security of page, encryption, import and box; what they found is repaired or accepted.

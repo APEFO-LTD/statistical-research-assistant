@@ -1,6 +1,6 @@
 # Answers from people who do not have SAYVIQ (D56A)
 
-An assessment of architecture and feasibility, 2026-12-30. **Nothing of it is in the program, no service exists, and none is planned to go on the internet before the gates of section 7.** Threats, data protection, deletion and tests: `docs/REMOTE_COLLECTION_SECURITY.md`. What was tried: `docs/measurements/d56/README.md`.
+An assessment of architecture and feasibility, 2026-12-30. **Nothing of it is in the program, no service exists, and no real participant is asked before the gate in `docs/REMOTE_COLLECTION_SECURITY.md`, section 7.** Threats, data protection, deletion and tests are in that document too. What was tried: `docs/measurements/d56/README.md`.
 
 ## 1. The answer in short
 
@@ -90,7 +90,7 @@ Plain HTML controls, one screen for each page of the questionnaire, large target
 
 | Way | For | What may be promised | What may not |
 |---|---|---|---|
-| **Open link** | anybody who has it | "Your name is not asked for. The researcher does not get your address or the time of your answer." | "anonymous", when answers, small groups or free text can point to a person; one answer per person |
+| **Open link** | anybody who has it | "Your name is not asked for. The researcher gets the day of your answer, not the hour, and no address of your device." | "anonymous", when answers, small groups or free text can point to a person; one answer per person |
 | **Codes** | invited people; one answer each | the same, and that the list of codes and names, if there is one, is kept apart by the researcher | that it is anonymous: while somebody can join code and person, these are personal data |
 | **The same code again** | repeated measurements (before and after) | the same | the same |
 
@@ -114,7 +114,7 @@ The box takes sealed responses, up to a size and a number, while the collection 
 
 ### 5.8 Definitions, codes, scoring, provenance
 
-They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are the same as for answers given on that computer (compared cell by cell for 500 responses). New: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page.
+They are not transported at all: they are in the published version on the researcher's computer, and a response only fills its table. Names, codes, labels, "do not know", the columns of a question with several answers, scales and reversed items are made by the code that exists, as for answers given on that computer. What had to be shown is that the answers arrive as they were given: they did, for 500 responses. New: for every response the way it came (typed here, file, box), the collection, the day of the import and the version of the page.
 
 ### 5.9 Local only, or hosted
 
@@ -145,7 +145,7 @@ An own survey platform with accounts and dashboards; answers in readable form on
 ## 8. What only the owner can decide
 
 1. **Whether D56B begins.** It needs no service and no money. *Recommended.*
-2. **Whether the form as a file is offered to researchers** when D56B is ready, or stays a step on the way. *Recommended:* offered for desktop browsers, marked as experimental, after the owner has tried it on real phones and Windows.
+2. **Whether the form as a file becomes a way of its own for researchers,** or stays a step on the way. *Recommended:* yes, for desktop browsers and marked as experimental, after D56C and the part of the gate that concerns it (security and legal review, the owner's approval). Until then it is for trying out with invented answers.
 3. **Who runs a box first**: an institution (*recommended*), or the owner. Nothing in D56B to D56D depends on it.
 4. **Who advises on the law** before the first real participant: a data protection officer of a university, or a lawyer.
 

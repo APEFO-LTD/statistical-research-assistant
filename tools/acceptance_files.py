@@ -50,6 +50,19 @@ def _nobody_failed_in_one_course() -> bytes:
     return ("\n".join(rows) + "\n").encode()
 
 
+def _a_copy_and_a_year() -> bytes:
+    """80 invented people. The minutes are the hours times 60, so the two hold
+    the same thing; the year is a predictor whose zero is far from every person
+    (D55D)."""
+    rows = ["person,year,hours,minutes,score,passed"]
+    for k in range(80):
+        year, hours = 2015 + 3 * k % 10, 2 + 7 * k % 11
+        score = 40 + 3 * hours + 7 * k % 13
+        passed = (year - 2014) + 11 * k % 17 > 12
+        rows.append(f"P{k + 1:02d},{year},{hours},{60 * hours},{score},{'yes' if passed else 'no'}")
+    return ("\n".join(rows) + "\n").encode()
+
+
 FILES = {
     "1_table_without_numbers_ru.pdf": lambda: tq.as_pdf(tq.eleven("ru")),
     "1_table_without_numbers_ru.docx": lambda: tq.as_docx(tq.eleven("ru")),
@@ -65,6 +78,7 @@ FILES = {
     "9_newer_guide_of_the_faculty_ru.pdf": lambda: guides.newer_guide("ru"),
     # Data for the statistics (D55); the other two datasets are the program's own samples.
     "10_nobody_failed_in_one_course.csv": _nobody_failed_in_one_course,
+    "11_a_copy_and_a_year.csv": _a_copy_and_a_year,
 }
 
 

@@ -130,14 +130,15 @@ class StatisticsTests(unittest.TestCase):
             return session
 
         with tempfile.TemporaryDirectory() as folder:
-            name = "10_nobody_failed_in_one_course.csv"
-            (Path(folder) / name).write_bytes(files.FILES[name]())
-            cls.course = opened(Path(folder) / name)
+            for part, name in (("course", "10_nobody_failed_in_one_course.csv"),
+                               ("years", "11_a_copy_and_a_year.csv")):
+                (Path(folder) / name).write_bytes(files.FILES[name]())
+                setattr(cls, part, opened(Path(folder) / name))
         cls.workshop = opened(ROOT / "examples" / "sample_workshop.csv")
         cls.study = opened(ROOT / "examples" / "handbook_study.csv")
 
     def scenario(self, number: int, session, goal: str, selection: dict, options: dict, *numbers: str,
-                 method: str | None = None) -> None:
+                 method: str | None = None):
         """What the program writes has ``numbers``, and so has the scenario."""
         from workspace_methods import METHODS, advise, default_options, required_confirmations, run_method
 
@@ -155,6 +156,7 @@ class StatisticsTests(unittest.TestCase):
             with self.subTest(number=number, text=text):
                 self.assertIn(text, run.summary)
                 self.assertIn(text.replace("95% CI ", "") if text not in plain else text, plain)
+        return run
 
     def test_one_group_against_a_known_value(self):
         self.scenario(26, self.workshop, "known", {"variable": "sleep_hours"}, {"reference": "7.5"},
@@ -193,6 +195,18 @@ class StatisticsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no finite estimate: course = C"):
             self.scenario(37, self.course, "predict", {"outcome": "passed", "predictors": ["hours", "course"]},
                           {"event": "yes", "references": json.dumps({"course": "A"})})
+
+    def test_a_copy_and_a_calendar_year(self):
+        """D55D; the numbers are those of R's ``lm`` and ``glm``."""
+        with self.assertRaisesRegex(ValueError, "perfectly collinear.*: minutes"):
+            self.scenario(41, self.years, "predict", {"outcome": "score", "predictors": ["hours", "minutes"]}, {})
+        model = self.scenario(41, self.years, "predict", {"outcome": "score", "predictors": ["hours"]}, {})
+        _, hours = model.result.coefficients
+        self.assertEqual([f"{value:.2f}" for value in (hours.b, hours.ci_low, hours.ci_high)],
+                         ["2.89", "2.63", "3.16"])
+        self.assertRegex(CHECKLIST, r"41\..*2\.89 points more \[2\.63, 3\.16\]")
+        self.scenario(42, self.years, "predict", {"outcome": "passed", "predictors": ["year"]},
+                      {"event": "yes"}, "1.32", "[1.11, 1.58]", "p = .002")
 
     def test_the_plan_without_data(self):
         from planning_text import headline, smallest, table
