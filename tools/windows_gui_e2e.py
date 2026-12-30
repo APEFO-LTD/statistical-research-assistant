@@ -6586,6 +6586,326 @@ def journey_requirements_own(gui: Gui, work: Path, journey: Journey) -> None:
                "the report after the restart is another one")
 
 
+# ---------------------------------------- D55: statistics, planning, models
+WORKSHOP_PROJECT = "Fictional workshop study"
+PLAN_PROJECT = "Fictional planned study"
+MODELS_PROJECT = "Fictional models study"
+PLAN_REASON = "Eight more than calculated, because one course has two parallel groups (fictional)."
+
+
+def engine_text(text: str) -> str:
+    from workspace_text import label
+
+    return label("en", text)
+
+
+def ask(gui: Gui, goal: str) -> None:
+    """A new guided analysis with the question ``goal``."""
+    nav(gui, "nav.analyze")
+    gui.click(T("analyze.mode.guided"), control_type=("Button", "Text"))
+    with contextlib.suppress(StepFailure):           # a question is chosen already
+        gui.click(T("analyze.change_goal"), control_type=("Button", "Text"), timeout=4)
+    # A question tile is named by its title, its explanation and its tooltip.
+    gui.click(regex="^" + re.escape(T(f"goal.{goal}")) + r"\b",
+              control_type=("Button", "Text", "Group", "Custom"))
+
+
+def variable_entries(path: Path) -> list[str]:
+    """The entries of a list of variables: all but the identifier, in the
+    order of the columns, with the level the program suggests."""
+    from data_loader import load_dataset
+    from workspace_state import ResearchSession
+
+    session = ResearchSession()
+    session.set_dataset(load_dataset(path), path.name)
+    session.accept_suggestions()
+    return [option_label(v.name, v.confirmed) for v in session.variables.values() if v.confirmed != "id"]
+
+
+def confirm_and_run(gui: Gui, method: str, options: dict, title: str) -> None:
+    """Give every confirmation the analysis asks for, run it, see its result
+    and add it to the report."""
+    from workspace_methods import METHODS, default_options, required_confirmations
+
+    spec = METHODS[method]
+    for confirmation in required_confirmations(spec, {**default_options(spec), **options}):
+        gui.check(engine_text(confirmation.label))
+    gui.click(regex="^" + re.escape(T("rec.run", method="")), control_type="Button")
+    gui.wait_text(title, timeout=90)
+    gui.shot(title)
+    find_text(gui, T("results.add_report"), exact=True, first="up")
+    gui.click(T("results.add_report"), control_type="Button")
+    gui.find(T("results.in_report"), control_type="Button", timeout=20)
+
+
+def last_tables(gui: Gui, project: str, method: str) -> dict[str, list]:
+    """{title: rows} of the newest result of ``method`` in the project."""
+    found = project_query(gui, project, "SELECT tables FROM runs WHERE method = ? "
+                                        "ORDER BY created_at DESC LIMIT 1", (method,))
+    expect(found, f"the project has no result of {method}")
+    return {table["title"]: table["rows"] for table in json.loads(found[0][0])}
+
+
+def workshop_here(path: Path) -> dict:
+    """What this driver calculates from the file itself, without the program."""
+    import csv
+    from math import comb, sqrt
+    import statistics
+
+    with open(path, encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    hours = [float(row["sleep_hours"]) for row in rows if row["sleep_hours"]]
+    mean, sd = statistics.fmean(hours), statistics.stdev(hours)
+    pairs = [(row["ready_before"], row["ready_after"]) for row in rows
+             if row["ready_before"] and row["ready_after"]]
+    gained, lost = pairs.count(("no", "yes")), pairs.count(("yes", "no"))
+    changed, least = gained + lost, min(gained, lost)
+    return {"n": len(hours), "mean": mean, "sd": sd, "t": (mean - 7.5) / (sd / sqrt(len(hours))),
+            "people": len(pairs), "gained": gained, "lost": lost,
+            "before": 100 * sum(a == "yes" for a, _ in pairs) / len(pairs),
+            "after": 100 * sum(b == "yes" for _, b in pairs) / len(pairs),
+            "p": min(1.0, 2 * sum(comb(changed, k) for k in range(least + 1)) / 2 ** changed)}
+
+
+def check_bundle(path: Path, expected: dict[str, dict[str, float]]) -> dict:
+    """The reproducibility bundle has R code for each of these methods, with
+    the numbers this driver knows. {method: {check: number}}"""
+    expect(path.is_file(), f"{path.name} was not written")
+    with zipfile.ZipFile(path) as archive:
+        analyses = json.loads(archive.read("manifest.json"))["analyses"]
+        found = {}
+        for analysis in analyses:
+            syntax = analysis.get("syntax") or {}
+            if analysis["method"] in expected and syntax.get("r"):
+                code = archive.read(syntax["r"]).decode("utf-8")
+                found[analysis["method"]] = syntax["check_values"]
+                expect("check(" in code, f"{syntax['r']} checks nothing")
+    for method, numbers in expected.items():
+        expect(method in found, f"no R code for {method}: {sorted(found)}")
+        for name, value in numbers.items():
+            expect(abs(found[method][name] - value) < 1e-6 * max(1, abs(value)),
+                   f"{method}, {name}: {found[method].get(name)} in the bundle, {value} here")
+    return {method: len(values) for method, values in found.items()}
+
+
+def journey_essential_methods(gui: Gui, work: Path, journey: Journey) -> None:
+    """D55A on the packaged program: the mean of one sample against a value
+    that the researcher types, and the change of a share in the same people.
+    The program waits for the value and for the category. The numbers of the
+    project, the Word file and the R code are those this driver calculates from
+    the file itself; after a restart the same results are there."""
+    path = work / "sample_workshop.csv"
+    shutil.copy(ROOT / "examples" / path.name, path)
+    here = workshop_here(path)
+    journey.facts["calculated_here"] = here
+    create_project(gui, journey, WORKSHOP_PROJECT)
+    open_data(gui, journey, path)
+    accept_levels(gui, journey)
+    with journey.step("hours of sleep against 7.5: the program waits for the value"):
+        ask(gui, "known")
+        gui.choose(T("role.variable"), option_label("sleep_hours", "scale"),
+                   options=variable_entries(path))
+        gui.wait_text(T("block.option_type", option=T("option.reference")))
+        gui.type_into(engine_text("Reference value"), "7.5")
+        confirm_and_run(gui, "one_sample", {"method": "t", "reference": "7.5"},
+                        "One-sample t test: sleep_hours against 7.5")
+        described, test = last_tables(gui, WORKSHOP_PROJECT, "one_sample").values()
+        wanted = [str(here["n"]), f"{here['mean']:.2f}", f"{here['sd']:.2f}", "7.5",
+                  f"{here['mean'] - 7.5:.2f}"], [f"{here['t']:.2f}", str(here["n"] - 1)]
+        expect((described[0][:5], test[0][:2]) == wanted,
+               f"stored: {described[0]}, {test[0]}; calculated here: {wanted}")
+    with journey.step("ready before and after, the same people: the category is asked for"):
+        ask(gui, "change")
+        for name in ("ready_before", "ready_after"):
+            gui.check(option_label(name, "nominal"))
+        gui.wait_text(T("block.choose_option", option=T("option.category")))
+        gui.choose(engine_text("Category that is counted"), "yes", options=["no", "yes"])
+        confirm_and_run(gui, "mcnemar", {"category": "yes"},
+                        "McNemar’s test: “yes” in ready_before and ready_after")
+        counts, shares, test = last_tables(gui, WORKSHOP_PROJECT, "mcnemar").values()
+        expect((counts[0][2], counts[1][1], counts[2][3]) ==
+               (str(here["lost"]), str(here["gained"]), str(here["people"])), f"the table: {counts}")
+        expect([row[1] for row in shares[:2]] == [f"{here['before']:.1f}", f"{here['after']:.1f}"],
+               f"the shares: {shares}")
+        expect(test[0][:2] == [str(here["gained"] + here["lost"]), "< .001"] and here["p"] < 0.001,
+               f"the test: {test}")
+    results = stored_results(gui, WORKSHOP_PROJECT)
+    nav(gui, "nav.reports")
+    report = work / "essential_methods.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), report, kind="docx",
+                    contains=("sleep_hours against 7.5", f"{here['mean']:.2f}", f"{here['before']:.1f}",
+                              f"{here['after']:.1f}"))
+    with journey.step("the reproducibility bundle has R code with the same numbers"):
+        bundle = work / "workshop_bundle.zip"
+        gui.click(T("export.save.bundle"), control_type=("Button", "Text"))
+        gui.file_dialog(bundle, save=True)
+        gui.wait_text(bundle.name, timeout=90)
+        journey.facts["r_code"] = check_bundle(bundle, {
+            "one_sample": {"t": here["t"], "n": here["n"], "difference": here["mean"] - 7.5},
+            "mcnemar": {"gained": here["gained"], "lost": here["lost"], "p": here["p"]}})
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, WORKSHOP_PROJECT)
+    with journey.step("after the restart the same results are there, and none is marked as changed"):
+        nav(gui, "nav.results")
+        gui.wait_text("McNemar’s test: “yes” in ready_before and ready_after", timeout=60)
+        time.sleep(6)                       # they are calculated again in the background
+        expect(not gui.has_text(T("results.stale")), "a result is marked as out of date")
+        expect(stored_results(gui, WORKSHOP_PROJECT) == results, "a stored result changed")
+
+
+def journey_sample_plan(gui: Gui, work: Path, journey: Journey) -> None:
+    """D55B on the packaged program: the sample of a study is planned before
+    there are any data, the number to recruit is decided with a reason, saved to
+    the project and as a Word file. SciPy's non-central t distribution, called
+    by this driver, says the same number of people; after a restart the plan is
+    there as it was saved."""
+    from math import ceil, sqrt
+
+    from sample_planning import DESIGNS
+    from scipy import stats
+
+    def power(n: int) -> float:
+        """Two groups of ``n``, a difference of half a standard deviation."""
+        edge, away = stats.t.ppf(0.975, 2 * n - 2), 0.5 * sqrt(n / 2)
+        return float(stats.nct.sf(edge, 2 * n - 2, away) + stats.nct.cdf(-edge, 2 * n - 2, away))
+
+    each = next(n for n in range(5, 500) if power(n) >= 0.8)
+    recruit = ceil(each / 0.85)
+    journey.facts["calculated_here"] = {"each": each, "recruit": recruit, "power": power(each)}
+    create_project(gui, journey, PLAN_PROJECT)
+    with journey.step("Plan the sample: two groups, a difference of 5, an SD of 10"):
+        gui.click(T("planner.open"), control_type="Button")
+        gui.wait_text(T("planner.waiting"))
+        gui.choose(T("planner.design"), T("planner.design.two_means"),
+                   options=[T(f"planner.design.{key}") for key in DESIGNS])
+        gui.type_into(T("planner.field.difference"), "5")
+        gui.type_into(T("planner.field.sd"), "10")
+        gui.type_into(T("planner.field.dropout"), "15")
+        gui.click(T("planner.calculate"), control_type="Button")
+        gui.wait_text(T("planner.people.equal", n=each, k=2, total=2 * each), timeout=60)
+        gui.wait_text(T("planner.people.equal", n=recruit, k=2, total=2 * recruit))
+        gui.shot("the answer of the planner")
+    with journey.step("a plan without a reason is not kept"):
+        gui.click(T("planner.save"), control_type="Button")
+        gui.wait_text(T("planner.need_reason"))
+        expect(not project_query(gui, PLAN_PROJECT, "SELECT id FROM events WHERE kind = 'sample_plan'"),
+               "a plan without a reason was saved")
+    with journey.step("the decision with its reason, saved to the project"):
+        from sample_planning import SOURCES
+
+        gui.choose(T("planner.source"), T("planner.source.study"),
+                   options=[T(f"planner.source.{key}") for key in SOURCES])
+        gui.type_into(T("planner.source.text"), "Two earlier courses (fictional).")
+        gui.type_into(T("planner.decided"), str(2 * recruit + 8))
+        gui.type_into(T("planner.reason"), PLAN_REASON)
+        gui.click(T("planner.save"), control_type="Button")
+        gui.wait_text(T("planner.saved"))
+        (saved,), = project_query(gui, PLAN_PROJECT, "SELECT detail FROM events WHERE kind = 'sample_plan'")
+        record = json.loads(saved)
+        journey.facts["record"] = {"answer": record["answer"], "decision": record["decision"]}
+        expect((record["answer"]["groups"], record["answer"]["recruit"]) == ([each] * 2, [recruit] * 2),
+               f"the record: {record['answer']}")
+        expect((record["decision"]["people"], record["decision"]["reason"]) ==
+               (2 * recruit + 8, PLAN_REASON), f"the decision: {record['decision']}")
+    save_via_dialog(gui, journey, T("planner.word"), work / "sample_plan.docx", kind="docx",
+                    contains=(PLAN_REASON, str(2 * each), str(2 * recruit)))
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, PLAN_PROJECT)
+    with journey.step("after the restart the plan stands in the project, as it was saved"):
+        gui.wait_text(PLAN_REASON, timeout=60)
+        gui.click(T("planner.records.open"), control_type="Button")
+        gui.wait_text(T("planner.people.equal", n=each, k=2, total=2 * each), timeout=60)
+        (again,), = project_query(gui, PLAN_PROJECT, "SELECT detail FROM events WHERE kind = 'sample_plan'")
+        expect(again == saved, "the record changed")
+
+
+def r_reference(name: str, test: str) -> dict:
+    """One case that R calculated (tests/reference/d55c_reference.R)."""
+    results = json.loads((ROOT / "tests" / "reference" / "d55c_reference.json").read_text(
+        encoding="utf-8"))["results"]
+    return next(case for case in results if (case.get("name"), case["test"]) == (name, test))
+
+
+def journey_category_models(gui: Gui, work: Path, journey: Journey) -> None:
+    """D55C on the packaged program: a logistic regression with categorical
+    predictors and a two-way ANOVA. The program waits for the event, for each
+    reference category, for how to average and for the kind of the sums of
+    squares. The numbers of the project and of the Word file are those that R
+    calculated (glm, car, emmeans); after a restart they are the same."""
+    from math import exp
+
+    path = work / "handbook_study.csv"
+    shutil.copy(ROOT / "examples" / path.name, path)
+    variables = variable_entries(path)
+    create_project(gui, journey, MODELS_PROJECT)
+    open_data(gui, journey, path)
+    accept_levels(gui, journey)
+    model = r_reference("main", "logistic")
+    with journey.step("who passed at the first attempt: event and reference categories are asked for"):
+        ask(gui, "predict")
+        gui.choose(T("role.outcome"), option_label("passed_first_try", "nominal"), options=variables)
+        for name, level in (("faculty", "nominal"), ("course_format", "nominal"), ("study_hours", "scale")):
+            gui.check(option_label(name, level))
+        gui.wait_text(T("block.reference", name="faculty"))
+        gui.wait_text(T("block.reference", name="course_format"))
+        gui.choose(engine_text("Event: the category that is explained"), "1", options=["0", "1"])
+        counts = path.read_text(encoding="utf-8")
+        for name, wanted, others in (("faculty", "Business", ("Business", "Engineering", "Social sciences")),
+                                     ("course_format", "on site", ("on site", "online"))):
+            entries = [T("expected.row", name=one, n=counts.count(f",{one},")) for one in others]
+            gui.choose(T("option.reference_of", name=name),
+                       T("expected.row", name=wanted, n=counts.count(f",{wanted},")), options=entries)
+        gui.choose(engine_text("Adjusted percentages of (optional)"), "faculty",
+                   options=[T("role.none"), "faculty", "course_format"], current=T("role.none"))
+        gui.wait_text(T("block.choose_option", option=T("option.weights")))
+        averages = [engine_text("Every combination counts the same"),
+                    engine_text("As often as they occur in the data")]
+        gui.choose(engine_text("How the other categories are averaged"), averages[0], options=averages)
+        confirm_and_run(gui, "logistic_model", {}, "Logistic regression: “1” in passed_first_try")
+        tables = last_tables(gui, MODELS_PROJECT, "logistic_model")
+        ratios = [row[5] for row in tables["Odds ratios of “1” in passed_first_try"][1:]]
+        shares = [row[1] for row in tables["Adjusted percentages of “1” by faculty"]]
+        wanted = [f"{exp(b):.2f}" for b in model["b"][1:]], [f"{100 * x:.1f}" for x in model["means"][0]["share"]]
+        journey.facts["odds_ratios"], journey.facts["adjusted"] = ratios, shares
+        expect((ratios, shares) == wanted, f"stored: {ratios}, {shares}; R: {wanted}")
+    study = r_reference("study", "factorial")
+    with journey.step("exam marks by faculty and course format: the kind of the sums of squares is asked for"):
+        ask(gui, "compare")
+        gui.check(option_label("exam_2", "scale"))
+        gui.choose(T("role.group"), option_label("faculty", "nominal"), options=variables)
+        gui.choose(T("role.group_second_optional"), option_label("course_format", "nominal"),
+                   options=[T("role.none"), *variables])
+        gui.wait_text(T("block.choose_option", option=T("option.squares")))
+        kinds = [engine_text("Type II: each variable after the other, without the interaction"),
+                 engine_text("Type III: with the interaction, every combination alike")]
+        gui.choose(engine_text("Sums of squares"), kinds[1], options=kinds)
+        confirm_and_run(gui, "factorial", {}, "Two-way ANOVA: exam_2 by faculty and course_format")
+        rows = last_tables(gui, MODELS_PROJECT, "factorial")[
+            "Two-way ANOVA of exam_2, Type III sums of squares"]
+        wanted = [f"{one['f']:.2f}" for one in study["tests"] if one["type"] == "III"]
+        journey.facts["f"] = [row[4] for row in rows[:3]]
+        expect(journey.facts["f"] == wanted, f"stored: {rows}; R: {wanted}")
+    results = stored_results(gui, MODELS_PROJECT)
+    nav(gui, "nav.reports")
+    report = work / "category_models.docx"
+    save_via_dialog(gui, journey, T("reports.export_docx"), report, kind="docx",
+                    contains=("Reference categories", "Business", "Type III", ratios[1], wanted[1]))
+    with journey.step("restart the program and open the project"):
+        gui.stop()
+        gui.start()
+        open_project(gui, MODELS_PROJECT)
+    with journey.step("after the restart the same results are there, and none is marked as changed"):
+        nav(gui, "nav.results")
+        gui.wait_text("Two-way ANOVA: exam_2 by faculty and course_format", timeout=60)
+        time.sleep(6)                       # they are calculated again in the background
+        expect(not gui.has_text(T("results.stale")), "a result is marked as out of date")
+        expect(stored_results(gui, MODELS_PROJECT) == results, "a stored result changed")
+
+
 JOURNEYS = {
     "stage36-tasks": journey_stage36_tasks,
     "stage36-charts": journey_stage36_charts,
@@ -6642,6 +6962,11 @@ JOURNEYS = {
     "import-unnumbered": journey_import_unnumbered,
     # D54: a guide becomes a profile of one's own, and the profile a report.
     "requirements-own": journey_requirements_own,
+    # D55: one sample and a changed share, a planned sample, and the models with
+    # categories, each with numbers from outside the program.
+    "essential-methods": journey_essential_methods,
+    "sample-plan": journey_sample_plan,
+    "category-models": journey_category_models,
 }
 
 
