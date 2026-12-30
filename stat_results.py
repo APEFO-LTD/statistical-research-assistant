@@ -215,6 +215,19 @@ def _json_safe(value: Any) -> Any:
     return value
 
 
+def words_among(df: pd.DataFrame, names) -> dict[str, int]:
+    """How many cells of each variable hold something that is no number; only
+    the variables with such a cell. A calculation that leaves them out says so."""
+    found = {name: int((df[name].notna() & pd.to_numeric(df[name], errors="coerce").isna()).sum())
+             for name in names}
+    return {name: count for name, count in found.items() if count}
+
+
+def left_out(df: pd.DataFrame, names) -> list[str]:
+    return [f"{name}: {count} non-numeric value(s) were left out."
+            for name, count in words_among(df, names).items()]
+
+
 # ------------------------------------------------------------ descriptive
 def describe_quantitative(values: pd.Series, name: str, *, ci_mean: bool = False,
                           level: float = 0.95) -> StructuredResult:

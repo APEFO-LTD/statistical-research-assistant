@@ -30,7 +30,8 @@ from itertools import combinations
 import pandas as pd
 
 from decimals import p_value
-from stat_results import Quantity, StructuredResult, Table, _provenance, describe_quantitative
+from stat_results import (Quantity, StructuredResult, Table, _provenance, describe_quantitative,
+                          left_out, words_among)
 from variable_rules import looks_like_identifier
 
 MAX_DESCRIBED = 60
@@ -130,8 +131,9 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
     if missing not in MISSING:
         raise ValueError("Choose pairwise or listwise exclusion.")
     names = _check(df, names, 2, MAX_CORRELATED)
-    rows_total = int(len(df))
+    rows_total, words = int(len(df)), words_among(df, names)
     if missing == "listwise":
+        said = left_out(df, names)
         df = df[names].apply(pd.to_numeric, errors="coerce").dropna()
         if len(df) < MIN_PAIRS:
             raise ValueError(f"Only {len(df)} rows have every variable of the table; at least "
@@ -169,7 +171,12 @@ def correlation_table(df: pd.DataFrame, names, *, method: str = "pearson",
     ]
     if first is not None:
         warnings.append(f"p: {first.p_method}. CI: {first.ci_method}; {INDIVIDUAL}.")
-    if any(row.status != "ok" for row in pairs):
+    if missing == "listwise":
+        warnings += said
+    elif words:
+        warnings += [f"{name}: {count} value(s) are text, not numbers. Its correlations are not "
+                     "calculated until the data are corrected." for name, count in words.items()]
+    if any(row.status != "ok" and not {row.x, row.y} & set(words) for row in pairs):
         warnings.append(f"Pairs with fewer than {MIN_PAIRS} complete cases or without "
                         "variation are not calculated and not part of the family.")
     described, own = [], []

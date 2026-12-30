@@ -49,4 +49,33 @@ def nothing_left(residuals, outcome) -> bool:
     return size <= 1e-9 * float(np.std(y)) or size <= 1e-14 * float(np.max(np.abs(y)))
 
 
-__all__ = ["DIGITS", "EXACT", "nothing_left", "places", "tidy"]
+# A person with a leverage of 1 alone decides a coefficient. The model gives the
+# answer of this person exactly: 0 is left over, and Cook's distance and HC3
+# divide it by 0 as well. What a processor makes of 0/0 is noise. R's sandwich
+# package draws the line at the same place.
+_ALONE = 1 - 1e-8
+ALONE = ("{n} person(s) alone decide a coefficient: the only one of a category, or the only one with another "
+         "value. The model gives their answer exactly, the coefficient rests on them, and Cook's distance is "
+         "not defined for them.")
+NO_ROBUST = ("Robust standard errors (HC3) cannot be calculated: {n} person(s) alone decide a coefficient, as "
+             "the only one of a category or the only one with another value, and nothing is left over for them. "
+             "Join the category with another one, or leave the variable out.")
+
+
+def alone(leverage) -> np.ndarray:
+    return np.asarray(leverage, dtype=float) > _ALONE
+
+
+def influence(model) -> tuple[np.ndarray, np.ndarray, int]:
+    """Cook's distances of a fitted model of statsmodels (nan for a person who
+    alone decides a coefficient), the leverages, and how many such people."""
+    with np.errstate(all="ignore"):
+        found = model.get_influence()
+        leverage = np.array(found.hat_matrix_diag, dtype=float)
+        cooks = np.array(found.cooks_distance[0], dtype=float)
+    deciding = alone(leverage)
+    cooks[deciding], leverage[deciding] = np.nan, 1.0
+    return cooks, leverage, int(deciding.sum())
+
+
+__all__ = ["ALONE", "DIGITS", "EXACT", "NO_ROBUST", "alone", "influence", "nothing_left", "places", "tidy"]

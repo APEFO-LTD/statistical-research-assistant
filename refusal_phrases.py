@@ -39,6 +39,18 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Perfect separation: a predictor completely distinguishes the outcome classes ({x:terms}).": (
         "Pilnīga separācija: prediktors pilnībā nošķir iznākuma klases ({x}).",
         "Полное разделение: предиктор полностью разделяет классы исхода ({x})."),
+    "Perfect separation: predictors together completely distinguish the outcome classes ({x:terms}).": (
+        "Pilnīga separācija: prediktori kopā pilnībā nošķir iznākuma klases ({x}).",
+        "Полное разделение: предикторы вместе полностью разделяют классы исхода ({x})."),
+    "Robust standard errors (HC3) cannot be calculated: {n:n} person(s) alone decide a coefficient, as "
+    "the only one of a category or the only one with another value, and nothing is left over for them.": (
+        "Robustās standartkļūdas (HC3) nevar aprēķināt: cilvēki, kas vieni paši nosaka kādu koeficientu, jo "
+        "ir vienīgie savā kategorijā vai vienīgie ar citu vērtību: {n}, un viņiem nekas nepaliek pāri.",
+        "Устойчивые стандартные ошибки (HC3) вычислить нельзя: людей, которые одни определяют коэффициент, "
+        "потому что они единственные в категории или только у них другое значение: {n}, и остатка у них нет."),
+    "Join the category with another one, or leave the variable out.": (
+        "Apvienojiet kategoriju ar citu vai izlaidiet mainīgo.",
+        "Объедините категорию с другой или уберите переменную."),
     "Quasi-complete separation: predictors split people with the event from those without it "
     "({x:terms}).": (
         "Gandrīz pilnīga separācija: prediktori nošķir cilvēkus ar notikumu no cilvēkiem bez tā ({x}).",

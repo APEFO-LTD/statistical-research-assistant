@@ -42,7 +42,7 @@ from scipy import stats
 from correlation import analyze_correlation
 from decimals import p_value
 from multiple_comparisons import adjust as adjust_family, p_heads
-from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance
+from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance, left_out
 from variable_rules import looks_like_identifier
 
 METHODS = {"pearson": "Pearson r", "spearman": "Spearman ρ", "kendall": "Kendall τ-b"}
@@ -331,6 +331,8 @@ def correlate_many(df: pd.DataFrame, focal: str, others: list[str], *, method: s
     ]
     if any(row.status != "ok" for row in rows):
         warnings.append("Pairs whose calculation failed are not part of the adjusted family.")
+    if method == "kendall":         # the others refuse a pair with such a value, and say so
+        warnings += left_out(df, [focal, *others])
     warnings += unadjusted_warning(adjust, adjustment.family_size)
     warnings += permutation_floor_warning(rows, adjust, adjustment.family_size)
     return CorrelationFamily(

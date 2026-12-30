@@ -40,7 +40,7 @@ from statsmodels.stats.diagnostic import het_breuschpagan
 
 from model_design import refusal
 from stat_results import Quantity, StructuredResult, Table, _provenance
-from rounding import EXACT, nothing_left
+from rounding import ALONE, EXACT, NO_ROBUST, influence, nothing_left
 from variable_rules import looks_like_identifier
 
 ENGINE_VERSION = "stage37.1"
@@ -241,6 +241,8 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
     missing = tuple((name, int(frame[name].isna().sum())) for name in names)
     complete = frame.dropna().reset_index(drop=True)
     n = len(complete)
+    if not n:                       # or the outcome would be blamed for having no values
+        raise ValueError("No row has a value of every variable of the model.")
     y = complete[spec.outcome].to_numpy(dtype=float)
     if np.unique(y).size < 3:
         raise ValueError("The outcome needs a quantitative variable with at least three values "
@@ -331,6 +333,9 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
         raise ValueError(f"{refused} (A category that occurs only together with another is such a "
                          "column too.)")
     model = sm.OLS(y, matrix).fit()
+    cooks, leverage, deciding = influence(model)
+    if spec.hc3 and deciding:
+        raise ValueError(NO_ROBUST.format(n=deciding))
     inferred = model.get_robustcov_results(cov_type="HC3", use_t=True) if spec.hc3 else model
     params = np.asarray(inferred.params, dtype=float)
     bse = np.asarray(inferred.bse, dtype=float)
@@ -383,9 +388,6 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
                                 float(delta / (1 - model.rsquared)), robust_f, robust_p))
 
     residuals = np.asarray(model.resid, dtype=float)
-    influence = model.get_influence()
-    cooks = np.asarray(influence.cooks_distance[0], dtype=float)
-    leverage = np.asarray(influence.hat_matrix_diag, dtype=float)
     shapiro_p = float(stats.shapiro(residuals).pvalue) if 3 <= n <= 5000 else None
     bp_p = float(het_breuschpagan(residuals, matrix)[1])
     numbers = [model.rsquared, model.fvalue, *params, *bse]
@@ -395,6 +397,7 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
     exact = nothing_left(residuals, y)
     warnings = [
         *([EXACT] if exact else []),
+        *([ALONE.format(n=deciding)] if deciding else []),
         "Coefficients are conditional associations given the other terms, not causal effects.",
         *warnings,
     ]
@@ -430,7 +433,7 @@ def fit_linear_model(df: pd.DataFrame, spec: LinearSpec) -> LinearModelResult:
         f_value=float(model.fvalue), df_model=int(round(model.df_model)),
         df_resid=int(round(model.df_resid)), f_p=float(model.f_pvalue), blocks=tuple(blocks),
         references=references, categories=categories, centering=centering, missing=missing,
-        shapiro_p=shapiro_p, bp_p=bp_p, cooks_max=float(np.max(cooks)), cooks_over=over,
+        shapiro_p=shapiro_p, bp_p=bp_p, cooks_max=float(np.nanmax(cooks)), cooks_over=over,
         leverage_max=float(np.max(leverage)),
         leverage_over=int(np.sum(leverage > 2 * p / n)), warnings=tuple(warnings),
         residuals=residuals, fitted=np.asarray(model.fittedvalues, dtype=float), observed=y,

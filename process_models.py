@@ -65,7 +65,7 @@ from statsmodels.stats.diagnostic import het_breuschpagan
 from model_design import refusal
 from process_text import t as _t
 from stat_results import Quantity, StructuredResult, Table, _provenance
-from rounding import nothing_left
+from rounding import NO_ROBUST, alone, influence, nothing_left
 from variable_rules import looks_like_identifier
 
 ENGINE_VERSION = "stage37.1"
@@ -522,6 +522,10 @@ def _fit_equation(spec: ProcessSpec, design: _Design, key: str, terms: list[str]
         raise ValueError(f"The equation of {_term_name(spec, outcome_key)} ({', '.join(names)}) "
                          f"cannot be calculated. {refused}")
     model = sm.OLS(y, X).fit()
+    cooks, leverage, deciding = influence(model)
+    if spec.hc3 and deciding:
+        raise ValueError(f"The equation of {_term_name(spec, outcome_key)} ({', '.join(names)}) "
+                         f"cannot be calculated. {NO_ROBUST.format(n=deciding)}")
     inferred = model.get_robustcov_results(cov_type="HC3", use_t=True) if spec.hc3 else model
     params = np.asarray(inferred.params, dtype=float)
     bse = np.asarray(inferred.bse, dtype=float)
@@ -548,9 +552,6 @@ def _fit_equation(spec: ProcessSpec, design: _Design, key: str, terms: list[str]
     n = len(y)
     shapiro_p = float(stats.shapiro(residuals).pvalue) if 3 <= n <= 5000 else None
     bp_p = float(het_breuschpagan(residuals, X)[1])
-    influence = model.get_influence()
-    cooks = np.asarray(influence.cooks_distance[0], dtype=float)
-    leverage = np.asarray(influence.hat_matrix_diag, dtype=float)
     p_params = X.shape[1]
     finite_vifs = [v for v in vifs if v is not None]
     result = EquationResult(
@@ -559,7 +560,7 @@ def _fit_equation(spec: ProcessSpec, design: _Design, key: str, terms: list[str]
         f_value=float(model.fvalue), df_model=int(round(model.df_model)),
         df_resid=int(round(model.df_resid)), f_p=float(model.f_pvalue),
         mse=float(model.mse_resid), se_type="HC3" if spec.hc3 else "OLS",
-        shapiro_p=shapiro_p, bp_p=bp_p, cooks_max=float(np.max(cooks)),
+        shapiro_p=shapiro_p, bp_p=bp_p, cooks_max=float(np.nanmax(cooks)),
         cooks_over=int(np.sum(cooks > 4 / n)), leverage_max=float(np.max(leverage)),
         leverage_over=int(np.sum(leverage > 2 * p_params / n)),
         max_vif=max(finite_vifs) if finite_vifs else None, residuals=residuals,
@@ -981,6 +982,9 @@ def fit_process(df: pd.DataFrame, spec: ProcessSpec, *,
                                            "p": _fmt(equation.shapiro_p)}))
         if equation.bp_p is not None and equation.bp_p < 0.05:
             notes.append(("warn.bp", {"outcome": equation.outcome, "p": _fmt(equation.bp_p)}))
+        deciding = int(np.sum(alone(equation.leverage)))
+        if deciding:
+            notes.append(("warn.alone", {"outcome": equation.outcome, "count": deciding}))
         if equation.cooks_over:
             notes.append(("warn.cooks", {"outcome": equation.outcome,
                                          "count": equation.cooks_over}))
@@ -1111,6 +1115,8 @@ def _ols(matrix: np.ndarray, outcome: np.ndarray, hc3: bool):
     xtx_inv = np.linalg.inv(matrix.T @ matrix)
     if hc3:
         hat = np.einsum("ij,jk,ik->i", matrix, xtx_inv, matrix)
+        if alone(hat).any():
+            return None
         weights = (resid / (1 - hat)) ** 2
         cov = xtx_inv @ (matrix.T * weights) @ matrix @ xtx_inv
     else:

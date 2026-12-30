@@ -204,6 +204,10 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                         "tests do).",
         "warn.bp": "{outcome} equation: Breusch–Pagan p = {p} suggests non-constant residual "
                    "variance; HC3 standard errors are an option.",
+        "warn.alone": "{outcome} equation: {count} person(s) alone decide a coefficient, as the only "
+                      "one with another value. The equation gives their answer exactly, the "
+                      "coefficient and its bootstrap interval rest on them, and Cook’s distance is "
+                      "not defined for them.",
         "warn.cooks": "{outcome} equation: {count} case(s) with Cook’s distance above 4/N; "
                       "review them, do not delete them automatically.",
         "warn.leverage": "{outcome} equation: {count} case(s) with leverage above 2p/N.",
@@ -441,6 +445,10 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                         "t testiem ir).",
         "warn.bp": "{outcome} vienādojums: Breuša–Pagana p = {p} norāda uz nevienādu atlikumu "
                    "dispersiju; iespējams izmantot HC3 standartkļūdas.",
+        "warn.alone": "{outcome} vienādojums: cilvēki, kas vieni paši nosaka kādu koeficientu, jo tikai "
+                      "viņiem ir cita vērtība: {count}. Viņu atbildi vienādojums dod precīzi, "
+                      "koeficients un tā bootstrap intervāls balstās uz viņiem, un Kuka attālums viņiem "
+                      "nav definēts.",
         "warn.cooks": "{outcome} vienādojums: {count} gadījumi ar Kuka attālumu virs 4/N; "
                       "pārskatiet tos, neizdzēsiet automātiski.",
         "warn.leverage": "{outcome} vienādojums: {count} gadījumi ar sviru virs 2p/N.",
@@ -679,6 +687,9 @@ TEXT: dict[str, dict[str, str | tuple[str, ...]]] = {
                         "малых выборках нужны).",
         "warn.bp": "Уравнение {outcome}: p Бройша–Пагана = {p} указывает на непостоянную "
                    "дисперсию остатков; можно использовать стандартные ошибки HC3.",
+        "warn.alone": "Уравнение {outcome}: людей, которые одни определяют коэффициент, потому что только "
+                      "у них другое значение: {count}. Их ответ уравнение даёт точно, коэффициент и его "
+                      "бутстреп-интервал держатся на них, а расстояние Кука для них не определено.",
         "warn.cooks": "Уравнение {outcome}: случаев с расстоянием Кука выше 4/N: {count}; "
                       "проверьте их, не удаляйте автоматически.",
         "warn.leverage": "Уравнение {outcome}: случаев с рычагом выше 2p/N: {count}.",

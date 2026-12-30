@@ -17,7 +17,7 @@ import statsmodels.api as sm
 
 from model_design import determined
 from posthoc_analysis import holm_adjust
-from rounding import EXACT, nothing_left
+from rounding import ALONE, EXACT, influence, nothing_left
 from variable_rules import looks_like_identifier
 
 
@@ -120,6 +120,8 @@ def analyze_ancova(
     labels = df.loc[complete_mask, group].map(str)
     categories = sorted(labels.unique().tolist())
     k = len(categories)
+    if not k:                       # or the groups would be blamed for having nobody
+        raise ValueError("No row has a value of every variable of the model.")
     if not 2 <= k <= 6:
         raise ValueError("Grouping factor must contain 2–6 observed categories.")
     if len(set(categories)) < k:
@@ -251,7 +253,7 @@ def analyze_ancova(
         for cat in categories
     ], center="median")
     levene_p = float(levene.pvalue)
-    cooks = np.asarray(fitted.get_influence().cooks_distance[0])
+    cooks, _, deciding = influence(fitted)
     high_cook_count = int(np.sum(cooks > 4 / n))
 
     # Curves vary in their slopes only in interaction mode. Other covariates
@@ -274,6 +276,7 @@ def analyze_ancova(
     exact = nothing_left(np.asarray(fitted.resid), y)
     notes = [
         *([EXACT] if exact else []),
+        *([ALONE.format(n=deciding)] if deciding else []),
         "General Linear Model means an identity-link Gaussian linear model, NOT generalized linear models.",
         "Grouping is a categorical factor; covariates are treated as quantitative.",
         "All group contrasts and adjusted means are estimated at the COMPLETE-CASE grand mean of each covariate.",

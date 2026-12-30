@@ -1476,6 +1476,17 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Is the outcome calculated from these variables, as a total is from its parts?": (
         "Vai iznākums ir aprēķināts no šiem mainīgajiem, kā kopsumma no savām daļām?",
         "Не вычислен ли исход из этих переменных, как сумма из своих частей?"),
+    "{n:n} person(s) alone decide a coefficient: the only one of a category, or the only one with "
+    "another value.": (
+        "Cilvēki, kas vieni paši nosaka kādu koeficientu, jo ir vienīgie savā kategorijā vai vienīgie ar "
+        "citu vērtību: {n}.",
+        "Людей, которые одни определяют коэффициент, потому что они единственные в категории или только у "
+        "них другое значение: {n}."),
+    "The model gives their answer exactly, the coefficient rests on them, and Cook's distance is not "
+    "defined for them.": (
+        "Viņu atbildi modelis dod precīzi, koeficients balstās uz viņiem, un Kuka attālums viņiem nav "
+        "definēts.",
+        "Их ответ модель даёт точно, коэффициент держится на них, а расстояние Кука для них не определено."),
     "Residual Shapiro–Wilk p < .05; examine the Q–Q plot.": (
         "Atlikumu Šapiro–Vilka p < .05; aplūkojiet Q–Q grafiku.",
         "p Шапиро–Уилка для остатков < .05; посмотрите график Q–Q."),
@@ -2232,6 +2243,12 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Atsevišķa efekta lieluma kopsavilkumā nav; skatiet aprēķina tekstu.",
         "Отдельной оценки размера эффекта в сводке нет; смотрите текст расчёта."),
     "{name:k}: {note:t}": ("{name}: {note}", "{name}: {note}"),
+    "{name:k}: {n:n} value(s) are text, not numbers.": (
+        "{name}: vērtības, kas ir teksts, nevis skaitļi: {n}.",
+        "{name}: значений, которые являются текстом, а не числами: {n}."),
+    "Its correlations are not calculated until the data are corrected.": (
+        "Šī mainīgā korelācijas nav aprēķinātas, kamēr dati nav izlaboti.",
+        "Корреляции этой переменной не рассчитаны, пока данные не исправлены."),
     "{n:n} non-numeric value(s) were left out.": (
         "Izlaistas vērtības, kas nav skaitļi: {n}.", "Пропущено нечисловых значений: {n}."),
     "Very few values: percentiles and shape statistics are unstable.": (

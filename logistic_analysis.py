@@ -133,12 +133,14 @@ def binary_logistic_regression(
     # programme (docs D55C), not a guess from the size of the coefficients.
     kind, places = separated(matrix, y == 1)
     if kind:
-        splitting = ", ".join(predictors[j - 1] for j in places if j) or ", ".join(predictors)
+        splitting = [predictors[j - 1] for j in places if j] or list(predictors)
         raise ValueError(
             ("Perfect separation: a predictor completely distinguishes the outcome classes"
+             if kind == "complete" and len(splitting) == 1 else
+             "Perfect separation: predictors together completely distinguish the outcome classes"
              if kind == "complete" else
              "Quasi-complete separation: predictors split people with the event from those without it")
-            + f" ({splitting}). Standard logistic MLE is not reliable."
+            + f" ({', '.join(splitting)}). Standard logistic MLE is not reliable."
         )
 
     with warnings.catch_warnings(record=True) as captured:

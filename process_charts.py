@@ -44,7 +44,8 @@ def _residual_panels(ax_qq, ax_lev, equation) -> None:
     stats.probplot(equation.residuals, dist="norm", plot=ax_qq)
     ax_qq.set_title(f"Residual normal Q–Q: {equation.outcome}", fontsize=10)
     ax_qq.get_lines()[0].set_markersize(3.5)
-    size = 8 + 400 * np.asarray(equation.cooks) / max(float(np.max(equation.cooks)), 1e-12)
+    cooks = np.nan_to_num(equation.cooks)       # none for a person who alone decides a coefficient
+    size = 8 + 400 * cooks / max(float(np.max(cooks)), 1e-12)
     ax_lev.scatter(equation.leverage, equation.residuals, s=size, alpha=0.55,
                    color=COLORS[0], edgecolor="none")
     ax_lev.axhline(0, color="gray", linestyle="--", linewidth=0.8)

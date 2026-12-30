@@ -38,7 +38,7 @@ from batch_correlation import _text_only, p_label, unadjusted_warning
 from decimals import cell, p_value, size
 from multiple_comparisons import UNADJUSTED, adjust as adjust_family, p_heads
 from posthoc_analysis import dunn_pairs
-from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance
+from stat_results import ENGINE_VERSION, Quantity, StructuredResult, Table, _provenance, left_out
 from variable_rules import looks_like_identifier
 
 DEFAULT_SEED = 36
@@ -346,6 +346,7 @@ def compare_many(df: pd.DataFrame, group: str, outcomes: list[str], *, method: s
         "tests); raw p-values are kept.",
         "Group differences do not establish causation; a non-significant result does not show "
         "that the groups are equal.",
+        *left_out(df, outcomes),
     ]
     sizes = group_sizes(df, group)
     if any(n < SMALL_GROUP for n in sizes.values()):
