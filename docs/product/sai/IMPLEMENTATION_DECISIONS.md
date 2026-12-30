@@ -1565,4 +1565,32 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **Not done:** real phones, Edge and Safari as people have them, a person with a screen reader, native speakers for the texts, an independent security review, a legal review, the hosted checks and the Windows journeys. One response cannot be deleted by itself yet (D56C).
 
-**Next, with the owner's word: D56C,** the study around it: information for participants with versions, codes, withdrawal that reaches the project, how long data are kept. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 54).
+**D56B.1, 2026-12-30: the copy of a key, its way back, and the version of an answer (owner).** An independent local review of `d26cd61` repeated tests of its own choice and found three faults. All three were reproduced with the files that it named, each got a failing test first (`tests/test_key_recovery.py`), and what came out before and after is in `docs/measurements/d56b/README.md`.
+
+**Why they were possible**
+
+1. **The readable part of the copy was believed.** The encryption protected the key and the identifier in its header; nobody compared this identifier with the one that stands beside it, and questionnaire, version, fingerprint, day and title were protected by nothing. One test had asked for a refusal, but only for the case in which the public key differs too.
+2. **A collection was recognised by its identifier alone.** `attach()` gave back the one that is here without looking at its public key, and the page then wrote the key of the copy into the store of the operating system, over the one that worked.
+3. **The same words were taken for the same version.** `attach()` compared the fingerprint of the content only. And a version file that was published on another computer became the next version *of that computer*, so even the honest case arrived with another number.
+
+**Decisions**
+
+- **Everything that the copy says is locked together with the key** (`sayviq-key` 2), and stands beside it only to be read before the password is typed. After opening the two are compared, and any difference is a refusal, not a repair. That is the way of RFC 7519, section 5.3, for readable replicas in an encrypted token; nothing of our own was added. Putting the readable part into the *additional data* of the encryption was weighed: the compact form of the standard has no place for it, and the other form would tie the check to how JSON is written byte by byte.
+- **What this computer knows is the measure, not the file.** A copy has to fit the public key, the version, the content and the day of the collection that is here. It never replaces a key that fits.
+- **First find out, then ask, then do.** `recovery()` changes nothing and says what a copy can do; what needs a yes is asked with both sides named; `recover()` works it out again and does it in one step. When anything fails, the store of keys, the databases and the responses are as before.
+- **A collection stands only under the version that it names:** identity, number and content, not the number of the file in one computer's folder. The same version on two computers is the same version.
+- **The supported way out is to put the original version back,** beside what is here, with its identity, its number and its own table, and never to rename or join. It says that it was put back, because the day of its publication is not known. Refusing without a way out was weighed: a researcher who has only the words and the copy would lose the answers.
+- **Copies of format 1 still open, and are never called verified.** Where the collection is known here, nothing is needed. Where it is not, the researcher is told which parts could have been changed and agrees; the collection keeps the mark, and the page asks for another copy until one of the present format was opened. Refusing them was weighed: the only copy of a key is the only way to the answers.
+- **Collections that the trial build put under a wrong version take no more answers.** Their responses stay where they are and are counted on the page. The program does not move them: it cannot know what was already done with that table.
+- **An unchanged file of a published version keeps its number** on another computer, if the number is free. A changed one gets a number after its own.
+- **The limits stand before the button** that saves the file, not in a fold and not after it. A participant reads on the last page that nothing was sent and that the file has still to be given back.
+- **The language of the questions is a choice of its own,** apart from that of the buttons, and is noted with every saved page. Nothing is translated.
+- **Words about security say what is so.** The filling of a response makes its length coarser and does not take it away; a test holds both halves of the sentence. Browser engines on Linux are named as such. The review of D56B is no approval, and no text says that it is.
+
+**Found on the way:** a key in the store that does not fit now counts as none, so that participants are not told to have sent changed files; another copy of a key, with a new password, can be saved as long as the key is here; the comparison of typed answers and files covers all 33 methods and every single value.
+
+**Weighed and rejected:** an own signature or checksum beside the file (a second protection where the first can carry it); moving responses between versions; guessing which version was meant; writing the number of the database file into the copy (it means nothing on another computer).
+
+**A roadmap item, not done here:** a compact scale for a phone, with many items of one kind and their answers in reach. It changes how an instrument looks, belongs to a choice of the researcher that is kept with the version, and is part of D57.
+
+**Next, with the owner's word: D56C,** the study around it, planned in `docs/REMOTE_COLLECTION_D56C.md`. Before it the owner tries D56B on Windows and on a phone (`docs/OWNER_ACCEPTANCE.md`, scenarios 43 to 57).

@@ -47,16 +47,17 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] More statistics (D55, `docs/STATISTICAL_EXPANSION.md`): one sample against a known value, proportions, goodness of fit, a changed share (McNemar), partial correlation, *M* and *SD* beside correlations, groups on a question with several answers, intervals of effect sizes; a plan for the sample before there are any data; logistic regression with categorical predictors and two-way ANOVA. Every method is compared with calculations outside the program
 - [x] A package for an independent statistical review (D55D, `review/`): definitions, invented data that also break assumptions, reference scripts in R, expected numbers, example reports, limits and a checklist. **The review itself is open**, no statistician has been found yet
 - [x] The decision how people without the program could answer (D56A, `docs/REMOTE_COLLECTION.md`), with a threat model, criteria and phases. There is no service
-- [x] A questionnaire as a file for participants (D56B, `docs/QUESTIONNAIRE_AS_A_FILE.md`): one HTML file that works without a network, encrypted answers that come back as files, an import that checks each one. **Experimental, for invented answers only:** no security review, no legal review, and nobody has tried it on a real phone
+- [x] A questionnaire as a file for participants (D56B, `docs/QUESTIONNAIRE_AS_A_FILE.md`): one HTML file that works without a network, encrypted answers that come back as files, an import that checks each one. **Experimental, for invented answers only:** no approval by a security specialist, no legal review, and nobody has tried it on a real phone, on Windows or on a Mac
+- [x] Three faults that an independent local review of it found (D56B.1): what a copy of a key says is protected together with the key; a copy never replaces a key that works; answers stay with the version and the study that they were given to. The page says before the export what the file cannot do, and to a participant that a saved file is not yet given back
 - [ ] A multiple response set exchanged with IBM SPSS Statistics itself
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
 
-**Reconciled on 2026-12-23, and again on 2026-12-28 (D53), 2026-12-29 (D54) and 2026-12-30 (D55, D56A, D56B).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
+**Reconciled on 2026-12-23, and again on 2026-12-28 (D53), 2026-12-29 (D54) and 2026-12-30 (D55, D56A, D56B, D56B.1).** The stages below are the history of the work. An item is ticked when the program has it, with the stage that brought it; nothing that is done is started again. What is still open there and still wanted is in *Milestones* above and in the next section. How sure each function is, with its evidence and its limits, is in `docs/product/capabilities.json`; a tick here says only that it is there and tested.
 
 ### Future directions (owner, 2026-12-23 and 2026-12-24)
 
-Recorded, **not started**, except the first three: D54 is done, and so are the slices of D55; of D56 the assessment (D56A) and the first step (D56B) are done. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
+Recorded, **not started**, except the first three: D54 is done, and so are the slices of D55; of D56 the assessment (D56A) and the first step (D56B, repaired in D56B.1) are done. Each needs the owner's word before work begins. The order inside a direction is a proposal. *Needs first* names what has to be there before the work; *done when* says how its end is recognised.
 
 Seven of them are proposed as milestones of their own (owner, 2026-12-28), with the next free decision numbers. The numbers follow the list, not an order of work: which one comes first is the owner's choice, and a number is never used for something else.
 
@@ -64,7 +65,7 @@ Seven of them are proposed as milestones of their own (owner, 2026-12-28), with 
 |---|---|---|
 | D54 | Research Requirements Assistant: **done** | 1 |
 | D55 | Statistical Expansion: **done** in three slices; what was left out is named below. The package for an independent review is ready (D55D), the review is open | 2 |
-| D56 | Web Survey and Respondent Portal: **assessed** (D56A); a questionnaire as a file is there as an **experiment** (D56B); D56C to D56E each need the owner's word | 3 |
+| D56 | Web Survey and Respondent Portal: **assessed** (D56A); a questionnaire as a file is there as an **experiment** (D56B, D56B.1); D56C is planned in detail; D56C to D56E each need the owner's word | 3 |
 | D57 | AI Research Assistant 2.0 | 4 |
 | D58 | SAYVIQ Academy | 6 |
 | D59 | Internationalization | 7 |
@@ -109,7 +110,8 @@ The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Def
 |---|---|---|
 | D56A | Architecture, threat model, criteria, tests, feasibility | **Done** |
 | D56B | The page, the response file, the import, on the researcher's computer | **Done as an experiment.** Open: the owner's trial on Windows and on real phones, the hosted checks |
-| D56C | Information for participants, codes, withdrawal and deletion, how long data are kept | the owner's word; the next step proposed |
+| D56B.1 | What the review found: the copy of a key, its way back, the version of an answer; limits said before the export; wording | **Done** |
+| D56C | Information for participants, choices, receipt, withdrawal and deletion, how long data are kept, a history, what it does to exports and results: `docs/REMOTE_COLLECTION_D56C.md` | the owner's word; planned in slices |
 | D56D | The box, on this computer and in the tests only; a guide for institutions | D56C |
 | D56E | A pilot at one institution | an independent security review, a legal review, an institution that answers for the data, the owner's approval |
 | D56F, D56G | A box run by the owner; an exchange with LimeSurvey | decisions of their own, only if wanted |

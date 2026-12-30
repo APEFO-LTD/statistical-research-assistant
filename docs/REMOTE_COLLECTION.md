@@ -9,7 +9,7 @@ An assessment of architecture and feasibility, 2026-12-30. **No service exists, 
 - **It is feasible, with the questionnaire engine that exists.** One page for respondents reads a questionnaire exactly as the program publishes it and writes one kind of response file. The program checks every response again by its own rules and puts it into the table of that published version. The page is a reader of the questionnaire, not a second engine.
 - **It begins without a server.** The page can be a file. Later the same page can stand on a web server beside a small *box* that stores sealed responses and cannot read them. Page, response and import do not change.
 - **The first box should be run by an institution for its own researchers**, not by the owner of SAYVIQ. Then it is clear who answers for the data, and no paid infrastructure of ours is needed.
-- **The first step, D56B, is done as an experiment**: the page, the response file and the import, on the researcher's own computer. No service, no costs, no data of real people. The next would be D56C, the study around it.
+- **The first step, D56B, is done as an experiment**: the page, the response file and the import, on the researcher's own computer. No service, no costs, no data of real people. The next would be D56C, the study around it: [`REMOTE_COLLECTION_D56C.md`](./REMOTE_COLLECTION_D56C.md) plans it.
 
 ## 2. What is there and is reused
 
@@ -148,7 +148,7 @@ An own survey platform with accounts and dashboards; answers in readable form on
 
 ## 8. What only the owner can decide
 
-1. **Whether D56B begins.** *Decided on 2026-12-30: yes.* **Now: whether D56C begins.** It needs no service and no money either. *Recommended,* after the owner has tried D56B on Windows and on a phone.
+1. **Whether D56B begins.** *Decided on 2026-12-30: yes.* **Now: whether D56C begins** ([the plan](./REMOTE_COLLECTION_D56C.md)). It needs no service and no money either. *Recommended,* after the owner has tried D56B on Windows and on a phone.
 2. **Whether the form as a file becomes a way of its own for researchers,** or stays a step on the way. *Recommended:* yes, for desktop browsers and marked as experimental, after D56C and the part of the gate that concerns it (security and legal review, the owner's approval). Until then it is for trying out with invented answers.
 3. **Who runs a box first**: an institution (*recommended*), or the owner. Nothing in D56B to D56D depends on it.
 4. **Who advises on the law** before the first real participant: a data protection officer of a university, or a lawyer.

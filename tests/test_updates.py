@@ -695,7 +695,7 @@ class ReleaseNotesTests(unittest.TestCase):
         notes = json.loads((Path(__file__).resolve().parents[1] / "release-notes" / "unreleased.json")
                            .read_text(encoding="utf-8"))
         self.assertIn("Experimental: a questionnaire as a file", notes["changelog"]["en"])
-        for words in ("Unsigned", "invented answers only", "no independent security review", "no legal review",
+        for words in ("Unsigned", "invented answers only", "no independent security specialist has approved it", "no lawyer has seen it",
                       "There is no online survey"):
             self.assertIn(words, notes["known_limitations"]["en"])
 
