@@ -396,8 +396,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "Change {after} − {before}, percentage points": (
         "Izmaiņa {after} − {before}, procentpunkti", "Изменение {after} − {before}, процентные пункты"),
     "Changed to “{name:own}” for one changed from it": (
-        "Mainīja uz “{name}” uz vienu, kas mainīja no tās",
-        "Сменили на «{name}» на одного, кто сменил с неё"),
+        "Cik cilvēku mainīja uz “{name}” uz vienu, kas mainīja no “{name}”",
+        "Сменивших на «{name}» на одного сменившего «{name}» на другое"),
     "Only the people who changed say anything about a change; those who gave the same answer twice "
     "count for the percentages.": (
         "Par izmaiņām kaut ko saka tikai tie, kuru atbilde mainījās; tie, kas abas reizes atbildēja "
@@ -440,8 +440,8 @@ SENTENCES: dict[str, tuple[str, str]] = {
         "Izmaiņa procentpunktos = {d}, 95% TI [{low}, {high}].",
         "Изменение в процентных пунктах = {d}, 95% ДИ [{low}, {high}]."),
     "Changed to “{name:own}”: n = {a:n}; changed from it: n = {b:n}.": (
-        "Mainīja uz “{name}”: n = {a}; mainīja no tās: n = {b}.",
-        "Сменили на «{name}»: n = {a}; сменили с неё: n = {b}."),
+        "Atbildi mainīja uz “{name}”: n = {a}; no “{name}” uz citu: n = {b}.",
+        "Сменили ответ на «{name}»: n = {a}; с «{name}» на другой: n = {b}."),
     "McNemar’s test ({kind:mcnemar}), {side:sided}: {p:p}.": (
         "Maknemara tests ({kind}), {side}: {p}.", "Критерий Мак-Немара ({kind}), {side}: {p}."),
     "McNemar’s test ({kind:mcnemar}), {side:sided}: χ²(1) = {x:n}, {p:p}.": (
