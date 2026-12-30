@@ -40,7 +40,7 @@ What was tried on 2026-12-30, on a copy that was thrown away afterwards:
 |---|---|
 | The toolkit as it is (Flet 1.1.2) | Its web view has no part for Windows |
 | The next one (Flet 1.2.2, with `flet-webview` 1.2.2) | Has one: the page is drawn by the Edge WebView2 runtime of the computer |
-| The program with Flet 1.2.2, unchanged | S7_TESTS |
+| The program with Flet 1.2.2, unchanged | It starts, and the page *Appearance* looks the same. The 110 test modules that draw pages, 1,907 tests, pass as they do with 1.1.2 (on `b174e55` three of them failed with both, for two reasons that have nothing to do with the toolkit and are repaired). These tests look at what the program builds, not at how the client draws it on Windows |
 | The live preview inside the page *Appearance*, with Flet 1.2.2, in the browser mode of the toolkit | Works, with 13 lines of code and no second renderer: the same window of `page_preview.py`. A question was answered in it; the theme and the way of showing were changed beside it; the page followed, and the answer stayed |
 | The same in the packaged program on Windows | **Not tried** |
 
