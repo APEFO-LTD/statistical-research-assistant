@@ -111,7 +111,7 @@ jobs:
             --add-data "brand:brand" --add-data "handbook:handbook" `
             --hidden-import research_app --hidden-import workspace_boot --hidden-import workspace_shell `
             --hidden-import analysis_runs --hidden-import chart_studio `
-            --hidden-import scipy.stats --hidden-import scipy.optimize `
+            --hidden-import scipy.stats --hidden-import scipy.optimize --hidden-import scipy.special `
             --hidden-import analysis_selftest --hidden-import ocr_selftest -y
           if ($LASTEXITCODE -ne 0) { throw "flet pack failed" }
           Get-ChildItem (Join-Path $env:RUNNER_TEMP "variant-pack") -Recurse -Filter *.exe | Select-Object -First 3 | ForEach-Object { $_.FullName }

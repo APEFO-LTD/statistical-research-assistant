@@ -483,7 +483,7 @@ class PlannerPage:
         rows.append(ft.Row([
             *([wc.button(ui, ui.t("planner.save"), self.save, kind="primary",
                          icon=ft.Icons.SAVE_OUTLINED, data="planner-save")] if app.projects.active else []),
-            wc.button(ui, ui.t("planner.word"), self.export, icon=ft.Icons.DESCRIPTION_OUTLINED,
+            wc.button(ui, ui.t("planner.word"), self.save_document, icon=ft.Icons.DESCRIPTION_OUTLINED,
                       kind="secondary" if app.projects.active else "primary", data="planner-word")],
             wrap=True, spacing=tk.SPACE_2))
         return wc.card(ui, rows, title=ui.t("planner.record"), data="planner-decision")
@@ -533,7 +533,7 @@ class PlannerPage:
         app.status(*self.message)
         app.render()
 
-    async def export(self, e=None) -> None:
+    async def save_document(self, e=None) -> None:
         import report_docx
 
         app, record = self.app, self.record()
