@@ -259,6 +259,17 @@ class ContextTests(_Case):
             place = "data/empty" if page == "data" else page
             self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places[place]))
             seen.add(place)
+        # A published questionnaire as a file for participants (D56B).
+        from survey_storage import create_survey
+
+        survey = create_survey(ws.app.survey_root, "Fictional", "", [
+            {"key": "a", "kind": "yes_no", "prompt": "Synthetic?"}])
+        ws.app.navigate("questionnaires")
+        ws.app.pages["questionnaires"].given_out.visit(survey)
+        self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["questionnaires/file"]))
+        ws.click("qcol-back")
+        self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["questionnaires"]))
+        seen.add("questionnaires/file")
         ws.app.projects.create("Fictional study")
         ws.app.navigate("project")
         self.assertEqual(self.label(ws, "handbook-link"), self.link_text(ws, places["project"]))
