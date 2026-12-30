@@ -142,6 +142,13 @@ class ContrastTests(unittest.TestCase):
             colours = {name: f"#{r.getrandbits(24):06x}" for name in qt.COLOURS}
             self.assertGreaterEqual(contrast_ratio(qt.told(colours), colours["page"]), 4.5)
 
+    def test_the_star_of_a_question_can_be_seen_in_every_theme(self):
+        for key in qt.BUILT_IN:
+            for scheme in ("light", "dark"):
+                colours = qt.BUILT_IN[key][scheme]
+                self.assertGreaterEqual(contrast_ratio(qt.star(colours), colours["page"]), 4.4, (key, scheme))
+        self.assertEqual(qt.star(qt.BUILT_IN["default"]["light"]), "#a11212")
+
     def test_what_follows_from_three_colours_can_be_read(self):
         """If the three can."""
         for accent, page, ink in (("#163a5f", "#ffffff", "#14181f"), ("#7a1f3d", "#fffaf2", "#1b1210"), ("#0b5f73", "#eef4f5", "#0e2329"), ("#ffd166", "#101418", "#f4f7fb")):

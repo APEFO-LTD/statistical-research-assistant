@@ -52,7 +52,7 @@ footer svg { width: 1.2rem; height: 1.2rem; vertical-align: -.25rem; margin-righ
 legend { float: left; width: 100%; }
 legend + * { clear: both; }
 legend, .question > label:not(.choice) { display: block; padding: 0; font-weight: 600; color: var(--ink); white-space: pre-line; }
-.star { color: var(--says); }
+.star { color: var(--star); }
 [data-picture] main { margin-top: clamp(3rem, 14vh, 8rem); border-radius: var(--round) var(--round) 0 0; }
 .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .options { padding-top: .6rem; }
@@ -84,7 +84,7 @@ textarea { min-height: 7.5rem; resize: vertical; }
 
 /* What is wrong is said on a ground of its own, in every theme. */
 .error { margin-top: .6rem; padding: .35rem .6rem; border-left: 4px solid var(--says); background: var(--says-on); color: var(--says); font-weight: 600; }
-.wrong input:not([type=radio], [type=checkbox]), .wrong textarea { border-color: var(--says); box-shadow: 0 0 0 1px var(--says); }
+.wrong input:not([type=radio], [type=checkbox]), .wrong textarea { border-color: var(--star); box-shadow: 0 0 0 1px var(--star); }
 .summary { margin: 0 0 1.4rem; padding: .95rem 1.2rem; border: 2px solid var(--says); border-radius: 6px; background: var(--says-on); color: var(--says); }
 .summary ul { margin-top: .4rem; padding: 0; list-style: none; }
 
@@ -134,6 +134,8 @@ button.minus { display: none; flex: none; width: 2.75rem; height: 2.75rem; paddi
 /* One question at a time: it stands where the eye is, and the buttons under it. */
 [data-way=single] legend, [data-way=single] .question > label { font: 600 1.25rem/1.35 var(--head); }
 [data-way=single] .steps { border-top: 0; padding-top: 0; }
+/* On a low screen "Next" stays in sight without scrolling. */
+@media (max-height: 44rem) { main[data-way=single] { padding-top: 1rem; padding-bottom: 1rem; } [data-way=single] .question { padding: .5rem 0; } [data-way=single] .where { margin-bottom: .7rem; } [data-way=single] .steps { margin-top: .6rem; } }
 
 /* The look at all answers, the end. */
 dl > div { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .8rem 0; border-top: 1px solid var(--line); }

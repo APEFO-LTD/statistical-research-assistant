@@ -122,7 +122,7 @@ def values(theme: dict) -> dict:
     import questionnaire_theme as qt
 
     def scheme(name: str) -> dict[str, str]:
-        return {f"--{key}": value for key, value in {**theme[name], "told": qt.told(theme[name])}.items()}
+        return {f"--{key}": value for key, value in {**theme[name], "told": qt.told(theme[name]), "star": qt.star(theme[name])}.items()}
 
     first = qt.schemes_of(theme)[0]
     own = dict(part.split(":", 1) for part in qt.css({**theme, "background": None}).split("{", 1)[1].split("}", 1)[0].split(";") if part.startswith("--"))

@@ -1,0 +1,180 @@
+// Walks through pages for participants in many shapes and tells
+// tests/test_page_ways.py what it found. A browser that is told to be a phone
+// is no phone, and no person takes part.
+//   node tests/page_ways.js <what.json> <told.json>
+const { readFileSync, writeFileSync } = require('fs');
+const playwright = require('playwright');
+
+const what = JSON.parse(readFileSync(process.argv[2], 'utf8')), axe = what.axe ? readFileSync(what.axe, 'utf8') : '';
+let browser;
+
+async function open(file, width, height, more = {}) {
+  const touch = Math.min(width, height) < 700;
+  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, hasTouch: touch, ...(touch && what.engine !== 'firefox' ? { isMobile: true } : {}), ...more });
+  const page = await context.newPage(), said = [];
+  page.on('console', (one) => said.push(one.text())); page.on('pageerror', (one) => said.push(String(one)));
+  await page.goto(`file://${file}`); await context.setOffline(true);
+  return { page, context, said };
+}
+
+// Inside the page: answers every question once, scrolls only as far as brings
+// it into view, and measures each screen. Presses are those of a person; the
+// clicks themselves are made by the program, without waiting.
+function walk({ questions, given, comma }) {
+  const told = { presses: 0, scrolled: 0, around: 0, screens: 0, wide: 0, small: [], low: [], covered: 0, asked: [], compact: 0, lists: 0 };
+  const rated = (q) => ['likert5', 'likert7', 'rating_scale'].includes(q.kind), there = (id) => document.getElementById(id);
+  const codes = (q) => (q.kind === 'rating_scale' ? Object.keys(q.value_labels).sort((a, b) => a - b) : Array.from({ length: +q.kind.slice(-1) }, (_, i) => String(i + 1)));
+  const reach = (one) => {                                  // as much scrolling as is needed, and no more
+    const box = one.getBoundingClientRect(), head = one.closest('.compact')?.querySelector('.head.stays')?.offsetHeight ?? 0;
+    const by = box.bottom > innerHeight ? box.bottom - innerHeight + 8 : box.top < head ? box.top - head - 8 : 0;
+    if (by) { const before = scrollY; scrollBy(0, by); told[there('told') || there('save') ? 'around' : 'scrolled'] += Math.abs(scrollY - before); }
+    const now = one.getBoundingClientRect(), at = document.elementFromPoint(now.left + now.width / 2, now.top + now.height / 2);
+    if (at && !one.contains(at) && !at.contains(one)) told.covered++;
+  };
+  const press = (one) => { reach(one); told.presses++; one.click(); };
+  const looked = () => {
+    told.screens++; told.wide = Math.max(told.wide, document.documentElement.scrollWidth - innerWidth);
+    for (const one of document.querySelectorAll('main button, main .choice, main input:not([type=radio], [type=checkbox]), main textarea, main summary')) {
+      if (one.offsetParent === null) continue;
+      const { width, height } = one.getBoundingClientRect();
+      if (width < 24 || height < 24) told.small.push(`${one.className || one.tagName} ${Math.round(width)}×${Math.round(height)}`);
+      if (one.matches('.scale .choice, .choice, #next, #back') && height < 43.5) told.low.push(`${one.className || one.id} ${Math.round(width)}×${Math.round(height)}`);
+    }
+    for (const one of document.querySelectorAll('.compact')) if (one.offsetParent !== null) (getComputedStyle(one.querySelector('.head')).display === 'none' ? told.lists++ : told.compact++);
+  };
+  const enter = (field, value) => { reach(field); told.presses++; field.focus(); field.value = value; field.dispatchEvent(new Event('input', { bubbles: true })); field.dispatchEvent(new Event('change', { bubbles: true })); };
+  looked();
+  for (let n = 0; !there('save') && n < 900; n++) {
+    for (const [id, yes] of Object.entries(window.choicesOf ?? {})) { const one = there(`choice-${id}`); if (one) press(one.querySelectorAll('input')[yes ? 0 : 1].closest('label')); }
+    if (document.querySelector('.question[id^="q-"]')) {
+      for (let again = true; again;) {
+        again = false;
+        for (const box of document.querySelectorAll('.question[id^="q-"]')) {
+          const place = +box.id.slice(2) - 1, q = questions[place];
+          if (box.offsetParent === null || told.asked.includes(q.key)) continue;
+          told.asked.push(q.key); again = true;
+          if (!Object.hasOwn(given, q.key)) continue;
+          const value = given[q.key], fields = [...box.querySelectorAll('input, textarea')];
+          if (q.kind === 'consent') press(fields[0].closest('label'));
+          else if (q.kind === 'multiple_choice') for (const one of value) press(fields[q.options.indexOf(one)].closest('label'));
+          else if (rated(q) || q.kind === 'yes_no' || q.kind === 'single_choice') {
+            const all = rated(q) ? [...codes(q), ...Object.keys(q.missing_options ?? {})] : q.kind === 'yes_no' ? ['Yes', 'No'] : q.options;
+            press(fields[all.indexOf(String(value))].closest('label'));
+          } else enter(fields[0], q.kind === 'number' && comma ? String(value).replace('.', ',') : String(value));
+        }
+      }
+      looked();
+    }
+    press(there('next'));
+    if (document.querySelector('.summary')) throw new Error(`stopped: ${document.querySelector('.summary').textContent}`);
+  }
+  looked();
+  told.scrolled /= innerHeight; told.around /= innerHeight; told.small = [...new Set(told.small)].slice(0, 5); told.low = [...new Set(told.low)].slice(0, 5);
+  return told;
+}
+
+async function one({ name, file, questions, given, chosen, language, width, height, look, picture }) {
+  const { page, context, said } = await open(file, width, height, look ? { bypassCSP: true } : {});
+  try {
+    await page.evaluate((chosen) => { window.choicesOf = chosen; }, chosen);
+    const rules = [];
+    if (look && axe) {
+      // Three screens: the information, the first with questions, and the look at all answers.
+      await page.evaluate(axe);
+      const check = async (at) => { const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`)); if (found.length) rules.push(`${at}: ${found}`); };
+      await check('information'); await page.evaluate(() => document.getElementById('next').click()); if (Object.keys(chosen).length) { await check('choices'); await page.evaluate(() => document.getElementById('next').click()); }
+      await check('questions'); if (picture) await page.screenshot({ path: picture });
+      await page.evaluate(() => history.go(-1)); await page.waitForTimeout(60);
+    }
+    const told = await page.evaluate(walk, { questions, given, comma: language !== 'en' });
+    const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.evaluate(() => document.getElementById('save').click())]);
+    told.content = readFileSync(await saved.path(), 'utf8'); told.rules = rules; told.said = said; told.end = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    return told;
+  } catch (error) { return { stopped: `${name}: ${String(error.stack ?? error).slice(0, 700)}` }; } finally { await context.close(); }
+}
+
+// --------------------------------------------------- with a finger and with keys
+const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'));
+const at = (page) => page.evaluate(() => [...document.querySelectorAll('.question[id^="q-"]')].filter((one) => one.offsetParent !== null).map((one) => +one.id.slice(2)));
+const tap = (page, place) => page.locator(place).tap();
+
+const scenes = {
+  // A tap on one answer brings the next question; nothing else does.
+  async advance({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {};
+    out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page);
+    await tap(page, '#q-1 .choice >> nth=1'); out.seen_first = [await at(page), await page.isChecked('#q-1 input >> nth=1')]; await page.waitForFunction(() => document.querySelector('#q-2')); out.after_a_tap = await at(page);
+    await settled(page); await tap(page, '#q-2 .choice >> nth=0'); await tap(page, '#q-2 .choice >> nth=2'); await page.waitForTimeout(500); out.several = await at(page);         // several answers: it waits
+    await tap(page, '#next'); await settled(page); await page.fill('#q-3-field', '12'); await page.waitForTimeout(450); out.number = await at(page); out.pad = await page.getAttribute('#q-3-field', 'inputmode');
+    await tap(page, '#next'); await settled(page); await page.fill('#q-4-field', 'words'); await page.waitForTimeout(450); out.words = await at(page);
+    await tap(page, '#next'); await settled(page); await page.locator('#q-5 input').nth(0).focus(); await page.keyboard.press('Space'); for (const key of ['ArrowDown', 'ArrowDown']) await page.keyboard.press(key); await page.waitForTimeout(500);
+    out.arrows = [await at(page), await page.isChecked('#q-5 input >> nth=2')]; await tap(page, '#next'); await page.waitForFunction(() => document.querySelector('#q-6'));
+    await settled(page); await tap(page, '#back'); await settled(page); await tap(page, '#q-5 .choice >> nth=4'); await page.waitForTimeout(500); out.changed = [await at(page), await page.isChecked('#q-5 input >> nth=4')];
+    await tap(page, '#next'); await settled(page); await tap(page, '#q-6 .choice >> nth=0'); await page.waitForTimeout(500); out.last = [await at(page), await page.$$eval('#save', (all) => all.length)];     // never on to the end by itself
+    await tap(page, '#next'); await page.waitForSelector('#save'); out.review = await page.locator('dl > div').count();
+    await settled(page); await page.locator('dl .link').nth(0).tap(); await settled(page); await tap(page, '#q-1 .choice >> nth=0'); await page.waitForTimeout(500); out.from_review = await at(page);
+    await context.close(); return out;
+  },
+  // A person can switch it off before the first question.
+  async off({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {};
+    await tap(page, '.advance'); out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1'); await page.waitForTimeout(500); out.stays = await at(page);
+    await context.close(); return out;
+  },
+  // Two taps for one, a quick rhythm, and nothing lost or skipped.
+  async taps({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {};
+    const quick = async (place, pause) => { const box = await page.locator(place).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(pause); await page.touchscreen.tap(x, y); };
+    await quick('#next', 90); await page.waitForTimeout(350); out.next_twice = await at(page); await quick('#q-1 .choice >> nth=3', 120); await page.waitForTimeout(700); out.answer_twice = await at(page);
+    // From here ten taps on the same place, half a second apart.
+    for (let n = 2; n < 12; n++) { const box = await page.locator('.question:not([hidden]) .choice').nth(3).boundingBox(); await page.touchscreen.tap(box.x + 30, box.y + box.height / 2); await page.waitForTimeout(450); }
+    out.rhythm = await at(page); out.typed = await page.evaluate(() => document.querySelectorAll('.where').length);
+    await page.evaluate(() => { while (!document.getElementById('save')) { const open = document.querySelector('.question input:checked'); if (!open) document.querySelector('.question input').click(); document.getElementById('next').click(); } });
+    out.answers = await page.locator('dl > div dd:first-of-type').allTextContents(); await context.close(); return out;
+  },
+  // Keys alone, one question at a time: the field is ready, Enter goes on, and arrows never do.
+  async keys({ file }) {
+    const { page, context } = await open(file, 1280, 800), out = { focus: [] }, active = () => page.evaluate(() => `${document.activeElement.closest('.question')?.id ?? ''} ${document.activeElement.type ?? document.activeElement.tagName}`.trim());
+    const press = async (...all) => { for (const key of all) await page.keyboard.press(key); };
+    for (let n = 0; n < 30 && !await page.evaluate(() => document.activeElement.id === 'next'); n++) await press('Tab');
+    await press('Enter'); out.focus.push(await active()); await press('Space', 'ArrowDown'); await page.waitForTimeout(450); out.stays = await at(page); await press('Enter'); out.focus.push(await active());
+    await press('Space', 'Tab', 'Tab', 'Space'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('12'); await press('Enter'); out.focus.push(await active()); await page.keyboard.type('some words'); await press('Enter'); out.focus.push(await active());
+    await press('Space', 'Enter'); out.focus.push(await active()); await press('Enter'); out.wrong = [await at(page), await page.evaluate(() => document.activeElement.className), await page.isVisible('#q-6 .error')];
+    await page.locator('#q-6 input').nth(1).focus(); await press('Space'); out.mended = await page.isVisible('#q-6 .error'); await press('Enter'); out.end = await page.evaluate(() => document.activeElement.tagName); out.review = await page.locator('dl > div').count(); await context.close(); return out;
+  },
+  // Turned on its side and made narrow while somebody answers: the same fields, the same answers, the same focus.
+  async turned({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {}, state = () => page.evaluate(() => ({ row: getComputedStyle(document.querySelector('.head')).display !== 'none', chosen: [...document.querySelectorAll('input:checked')].map((one) => `${one.name} ${one.value}`), focus: `${document.activeElement.name} ${document.activeElement.value}`, wide: document.documentElement.scrollWidth - innerWidth, same: window.mark?.isConnected }));
+    await page.evaluate(() => document.getElementById('next').click()); await page.locator('#q-2 .choice').nth(3).tap(); await page.locator('#q-5 .choice').nth(1).tap(); await page.evaluate(() => { window.mark = document.querySelector('#q-5'); });
+    out.upright = await state(); await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(120); out.side = await state(); await page.setViewportSize({ width: 200, height: 600 }); await page.waitForTimeout(120); out.narrow = await state();
+    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(120); out.back = await state(); await context.close(); return out;
+  },
+  // The head of a scale stays in sight and never covers what has the keyboard.
+  async head({ file }) {
+    const { page, context } = await open(file, 390, 700), out = { covered: 0, places: [] }; await page.evaluate(() => document.getElementById('next').click());
+    await page.locator('#q-1 input').nth(0).focus();
+    for (let n = 0; n < 9; n++) { await page.keyboard.press('Space'); const found = await page.evaluate(() => { const head = document.querySelector('.head').getBoundingClientRect(), one = document.activeElement.closest('label').getBoundingClientRect(), field = document.activeElement.closest('fieldset').getBoundingClientRect(); return { hidden: one.top < head.bottom - 1 && one.bottom > head.top, head: Math.round(head.top), below: one.bottom <= innerHeight + 3, legend: field.top }; }); if (found.hidden || !found.below) out.covered++; out.places.push(found.head); await page.keyboard.press('Tab'); if (!await page.evaluate(() => document.activeElement.type === 'radio')) await page.keyboard.press('Tab'); }
+    out.stays = await page.evaluate(() => document.querySelector('.head').classList.contains('stays')); await context.close(); return out;
+  },
+  // Letters twice as large on a narrow phone.
+  async large({ file }) {
+    const { page, context } = await open(file, 320, 640), out = {}; const wide = () => page.evaluate(() => { document.documentElement.style.fontSize = '34px'; dispatchEvent(new Event('resize')); return document.documentElement.scrollWidth - innerWidth; });
+    out.start = await wide(); await page.evaluate(() => document.getElementById('next').click()); out.questions = await wide(); out.list = await page.evaluate(() => getComputedStyle(document.querySelector('.head')).display); await context.close(); return out;
+  },
+  // Without the newest part of the style language the scale is a list, and everything works.
+  async older({ file }) {
+    const { page, context } = await open(file, 390, 844, { bypassCSP: true }), out = {};
+    await page.evaluate(() => { for (const sheet of document.styleSheets) for (let n = sheet.cssRules.length - 1; n >= 0; n--) if (sheet.cssRules[n].constructor.name === 'CSSContainerRule') sheet.deleteRule(n); });
+    await page.evaluate(() => document.getElementById('next').click()); out.head = await page.evaluate(() => getComputedStyle(document.querySelector('.head')).display); out.text = await page.locator('#q-1 .choice').nth(0).innerText();
+    await page.locator('#q-1 .choice').nth(2).tap(); out.chosen = await page.isChecked('#q-1 input >> nth=2'); await context.close(); return out;
+  },
+};
+
+(async () => {
+  browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
+  const told = { walks: [], scenes: {}, version: browser.version() };
+  const waiting = [...what.walks.map((data, n) => async () => { told.walks[n] = await one(data); }),
+    ...Object.entries(what.scenes).map(([name, data]) => async () => { told.scenes[name] = await scenes[name](data).catch((error) => ({ stopped: String(error.stack ?? error).slice(0, 900) })); })];
+  await Promise.all(Array.from({ length: what.together }, async () => { while (waiting.length) await waiting.shift()(); }));
+  await browser.close(); writeFileSync(process.argv[3], JSON.stringify(told)); process.exit(0);
+})().catch((error) => { console.error(String(error.stack ?? error).slice(0, 2500)); process.exit(1); });

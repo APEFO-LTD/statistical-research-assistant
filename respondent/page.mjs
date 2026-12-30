@@ -65,6 +65,8 @@ function problems(where_) {
 function answered(question, value) {
   if (value === null) typed.delete(question.key);
   else typed.set(question.key, value);
+  // A field that is left because the screen goes says so while it is going.
+  if (!here()?.items.includes(question) || !document.getElementById(place(question))) return;
   refresh();
   if (complaints.size) settle();
   clearTimeout(moving);
@@ -86,6 +88,7 @@ function refresh() {
   const { seen } = standing();
   for (const question of here()?.items ?? []) {
     const there = document.getElementById(place(question));
+    if (!there) continue;
     there.hidden = !seen.has(question.key);
     const clear = there.querySelector(".clear");
     if (clear) clear.hidden = !typed.has(question.key);
@@ -132,9 +135,9 @@ const STEPS_MOST = 24;                          // more steps than this are no s
 
 function where(places) {
   const now = places.indexOf(at) + 1, count = places.length, made = [words("span", study.title, { className: "study" })];
-  if (!presentation.progress) return made;
+  if (!presentation.progress || count < 2) return made;
   made.push(element("span", { textContent: text(here().way === "classic" ? "page" : "place", { page: now, pages: count }) }));
-  if (study.progress === "words" || count < 2) return made;
+  if (study.progress === "words") return made;
   const axis = element("span", { className: "axis", ariaHidden: "true" });
   if (study.progress === "steps" && count <= STEPS_MOST) {
     for (let one = 1; one <= count; one++) axis.append(element("i", { className: one <= now ? "on" : "" }));
@@ -225,7 +228,15 @@ function questionScreen() {
   const section = way === "classic" ? "" : items[0].section ?? "", title = (way === "classic" || first ? headed : "") || (way === "single" ? "" : section);
   const places = numbers(), spoken = text(way === "classic" ? "page_name" : "place", { page: places.indexOf(at) + 1, pages: places.length });
   const form = drawn(here(), answered);
-  if (way === "single") form.addEventListener("submit", forward);          // the keyboard's own "next"
+  if (way === "single") {
+    // Enter goes on from every field but a long text; so does the keyboard of a phone.
+    form.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" || event.isComposing || !event.target.matches("input")) return;
+      event.preventDefault();
+      forward();
+    });
+    form.addEventListener("submit", forward);
+  }
   const top = screen(title && way !== "single" ? words("span", title) : spoken, element("div", { id: "problems" }), form,
     steps(button(text("back"), back, { id: "back" }), button(text(returning ? "review.return" : "next"), forward, { className: "main", id: "next" })));
   if (!title || way === "single") top.classList.add("unseen");             // the line above says the same

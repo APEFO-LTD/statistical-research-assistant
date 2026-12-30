@@ -23,7 +23,7 @@ function group({ scale, items }, answered) {
 
 // The questions of a screen, under the names of their sections.
 export function drawn(screen, answered) {
-  const form = element("form", { noValidate: true, autocomplete: "off", className: screen.way }), parts = [];
+  const form = element("form", { noValidate: true, autocomplete: "off" }), parts = [];
   for (const one of groups(screen)) {
     const name = one.items[0].section ?? "", before = parts[parts.length - 1];
     if (!before || before.name !== name) parts.push({ name, groups: [] });

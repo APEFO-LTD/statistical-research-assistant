@@ -291,6 +291,12 @@ def unreadable(theme: dict) -> list[dict]:
     return [one for one in contrast(theme) if one["ratio"] < LEAST and one["front"] not in ("edge", "focus")]
 
 
+def star(colours: dict) -> str:
+    """The red of the sign of a question that needs an answer, and of the edge
+    of a field with a mistake: as red as can be read on this page."""
+    return nearest(nearest("#a11212", colours["page"], READABLE), colours["card"], READABLE)
+
+
 def told(colours: dict) -> str:
     """The colour of what a participant has to be told: that of the theme if
     it can be read on the page, else the nearest that can."""
@@ -309,7 +315,7 @@ def css(theme: dict) -> str:
               "width": f"{shape['width']}rem", "gap": f"{gap:g}rem", "near": f"{near:g}rem"}
 
     def scheme(name: str) -> str:
-        colours = {**theme[name], "told": told(theme[name])}
+        colours = {**theme[name], "told": told(theme[name]), "star": star(theme[name])}
         return f"color-scheme:only {name};" + "".join(f"--{key}:{value};" for key, value in colours.items())
 
     shown = schemes_of(theme)
@@ -383,4 +389,4 @@ def drop(folder: str | Path, key: str) -> None:
 
 __all__ = ["ANSWERS", "BUILT_IN", "BUTTONS", "COLOURS", "DENSITIES", "FAMILIES", "FORMAT", "LEAST", "MAIN", "NUMBERS", "PICTURE_MOST",
            "PROGRESS", "READ", "SCHEMES", "SUFFIX", "ThemeError", "VERSION", "built_in", "checked", "contrast", "css", "dark_of", "derived",
-           "drop", "file_name", "keep", "mixed", "nearest", "picture", "read", "schemes_of", "shelf", "told", "unreadable", "write"]
+           "drop", "file_name", "keep", "mixed", "nearest", "picture", "read", "schemes_of", "shelf", "star", "told", "unreadable", "write"]
