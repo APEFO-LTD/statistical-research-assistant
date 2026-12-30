@@ -73,10 +73,19 @@ function load(frame, kept) {
   frame.onload = () => { dress(frame); if (kept && !kept.finished) try { frame.contentWindow.sayviqPreview?.set(kept); } catch { /* it starts again */ } };
   frame.src = `page?${page}`;
 }
+// Side by side where it can be: the wide screens share what the phones leave,
+// and stand below them only when they would get too small to be read.
+function sizes(screens) {
+  const room = innerWidth - 60, most = screens.map(([width, height]) => Math.min(1, room / width, Math.max(420, innerHeight - 170) / height));
+  const wide = screens.map(([width]) => width > 900), taken = screens.reduce((sum, [width], n) => sum + 28 + (wide[n] ? 0 : width * most[n]), 0);
+  const share = (room - taken) / screens.reduce((sum, [width], n) => sum + (wide[n] ? width : 0), 0);
+  return most.map((one, n) => (wide[n] && share >= .4 ? Math.min(one, share) : one));
+}
 function draw() {
   const kept = new Map(frames().map((frame) => [frame.name, state(frame)]));
-  main.replaceChildren(...told.devices.filter(([name]) => shown.has(name)).map(([name, w, h]) => {
-    const [width, height] = turned.has(name) ? [h, w] : [w, h], scale = Math.min(1, (innerWidth - 60) / width, Math.max(420, innerHeight - 170) / height);
+  const there = told.devices.filter(([name]) => shown.has(name)).map(([name, w, h]) => [name, ...(turned.has(name) ? [h, w] : [w, h])]), scales = sizes(there.map(([, ...size]) => size));
+  main.replaceChildren(...there.map(([name, width, height], n) => {
+    const scale = scales[n];
     const frame = make("iframe", { name, width, height, title: told.names[name] });
     frame.style.transform = `scale(${scale})`;
     const box = make("div", { className: "screen" }, frame);

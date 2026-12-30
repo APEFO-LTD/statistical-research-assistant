@@ -146,6 +146,9 @@ const wait = async (name) => { for (let n = 0; n < 200; n++) { try { return read
   await page.waitForFunction(() => document.querySelectorAll('iframe').length === 2);
   told.devices = await page.$$eval('iframe', (all) => all.map((one) => [one.name, one.width, one.height]));
   await phone().waitForSelector('#next'); told.wide = await phone().evaluate(() => innerWidth);
+  const places = () => page.$$eval('.screen', (all) => all.map((one) => { const at = one.getBoundingClientRect(); return [Math.round(at.top), Math.round(at.width), Math.round(at.right)]; }));
+  told.rows = {}; for (const width of [1500, 1360, 1100, 700]) { await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(700); told.rows[width] = await places(); }
+  await page.setViewportSize({ width: 1500, height: 900 }); await page.waitForTimeout(700); await phone().waitForSelector('#next');
   const settled = () => phone().waitForFunction(() => !document.querySelector('main[data-fresh]'));
   await phone().click('#next'); await settled(); await phone().check('#q-1-field'); await phone().click('#next'); await phone().waitForSelector('#q-2'); await settled();
   await phone().locator('#q-2 input').nth(1).check(); const accent = () => phone().evaluate(() => getComputedStyle(document.querySelector('#next')).backgroundColor);
@@ -186,6 +189,13 @@ const wait = async (name) => { for (let n = 0; n < 200; n++) { try { return read
             told = json.loads((Path(folder) / "told.json").read_text(encoding="utf-8"))
         self.assertEqual(told["devices"], [["phone", "390", "844"], ["computer", "1280", "800"]])
         self.assertEqual(told["wide"], 390, "a page in the window is as wide as the device, however small it is drawn")
+        for width in ("1500", "1360", "1100"):
+            (top, phone, _), (beside, computer, right) = told["rows"][width]
+            self.assertEqual(top, beside, f"{width}: the phone and the computer stand side by side")
+            self.assertGreater(phone, 320, "the phone is not made small for the computer")
+            self.assertGreater(computer, 510, "and the computer can still be read")
+            self.assertLessEqual(right, int(width))
+        self.assertLess(told["rows"]["700"][0][0], told["rows"]["700"][1][0], "in a narrow window one stands below the other")
         self.assertEqual((told["before"], told["after"], told["stays"]), ("rgb(22, 58, 95)", "rgb(122, 31, 61)", True))
         self.assertEqual(told["way"], "single")
         self.assertIn(["programme", cases.every_kind()[1]["options"][1]], told["back"], "answers that were tried come back after another way was chosen")
