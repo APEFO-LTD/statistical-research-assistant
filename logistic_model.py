@@ -428,8 +428,14 @@ def _p(value: float) -> str:
 
 
 def _ratio(value: float) -> str:
-    """Two decimals, more digits for a very small one."""
-    return f"{value:.3g}" if value < 0.095 or value >= 1000 else f"{value:.2f}"
+    """An odds ratio: two decimals, on the screen as in a report (docs D40). One
+    that they would make 0.00 keeps its first digit; a very large one has none."""
+    from decimals import TWO, at_most, number
+
+    if value >= 1000:
+        return f"{value:.0f}" if value < 1e6 else f"{value:.2e}"
+    with at_most(TWO):
+        return number(value)
 
 
 def _share(value: float) -> str:

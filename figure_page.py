@@ -606,12 +606,15 @@ class Sheet:
 
     def _under_names(self, panel: _Panel) -> None:
         """Names under a plot: as they are, on several lines, or turned."""
+        import numpy as np
+
         axis = panel.axes.xaxis
         places = [place for place, _ in panel.x_names]
         names = [name for _, name in panel.x_names]
-        low, high = sorted(panel.axes.get_xlim())
-        step = min((b - a for a, b in zip(sorted(places), sorted(places)[1:])),
-                   default=high - low) / (high - low) * panel.width
+        # As far apart as they are drawn: an axis of ratios is logarithmic (docs D55C).
+        drawn = axis.get_transform().transform
+        at, (low, high) = sorted(drawn(np.array(places, float))), sorted(drawn(np.array(panel.axes.get_xlim())))
+        step = min((b - a for a, b in zip(at, at[1:])), default=high - low) / (high - low) * panel.width
         room, angle = step - 0.09, 0
         panel.crowded = len(names) > 1 and step < 0.25
         if max(map(self.wide, names)) > room:

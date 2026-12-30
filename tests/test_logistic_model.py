@@ -161,6 +161,11 @@ class DecisionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Confirm independent"):
             lm.analyze(pd.read_csv(STUDY), "passed_first_try", "1", predictors=["age"])
 
+    def test_an_odds_ratio_has_two_decimals_but_is_never_nothing(self):
+        for value, text in ((0.0521, "0.05"), (0.00312, "0.003"), (0.000042, "0.00004"), (0.8216, "0.82"),
+                            (29.562, "29.56"), (1234.5, "1234"), (2.5e7, "2.50e+07")):
+            self.assertEqual(lm._ratio(value), text)
+
     def test_the_other_event_turns_the_odds_ratios_round(self):
         one = run("main", compare=None)
         other = lm.analyze(pd.read_csv(STUDY), "passed_first_try", "0", confirmed=True,
