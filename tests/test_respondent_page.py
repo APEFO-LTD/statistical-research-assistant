@@ -69,8 +69,8 @@ HOSTILE = "</script><script>window.attacked=1</script><img src=x onerror=\"windo
 
 @lru_cache(maxsize=1)
 def node_path() -> str:
-    return subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip() \
-        if shutil.which("npm") else ""
+    npm = shutil.which("npm")                        # on Windows a .cmd, which is found by its whole name only
+    return subprocess.run([npm, "root", "-g"], capture_output=True, text=True).stdout.strip() if npm else ""
 
 
 @lru_cache(maxsize=1)

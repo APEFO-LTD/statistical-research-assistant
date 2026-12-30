@@ -3,6 +3,7 @@
 // is no phone, and no person takes part.
 //   node tests/page_ways.js <what.json> <told.json>
 const { readFileSync, writeFileSync } = require('fs');
+const { pathToFileURL } = require('url');
 const playwright = require('playwright');
 
 const what = JSON.parse(readFileSync(process.argv[2], 'utf8')), axe = what.axe ? readFileSync(what.axe, 'utf8') : '';
@@ -13,7 +14,7 @@ async function open(file, width, height, more = {}) {
   const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, hasTouch: touch, ...(touch && what.engine !== 'firefox' ? { isMobile: true } : {}), ...more });
   const page = await context.newPage(), said = [];
   page.on('console', (one) => said.push(one.text())); page.on('pageerror', (one) => said.push(String(one)));
-  await page.goto(`file://${file}`); await context.setOffline(true);
+  await page.goto(pathToFileURL(file).href); await context.setOffline(true);
   return { page, context, said };
 }
 

@@ -229,6 +229,24 @@ class StoreTests(unittest.TestCase):
             keys.forget(COLLECTION)
             self.assertIsNone(keys.kept(COLLECTION))
 
+    @unittest.skipUnless(sys.platform == "win32", "the Credential Manager of Windows")
+    def test_the_real_credential_manager_of_windows(self):
+        """No stand-in: a key is kept, read by another program, exchanged for
+        another one, and gone. The name belongs to this test alone."""
+        name, first, second = os.urandom(16).hex(), keys.new_key(), keys.new_key()
+        other = lambda: subprocess.run([sys.executable, "-c", "import sys, secret_store; print(secret_store.get_collection_key(sys.argv[1]))", name],  # noqa: E731
+                                       cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+        with mock.patch.object(secret_store, "_BACKEND", secret_store._WindowsCredentials()):
+            self.addCleanup(secret_store._WindowsCredentials().remove, secret_store._collection(name))
+            self.assertIsNone(keys.kept(name))
+            for key in (first, second):
+                self.assertTrue(keys.keep(name, key))
+                self.assertTrue(keys.fits(keys.kept(name), keys.public_text(key)))
+                self.assertEqual(other(), keys._scalar(key))
+            keys.forget(name)
+            self.assertIsNone(keys.kept(name))
+            self.assertEqual(other(), "None")
+
     def test_without_a_store_it_is_not_kept_anywhere(self):
         with mock.patch.object(secret_store, "backend", side_effect=secret_store.SecretStoreUnavailable):
             self.assertFalse(keys.keep(COLLECTION, keys.new_key()))

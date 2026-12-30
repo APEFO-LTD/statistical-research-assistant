@@ -11,8 +11,9 @@ recovery has looked and not written when the first one does its work. Where
 only one may work at a time it waits, and the invariants have to hold all the
 same. The same is done by separate processes with one store of keys in files.
 
-The store is a stand-in. **The Credential Manager of Windows and the keychains
-of other systems have not been tried.** Synthetic data only.
+Between threads the store is a stand-in. Between processes it is one too, but
+on Windows: there the two programs share the real Credential Manager. The
+keychains of other systems have not been tried. Synthetic data only.
 """
 
 from __future__ import annotations
@@ -21,7 +22,6 @@ from contextlib import closing
 import json
 import os
 from pathlib import Path
-import signal
 import subprocess
 import sys
 import threading
@@ -357,7 +357,7 @@ class Files:
         try: self.path(target).unlink(); return True
         except FileNotFoundError: return False
 
-secret_store._BACKEND = Files(sys.argv[2])
+if sys.argv[2]: secret_store._BACKEND = Files(sys.argv[2])         # without a folder: the store of the system
 real = sc._worked_out
 print("ready", flush=True)
 for line in sys.stdin:
@@ -385,18 +385,23 @@ for line in sys.stdin:
 """
 
 
+REAL = sys.platform == "win32"
+
+
 class ProcessTests(AtOnce):
-    """Two programs on one computer."""
+    """Two programs on one computer. On Windows their keys are in the real
+    Credential Manager."""
 
     def setUp(self):
         super().setUp()
         self.keys_in = self.folder()
+        self.addCleanup(self.forget)
         self.copies = {}
         for name, data in (("right", self.data), ("forged", self.forged)):
             self.copies[name] = self.folder() / f"{name}.key.json"
             self.copies[name].write_text(json.dumps(data), encoding="utf-8")
         self.workers = [subprocess.Popen(
-            [sys.executable, "-W", "ignore", "-c", WORKER, str(ROOT), str(self.keys_in)],
+            [sys.executable, "-W", "ignore", "-c", WORKER, str(ROOT), "" if REAL else str(self.keys_in)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) for _ in range(2)]
         self.addCleanup(self.stop)
         for worker in self.workers:
@@ -409,6 +414,24 @@ class ProcessTests(AtOnce):
             worker.stdin.close()
             worker.stdout.close()
 
+    @property
+    def target(self) -> str:
+        return secret_store._collection(self.collection.id)
+
+    def forget(self) -> None:
+        if REAL:
+            secret_store._WindowsCredentials().remove(self.target)
+        else:
+            for path in self.keys_in.iterdir():
+                path.unlink()
+
+    def stored(self) -> str | None:
+        """What the store of the two programs holds now."""
+        if REAL:
+            return secret_store._WindowsCredentials().get(self.target)
+        path = self.keys_in / self.target.replace("/", "_")
+        return path.read_text() if path.exists() else None
+
     def tell(self, worker, copy: str, root, survey, **more):
         worker.stdin.write(json.dumps({"root": str(root), "copy": str(self.copies[copy]), "password": PASSWORD,
                                        "survey": survey.survey_id, **more}) + "\n")
@@ -418,15 +441,12 @@ class ProcessTests(AtOnce):
         """The definition and the key belong together, and to the success."""
         one, = sc.of_survey(root, survey.survey_id)
         self.assertEqual(one.public_key, public)
-        name = f"StatisticalResearchAssistant_collection_{self.collection.id}"
-        self.assertEqual(keys.public_text(keys._from_scalar((self.keys_in / name).read_text())), public,
-                         "the store holds the key of the other copy")
+        self.assertEqual(keys.public_text(keys._from_scalar(self.stored())), public, "the store holds the key of the other copy")
 
     def test_the_second_process_decided_before_the_first_one_wrote(self):
         for first, second in (("right", "forged"), ("forged", "right")):
             with self.subTest(first=first):
-                for path in self.keys_in.iterdir():
-                    path.unlink()
+                self.forget()
                 root = self.folder()
                 survey, mark = self.same_version(root), str(self.folder() / "mark")
                 self.tell(self.workers[1], second, root, survey, waits=mark)
@@ -444,8 +464,7 @@ class ProcessTests(AtOnce):
     def test_again_and_again_at_the_same_moment(self):
         """Nothing is held up here: both start at one time, 25 times."""
         for turn in range(25):
-            for path in self.keys_in.iterdir():
-                path.unlink()
+            self.forget()
             root = self.folder()
             survey, at = self.same_version(root), time.time() + .25
             order = ("right", "forged") if turn % 2 else ("forged", "right")
@@ -456,7 +475,6 @@ class ProcessTests(AtOnce):
             self.assertEqual((len(public), "other_key" in said), (1, True), said)
             self.fits(root, survey, public[0])
 
-    @unittest.skipIf(os.name == "nt", "a process is stopped in another way there")
     def test_a_process_that_is_killed_holds_up_nobody(self):
         root = self.folder()
         survey, mark = self.same_version(root), str(self.folder() / "mark")
@@ -464,7 +482,7 @@ class ProcessTests(AtOnce):
         until = time.monotonic() + 20
         while not Path(mark + ".looked").exists() and time.monotonic() < until:
             time.sleep(.005)
-        os.kill(self.workers[1].pid, signal.SIGKILL)
+        self.workers[1].kill()
         self.workers[1].wait(10)
         self.assertEqual(sc.of_survey(root, survey.survey_id), [])
         started = time.monotonic()

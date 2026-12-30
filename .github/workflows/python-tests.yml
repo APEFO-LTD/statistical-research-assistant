@@ -165,12 +165,120 @@ jobs:
           python -m unittest discover -s tests -p "test_stage37_settings.py" -v
           python -m unittest discover -s tests -p "test_stage37_shell_journeys.py" -v
 
+  windows-participants:
+    # The page for participants and the care of their answers (docs D56B, D56C,
+    # D57) on Windows: keys in the real Credential Manager, two programs at
+    # once, files that cannot be replaced while they are open, and the page in
+    # Chromium, Firefox and Microsoft Edge.
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the locked dependencies (hashed) and the browsers
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          npm install -g playwright@1.63.0 axe-core@4.14.1
+          npx playwright install chromium firefox
+          echo "SRA_AXE=$(npm root -g)/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: Keys in the Credential Manager, two programs at once, answers taken back
+        run: |
+          failed=0
+          for one in survey_keys key_recovery recovery_at_once survey_responses older_collections answer_identity withdrawal care keeping_and_least given_out appearance; do
+            echo "::group::test_$one"
+            python -W ignore -m unittest discover -s tests -p "test_$one.py" || { failed=1; echo "::error::test_$one failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+      - name: The page for participants in Chromium and Firefox
+        if: ${{ !cancelled() }}
+        env:
+          SRA_BROWSERS: chromium,firefox
+        run: |
+          failed=0
+          for one in respondent_page page_ways page_preview; do
+            echo "::group::test_$one"
+            python -W ignore -m unittest discover -s tests -p "test_$one.py" || { failed=1; echo "::error::test_$one failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+      - name: The page for participants in Microsoft Edge itself
+        if: ${{ !cancelled() }}
+        env:
+          SRA_BROWSERS: 'chromium=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+        run: |
+          failed=0
+          for one in respondent_page page_ways; do
+            echo "::group::test_$one"
+            python -W ignore -m unittest discover -s tests -p "test_$one.py" || { failed=1; echo "::error::test_$one failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+
+  mac-participants:
+    # The same page on a Mac, in WebKit and Chromium. WebKit is the engine of
+    # Safari and not Safari itself; no phone and no person takes part.
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.16"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the locked dependencies (hashed) and the browsers
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          npm install -g playwright@1.63.0 axe-core@4.14.1
+          npx playwright install webkit chromium
+          echo "SRA_AXE=$(npm root -g)/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: The page for participants in WebKit and Chromium
+        env:
+          SRA_BROWSERS: webkit,chromium
+        run: |
+          failed=0
+          for one in respondent_page page_ways page_preview; do
+            echo "::group::test_$one"
+            python -W ignore -m unittest discover -s tests -p "test_$one.py" || { failed=1; echo "::error::test_$one failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+
   workspace-screenshots:
     # Stage 33: render every workspace screen in a real browser (Flet web +
     # Playwright Chromium) at 100/125/150 % scale, light/dark and EN/LV/RU;
     # fail on blank pages or Flutter error placeholders; keep the PNGs.
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
