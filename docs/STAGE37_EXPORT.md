@@ -157,10 +157,15 @@ A result restored from a project gets its engine object back first (`ProjectBind
 | Linear regression without HC3 | `lm()` + `summary()` | R², adjusted R², F, n, and b, SE, p of every term |
 | Welch t (two groups) | `t.test(y ~ g, var.equal = FALSE)`, the groups in the engine's order | t, df, p |
 | One-way ANOVA / Welch ANOVA | `oneway.test(y ~ g, var.equal = TRUE/FALSE)` | F, df1, df2, p |
+| One sample against a known value (D55) | `t.test(x, mu =)`; the exact signed ranks and the sign test written out in base R | the statistic, *p*, estimate, its interval, effect size |
+| One proportion, two proportions (D55) | `binom.test`; `fisher.test` or `prop.test(correct = FALSE)`; Wilson's and Newcombe's limits written out | shares, difference, limits, *p* |
+| Goodness of fit (D55) | `chisq.test(p =)` | χ², df, *p*, *w*; a simulated *p* is not repeated, because R draws other samples |
+| McNemar (D55) | `binom.test` or `mcnemar.test` | both changes, *p*, difference with its limits |
+| Partial correlation (D55) | correlation of the residuals of `lm()`; for Spearman of the ranks | *r*, df, *p*; the limits of Pearson's |
 
 - Each script reads the bundle's CSV **with every column as text** (`colClasses = "character"`), as the program keeps it: group codes such as `01` and `02`, or `1` and `01`, stay distinct as in the engine (review integrity F2; `read.csv` used to turn them into the numbers 1 and 2, so Welch stopped and ANOVA merged two groups). Numbers are converted with `type.convert`. It removes the protection of rule v2 from the column names and from group texts (`unprotect`, a PCRE `gsub` equal to `csv_safety.restore`, tested on 600 random texts), so a variable named `-y` is found (review F6). It prints the R output and the check values; the manifest holds the engine's values for the same names.
 - **Verification:** `test_the_r_syntax_reproduces_the_engine` runs every script with Rscript (R 4.3.3 here) on an unpacked bundle of the fixture. All **29 check values** agree with the engine to 1e-9 relative. `test_r_syntax_reproduces_text_coded_groups_and_protected_names` does the same for Welch on `01`/`02`, ANOVA on `1`/`01`/`2`, Pearson with `-y` and Welch on the groups `=a`/`-b`. The tests are skipped when Rscript is not installed (`skipUnless`).
-- Every other method gets **no syntax**. The manifest gives the reason, for example *no verified syntax for this method in this version*. This covers Spearman (its p is a permutation estimate R would not reproduce), Mann–Whitney, chi-square, Kruskal–Wallis, paired tests, reliability and factor analysis.
+- Every other method gets **no syntax**. The manifest gives the reason, for example *no verified syntax for this method in this version*. This covers Spearman (its p is a permutation estimate R would not reproduce), Mann–Whitney, the chi-square test of independence, Kruskal–Wallis, paired tests, reliability and factor analysis.
 - **SPSS syntax is not generated.** No SPSS or PSPP run could verify it in this branch.
 
 ## 3. Variable metadata (review M2) and `.sav` import

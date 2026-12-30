@@ -196,6 +196,14 @@ class SentenceTests(unittest.TestCase):
         words = wording("lv", "1.0", "dose 1.5 mg", notation=COMMA)
         self.assertEqual((words("1.0"), words("dose 1.5 mg")), ("1,0", "dose 1.5 mg"))
 
+    def test_a_category_that_is_a_number_has_the_marks_of_the_language(self):
+        """D55: a cell without any word was left alone, with English marks."""
+        for language, marks in (("lv", "“1”, %"), ("ru", "«1», %")):
+            words = wording(language)
+            _, _, rows = words.table("", ("Measure", "Estimate"), (("“1”, %", "45.6"),))
+            self.assertEqual(rows, ((marks, "45.6"),))
+            self.assertEqual((words("“1”, %"), words.cell("“1”, %")), (marks, marks))
+
     def test_a_name_or_a_symbol_inside_a_sentence_needs_no_translation(self):
         words = wording("lv", "stress", "exam 1", notation=COMMA)
         for name in ("r(stress, exam 1)", "stress (b1)", "exam 1"):

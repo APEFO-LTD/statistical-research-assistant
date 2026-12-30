@@ -340,7 +340,7 @@ class Wording:
     def _written(self, line: str, heads: tuple[str, ...]) -> tuple[str, tuple[str, ...]]:
         """The line, and the table heads that hold for the lines after it."""
         if not _LETTERS.search(line):
-            return line, heads if line.strip() else ()
+            return self._quoted(line), heads if line.strip() else ()
         mark = _BULLET.match(line).group()
         body = line[len(mark):].rstrip()
         tail = line[len(mark) + len(body):]
@@ -386,7 +386,7 @@ class Wording:
     def _cell(self, text: str, column: str = "", *, status: bool = False) -> str:
         """A cell: the engine's words in it, never the researcher's."""
         if not _LETTERS.search(text):
-            return text
+            return self._quoted(text)
         language = _language(self.language)
         words = language.columns.get(column)
         if status and text in language.status:
@@ -399,6 +399,10 @@ class Wording:
         if found is None and " = " in text and _of_the_engine(_without(self._known, text)):
             return self._left(text)         # "Items = 6" is no answer of the data
         return text if found is None else found
+
+    def _quoted(self, text: str) -> str:
+        """A text without words, such as “1”, %: only its marks can be Russian."""
+        return re.sub("“([^“”]*)”", r"«\1»", text) if self.language == "ru" else text
 
     # ----------------------------------------------------------- sentences
     def _sentence_catalogue(self) -> _Catalogue:
