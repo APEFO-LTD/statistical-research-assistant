@@ -168,8 +168,8 @@ class WorkflowTests(unittest.TestCase):
         for name, text in self.workflows.items():
             for job, body in _jobs(text).items():
                 versions = re.findall(r'python-version: "([^"]+)"', body)
-                windows = "runs-on: windows" in body
-                want = LOCK["python"]["windows_host" if windows else "linux_host"]
+                system = next((one for one in ("windows", "mac") if f"runs-on: {one}" in body), "linux")
+                want = LOCK["python"][f"{system}_host"]
                 for version in versions:
                     self.assertEqual(version, want, f"{name}/{job}")
                 if "actions/setup-python" in body:

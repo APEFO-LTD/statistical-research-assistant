@@ -10,8 +10,9 @@
    "sha256": "2a11018ef86fa977846e945236d106e9d189d0da965216731a485d5646beaf3b"
   },
   "windows_host": "3.12.10",
+  "mac_host": "3.12.10",
   "linux_host": "3.12.16",
-  "host_note": "Host Pythons run the tests and flet build; the program runs the embedded one. 3.12.10 is the newest 3.12 that actions/setup-python offers for Windows."
+  "host_note": "Host Pythons run the tests and flet build; the program runs the embedded one. 3.12.10 is the newest 3.12 that actions/setup-python offers for Windows and for a Mac."
  },
  "flet": {
   "version": "1.1.2",
