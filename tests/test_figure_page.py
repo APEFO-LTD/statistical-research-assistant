@@ -252,6 +252,16 @@ class Case(unittest.TestCase):
                     np.testing.assert_array_equal(a, b, f"{where} {kind}")
 
 
+class RatioAxisTests(Case):
+    def test_the_numbers_under_a_logarithmic_axis_stay(self):
+        """They are as far apart as they are drawn, not as their values are."""
+        chart = next(run for key, _, _, run in every_job() if key == "logistic_model")
+        ratios = Drawn(chart.draw).figure.axes[0]
+        self.assertEqual(ratios.get_xscale(), "log")
+        named = [label.get_text() for label in ratios.get_xticklabels()]
+        self.assertEqual(named, ["0.3", "0.5", "0.7", "1", "1.5", "2", "3"])
+
+
 class DrawingTests(Case):
     def test_every_figure_has_the_same_values_and_letters_of_ten_points(self):
         count = 0

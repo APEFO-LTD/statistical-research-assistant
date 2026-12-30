@@ -6835,7 +6835,8 @@ def journey_category_models(gui: Gui, work: Path, journey: Journey) -> None:
     predictors and a two-way ANOVA. The program waits for the event, for each
     reference category, for how to average and for the kind of the sums of
     squares. The numbers of the project and of the Word file are those that R
-    calculated (glm, car, emmeans); after a restart they are the same."""
+    calculated (glm, car, emmeans), and the figures of the file are drawn for
+    its page; after a restart the results are the same."""
     from math import exp
 
     path = work / "handbook_study.csv"
@@ -6894,6 +6895,12 @@ def journey_category_models(gui: Gui, work: Path, journey: Journey) -> None:
     report = work / "category_models.docx"
     save_via_dialog(gui, journey, T("reports.export_docx"), report, kind="docx",
                     contains=("Reference categories", "Business", "Type III", ratios[1], wanted[1]))
+    with journey.step("the figures of the Word file are drawn for its page, that of the odds ratios too"):
+        from docx import Document
+
+        journey.facts["letters"] = letters_of_pictures(Document(str(report)))
+        expect(journey.facts["letters"] == [10.0, 10.0],
+               f"the figures have letters of {journey.facts['letters']} points")
     with journey.step("restart the program and open the project"):
         gui.stop()
         gui.start()

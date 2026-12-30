@@ -49,6 +49,7 @@ class StatisticsJourneyTests(unittest.TestCase):
         facts = self.walk("category-models")
         self.assertEqual(facts["f"], ["3.39", "7.83", "1.93"])
         self.assertEqual(facts["odds_ratios"], ["1.16", "0.82", "1.16", "1.08"])
+        self.assertEqual(facts["letters"], [10.0, 10.0], "the figure on a logarithmic axis too")
 
 
 if __name__ == "__main__":
