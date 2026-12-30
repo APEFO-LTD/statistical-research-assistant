@@ -143,7 +143,7 @@ async def given_out(app, name: str) -> None:
     keys.keep(collection.id, key)
     view.copy_at[collection.id] = "C:\\Research\\Fictional_calm_before_an_examination_v1.key.json"
     if name != "given-out-check":
-        collection = sc.note(root, collection, copy_checked_on="2026-12-30")
+        collection = sc.note(root, collection, copy_checked_on="2026-12-30", copy_format=sc.COPY_VERSION)
     if name in ("given-out-report", "given-out-done"):
         sc.note_page(root, collection, "a page", language="en")
         store.submit_response(root, survey.survey_id, cases.typed(

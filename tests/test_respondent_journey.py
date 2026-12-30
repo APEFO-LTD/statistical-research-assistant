@@ -4,10 +4,14 @@ same table, codebook, sets, exported file, scale scores and analyses, down to
 the last character.
 
 The files are written by ``respondent/seal.mjs``, the code of the page itself.
+Other people, and more of them:
+
+    SRA_PEOPLE=5000 SRA_SEED=7 python -m unittest tests.test_respondent_journey
 """
 
 from __future__ import annotations
 
+import json
 import os
 import random
 import shutil
@@ -33,6 +37,21 @@ import survey_storage as ss  # noqa: E402
 from test_survey_keys import page  # noqa: E402
 
 PEOPLE = int(os.environ.get("SRA_PEOPLE", 1_000))
+SEED = int(os.environ.get("SRA_SEED", 1_000))
+
+
+def alike(r: random.Random, given: dict) -> dict:
+    """One thing stands behind the answers to the items, the mood and how sure
+    somebody is, so that the methods have something to find."""
+    behind = r.gauss(3, 1)
+    for name, sign, most in (("calm_1", 1, 5), ("calm_2", 1, 5), ("calm_3", -1, 5), ("mood", 1, 5), ("sure", 1, 7)):
+        if type(given.get(name)) is int:             # "I do not know" stays
+            value = min(most, max(1, round(behind * most / 5 + r.gauss(0, .8))))
+            given[name] = value if sign > 0 else most + 1 - value
+    if type(given.get("hours")) in (int, float):
+        given["hours"] = r.randint(1, 80) / 2
+        given.pop("tired", None)                     # asked for more than 20 hours only
+    return given
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not installed")
@@ -42,12 +61,12 @@ class ThousandPeopleTests(unittest.TestCase):
         warnings.simplefilter("ignore")
         folder = tempfile.TemporaryDirectory()
         cls.addClassCleanup(folder.cleanup)
-        cls.root, r = Path(folder.name), random.Random(1000)
+        cls.root, r = Path(folder.name), random.Random(SEED)
         questions = cases.every_kind()
         cls.typed = ss.create_survey(cls.root, "An invented survey", "Invented answers only.", questions)
         cls.filed = ss.create_survey(cls.root, "An invented survey", "Invented answers only.", questions)
         cls.collection, key = sc.create(cls.root, cls.filed)
-        people = {cases.identifier(r): cases.person(r, questions) for _ in range(PEOPLE)}
+        people = {cases.identifier(r): alike(r, cases.person(r, questions)) for _ in range(PEOPLE)}
         study = {"collection": cls.collection.id, "questionnaire": cls.collection.questionnaire,
                  "key": cls.collection.public_key, "page": 1}
         files = page(files=[{"study": study, "answers": given, "identifier": name}
@@ -92,6 +111,38 @@ class ThousandPeopleTests(unittest.TestCase):
         self.assertGreater(self.back.frame["calm_1__missing_reason"].notna().sum(), 0)
         self.assertGreater(self.back.frame["hours"].isna().sum(), 0)
 
+    def test_what_somebody_gave_is_what_stands_in_the_table(self):
+        """Held against the answers themselves, not against another table:
+        every value, every empty cell and the reason for it."""
+        rows = {row["response_id"]: row for row in self.back.frame.to_dict("records")}
+        sources, seen = self.back.response_sets[0], {"values": 0, "empty": 0, "reasons": 0}
+        for name, given in self.people.items():
+            row = rows[name]
+            for q in cases.every_kind():
+                key, value = q["key"], given.get(q["key"])
+                reason = row.get(f"{key}__missing_reason")
+                if isinstance(value, str) and value in q.get("missing_options", {}):
+                    self.assertTrue(pd.isna(row[key]), key)
+                    self.assertEqual(reason, value, key)
+                    seen["reasons"] += 1
+                    continue
+                self.assertTrue(reason is None or pd.isna(reason), key)
+                if value is None:
+                    self.assertTrue(pd.isna(row[key]), key)
+                    seen["empty"] += 1
+                    continue
+                if q["kind"] == "multiple_choice":
+                    marked = [option for option, column in zip(q["options"], sources.columns, strict=True)
+                              if row[column] == 1]
+                    self.assertEqual(marked, value, key)
+                elif q["kind"] in cases.RATING | {"number", "consent"}:
+                    self.assertEqual(float(row[key]), float(value), key)
+                else:
+                    self.assertEqual(row[key], value, key)
+                seen["values"] += 1
+        self.assertEqual(sum(seen.values()), PEOPLE * 13)
+        self.assertGreater(min(seen.values()), PEOPLE // 5)
+
     def test_the_same_codebook_and_exported_file(self):
         books = [ss.survey_codebook(self.root, s.survey_id) for s in (self.typed, self.filed)]
         for book in books:
@@ -116,32 +167,60 @@ class ThousandPeopleTests(unittest.TestCase):
         self.assertEqual(here.messages, back.messages)
         self.assertTrue(((back.frame["calm_3"] + back.frame["calm_3_reverse"]).dropna() == 6).all())
 
-    def test_the_same_results(self):
+    def test_the_same_results_of_every_method(self):
         from workspace_methods import ANSWERS_SET, METHODS, default_options
         from workspace_state import ResearchSession
 
+        calm, several = ["calm_1", "calm_2", "calm_3_reverse"], ["calm", "sure", "mood"]
+        path = {"x": "calm", "mediators": ["mood"], "y": "sure"}
+        ways = {
+            "descriptive": ({"variable": "hours"}, {}), "explore": ({"variable": "sure", "group": "works"}, {}),
+            "descriptives_many": ({"variables": [*several, "hours"]}, {}),
+            "alpha": ({"items": calm}, {}), "omega": ({"items": calm}, {}), "item_diagnostics": ({"items": calm}, {}),
+            "factor": ({"items": calm}, {}), "matrix": ({"items": several}, {}),
+            "correlation": ({"x": "calm", "y": "sure"}, {}), "correlation_table": ({"items": several}, {}),
+            "batch_correlation": ({"x": "calm", "ys": ["sure", "mood"]}, {}),
+            "partial_correlation": ({"x": "calm", "ys": ["sure"], "controls": ["mood"]}, {"method": "pearson"}),
+            "one_sample": ({"variable": "sure"}, {"method": "t", "reference": "4"}),
+            "one_proportion": ({"variable": "works"}, {"category": "Yes", "reference": "50"}),
+            "goodness_of_fit": ({"variable": "programme"}, {"expected": json.dumps({"kind": "equal", "codes": [
+                "Business", "Engineering", "Mākslas", "Something else"]})}),
+            "chi": ({"a": "programme", "b": "works"}, {}),
+            "two_proportions": ({"outcome": "sources_1", "group": "works"}, {"category": "1"}),
+            "groups": ({"outcome": "calm", "group": "works"}, {}),
+            "batch_groups": ({"group": "works", "outcomes": ["calm", "sure"]}, {}),
+            "omnibus": ({"outcome": "calm", "group": "programme"}, {}),
+            "paired": ({"before": "calm_1", "after": "calm_2"}, {}),
+            "repeated": ({"measures": ["calm_1", "calm_2", "calm_3"]}, {}),
+            "mcnemar": ({"before": "sources_1", "after": "sources_2"}, {"category": "1"}),
+            "regression": ({"outcome": "sure", "predictors": ["calm", "mood"]}, {}),
+            "linear_model": ({"outcome": "sure", "predictors": ["calm"], "factors": ["programme"]}, {}),
+            "ancova": ({"outcome": "sure", "group": "works", "covariates": ["calm"]}, {}),
+            "factorial": ({"outcome": "sure", "a": "programme", "b": "works"}, {"squares": "III"}),
+            "logistic": ({"outcome": "sources_1", "predictors": ["calm", "sure"]}, {}),
+            "logistic_model": ({"outcome": "works", "predictors": ["calm"], "factors": ["programme"]},
+                               {"event": "Yes", "references": json.dumps({"programme": "Business"})}),
+            "mediation": (path, {"resamples": "1000"}), "moderation": ({"x": "calm", "w": "mood", "y": "sure"}, {}),
+            "conditional_process": ({**path, "w": "sources_1"}, {"method": "7", "resamples": "1000"}),
+            "multiple_response": ({"items": list(self.here.response_sets[0].columns), "group": "works"},
+                                  {"compare": "asymptotic"})}
+        self.assertEqual(set(ways), set(METHODS), "a method that no answers were held against")
+
         def results(survey, table):
             session = ResearchSession()
-            frame = self.scored(table).frame.drop(columns="response_id")
-            session.set_dataset(frame, "responses", origin="survey", survey_id=survey.survey_id)
+            session.set_dataset(self.scored(table).frame.drop(columns="response_id"), "responses", origin="survey",
+                                survey_id=survey.survey_id)
             session.set_metadata(table.metadata)
             for info in list(session.variables.values()):
-                session.confirm_level(info.name, "scale" if info.name in ("calm", "hours", "sure") else
-                                      "ordinal" if info.name.startswith(("calm_", "mood")) else "nominal")
-            sources = table.response_sets[0]
-            for method, roles, more in (
-                    ("descriptive", {"variable": "hours"}, {}), ("alpha", {"items": ["calm_1", "calm_2", "calm_3_reverse"]}, {}),
-                    ("correlation", {"x": "calm", "y": "sure"}, {}),
-                    ("groups", {"outcome": "calm", "group": "works"}, {}),
-                    ("chi", {"a": "programme", "b": "works"}, {}),
-                    ("factorial", {"outcome": "sure", "a": "programme", "b": "works"},
-                     {"squares": "III"}),
-                    ("multiple_response", {"items": list(sources.columns)}, {ANSWERS_SET: sources.to_json()})):
+                session.confirm_level(info.name, "scale" if info.name in (*several, "hours") else
+                                      "ordinal" if info.name.startswith("calm_") else "nominal")
+            for method, (roles, more) in ways.items():
                 spec = METHODS[method]
-                names = {role.key for role in spec.roles}
-                self.assertLessEqual(set(roles), names, f"{method} has {sorted(names)}")
-                confirms = {c.key: True for c in spec.confirmations}
-                run = spec.runner(session.df, roles, {**default_options(spec), **more}, confirms, session)
+                if method == "multiple_response":
+                    more = {**more, ANSWERS_SET: table.response_sets[0].to_json()}
+                self.assertLessEqual(set(roles), {role.key for role in spec.roles}, method)
+                run = spec.runner(session.df, roles, {**default_options(spec), **more},
+                                  {c.key: True for c in spec.confirmations}, session)
                 yield method, run.report, run.tables, run.summary
 
         here, back = list(results(self.typed, self.here)), list(results(self.filed, self.back))

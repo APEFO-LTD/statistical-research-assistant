@@ -77,6 +77,12 @@ class Collection:
         return bool(self.state.get("copy_checked_on"))
 
     @property
+    def copy_protected(self) -> bool:
+        """A copy that protects all it says was opened here. The trial build of
+        D56B saved copies that protect the key only, and noted no format."""
+        return not self.state.get("unprotected") and self.state.get("copy_format", 1) >= COPY_PROTECTED
+
+    @property
     def pages(self) -> list[dict]:
         """The files for participants that were made of it."""
         return list(self.state.get("pages") or ())
@@ -451,7 +457,9 @@ def _put_in(root, plan: Recovery) -> Collection:
         db.execute("BEGIN IMMEDIATE")
         tables(db)
         row = db.execute("SELECT state FROM collections WHERE id = ?", (parts["id"],)).fetchone()
-        state = {**(json.loads(row[0]) if row else {}), **_opened_state(plan)}
+        before = json.loads(row[0]) if row else {}
+        state = {**before, **_opened_state(plan)}
+        state["copy_format"] = max(state["copy_format"], before.get("copy_format", 1))     # the best that was opened
         state.pop("copy_waits", None)
         if plan.copy.protected:
             state.pop("unprotected", None)

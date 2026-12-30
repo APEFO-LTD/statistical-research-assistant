@@ -183,7 +183,7 @@ class CollectionView:
 
         kept = keys.kept(collection.id) is not None
         content = [*misplaced, *([wc.notice(ui, ui.t("qcol.key.unprotected"), "warning", data="qcol-unprotected")]
-                                 if collection.state.get("unprotected") else [])]
+                                 if not collection.copy_protected else [])]
         again = wc.button(ui, ui.t("qcol.key.copy_again"), lambda e: self.ask_password(survey, collection),
                           kind="quiet", icon=ft.Icons.SAVE_ALT, tooltip=ui.t("qcol.key.copy_again_tip"),
                           data="qcol-copy-again")

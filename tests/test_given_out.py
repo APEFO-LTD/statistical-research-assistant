@@ -398,6 +398,29 @@ class WayTests(Page):
         self.click("qcol-check")
         self.assertFalse(self.there("qcol-unprotected") or self.there("qcol-copy-waits"))
 
+    def test_a_key_whose_only_copy_is_of_the_trial_version(self):
+        """Made here by the trial build: the collection is known, but the copy
+        on the disk still protects the key only, and nothing said so."""
+        collection = self.ready()
+        self.assertFalse(self.there("qcol-unprotected"))
+        root, key = self.app.survey_root, self.view.key_of(collection.id)
+        older = {**sc.copy_data(collection, key, PASSWORD, "Fictional calm"), "format_version": 1,
+                 "key": keys.lock(key, PASSWORD, collection.id)}
+        with closing(sqlite3.connect(store._database(root, self.survey.survey_id))) as db, db:
+            db.execute("UPDATE collections SET state = ?", (json.dumps({"copy_checked_on": "2026-12-30"}),))
+        self.app.render()
+        self.assertTrue(self.there("qcol-unprotected"))
+        self.click("qcol-copy-again")
+        for name in ("one", "two"):
+            self.type(f"qcol-password-{name}", PASSWORD)
+        self.click("qcol-password-save")
+        self.type("qcol-check-password", PASSWORD)
+        self.click("qcol-check")
+        self.assertFalse(self.there("qcol-unprotected"))
+        self.recover(older)                          # it still opens, and the better copy is not forgotten
+        self.assertIn("its key fits", self.words("qcol-said-key"))
+        self.assertFalse(self.there("qcol-unprotected"))
+
     def test_another_copy_when_the_password_is_forgotten(self):
         collection = self.ready()
         first = self.w.saved[-1]
