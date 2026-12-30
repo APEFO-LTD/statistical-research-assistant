@@ -17,9 +17,15 @@ A local-first statistical research workspace for Windows, written in Python: fro
 
 Which method answers a question, what the numbers mean, how to report them, how to move from SPSS, and five tutorials on a synthetic study, in English, Latvian and Russian. It works offline: **Help (F1) → Research Handbook**, the link beside each page's title, or `Ctrl+K`. The same text is printed as a PDF manual: [English](handbook/pdf/Research-Handbook-EN.pdf), [Latvian](handbook/pdf/Research-Handbook-LV.pdf), [Russian](handbook/pdf/Research-Handbook-RU.pdf). The Latvian and Russian texts are drafts without a native review. How it is made: [docs/HANDBOOK.md](docs/HANDBOOK.md).
 
+## Statistics, and a plan for the sample
+
+33 analyses: description, one group against a known value, proportions, two and more groups, two grouping variables, the same people measured again (McNemar's test for a yes or no), correlation and partial correlation, linear and logistic regression with categories, mediation and moderation, reliability and factor analysis. What decides an answer, such as a known value, a reference category or the type of the sums of squares, is asked for and has no default. Definitions, references and limits: [`docs/STATISTICAL_EXPANSION.md`](docs/STATISTICAL_EXPANSION.md); the status of each analysis with its evidence: [`docs/product/capabilities.json`](docs/product/capabilities.json). No statistician outside the project has reviewed the methods.
+
+*Plan the sample* (from *Home* or a project) needs no data: how many people find an effect that you name, what the people you can reach would show, or how many a precise estimate needs. The decision and its reason are kept with the project and go into the report.
+
 ## Questions with several answers
 
-*Tick all that apply*: *Data → Several answers* turns the columns of such a question into one question, and *Count the answers* gives numbers, percentages of responses and of respondents with a named base, individual intervals and a figure for the report, for everyone and for each group side by side. The definition comes from a questionnaire made here, from an SPSS multiple response set, from a codebook, or from the researcher, who confirms it. An answer that was not selected is never counted as a missing answer; what an empty row means is asked. Try it with the samples *Students*, *Volunteering* and *Customers*. Definitions, SPSS exchange and limits: [`docs/MULTIPLE_RESPONSE.md`](docs/MULTIPLE_RESPONSE.md).
+*Tick all that apply*: *Data → Several answers* turns the columns of such a question into one question, and *Count the answers* gives numbers, percentages of responses and of respondents with a named base, individual intervals and a figure for the report, for everyone and for each group side by side, with a test of the groups if you ask for one. The definition comes from a questionnaire made here, from an SPSS multiple response set, from a codebook, or from the researcher, who confirms it. An answer that was not selected is never counted as a missing answer; what an empty row means is asked. Try it with the samples *Students*, *Volunteering* and *Customers*. Definitions, SPSS exchange and limits: [`docs/MULTIPLE_RESPONSE.md`](docs/MULTIPLE_RESPONSE.md).
 
 ## Questionnaires
 
@@ -36,7 +42,7 @@ The program now starts in the **research workspace** (Issue #68). The classic in
 The **research workspace** runs next to the unchanged classic interface (since Stage 37 it is the normal start; `python workspace_app.py` runs it standalone). It uses the same validated engine, the same local survey storage and the same dataset.
 
 * **Six areas** in a collapsible sidebar — Home, Data, Questionnaires, Analyze, Results, Reports — plus a context bar (dataset, levels to confirm, *Local only*, theme, EN/LV and the language menu). No duplicated top menu.
-* **Analyze** in two modes: *Guided* (goal → variables → design check → recommended method with reasons and alternatives; never chosen by a normality p value) and *All methods* (all 15 classic analysis areas with their options and confirmations).
+* **Analyze** in two modes: *Guided* (goal → variables → design check → recommended method with reasons and alternatives; never chosen by a normality p value) and *All methods* (every analysis, with its options and confirmations).
 * **One variable dictionary** with researcher-confirmed measurement levels used by every analysis.
 * **Results log**: summary, verified estimates, APA-style tables without "Sig." columns, figure, assumption review, conservative interpretation, provenance and TXT/PNG/Word exports through save dialogs. **Reports** collects results (session only — project saving is not implemented).
 * **Questionnaires**: a list of questions and their editor (in four views today, see *Questionnaires* above), reusable answer scales, conditions, drag-and-drop; **Scientific import** as a workspace with the source beside the items and a blocking checklist.

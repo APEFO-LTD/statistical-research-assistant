@@ -83,6 +83,15 @@ class BookTests(unittest.TestCase):
     def setUpClass(cls):
         cls.books = {language: rh.load(language) for language in rh.LANGS}
 
+    def test_every_column_of_a_table_has_a_name(self):
+        """A screen reader says it before the value of a cell."""
+        for path in sorted((ROOT / "handbook").glob("??/*.md")):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            for head, rule in zip(lines, lines[1:]):
+                if re.fullmatch(r"\|(?:\s*:?-+:?\s*\|)+", rule):
+                    self.assertNotIn("", [cell.strip() for cell in head.strip("|").split("|")],
+                                     f"{path.parent.name}/{path.name}")
+
     def test_every_link_leads_to_an_article(self):
         for language, book in self.books.items():
             for article in book.articles.values():

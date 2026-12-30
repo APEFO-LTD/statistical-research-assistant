@@ -9,7 +9,7 @@ Lietojiet šo testu, ja tie paši cilvēki vai saskaņoti pāri divreiz atbildē
 
 Hī kvadrāta neatkarības testam vajadzīgas divas dažādas grupas. Šeit katrs cilvēks ir abās kolonnās. Tāpēc salieciet atbildes pāru tabulā:
 
-| | Pēc: jā | Pēc: nē |
+| Atbilde | Pēc: jā | Pēc: nē |
 |---|---|---|
 | **Pirms: jā** | palika *jā* | mainījās uz *nē* |
 | **Pirms: nē** | mainījās uz *jā* | palika *nē* |

@@ -334,7 +334,7 @@ TEXTS: dict[str, tuple[str, str, str]] = {
         "Разброс выборки меняется: примерно в {likely}% исследований интервал не шире, чем вы просили."),
     "planner.recruit.why": (
         "More people are recruited than analysed, because {dropout}% are expected to give no usable data.",
-        "Piesaista vairāk cilvēku, nekā analizē, jo sagaidāms, ka {dropout}% derīgu datu nebūs.",
+        "Piesaista vairāk cilvēku, nekā analizē, jo sagaidāms, ka {dropout}% cilvēku nebūs derīgu datu.",
         "Набирают больше людей, чем анализируют: ожидается, что у {dropout}% не будет пригодных данных."),
     # ------------------------------------------------- effects, in a sentence
     "planner.effect.one_mean.raw": (

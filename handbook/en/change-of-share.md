@@ -9,7 +9,7 @@ Use this test when the same people, or matched pairs, gave a yes or a no twice: 
 
 The chi-square test of independence needs two different groups. Here each person stands in both columns. Put the answers into a table of pairs instead:
 
-| | After: yes | After: no |
+| Answer | After: yes | After: no |
 |---|---|---|
 | **Before: yes** | stayed *yes* | changed to *no* |
 | **Before: no** | changed to *yes* | stayed *no* |
