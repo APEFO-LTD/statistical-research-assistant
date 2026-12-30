@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import tempfile
 
 APP_FOLDER = "StatisticalResearchAssistant"
 
@@ -51,6 +52,21 @@ def data_root(source_root: Path) -> Path:
         if flet:
             return Path(flet)
     return Path(source_root) / "data"
+
+
+def person_folder() -> Path:
+    """A folder that every window of this person on this computer finds,
+    whatever data folder it works with: for the lock of ``one_window``. It
+    holds nothing that is worth keeping."""
+    if _windows():
+        folder = Path(os.environ.get("LOCALAPPDATA", "").strip() or tempfile.gettempdir()) / APP_FOLDER
+        folder.mkdir(parents=True, exist_ok=True)
+        return folder
+    folder = Path(tempfile.gettempdir()) / f"{APP_FOLDER}-{os.getuid()}"
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if folder.is_symlink() or folder.stat().st_uid != os.getuid():
+        raise PermissionError(f"{folder} belongs to somebody else.")
+    return folder
 
 
 def projects_root(source_root: Path) -> Path:

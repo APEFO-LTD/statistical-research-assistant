@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+from contextlib import contextmanager
 import json
 import os
 import re
@@ -245,12 +246,14 @@ def keep(collection: str, key) -> bool:
 
 
 def stored(collection: str) -> str | None:
-    """What the store holds under this name, as it stands there."""
+    """What the store holds under this name, as it stands there. None: there
+    is nothing, or this computer has no store. A store that is there and
+    cannot be read raises OSError: nobody knows what is in it."""
     import secret_store
 
     try:
         return secret_store.get_collection_key(collection)
-    except (secret_store.SecretStoreUnavailable, OSError):
+    except secret_store.SecretStoreUnavailable:
         return None
 
 
@@ -259,36 +262,57 @@ def kept(collection: str):
     try:
         text = stored(collection)
         return _from_scalar(text) if text else None
-    except ValueError:
+    except (OSError, ValueError):
         return None
 
 
 def secure(collection: str, key, public: str) -> bool:
     """Let this computer keep ``key``. A key there that fits already is not
-    touched."""
-    have = kept(collection)
-    if have is not None and public_text(have) == public:
-        return True
+    touched, and nothing is written over what cannot be read."""
+    try:
+        text = stored(collection)
+    except OSError:
+        return False
+    if text:
+        have = kept(collection)
+        if have is not None and public_text(have) == public:
+            return True
     return keep(collection, key)
 
 
-def put_back(collection: str, text: str | None) -> None:
-    """The store as it was before (:func:`stored`)."""
+@contextmanager
+def as_before(collection: str):
+    """When what is done here fails, the store holds under this name what it
+    held before. Gives whether the store can be used: one that cannot be read
+    is left alone. To be used while no other window is at work
+    (``one_window``): else the key of another one could be taken away."""
     import secret_store
 
-    if stored(collection) == text:
+    try:
+        before = stored(collection)
+    except OSError:
+        yield False
         return
     try:
-        if text is None:
-            secret_store.remove_collection_key(collection)
-        else:
-            secret_store.set_collection_key(collection, text)
-    except (secret_store.SecretStoreUnavailable, OSError):
-        pass
+        yield True
+    except BaseException:
+        try:
+            if stored(collection) != before:
+                if before is None:
+                    secret_store.remove_collection_key(collection)
+                else:
+                    secret_store.set_collection_key(collection, before)
+        except (secret_store.SecretStoreUnavailable, OSError):
+            pass                        # the copy of the key can be opened again
+        raise
 
 
-def forget(collection: str) -> None:
+def forget(collection: str, public: str = "") -> None:
+    """``public``: only the key that fits it."""
     import secret_store
+
+    if public and (key := kept(collection)) is not None and public_text(key) != public:
+        return
 
     try:
         secret_store.remove_collection_key(collection)

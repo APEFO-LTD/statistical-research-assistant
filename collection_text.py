@@ -369,6 +369,13 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
         "Nekas netika mainīts: atslēga, kas ir šeit, paliek.",
         "В этой копии не тот ключ, с которым сделан файл для участников. Их ответы он не открывает. Ничего "
         "не изменилось: ключ, который есть здесь, остаётся."),
+    "qcol.key.error.other_key_here": (
+        "This computer already keeps another key under the name of this collection. A collection in "
+        "another data folder of the program may work with it, so it was not replaced. Nothing was changed.",
+        "Šajā datorā ar šīs vākšanas nosaukumu jau glabājas cita atslēga. Ar to var strādāt vākšana citā "
+        "programmas datu mapē, tāpēc tā netika aizstāta. Nekas netika mainīts.",
+        "На этом компьютере под именем этого сбора уже хранится другой ключ. С ним может работать сбор в "
+        "другой папке данных программы, поэтому он не заменён. Ничего не изменилось."),
     "qcol.key.error.conflict": (
         "This copy names another questionnaire, version or day for this key than this computer knows. "
         "Nothing was changed.",
@@ -491,6 +498,12 @@ PROGRAM: dict[str, tuple[str, str, str]] = {
     "qcol.error.newer": ("A newer version of the program made this file.",
                          "Šo failu izveidojusi jaunāka programmas versija.",
                          "Этот файл создала более новая версия программы."),
+    "qcol.error.busy": (
+        "Another window of the program is at work with the questionnaires. Try again in a moment. Nothing "
+        "was changed.",
+        "Ar anketām šobrīd strādā cits programmas logs. Pēc brīža mēģiniet vēlreiz. Nekas netika mainīts.",
+        "С анкетами сейчас работает другое окно программы. Попробуйте ещё раз через минуту. Ничего не "
+        "изменилось."),
     "qcol.error.gone": ("The questionnaire was changed in another window. Open this page again.",
                         "Anketa mainīta citā logā. Atveriet šo lapu vēlreiz.",
                         "Анкету изменили в другом окне. Откройте эту страницу ещё раз."),

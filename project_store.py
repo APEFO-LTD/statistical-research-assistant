@@ -61,6 +61,7 @@ import uuid
 import zipfile
 
 import app_identity
+import one_window
 
 SCHEMA_VERSION = 6
 PACKAGE_FORMAT = "sra-project"
@@ -1434,7 +1435,13 @@ def _read_package(source: Path, data: bytes | None = None) -> dict[str, Any]:
 
 
 def _restore_surveys(entries: dict, root: Path, surveys: list[str]) -> list[str]:
-    """Put questionnaires from a backup into the survey storage, never over one."""
+    """Put questionnaires from a backup into the survey storage, never over
+    one: also not over one that another window restores now."""
+    with one_window.alone():
+        return _put_surveys(entries, root, surveys)
+
+
+def _put_surveys(entries: dict, root: Path, surveys: list[str]) -> list[str]:
     warnings = []
     root.mkdir(parents=True, exist_ok=True)
     for survey_id in surveys:

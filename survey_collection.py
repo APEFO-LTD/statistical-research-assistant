@@ -17,11 +17,19 @@ The same words alone are not enough: a later version or an independent study
 can have them too. What the copy of a key can do here is worked out first and
 said (:func:`recovery`); it is done in one step or not at all
 (:func:`recover`).
+
+**The database and the store of keys of the operating system are two places**,
+and no step can change both at once. The key is written while the database is
+still open and can go back; when anything fails, the store gets back what it
+had. What remains: a program that is killed, or a computer that loses its
+power, between the two can leave a key in the store without its collection.
+It opens nothing by itself, and opening the copy again completes the step.
+Other windows of the program wait meanwhile (:func:`alone`, docs D56B.2).
 """
 
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from datetime import date
 import hashlib
@@ -33,6 +41,7 @@ import shutil
 import sqlite3
 import uuid
 
+import one_window
 import same_look
 import survey_keys as keys
 from survey_storage import SurveyDefinition, _database, create_survey, fingerprint, get_survey, list_surveys
@@ -44,6 +53,8 @@ COPY_FORMAT, COPY_VERSION, COPY_PROTECTED = "sayviq-key", 2, 2
 COPY_SUFFIX = ".key.json"
 COPY_MOST = 100_000                              # bytes; a copy has about 2,000
 WAIT = 10                                        # seconds for a database that another window uses
+ALONE_WAIT = one_window.WAIT                     # seconds for a window that does one of the steps below
+HALF = ".restoring-"                             # begins the name of a folder in which a version is put back
 _ID, _SHA = re.compile(r"[0-9a-f]{32}"), re.compile(r"[0-9a-f]{64}")
 _DAY = re.compile(r"\d{4}-\d\d-\d\d")
 
@@ -54,6 +65,16 @@ class CollectionError(ValueError):
     def __init__(self, reason: str, **values):
         super().__init__(reason)
         self.reason, self.values = reason, values
+
+
+@contextmanager
+def alone():
+    """One window at a time looks at what is here and changes it."""
+    try:
+        with one_window.alone(ALONE_WAIT):
+            yield
+    except one_window.Busy as error:
+        raise CollectionError("busy") from error
 
 
 @dataclass(frozen=True)
@@ -240,35 +261,45 @@ def find(root: str | Path, identifier: str, at: str = "") -> tuple[SurveyDefinit
     return max(places, key=lambda place: (belongs(place[1], place[0]), place[0].survey_id == at), default=None)
 
 
-def note(root: str | Path, collection: Collection, **changes) -> Collection:
-    """Write into the state of a collection what happened."""
+def _change(root: str | Path, collection: Collection, how) -> Collection:
+    """``how`` makes the new state from the one that stands in the database
+    now: another window can have changed it since ``collection`` was read."""
     with closing(_open(root, collection.survey_id)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         row = db.execute("SELECT state FROM collections WHERE id = ?", (collection.id,)).fetchone()
         if row is None:
             raise CollectionError("gone")
-        state = {**json.loads(row[0]), **changes}
+        state = how(json.loads(row[0]))
         db.execute("UPDATE collections SET state = ? WHERE id = ?",
                    (json.dumps(state, ensure_ascii=False), collection.id))
     return Collection(**{**collection.__dict__, "state": state})
+
+
+def note(root: str | Path, collection: Collection, **changes) -> Collection:
+    """Write into the state of a collection what happened."""
+    return _change(root, collection, lambda state: {**state, **changes})
 
 
 def note_page(root: str | Path, collection: Collection, page: str, **about) -> Collection:
     """A file for participants was made: its SHA-256 tells later whether a
     file is the one that this program wrote."""
     made = {"on": date.today().isoformat(), "sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(), **about}
-    others = [one for one in collection.pages if one.get("sha256") != made["sha256"]]
-    return note(root, collection, pages=[*others, made])
+    return _change(root, collection, lambda state: {**state, "pages": [
+        *(one for one in state.get("pages") or [] if one.get("sha256") != made["sha256"]), made]})
 
 
 def discard(root: str | Path, collection: Collection) -> None:
     """Take back a collection that nobody got a file of. Of one that came
     from another computer that cannot be known."""
-    if collection.pages or collection.state.get("attached_on") or count(root, collection):
-        raise CollectionError("in_use")
-    with closing(_open(root, collection.survey_id)) as db, db:
-        db.execute("DELETE FROM collections WHERE id = ?", (collection.id,))
-    keys.forget(collection.id)
+    with alone():
+        here = next((one for one in of_survey(root, collection.survey_id) if one.id == collection.id), None)
+        if here is None:
+            return                              # another window took it back
+        if here.pages or here.state.get("attached_on") or count(root, here):
+            raise CollectionError("in_use")
+        with closing(_open(root, here.survey_id)) as db, db:
+            db.execute("DELETE FROM collections WHERE id = ?", (here.id,))
+        keys.forget(here.id, here.public_key)
 
 
 def count(root: str | Path, collection: Collection) -> int:
@@ -411,6 +442,11 @@ def _worked_out(root, survey: SurveyDefinition, copy: KeyCopy, key) -> Recovery:
             if here.survey_id != survey.survey_id:
                 raise CollectionError("elsewhere", title=here.title, version=here.version)
             return Recovery(copy, key, survey, "known")
+    other = keys.kept(parts["id"])
+    if other is not None and keys.public_text(other) != parts["public_key"]:
+        # Nothing here says that this key is wrong: a collection in another
+        # data folder of the same person can work with it.
+        raise keys.KeyProblem("other_key_here")
     wanted = {name: parts[name] for name in ("identity", "version", "fingerprint")}
     asks = () if copy.protected else ("unprotected",)
     if questionnaire_of(survey) == wanted:
@@ -430,17 +466,23 @@ def recover(root: str | Path, found: Recovery, agreed=()) -> Collection:
     """Do what :func:`recovery` found, in one step. When anything goes wrong
     the questionnaires, the responses and the store of keys are as before.
     ``agreed``: what the researcher said yes to."""
-    # Between the finding and this step another window can have changed something.
-    plan = _worked_out(root, get_survey(root, found.survey.survey_id), found.copy, found.key)
-    if set(plan.asks) - set(agreed):
-        raise CollectionError("not_agreed")
-    identifier = plan.copy.parts["id"]
-    before = keys.stored(identifier)
-    try:
-        return _put_back(root, plan) if plan.action == "restore" else _put_in(root, plan)
-    except BaseException:
-        keys.put_back(identifier, before)
-        raise
+    with alone():
+        _clear(root)
+        # Everything is worked out again here, where no other window writes:
+        # since the finding one can have taken in the same collection, with
+        # this key or with another (docs D56B.2).
+        plan = _worked_out(root, get_survey(root, found.survey.survey_id), found.copy, found.key)
+        if set(plan.asks) - set(agreed):
+            raise CollectionError("not_agreed")
+        with keys.as_before(plan.copy.parts["id"]) as usable:
+            return (_put_back if plan.action == "restore" else _put_in)(root, plan, usable)
+
+
+def _clear(root) -> None:
+    """What a recovery that was killed left half made. Nobody works on it: the
+    others wait."""
+    for left in Path(root).expanduser().resolve().glob(f"{HALF}*"):
+        shutil.rmtree(left, ignore_errors=True)
 
 
 def _opened_state(plan: Recovery) -> dict:
@@ -455,13 +497,17 @@ def _opened_state(plan: Recovery) -> dict:
     return state
 
 
-def _put_in(root, plan: Recovery) -> Collection:
-    """Into the database of a version that is here."""
+def _put_in(root, plan: Recovery, usable: bool) -> Collection:
+    """Into the database of a version that is here. ``usable``: the store of
+    keys can be read, and written to."""
     parts, survey_id = plan.copy.parts, plan.survey.survey_id
     with closing(_open(root, survey_id)) as db, db:
         db.execute("BEGIN IMMEDIATE")
         tables(db)
-        row = db.execute("SELECT state FROM collections WHERE id = ?", (parts["id"],)).fetchone()
+        row = db.execute("SELECT state, definition FROM collections WHERE id = ?", (parts["id"],)).fetchone()
+        if row and (stands := _defined(json.loads(row[1]))) != parts:
+            # Written after the look, by a program that does not wait for others.
+            raise keys.KeyProblem("other_key" if stands["public_key"] != parts["public_key"] else "conflict")
         before = json.loads(row[0]) if row else {}
         state = {**before, **_opened_state(plan)}
         state["copy_format"] = max(state["copy_format"], before.get("copy_format", 1))     # the best that was opened
@@ -470,11 +516,12 @@ def _put_in(root, plan: Recovery) -> Collection:
             state.pop("unprotected", None)
         made = Collection(survey_id=survey_id, state=state, **parts)
         _write(db, made)
-        keys.secure(made.id, plan.key, made.public_key)
+        if usable:
+            keys.secure(made.id, plan.key, made.public_key)
     return made
 
 
-def _put_back(root, plan: Recovery) -> Collection:
+def _put_back(root, plan: Recovery, usable: bool) -> Collection:
     """The version that participants answered, beside what is here, with its
     collection. It is made in a folder of its own and appears at the end."""
     root, parts, words = Path(root).expanduser().resolve(), plan.copy.parts, plan.survey
@@ -483,7 +530,7 @@ def _put_back(root, plan: Recovery) -> Collection:
                  "identity": words.family, "version": words.version}},
              **{name: words.about[name] for name in ("language", *(("source",) if words.family == parts["identity"]
                                                                    else ())) if words.about.get(name)}}
-    folder = root / f".restoring-{uuid.uuid4().hex}"
+    folder = root / f"{HALF}{uuid.uuid4().hex}"
     try:
         survey = create_survey(folder, words.title, words.description, list(words.questions), about=about)
         made = Collection(survey_id=survey.survey_id, state=_opened_state(plan), **parts)
@@ -492,7 +539,8 @@ def _put_back(root, plan: Recovery) -> Collection:
         with closing(_open(folder, survey.survey_id)) as db, db:
             tables(db)
             _write(db, made)
-        keys.secure(made.id, plan.key, made.public_key)
+        if usable:
+            keys.secure(made.id, plan.key, made.public_key)
         os.replace(_database(folder, survey.survey_id), _database(root, survey.survey_id))
         return made
     finally:

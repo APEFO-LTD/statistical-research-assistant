@@ -23,6 +23,7 @@ import flet as ft
 
 import question_groups as groups
 import questionnaire_drafts as drafts
+import one_window
 import questionnaire_logic as logic
 import same_look
 from workspace_collection import CollectionView
@@ -1717,10 +1718,15 @@ class QuestionnairesPage:
         root, family = self.app.survey_root, self.about.get("family")
         about = {name: self.about[name] for name in KEPT if self.about.get(name)}
         try:
-            if family:
-                about |= {"family": family, "version": questionnaire_file.number(
-                    root, self.title, self.description, self.draft, self.about)}
-            survey = create_survey(root, self.title, self.description, self.draft, about=about)
+            with one_window.alone():            # no other window gives this number meanwhile
+                if family:
+                    about |= {"family": family, "version": questionnaire_file.number(
+                        root, self.title, self.description, self.draft, self.about)}
+                survey = create_survey(root, self.title, self.description, self.draft, about=about)
+        except one_window.Busy:
+            self.feedback = (self.app.t("qcol.error.busy"), "danger")
+            self.app.render()
+            return None
         except (ValueError, OSError) as error:
             self.feedback = (self.app.t("q.invalid", error=error), "danger")
             self.app.render()
