@@ -257,7 +257,7 @@ calculated and with two decimals. `tests/test_saved_before_d55.py` keeps this.
 | Runs | `analysis_runs.py` (`run_one_sample` …) |
 | Registry, forms, advice | `workspace_methods.py`, `workspace_options.py`, `workspace_analyze.py` |
 | Figures | `essential_charts.py` |
-| Latvian and Russian | `essential_text.py` (pages), `essential_phrases.py` (sentences of the results) |
+| Latvian and Russian | `essential_text.py` (pages), `essential_phrases.py` (sentences of the results), `refusal_phrases.py` (why nothing was calculated) |
 | R code | `essential_r.py`, used by `export_bundle.py` |
 | Example with counts that can be checked by hand | `examples/sample_workshop.csv`, made by `tools/make_workshop_example.py` |
 
@@ -503,7 +503,7 @@ centring, both ways to average, each correction). In 720 data sets (seeds 551230
 of `glm`'s last step is calculated in R from its fitted values.
 
 The R code for the researcher (`model_r.py`) is a third way: base R alone, without
-`car` and `emmeans`, compared with the engine to 10⁻⁹ in eight analyses
+`car` and `emmeans`, compared with the engine to 10⁻⁹ in nine analyses
 (`tests/test_essential_r.py`). How often the intervals hold the true value is in
 `docs/measurements/d55/README.md`.
 
