@@ -25,3 +25,6 @@ private-test-data/
 
 # Generated fictional Stage 37 datasets; avoid committing large fixture outputs.
 .stage37-fixtures/
+
+# Written by review/compare.R.
+review/comparison_again.csv

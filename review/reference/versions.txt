@@ -1,0 +1,4 @@
+R: R version 4.3.3 (2024-02-29)
+car: 3.1.2
+emmeans: 1.10.0
+GPArotation: 2026.8.2

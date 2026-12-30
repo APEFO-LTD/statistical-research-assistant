@@ -17,7 +17,7 @@ One text in three languages, used twice: in the program (*Help → Research Hand
 | `research_handbook.py` | Reads, checks and searches the source. No interface code |
 | `workspace_handbook.py` | Draws it: contents, search, article, the article beside the work |
 | `tools/make_handbook_sample.py`, `tools/handbook_values.py`, `tools/build_handbook_pdf.py` | Make the study, the statistics and the PDF manuals |
-| `tools/handbook_fonts/` | The manual's fonts (SIL Open Font License) |
+| `tools/handbook_fonts/` | The manual's fonts, and one for formulas (SIL Open Font License) |
 
 The glossary is made from `statistical_guide.TERMS`, the terms the program explains under each result, from a few words of the articles that no result shows as a symbol (`generated.glossary.words` in the manifest), and from `terminology.json`, the table *Names in three languages*. The list of references is made from the works that the articles and the glossary cite.
 

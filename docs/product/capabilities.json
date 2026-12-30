@@ -66,9 +66,9 @@
   {"id": "program.macos", "area": "program", "title": "Program for macOS", "status": "planned", "limits": "", "evidence": ["ROADMAP.md"]}
  ],
  "methods": {
-  "_": "Every analysis of workspace_methods.METHODS: where it was compared with an independent calculation.",
+  "_": "Every analysis of workspace_methods.METHODS: where it was compared with an independent calculation. Besides what each names, tests/test_review_package.py compares all of them with the reference values that R calculated (review/).",
   "descriptive": {"status": "verified", "evidence": ["tests/test_stage36_engine.py"]},
-  "explore": {"status": "implemented", "evidence": ["tests/test_explore_and_output.py"]},
+  "explore": {"status": "verified", "evidence": ["tests/test_explore_and_output.py", "tests/test_review_package.py"]},
   "alpha": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "omega": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py", "tests/test_omega.py"]},
   "item_diagnostics": {"status": "verified", "evidence": ["tests/test_stage36_scales.py"]},
@@ -105,6 +105,7 @@
   {"id": "human.windows", "text": "Nobody has worked through every scenario on a real Windows computer (issue #80)."},
   {"id": "human.narrator", "text": "No screen reader was used on the program."},
   {"id": "human.native", "text": "No native speaker has reviewed the Latvian and Russian texts."},
+  {"id": "human.statistician", "text": "No independent statistician has reviewed the methods and the choices in them; a package for such a review is ready."},
   {"id": "human.methodologist", "text": "No methodologist has reviewed the Handbook or the wording of the results."},
   {"id": "files.spss", "text": "No file saved by IBM SPSS Statistics itself was tried."},
   {"id": "files.word", "text": "The Word files were not opened in the desktop version of Word."}

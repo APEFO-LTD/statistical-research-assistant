@@ -1,0 +1,486 @@
+case,quantity,reference,within,how
+ALP-01,n,158,1.58e-06,"variances by var, interval by qf"
+ALP-01,alpha,0.83236825476152165,8.32e-09,"variances by var, interval by qf"
+ALP-01,alpha:low,0.78717586826521546,7.87e-09,"variances by var, interval by qf"
+ALP-01,alpha:high,0.87040711820907479,8.7e-09,"variances by var, interval by qf"
+ALP-01,alpha_without:engagement_1,0.79454275164244947,7.95e-09,the same without one item
+ALP-01,alpha_without:engagement_2,0.77323207959208029,7.73e-09,the same without one item
+ALP-01,alpha_without:engagement_3,0.80559704647295893,8.06e-09,the same without one item
+ALP-01,alpha_without:engagement_4,0.79683135292891394,7.97e-09,the same without one item
+ALP-01,alpha_without:engagement_5,0.82130028673462907,8.21e-09,the same without one item
+ALP-02,n,157,1.57e-06,"variances by var, interval by qf"
+ALP-02,alpha,0.49740858270652888,4.97e-09,"variances by var, interval by qf"
+ALP-02,alpha:low,0.36503834813653224,3.65e-09,"variances by var, interval by qf"
+ALP-02,alpha:high,0.61007848601758163,6.1e-09,"variances by var, interval by qf"
+ALP-02,alpha_without:stress_1,0.21181730452096786,2.12e-09,the same without one item
+ALP-02,alpha_without:stress_2,0.30323309158012191,3.03e-09,the same without one item
+ALP-02,alpha_without:stress_3,0.33494003928460664,3.35e-09,the same without one item
+ALP-02,alpha_without:stress_4,0.80922274793960969,8.09e-09,the same without one item
+ALP-02,alpha_without:stress_5,0.3445316205126091,3.45e-09,the same without one item
+ALP-02,alpha_without:stress_6,0.28900650818350127,2.89e-09,the same without one item
+ALP-03,n,12,1.2e-07,"variances by var, interval by qf"
+ALP-03,alpha,0.77683134582623536,7.77e-09,"variances by var, interval by qf"
+ALP-03,alpha:low,0.40930556943915064,4.09e-09,"variances by var, interval by qf"
+ALP-03,alpha:high,0.93019536656388446,9.3e-09,"variances by var, interval by qf"
+OMG-01,omega,0.83382058350729271,8.34e-06,factanal(factors = 1) on cor(x)
+OMG-01,largest_residual,0.040694662281050564,4.07e-07,factanal(factors = 1) on cor(x)
+OMG-01,n,158,1.58e-06,eigen(cor(x))
+OMG-01,eigenvalue:1,2.999221288934744,3e-08,eigen(cor(x))
+OMG-01,eigenvalue:2,0.6259754549944978,6.26e-09,eigen(cor(x))
+OMG-01,engagement_1:mean,2.9936708860759493,2.99e-08,"mean, sd, cor"
+OMG-01,engagement_1:sd,1.0374935219998083,1.04e-08,"mean, sd, cor"
+OMG-01,engagement_1:item_rest,0.64680242537538257,6.47e-09,"mean, sd, cor"
+OMG-01,engagement_1:item_rest_spearman,0.6417431559494341,6.42e-09,"mean, sd, cor"
+OMG-01,engagement_1:loading,0.7102237318966248,7.1e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_1:uniqueness,0.49558225018805779,4.96e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_2:mean,2.9556962025316458,2.96e-08,"mean, sd, cor"
+OMG-01,engagement_2:sd,1.1192862643283663,1.12e-08,"mean, sd, cor"
+OMG-01,engagement_2:item_rest,0.71651954906424031,7.17e-09,"mean, sd, cor"
+OMG-01,engagement_2:item_rest_spearman,0.72255806757007646,7.23e-09,"mean, sd, cor"
+OMG-01,engagement_2:loading,0.81845101157646361,8.18e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_2:uniqueness,0.33013794176133232,3.3e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_3:mean,3.0063291139240507,3.01e-08,"mean, sd, cor"
+OMG-01,engagement_3:sd,1.0374935219998083,1.04e-08,"mean, sd, cor"
+OMG-01,engagement_3:item_rest,0.6066846820399644,6.07e-09,"mean, sd, cor"
+OMG-01,engagement_3:item_rest_spearman,0.58249286098592534,5.82e-09,"mean, sd, cor"
+OMG-01,engagement_3:loading,0.66973768168629544,6.7e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_3:uniqueness,0.55145143420785647,5.51e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_4:mean,2.8734177215189876,2.87e-08,"mean, sd, cor"
+OMG-01,engagement_4:sd,1.0328007633391889,1.03e-08,"mean, sd, cor"
+OMG-01,engagement_4:item_rest,0.63869386361294145,6.39e-09,"mean, sd, cor"
+OMG-01,engagement_4:item_rest_spearman,0.63218051565174238,6.32e-09,"mean, sd, cor"
+OMG-01,engagement_4:loading,0.73037497793143658,7.3e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_4:uniqueness,0.4665523920235824,4.67e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_5:mean,2.8860759493670884,2.89e-08,"mean, sd, cor"
+OMG-01,engagement_5:sd,1.0646292590207662,1.06e-08,"mean, sd, cor"
+OMG-01,engagement_5:item_rest,0.55035436212696509,5.5e-09,"mean, sd, cor"
+OMG-01,engagement_5:item_rest_spearman,0.54495512568624627,5.45e-09,"mean, sd, cor"
+OMG-01,engagement_5:loading,0.60076237179442915,6.01e-05,factanal(factors = 1) on cor(x)
+OMG-01,engagement_5:uniqueness,0.63908457336798918,6.39e-05,factanal(factors = 1) on cor(x)
+OMG-03,omega,0.69819124940977462,6.98e-06,factanal(factors = 1) on cor(x)
+OMG-03,largest_residual,0.03794663438067386,3.79e-07,factanal(factors = 1) on cor(x)
+OMG-03,n,157,1.57e-06,eigen(cor(x))
+OMG-03,eigenvalue:1,3.3354735084728881,3.34e-08,eigen(cor(x))
+OMG-03,eigenvalue:2,0.67748266308221594,6.77e-09,eigen(cor(x))
+OMG-03,stress_1:mean,3.0254777070063694,3.03e-08,"mean, sd, cor"
+OMG-03,stress_1:sd,1.1148706064163314,1.11e-08,"mean, sd, cor"
+OMG-03,stress_1:item_rest,0.63795981387713174,6.38e-09,"mean, sd, cor"
+OMG-03,stress_1:item_rest_spearman,0.64457404003308361,6.45e-09,"mean, sd, cor"
+OMG-03,stress_1:loading,0.83433015663215548,8.34e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_1:uniqueness,0.30389318972323603,3.04e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_2:mean,3.121019108280255,3.12e-08,"mean, sd, cor"
+OMG-03,stress_2:sd,1.0149543280828313,1.01e-08,"mean, sd, cor"
+OMG-03,stress_2:item_rest,0.52930550068552984,5.29e-09,"mean, sd, cor"
+OMG-03,stress_2:item_rest_spearman,0.52635321081848752,5.26e-09,"mean, sd, cor"
+OMG-03,stress_2:loading,0.68607955244070384,6.86e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_2:uniqueness,0.52929484789821102,5.29e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_3:mean,2.9872611464968153,2.99e-08,"mean, sd, cor"
+OMG-03,stress_3:sd,1.0063086972623543,1.01e-08,"mean, sd, cor"
+OMG-03,stress_3:item_rest,0.47628806649699812,4.76e-09,"mean, sd, cor"
+OMG-03,stress_3:item_rest_spearman,0.47574024745174681,4.76e-09,"mean, sd, cor"
+OMG-03,stress_3:loading,0.63371619893567965,6.34e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_3:uniqueness,0.5984037789866149,5.98e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_4:mean,2.9554140127388533,2.96e-08,"mean, sd, cor"
+OMG-03,stress_4:sd,1.0880702103370432,1.09e-08,"mean, sd, cor"
+OMG-03,stress_4:item_rest,-0.63253139332308739,6.33e-09,"mean, sd, cor"
+OMG-03,stress_4:item_rest_spearman,-0.61954840784544152,6.2e-09,"mean, sd, cor"
+OMG-03,stress_4:loading,-0.69378945745848963,6.94e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_4:uniqueness,0.51865618869698749,5.19e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_5:mean,3.0063694267515926,3.01e-08,"mean, sd, cor"
+OMG-03,stress_5:sd,1.0284218385631665,1.03e-08,"mean, sd, cor"
+OMG-03,stress_5:item_rest,0.45391517500420714,4.54e-09,"mean, sd, cor"
+OMG-03,stress_5:item_rest_spearman,0.45553920676789489,4.56e-09,"mean, sd, cor"
+OMG-03,stress_5:loading,0.57975284234291558,5.8e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_5:uniqueness,0.66388664170088474,6.64e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_6:mean,2.9617834394904459,2.96e-08,"mean, sd, cor"
+OMG-03,stress_6:sd,1.1259488893901284,1.13e-08,"mean, sd, cor"
+OMG-03,stress_6:item_rest,0.52141976693491199,5.21e-09,"mean, sd, cor"
+OMG-03,stress_6:item_rest_spearman,0.51714682008555657,5.17e-09,"mean, sd, cor"
+OMG-03,stress_6:loading,0.66738378435352019,6.67e-05,factanal(factors = 1) on cor(x)
+OMG-03,stress_6:uniqueness,0.55459888457013873,5.55e-05,factanal(factors = 1) on cor(x)
+OMG-02,omega,0.83432458000606768,8.34e-06,factanal(factors = 1) on cor(x)
+OMG-02,largest_residual,0.031635041111715778,3.16e-07,factanal(factors = 1) on cor(x)
+OMG-02,n,240,2.4e-06,eigen(cor(x))
+OMG-02,eigenvalue:1,2.6675288918176534,2.67e-08,eigen(cor(x))
+OMG-02,eigenvalue:2,0.50926810774282893,5.09e-09,eigen(cor(x))
+OMG-02,wellbeing_q1:mean,3.0458333333333334,3.05e-08,"mean, sd, cor"
+OMG-02,wellbeing_q1:sd,0.99474736250076656,9.95e-09,"mean, sd, cor"
+OMG-02,wellbeing_q1:item_rest,0.72773676135509868,7.28e-09,"mean, sd, cor"
+OMG-02,wellbeing_q1:item_rest_spearman,0.72002246446236173,7.2e-09,"mean, sd, cor"
+OMG-02,wellbeing_q1:loading,0.83850063289097332,8.39e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q1:uniqueness,0.29691668906726315,2.97e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q2:mean,3.0125000000000002,3.01e-08,"mean, sd, cor"
+OMG-02,wellbeing_q2:sd,0.99572832409120993,9.96e-09,"mean, sd, cor"
+OMG-02,wellbeing_q2:item_rest,0.65588113182574181,6.56e-09,"mean, sd, cor"
+OMG-02,wellbeing_q2:item_rest_spearman,0.64625819642307125,6.46e-09,"mean, sd, cor"
+OMG-02,wellbeing_q2:loading,0.74513862333933945,7.45e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q2:uniqueness,0.4447684334543579,4.45e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q3:mean,3.1083333333333334,3.11e-08,"mean, sd, cor"
+OMG-02,wellbeing_q3:sd,1.0210818229999048,1.02e-08,"mean, sd, cor"
+OMG-02,wellbeing_q3:item_rest,0.63591230955429867,6.36e-09,"mean, sd, cor"
+OMG-02,wellbeing_q3:item_rest_spearman,0.63168286384759786,6.32e-09,"mean, sd, cor"
+OMG-02,wellbeing_q3:loading,0.70742533172960453,7.07e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q3:uniqueness,0.49954939539959486,5e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q4:mean,3,3e-08,"mean, sd, cor"
+OMG-02,wellbeing_q4:sd,0.98524682038113154,9.85e-09,"mean, sd, cor"
+OMG-02,wellbeing_q4:item_rest,0.62926860895736314,6.29e-09,"mean, sd, cor"
+OMG-02,wellbeing_q4:item_rest_spearman,0.60235072063114348,6.02e-09,"mean, sd, cor"
+OMG-02,wellbeing_q4:loading,0.69017749957146979,6.9e-05,factanal(factors = 1) on cor(x)
+OMG-02,wellbeing_q4:uniqueness,0.52365502208253578,5.24e-05,factanal(factors = 1) on cor(x)
+OMG-02,omega:low,0.79727807070499301,0.0105,"percentile bootstrap, 4,000 samples of its own"
+OMG-02,omega:high,0.86404068569439985,0.00682,"percentile bootstrap, 4,000 samples of its own"
+ITM-01,n,158,1.58e-06,alpha as above
+ITM-01,alpha,0.83236825476152165,8.32e-09,alpha as above
+ITM-01,alpha:low,0.78717586826521546,7.87e-09,alpha as above
+ITM-01,alpha:high,0.87040711820907479,8.7e-09,alpha as above
+ITM-01,omega,0.83382058350729271,8.34e-06,factanal(factors = 1) on cor(x)
+ITM-01,engagement_1:mean,2.9936708860759493,2.99e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:sd,1.0374935219998083,1.04e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:item_rest,0.64680242537538257,6.47e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:alpha_without,0.79454275164244947,7.95e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:skewness,0.082079266123587763,8.21e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:kurtosis,-0.58324947504246349,5.83e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:floor_percent,6.3291139240506329,6.33e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:ceiling_percent,7.59493670886076,7.59e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_1:omega_without,0.79810835365376243,7.98e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_1:loading,0.7102237318966248,7.1e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_2:mean,2.9556962025316458,2.96e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:sd,1.1192862643283663,1.12e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:item_rest,0.71651954906424031,7.17e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:alpha_without,0.77323207959208029,7.73e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:skewness,0.088128344010004439,8.81e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:kurtosis,-0.60396261216337266,6.04e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:floor_percent,10.126582278481013,1.01e-07,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:ceiling_percent,10.126582278481013,1.01e-07,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_2:omega_without,0.7748301368237045,7.75e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_2:loading,0.81845101157646361,8.18e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_3:mean,3.0063291139240507,3.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:sd,1.0374935219998083,1.04e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:item_rest,0.6066846820399644,6.07e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:alpha_without,0.80559704647295893,8.06e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:skewness,0.056560525446441121,5.66e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:kurtosis,-0.44964175189036892,4.5e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:floor_percent,6.962025316455696,6.96e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:ceiling_percent,8.2278481012658222,8.23e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_3:omega_without,0.80846785154314937,8.08e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_3:loading,0.66973768168629544,6.7e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_4:mean,2.8734177215189876,2.87e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:sd,1.0328007633391889,1.03e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:item_rest,0.63869386361294145,6.39e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:alpha_without,0.79683135292891394,7.97e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:skewness,0.081488969473693967,8.15e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:kurtosis,-0.51710202845707698,5.17e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:floor_percent,8.8607594936708853,8.86e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:ceiling_percent,5.6962025316455698,5.7e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_4:omega_without,0.79831951935308076,7.98e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_4:loading,0.73037497793143658,7.3e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_5:mean,2.8860759493670884,2.89e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:sd,1.0646292590207662,1.06e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:item_rest,0.55035436212696509,5.5e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:alpha_without,0.82130028673462907,8.21e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:skewness,0.069776075681752495,6.98e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:kurtosis,-0.37925940692870641,3.79e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:floor_percent,10.759493670886076,1.08e-07,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:ceiling_percent,7.59493670886076,7.59e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-01,engagement_5:omega_without,0.82255194970227796,8.23e-05,factanal(factors = 1) on cor(x)
+ITM-01,engagement_5:loading,0.60076237179442915,6.01e-05,factanal(factors = 1) on cor(x)
+ITM-02,n,157,1.57e-06,alpha as above
+ITM-02,alpha,0.49740858270652888,4.97e-09,alpha as above
+ITM-02,alpha:low,0.36503834813653224,3.65e-09,alpha as above
+ITM-02,alpha:high,0.61007848601758163,6.1e-09,alpha as above
+ITM-02,omega,0.69819124940977462,6.98e-06,factanal(factors = 1) on cor(x)
+ITM-02,stress_1:mean,3.0254777070063694,3.03e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:sd,1.1148706064163314,1.11e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:item_rest,0.63795981387713174,6.38e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:alpha_without,0.21181730452096786,2.12e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:skewness,0.061743610814710463,6.17e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:kurtosis,-0.88572684042500927,8.86e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:floor_percent,7.0063694267515926,7.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:ceiling_percent,9.5541401273885356,9.55e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_1:omega_without,0.53860927369911782,5.39e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_1:loading,0.83433015663215548,8.34e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_2:mean,3.121019108280255,3.12e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:sd,1.0149543280828313,1.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:item_rest,0.52930550068552984,5.29e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:alpha_without,0.30323309158012191,3.03e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:skewness,0.052030026863212592,5.2e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:kurtosis,-0.49235120930938892,4.92e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:floor_percent,4.4585987261146496,4.46e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:ceiling_percent,9.5541401273885356,9.55e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_2:omega_without,0.61097238796749198,6.11e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_2:loading,0.68607955244070384,6.86e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_3:mean,2.9872611464968153,2.99e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:sd,1.0063086972623543,1.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:item_rest,0.47628806649699812,4.76e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:alpha_without,0.33494003928460664,3.35e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:skewness,0.063955537586290162,6.4e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:kurtosis,-0.54873708907951657,5.49e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:floor_percent,5.7324840764331215,5.73e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:ceiling_percent,6.369426751592357,6.37e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_3:omega_without,0.62966482284136149,6.3e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_3:loading,0.63371619893567965,6.34e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_4:mean,2.9554140127388533,2.96e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:sd,1.0880702103370432,1.09e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:item_rest,-0.63253139332308739,6.33e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:alpha_without,0.80922274793960969,8.09e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:skewness,0.028818447387425408,2.88e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:kurtosis,-0.81610636065175302,8.16e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:floor_percent,8.2802547770700627,8.28e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:ceiling_percent,7.0063694267515926,7.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_4:omega_without,0.8126840171140538,8.13e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_4:loading,-0.69378945745848963,6.94e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_5:mean,3.0063694267515926,3.01e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:sd,1.0284218385631665,1.03e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:item_rest,0.45391517500420714,4.54e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:alpha_without,0.3445316205126091,3.45e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:skewness,0.13041440535938198,1.3e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:kurtosis,-0.65027511098731272,6.5e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:floor_percent,5.095541401273886,5.1e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:ceiling_percent,7.6433121019108281,7.64e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_5:omega_without,0.64473767806018323,6.45e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_5:loading,0.57975284234291558,5.8e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_6:mean,2.9617834394904459,2.96e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:sd,1.1259488893901284,1.13e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:item_rest,0.52141976693491199,5.21e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:alpha_without,0.28900650818350127,2.89e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:skewness,-0.0059901339753993419,1e-10,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:kurtosis,-0.70404246056877884,7.04e-09,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:floor_percent,10.828025477707007,1.08e-07,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:ceiling_percent,8.9171974522292992,8.92e-08,"mean, sd, cor, G1 and G2; share of the lowest and highest answer"
+ITM-02,stress_6:omega_without,0.61427641523737397,6.14e-05,factanal(factors = 1) on cor(x)
+ITM-02,stress_6:loading,0.66738378435352019,6.67e-05,factanal(factors = 1) on cor(x)
+FAC-01,n,223,2.23e-06,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo,0.67527314764435176,6.75e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:wellbeing_q1,0.67625391692808268,6.76e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:wellbeing_q2,0.69823916473810899,6.98e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:wellbeing_q3,0.70675782835609791,7.07e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:workstress_q1,0.61191923676196458,6.12e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:workstress_q2,0.67152833386630417,6.72e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,kmo:workstress_q3,0.71353014492976896,7.14e-09,"solve, cov2cor, determinant, pchisq"
+FAC-01,bartlett,368.3853720686613,3.68e-06,"solve, cov2cor, determinant, pchisq"
+FAC-01,bartlett:df,15,1.5e-07,"solve, cov2cor, determinant, pchisq"
+FAC-01,bartlett:p,2.9770420667123598e-69,2.98e-77,"solve, cov2cor, determinant, pchisq"
+FAC-01,eigenvalue:1,2.1558781216353666,2.16e-08,eigen(cor(x))
+FAC-01,eigenvalue:2,1.9821615176677883,1.98e-08,eigen(cor(x))
+FAC-01,eigenvalue:3,0.59648311136872789,5.96e-09,eigen(cor(x))
+FAC-01,eigenvalue:4,0.4815177059327384,4.82e-09,eigen(cor(x))
+FAC-01,eigenvalue:5,0.43588461121648242,4.36e-09,eigen(cor(x))
+FAC-01,eigenvalue:6,0.34807493217889596,3.48e-09,eigen(cor(x))
+FAC-01,parallel_threshold:1,1.3126795913326281,0.04,"95th percentile in 2,000 samples of normal noise"
+FAC-01,parallel_threshold:2,1.1753484946897865,0.0257,"95th percentile in 2,000 samples of normal noise"
+FAC-01,parallel_threshold:3,1.0830572468571791,0.0245,"95th percentile in 2,000 samples of normal noise"
+FAC-01,parallel_threshold:4,1.0036157252942859,0.0172,"95th percentile in 2,000 samples of normal noise"
+FAC-01,parallel_threshold:5,0.93743869562940718,0.0202,"95th percentile in 2,000 samples of normal noise"
+FAC-01,parallel_threshold:6,0.85782322232941688,0.0289,"95th percentile in 2,000 samples of normal noise"
+FAC-01,loading:wellbeing_q1:1,0.62147697222951293,6.21e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:wellbeing_q2:1,0.59735241272238038,5.97e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:wellbeing_q3:1,0.71514104895122732,7.15e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q1:1,-0.5892950628598318,5.89e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q2:1,-0.53357308843290729,5.34e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q3:1,-0.51905583315544024,5.19e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:wellbeing_q1:2,0.57489582044002341,5.75e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:wellbeing_q2:2,0.57376061005085155,5.74e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:wellbeing_q3:2,0.43442511808517492,4.34e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q1:2,0.64758291938695256,6.48e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q2:2,0.61525583280928242,6.15e-08,eigen(cor(x)): vectors times the root of the values
+FAC-01,loading:workstress_q3:2,0.57950540562756359,5.8e-08,eigen(cor(x)): vectors times the root of the values
+FAC-02,n,155,1.55e-06,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo,0.85792199088181742,8.58e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_1,0.85183523384750659,8.52e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_2,0.89703526859303839,8.97e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_3,0.82846738877141146,8.28e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_4,0.88907236184712057,8.89e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_5,0.89315126030548675,8.93e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:stress_6,0.87182838413493802,8.72e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:engagement_1,0.86793308638337563,8.68e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:engagement_2,0.8051321633741525,8.05e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:engagement_3,0.85056573178426154,8.51e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:engagement_4,0.85634617266754309,8.56e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,kmo:engagement_5,0.8419445058898577,8.42e-09,"solve, cov2cor, determinant, pchisq"
+FAC-02,bartlett,614.19602489365502,6.14e-06,"solve, cov2cor, determinant, pchisq"
+FAC-02,bartlett:df,55,5.5e-07,"solve, cov2cor, determinant, pchisq"
+FAC-02,bartlett:p,1.8265242184892844e-95,1.83e-103,"solve, cov2cor, determinant, pchisq"
+FAC-02,eigenvalue:1,4.1327678096504776,4.13e-08,eigen(cor(x))
+FAC-02,eigenvalue:2,2.2208562162545364,2.22e-08,eigen(cor(x))
+FAC-02,eigenvalue:3,0.77912483909693542,7.79e-09,eigen(cor(x))
+FAC-02,eigenvalue:4,0.70574060519842252,7.06e-09,eigen(cor(x))
+FAC-02,eigenvalue:5,0.62377808732711715,6.24e-09,eigen(cor(x))
+FAC-02,eigenvalue:6,0.51494891175262825,5.15e-09,eigen(cor(x))
+FAC-02,eigenvalue:7,0.46569666485414574,4.66e-09,eigen(cor(x))
+FAC-02,eigenvalue:8,0.45881696758469337,4.59e-09,eigen(cor(x))
+FAC-02,eigenvalue:9,0.43930782563256121,4.39e-09,eigen(cor(x))
+FAC-02,eigenvalue:10,0.3529404623284999,3.53e-09,eigen(cor(x))
+FAC-02,eigenvalue:11,0.30602161031997582,3.06e-09,eigen(cor(x))
+FAC-02,parallel_threshold:1,1.570662305800945,0.0537,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:2,1.4046471642093659,0.0391,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:3,1.2856177366887849,0.0304,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:4,1.1896933891572756,0.0305,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:5,1.1104543686308512,0.0238,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:6,1.0350841049500612,0.0225,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:7,0.96660812253567885,0.0212,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:8,0.8998225024039227,0.0243,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:9,0.83147069049904665,0.023,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:10,0.76221145798365697,0.0256,"95th percentile in 2,000 samples of normal noise"
+FAC-02,parallel_threshold:11,0.68557213047096677,0.0279,"95th percentile in 2,000 samples of normal noise"
+FAC-02,loading:stress_1:1,0.82227520300013657,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_2:1,0.68445220134258533,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_3:1,0.64802272880236955,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_4:1,-0.71194444014925418,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_5:1,0.53181612908579501,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_6:1,0.65264141416287735,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_1:1,0.033017155118016506,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_2:1,0.0092336051715619649,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_3:1,-0.05137142420659413,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_4:1,-0.046920794051751424,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_5:1,0.041849740085533882,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_1:2,-0.028747243375766951,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_2:2,-0.0061755342121857515,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_3:2,0.085939325548101686,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_4:2,-0.033345538286697229,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_5:2,-0.12094044043116153,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:stress_6:2,-0.011934460630364296,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_1:2,0.74339419760426173,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_2:2,0.80907677000475431,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_3:2,0.66548396021167133,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_4:2,0.70937141536988046,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,loading:engagement_5:2,0.61669974900591795,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_1:1,0.83216683594682683,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_2:1,0.68657713961503797,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_3:1,0.61845188429056164,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_4:1,-0.70047058087063396,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_5:1,0.57343049988019679,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_6:1,0.65674794021927863,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_1:1,-0.22277719849291533,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_2:1,-0.26916145100717653,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_3:1,-0.2803576605659559,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_4:1,-0.29100825565607935,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_5:1,-0.17035034726700199,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_1:2,-0.3116837455970104,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_2:2,-0.24168854868584391,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_3:2,-0.13703867935614861,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_4:2,0.21162727487456492,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_5:2,-0.30393294080010569,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:stress_6:2,-0.23650170801206569,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_1:2,0.73203333162131157,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_2:2,0.80589958073697443,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_3:2,0.68316034279758175,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_4:2,0.72551638155882647,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,structure:engagement_5:2,0.60229968071312878,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_1,0.30676979755089373,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_2,0.52857820949788892,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_3,0.61100613398693304,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_4,0.50836068985787286,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_5,0.65828262753207845,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:stress_6,0.56855657522344927,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:engagement_1,0.46316613813919827,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:engagement_2,0.35045070083514807,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:engagement_3,0.53096537730500026,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:engagement_4,0.47168507910858248,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,uniqueness:engagement_5,0.63569105583447338,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-02,factor_correlation:1:2,-0.34408979036328358,0.0001,"principal axes until nothing changes, then GPArotation::oblimin(normalize = FALSE)"
+FAC-03,n,155,1.55e-06,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo,0.85792199088181742,8.58e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_1,0.85183523384750659,8.52e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_2,0.89703526859303839,8.97e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_3,0.82846738877141146,8.28e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_4,0.88907236184712057,8.89e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_5,0.89315126030548675,8.93e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:stress_6,0.87182838413493802,8.72e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:engagement_1,0.86793308638337563,8.68e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:engagement_2,0.8051321633741525,8.05e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:engagement_3,0.85056573178426154,8.51e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:engagement_4,0.85634617266754309,8.56e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,kmo:engagement_5,0.8419445058898577,8.42e-09,"solve, cov2cor, determinant, pchisq"
+FAC-03,bartlett,614.19602489365502,6.14e-06,"solve, cov2cor, determinant, pchisq"
+FAC-03,bartlett:df,55,5.5e-07,"solve, cov2cor, determinant, pchisq"
+FAC-03,bartlett:p,1.8265242184892844e-95,1.83e-103,"solve, cov2cor, determinant, pchisq"
+FAC-03,eigenvalue:1,4.1327678096504776,4.13e-08,eigen(cor(x))
+FAC-03,eigenvalue:2,2.2208562162545364,2.22e-08,eigen(cor(x))
+FAC-03,eigenvalue:3,0.77912483909693542,7.79e-09,eigen(cor(x))
+FAC-03,eigenvalue:4,0.70574060519842252,7.06e-09,eigen(cor(x))
+FAC-03,eigenvalue:5,0.62377808732711715,6.24e-09,eigen(cor(x))
+FAC-03,eigenvalue:6,0.51494891175262825,5.15e-09,eigen(cor(x))
+FAC-03,eigenvalue:7,0.46569666485414574,4.66e-09,eigen(cor(x))
+FAC-03,eigenvalue:8,0.45881696758469337,4.59e-09,eigen(cor(x))
+FAC-03,eigenvalue:9,0.43930782563256121,4.39e-09,eigen(cor(x))
+FAC-03,eigenvalue:10,0.3529404623284999,3.53e-09,eigen(cor(x))
+FAC-03,eigenvalue:11,0.30602161031997582,3.06e-09,eigen(cor(x))
+FAC-03,parallel_threshold:1,1.5733897273624342,0.0554,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:2,1.4071984806102222,0.0383,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:3,1.28650785363628,0.0278,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:4,1.1928313100432126,0.0248,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:5,1.1117623392819236,0.0249,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:6,1.0350932592812692,0.0219,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:7,0.96721538073213631,0.0178,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:8,0.89618595376819199,0.0198,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:9,0.82809321096673794,0.0265,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:10,0.76105619534760882,0.0243,"95th percentile in 2,000 samples of normal noise"
+FAC-03,parallel_threshold:11,0.68740928161735615,0.0257,"95th percentile in 2,000 samples of normal noise"
+FAC-03,loading:stress_1:1,0.81376363442355804,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_2:1,0.67435406451291446,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_3:1,0.62288353161751686,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_4:1,-0.69469082786192771,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_5:1,0.54368228873886137,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_6:1,0.64403875644037711,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_1:1,-0.093694067794286129,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_2:1,-0.12823836255947235,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_3:1,-0.16348496560582959,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_4:1,-0.16655566880642331,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_5:1,-0.06350194250140051,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_1:2,-0.1761219740375059,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_2:2,-0.12910610433679348,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_3:2,-0.03178005746937318,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_4:2,0.095099757237526339,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_5:2,-0.2147718356293368,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:stress_6:2,-0.12906395693330949,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_1:2,0.72667412470856663,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_2:2,0.79567846617394222,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_3:2,0.66506186833696945,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_4:2,0.70751263598600311,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,loading:engagement_5:2,0.60023032867731319,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_1,0.30676979755089373,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_2,0.52857820949788892,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_3,0.61100613398693304,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_4,0.50836068985787286,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_5,0.65828262753207845,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:stress_6,0.56855657522344927,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:engagement_1,0.46316613813919827,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:engagement_2,0.35045070083514807,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:engagement_3,0.53096537730500026,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:engagement_4,0.47168507910858248,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-03,uniqueness:engagement_5,0.63569105583447338,0.0001,"principal axes until nothing changes, then varimax(normalize = FALSE)"
+FAC-04,n,157,1.57e-06,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo,0.87772116078469464,8.78e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_1,0.83342473351032431,8.33e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_2,0.89055387312284218,8.91e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_3,0.89627323699925865,8.96e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_4,0.89095579014650195,8.91e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_5,0.89558482530824757,8.96e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,kmo:stress_6,0.885972203664528,8.86e-09,"solve, cov2cor, determinant, pchisq"
+FAC-04,bartlett,315.0569137493672,3.15e-06,"solve, cov2cor, determinant, pchisq"
+FAC-04,bartlett:df,15,1.5e-07,"solve, cov2cor, determinant, pchisq"
+FAC-04,bartlett:p,4.1222982571777185e-58,4.12e-66,"solve, cov2cor, determinant, pchisq"
+FAC-04,eigenvalue:1,3.3354735084728881,3.34e-08,eigen(cor(x))
+FAC-04,eigenvalue:2,0.67748266308221594,6.77e-09,eigen(cor(x))
+FAC-04,eigenvalue:3,0.61009567778945062,6.1e-09,eigen(cor(x))
+FAC-04,eigenvalue:4,0.52950301156816071,5.3e-09,eigen(cor(x))
+FAC-04,eigenvalue:5,0.4901570062711379,4.9e-09,eigen(cor(x))
+FAC-04,eigenvalue:6,0.35728813281614696,3.57e-09,eigen(cor(x))
+FAC-04,parallel_threshold:1,1.3802416650160902,0.0549,"95th percentile in 2,000 samples of normal noise"
+FAC-04,parallel_threshold:2,1.2145788505768487,0.0364,"95th percentile in 2,000 samples of normal noise"
+FAC-04,parallel_threshold:3,1.0955916112853643,0.0266,"95th percentile in 2,000 samples of normal noise"
+FAC-04,parallel_threshold:4,1.0042517107852071,0.0234,"95th percentile in 2,000 samples of normal noise"
+FAC-04,parallel_threshold:5,0.92259044737331442,0.0209,"95th percentile in 2,000 samples of normal noise"
+FAC-04,parallel_threshold:6,0.82859833787857595,0.0286,"95th percentile in 2,000 samples of normal noise"
+FAC-04,loading:stress_1:1,0.83704041552843533,0.0001,principal axes until nothing changes
+FAC-04,loading:stress_2:1,0.69057875912392941,0.0001,principal axes until nothing changes
+FAC-04,loading:stress_3:1,0.62984788934201985,0.0001,principal axes until nothing changes
+FAC-04,loading:stress_4:1,-0.69944991894914366,0.0001,principal axes until nothing changes
+FAC-04,loading:stress_5:1,0.5716865381156907,0.0001,principal axes until nothing changes
+FAC-04,loading:stress_6:1,0.66331724298862771,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_1,0.29936334277198429,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_2,0.52310097744685391,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_3,0.6032916362914027,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_4,0.51076981088203643,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_5,0.6731745021372969,0.0001,principal axes until nothing changes
+FAC-04,uniqueness:stress_6,0.56001023515396575,0.0001,principal axes until nothing changes

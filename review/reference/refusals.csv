@@ -1,0 +1,11 @@
+case,in_R
+DES-90,"mean(numeric()) is NaN; there is nothing to describe."
+OMG-90,"factanal gives a model of 12 people with the uniquenesses 0.471, 0.0909, 0.671; the program asks for 30 people."
+COR-90,"cor.test stops: not enough finite observations"
+PAR-90,"what lm leaves of x is rounding (largest residual 5.43e-14); a correlation of it means nothing."
+REG-90,"lm gives the second predictor no coefficient (double = NA) and calculates without it."
+REG-91,"lm gives the second predictor no coefficient (almost = NA) and calculates without it."
+ANC-90,"lm calculates it; the slopes differ between the groups, F(2, 174) = 76.8, p = 1.23e-24."
+LGT-90,"glm warns (algorithm did not converge; fitted probabilities numerically 0 or 1 occurred) and gives b =  172 with SE = 2.35e+04; a larger number of steps gives a larger b."
+LGT-91,"glm warns (algorithm did not converge; fitted probabilities numerically 0 or 1 occurred) and gives b = 30.8 with SE = 2.49e+04; a larger number of steps gives a larger b."
+LGM-90,"glm gives courseC b = 19.4 with SE = 2.35e+03 and no warning; the likelihood grows without end in that direction."

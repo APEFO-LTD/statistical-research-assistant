@@ -1,0 +1,630 @@
+case,quantity,reference,within,how
+ONE-01,n,116,1.16e-06,"mean, sd, median, IQR"
+ONE-01,mean,65.525862068965523,6.55e-07,"mean, sd, median, IQR"
+ONE-01,sd,10.285879900977424,1.03e-07,"mean, sd, median, IQR"
+ONE-01,median,64.5,6.45e-07,"mean, sd, median, IQR"
+ONE-01,iqr,12,1.2e-07,"mean, sd, median, IQR"
+ONE-01,reference,60,6e-07,"mean, sd, median, IQR"
+ONE-01,difference,5.5258620689655231,5.53e-08,t.test
+ONE-01,difference:low,3.6341513038880677,3.63e-08,t.test
+ONE-01,difference:high,7.4175728340429856,7.42e-08,t.test
+ONE-01,t,5.786121990408394,5.79e-08,t.test
+ONE-01,t:p,6.3314456069448556e-08,6.33e-16,t.test
+ONE-01,df,115,1.15e-06,t.test
+ONE-01,d,0.53722793987128159,5.37e-07,inversion of pt in its non-centrality
+ONE-01,d:low,0.34145657741177066,3.41e-07,inversion of pt in its non-centrality
+ONE-01,d:high,0.73094793140987102,7.31e-07,inversion of pt in its non-centrality
+ONE-02,n,156,1.56e-06,"mean, sd, median, IQR"
+ONE-02,mean,59.275641025641029,5.93e-07,"mean, sd, median, IQR"
+ONE-02,sd,10.489671551762449,1.05e-07,"mean, sd, median, IQR"
+ONE-02,median,60,6e-07,"mean, sd, median, IQR"
+ONE-02,iqr,15,1.5e-07,"mean, sd, median, IQR"
+ONE-02,reference,57.5,5.75e-07,"mean, sd, median, IQR"
+ONE-02,w,7361.5,7.36e-05,exact distribution of the observed ranks
+ONE-02,w:p,0.014055648048340018,1.41e-10,exact distribution of the observed ranks
+ONE-02,n_ranked,156,1.56e-06,exact distribution of the observed ranks
+ONE-02,zeros,0,1e-10,exact distribution of the observed ranks
+ONE-02,r,0.20227012902172148,2.02e-09,"leaving out one value at a time, logit scale"
+ONE-02,r:low,0.019832391114485981,1.98e-10,"leaving out one value at a time, logit scale"
+ONE-02,r:high,0.37167208923116735,3.72e-09,"leaving out one value at a time, logit scale"
+ONE-02,pseudomedian,59.5,5.95e-07,median and qsignrank limits of the averages of two values
+ONE-02,pseudomedian:low,57.5,5.75e-07,median and qsignrank limits of the averages of two values
+ONE-02,pseudomedian:high,61,6.1e-07,median and qsignrank limits of the averages of two values
+ONE-03,n,12,1.2e-07,"mean, sd, median, IQR"
+ONE-03,mean,3.5833333333333335,3.58e-08,"mean, sd, median, IQR"
+ONE-03,sd,0.99620491989562188,9.96e-09,"mean, sd, median, IQR"
+ONE-03,median,4,4e-08,"mean, sd, median, IQR"
+ONE-03,iqr,1,1e-08,"mean, sd, median, IQR"
+ONE-03,reference,3,3e-08,"mean, sd, median, IQR"
+ONE-03,w,37,3.7e-07,exact distribution of the observed ranks
+ONE-03,w:p,0.11328125,1.13e-09,exact distribution of the observed ranks
+ONE-03,n_ranked,9,9e-08,exact distribution of the observed ranks
+ONE-03,zeros,3,3e-08,exact distribution of the observed ranks
+ONE-03,r,0.64444444444444438,6.44e-09,"leaving out one value at a time, logit scale"
+ONE-03,r:low,-0.089190002420748038,8.92e-10,"leaving out one value at a time, logit scale"
+ONE-03,r:high,0.92475525369310585,9.25e-09,"leaving out one value at a time, logit scale"
+ONE-03,pseudomedian,3.5,3.5e-08,median and qsignrank limits of the averages of two values
+ONE-03,pseudomedian:low,3,3e-08,median and qsignrank limits of the averages of two values
+ONE-03,pseudomedian:high,4,4e-08,median and qsignrank limits of the averages of two values
+ONE-04,n,12,1.2e-07,"mean, sd, median, IQR"
+ONE-04,mean,3.5833333333333335,3.58e-08,"mean, sd, median, IQR"
+ONE-04,sd,0.99620491989562188,9.96e-09,"mean, sd, median, IQR"
+ONE-04,median,4,4e-08,"mean, sd, median, IQR"
+ONE-04,iqr,1,1e-08,"mean, sd, median, IQR"
+ONE-04,reference,3,3e-08,"mean, sd, median, IQR"
+ONE-04,above,7,7e-08,binom.test
+ONE-04,below,2,2e-08,binom.test
+ONE-04,equal,3,3e-08,binom.test
+ONE-04,share,77.777777777777786,7.78e-07,binom.test
+ONE-04,share:low,39.990642628368789,4e-07,binom.test
+ONE-04,share:high,97.185502652210175,9.72e-07,binom.test
+ONE-04,share:p,0.17968750000000006,1.8e-09,binom.test
+ONE-04,median:low,3,3e-08,order statistics by qbinom
+ONE-04,median:high,4,4e-08,order statistics by qbinom
+ONE-05,n,240,0.00024,"mean, sd, median, IQR"
+ONE-05,mean,1000000050.27,1e+03,"mean, sd, median, IQR"
+ONE-05,sd,8.4171432953960181,8.42e-06,"mean, sd, median, IQR"
+ONE-05,median,1000000050.1,1e+03,"mean, sd, median, IQR"
+ONE-05,iqr,11.224999999999994,1.12e-05,"mean, sd, median, IQR"
+ONE-05,reference,1000000050,1e+03,"mean, sd, median, IQR"
+ONE-05,difference,0.27000000000000313,2.7e-07,t.test
+ONE-05,difference:low,-0.80031587671861359,8e-07,t.test
+ONE-05,difference:high,1.3403158767186198,1.34e-06,t.test
+ONE-05,t,0.49694081080833752,4.97e-07,t.test
+ONE-05,t:p,0.61968759536832541,6.2e-07,t.test
+ONE-05,df,239,0.000239,t.test
+ONE-05,d,0.032077391405191696,3.21e-08,inversion of pt in its non-centrality
+ONE-05,d:low,-0.094503901896707265,9.45e-08,inversion of pt in its non-centrality
+ONE-05,d:high,0.15859164532959047,1.59e-07,inversion of pt in its non-centrality
+ONE-06,n,240,2.4e-06,"mean, sd, median, IQR"
+ONE-06,mean,50.270000000000003,5.03e-07,"mean, sd, median, IQR"
+ONE-06,sd,8.4171432953960181,8.42e-08,"mean, sd, median, IQR"
+ONE-06,median,50.100000000000001,5.01e-07,"mean, sd, median, IQR"
+ONE-06,iqr,11.224999999999994,1.12e-07,"mean, sd, median, IQR"
+ONE-06,reference,50,5e-07,"mean, sd, median, IQR"
+ONE-06,difference,0.27000000000000313,2.7e-09,t.test
+ONE-06,difference:low,-0.80031587671861359,8e-09,t.test
+ONE-06,difference:high,1.3403158767186198,1.34e-08,t.test
+ONE-06,t,0.49694081080833752,4.97e-09,t.test
+ONE-06,t:p,0.61968759536832541,6.2e-09,t.test
+ONE-06,df,239,2.39e-06,t.test
+ONE-06,d,0.032077391405191696,3.21e-08,inversion of pt in its non-centrality
+ONE-06,d:low,-0.094503901896707265,9.45e-08,inversion of pt in its non-centrality
+ONE-06,d:high,0.15859164532959047,1.59e-07,inversion of pt in its non-centrality
+GRP-01,on site:n,80,8e-07,"length, mean, sd, median"
+GRP-01,on site:mean,61.287500000000001,6.13e-07,"length, mean, sd, median"
+GRP-01,on site:sd,10.363267348022161,1.04e-07,"length, mean, sd, median"
+GRP-01,on site:median,62,6.2e-07,"length, mean, sd, median"
+GRP-01,online:n,76,7.6e-07,"length, mean, sd, median"
+GRP-01,online:mean,57.157894736842103,5.72e-07,"length, mean, sd, median"
+GRP-01,online:sd,10.267167907563666,1.03e-07,"length, mean, sd, median"
+GRP-01,online:median,59,5.9e-07,"length, mean, sd, median"
+GRP-01,statistic,2.4995786207722275,2.5e-08,t.test
+GRP-01,df,153.72471877851115,1.54e-06,t.test
+GRP-01,p,0.013484242343945184,1.35e-10,t.test
+GRP-01,difference,4.1296052631578988,4.13e-08,t.test
+GRP-01,difference:low,0.86581451527088971,8.66e-09,t.test
+GRP-01,difference:high,7.3933960110449082,7.39e-08,t.test
+GRP-01,effect,0.39833567378689488,3.98e-07,g = J d; limits of d by inversion of pt
+GRP-01,effect:low,0.082540980949424636,8.25e-08,g = J d; limits of d by inversion of pt
+GRP-01,effect:high,0.71676154735170294,7.17e-07,g = J d; limits of d by inversion of pt
+GRP-02,on site:n,80,8e-07,"length, mean, sd, median"
+GRP-02,on site:mean,61.287500000000001,6.13e-07,"length, mean, sd, median"
+GRP-02,on site:sd,10.363267348022161,1.04e-07,"length, mean, sd, median"
+GRP-02,on site:median,62,6.2e-07,"length, mean, sd, median"
+GRP-02,online:n,76,7.6e-07,"length, mean, sd, median"
+GRP-02,online:mean,57.157894736842103,5.72e-07,"length, mean, sd, median"
+GRP-02,online:sd,10.267167907563666,1.03e-07,"length, mean, sd, median"
+GRP-02,online:median,59,5.9e-07,"length, mean, sd, median"
+GRP-02,statistic,3706.5,3.71e-05,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-02,p,0.018150719080746468,1.82e-10,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-02,effect,0.2192434210526315,2.19e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-02,effect:low,0.036702958684313503,3.67e-10,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-02,effect:high,0.38762574548316642,3.88e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-03,large:n,60,6e-07,"length, mean, sd, median"
+GRP-03,large:mean,50.482833333333332,5.05e-07,"length, mean, sd, median"
+GRP-03,large:sd,1.5901850352483147,1.59e-08,"length, mean, sd, median"
+GRP-03,large:median,50.555,5.06e-07,"length, mean, sd, median"
+GRP-03,small:n,8,8e-08,"length, mean, sd, median"
+GRP-03,small:mean,50.972499999999997,5.1e-07,"length, mean, sd, median"
+GRP-03,small:sd,11.061001956681604,1.11e-07,"length, mean, sd, median"
+GRP-03,small:median,55.57,5.56e-07,"length, mean, sd, median"
+GRP-03,statistic,-0.12504129925768148,1.25e-09,t.test
+GRP-03,df,7.0386277898368697,7.04e-08,t.test
+GRP-03,p,0.90398728867700906,9.04e-09,t.test
+GRP-03,difference,-0.4896666666666647,4.9e-09,t.test
+GRP-03,difference:low,-9.7393367786602312,9.74e-08,t.test
+GRP-03,difference:high,8.7600034453269,8.76e-08,t.test
+GRP-03,effect,-0.1240151307951908,1.24e-07,g = J d; limits of d by inversion of pt
+GRP-03,effect:low,-0.86298499337906576,8.63e-07,g = J d; limits of d by inversion of pt
+GRP-03,effect:high,0.61304059970873115,6.13e-07,g = J d; limits of d by inversion of pt
+GRP-04,x:n,5,5e-08,"length, mean, sd, median"
+GRP-04,x:mean,12.619999999999999,1.26e-07,"length, mean, sd, median"
+GRP-04,x:sd,2.2884492565927688,2.29e-08,"length, mean, sd, median"
+GRP-04,x:median,12.1,1.21e-07,"length, mean, sd, median"
+GRP-04,y:n,7,7e-08,"length, mean, sd, median"
+GRP-04,y:mean,18.228571428571428,1.82e-07,"length, mean, sd, median"
+GRP-04,y:sd,2.663152446327651,2.66e-08,"length, mean, sd, median"
+GRP-04,y:median,18.399999999999999,1.84e-07,"length, mean, sd, median"
+GRP-04,statistic,2,2e-08,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-04,p,0.010101010101010102,1.01e-10,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-04,effect,-0.88571428571428568,8.86e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-04,effect:low,-0.98946492094683181,9.89e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-04,effect:high,-0.18089243260819587,1.81e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-05,x:n,5,5e-08,"length, mean, sd, median"
+GRP-05,x:mean,3,3e-08,"length, mean, sd, median"
+GRP-05,x:sd,0.70710678118654757,7.07e-09,"length, mean, sd, median"
+GRP-05,x:median,3,3e-08,"length, mean, sd, median"
+GRP-05,y:n,7,7e-08,"length, mean, sd, median"
+GRP-05,y:mean,4.1428571428571432,4.14e-08,"length, mean, sd, median"
+GRP-05,y:sd,1.0690449676496976,1.07e-08,"length, mean, sd, median"
+GRP-05,y:median,4,4e-08,"length, mean, sd, median"
+GRP-05,statistic,6,6e-08,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-05,p,0.064477434961777116,6.45e-10,"wilcox.test: exact without ties and with up to 8 in a group, else normal with corrections"
+GRP-05,effect,-0.65714285714285714,6.57e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-05,effect:low,-0.93529999295136212,9.35e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-05,effect:high,0.12296633412673486,1.23e-09,"r = 2 P(A > B) + P(A = B) - 1; DeLong's variance, logit scale"
+GRP-06,new:n,120,0.00012,"length, mean, sd, median"
+GRP-06,new:mean,1000000052.2408333,1e+03,"length, mean, sd, median"
+GRP-06,new:sd,8.6556291086267354,8.66e-06,"length, mean, sd, median"
+GRP-06,new:median,1000000052.25,1e+03,"length, mean, sd, median"
+GRP-06,old:n,120,0.00012,"length, mean, sd, median"
+GRP-06,old:mean,1000000048.2991667,1e+03,"length, mean, sd, median"
+GRP-06,old:sd,7.7161131835312284,7.72e-06,"length, mean, sd, median"
+GRP-06,old:median,1000000048,1e+03,"length, mean, sd, median"
+GRP-06,statistic,3.7237171138220617,3.72e-06,t.test
+GRP-06,df,234.92565089156344,0.000235,t.test
+GRP-06,p,0.00024582055761359256,2.46e-10,t.test
+GRP-06,difference,3.94166666666667,3.94e-06,t.test
+GRP-06,difference:low,1.8562424398001769,1.86e-06,t.test
+GRP-06,difference:high,6.0270908935331624,6.03e-06,t.test
+GRP-06,effect,0.47921331443020454,4.79e-07,g = J d; limits of d by inversion of pt
+GRP-06,effect:low,0.22355324560769352,2.24e-07,g = J d; limits of d by inversion of pt
+GRP-06,effect:high,0.73692408140514121,7.37e-07,g = J d; limits of d by inversion of pt
+GRP-07,new:n,120,1.2e-06,"length, mean, sd, median"
+GRP-07,new:mean,52.240833333333335,5.22e-07,"length, mean, sd, median"
+GRP-07,new:sd,8.6556291086267354,8.66e-08,"length, mean, sd, median"
+GRP-07,new:median,52.25,5.22e-07,"length, mean, sd, median"
+GRP-07,old:n,120,1.2e-06,"length, mean, sd, median"
+GRP-07,old:mean,48.299166666666665,4.83e-07,"length, mean, sd, median"
+GRP-07,old:sd,7.7161131835312284,7.72e-08,"length, mean, sd, median"
+GRP-07,old:median,48,4.8e-07,"length, mean, sd, median"
+GRP-07,statistic,3.7237171138220617,3.72e-08,t.test
+GRP-07,df,234.92565089156344,2.35e-06,t.test
+GRP-07,p,0.00024582055761359256,2.46e-12,t.test
+GRP-07,difference,3.94166666666667,3.94e-08,t.test
+GRP-07,difference:low,1.8562424398001769,1.86e-08,t.test
+GRP-07,difference:high,6.0270908935331624,6.03e-08,t.test
+GRP-07,effect,0.47921331443020454,4.79e-07,g = J d; limits of d by inversion of pt
+GRP-07,effect:low,0.22355324560769352,2.24e-07,g = J d; limits of d by inversion of pt
+GRP-07,effect:high,0.73692408140514121,7.37e-07,g = J d; limits of d by inversion of pt
+GRP-08,new:n,60,6e-07,"length, mean, sd, median"
+GRP-08,new:mean,59.774999999999999,5.98e-07,"length, mean, sd, median"
+GRP-08,new:sd,8.6304079091295627,8.63e-08,"length, mean, sd, median"
+GRP-08,new:median,59.049999999999997,5.91e-07,"length, mean, sd, median"
+GRP-08,usual:n,60,6e-07,"length, mean, sd, median"
+GRP-08,usual:mean,55.301666666666669,5.53e-07,"length, mean, sd, median"
+GRP-08,usual:sd,11.413603119006376,1.14e-07,"length, mean, sd, median"
+GRP-08,usual:median,55.799999999999997,5.58e-07,"length, mean, sd, median"
+GRP-08,statistic,2.4215330193716635,2.42e-08,t.test
+GRP-08,df,109.84592696804226,1.1e-06,t.test
+GRP-08,p,0.017092652558992803,1.71e-10,t.test
+GRP-08,difference,4.4733333333333292,4.47e-08,t.test
+GRP-08,difference:low,0.81233226289631533,8.12e-09,t.test
+GRP-08,difference:high,8.1343344037703442,8.13e-08,t.test
+GRP-08,effect,0.43929343592088937,4.39e-07,g = J d; limits of d by inversion of pt
+GRP-08,effect:low,0.078947539548882284,7.89e-08,g = J d; limits of d by inversion of pt
+GRP-08,effect:high,0.80344307096163547,8.03e-07,g = J d; limits of d by inversion of pt
+OMN-01,n,156,1.56e-06,oneway.test; the share of the sum of squares between the groups
+OMN-01,statistic,3.0803637908930779,3.08e-08,oneway.test; the share of the sum of squares between the groups
+OMN-01,df1,2,2e-08,oneway.test; the share of the sum of squares between the groups
+OMN-01,df2,101.68439468845642,1.02e-06,oneway.test; the share of the sum of squares between the groups
+OMN-01,p,0.050254514828346447,5.03e-10,oneway.test; the share of the sum of squares between the groups
+OMN-01,effect,0.038670645449214926,3.87e-10,oneway.test; the share of the sum of squares between the groups
+OMN-01,Business - Engineering:difference,-2.9607843137254903,2.96e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Engineering:low,-7.5770328749179612,7.58e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Engineering:high,1.6554642474669805,1.66e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Engineering:p_adjusted,0.28332310827042451,2.83e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Social sciences:difference,2.0769230769230802,2.08e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Social sciences:low,-2.8842745932816518,2.88e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Social sciences:high,7.0381207471278122,7.04e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Business - Social sciences:p_adjusted,0.58123987356517648,5.81e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Engineering - Social sciences:difference,5.0377073906485705,5.04e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Engineering - Social sciences:low,0.14110398155481008,1.41e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Engineering - Social sciences:high,9.934310799742331,9.93e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-01,Engineering - Social sciences:p_adjusted,0.042267333628418391,4.23e-07,Games-Howell: ptukey and qtukey with Welch's df
+OMN-02,n,156,1.56e-06,oneway.test; the share of the sum of squares between the groups
+OMN-02,statistic,3.0773057775264951,3.08e-08,oneway.test; the share of the sum of squares between the groups
+OMN-02,df1,2,2e-08,oneway.test; the share of the sum of squares between the groups
+OMN-02,df2,153,1.53e-06,oneway.test; the share of the sum of squares between the groups
+OMN-02,p,0.048946720097255127,4.89e-10,oneway.test; the share of the sum of squares between the groups
+OMN-02,effect,0.038670645449214926,3.87e-10,oneway.test; the share of the sum of squares between the groups
+OMN-02,effect:low,0,1e-10,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-02,effect:high,0.10612288811605068,1.06e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-02,Business - Engineering:difference,-2.9607843137255117,2.96e-05,TukeyHSD(aov())
+OMN-02,Business - Engineering:low,-7.7665566854963268,7.77e-05,TukeyHSD(aov())
+OMN-02,Business - Engineering:high,1.8449880580453035,1.84e-05,TukeyHSD(aov())
+OMN-02,Business - Engineering:p_adjusted,0.31402872214138711,3.14e-06,TukeyHSD(aov())
+OMN-02,Business - Social sciences:difference,2.0769230769230447,2.08e-05,TukeyHSD(aov())
+OMN-02,Business - Social sciences:low,-2.7052423180657126,2.71e-05,TukeyHSD(aov())
+OMN-02,Business - Social sciences:high,6.8590884719118019,6.86e-05,TukeyHSD(aov())
+OMN-02,Business - Social sciences:p_adjusted,0.56044427630416549,5.6e-06,TukeyHSD(aov())
+OMN-02,Engineering - Social sciences:difference,5.0377073906485563,5.04e-05,TukeyHSD(aov())
+OMN-02,Engineering - Social sciences:low,0.2093278387166615,2.09e-06,TukeyHSD(aov())
+OMN-02,Engineering - Social sciences:high,9.866086942580452,9.87e-05,TukeyHSD(aov())
+OMN-02,Engineering - Social sciences:p_adjusted,0.038663557565075224,3.87e-07,TukeyHSD(aov())
+OMN-03,n,156,1.56e-06,kruskal.test; (H - k + 1) / (n - k)
+OMN-03,statistic,6.4906789911922989,6.49e-08,kruskal.test; (H - k + 1) / (n - k)
+OMN-03,df1,2,2e-08,kruskal.test; (H - k + 1) / (n - k)
+OMN-03,effect,0.029350843079688226,2.94e-10,kruskal.test; (H - k + 1) / (n - k)
+OMN-03,p,0.038955336946748562,3.9e-10,kruskal.test
+OMN-03,Business - Engineering:difference,-11.374398816130224,1.14e-07,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Business - Engineering:statistic,-1.2841839053494384,1.28e-08,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Business - Engineering:p_adjusted,0.39815523054814594,3.98e-09,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Business - Social sciences:difference,11.297169811320757,1.13e-07,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Business - Social sciences:statistic,1.2817609362933799,1.28e-08,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Business - Social sciences:p_adjusted,0.39815523054814594,3.98e-09,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Engineering - Social sciences:difference,22.671568627450981,2.27e-07,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Engineering - Social sciences:statistic,2.5476639097002742,2.55e-08,"Dunn's z, p.adjust(""holm"")"
+OMN-03,Engineering - Social sciences:p_adjusted,0.032534068215857588,3.25e-10,"Dunn's z, p.adjust(""holm"")"
+OMN-04,n,88,8.8e-07,oneway.test; the share of the sum of squares between the groups
+OMN-04,statistic,5.902349671474358,5.9e-08,oneway.test; the share of the sum of squares between the groups
+OMN-04,df1,2,2e-08,oneway.test; the share of the sum of squares between the groups
+OMN-04,df2,14.650570886642129,1.47e-07,oneway.test; the share of the sum of squares between the groups
+OMN-04,p,0.013179818324650568,1.32e-10,oneway.test; the share of the sum of squares between the groups
+OMN-04,effect,0.049961810113798487,5e-10,oneway.test; the share of the sum of squares between the groups
+OMN-04,large - middle:difference,-1.9721666666666664,1.97e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - middle:low,-3.3702159266800797,3.37e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - middle:high,-0.57411740665325306,5.74e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - middle:p_adjusted,0.0046784488458034845,4.68e-08,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - small:difference,-0.4896666666666647,4.9e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - small:low,-12.007237581531014,0.00012,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - small:high,11.027904248197684,0.00011,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,large - small:p_adjusted,0.99142765046295633,9.91e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,middle - small:difference,1.4825000000000017,1.48e-05,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,middle - small:low,-10.039531469137941,0.0001,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,middle - small:high,13.004531469137945,0.00013,Games-Howell: ptukey and qtukey with Welch's df
+OMN-04,middle - small:p_adjusted,0.92589915920662702,9.26e-06,Games-Howell: ptukey and qtukey with Welch's df
+OMN-05,n,88,8.8e-07,oneway.test; the share of the sum of squares between the groups
+OMN-05,statistic,2.2350437618626433,2.24e-08,oneway.test; the share of the sum of squares between the groups
+OMN-05,df1,2,2e-08,oneway.test; the share of the sum of squares between the groups
+OMN-05,df2,85,8.5e-07,oneway.test; the share of the sum of squares between the groups
+OMN-05,p,0.11323878469636453,1.13e-09,oneway.test; the share of the sum of squares between the groups
+OMN-05,effect,0.049961810113798487,5e-10,oneway.test; the share of the sum of squares between the groups
+OMN-05,effect:low,0,1e-10,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-05,effect:high,0.14867724720857775,1.49e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-05,large - middle:difference,-1.9721666666666735,1.97e-05,TukeyHSD(aov())
+OMN-05,large - middle:low,-4.1973040285400458,4.2e-05,TukeyHSD(aov())
+OMN-05,large - middle:high,0.25297069520669835,2.53e-06,TukeyHSD(aov())
+OMN-05,large - middle:p_adjusted,0.092961246649225671,9.3e-07,TukeyHSD(aov())
+OMN-05,large - small:difference,-0.4896666666666718,4.9e-06,TukeyHSD(aov())
+OMN-05,large - small:low,-3.733333895793324,3.73e-05,TukeyHSD(aov())
+OMN-05,large - small:high,2.7540005624599804,2.75e-05,TukeyHSD(aov())
+OMN-05,large - small:p_adjusted,0.9310746080834289,9.31e-06,TukeyHSD(aov())
+OMN-05,middle - small:difference,1.4825000000000017,1.48e-05,TukeyHSD(aov())
+OMN-05,middle - small:low,-2.1226345651601628,2.12e-05,TukeyHSD(aov())
+OMN-05,middle - small:high,5.0876345651601662,5.09e-05,TukeyHSD(aov())
+OMN-05,middle - small:p_adjusted,0.59086425475346305,5.91e-06,TukeyHSD(aov())
+OMN-06,n,12,1.2e-07,kruskal.test; (H - k + 1) / (n - k)
+OMN-06,statistic,7.7247191011235943,7.72e-08,kruskal.test; (H - k + 1) / (n - k)
+OMN-06,df1,2,2e-08,kruskal.test; (H - k + 1) / (n - k)
+OMN-06,effect,0.63607990012484383,6.36e-09,kruskal.test; (H - k + 1) / (n - k)
+OMN-06,p_asymptotic,0.02101834711465151,2.1e-10,kruskal.test
+OMN-06,p,0.0055555555555555558,0.00297,"all 13,860 divisions into groups"
+OMN-07,n,100,1e-05,oneway.test; the share of the sum of squares between the groups
+OMN-07,statistic,47.5,4.75e-06,oneway.test; the share of the sum of squares between the groups
+OMN-07,df1,4,4e-07,oneway.test; the share of the sum of squares between the groups
+OMN-07,df2,95,9.5e-06,oneway.test; the share of the sum of squares between the groups
+OMN-07,p,7.0932492659921755e-22,7.09e-29,oneway.test; the share of the sum of squares between the groups
+OMN-07,effect,0.6666666666666663,6.67e-08,oneway.test; the share of the sum of squares between the groups
+OMN-07,effect:low,0.54142288817981743,5.41e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-07,effect:high,0.72992493813421178,7.3e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-07,g1 - g2:difference,-0.099999999999999714,1e-06,TukeyHSD(aov())
+OMN-07,g1 - g2:low,-0.19022316079126622,1.9e-06,TukeyHSD(aov())
+OMN-07,g1 - g2:high,-0.0097768392087332207,1e-06,TukeyHSD(aov())
+OMN-07,g1 - g2:p_adjusted,0.022062668133511199,2.21e-07,the studentized range integrated (range_tail)
+OMN-07,g1 - g3:difference,-0.19999999999999968,2e-06,TukeyHSD(aov())
+OMN-07,g1 - g3:low,-0.2902231607912662,2.9e-06,TukeyHSD(aov())
+OMN-07,g1 - g3:high,-0.10977683920873318,1.1e-06,TukeyHSD(aov())
+OMN-07,g1 - g3:p_adjusted,1.694359440844402e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-07,g1 - g4:difference,-0.29999999999999966,3e-06,TukeyHSD(aov())
+OMN-07,g1 - g4:low,-0.39022316079126618,3.9e-06,TukeyHSD(aov())
+OMN-07,g1 - g4:high,-0.20977683920873316,2.1e-06,TukeyHSD(aov())
+OMN-07,g1 - g4:p_adjusted,6.7470781333735236e-14,1e-13,the studentized range integrated (range_tail)
+OMN-07,g1 - g5:difference,-0.3999999999999993,4e-06,TukeyHSD(aov())
+OMN-07,g1 - g5:low,-0.49022316079126582,4.9e-06,TukeyHSD(aov())
+OMN-07,g1 - g5:high,-0.30977683920873278,3.1e-06,TukeyHSD(aov())
+OMN-07,g1 - g5:p_adjusted,2.0560773928453162e-20,1e-13,the studentized range integrated (range_tail)
+OMN-07,g2 - g3:difference,-0.09999999999999995,1e-06,TukeyHSD(aov())
+OMN-07,g2 - g3:low,-0.19022316079126644,1.9e-06,TukeyHSD(aov())
+OMN-07,g2 - g3:high,-0.0097768392087334566,1e-06,TukeyHSD(aov())
+OMN-07,g2 - g3:p_adjusted,0.022062668133510759,2.21e-07,the studentized range integrated (range_tail)
+OMN-07,g2 - g4:difference,-0.19999999999999993,2e-06,TukeyHSD(aov())
+OMN-07,g2 - g4:low,-0.29022316079126642,2.9e-06,TukeyHSD(aov())
+OMN-07,g2 - g4:high,-0.10977683920873343,1.1e-06,TukeyHSD(aov())
+OMN-07,g2 - g4:p_adjusted,1.6943594408443441e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-07,g2 - g5:difference,-0.2999999999999996,3e-06,TukeyHSD(aov())
+OMN-07,g2 - g5:low,-0.39022316079126607,3.9e-06,TukeyHSD(aov())
+OMN-07,g2 - g5:high,-0.20977683920873311,2.1e-06,TukeyHSD(aov())
+OMN-07,g2 - g5:p_adjusted,6.7470781333736246e-14,1e-13,the studentized range integrated (range_tail)
+OMN-07,g3 - g4:difference,-0.099999999999999978,1e-06,TukeyHSD(aov())
+OMN-07,g3 - g4:low,-0.19022316079126647,1.9e-06,TukeyHSD(aov())
+OMN-07,g3 - g4:high,-0.0097768392087334843,1e-06,TukeyHSD(aov())
+OMN-07,g3 - g4:p_adjusted,0.022062668133510686,2.21e-07,the studentized range integrated (range_tail)
+OMN-07,g3 - g5:difference,-0.19999999999999962,2e-06,TukeyHSD(aov())
+OMN-07,g3 - g5:low,-0.29022316079126609,2.9e-06,TukeyHSD(aov())
+OMN-07,g3 - g5:high,-0.10977683920873313,1.1e-06,TukeyHSD(aov())
+OMN-07,g3 - g5:p_adjusted,1.6943594408444121e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-07,g4 - g5:difference,-0.099999999999999645,1e-06,TukeyHSD(aov())
+OMN-07,g4 - g5:low,-0.19022316079126614,1.9e-06,TukeyHSD(aov())
+OMN-07,g4 - g5:high,-0.0097768392087331513,1e-06,TukeyHSD(aov())
+OMN-07,g4 - g5:p_adjusted,0.022062668133511352,2.21e-07,the studentized range integrated (range_tail)
+OMN-08,n,100,1e-05,oneway.test; the share of the sum of squares between the groups
+OMN-08,statistic,47.5,4.75e-06,oneway.test; the share of the sum of squares between the groups
+OMN-08,df1,4,4e-07,oneway.test; the share of the sum of squares between the groups
+OMN-08,df2,95,9.5e-06,oneway.test; the share of the sum of squares between the groups
+OMN-08,p,7.0932492659921755e-22,7.09e-29,oneway.test; the share of the sum of squares between the groups
+OMN-08,effect,0.6666666666666663,6.67e-08,oneway.test; the share of the sum of squares between the groups
+OMN-08,effect:low,0.54142288817981743,5.41e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-08,effect:high,0.72992493813421178,7.3e-07,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-08,g1 - g2:difference,-0.099999999999999714,1e-06,TukeyHSD(aov())
+OMN-08,g1 - g2:low,-0.19022316079126622,1.9e-06,TukeyHSD(aov())
+OMN-08,g1 - g2:high,-0.0097768392087332207,1e-06,TukeyHSD(aov())
+OMN-08,g1 - g2:p_adjusted,0.022062668133511199,2.21e-07,the studentized range integrated (range_tail)
+OMN-08,g1 - g3:difference,-0.19999999999999968,2e-06,TukeyHSD(aov())
+OMN-08,g1 - g3:low,-0.2902231607912662,2.9e-06,TukeyHSD(aov())
+OMN-08,g1 - g3:high,-0.10977683920873318,1.1e-06,TukeyHSD(aov())
+OMN-08,g1 - g3:p_adjusted,1.694359440844402e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-08,g1 - g4:difference,-0.29999999999999966,3e-06,TukeyHSD(aov())
+OMN-08,g1 - g4:low,-0.39022316079126618,3.9e-06,TukeyHSD(aov())
+OMN-08,g1 - g4:high,-0.20977683920873316,2.1e-06,TukeyHSD(aov())
+OMN-08,g1 - g4:p_adjusted,6.7470781333735236e-14,1e-13,the studentized range integrated (range_tail)
+OMN-08,g1 - g5:difference,-0.3999999999999993,4e-06,TukeyHSD(aov())
+OMN-08,g1 - g5:low,-0.49022316079126582,4.9e-06,TukeyHSD(aov())
+OMN-08,g1 - g5:high,-0.30977683920873278,3.1e-06,TukeyHSD(aov())
+OMN-08,g1 - g5:p_adjusted,2.0560773928453162e-20,1e-13,the studentized range integrated (range_tail)
+OMN-08,g2 - g3:difference,-0.09999999999999995,1e-06,TukeyHSD(aov())
+OMN-08,g2 - g3:low,-0.19022316079126644,1.9e-06,TukeyHSD(aov())
+OMN-08,g2 - g3:high,-0.0097768392087334566,1e-06,TukeyHSD(aov())
+OMN-08,g2 - g3:p_adjusted,0.022062668133510759,2.21e-07,the studentized range integrated (range_tail)
+OMN-08,g2 - g4:difference,-0.19999999999999993,2e-06,TukeyHSD(aov())
+OMN-08,g2 - g4:low,-0.29022316079126642,2.9e-06,TukeyHSD(aov())
+OMN-08,g2 - g4:high,-0.10977683920873343,1.1e-06,TukeyHSD(aov())
+OMN-08,g2 - g4:p_adjusted,1.6943594408443441e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-08,g2 - g5:difference,-0.2999999999999996,3e-06,TukeyHSD(aov())
+OMN-08,g2 - g5:low,-0.39022316079126607,3.9e-06,TukeyHSD(aov())
+OMN-08,g2 - g5:high,-0.20977683920873311,2.1e-06,TukeyHSD(aov())
+OMN-08,g2 - g5:p_adjusted,6.7470781333736246e-14,1e-13,the studentized range integrated (range_tail)
+OMN-08,g3 - g4:difference,-0.099999999999999978,1e-06,TukeyHSD(aov())
+OMN-08,g3 - g4:low,-0.19022316079126647,1.9e-06,TukeyHSD(aov())
+OMN-08,g3 - g4:high,-0.0097768392087334843,1e-06,TukeyHSD(aov())
+OMN-08,g3 - g4:p_adjusted,0.022062668133510686,2.21e-07,the studentized range integrated (range_tail)
+OMN-08,g3 - g5:difference,-0.19999999999999962,2e-06,TukeyHSD(aov())
+OMN-08,g3 - g5:low,-0.29022316079126609,2.9e-06,TukeyHSD(aov())
+OMN-08,g3 - g5:high,-0.10977683920873313,1.1e-06,TukeyHSD(aov())
+OMN-08,g3 - g5:p_adjusted,1.6943594408444121e-07,1.69e-12,the studentized range integrated (range_tail)
+OMN-08,g4 - g5:difference,-0.099999999999999645,1e-06,TukeyHSD(aov())
+OMN-08,g4 - g5:low,-0.19022316079126614,1.9e-06,TukeyHSD(aov())
+OMN-08,g4 - g5:high,-0.0097768392087331513,1e-06,TukeyHSD(aov())
+OMN-08,g4 - g5:p_adjusted,0.022062668133511352,2.21e-07,the studentized range integrated (range_tail)
+OMN-09,n,100,0.001,oneway.test; the share of the sum of squares between the groups
+OMN-09,statistic,47.5,0.000475,oneway.test; the share of the sum of squares between the groups
+OMN-09,df1,4,4e-05,oneway.test; the share of the sum of squares between the groups
+OMN-09,df2,95,0.00095,oneway.test; the share of the sum of squares between the groups
+OMN-09,p,7.0932492659921755e-22,7.09e-27,oneway.test; the share of the sum of squares between the groups
+OMN-09,effect,0.6666666666666663,6.67e-06,oneway.test; the share of the sum of squares between the groups
+OMN-09,effect:low,0.54142288817981743,5.41e-06,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-09,effect:high,0.72992493813421178,7.3e-06,"lambda / (lambda + n), lambda by inversion of pf"
+OMN-09,g1 - g2:difference,-0.099999999999999714,1e-06,TukeyHSD(aov())
+OMN-09,g1 - g2:low,-0.19022316079126622,1.9e-06,TukeyHSD(aov())
+OMN-09,g1 - g2:high,-0.0097768392087332207,1e-06,TukeyHSD(aov())
+OMN-09,g1 - g2:p_adjusted,0.022062668133511199,2.21e-05,the studentized range integrated (range_tail)
+OMN-09,g1 - g3:difference,-0.19999999999999968,2e-06,TukeyHSD(aov())
+OMN-09,g1 - g3:low,-0.2902231607912662,2.9e-06,TukeyHSD(aov())
+OMN-09,g1 - g3:high,-0.10977683920873318,1.1e-06,TukeyHSD(aov())
+OMN-09,g1 - g3:p_adjusted,1.694359440844402e-07,1.69e-10,the studentized range integrated (range_tail)
+OMN-09,g1 - g4:difference,-0.29999999999999966,3e-06,TukeyHSD(aov())
+OMN-09,g1 - g4:low,-0.39022316079126618,3.9e-06,TukeyHSD(aov())
+OMN-09,g1 - g4:high,-0.20977683920873316,2.1e-06,TukeyHSD(aov())
+OMN-09,g1 - g4:p_adjusted,6.7470781333735236e-14,1e-13,the studentized range integrated (range_tail)
+OMN-09,g1 - g5:difference,-0.3999999999999993,4e-06,TukeyHSD(aov())
+OMN-09,g1 - g5:low,-0.49022316079126582,4.9e-06,TukeyHSD(aov())
+OMN-09,g1 - g5:high,-0.30977683920873278,3.1e-06,TukeyHSD(aov())
+OMN-09,g1 - g5:p_adjusted,2.0560773928453162e-20,1e-13,the studentized range integrated (range_tail)
+OMN-09,g2 - g3:difference,-0.09999999999999995,1e-06,TukeyHSD(aov())
+OMN-09,g2 - g3:low,-0.19022316079126644,1.9e-06,TukeyHSD(aov())
+OMN-09,g2 - g3:high,-0.0097768392087334566,1e-06,TukeyHSD(aov())
+OMN-09,g2 - g3:p_adjusted,0.022062668133510759,2.21e-05,the studentized range integrated (range_tail)
+OMN-09,g2 - g4:difference,-0.19999999999999993,2e-06,TukeyHSD(aov())
+OMN-09,g2 - g4:low,-0.29022316079126642,2.9e-06,TukeyHSD(aov())
+OMN-09,g2 - g4:high,-0.10977683920873343,1.1e-06,TukeyHSD(aov())
+OMN-09,g2 - g4:p_adjusted,1.6943594408443441e-07,1.69e-10,the studentized range integrated (range_tail)
+OMN-09,g2 - g5:difference,-0.2999999999999996,3e-06,TukeyHSD(aov())
+OMN-09,g2 - g5:low,-0.39022316079126607,3.9e-06,TukeyHSD(aov())
+OMN-09,g2 - g5:high,-0.20977683920873311,2.1e-06,TukeyHSD(aov())
+OMN-09,g2 - g5:p_adjusted,6.7470781333736246e-14,1e-13,the studentized range integrated (range_tail)
+OMN-09,g3 - g4:difference,-0.099999999999999978,1e-06,TukeyHSD(aov())
+OMN-09,g3 - g4:low,-0.19022316079126647,1.9e-06,TukeyHSD(aov())
+OMN-09,g3 - g4:high,-0.0097768392087334843,1e-06,TukeyHSD(aov())
+OMN-09,g3 - g4:p_adjusted,0.022062668133510686,2.21e-05,the studentized range integrated (range_tail)
+OMN-09,g3 - g5:difference,-0.19999999999999962,2e-06,TukeyHSD(aov())
+OMN-09,g3 - g5:low,-0.29022316079126609,2.9e-06,TukeyHSD(aov())
+OMN-09,g3 - g5:high,-0.10977683920873313,1.1e-06,TukeyHSD(aov())
+OMN-09,g3 - g5:p_adjusted,1.6943594408444121e-07,1.69e-10,the studentized range integrated (range_tail)
+OMN-09,g4 - g5:difference,-0.099999999999999645,1e-06,TukeyHSD(aov())
+OMN-09,g4 - g5:low,-0.19022316079126614,1.9e-06,TukeyHSD(aov())
+OMN-09,g4 - g5:high,-0.0097768392087331513,1e-06,TukeyHSD(aov())
+OMN-09,g4 - g5:p_adjusted,0.022062668133511352,2.21e-05,the studentized range integrated (range_tail)
+BGR-01,exam_1:p_permutation,0.0028498575071246438,0.00259,"20,000 random divisions into groups"
+BGR-01,exam_2:p_permutation,0.038748062596870157,0.00945,"20,000 random divisions into groups"
+BGR-01,study_hours:p_permutation,4.9997500124993749e-05,0.00049,"20,000 random divisions into groups"
+BGR-04,y:p_permutation,0.0050497475126243686,0.00346,"20,000 random divisions into groups"
+BGR-04,skewed:p_permutation,0.79251037448127593,0.0199,"20,000 random divisions into groups"
+BGR-01,exam_1:H,11.193951562423075,1.12e-07,"kruskal.test, p.adjust"
+BGR-01,exam_1:df,2,2e-08,"kruskal.test, p.adjust"
+BGR-01,exam_1:p,0.0037090637926155984,3.71e-11,"kruskal.test, p.adjust"
+BGR-01,exam_1:p_adjusted,0.0074181275852311969,7.42e-11,"kruskal.test, p.adjust"
+BGR-01,exam_1:eta2,0.058560201034541882,5.86e-10,"kruskal.test, p.adjust"
+BGR-01,exam_1:epsilon2,0.070402211084421865,7.04e-10,"kruskal.test, p.adjust"
+BGR-01,exam_1:Business:median,58,5.8e-07,"median, mean rank"
+BGR-01,exam_1:Business:mean_rank,80.722222222222229,8.07e-07,"median, mean rank"
+BGR-01,exam_1:Engineering:median,61,6.1e-07,"median, mean rank"
+BGR-01,exam_1:Engineering:mean_rank,95.72115384615384,9.57e-07,"median, mean rank"
+BGR-01,exam_1:Social sciences:median,56,5.6e-07,"median, mean rank"
+BGR-01,exam_1:Social sciences:mean_rank,65.620370370370367,6.56e-07,"median, mean rank"
+BGR-01,exam_1:Business - Engineering:mean_rank_difference,-14.998931623931611,1.5e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Engineering:z,-1.6670085389852232,1.67e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Engineering:p_raw,0.095512706960705615,9.55e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Engineering:p_adjusted,0.18033707576251304,1.8e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Social sciences:mean_rank_difference,15.101851851851862,1.51e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Social sciences:z,1.6945093427277804,1.69e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Social sciences:p_raw,0.090168537881256519,9.02e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Business - Social sciences:p_adjusted,0.18033707576251304,1.8e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Engineering - Social sciences:mean_rank_difference,30.100783475783473,3.01e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Engineering - Social sciences:z,3.3454558192807684,3.35e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Engineering - Social sciences:p_raw,0.00082147445366368809,8.21e-12,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_1:Engineering - Social sciences:p_adjusted,0.0024644233609910642,2.46e-11,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:H,6.4906789911922989,6.49e-08,"kruskal.test, p.adjust"
+BGR-01,exam_2:df,2,2e-08,"kruskal.test, p.adjust"
+BGR-01,exam_2:p,0.038955336946748562,3.9e-10,"kruskal.test, p.adjust"
+BGR-01,exam_2:p_adjusted,0.038955336946748562,3.9e-10,"kruskal.test, p.adjust"
+BGR-01,exam_2:eta2,0.029350843079688226,2.94e-10,"kruskal.test, p.adjust"
+BGR-01,exam_2:epsilon2,0.041875348330272899,4.19e-10,"kruskal.test, p.adjust"
+BGR-01,exam_2:Business:median,60,6e-07,"median, mean rank"
+BGR-01,exam_2:Business:mean_rank,78.547169811320757,7.85e-07,"median, mean rank"
+BGR-01,exam_2:Engineering:median,63,6.3e-07,"median, mean rank"
+BGR-01,exam_2:Engineering:mean_rank,89.921568627450981,8.99e-07,"median, mean rank"
+BGR-01,exam_2:Social sciences:median,56,5.6e-07,"median, mean rank"
+BGR-01,exam_2:Social sciences:mean_rank,67.25,6.73e-07,"median, mean rank"
+BGR-01,exam_2:Business - Engineering:mean_rank_difference,-11.374398816130224,1.14e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Engineering:z,-1.2841839053494384,1.28e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Engineering:p_raw,0.19907761527407297,1.99e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Engineering:p_adjusted,0.39815523054814594,3.98e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Social sciences:mean_rank_difference,11.297169811320757,1.13e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Social sciences:z,1.2817609362933799,1.28e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Social sciences:p_raw,0.19992652142450928,2e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Business - Social sciences:p_adjusted,0.39815523054814594,3.98e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Engineering - Social sciences:mean_rank_difference,22.671568627450981,2.27e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Engineering - Social sciences:z,2.5476639097002742,2.55e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Engineering - Social sciences:p_raw,0.010844689405285863,1.08e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-01,exam_2:Engineering - Social sciences:p_adjusted,0.032534068215857588,3.25e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:H,27.035370843344005,2.7e-07,"kruskal.test, p.adjust"
+BGR-01,study_hours:df,2,2e-08,"kruskal.test, p.adjust"
+BGR-01,study_hours:p,1.3469262387695111e-06,1.35e-14,"kruskal.test, p.adjust"
+BGR-01,study_hours:p_adjusted,4.0407787163085332e-06,4.04e-14,"kruskal.test, p.adjust"
+BGR-01,study_hours:eta2,0.1594609607856306,1.59e-09,"kruskal.test, p.adjust"
+BGR-01,study_hours:epsilon2,0.17003377888895602,1.7e-09,"kruskal.test, p.adjust"
+BGR-01,study_hours:Business:median,11.649999999999999,1.16e-07,"median, mean rank"
+BGR-01,study_hours:Business:mean_rank,61.296296296296298,6.13e-07,"median, mean rank"
+BGR-01,study_hours:Engineering:median,16.299999999999997,1.63e-07,"median, mean rank"
+BGR-01,study_hours:Engineering:mean_rank,106.83653846153847,1.07e-06,"median, mean rank"
+BGR-01,study_hours:Social sciences:median,13.199999999999999,1.32e-07,"median, mean rank"
+BGR-01,study_hours:Social sciences:mean_rank,74.342592592592595,7.43e-07,"median, mean rank"
+BGR-01,study_hours:Business - Engineering:mean_rank_difference,-45.540242165242169,4.55e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Engineering:z,-5.059211382525775,5.06e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Engineering:p_raw,4.2099396721135717e-07,4.21e-15,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Engineering:p_adjusted,1.2629819016340714e-06,1.26e-14,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Social sciences:mean_rank_difference,-13.046296296296298,1.3e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Social sciences:z,-1.4632245875309613,1.46e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Social sciences:p_raw,0.14340593499845633,1.43e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Business - Social sciences:p_adjusted,0.14340593499845633,1.43e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Engineering - Social sciences:mean_rank_difference,32.493945868945872,3.25e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Engineering - Social sciences:z,3.6098565353879066,3.61e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Engineering - Social sciences:p_raw,0.00030636640489419941,3.06e-12,"Dunn's z, p.adjust(""holm"")"
+BGR-01,study_hours:Engineering - Social sciences:p_adjusted,0.00061273280978839883,6.13e-12,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:H,9.7441358541074088,9.74e-08,"kruskal.test, p.adjust"
+BGR-04,y:df,2,2e-08,"kruskal.test, p.adjust"
+BGR-04,y:p,0.0076575137238116663,7.66e-11,"kruskal.test, p.adjust"
+BGR-04,y:p_adjusted,0.0076575137238116663,7.66e-11,"kruskal.test, p.adjust"
+BGR-04,y:eta2,0.091107480636557756,9.11e-10,"kruskal.test, p.adjust"
+BGR-04,y:epsilon2,0.11200156154146447,1.12e-09,"kruskal.test, p.adjust"
+BGR-04,y:large:median,50.555,5.06e-07,"median, mean rank"
+BGR-04,y:large:mean_rank,38.741666666666667,3.87e-07,"median, mean rank"
+BGR-04,y:middle:median,52.385000000000005,5.24e-07,"median, mean rank"
+BGR-04,y:middle:mean_rank,58.075000000000003,5.81e-07,"median, mean rank"
+BGR-04,y:small:median,55.57,5.56e-07,"median, mean rank"
+BGR-04,y:small:mean_rank,53.75,5.38e-07,"median, mean rank"
+BGR-04,y:large - middle:mean_rank_difference,-19.333333333333336,1.93e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - middle:z,-2.9309510419010536,2.93e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - middle:p_raw,0.0033792603345499822,3.38e-11,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - middle:p_adjusted,0.010137781003649947,1.01e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - small:mean_rank_difference,-15.008333333333333,1.5e-07,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - small:z,-1.5608272003641295,1.56e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - small:p_raw,0.11856452776919313,1.19e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:large - small:p_adjusted,0.23712905553838626,2.37e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:middle - small:mean_rank_difference,4.3250000000000028,4.33e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:middle - small:z,0.40469075498719365,4.05e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:middle - small:p_raw,0.68570483865666398,6.86e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,y:middle - small:p_adjusted,0.68570483865666398,6.86e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:H,0.46770445319171439,4.68e-09,"kruskal.test, p.adjust"
+BGR-04,skewed:df,2,2e-08,"kruskal.test, p.adjust"
+BGR-04,skewed:p,0.79147876676592865,7.91e-09,"kruskal.test, p.adjust"
+BGR-04,skewed:p_adjusted,0.79147876676592865,7.91e-09,"kruskal.test, p.adjust"
+BGR-04,skewed:eta2,0,1e-10,"kruskal.test, p.adjust"
+BGR-04,skewed:epsilon2,0.0053759132550771768,1e-10,"kruskal.test, p.adjust"
+BGR-04,skewed:large:median,2.0899999999999999,2.09e-08,"median, mean rank"
+BGR-04,skewed:large:mean_rank,43.833333333333336,4.38e-07,"median, mean rank"
+BGR-04,skewed:middle:median,1.9100000000000001,1.91e-08,"median, mean rank"
+BGR-04,skewed:middle:mean_rank,44.149999999999999,4.41e-07,"median, mean rank"
+BGR-04,skewed:small:median,2.665,2.67e-08,"median, mean rank"
+BGR-04,skewed:small:mean_rank,50.375,5.04e-07,"median, mean rank"
+BGR-04,skewed:large - middle:mean_rank_difference,-0.31666666666666288,3.17e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - middle:z,-0.04800780221140058,4.8e-10,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - middle:p_raw,0.96171002451299992,9.62e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - middle:p_adjusted,1,1e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - small:mean_rank_difference,-6.5416666666666643,6.54e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - small:z,-0.68032811281258021,6.8e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - small:p_raw,0.49629672770732081,4.96e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:large - small:p_adjusted,1,1e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:middle - small:mean_rank_difference,-6.2250000000000014,6.23e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:middle - small:z,-0.58248423526694038,5.82e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:middle - small:p_raw,0.56024055723424748,5.6e-09,"Dunn's z, p.adjust(""holm"")"
+BGR-04,skewed:middle - small:p_adjusted,1,1e-08,"Dunn's z, p.adjust(""holm"")"
+BGR-02,exam_1:statistic,3170.5,0.00317,"as for two groups, p.adjust"
+BGR-02,exam_1:p,0.92652724797836761,9.27e-07,"as for two groups, p.adjust"
+BGR-02,exam_1:p_adjusted,0.92652724797836761,9.27e-07,"as for two groups, p.adjust"
+BGR-02,exam_1:effect,-0.0085991244527829913,8.6e-09,"as for two groups, p.adjust"
+BGR-02,exam_1:effect_low,-0.18716879718178725,1.87e-07,"as for two groups, p.adjust"
+BGR-02,exam_1:effect_high,0.17052068122573893,1.71e-07,"as for two groups, p.adjust"
+BGR-02,exam_2:statistic,3706.5,0.00371,"as for two groups, p.adjust"
+BGR-02,exam_2:p,0.018150719080746468,1.82e-08,"as for two groups, p.adjust"
+BGR-02,exam_2:p_adjusted,0.054452157242239403,5.45e-08,"as for two groups, p.adjust"
+BGR-02,exam_2:effect,0.2192434210526315,2.19e-07,"as for two groups, p.adjust"
+BGR-02,exam_2:effect_low,0.036702958684313503,3.67e-08,"as for two groups, p.adjust"
+BGR-02,exam_2:effect_high,0.38762574548316642,3.88e-07,"as for two groups, p.adjust"
+BGR-02,study_hours:statistic,3118.5,0.00312,"as for two groups, p.adjust"
+BGR-02,study_hours:p,0.78739403279668907,7.87e-07,"as for two groups, p.adjust"
+BGR-02,study_hours:p_adjusted,0.92652724797836761,9.27e-07,"as for two groups, p.adjust"
+BGR-02,study_hours:effect,-0.024859287054408985,2.49e-08,"as for two groups, p.adjust"
+BGR-02,study_hours:effect_low,-0.20267566432130268,2.03e-07,"as for two groups, p.adjust"
+BGR-02,study_hours:effect_high,0.15454413659524602,1.55e-07,"as for two groups, p.adjust"
+BGR-03,exam_1:statistic,-0.0074227198628532328,7.42e-09,"as for two groups, p.adjust"
+BGR-03,exam_1:df,154.19875834970131,0.000154,"as for two groups, p.adjust"
+BGR-03,exam_1:p,0.99408717523633305,9.94e-07,"as for two groups, p.adjust"
+BGR-03,exam_1:p_adjusted,1,1e-06,"as for two groups, p.adjust"
+BGR-03,exam_1:effect,-0.0011715697808262291,1.17e-09,"as for two groups, p.adjust"
+BGR-03,exam_1:effect_low,-0.31116973700413869,3.11e-07,"as for two groups, p.adjust"
+BGR-03,exam_1:effect_high,0.30881912634077546,3.09e-07,"as for two groups, p.adjust"
+BGR-03,exam_1:difference,-0.01375859912445776,1.38e-08,"as for two groups, p.adjust"
+BGR-03,exam_1:low,-3.6754447904692205,3.68e-06,"as for two groups, p.adjust"
+BGR-03,exam_1:high,3.6479275922203054,3.65e-06,"as for two groups, p.adjust"
+BGR-03,exam_2:statistic,2.4995786207722275,2.5e-06,"as for two groups, p.adjust"
+BGR-03,exam_2:df,153.72471877851115,0.000154,"as for two groups, p.adjust"
+BGR-03,exam_2:p,0.013484242343945184,1.35e-08,"as for two groups, p.adjust"
+BGR-03,exam_2:p_adjusted,0.040452727031835549,4.05e-08,"as for two groups, p.adjust"
+BGR-03,exam_2:effect,0.39833567378689488,3.98e-07,"as for two groups, p.adjust"
+BGR-03,exam_2:effect_low,0.082540980949424636,8.25e-08,"as for two groups, p.adjust"
+BGR-03,exam_2:effect_high,0.71676154735170294,7.17e-07,"as for two groups, p.adjust"
+BGR-03,exam_2:difference,4.1296052631578988,4.13e-06,"as for two groups, p.adjust"
+BGR-03,exam_2:low,0.86581451527088971,8.66e-07,"as for two groups, p.adjust"
+BGR-03,exam_2:high,7.3933960110449082,7.39e-06,"as for two groups, p.adjust"
+BGR-03,study_hours:statistic,-0.2841997454422418,2.84e-07,"as for two groups, p.adjust"
+BGR-03,study_hours:df,155.84282005350326,0.000156,"as for two groups, p.adjust"
+BGR-03,study_hours:p,0.7766345680942941,7.77e-07,"as for two groups, p.adjust"
+BGR-03,study_hours:p_adjusted,1,1e-06,"as for two groups, p.adjust"
+BGR-03,study_hours:effect,-0.044812249462355118,4.48e-08,"as for two groups, p.adjust"
+BGR-03,study_hours:effect_low,-0.35498924151072025,3.55e-07,"as for two groups, p.adjust"
+BGR-03,study_hours:effect_high,0.26507894015560329,2.65e-07,"as for two groups, p.adjust"
+BGR-03,study_hours:difference,-0.21166353971232077,2.12e-07,"as for two groups, p.adjust"
+BGR-03,study_hours:low,-1.6828106778392371,1.68e-06,"as for two groups, p.adjust"
+BGR-03,study_hours:high,1.2594835984145953,1.26e-06,"as for two groups, p.adjust"

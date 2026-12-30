@@ -1,0 +1,114 @@
+case,quantity,reference,within,how
+PAI-01,n,156,1.56e-06,"mean, sd, median"
+PAI-01,unchanged,3,3e-08,"mean, sd, median"
+PAI-01,before:mean,58.185897435897438,5.82e-07,"mean, sd, median"
+PAI-01,after:mean,59.275641025641029,5.93e-07,"mean, sd, median"
+PAI-01,before:sd,11.754919073103787,1.18e-07,"mean, sd, median"
+PAI-01,after:sd,10.489671551762449,1.05e-07,"mean, sd, median"
+PAI-01,before:median,58,5.8e-07,"mean, sd, median"
+PAI-01,after:median,60,6e-07,"mean, sd, median"
+PAI-01,change,1.0897435897435896,1.09e-08,"mean, sd, median"
+PAI-01,change:median,1,1e-08,"mean, sd, median"
+PAI-01,change:low,-0.35280492264628172,3.53e-09,t.test(paired = TRUE)
+PAI-01,change:high,2.5322921021334608,2.53e-08,t.test(paired = TRUE)
+PAI-01,statistic,1.4922655597647558,1.49e-08,t.test(paired = TRUE)
+PAI-01,df,155,1.55e-06,t.test(paired = TRUE)
+PAI-01,p,0.13766211515080864,1.38e-09,t.test(paired = TRUE)
+PAI-01,effect,0.11947686453602265,1.19e-07,mean / sd of the changes; limits by inversion of pt
+PAI-01,effect:low,-0.038198789367053128,3.82e-08,mean / sd of the changes; limits by inversion of pt
+PAI-01,effect:high,0.27677003025618074,2.77e-07,mean / sd of the changes; limits by inversion of pt
+PAI-02,n,156,1.56e-06,"mean, sd, median"
+PAI-02,unchanged,3,3e-08,"mean, sd, median"
+PAI-02,before:mean,58.185897435897438,5.82e-07,"mean, sd, median"
+PAI-02,after:mean,59.275641025641029,5.93e-07,"mean, sd, median"
+PAI-02,before:sd,11.754919073103787,1.18e-07,"mean, sd, median"
+PAI-02,after:sd,10.489671551762449,1.05e-07,"mean, sd, median"
+PAI-02,before:median,58,5.8e-07,"mean, sd, median"
+PAI-02,after:median,60,6e-07,"mean, sd, median"
+PAI-02,change,1.0897435897435896,1.09e-08,"mean, sd, median"
+PAI-02,change:median,1,1e-08,"mean, sd, median"
+PAI-02,statistic,5103.5,5.1e-05,signed ranks
+PAI-02,p,0.15147707200352237,1.51e-09,signed ranks
+PAI-02,effect,0.13360495713436893,1.34e-09,"leaving out one pair at a time, logit scale"
+PAI-02,effect:low,-0.050450638935864434,5.05e-10,"leaving out one pair at a time, logit scale"
+PAI-02,effect:high,0.30888342451373685,3.09e-09,"leaving out one pair at a time, logit scale"
+PAI-03,n,12,1.2e-07,"mean, sd, median"
+PAI-03,unchanged,3,3e-08,"mean, sd, median"
+PAI-03,before:mean,3.5833333333333335,3.58e-08,"mean, sd, median"
+PAI-03,after:mean,4.5,4.5e-08,"mean, sd, median"
+PAI-03,before:sd,0.99620491989562188,9.96e-09,"mean, sd, median"
+PAI-03,after:sd,1.3142574813455419,1.31e-08,"mean, sd, median"
+PAI-03,before:median,4,4e-08,"mean, sd, median"
+PAI-03,after:median,4,4e-08,"mean, sd, median"
+PAI-03,change,0.91666666666666663,9.17e-09,"mean, sd, median"
+PAI-03,change:median,1,1e-08,"mean, sd, median"
+PAI-03,statistic,5,5e-08,signed ranks
+PAI-03,p,0.04296875,4.3e-10,signed ranks
+PAI-03,effect,0.77777777777777768,7.78e-09,"leaving out one pair at a time, logit scale"
+PAI-03,effect:low,0.1064014255978547,1.06e-09,"leaving out one pair at a time, logit scale"
+PAI-03,effect:high,0.96204240609658886,9.62e-09,"leaving out one pair at a time, logit scale"
+REP-01,n,31,3.1e-07,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,statistic,52.163566741306674,5.22e-07,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,df1,2,2e-08,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,df2,60,6e-07,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,p_uncorrected,7.4689426824262633e-14,7.47e-22,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,p,2.6183153640691431e-10,2.62e-18,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,epsilon,0.6945871992137842,6.95e-09,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,effect,0.63487466294573736,6.35e-09,"anova(lm(x ~ 1), X = ~1, test = ""Spherical"")"
+REP-01,stress_before - stress_mid:difference,-1.3870967741935485,1.39e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_mid:statistic,-5.0076794552188169,5.01e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_mid:p,2.2796974915406142e-05,2.28e-13,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_mid:effect,-0.89940578100785107,8.99e-09,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_mid:p_adjusted,2.2796974915406142e-05,2.28e-13,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_after:difference,-2.967741935483871,2.97e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_after:statistic,-8.0319484013501494,8.03e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_after:p,5.7686553070539195e-09,5.77e-17,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_after:effect,-1.4425805184879652,1.44e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_before - stress_after:p_adjusted,1.7305965921161759e-08,1.73e-16,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_mid - stress_after:difference,-1.5806451612903225,1.58e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_mid - stress_after:statistic,-7.8664759135822102,7.87e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_mid - stress_after:p,8.8640966542218763e-09,8.86e-17,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_mid - stress_after:effect,-1.4128607823452828,1.41e-08,"t.test of the differences, p.adjust(""holm"")"
+REP-01,stress_mid - stress_after:p_adjusted,1.7728193308443753e-08,1.77e-16,"t.test of the differences, p.adjust(""holm"")"
+REP-02,n,31,3.1e-07,friedman.test; chi-square / (n (k - 1))
+REP-02,statistic,41.625,4.16e-07,friedman.test; chi-square / (n (k - 1))
+REP-02,df1,2,2e-08,friedman.test; chi-square / (n (k - 1))
+REP-02,p,9.1463137562098372e-10,9.15e-18,friedman.test; chi-square / (n (k - 1))
+REP-02,p_uncorrected,9.1463137562098372e-10,9.15e-18,friedman.test; chi-square / (n (k - 1))
+REP-02,effect,0.6713709677419355,6.71e-09,friedman.test; chi-square / (n (k - 1))
+REP-02,stress_before - stress_mid:difference,-1,1e-08,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_mid:statistic,18,1.8e-07,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_mid:p,0.00013211848237467156,1.32e-12,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_mid:effect,-0.88,8.8e-09,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_mid:p_adjusted,0.00013211848237467156,1.32e-12,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_after:difference,-3,3e-08,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_after:statistic,8,8e-08,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_after:p,2.084665715684777e-06,2.08e-14,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_after:effect,-0.967741935483871,9.68e-09,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_before - stress_after:p_adjusted,6.2539971470543309e-06,6.25e-14,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_mid - stress_after:difference,-2,2e-08,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_mid - stress_after:statistic,4.5,4.5e-08,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_mid - stress_after:p,1.0457318960415575e-05,1.05e-13,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_mid - stress_after:effect,-0.97435897435897434,9.74e-09,"signed ranks, p.adjust(""holm"")"
+REP-02,stress_mid - stress_after:p_adjusted,2.0914637920831149e-05,2.09e-13,"signed ranks, p.adjust(""holm"")"
+REP-03,n,12,1.2e-07,friedman.test; chi-square / (n (k - 1))
+REP-03,statistic,13.027027027027026,1.3e-07,friedman.test; chi-square / (n (k - 1))
+REP-03,df1,2,2e-08,friedman.test; chi-square / (n (k - 1))
+REP-03,p,0.0014832591061624892,1.48e-11,friedman.test; chi-square / (n (k - 1))
+REP-03,p_uncorrected,0.0014832591061624892,1.48e-11,friedman.test; chi-square / (n (k - 1))
+REP-03,effect,0.5427927927927928,5.43e-09,friedman.test; chi-square / (n (k - 1))
+REP-03,week1 - week2:difference,1,1e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week2:statistic,0,1e-10,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week2:p,0.015625,1.56e-10,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week2:effect,1,1e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week2:p_adjusted,0.03125,3.13e-10,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week3:difference,1.5,1.5e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week3:statistic,3,3e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week3:p,0.005859375,5.86e-11,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week3:effect,0.90909090909090917,9.09e-09,"signed ranks, p.adjust(""holm"")"
+REP-03,week1 - week3:p_adjusted,0.017578125,1.76e-10,"signed ranks, p.adjust(""holm"")"
+REP-03,week2 - week3:difference,1,1e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week2 - week3:statistic,4,4e-08,"signed ranks, p.adjust(""holm"")"
+REP-03,week2 - week3:p,0.0625,6.25e-10,"signed ranks, p.adjust(""holm"")"
+REP-03,week2 - week3:effect,0.77777777777777768,7.78e-09,"signed ranks, p.adjust(""holm"")"
+REP-03,week2 - week3:p_adjusted,0.0625,6.25e-10,"signed ranks, p.adjust(""holm"")"

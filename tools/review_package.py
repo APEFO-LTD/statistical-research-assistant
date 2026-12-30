@@ -4,10 +4,14 @@ The program's side of it: every case of ``review/cases.json`` is calculated the
 way the workspace calculates it, and every number is written with all its
 digits. The other side is ``review/reference``, R alone; ``review/compare.R``
 puts the two next to each other. Nothing here is a judgement of the results.
+``tools/review_archive.py`` makes the package that a reviewer gets.
 
     python tools/review_package.py results            # writes review/program
     python tools/review_package.py results --check    # compares, writes nothing
     python tools/review_package.py nist FOLDER        # on the files of NIST's StRD in FOLDER
+
+``tests/test_review_package.py`` compares the program with the stored reference
+values at every run of the tests, and needs no R.
 """
 
 from __future__ import annotations
@@ -428,7 +432,7 @@ def calculated() -> tuple[list[tuple], list[tuple]]:
     return [row for rows, _ in found for row in rows], [row for _, rows in found for row in rows]
 
 
-def _text(head: tuple, rows: list[tuple]) -> str:
+def as_csv(head: tuple, rows: list[tuple]) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(head)
@@ -439,12 +443,13 @@ def _text(head: tuple, rows: list[tuple]) -> str:
 def write_results(check: bool = False) -> int:
     results, refusals = calculated()
     folder = REVIEW / "program"
-    files = {"results.csv": _text(("case", "quantity", "program"), results),
-             "refusals.csv": _text(("case", "method", "message"), refusals)}
+    files = {"results.csv": as_csv(("case", "quantity", "program"), results),
+             "refusals.csv": as_csv(("case", "method", "message"), refusals)}
     if not check:
         folder.mkdir(exist_ok=True)
         for name, text in files.items():
             (folder / name).write_bytes(text.encode("utf-8"))
+        (REVIEW / "README.md").write_bytes(introduction().encode("utf-8"))
         print(f"{len(results)} numbers of {len({r[0] for r in results})} cases, "
               f"{len(refusals)} refusals")
         return 0
@@ -452,6 +457,129 @@ def write_results(check: bool = False) -> int:
                  if (folder / name).read_text(encoding="utf-8") != text]
     print("ok" if not different else f"not what the program calculates: {different}")
     return 1 if different else 0
+
+
+# --------------------------------------- the two sides next to each other
+def _rows(path: Path) -> list[dict]:
+    with open(path, encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def digits(program: float, reference: float) -> int:
+    """How many leading digits agree, at most 15 (McCullough, 1998)."""
+    away = abs(program - reference)
+    if not away:
+        return 15
+    return max(0, min(15, math.floor(-math.log10(away / abs(reference) if reference else away))))
+
+
+def comparison() -> list[dict]:
+    """Every number of the program with its reference value, by the rule of
+    ``review/compare.R``: it agrees when it differs by no more than ``within``."""
+    program = {(r["case"], r["quantity"]): r["program"]
+               for r in _rows(REVIEW / "program" / "results.csv")}
+    reference = {(r["case"], r["quantity"]): r
+                 for path in sorted((REVIEW / "reference").glob("results_*.csv"))
+                 for r in _rows(path)}
+    about, out = {case["id"]: case for case in cases()}, []
+    for key in dict.fromkeys([*program, *reference]):
+        ours, theirs = program.get(key, ""), reference.get(key, {})
+        row = {"case": key[0], "method": about[key[0]]["method"], "kind": about[key[0]]["kind"],
+               "quantity": key[1], "program": ours, "reference": theirs.get("reference", ""),
+               "difference": "", "within": theirs.get("within", ""), "digits": "",
+               "agrees": "no partner", "how": theirs.get("how", "")}
+        if theirs and not theirs["reference"]:
+            row["agrees"] = "not defined"
+        elif theirs and ours:
+            a, b = float(ours), float(theirs["reference"])
+            row |= {"difference": f"{a - b:.3g}", "digits": digits(a, b),
+                    "agrees": "yes" if abs(a - b) <= float(theirs["within"]) else "NO"}
+        out.append(row)
+    place = {case["id"]: number for number, case in enumerate(cases())}
+    return sorted(out, key=lambda row: place[row["case"]])
+
+
+def summary() -> list[dict]:
+    """One line for each case."""
+    found: dict[str, list[dict]] = {}
+    for row in comparison():
+        found.setdefault(row["case"], []).append(row)
+    refused = {r["case"]: r["message"] for r in _rows(REVIEW / "program" / "refusals.csv")}
+    in_r = {r["case"]: r["in_R"] for r in _rows(REVIEW / "reference" / "refusals.csv")}
+    out = []
+    for case in cases():
+        rows = found.get(case["id"], [])
+        exact = [row["digits"] for row in rows if row["digits"] != "" and not _by_chance(row)]
+        out.append({
+            "case": case["id"], "method": case["method"], "kind": case["kind"], "data": case["data"],
+            "tests": case["why"], "numbers": len(rows),
+            "agree": sum(row["agrees"] == "yes" for row in rows),
+            "not_defined": sum(row["agrees"] == "not defined" for row in rows),
+            "differ": sum(row["agrees"] in ("NO", "no partner") for row in rows),
+            "fewest_digits": min(exact, default=""),
+            "program_refuses": refused.get(case["id"], ""), "R_does": in_r.get(case["id"], "")})
+    return out
+
+
+def _by_chance(row: dict) -> bool:
+    """Whether the reference value came from random samples of its own."""
+    return any(word in row["how"] for word in (
+        "bootstrap", "random", "simulate", "samples of normal", "divisions into groups"))
+
+
+def inventory() -> list[dict]:
+    """The analyses, with where each is defined, tried and programmed."""
+    from workspace_methods import METHODS
+
+    text = (REVIEW / "documents" / "definitions.md").read_text(encoding="utf-8")
+    known = json.loads((ROOT / "docs" / "product" / "capabilities.json").read_text(
+        encoding="utf-8"))["methods"]
+    lines, out = summary(), []
+    titles = {key: method.title for key, method in METHODS.items()}
+    for key, title in {**titles, "planner": "Planner: people, detectable effect, precision"}.items():
+        section = next(part for part in re.split(r"(?m)^(?=#{2,3} \d)", text) if re.match(
+            rf"#+ [\d.]+ [^\n]*`{key}`", part))
+        mine = [row for row in lines if row["method"] == key]
+        out.append({
+            "method": key, "title": title,
+            "definition": re.match(r"#+ ([\d.]+?)\.? ", section)[1],
+            "files": ", ".join(dict.fromkeys(re.findall(r"`(\w+\.py)`", section))),
+            "cases": " ".join(row["case"] for row in mine),
+            "numbers": sum(row["numbers"] for row in mine),
+            "differ": sum(row["differ"] for row in mine),
+            "limits": known.get(key, {}).get("limits", ""),
+            "tests_in_the_program": ", ".join(known.get(key, {}).get("evidence", ()))})
+    return out
+
+
+KINDS = {"ordinary": "ordinary", "edge": "edge", "missing": "missing values",
+         "assumption": "assumption not met", "numerical": "numerical"}
+
+
+def outcome() -> str:
+    """What came out, for the introduction."""
+    lines = summary()
+    table = ["| Cases | Number | Numbers compared | Agree | Mean nothing in their case | Differ | "
+             "Refused by the program |", "|:--|--:|--:|--:|--:|--:|--:|"]
+    for kind, name in [*KINDS.items(), (None, "**all**")]:
+        rows = [row for row in lines if kind in (None, row["kind"])]
+        total = [sum(row[key] for row in rows) for key in ("numbers", "agree", "not_defined",
+                                                           "differ")]
+        table.append(f"| {name} | {len(rows)} | " + " | ".join(f"{n:,}" for n in total) +
+                     f" | {sum(bool(row['program_refuses']) for row in rows)} |")
+    chance = sum(_by_chance(row) for row in comparison())
+    return "\n".join([*table, "", f"{chance} of the numbers have chance in them and were compared "
+                      "within four standard errors. The numbers that mean nothing are statistics of "
+                      "rounding errors in data that a model fits exactly; `how` says why for each."])
+
+
+OUTCOME = re.compile(r"(<!-- outcome: [^\n]*-->\n).*?(<!-- /outcome -->)", re.S)
+
+
+def introduction() -> str:
+    """``review/README.md`` with the outcome that the stored results give."""
+    text = (REVIEW / "README.md").read_text(encoding="utf-8")
+    return OUTCOME.sub(lambda found: f"{found[1]}{outcome()}\n{found[2]}", text)
 
 
 # -------------------------------------- data sets with certified answers (NIST)
@@ -502,7 +630,7 @@ def write_nist(folder: Path) -> int:
             for k, c in enumerate(found.coefficients):
                 rows += [(name, times, f"b{k}", repr(c.b)), (name, times, f"se{k}", repr(c.se))]
             break
-    text = _text(("dataset", "times", "quantity", "program"), rows)
+    text = as_csv(("dataset", "times", "quantity", "program"), rows)
     (REVIEW / "program" / "nist.csv").write_bytes(text.encode("utf-8"))
     print(f"{len(rows)} numbers of {len({r[0] for r in rows})} data sets")
     return 0

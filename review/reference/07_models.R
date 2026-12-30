@@ -1,0 +1,85 @@
+# Linear, logistic and two-way models. R's lm and glm; car (Type II and III tests, HC3, VIF) and emmeans (adjusted means).
+source("common.R"); needs("car", "emmeans"); suppressMessages({ library(car); library(emmeans) }); emm_options(msg.interaction = FALSE, msg.nesting = FALSE)
+h <- read("handbook_study.csv"); u <- read("unequal.csv"); near <- read("collinear.csv"); units <- read("units.csv"); made <- read("constructed_groups.csv")
+tail_f <- function(f, a, b) pf(f, a, b, lower.tail = FALSE)
+
+# ---- what every linear model has: coefficients, F, and the checks of what is left over
+checks <- function(m) { e <- resid(m); x <- model.matrix(m); a <- summary(lm(e^2 ~ x[, -1])); n <- length(e); p <- ncol(x)
+  c("breusch_pagan:p" = pchisq(n * a$r.squared, p - 1, lower.tail = FALSE), "shapiro:p" = shapiro.test(e)$p.value, cook_above = sum(cooks.distance(m) > 4 / n)) }       # Koenker's studentized form
+fit <- function(m) { s <- summary(m); f <- s$fstatistic; c(n = length(resid(m)), r2 = s$r.squared, r2_adjusted = s$adj.r.squared, F = f[[1]], "F:df1" = f[[2]], "F:df2" = f[[3]], "F:p" = tail_f(f[[1]], f[[2]], f[[3]])) }
+rows <- function(m, hc3 = FALSE) { b <- coef(m); v <- if (hc3) hccm(m, type = "hc3") else vcov(m); se <- sqrt(diag(v)); t <- b / se; df <- m$df.residual; data.frame(b = b, se = se, t = t, p = 2 * pt(-abs(t), df), low = b - qt(.975, df) * se, high = b + qt(.975, df) * se) }
+inflation <- function(m) { x <- model.matrix(m)[, -1, drop = FALSE]; if (ncol(x) < 2) return(setNames(1, colnames(x))); sapply(colnames(x), function(j) 1 / (1 - summary(lm(x[, j] ~ x[, colnames(x) != j]))$r.squared)) }
+put <- function(case, how, name, row, ...) keep(case, how, with_prefix(name, unlist(row)), ...)
+regression <- function(case, d, formula, hc3 = FALSE, relative = 1e-8) { m <- lm(formula, na.omit(d[all.vars(formula)])); keep(case, "summary(lm)", fit(m), relative = relative); keep(case, "lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n", checks(m), relative = max(1e-6, relative))
+  r <- rows(m, hc3); names <- c("Intercept", names(coef(m))[-1]); v <- inflation(m); for (i in seq_along(names)) put(case, if (hc3) "coef(lm), car::hccm(type = \"hc3\")" else "summary(lm), confint", names[i], r[i, ], relative = relative)
+  if (length(v) > 1) keep(case, "1 / (1 - R squared) of each predictor on the others", setNames(v, paste0(names(v), ":vif")), relative = relative); invisible(m) }
+regression("REG-01", h, exam_2 ~ study_hours + sleep_hours + age); regression("REG-02", u, typed ~ y + skewed, hc3 = TRUE); regression("REG-04", near, y ~ x + near + free, relative = 1e-7)
+# y = 1 + x + ... + x^5 holds exactly: the coefficients are known, and there is no error to make a test of.
+d <- read("constructed_powers.csv"); terms <- c("Intercept", paste0("x", 1:5)); keep("REG-03", "known by construction", c(n = 35, r2 = 1, r2_adjusted = 1, "F:df1" = 5, "F:df2" = 29, setNames(rep(1, 6), paste0(terms, ":b"))), relative = 1e-6)
+keep("REG-03", "known by construction: nothing is left over", setNames(rep(0, 6), paste0(terms, ":se")), absolute = 1e-6); keep("REG-03", "known by construction", setNames(rep(1, 12), c(paste0(terms, ":low"), paste0(terms, ":high"))), relative = 1e-6)
+keep("REG-03", "1 / (1 - R squared) of each predictor on the others", setNames(inflation(lm(y ~ ., d)), paste0(terms[-1], ":vif")), relative = 1e-5)
+undefined("REG-03", "a statistic of rounding errors: nothing is left over by the model", c("F", "F:p", "breusch_pagan:p", "shapiro:p", "cook_above", paste0(terms, ":t"), paste0(terms, ":p")))
+
+# ---- quantitative and categorical predictors, products, blocks
+linear <- function(case, d, formula, names, blocks, center = NULL, hc3 = FALSE, relative = 1e-8, shift = 0, without = NULL) { d <- na.omit(d[all.vars(formula)]); if (!is.null(center)) d[[center]] <- d[[center]] - mean(d[[center]]); m <- lm(formula, d); y <- model.response(model.frame(m)); n <- length(y); p <- length(coef(m)); hat <- hatvalues(m)
+  c <- checks(m); keep(case, "summary(lm)", fit(m), relative = relative); keep(case, "lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n", c[setdiff(names(c), without)], relative = max(1e-5, relative)); keep(case, "cooks.distance; hatvalues above 2 p / n", c(cook_largest = max(cooks.distance(m)), leverage_above = sum(hat > 2 * p / n + 1e-12), leverage_largest = max(hat)), relative = relative)
+  r <- rows(m, hc3); r[1, c("b", "low", "high")] <- r[1, c("b", "low", "high")] + shift; r$t[1] <- r$b[1] / r$se[1]; if (shift) r$p[1] <- NA; x <- model.matrix(m); v <- inflation(m)
+  for (i in seq_len(p)) { put(case, if (hc3) "coef(lm), car::hccm(type = \"hc3\")" else "summary(lm), confint", names[i], r[i, ], relative = relative); if (i > 1) keep(case, "1 / (1 - R squared) of each column on the others", setNames(v[i - 1], paste0(names[i], ":vif")), relative = relative)
+    if (names(coef(m))[i] %in% names(d)) keep(case, "b sd(x) / sd(y)", setNames(coef(m)[i] * sd(x[, i]) / sd(y), paste0(names[i], ":beta")), relative = relative) }
+  for (b in names(blocks)) { without <- lm(blocks[[b]], d); a <- anova(without, m); change <- summary(m)$r.squared - summary(without)$r.squared; keep(case, "anova of the models with and without the block", with_prefix(paste("block", b), c(r2_change = change, F = a[2, "F"], df1 = a[2, "Df"], df2 = m$df.residual, p = a[2, "Pr(>F)"], f2 = change / (1 - summary(m)$r.squared))), relative = max(1e-7, relative))
+    if (hc3) { out <- setdiff(names(coef(m)), names(coef(without))); w <- linearHypothesis(m, paste(out, "= 0"), vcov. = hccm(m, type = "hc3")); keep(case, "car::linearHypothesis with HC3", with_prefix(paste("block", b), c(robust_F = w[2, "F"], robust_p = w[2, "Pr(>F)"]))) } } }
+faculties <- c("faculty = Engineering (vs Business)", "faculty = Social sciences (vs Business)")
+linear("LIN-01", h, exam_2 ~ study_hours + sleep_hours + faculty + course_format, c("Constant", "study_hours", "sleep_hours", faculties, "course_format = online (vs on site)"), list(faculty = . ~ study_hours + sleep_hours + course_format, course_format = . ~ study_hours + sleep_hours + faculty) |> lapply(function(f) update(exam_2 ~ 1, f)))
+linear("LIN-02", h, exam_2 ~ study_hours + faculty + study_hours:faculty, c("Constant", "study_hours", faculties, "study_hours \u00d7 faculty=Engineering", "study_hours \u00d7 faculty=Social sciences"), setNames(list(exam_2 ~ study_hours, exam_2 ~ study_hours + faculty), c("faculty (with its products)", "study_hours \u00d7 faculty")), center = "study_hours", hc3 = TRUE)
+linear("LIN-03", transform(made, plus_billion = plain), plus_billion ~ group, c("Constant", paste0("group = g", 2:5, " (vs g1)")), list(group = plus_billion ~ 1), relative = 1e-3, shift = 1e9, without = "breusch_pagan:p")          # the values before the shift
+undefined("LIN-03", "every squared residual is 0.01 by construction: a test of rounding errors", "breusch_pagan:p"); undefined("LIN-03", "the constant is 1,000,000,000 and its standard error 0.02", "Constant:p")
+
+# ---- analysis of covariance: covariates at their grand means
+covariance <- function(case, d, y, covariates, interaction = FALSE) { d <- na.omit(d[c(y, "group", covariates)]); d$group <- factor(d$group); for (v in covariates) d[[v]] <- d[[v]] - mean(d[[v]]); q <- paste(covariates, collapse = " + ")
+  same <- lm(as.formula(paste(y, "~ group +", q)), d); own <- lm(as.formula(paste0(y, " ~ group * (", q, ")")), d); m <- if (interaction) own else same; w <- lm(as.formula(paste(y, "~", q, if (interaction) paste("+", paste0("group:", covariates, collapse = " + ")))), d); e <- resid(m); f <- d$group
+  g <- linearHypothesis(m, paste(grep("^group[^:]*$", names(coef(m)), value = TRUE), "= 0")); a <- anova(same, own); G <- g[2, "F"]; k <- g[2, "Df"]; df <- m$df.residual; l <- anova(lm(abs(e - ave(e, f, FUN = median)) ~ f))
+  keep(case, "car::linearHypothesis of the group; anova with and without the products", c(n = nrow(d), "group:F" = G, "group:df" = k, "error:df" = df, "group:p" = g[2, "Pr(>F)"], "group:eta2p" = k * G / (k * G + df), "interaction:F" = a[2, "F"], "interaction:df" = a[2, "Df"], "interaction:p" = a[2, "Pr(>F)"], r2 = summary(m)$r.squared))
+  keep(case, "shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n", c("shapiro:p" = shapiro.test(e)$p.value, "levene:p" = l[1, "Pr(>F)"], cook_above = sum(cooks.distance(m) > 4 / nrow(d))), relative = 1e-6)
+  s <- emmeans(m, "group", at = setNames(as.list(rep(0, length(covariates))), covariates)); t <- as.data.frame(s); c <- as.data.frame(summary(pairs(s, reverse = TRUE, adjust = "none"), infer = TRUE)); holm <- p.adjust(c$p.value, "holm")
+  for (i in seq_len(nrow(t))) keep(case, "mean; emmeans at the grand means", with_prefix(as.character(t$group[i]), c(n = sum(f == t$group[i]), mean = mean(d[[y]][f == t$group[i]]), adjusted = t$emmean[i], se = t$SE[i], low = t$lower.CL[i], high = t$upper.CL[i])))
+  for (i in seq_len(nrow(c))) { two <- strsplit(as.character(c$contrast[i]), " - ")[[1]]; keep(case, "pairs(emmeans), p.adjust(\"holm\")", with_prefix(paste(two[2], "-", two[1]), c(difference = c$estimate[i], t = c$t.ratio[i], p = c$p.value[i], p_adjusted = holm[i], low = c$lower.CL[i], high = c$upper.CL[i]))) } }
+covariance("ANC-01", read("sample_ancova.csv"), "wellbeing", c("baseline_score", "age")); covariance("ANC-02", read("sample_ancova_interaction.csv"), "wellbeing", "age", interaction = TRUE)
+
+# ---- logistic regression, Wald tests and limits
+exactly <- glm.control(epsilon = 1e-14, maxit = 200)
+auc <- function(m) { p <- fitted(m); y <- m$y; mean(outer(p[y == 1], p[y == 0], function(a, b) (a > b) + (a == b) / 2)) }
+logistic <- function(case, d, formula) { m <- glm(formula, binomial, na.omit(d[all.vars(formula)]), control = exactly); x <- m$null.deviance - m$deviance; k <- m$df.null - m$df.residual
+  keep(case, "glm(binomial)", c(n = length(m$y), events = sum(m$y), chi2 = x, "chi2:p" = pchisq(x, k, lower.tail = FALSE), mcfadden = 1 - m$deviance / m$null.deviance, aic = AIC(m), auc = auc(m)))
+  s <- summary(m)$coefficients; for (i in seq_len(nrow(s))) { b <- s[i, 1]; l <- b + c(-1, 1) * qnorm(.975) * s[i, 2]; keep(case, "summary(glm); exp of b and its limits", with_prefix(c("Intercept", rownames(s)[-1])[i], c(b = b, se = s[i, 2], z = s[i, 3], p = s[i, 4], low = l[1], high = l[2], if (max(abs(l)) <= 22) c(odds = exp(b), odds_low = exp(l[1]), odds_high = exp(l[2])))), relative = 1e-6) } }          # the odds of the year 0 are not shown
+logistic("LGT-01", read("sample_logistic.csv"), wellbeing_improved ~ sleep_hours + activity_hours); logistic("LGT-02", units, passed ~ year)
+# With categories: likelihood-ratio test of every predictor (with the products it is in), generalized VIF, adjusted shares.
+model <- function(case, d, formula, names, without, focus = NULL, by = NULL, at = list(), constant_at = NULL) { d <- na.omit(d[all.vars(formula)]); for (v in constant_at) d[[v]] <- d[[v]] - mean(d[[v]]); m <- glm(formula, binomial, d, control = exactly); x <- m$null.deviance - m$deviance; k <- m$df.null - m$df.residual; s <- summary(m)$coefficients
+  keep(case, "glm(binomial)", c(n = length(m$y), events = sum(m$y), chi2 = x, df = k, "chi2:p" = pchisq(x, k, lower.tail = FALSE), mcfadden = 1 - m$deviance / m$null.deviance, aic = AIC(m), auc = auc(m)))
+  limits <- s[, 1] + outer(s[, 2], c(-1, 1) * qnorm(.975)); keep(case, "summary(glm)", c(constant = s[1, 1], "constant:low" = limits[[1, 1]], "constant:high" = limits[[1, 2]], "constant:p" = s[1, 4]), relative = 1e-6)
+  for (i in seq_along(names)) keep(case, "summary(glm); exp of b and its limits", setNames(c(exp(s[i + 1, 1]), exp(limits[i + 1, ]), s[i + 1, 4]), paste0("or:", names[i], c("", ":low", ":high", ":p"))), relative = 1e-6)
+  v <- suppressMessages(vif(m)); if (is.matrix(v)) v <- v[, 1]
+  for (i in seq_along(without)) { w <- glm(without[[i]], binomial, d, control = exactly); lr <- w$deviance - m$deviance; df <- w$df.residual - m$df.residual; keep(case, "two glm, with and without it; car::vif", setNames(c(lr, pchisq(lr, df, lower.tail = FALSE), df, v[[i]]), paste0(c("lr:", "lr:", "df:", "gvif:"), names(without)[i], c("", ":p", "", ""))), relative = 1e-6) }
+  if (is.null(focus)) return(invisible()); e <- suppressMessages(emmeans(m, as.formula(paste("~", focus, if (!is.null(by)) paste("|", by))), weights = "equal", at = at)); t <- as.data.frame(summary(e, type = "response")); c <- as.data.frame(summary(pairs(e, adjust = "none"), type = "response", infer = TRUE)); levels <- levels(factor(d[[focus]])); each <- length(levels); two <- combn(levels, 2)
+  for (i in seq_len(nrow(t))) keep(case, "emmeans, weights = \"equal\"", setNames(100 * c(t$prob[i], t$asymp.LCL[i], t$asymp.UCL[i]), paste0("share:", (i - 1) %/% each, ":", t[[focus]][i], c("", ":low", ":high"))), relative = 1e-6)
+  holm <- p.adjust(c$p.value, "holm")                  # all comparisons of the table are one family
+  for (i in seq_len(nrow(c))) { block <- (i - 1) %/% ncol(two); pair <- two[, (i - 1) %% ncol(two) + 1]; keep(case, "pairs(emmeans), p.adjust(\"holm\")", setNames(c(c$odds.ratio[i], c$asymp.LCL[i], c$asymp.UCL[i], holm[i], c$p.value[i], holm[i]),
+    paste0("pair:", block, ":", pair[1], ":", pair[2], c("", ":low", ":high", ":p", ":p_unadjusted", ":p_adjusted"))), relative = 1e-6) } }
+model("LGM-01", h, passed_first_try ~ study_hours + faculty + course_format, c("study_hours", faculties, "course_format = online (vs on site)") |> (\(x) { x[2:3] <- faculties; x })(), list(study_hours = passed_first_try ~ faculty + course_format, faculty = passed_first_try ~ study_hours + course_format, course_format = passed_first_try ~ study_hours + faculty), "faculty")
+used <- na.omit(h[c("passed_first_try", "study_hours", "sleep_hours", "faculty")]); x <- "\u00d7"
+model("LGM-02", h, passed_first_try ~ study_hours + sleep_hours + faculty + faculty:study_hours, c("study_hours", "sleep_hours", faculties, paste("faculty = Engineering", x, "study_hours"), paste("faculty = Social sciences", x, "study_hours")),
+  setNames(list(passed_first_try ~ sleep_hours + faculty, passed_first_try ~ study_hours + faculty + study_hours:faculty, passed_first_try ~ study_hours + sleep_hours, passed_first_try ~ study_hours + sleep_hours + faculty), c("study_hours", "sleep_hours", "faculty", paste("faculty", x, "study_hours"))),
+  "faculty", "study_hours", list(study_hours = mean(used$study_hours) + c(-1, 0, 1) * sd(used$study_hours)))
+model("LGM-03", transform(units, group = factor(group, c("old", "new"))), passed ~ year + group + group:year, c("year", "group = new (vs old)", paste("group = new", x, "year")), setNames(list(passed ~ group, passed ~ year, passed ~ year + group), c("year", "group", paste("group", x, "year"))), constant_at = "year")
+
+# ---- two-way analysis of variance with unequal cells
+from_f <- function(f, a, b) sapply(c(.975, .025), function(p) if (pf(f, a, b) < p) 0 else uniroot(function(l) pf(f, a, b, l) - p, c(0, 60 * f * a + 300), tol = 1e-13)$root)
+d <- na.omit(h[c("exam_2", "faculty", "course_format")]); d$faculty <- factor(d$faculty); d$course_format <- factor(d$course_format); contrasts(d$faculty) <- contr.sum(3); contrasts(d$course_format) <- contr.sum(2); m <- lm(exam_2 ~ faculty * course_format, d); n <- nrow(d)
+two_way <- function(case, type) { t <- Anova(m, type = type); t <- t[c("faculty", "course_format", "faculty:course_format", "Residuals"), ]; keep(case, "length", c(n = n))
+  for (i in 1:3) { l <- from_f(t[i, "F value"], t[i, "Df"], t[4, "Df"]); name <- c("faculty", "course_format", paste("faculty", x, "course_format"))[i]; keep(case, paste0("car::Anova(type = \"", c("", "II", "III")[type], "\")"), setNames(c(t[i, "F value"], t[i, "Pr(>F)"], t[i, 1] / (t[i, 1] + t[4, 1])), paste0(c("f:", "f:", "eta:"), name, c("", ":p", ""))))
+    keep(case, "lambda / (lambda + n), lambda by inversion of pf", setNames(l / (l + n), paste0("eta:", name, c(":low", ":high"))), relative = 1e-6) } }
+cells <- function(case, e, focus, adjust) { t <- as.data.frame(e); c <- as.data.frame(summary(pairs(e, adjust = "none"), infer = TRUE)); each <- nlevels(d[[focus]]); two <- combn(levels(d[[focus]]), 2); k <- ncol(two)
+  for (i in seq_len(nrow(t))) keep(case, "emmeans, weights = \"equal\"", setNames(c(t$emmean[i], t$lower.CL[i], t$upper.CL[i]), paste0("mean:", (i - 1) %/% each, ":", t[[focus]][i], c("", ":low", ":high"))))
+  for (i in seq_len(nrow(c))) { b <- (i - 1) %/% k; j <- (i - 1) %% k + 1; p <- p.adjust(c$p.value, adjust)[i]; keep(case, "pairs(emmeans), p.adjust", setNames(c(c$estimate[i], c$lower.CL[i], c$upper.CL[i], p, c$p.value[i], p), paste0("pair:", b, ":", two[1, j], ":", two[2, j], c("", ":low", ":high", ":p", ":p_unadjusted", ":p_adjusted")))) }
+  l <- leveneTest(m); keep(case, "car::leveneTest", c(levene = l[1, "F value"], "levene:p" = l[1, "Pr(>F)"])) }
+two_way("FCT-01", 3); cells("FCT-01", emmeans(m, ~ faculty, weights = "equal"), "faculty", "holm"); two_way("FCT-02", 2); cells("FCT-02", emmeans(m, ~ course_format | faculty), "course_format", "none")
+write_kept("results_07_models.csv")

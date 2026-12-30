@@ -9,6 +9,11 @@ Handbook Code is a modified version of Source Code Pro (version 1.026):
 
 make.py says what was changed: the characters were reduced and the names replaced.
 
+stix-two-math.woff2 is STIX Two Math as Fontsource gives it (@fontsource/stix-two-math 6.0.0), unchanged.
+It draws the formulas of the statistical review package (tools/review_package.py):
+Copyright 2001-2021 The STIX Fonts Project Authors (https://github.com/stipub/stixfonts), with Reserved
+Font Name "TM Math". STIX Fonts is a trademark of The Institute of Electrical and Electronics Engineers, Inc.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 https://openfontlicense.org
