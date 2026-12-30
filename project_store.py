@@ -628,20 +628,23 @@ _HEX12 = re.compile(r"[0-9a-f]{12}")
 # Stage 37.0b (review S16; design §13, default 3, owner-changeable): results
 # that describe the data or check a measure. They do not test a hypothesis, so
 # they do not make a hypothesis planned later "added after results".
-NON_INFERENTIAL_METHODS = ("descriptive", "explore", "alpha", "omega", "reliability",
-                           "item_diagnostics", "factor", "matrix")
+NON_INFERENTIAL_METHODS = ("descriptive", "descriptives_many", "explore", "alpha", "omega",
+                           "reliability", "item_diagnostics", "factor", "matrix")
 
 
 def _inferential_count(db: sqlite3.Connection, *, until: str | None = None) -> int:
     """How many inferential results the project holds (calculated at or
-    before ``until``, a UTC time, when given)."""
+    before ``until``, a UTC time, when given). A question with several answers
+    is one only if its groups were tested (docs D55)."""
     marks = ", ".join("?" for _ in NON_INFERENTIAL_METHODS)
-    query = f"SELECT COUNT(*) FROM runs WHERE method NOT IN ({marks})"
+    query = f"SELECT method, options FROM runs WHERE method NOT IN ({marks})"
     values: tuple = NON_INFERENTIAL_METHODS
     if until is not None:
         query += " AND created_at <= ?"
         values += (until,)
-    return int(db.execute(query, values).fetchone()[0])
+    return sum(method != "multiple_response" or
+               json.loads(options or "{}").get("compare", "none") != "none"
+               for method, options in db.execute(query, values))
 
 
 def _plan_questions(plan: dict) -> list[dict]:

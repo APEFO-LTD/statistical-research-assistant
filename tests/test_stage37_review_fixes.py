@@ -274,7 +274,7 @@ class S14ReportRecordsTests(Case):
 
 
 class S16InferentialResultsTests(unittest.TestCase):
-    def planned_after(self, method: str) -> dict:
+    def planned_after(self, method: str, options: dict | None = None) -> dict:
         with TemporaryDirectory() as folder:
             store = ps.ProjectStore(Path(folder))
             info = store.create("Fictional")
@@ -287,7 +287,7 @@ class S16InferentialResultsTests(unittest.TestCase):
                                       True, False)
                 project.record_run(run, method=method, dataset_id=dataset.id,
                                    roles={"group": "group", "outcome": "stress_q1"},
-                                   options={}, confirms={})
+                                   options=options or {}, confirms={})
                 project.save_plan({"hypotheses": [{"text": "Group B reports more stress",
                                                    "priority": "primary"}]})
                 return next(iter(project.hypothesis_status().values()))
@@ -299,10 +299,26 @@ class S16InferentialResultsTests(unittest.TestCase):
                 self.assertEqual(status["standing"], "confirmatory")
                 self.assertEqual((status["inferential_before"], status["runs_before"]), (0, 1))
 
-    def test_an_inferential_result_first_makes_it_added_after_results(self):
-        status = self.planned_after("groups")
+    def test_a_table_of_descriptives_or_of_answers_tests_nothing_either(self):
+        """Found in D55: the descriptives of several variables and a question
+        with several answers were counted as tests, so that a hypothesis
+        planned after them was called "added after results"."""
+        for method, options in (("descriptives_many", {}), ("multiple_response", {}),
+                                ("multiple_response", {"base": "answered", "compare": "none"})):
+            with self.subTest(method=method, options=options):
+                status = self.planned_after(method, options)
+                self.assertEqual(status["standing"], "confirmatory")
+                self.assertEqual((status["inferential_before"], status["runs_before"]), (0, 1))
+        # The groups on the question were tested (D55): that is a result.
+        status = self.planned_after("multiple_response", {"compare": "asymptotic"})
         self.assertEqual(status["standing"], "added_after_results")
-        self.assertEqual(status["inferential_before"], 1)
+
+    def test_an_inferential_result_first_makes_it_added_after_results(self):
+        for method in ("groups", "one_sample", "mcnemar", "partial_correlation"):
+            with self.subTest(method=method):
+                status = self.planned_after(method)
+                self.assertEqual(status["standing"], "added_after_results")
+                self.assertEqual(status["inferential_before"], 1)
 
     def test_the_detail_shows_what_existed_when_the_hypothesis_was_planned(self):
         from test_stage36_ux_baseline import prepared_workspace
