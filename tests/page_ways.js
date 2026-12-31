@@ -189,8 +189,18 @@ const scenes = {
       await quick('#next', 90); await page.waitForTimeout(350); if (!await close(what.engine === 'webkit' ? 1 : 2)) continue; out.next_twice = await at(page);
       await quick('#q-1 .choice >> nth=3', 120); await page.waitForTimeout(700); if (!await close()) continue; out.answer_twice = await at(page);
     }
-    // From here ten taps on the same place, half a second apart.
-    for (let n = 2; n < 12; n++) { const box = await placed(page.locator('.question:not([hidden]) .choice').nth(3)); await tapped(page, () => page.touchscreen.tap(box.x + 30, box.y + box.height / 2)); await page.waitForTimeout(450); }
+    // From here ten taps on the same place, half a second apart. A tap within a
+    // tenth of a second after its question came is no answer, by the rule of the
+    // page. Only an overloaded computer brings one: it is made again. Any other
+    // tap that the page does not follow stops the scene.
+    await page.evaluate(() => { new MutationObserver(() => { window.came = performance.now(); }).observe(document.querySelector('main'), { childList: true }); addEventListener('click', () => { window.soon = performance.now() - window.came < 120; }, true); });
+    for (let n = 2, late = 0; n < 12; n++) {
+      const [before] = await at(page), box = await placed(page.locator('.question:not([hidden]) .choice').nth(3));
+      await tapped(page, () => page.touchscreen.tap(box.x + 30, box.y + box.height / 2)); await page.waitForTimeout(450);
+      if ((await at(page))[0] !== before) continue;
+      if (await page.evaluate(() => window.soon)) { n--; if (++late > 20) throw new Error('twenty taps came too soon'); continue; }
+      await page.waitForFunction((before) => !document.querySelector(`#q-${before}`), before, { timeout: 5000 });
+    }
     out.rhythm = await at(page); out.typed = await page.evaluate(() => document.querySelectorAll('.where').length);
     await page.evaluate(() => { while (!document.getElementById('save')) { const open = document.querySelector('.question input:checked'); if (!open) document.querySelector('.question input').click(); document.getElementById('next').click(); } });
     out.answers = await page.locator('dl > div dd:first-of-type').allTextContents(); await context.close(); return out;
