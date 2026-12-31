@@ -32,7 +32,7 @@ What nobody has done yet:
 - No independent statistician has reviewed the methods and the choices in them; a package for such a review is ready.
 - No methodologist has reviewed the Handbook or the wording of the results.
 - Nobody has answered a questionnaire as a file on a real iPhone, iPad, Android phone, Mac or Windows computer.
-- No independent security specialist has approved the questionnaire as a file. A local review of it found three faults, which are repaired.
+- No independent security specialist has approved the questionnaire as a file. Two local reviews of it found five faults, which are repaired.
 - No lawyer and no data protection officer has read the texts for participants or the plan for collecting answers.
 - No file saved by IBM SPSS Statistics itself was tried.
 - The Word files were not opened in the desktop version of Word.
