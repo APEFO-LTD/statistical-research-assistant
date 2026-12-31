@@ -1,3 +1,25 @@
+# SAYVIQ
+
+SAYVIQ is an open-source statistical research workspace for Windows. Build a questionnaire or import a spreadsheet, check how variables are coded, run an analysis and export an APA-style report to Word. Your project stays on your computer.
+
+**Development preview** · [Current source and setup](https://github.com/APEFO-LTD/statistical-research-assistant/tree/claude/sai-continuation) · [Recent commits](https://github.com/APEFO-LTD/statistical-research-assistant/commits/claude/sai-continuation/) · [Roadmap](https://github.com/APEFO-LTD/statistical-research-assistant/blob/claude/sai-continuation/ROADMAP.md) · [MIT license](LICENSE)
+
+The preview is under active development in [PR #82](https://github.com/APEFO-LTD/statistical-research-assistant/pull/82). The default branch contains an earlier version. To follow the handbook tutorials, use the preview and fictional data.
+
+## Research Handbook
+
+[English (PDF)](https://github.com/APEFO-LTD/statistical-research-assistant/blob/claude/sai-continuation/handbook/pdf/Research-Handbook-EN.pdf) · [Latviešu (PDF)](https://github.com/APEFO-LTD/statistical-research-assistant/blob/claude/sai-continuation/handbook/pdf/Research-Handbook-LV.pdf) · [Русский (PDF)](https://github.com/APEFO-LTD/statistical-research-assistant/blob/claude/sai-continuation/handbook/pdf/Research-Handbook-RU.pdf)
+
+These links follow the development branch as the manuals change. The handbook covers method selection, interpretation and reporting, with five guided tutorials. In the preview, press **F1** to read it offline. The Latvian and Russian translations are drafts.
+
+## Review and contribute
+
+Explore the [statistical checks](https://github.com/APEFO-LTD/statistical-research-assistant/blob/claude/sai-continuation/validation/COVERAGE.md) or [report an issue](https://github.com/APEFO-LTD/statistical-research-assistant/issues). Include your operating system, the version or commit, steps to reproduce and the expected result. Use synthetic examples and keep participant data out of public issues.
+
+---
+
+**Earlier version on `main`** · The original documentation below applies to this branch.
+
 # Statistical Research Assistant
 
 A local-first statistical research workspace for Windows, written in Python: from a hypothesis to a report whose every number can be traced. It works on the researcher's own computer.
