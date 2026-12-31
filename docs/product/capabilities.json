@@ -1,12 +1,16 @@
 {
  "_": "What the program can do, with an honest status, for people and for the website (docs/product/PRODUCT_FACTS.md, decision D47). Lists that the code has itself (methods, languages, question types, formats, Handbook articles) are not here: tools/product_facts.py reads them from their registries. A test checks every status and that each piece of evidence exists.",
  "statuses": {
-  "verified": "Works, and was compared with something independent or walked through on the packaged Windows program.",
+  "verified": "Works, and the project compared it with a calculation made elsewhere, or walked through it on the packaged Windows program. This is the project's own check and no independent validation.",
   "implemented": "Works and has tests of its own; nothing independent confirms it yet.",
   "partial": "Works for a part of what its name promises; the limits say which part is missing.",
   "experimental": "Works in tests; how it does in real use is not known.",
   "planned": "On the roadmap. There is nothing to use.",
   "absent": "Not there and not planned."
+ },
+ "independent_validation": {
+  "_": "Somebody outside the project has looked at it and says so in writing. An entry names who, the date, the commit, what was looked at (ids of capabilities, or method:<key>) and the document in review/.",
+  "entries": []
  },
  "capabilities": [
   {"id": "design.plan", "area": "design", "title": "Research plan with questions, hypotheses and saved versions", "status": "verified", "limits": "", "evidence": ["tests/test_workspace_plan.py", "journey:stage37-hypothesis"]},

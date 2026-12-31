@@ -50,6 +50,41 @@ class RegistryTests(unittest.TestCase):
                 self.assertTrue(any(said in line for line in found), found)
 
 
+class IndependentTests(unittest.TestCase):
+    """What the project has checked itself is not what somebody outside it has
+    validated, and nobody may take one for the other."""
+
+    ENTRY = {"who": "A statistician at an invented institute", "date": "2027-02-01", "commit": "a" * 40,
+             "scope": ["analysis.advice", "method:alpha"], "document": "review/README.md"}
+
+    def spoilt(self, **changes) -> list[str]:
+        data = pf.registry()
+        data["independent_validation"]["entries"] = [{**self.ENTRY, **changes}]
+        with mock.patch.object(pf, "registry", return_value=data):
+            return pf.problems()
+
+    def test_an_entry_says_who_when_what_and_where_it_is_written(self):
+        self.assertEqual(self.spoilt(), [])
+        for changes, said in (({"who": ""}, "who"), ({"date": "soon"}, "date"), ({"commit": "main"}, "commit"),
+                              ({"scope": []}, "scope"), ({"scope": ["analysis.gone"]}, "scope"),
+                              ({"document": "ROADMAP.md"}, "document"), ({"document": "review/gone.md"}, "document")):
+            with self.subTest(said=said, changes=changes):
+                found = self.spoilt(**changes)
+                self.assertTrue(any("independent validation" in line and said in line for line in found), found)
+
+    def test_the_word_verified_says_whose_check_it_was(self):
+        self.assertIn("the project's own check", pf.registry()["statuses"]["verified"])
+        self.assertIn("no independent validation", pf.registry()["statuses"]["verified"])
+
+    def test_the_readme_shows_the_registry_as_it_is(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(pf.with_table(text), text, "python tools/product_facts.py --readme")
+        table = pf.status_table(pf.registry())
+        for capability in pf.registry()["capabilities"]:
+            self.assertEqual(table.count(capability["title"]), 1, capability["title"])
+        self.assertRegex(table, r"\*\*Independently validated\*\* \| [^|]+ \| \*\*Nothing yet")
+
+
 class FactsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

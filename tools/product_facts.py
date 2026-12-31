@@ -32,6 +32,10 @@ FORMAT, VERSION = "sayviq-product-facts", 1
 CAPABILITIES = ROOT / "docs" / "product" / "capabilities.json"
 REPOSITORY = "https://github.com/APEFO-LTD/statistical-research-assistant"
 CHANNELS = ("source", "preview", "stable")
+README = ROOT / "README.md"
+BEGIN, END = "<!-- The table: python tools/product_facts.py --readme -->", "<!-- The end of the table. -->"
+WORDS = {"verified": "Implemented, and checked by the project", "implemented": "Implemented", "partial": "Partly there",
+         "experimental": "Experimental", "planned": "Planned"}
 # Texts by which the website speaks of the program: a page that is renamed
 # there has to be renamed here.
 NAMES = ("app.name", "app.long_name", "nav.", "q.mode.", "presentation.", "analyze.mode.",
@@ -82,7 +86,36 @@ def problems() -> list[str]:
     listed = {key for key in data["methods"] if key != "_"}
     found += [f"method {key}: not in the registry" for key in METHODS if key not in listed]
     found += [f"method {key}: not in the program" for key in sorted(listed - set(METHODS))]
+    there = {item["id"] for item in data["capabilities"]} | {f"method:{key}" for key in listed}
+    for entry in data["independent_validation"]["entries"]:
+        document = Path(entry.get("document", ""))
+        for name, right in (("who", bool(entry.get("who", "").strip())),
+                            ("date", bool(re.fullmatch(r"\d{4}-\d\d-\d\d", entry.get("date", "")))),
+                            ("commit", bool(re.fullmatch(r"[0-9a-f]{40}", entry.get("commit", "")))),
+                            ("scope", bool(entry.get("scope")) and set(entry["scope"]) <= there),
+                            ("document", document.parts[:1] == ("review",) and (ROOT / document).is_file())):
+            if not right:
+                found.append(f"independent validation: {name} is not right in {entry.get('who') or 'an entry'!r}")
     return found
+
+
+def status_table(data: dict) -> str:
+    """The registry for a reader of the README: whose check stands behind
+    each part of the program, and what nobody has looked at."""
+    rows = ["| | What it means | What it is |", "|---|---|---|"]
+    for status, words in WORDS.items():
+        titles = [item["title"] for item in data["capabilities"] if item["status"] == status]
+        rows.append(f"| **{words}** ({len(titles)}) | {data['statuses'][status]} | {'; '.join(titles)} |")
+    outside = data["independent_validation"]
+    said = "; ".join(f"{one['who']}, {one['date']}, [{', '.join(one['scope'])}]({one['document']})" for one in outside["entries"])
+    rows.append(f"| **Independently validated** | {outside['_'].split('. ')[0]}. | {said or '**Nothing yet.**'} |")
+    return "\n".join([*rows, "", "What nobody has done yet:", "", *(f"- {one['text']}" for one in data["not_verified"])])
+
+
+def with_table(text: str) -> str:
+    """The README with the table of the registry as it is now."""
+    before, rest = text.split(BEGIN, 1)
+    return f"{before}{BEGIN}\n{status_table(registry())}\n{END}{rest.split(END, 1)[1]}"
 
 
 def methods(data: dict) -> list[dict]:
@@ -190,6 +223,7 @@ def facts(*, source: dict | None = None) -> dict:
                       "handbook": list(us.LANGUAGES)},
         "statuses": data["statuses"],
         "capabilities": data["capabilities"], "not_verified": data["not_verified"],
+        "independent_validation": data["independent_validation"]["entries"],
         "methods": methods(data), "questionnaires": questionnaires(), "formats": formats(),
         "handbook": handbook(), "documents": documents(data), "names": names(),
         "scenes": [name for name in SCENARIOS if not name.startswith("classic")],
@@ -215,7 +249,10 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--readme", action="store_true", help="write the table of the registry into README.md")
     options = parser.parse_args(argv)
+    if options.readme:
+        README.write_text(with_table(README.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     found = problems()
     for line in found:
         print("  ", line)
