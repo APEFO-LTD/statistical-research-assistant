@@ -701,6 +701,10 @@ class _NewProject:
     def find(self, name, control_type=None, timeout=15):
         return self
 
+    def query(self, name=None, *, regex=None, control_type=None):
+        """The title of Home, at the top of its page."""
+        return [SimpleNamespace(element_info=SimpleNamespace(rectangle=SimpleNamespace(top=157)))]
+
     def invoke(self):
         self.pressed.append("invoke")
         self.made = self.answers

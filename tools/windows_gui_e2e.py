@@ -1126,10 +1126,43 @@ class Gui:
         raise StepFailure(f"not found on screen: {name or regex!r} ({control_type or 'any'})")
 
     # ------------------------------------------------------------- actions
+    def grey(self, element) -> bool:
+        """Whether a button is drawn as one that cannot be pressed. Windows
+        lists it like any other (docs/STAGE368_A11Y_AND_LOCALE.md, section 1),
+        but a person sees it."""
+        if self.handle is None:                 # a stand-in of the unit tests
+            return False
+        from PIL import ImageGrab
+
+        with contextlib.suppress(Exception):
+            r = element.element_info.rectangle
+            return is_grey(ImageGrab.grab(bbox=(r.left + 6, r.top + 6, r.right - 6, r.bottom - 6),
+                                          all_screens=True))
+        return False
+
+    def until_ready(self, look, what: str):
+        """What ``look`` finds, once it is no grey button. The window shows a
+        tick, a choice or a word at once; the program hears of it a moment
+        later, and until then the button that waits for it is grey. On a busy
+        computer the click came first and was lost (*category-models*, run
+        52934456143). One that stays grey is pressed all the same, as a journey
+        may want to, and the log says so."""
+        element, deadline = look(), time.monotonic() + 10
+        while element.element_info.control_type == "Button" and self.grey(element):
+            if time.monotonic() > deadline:
+                print(f"  [click] {what[:50]!r} is still grey", flush=True)
+                break
+            time.sleep(0.3)
+            element = look()
+        return element
+
     def click(self, name=None, *, regex=None, control_type=None, index: int = 0,
               timeout: float = 15, settle: float = 0.8, page_only: bool = False):
-        element = self.find(name, regex=regex, control_type=control_type, index=index,
-                            timeout=timeout, page_only=page_only)
+        def look():
+            return self.find(name, regex=regex, control_type=control_type, index=index,
+                             timeout=timeout, page_only=page_only)
+
+        element = self.until_ready(look, str(name or regex))
         info = element.element_info
         box = info.control_type in ("RadioButton", "CheckBox")
         self.keep_in_front(self.click_point(element, box=box),
@@ -1178,14 +1211,7 @@ class Gui:
     def check(self, label: str, value: bool = True, *, index: int = 0):
         """Tick (or clear) a checkbox like a person: on the box itself. Its row
         spans the page, and a click on the empty part to the right of the label
-        does nothing (run 10: the levels and the scale were never confirmed).
-
-        The window shows the tick at once; the program hears of it a moment
-        later, and only then does a button that waits for it stop being grey.
-        Windows lists a grey button like any other, so on a busy computer the
-        next click was lost (*category-models*, run 52934456143). The answer of
-        the page is waited for: what is missing, or how many are chosen, says
-        something else now. A tick that changes no words costs three seconds."""
+        does nothing (run 10: the levels and the scale were never confirmed)."""
         box = self.find(label, control_type="CheckBox", index=index)
 
         def state():
@@ -1195,7 +1221,6 @@ class Gui:
 
         if state() == value:
             return box
-        before = self.texts()
         self.keep_in_front(self.click_point(box, box=True), why=f"check {label[:50]!r}")
         rect = box.element_info.rectangle
         box.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
@@ -1207,8 +1232,6 @@ class Gui:
                 box.toggle()
             time.sleep(0.8)
         expect(state() in (value, None), f"{label[:60]!r} could not be set to {value}")
-        if not wait_for(lambda: self.texts() != before, timeout=3, interval=0.3):
-            print(f"  [check] {label[:50]!r}: the page says nothing new", flush=True)
         return box
 
     # The window's system menu (Restore, Move, Size, Minimize, Maximize, Close).
@@ -1613,9 +1636,58 @@ def engine_ancova(csv: Path):
                       {"mode": "ancova"}, {"model": True})
 
 
+def arrived(gui: Gui, key: str) -> bool:
+    """The page of this area is on screen: its title stands at its top, an open
+    questionnaire has its way back there, a project its one sentence."""
+    if key == "nav.project":
+        return gui.has_text(T("project.dashboard_subtitle"))
+    if key == "nav.questionnaires" and any(gui.query(T(back), control_type=ICON) for back in ("q.all", "qcol.back")):
+        return True
+    title = T("q.title" if key == "nav.questionnaires" else key.removeprefix("nav.") + ".title")
+    return any(one.element_info.rectangle.top < 260 for one in gui.query(title, control_type="Text"))
+
+
 def nav(gui: Gui, key: str) -> None:
-    """Go to a sidebar area; its button may carry a count ("Reports\\n1")."""
+    """Go to a sidebar area; its button may carry a count ("Reports\\n1").
+    The page before may list the same words and hold the same fields, so the
+    new one is waited for."""
     gui.click(regex="^" + re.escape(T(key)) + r"(\n\d+)?$", control_type=("Button", "Text"))
+    if not wait_for(lambda: arrived(gui, key), timeout=10):
+        print(f"  [nav] {T(key)!r}: the title of the page is not there", flush=True)
+
+
+def words_on(image) -> tuple[tuple[int, int, int], float]:
+    """The colour of the words on a button, and its contrast against what the
+    button is filled with (1 to 21, as WCAG counts it): of its colours the one
+    that differs most from the one that covers most, and is no speck."""
+    from collections import Counter
+
+    def light(colour) -> float:
+        parts = [c / 255 / 12.92 if c <= 10 else ((c / 255 + 0.055) / 1.055) ** 2.4 for c in colour]
+        return 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2]
+
+    image = image.convert("RGB")
+    counts = Counter(zip(*[iter(image.tobytes())] * 3))
+    filled = counts.most_common(1)[0][0]
+    fill, covered = light(filled), 0
+    for ratio, colour, count in sorted(
+            ((max(light(c), fill) + 0.05) / (min(light(c), fill) + 0.05), c, n) for c, n in counts.items())[::-1]:
+        covered += count
+        if covered >= max(12, image.width * image.height * 0.004):
+            return colour, ratio
+    return filled, 1.0
+
+
+def is_grey(image) -> bool:
+    """Whether a button in this picture is drawn as one that cannot be pressed:
+    its words have the muted colour of the light or the dark theme, or hardly
+    differ from what it is filled with. In the pictures of three runs on
+    Windows no other button of 630 had either."""
+    import workspace_tokens as tk
+
+    colour, contrast = words_on(image)
+    muted = [tuple(bytes.fromhex(theme.text_muted[1:])) for theme in (tk.LIGHT, tk.DARK)]
+    return contrast < 3 or any(max(abs(a - b) for a, b in zip(colour, one)) <= 8 for one in muted)
 
 
 def wait_for(condition, timeout: float = 10, interval: float = 0.5):
@@ -1787,14 +1859,8 @@ def open_data(gui: Gui, journey: Journey, csv: Path) -> None:
 
 
 def accept_suggestions(gui: Gui) -> None:
-    """Tick that the levels were checked, then use the suggestions. The button
-    is grey until the program has the tick, and Windows lists a grey button
-    like any other. The page says in words why it is grey: a person waits until
-    they are gone, and on a busy computer that is later than the next click
-    (*category-models*, run 52934456143)."""
+    """Tick that the levels were checked, then use the suggestions."""
     gui.check(T("data.accept_confirm"))
-    expect(wait_for(lambda: not gui.has_text(T("data.accept_tick_first")), timeout=30),
-           "the box is ticked, and the page still says that it has to be")
     gui.click(T("data.accept_suggestions"), control_type="Button")
 
 
@@ -2332,6 +2398,7 @@ def journey_import_parts(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the line of thanks is no item: left out, and named in the list"):
         row, _ = find_text(gui, regex=r"(?:^|\n)21\. ")
         row.click_input()
+        find_text(gui, f"21. {T('q.editor')}", exact=True)      # not the item that was open before
         gui.click(T("imp.drop"), control_type="Button")
         gui.wait_text(T("imp.drop.done", number=21), scroll=False)
         gui.wait_text(T("imp.drop.row", text=THANKS))
@@ -2425,6 +2492,7 @@ def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
     with journey.step("the last row of the table is no statement: left out"):
         row, _ = find_text(gui, regex=r"(?:^|\n)12\. ")
         row.click_input()
+        find_text(gui, f"12. {T('q.editor')}", exact=True)
         gui.click(T("imp.drop"), control_type="Button")
         gui.wait_text(T("imp.drop.done", number=12), scroll=False)
         gui.wait_text(T("imp.drop.row", text=tq.THANKS["en"]))
@@ -2435,7 +2503,7 @@ def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
             # Exactly: "1. Question editor" is in "11. Question editor" too.
             find_text(gui, f"{number}. {T('q.editor')}", exact=True)
             gui.check(T("imp.item_reviewed"))
-        seen = read_counts(gui)
+        seen = read_counts(gui, checked=2)
         journey.facts["counts"] = seen
         expect((seen["total"], seen["checked"]) == (11, 2), f"the counts at the foot: {seen}")
     with journey.step("the confirmation says what became of every item"):
@@ -2469,6 +2537,7 @@ def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
                f"the file: {len(data['questions'])} questions, {kept}")
     with journey.step("two questions at once are marked as reverse-keyed, and that is undone"):
         gui.click(T("q.several"), control_type=ICON)
+        gui.wait_text(T("q.several.all"))           # before that a click opens a question
         for number in (4, 7):
             row, _ = find_text(gui, intended[number - 1][0])
             row.click_input()
@@ -2481,7 +2550,7 @@ def journey_import_unnumbered(gui: Gui, work: Path, journey: Journey) -> None:
         gui.click(T("q.undo"), control_type="Button")
         gui.click(T("q.several.done"), control_type="Button")
         gui.wait_text(T("q.state.saved"))
-        expect(saved_drafts(gui)[0]["questions"] == draft["questions"],
+        expect(wait_for(lambda: saved_drafts(gui)[0]["questions"] == draft["questions"], timeout=15),
                "the questions are not as they were")
 
 
@@ -6675,7 +6744,8 @@ def journey_questionnaire_look(gui: Gui, work: Path, journey: Journey) -> None:
         questionnaires(gui)
         gui.click(T("q.template.use"), control_type=("Button", "Text"))
         gui.type_into(T("q.survey_title"), LOOK)
-        gui.wait_text(T("q.state.saved"))
+        gui.wait_text(T("q.state.saved"))           # it stood there before, too
+        expect(wait_for(lambda: any(one["title"] == LOOK for one in saved_drafts(gui)), timeout=15), "the new title is in no draft")
         questions = draft()["questions"]
         gui.click(T("q.mode.appearance"), control_type="Button")
         gui.wait_text(T("qlook.body")[:60])
@@ -7018,6 +7088,8 @@ def ask(gui: Gui, goal: str) -> None:
     # A question tile is named by its title, its explanation and its tooltip.
     gui.click(regex="^" + re.escape(T(f"goal.{goal}")) + r"\b",
               control_type=("Button", "Text", "Group", "Custom"))
+    # Its form, not the one of the question before, which lists the same variables.
+    gui.find(T("analyze.change_goal"), control_type=("Button", "Text"))
 
 
 def variable_entries(path: Path) -> list[str]:

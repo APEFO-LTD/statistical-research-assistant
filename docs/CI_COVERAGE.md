@@ -50,6 +50,12 @@ The other two jobs of `release.yml` write a draft of a release and tell installe
 
 In a pull request every check runs on the merge of its head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
 
+## When a check stops
+
+- **It was cancelled, and nobody cancelled it.** GitHub had no free computer: *The job was not acquired by Runner of type hosted*. That happened to two checks on a Mac on 2026-12-31. Run them again; until then they count as not passed, also for a release.
+- **A journey stopped, and the picture shows the right page.** The program answered later than the driver looked. The driver waits as a person does: until a page has its title, and while a button is grey, which Windows does not say (it looks at the colour of the words). Eighteen of the journeys also run on Linux in the harness with a program that answers three seconds late (`tests/test_busy_computer.py`), so that such a haste is found there. *is still grey* or *the title of the page is not there* in the log says where to look.
+- **It passes the second time.** That is written down with the reason, or as not explained. An assertion is not made weaker for it.
+
 ## Not covered by any check
 
 - A person in front of any of it, on any system; a screen reader; colours and small letters as people see them.

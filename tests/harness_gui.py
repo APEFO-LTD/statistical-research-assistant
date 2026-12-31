@@ -11,8 +11,9 @@ clicked, the wheel scrolls the page, or the part of a page under the pointer
 that scrolls by itself (D45), and each look takes time, so a journey that
 looks in the wrong direction or place runs out of its timeout here too. The
 places are rough (a line for each control, or for what a row holds), and the
-program has always answered before the driver looks again: a lost click or a
-slow page shows only on Windows. Over an open dialog nothing else is listed.
+program has always answered before the driver looks again. :class:`LateGui` is
+the opposite, a busy computer whose program answers seconds later. Over an open
+dialog nothing else is listed.
 A journey that uses the keyboard focus or opens a folded section does not run
 here. Of the keys, those of :data:`KEYS` reach the program; it is followed when
 it scrolls to a control (``scroll_to_key``, ``reveal``).
@@ -365,6 +366,10 @@ class HarnessGui(e2e.Gui):
     def keep_in_front(self, point=None, *, why: str) -> None:
         pass
 
+    def grey(self, element) -> bool:
+        """What a person sees on the window, and the driver in its picture."""
+        return bool(getattr(element.control, "disabled", False))
+
     def shot(self, name: str):
         self.settle()
 
@@ -406,6 +411,89 @@ class HarnessGui(e2e.Gui):
 
     def file_dialog(self, path, *, save, timeout=30):
         self.settle(Path(path), save=save)
+
+
+class LateGui(HarnessGui):
+    """A busy computer. What the window does by itself is seen at once: a tick,
+    a word that is typed, an entry that is chosen. The program hears of it, and
+    of every click, ``late`` seconds later, in their order, and until then the
+    page is the former one. A click on a grey button is lost on Windows; here
+    it fails. Three journeys had stopped on Windows for one second of this kind
+    (2026-12-31), each once in many rounds."""
+
+    late = 3.0
+    at_once = False
+    _pressed = None
+
+    def __init__(self, root: Path, **more):
+        self.queue: list = []            # (when, what is done then, the control that shows it already, its value)
+        super().__init__(root, **more)
+        sleep = self.clock.sleep
+
+        def slept(seconds: float) -> None:
+            sleep(seconds)
+            if seconds:                  # not in the middle of a look
+                self.hear()
+
+        self.clock.sleep = slept
+
+    @property
+    def pressed(self):
+        return self._pressed
+
+    def there(self, control):
+        """The control that stands on the page now for ``control``, which may
+        have been found before the page was drawn again."""
+        same = (c for c in self.ws.controls() if type(c) is type(control) and c.data == control.data)
+        return control if control is None or control.data is None else next(same, control)
+
+    @pressed.setter
+    def pressed(self, one):
+        if one is not None:
+            one.control = self.there(one.control)
+        assert one is None or not self.grey(one), f"a click on {one.name!r}, which is still grey"
+        self._pressed = one
+        if one is not None and isinstance(one.control, (ft.Checkbox, ft.Radio)):
+            self.settle()
+
+    def start(self, *args, **kwargs):
+        super().start(*args, **kwargs)
+        self.answer = self.ws.dispatch
+        self.ws.dispatch = self.later
+
+    def later(self, handler, event):
+        if self.at_once:
+            return self.answer(handler, event)
+        value = getattr(event, "data", None)
+        self.queue.append((self.clock.now + self.late, lambda: self.answer(handler, event),
+                           None if value is None else event.control, value))
+
+    def hear(self, *, everything: bool = False) -> None:
+        """What is due reaches the program, and the page is drawn again. What
+        the window shows and the program has not heard of yet stays shown."""
+        while self.queue and (everything or self.queue[0][0] <= self.clock.now):
+            self.queue.pop(0)[1]()
+            for _, _, control, value in self.queue:
+                if control is not None:
+                    self.ws.client_sets(self.there(control), value=value)
+
+    def file_dialog(self, path, *, save, timeout=30):
+        """It opens when the program has heard of the click. A file that is
+        chosen is read later too."""
+        pressed, self._pressed = self._pressed, None
+        self.hear(everything=True)
+        self._pressed, self.at_once, run = pressed, True, self.ws.run
+        if not save:
+            self.ws.run = lambda reading: self.queue.append((self.clock.now + self.late, lambda: run(reading), None, None))
+        try:
+            super().file_dialog(path, save=save, timeout=timeout)
+        finally:
+            self.at_once, self.ws.run = False, run
+
+    def stop(self, **kwargs):
+        self.settle()
+        self.hear(everything=True)
+        super().stop(**kwargs)
 
 
 def run_journey(name: str, gui: HarnessGui, work: Path) -> e2e.Journey:

@@ -110,7 +110,7 @@ A preview is an unsigned *pre-release* on GitHub. It is not built by hand: `rele
 Then:
 
 1. Write `release-notes/<version>.json` from `unreleased.json`, set the version, merge.
-2. Wait until the checks of that commit on `main` have passed. Then *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*. It stops at once and names every check that is missing, still runs or did not pass.
+2. Wait until the checks of that commit on `main` have passed. One that GitHub had no computer for is cancelled, not passed: run it again ([`CI_COVERAGE.md`](CI_COVERAGE.md), *When a check stops*). Then *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*. It stops at once and names every check that is missing, still runs or did not pass.
 3. Read the draft. Install its file on a computer that has never seen the program.
 4. Publish. A second workflow then tells installed previews of it.
    The product's website, where it is published by then, says on its page *Downloads* that there is nothing to download and that the first public version will be signed. Both sentences change on the same day, or it does not name the preview.
