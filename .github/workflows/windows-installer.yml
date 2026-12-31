@@ -151,6 +151,14 @@ jobs:
           $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
           python tools/windows_gui_e2e.py "$env:LOCALAPPDATA\Programs\Statistical Research Assistant\StatisticalResearchAssistant.exe" installed\real-data --real-data --only legacy-migration installed-data
           if ($LASTEXITCODE -ne 0) { throw "installed-application journeys failed" }
+      # Edge greets a computer that has never used it with a dialog in front of
+      # the page. A person has answered it long ago; here a policy of Windows does.
+      - name: The browser of this computer, without its greeting at the first start
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+          New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name HideFirstRunExperience -Value 1 -Type DWord
       - name: Researcher journeys on the installed program
         shell: pwsh
         timeout-minutes: 95

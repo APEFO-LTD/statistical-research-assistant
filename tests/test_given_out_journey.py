@@ -43,5 +43,16 @@ class GivenOutJourneyTests(unittest.TestCase):
         self.assertEqual(store.kept, {}, "the key of the trial is taken away again")
 
 
+class BrowserTests(unittest.TestCase):
+    def test_no_greeting_stands_in_front_of_the_page(self):
+        """The first run of *questionnaire-look* on Windows: the browser was
+        open and showed the greeting of Edge, because nobody had ever used it
+        on that computer. The page behind it could not be seen."""
+        for name, step in (("windows-gui-e2e.yml", "Researcher journeys on the packaged application"),
+                           ("windows-installer.yml", "Researcher journeys on the installed program")):
+            text = (ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8")
+            self.assertLess(text.index("HideFirstRunExperience"), text.index(step), name)
+
+
 if __name__ == "__main__":
     unittest.main()

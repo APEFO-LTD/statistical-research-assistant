@@ -173,6 +173,14 @@ jobs:
           $exe = Get-ChildItem -Path "build/windows" -Filter "StatisticalResearchAssistant.exe" -Recurse | Select-Object -First 1
           if (-not $exe) { throw "Expected .exe was not created" }
           "EXE_PATH=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      # Edge greets a computer that has never used it with a dialog in front of
+      # the page. A person has answered it long ago; here a policy of Windows does.
+      - name: The browser of this computer, without its greeting at the first start
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+          New-Item -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Force | Out-Null
+          Set-ItemProperty -Path HKLM:\SOFTWARE\Policies\Microsoft\Edge -Name HideFirstRunExperience -Value 1 -Type DWord
       - name: Researcher journeys on the packaged application
         shell: pwsh
         timeout-minutes: 95
