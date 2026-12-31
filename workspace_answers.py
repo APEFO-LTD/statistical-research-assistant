@@ -349,7 +349,7 @@ class AnswersCard:
         ready = [d for d in self.ready() if self.latest_result(d) is None]
         if not ready or self.running:
             return
-        self.running = True
+        self.running, self.messages = True, []      # not the words about what was counted before
         app.render()
         started = (app.projects.generation, id(s.df))
         from workspace_methods import METHODS, run_method
@@ -419,7 +419,7 @@ class AnswersCard:
         return roles_of(d, self.group if self.group in self.groupings() else None)
 
     def _by_group(self, name: str) -> None:
-        self.group = name
+        self.group, self.messages = name, []         # for these groups nothing is counted yet
         self.app.render()
 
     def _group_choice(self) -> ft.Control:

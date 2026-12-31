@@ -1749,6 +1749,8 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **Decision.** A list may show its first entries only. Then a button under it says how many more there are, brings them, and takes them away again: `first_of` in `workspace_components.py`, used for each of them. Lists that only sum up another page, such as the three drafts on Home, stay short; the page itself is one click away.
 
-`tests/test_long_lists.py`, `tests/test_requirement_page.py`, `tests/test_questionnaire_workspace.py`. The journeys run here with an older draft in the way now, as on Windows (`tests/test_given_out_journey.py`).
+**Words about something earlier go.** *Questions counted: 2* stayed on the page from the count before, while the same questions were counted for each programme. The words go now as soon as other groups are chosen or a new count begins.
+
+`tests/test_long_lists.py`, `tests/test_requirement_page.py`, `tests/test_questionnaire_workspace.py`, `tests/test_answers_journey.py`. The journeys run here with an older draft in the way now, as on Windows (`tests/test_given_out_journey.py`).
 
 **Weighed and rejected:** to open the last questionnaire without its project (a project is never opened without asking, and what belongs to a closed one is put away); pages with numbers (the lists are short for nearly everybody).

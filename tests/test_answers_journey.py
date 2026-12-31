@@ -465,8 +465,10 @@ class JourneyTests(Case):
                          ["-", "programme", "works"], "140 identifiers are no groups")
         ws.click("answers-count")
         self.assertTrue(ws.find("answers-count").disabled)
+        self.assertTrue(ws.find_all("answers-message"), "what was counted is said")
         ws.choose("answers-by-groups", "programme")
         self.assertFalse(ws.find("answers-count").disabled, "for the groups it was not counted yet")
+        self.assertFalse(ws.find_all("answers-message"), "nothing says any more that it was")
         ws.click("answers-count")
         self.assertEqual([e.roles.get("group") for e in s.results],
                          [None, None, "programme", "programme"])
