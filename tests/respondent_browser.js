@@ -157,7 +157,7 @@ const scenes = {
     await page.goBack(); await page.waitForSelector(at('works')); out.back = await page.locator(`${at('works')} input`).nth(1).isChecked();
     await page.goBack(); await page.waitForSelector(at('consent')); out.further = await page.isChecked(`${at('consent')}-field`);
     await page.goForward(); await page.waitForSelector(at('works')); out.forward = await page.locator(`${at('programme')} input`).nth(0).isChecked();
-    await page.goBack(); await page.waitForSelector(at('consent')); await page.uncheck(`${at('consent')}-field`); await page.goForward(); await page.waitForTimeout(150);
+    await page.goBack(); await page.waitForSelector(at('consent')); await page.uncheck(`${at('consent')}-field`); await page.goForward(); await page.waitForSelector('.summary').catch(() => {});
     out.not_past = [await page.isVisible(at('consent')), await page.isVisible('.summary')]; await context.close(); return out;
   },
   // Nothing but a keyboard.
@@ -228,7 +228,7 @@ const scenes = {
     await page.evaluate(() => { window.sealed = 0; const real = SubtleCrypto.prototype.encrypt; SubtleCrypto.prototype.encrypt = function (...all) { window.sealed++; return real.apply(this, all); }; });
     out.ribbon = await page.textContent('.ribbon'); await press_(page, '#next');
     while (!await page.$('#save')) { for (let round = 0; round < 3; round++) for (const at of await shown(page)) { const { key } = questions[at]; if (Object.hasOwn(given, key)) await answer(page, questions, key, given[key]); } await press_(page, '#next'); }
-    await page.click('#save'); await page.waitForTimeout(300); out.end = await page.innerText('main'); out.sealed = await page.evaluate(() => window.sealed); out.files = files; out.messages = seen.messages; await context.close(); return out;
+    await page.click('#save'); await page.waitForSelector('#save', { state: 'detached' }); await page.waitForTimeout(300); out.end = await page.innerText('main'); out.sealed = await page.evaluate(() => window.sealed); out.files = files; out.messages = seen.messages; await context.close(); return out;
   },
   // The end: the same file again, as text, and handed to another program.
   async ending({ file, questions, given }) {
@@ -240,7 +240,7 @@ const scenes = {
     out.first = await read('#save'); await settled(page); out.title = await page.textContent('h1'); out.not_sent = await page.textContent('.not-sent');
     out.order = await page.evaluate(() => [...document.querySelectorAll('main > *')].map((one) => one.className || one.tagName).filter((name) => ['not-sent', 'how'].includes(name)));
     out.again = await read('#again'); await page.click('#share'); await page.waitForFunction(() => window.shared); out.shared = await page.evaluate(() => window.shared);
-    await page.click('summary'); out.text = await page.inputValue('#as-text'); await page.click('#copy'); await page.waitForTimeout(200); out.said = await page.textContent('.said-all');
+    await page.click('summary'); out.text = await page.inputValue('#as-text'); const before = await page.textContent('.said-all'); await page.click('#copy'); await page.waitForFunction((before) => document.querySelector('.said-all').textContent !== before, before).catch(() => {}); out.said = await page.textContent('.said-all');
     await page.goBack().catch(() => {}); await page.waitForTimeout(150); out.stays = await page.isVisible('#number'); out.fields = await page.$$eval('.question', (all) => all.length); await one.close(); return out;
   },
 };

@@ -93,7 +93,9 @@ async function one({ name, file, questions, given, chosen, language, width, heig
       const check = async (at) => { const found = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((v) => `${v.id}: ${v.nodes[0].target}`)); if (found.length) rules.push(`${at}: ${found}`); };
       await check('information'); await page.evaluate(() => document.getElementById('next').click()); if (Object.keys(chosen).length) { await check('choices'); await page.evaluate(() => document.getElementById('next').click()); }
       await check('questions'); if (picture) await page.screenshot({ path: picture });
-      await page.evaluate((steps) => history.go(-steps), Object.keys(chosen).length ? 2 : 1); await page.waitForSelector('#next'); await page.waitForTimeout(60);
+      // Back to the information, and not before it is there: the way back that came during the walk took its last screen away.
+      await page.evaluate((steps) => history.go(-steps), Object.keys(chosen).length ? 2 : 1);
+      await page.waitForFunction(() => history.state?.at === 0 && document.getElementById('next') && !document.querySelector('.question[id^="q-"], [id^="choice-"]'));
     }
     const told = await page.evaluate(walk, { questions, given, comma: language !== 'en' });
     const [saved] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.evaluate(() => document.getElementById('save').click())]);
@@ -118,6 +120,12 @@ async function tapped(page, touch) {
   throw new Error('five taps in a row were no click');
 }
 const tap = (page, place) => tapped(page, () => page.locator(place).tap());
+// The page has its new size and has drawn itself once with it.
+const sized = async (page, width, height) => {
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(([width, height]) => innerWidth === width && innerHeight === height, [width, height]);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 50))));
+};
 // Where something stands. While one question gives way to the next, what was
 // found can be gone before it is measured: then the next one is measured.
 const placed = async (one) => { for (let n = 0; n < 40; n++) { const box = await one.boundingBox(); if (box) return box; await one.page().waitForTimeout(25); } throw new Error('it stands nowhere for a second'); };
@@ -209,8 +217,8 @@ const scenes = {
   async turned({ file }) {
     const { page, context } = await open(file, 390, 844), out = {}, state = () => page.evaluate(() => ({ row: getComputedStyle(document.querySelector('.head')).display !== 'none', chosen: [...document.querySelectorAll('input:checked')].map((one) => `${one.name} ${one.value}`), focus: `${document.activeElement.name} ${document.activeElement.value}`, wide: document.documentElement.scrollWidth - innerWidth, same: window.mark?.isConnected }));
     await page.evaluate(() => document.getElementById('next').click()); await tap(page, '#q-2 .choice >> nth=3'); await tap(page, '#q-5 .choice >> nth=1'); await page.evaluate(() => { window.mark = document.querySelector('#q-5'); });
-    out.upright = await state(); await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(120); out.side = await state(); await page.setViewportSize({ width: 200, height: 600 }); await page.waitForTimeout(120); out.narrow = await state();
-    await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(120); out.back = await state(); await context.close(); return out;
+    out.upright = await state(); await sized(page, 844, 390); out.side = await state(); await sized(page, 200, 600); out.narrow = await state();
+    await sized(page, 390, 844); out.back = await state(); await context.close(); return out;
   },
   // The head of a scale stays in sight and never covers what has the keyboard.
   async head({ file }) {
@@ -227,10 +235,10 @@ const scenes = {
     // The next answer stands across the lower edge, the one before across the
     // head: whatever the letters of a system measure, the keyboard brings it out.
     for (const share of [.1, .5, .9]) {
-      await page.locator('#q-3 input').nth(0).focus(); await page.setViewportSize({ width: 390, height: 700 }); await page.evaluate(() => scrollTo(0, 0));
-      await page.setViewportSize({ width: 390, height: Math.round(await page.evaluate((share) => { const one = document.querySelector('#q-4 label').getBoundingClientRect(); return one.top + one.height * share; }, share)) });
+      await page.locator('#q-3 input').nth(0).focus(); await sized(page, 390, 700); await page.evaluate(() => scrollTo(0, 0));
+      await sized(page, 390, Math.round(await page.evaluate((share) => { const one = document.querySelector('#q-4 label').getBoundingClientRect(); return one.top + one.height * share; }, share)));
       out.across = [...out.across ?? [], (await page.evaluate(() => Math.round(document.querySelector('#q-4 label').getBoundingClientRect().bottom - innerHeight)))]; await move(TAB); await seen(`forward, ${share} of it in sight`);
-      await page.setViewportSize({ width: 390, height: 700 }); await page.locator('#q-8 input').nth(0).focus();
+      await sized(page, 390, 700); await page.locator('#q-8 input').nth(0).focus();
       await page.evaluate((share) => { const one = document.querySelector('#q-7 label').getBoundingClientRect(), head = document.querySelector('.head').getBoundingClientRect(); scrollBy(0, one.bottom - one.height * share - (head.bottom - head.top)); }, share);
       out.across.push(await page.evaluate(() => Math.round(document.querySelector('.head').getBoundingClientRect().bottom - document.querySelector('#q-7 label').getBoundingClientRect().top))); await move(`Shift+${TAB}`); await seen(`backward, ${share} of it in sight`);
     }
