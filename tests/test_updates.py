@@ -47,7 +47,7 @@ def manifest(**changes) -> dict:
                       "sha256": DIGEST, "signed": False, "publisher": ""},
         "changelog": {"en": "Fictional change list.", "ru": "Вымышленный список изменений."},
         "known_limitations": {"en": "None known."},
-        "release_notes_url": "https://github.com/adriano18/statistical-research-assistant/releases",
+        "release_notes_url": "https://github.com/APEFO-LTD/statistical-research-assistant/releases",
     }
     for key, item in changes.items():
         if key in value["installer"] and key not in value:
@@ -120,7 +120,7 @@ class ManifestTests(unittest.TestCase):
 
     def test_a_preview_build_also_accepts_a_stable_release(self):
         parsed = self.parse(manifest(channel="stable", version="1.1.0",
-                                     url="https://github.com/adriano18/x/releases/download/v1.1.0/S.exe"),
+                                     url="https://github.com/APEFO-LTD/x/releases/download/v1.1.0/S.exe"),
                             build("preview", "1.1.0-preview.3"))
         self.assertEqual(parsed.channel, "stable")
 

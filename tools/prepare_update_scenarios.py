@@ -54,7 +54,7 @@ def main(argv=None) -> int:
             url=f"http://127.0.0.1:{args.port}/{args.installer.name}", build="", minimum_version="0.0.0",
             project_format=__import__("project_store").SCHEMA_VERSION, signed=False, publisher="",
             changelog_file=str(changelog),
-            release_notes_url="https://github.com/adriano18/statistical-research-assistant/releases")
+            release_notes_url="https://github.com/APEFO-LTD/statistical-research-assistant/releases")
         return manifest_payload(namespace)
 
     other_key, _ = new_key()

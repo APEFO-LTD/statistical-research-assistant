@@ -1,0 +1,129 @@
+"""What a first public preview needs and nobody may forget (docs/INTEGRATION_PLAN.md):
+updates come from the repository where releases are published, the sources of
+the libraries under the GPL and the LGPL go with the program, the page of a
+release says what is experimental and that nothing is independently validated,
+and a rehearsal cannot publish anything."""
+
+from __future__ import annotations
+
+import io
+import json
+from pathlib import Path
+import re
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest import mock
+import zipfile
+
+ROOT = Path(__file__).resolve().parents[1]
+for _path in (ROOT, ROOT / "tools"):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+
+import app_identity  # noqa: E402
+import ocr_sources  # noqa: E402
+import product_facts  # noqa: E402
+import release_page  # noqa: E402
+
+
+class AddressTests(unittest.TestCase):
+    def test_updates_come_from_where_releases_are_published(self):
+        """An address that works only because GitHub forwards it could be taken
+        away by whoever holds the old name."""
+        self.assertEqual(f"https://github.com/{app_identity.REPOSITORY}", app_identity.SOURCE_URL)
+        for endpoint in app_identity.UPDATE_ENDPOINTS.values():
+            self.assertTrue(endpoint.startswith(app_identity.RELEASES_URL + "/"), endpoint)
+        script = (ROOT / "packaging" / "windows" / "StatisticalResearchAssistant.iss").read_text(encoding="utf-8")
+        self.assertIn(f'#define Repository "{app_identity.SOURCE_URL}"', script)
+
+
+class SourceTests(unittest.TestCase):
+    """The GPL and the LGPL: whoever gets a library gets its source."""
+
+    def test_every_such_library_of_the_engine_has_its_source_in_the_lock(self):
+        wanted = ocr_sources.wanted()
+        names = {package for one in wanted for package in one["packages"]}
+        self.assertLessEqual({"jbigkit", "libiconv", "gettext-runtime", "libunistring", "libidn2", "libgcc"}, names)
+        lock = json.loads(ocr_sources.LOCK.read_text(encoding="utf-8"))
+        self.assertEqual([{key: one[key] for key in ("filename", "packages", "licence")} for one in lock["files"]], wanted,
+                         "python tools/ocr_sources.py update")
+        for one in lock["files"]:
+            self.assertRegex(one["sha256"], r"^[0-9a-f]{64}$")
+            self.assertGreater(one["size"], 100_000)
+
+    def test_a_source_that_is_not_the_one_of_the_lock_is_refused(self):
+        lock = {"files": [{"filename": "a-1.src.tar.zst", "sha256": "0" * 64, "size": 3, "packages": ["a"], "licence": "GPL"}]}
+        with TemporaryDirectory() as folder, mock.patch.object(ocr_sources, "read", return_value=b"abc"):
+            with self.assertRaises(SystemExit):
+                ocr_sources.fetch(Path(folder) / "sources.zip", lock)
+            self.assertEqual(list(Path(folder).iterdir()), [])
+            import hashlib
+            lock["files"][0]["sha256"] = hashlib.sha256(b"abc").hexdigest()
+            made = ocr_sources.fetch(Path(folder) / "sources.zip", lock)
+            with zipfile.ZipFile(made) as archive:
+                self.assertEqual(sorted(archive.namelist()), ["README.txt", "a-1.src.tar.zst"])
+                self.assertIn("a-1.src.tar.zst", archive.read("README.txt").decode())
+
+
+class PageTests(unittest.TestCase):
+    META = {"file": "StatisticalResearchAssistant-1.0.0-preview.9-Setup.exe", "size": 103_338_578, "sha256": "a" * 64, "signed": False}
+
+    def page(self, **more) -> str:
+        return release_page.page(version="1.0.0-preview.9", channel="preview", meta={**self.META, **more}, commit="b" * 40, run="77")
+
+    def test_it_says_what_the_register_says(self):
+        text, data = self.page(), product_facts.registry()
+        for one in data["capabilities"]:
+            if one["status"] in ("experimental", "planned"):
+                self.assertIn(one["title"], text)
+        self.assertIn("Nothing in it is independently validated", text)
+        for one in data["not_verified"]:
+            self.assertIn(one["text"], text)
+
+    def test_an_unsigned_preview_is_called_that(self):
+        text = self.page()
+        for said in ("SAYVIQ 1.0.0-preview.9", "Not a stable release", "not signed", "SmartScreen", "a" * 64, "98.6 MiB", "MIT",
+                     "ocr-engine-sources", "invented", "%LOCALAPPDATA%\\StatisticalResearchAssistant", "b" * 40):
+            self.assertIn(said, text)
+        self.assertNotIn("not signed", self.page(signed=True, publisher="APEFO LTD"))
+        self.assertNotRegex(text, r"(?i)production|approved by|certified|guarantee")
+
+    def test_the_draft_of_the_notes_says_the_same_in_three_languages(self):
+        notes = json.loads((ROOT / "release-notes" / "unreleased.json").read_text(encoding="utf-8"))
+        for part in ("changelog", "known_limitations"):
+            self.assertEqual(sorted(notes[part]), ["en", "lv", "ru"])
+            for language, text in notes[part].items():
+                self.assertGreater(len(text), 200, (part, language))
+        for language, words in (("en", "No independent"), ("lv", "neatkarīg"), ("ru", "независим")):
+            self.assertIn(words.lower(), notes["known_limitations"][language].lower())
+
+
+class RehearsalTests(unittest.TestCase):
+    def setUp(self):
+        self.text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        jobs = re.split(r"(?m)^  ([a-z-]+):\n", self.text[self.text.index("\njobs:\n") + 7:])
+        self.jobs = dict(zip(jobs[1::2], jobs[2::2]))
+
+    def test_only_the_owners_start_can_write_a_release(self):
+        self.assertEqual(sorted(self.jobs), ["draft", "preview-channel", "rehearsal"])
+        self.assertRegex(self.text, r"(?m)^permissions:\n  contents: read\n")
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", self.jobs["draft"])
+        self.assertIn("if: github.event_name == 'pull_request'", self.jobs["rehearsal"])
+        self.assertNotIn("contents: write", self.jobs["rehearsal"])
+        self.assertNotIn("secrets.", self.jobs["rehearsal"])
+        self.assertNotIn("gh release", self.jobs["rehearsal"])
+        for name in ("draft", "preview-channel"):
+            self.assertIn("contents: write", self.jobs[name])
+
+    def test_a_release_is_a_draft_and_comes_from_main(self):
+        self.assertIn('"--draft"', self.jobs["draft"])
+        self.assertIn("refs/heads/main", self.jobs["draft"])
+
+    def test_both_do_the_same_steps(self):
+        for name in ("draft", "rehearsal"):
+            self.assertIn("uses: ./.github/actions/build-release", self.jobs[name])
+
+
+if __name__ == "__main__":
+    unittest.main()

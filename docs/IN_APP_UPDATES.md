@@ -67,12 +67,16 @@ Nothing downloaded is executed before every check below has passed. Each refusal
 
 ## Releasing a version
 
-1. Set `app_identity.VERSION` and add `release-notes/<version>.json` (change list and known limitations, EN/LV/RU). A draft for the next version, without a number, is `release-notes/unreleased.json`: it gets its name when the owner decides on a release.
-2. Run **Release (draft)** (`.github/workflows/release.yml`) with the version and channel. It:
+1. Set `app_identity.VERSION` and add `release-notes/<version>.json` (change list and known limitations, EN/LV/RU). A draft for the next version, without a number, is `release-notes/unreleased.json`: it gets its name when the owner decides on a release. Without the file of its version nothing is built.
+2. On `main`, after its checks have passed, run **Release (draft)** (`.github/workflows/release.yml`) with the version and channel. From another branch, or for a commit with a check that failed or is still running, it stops. It:
    - builds the application and the installer, signing them if a certificate is configured;
    - installs it, starts it and uninstalls it on a clean runner;
    - writes the signed `sra-update-<channel>.json`;
-   - creates a **draft** GitHub release with the installer, its SHA-256, `installer.json`, `build_info.json` and the manifest.
+   - puts the sources of the OCR engine's libraries under the GPL and the LGPL into one file (`tools/ocr_sources.py`);
+   - writes the page of the release from the register of capabilities (`tools/release_page.py`);
+   - creates a **draft** GitHub release with the installer, its SHA-256, the sources, the list of parts, `installer.json`, `build_info.json` and the manifest.
+
+   The same steps run as a **rehearsal** in every pull request (`.github/actions/build-release`), with a key that is made for the run and thrown away and without the right to write anything.
 3. Review the draft and **publish it**. Nothing is public before that.
    - **Stable:** the published release becomes GitHub's "latest". Every stable installation finds it at `releases/latest/download/sra-update-stable.json`.
    - **Preview:** publishing copies `sra-update-preview.json` to the `preview-channel` pre-release that preview installations check.

@@ -187,7 +187,7 @@ class FrozenIdentifierTests(unittest.TestCase):
         self.assertEqual(app_identity.APP_ID, "StatisticalResearchAssistant")
         self.assertEqual(app_identity.INSTALLER_APP_ID, "{8467540D-B8DC-4046-A878-0EE29F330E63}")
         self.assertEqual(app_identity.MUTEX, "StatisticalResearchAssistant.Running")
-        self.assertEqual(app_identity.REPOSITORY, "adriano18/statistical-research-assistant")
+        self.assertEqual(app_identity.REPOSITORY, "APEFO-LTD/statistical-research-assistant")
         self.assertTrue(app_identity.UPDATE_ENDPOINTS["stable"].endswith(
             "/releases/latest/download/sra-update-stable.json"))
         self.assertTrue(app_identity.UPDATE_ENDPOINTS["preview"].endswith(

@@ -36,7 +36,7 @@
 #define AppExe "StatisticalResearchAssistant.exe"
 #define AppMutex "StatisticalResearchAssistant.Running"
 #define DataFolder "StatisticalResearchAssistant"
-#define Repository "https://github.com/adriano18/statistical-research-assistant"
+#define Repository "https://github.com/APEFO-LTD/statistical-research-assistant"
 
 [Setup]
 ; Never change the AppId (app_identity.INSTALLER_APP_ID).

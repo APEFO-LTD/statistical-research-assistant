@@ -189,7 +189,9 @@ class WorkflowTests(unittest.TestCase):
                 self.assertNotRegex(line, r'"[A-Za-z]', f"{name} installs an unlocked package: {line}")
 
     def test_windows_builds_use_the_verified_toolchain(self):
-        for name, text in self.workflows.items():
+        release = (WORKFLOWS.parent / "actions" / "build-release" / "action.yml").read_text(encoding="utf-8")
+        self.assertIn("flet build windows", release)
+        for name, text in {**self.workflows, "build-release": release}.items():
             if name == "windows-packaging-experiments.yml" or "flet build windows" not in text:
                 continue
             self.assertIn("uses: ./.github/actions/pinned-windows-toolchain", text, name)
@@ -203,15 +205,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("$env:GITHUB_ENV", action)
 
     def test_inno_setup_comes_from_the_lock(self):
-        for name, text in self.workflows.items():
+        release = (WORKFLOWS.parent / "actions" / "build-release" / "action.yml").read_text(encoding="utf-8")
+        for name, text in {**self.workflows, "build-release": release}.items():
             self.assertNotIn("choco install innosetup", text, name)
             if "build_installer.py" in text:
                 self.assertIn("python tools/build_toolchain.py iscc", text, name)
 
     def test_release_build_is_checked_strictly(self):
-        release = self.workflows["release.yml"]
+        self.assertEqual(self.workflows["release.yml"].count("uses: ./.github/actions/build-release"), 2)
+        release = (WORKFLOWS.parent / "actions" / "build-release" / "action.yml").read_text(encoding="utf-8")
         self.assertIn("build_toolchain.py identity --bundle build/windows --strict", release)
-        self.assertIn("dist\\sbom.cdx.json", release)
+        self.assertIn("--out dist/sbom.cdx.json", release)
+        self.assertIn("dist\\sbom.cdx.json", self.workflows["release.yml"])
 
 
 def _wheelish_lock(text: str) -> Path:

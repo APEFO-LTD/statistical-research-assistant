@@ -22,15 +22,17 @@ APP_ID = "StatisticalResearchAssistant"
 INSTALLER_APP_ID = "{8467540D-B8DC-4046-A878-0EE29F330E63}"
 # Version of this source tree. A release tag v<VERSION> must match it.
 VERSION = "1.0.0"
-REPOSITORY = "adriano18/statistical-research-assistant"
+# Where releases are published, and so where an installed program looks for a
+# newer one. Until 2026-12-31 it was the slug from before the repository moved
+# (adriano18/…), which works only because GitHub forwards it, and only as long
+# as nobody makes a repository of that name again. No public release had it.
+REPOSITORY = "APEFO-LTD/statistical-research-assistant"
 # Named mutex held while the application runs; the installer waits for it.
 MUTEX = "StatisticalResearchAssistant.Running"
 BUILD_INFO = "build_info.json"
 CHANNELS = ("stable", "preview")
-# The public repository's pages, linked from About (all checked live on
-# 2026-12-21). REPOSITORY above keeps the old slug the installed updater
-# polls; GitHub forwards it to this one.
-SOURCE_URL = "https://github.com/APEFO-LTD/statistical-research-assistant"
+# The public repository's pages, linked from About.
+SOURCE_URL = f"https://github.com/{REPOSITORY}"
 RELEASES_URL = f"{SOURCE_URL}/releases"
 ISSUES_URL = f"{SOURCE_URL}/issues"
 LICENSE_URL = f"{SOURCE_URL}/blob/main/LICENSE"
