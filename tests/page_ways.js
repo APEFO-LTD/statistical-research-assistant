@@ -105,7 +105,19 @@ async function one({ name, file, questions, given, chosen, language, width, heig
 // --------------------------------------------------- with a finger and with keys
 const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'));
 const at = (page) => page.evaluate(() => [...document.querySelectorAll('.question[id^="q-"]')].filter((one) => one.offsetParent !== null).map((one) => +one.id.slice(2)));
-const tap = (page, place) => page.locator(place).tap();
+// An overloaded computer can hold the page for a third of a second between the
+// finger down and up. Firefox makes no click of that, the page rightly chooses
+// nothing, and a person taps again. So does this, and only where no click came:
+// a click that the page does not follow stays a failure.
+async function tapped(page, touch) {
+  await page.evaluate(() => { window.clicks = 0; addEventListener('click', () => { window.clicks += 1; }, { capture: true, once: true }); });
+  for (let n = 0; n < 5; n++) {
+    await touch();
+    if (await page.waitForFunction(() => window.clicks > 0, undefined, { polling: 20, timeout: 1500 }).then(() => true, () => false)) return;
+  }
+  throw new Error('five taps in a row were no click');
+}
+const tap = (page, place) => tapped(page, () => page.locator(place).tap());
 // Where something stands. While one question gives way to the next, what was
 // found can be gone before it is measured: then the next one is measured.
 const placed = async (one) => { for (let n = 0; n < 40; n++) { const box = await one.boundingBox(); if (box) return box; await one.page().waitForTimeout(25); } throw new Error('it stands nowhere for a second'); };
@@ -115,7 +127,9 @@ const scenes = {
   async advance({ file }) {
     const { page, context } = await open(file, 390, 844), out = {};
     out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page);
-    await tap(page, '#q-1 .choice >> nth=1'); out.seen_first = [await at(page), await page.isChecked('#q-1 input >> nth=1')]; await page.waitForFunction(() => document.querySelector('#q-2')); out.after_a_tap = await at(page);
+    // What is there right after the answer is noted in the page: asked from outside, an overloaded computer would tell it when the next question has come.
+    await page.evaluate(() => addEventListener('change', () => setTimeout(() => { window.first = [[...document.querySelectorAll('.question[id^="q-"]')].filter((one) => one.offsetParent !== null).map((one) => +one.id.slice(2)), document.querySelectorAll('#q-1 input')[1]?.checked]; }, 0), { once: true }));
+    await tap(page, '#q-1 .choice >> nth=1'); await page.waitForFunction(() => document.querySelector('#q-2')); out.seen_first = await page.evaluate(() => window.first); out.after_a_tap = await at(page);
     await settled(page); await tap(page, '#q-2 .choice >> nth=0'); await tap(page, '#q-2 .choice >> nth=2'); await page.waitForTimeout(500); out.several = await at(page);         // several answers: it waits
     await tap(page, '#next'); await settled(page); await page.fill('#q-3-field', '12'); await page.waitForTimeout(450); out.number = await at(page); out.pad = await page.getAttribute('#q-3-field', 'inputmode');
     await tap(page, '#next'); await settled(page); await page.fill('#q-4-field', 'words'); await page.waitForTimeout(450); out.words = await at(page);
@@ -124,7 +138,7 @@ const scenes = {
     await settled(page); await tap(page, '#back'); await settled(page); await tap(page, '#q-5 .choice >> nth=4'); await page.waitForTimeout(500); out.changed = [await at(page), await page.isChecked('#q-5 input >> nth=4')];
     await tap(page, '#next'); await settled(page); await tap(page, '#q-6 .choice >> nth=0'); await page.waitForTimeout(500); out.last = [await at(page), await page.$$eval('#save', (all) => all.length)];     // never on to the end by itself
     await tap(page, '#next'); await page.waitForSelector('#save'); out.review = await page.locator('dl > div').count();
-    await settled(page); await page.locator('dl .link').nth(0).tap(); await settled(page); await tap(page, '#q-1 .choice >> nth=0'); await page.waitForTimeout(500); out.from_review = await at(page);
+    await settled(page); await tap(page, 'dl .link >> nth=0'); await settled(page); await tap(page, '#q-1 .choice >> nth=0'); await page.waitForTimeout(500); out.from_review = await at(page);
     await context.close(); return out;
   },
   // A person can switch it off before the first question.
@@ -138,11 +152,13 @@ const scenes = {
   async rests({ file }) {
     const out = {};
     for (const [hand, width, height] of [['finger', 390, 844], ['mouse', 1280, 800]]) {
-      const { page, context } = await open(file, width, height), press = (x, y) => (hand === 'mouse' ? page.mouse.click(x, y) : page.touchscreen.tap(x, y));
-      const looks = () => page.evaluate(() => [...[...document.querySelectorAll('.question')].find((one) => one.offsetParent !== null).querySelectorAll('.choice')].map((one) => { const drawn = getComputedStyle(one); return `${drawn.backgroundColor} ${drawn.boxShadow}`; }));
+      const { page, context } = await open(file, width, height), press = (x, y) => (hand === 'mouse' ? page.mouse.click(x, y) : tapped(page, () => page.touchscreen.tap(x, y)));
+      await page.evaluate(() => { window.looks = () => [...[...document.querySelectorAll('.question')].find((one) => one.offsetParent !== null).querySelectorAll('.choice')].map((one) => { const drawn = getComputedStyle(one); return `${drawn.backgroundColor} ${drawn.boxShadow}`; });
+        addEventListener('change', () => setTimeout(() => { window.answered = window.looks(); }, 80), { once: true }); });           // before the next question comes, however slow the computer
+      const looks = () => page.evaluate(() => window.looks());
       const middle = async (place) => { const box = await placed(page.locator(place)); return [box.x + box.width / 2, box.y + box.height / 2]; };
       await press(...await middle('#next')); await settled(page); const [x, y] = await middle('#q-1 .choice >> nth=3');
-      await press(x, y); const chosen = (await looks())[3]; await page.waitForFunction(() => document.querySelector('#q-2')); await settled(page); await page.waitForTimeout(250);
+      await press(x, y); await page.waitForFunction(() => document.querySelector('#q-2')); const chosen = await page.evaluate(() => window.answered[3]); await settled(page); await page.waitForTimeout(250);
       out[hand] = { chosen, comes: await looks() };
       if (hand === 'mouse') { await page.mouse.move(x + 4, y + 2); await page.waitForTimeout(80); out.moved = await looks(); }
       await context.close();
@@ -151,11 +167,22 @@ const scenes = {
   },
   // Two taps for one, a quick rhythm, and nothing lost or skipped.
   async taps({ file }) {
-    const { page, context } = await open(file, 390, 844), out = {};
-    const quick = async (place, pause) => { const box = await placed(page.locator(place)), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(pause); await page.touchscreen.tap(x, y); };
-    await quick('#next', 90); await page.waitForTimeout(350); out.next_twice = await at(page); await quick('#q-1 .choice >> nth=3', 120); await page.waitForTimeout(700); out.answer_twice = await at(page);
+    // Two taps are two for one only when they come within a quarter of a second,
+    // and an overloaded computer brings the second later: such a try says
+    // nothing about the page, and a new person begins.
+    const out = {}; let page, context;
+    for (let n = 0; out.next_twice === undefined || out.answer_twice === undefined; n++) {
+      if (n === 8) throw new Error('eight times the second tap came too late');
+      await context?.close(); ({ page, context } = await open(file, 390, 844)); delete out.next_twice; delete out.answer_twice;
+      await page.evaluate(() => { window.touched = []; window.clicked = 0; addEventListener('pointerdown', () => window.touched.push(performance.now()), true); addEventListener('click', ({ target }) => { if (target.tagName !== 'INPUT') window.clicked += 1; }, true); });
+      const quick = async (place, pause) => { const box = await placed(page.locator(place)), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.evaluate(() => { window.touched.length = 0; window.clicked = 0; }); await page.touchscreen.tap(x, y); await page.waitForTimeout(pause); await page.touchscreen.tap(x, y); };
+      const close = (clicks = 2) => page.evaluate((clicks) => window.touched.length === 2 && window.touched[1] - window.touched[0] < 250 && window.clicked === clicks, clicks);
+      // Where the first tap has changed the page, WebKit makes no click of the second.
+      await quick('#next', 90); await page.waitForTimeout(350); if (!await close(what.engine === 'webkit' ? 1 : 2)) continue; out.next_twice = await at(page);
+      await quick('#q-1 .choice >> nth=3', 120); await page.waitForTimeout(700); if (!await close()) continue; out.answer_twice = await at(page);
+    }
     // From here ten taps on the same place, half a second apart.
-    for (let n = 2; n < 12; n++) { const box = await placed(page.locator('.question:not([hidden]) .choice').nth(3)); await page.touchscreen.tap(box.x + 30, box.y + box.height / 2); await page.waitForTimeout(450); }
+    for (let n = 2; n < 12; n++) { const box = await placed(page.locator('.question:not([hidden]) .choice').nth(3)); await tapped(page, () => page.touchscreen.tap(box.x + 30, box.y + box.height / 2)); await page.waitForTimeout(450); }
     out.rhythm = await at(page); out.typed = await page.evaluate(() => document.querySelectorAll('.where').length);
     await page.evaluate(() => { while (!document.getElementById('save')) { const open = document.querySelector('.question input:checked'); if (!open) document.querySelector('.question input').click(); document.getElementById('next').click(); } });
     out.answers = await page.locator('dl > div dd:first-of-type').allTextContents(); await context.close(); return out;
@@ -181,7 +208,7 @@ const scenes = {
   // Turned on its side and made narrow while somebody answers: the same fields, the same answers, the same focus.
   async turned({ file }) {
     const { page, context } = await open(file, 390, 844), out = {}, state = () => page.evaluate(() => ({ row: getComputedStyle(document.querySelector('.head')).display !== 'none', chosen: [...document.querySelectorAll('input:checked')].map((one) => `${one.name} ${one.value}`), focus: `${document.activeElement.name} ${document.activeElement.value}`, wide: document.documentElement.scrollWidth - innerWidth, same: window.mark?.isConnected }));
-    await page.evaluate(() => document.getElementById('next').click()); await page.locator('#q-2 .choice').nth(3).tap(); await page.locator('#q-5 .choice').nth(1).tap(); await page.evaluate(() => { window.mark = document.querySelector('#q-5'); });
+    await page.evaluate(() => document.getElementById('next').click()); await tap(page, '#q-2 .choice >> nth=3'); await tap(page, '#q-5 .choice >> nth=1'); await page.evaluate(() => { window.mark = document.querySelector('#q-5'); });
     out.upright = await state(); await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(120); out.side = await state(); await page.setViewportSize({ width: 200, height: 600 }); await page.waitForTimeout(120); out.narrow = await state();
     await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(120); out.back = await state(); await context.close(); return out;
   },
@@ -231,13 +258,13 @@ const scenes = {
     const { page, context } = await open(file, 390, 844, { bypassCSP: true }), out = {};
     await page.evaluate(() => { for (const sheet of document.styleSheets) for (let n = sheet.cssRules.length - 1; n >= 0; n--) if (sheet.cssRules[n].constructor.name === 'CSSContainerRule') sheet.deleteRule(n); });
     await page.evaluate(() => document.getElementById('next').click()); out.head = await page.evaluate(() => getComputedStyle(document.querySelector('.head')).display); out.text = await page.locator('#q-1 .choice').nth(0).innerText();
-    await page.locator('#q-1 .choice').nth(2).tap(); out.chosen = await page.isChecked('#q-1 input >> nth=2'); await context.close(); return out;
+    await tap(page, '#q-1 .choice >> nth=2'); out.chosen = await page.isChecked('#q-1 input >> nth=2'); await context.close(); return out;
   },
 };
 
-// On 2026-12-31 Firefox on Windows did not come to the next question within half
-// a minute, once in many thousand taps, and nothing told why. Should it happen
-// again, the error tells what the page looked like and what it had been given.
+// When the next question does not come, the error tells what the page looked like
+// and what it had been given. (On 2026-12-31 it was a tap that Firefox made no
+// click of, on an overloaded Windows; see `tapped`.)
 const WATCHED = ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'mousedown', 'mouseup', 'click', 'change'];
 async function watch(page) {
   await page.evaluate((kinds) => { window.noticed = []; for (const kind of kinds) addEventListener(kind, (event) => {
@@ -257,7 +284,7 @@ async function measured({ file, questions, given, language, advance }) {
     let presses = 1; await watch(page); await tap(page, '#next');
     for (;;) {
       await settled(page); const [place] = await at(page), q = questions[place - 1], codes = Object.keys(q.value_labels ?? {});
-      await page.locator(`#q-${place} .choice`).nth(codes.indexOf(String(given[q.key]))).tap(); presses++;
+      await tap(page, `#q-${place} .choice >> nth=${codes.indexOf(String(given[q.key]))}`); presses++;
       if (place === questions.length) break;
       await page.waitForFunction((place) => document.querySelector(`#q-${place}`), place + 1, { polling: 50 })
         .catch(async (error) => { throw new Error(`after question ${place}: ${await stands(page)} ${error.message}`); });
