@@ -149,7 +149,7 @@ Then:
 | the program on Windows and on a Mac in pictures | the artifacts of a round: `windows-gui-e2e` and `windows-installer-evidence` (every step of every journey), `macos-application-evidence` |
 | what a release would consist of | the artifact `release-rehearsal`: its page, its list of parts, its manifest |
 | whether the numbers are right | `python tools/lab.py regression` (about a minute), [`../validation/README.md`](../validation/README.md); with R and without the program: [`../review/README.md`](../review/README.md) |
-| why something is as it is | [`product/sai/IMPLEMENTATION_DECISIONS.md`](product/sai/IMPLEMENTATION_DECISIONS.md), D1 to D63 |
+| why something is as it is | [`product/sai/IMPLEMENTATION_DECISIONS.md`](product/sai/IMPLEMENTATION_DECISIONS.md), D1 to D65 |
 
 From source, without the hosted checks, in PowerShell or a shell with Python 3.12:
 
