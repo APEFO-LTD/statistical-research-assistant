@@ -1,0 +1,132 @@
+name: macOS desktop application (native window; no package is offered)
+
+# The program itself on a Mac, not a page in a browser engine. It is started
+# from source and as a package that is built here and thrown away, and its
+# calculations are repeated there. Nobody presses anything: the journeys
+# through the program run on Windows (windows-gui-e2e.yml, windows-installer.yml).
+# What each check shows and what it does not: docs/CI_COVERAGE.md.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  macos-application:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Python packages from the hashed locks
+        run: python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      - name: The calculations from source (reference reports)
+        run: |
+          mkdir -p diagnostics
+          sw_vers; uname -m
+          python analysis_selftest.py diagnostics/source-analysis.json
+      - name: The program from source, in a native window
+        if: ${{ !cancelled() }}
+        run: python tools/check_macos_app.py source diagnostics/source
+      - name: Build the program for this Mac (not signed, not kept)
+        id: build
+        if: ${{ !cancelled() }}
+        run: |
+          python tools/write_build_info.py --channel preview --version "1.0.0-ci.${{ github.run_number }}" --build "${{ github.run_number }}" --commit "${{ github.sha }}"
+          python tools/build_toolchain.py template --out "$RUNNER_TEMP/flet-build-template"
+          export FLET_PYTHON_BUILD_MANIFEST="$PWD/packaging/python-build-manifest.json"
+          flet build macos . \
+            --template "$RUNNER_TEMP/flet-build-template/unpacked/build" \
+            --module-name app \
+            --python-version 3.12 \
+            --product "Statistical Research Assistant" \
+            --artifact "StatisticalResearchAssistant" \
+            --build-version 1.0.0 \
+            --build-number ${{ github.run_number }} \
+            --no-rich-output --yes
+          app="$(find build/macos -maxdepth 2 -name '*.app' | head -1)"
+          test -n "$app"
+          du -sh "$app"; file "$app/Contents/MacOS/"*
+          echo "APP=$PWD/$app" >> "$GITHUB_ENV"
+      - name: The packaged program, in its own window
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python tools/check_macos_app.py "$APP" diagnostics/packaged
+      - name: The calculations inside the packaged program
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          told="$PWD/diagnostics/packaged-analysis.json"
+          program="$(find "$APP/Contents/MacOS" -type f -perm +111 | head -1)"
+          env -i HOME="$HOME" TMPDIR="$TMPDIR" PATH=/usr/bin:/bin SRA_ANALYSIS_SELFTEST="$told" SRA_DATA_DIR="$RUNNER_TEMP/self-test-data" "$program" &
+          for _ in $(seq 1 300); do [ -s "$told" ] && break; sleep 1; done
+          kill %1 2>/dev/null || true
+          python - "$told" <<'PY'
+          import json, sys
+          told = json.load(open(sys.argv[1], encoding="utf-8"))
+          print({key: told[key] for key in ("ok", "seconds", "errors") if key in told})
+          sys.exit(0 if told["ok"] else 1)
+          PY
+          python analysis_selftest.py --compare diagnostics/source-analysis.json "$told"
+      - name: Pictures and results of these checks (not the program)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-application-evidence
+          path: diagnostics/
+          retention-days: 14
+
+  macos-tests:
+    # The program's own tests on a Mac, each module in a process of its own.
+    # They build every page and press its handlers without a window.
+    runs-on: macos-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - name: Python packages from the hashed locks
+        run: python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      - name: Every test module
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"; touch "$RUNNER_TEMP/failed"
+          export LOGS="$RUNNER_TEMP/logs" FAILED="$RUNNER_TEMP/failed"
+          ls tests/test_*.py | xargs -n 1 basename | xargs -P 3 -I{} sh -c \
+            'python -W ignore -m unittest discover -s tests -p "{}" > "$LOGS/{}.txt" 2>&1 || echo "{}" >> "$FAILED"'
+          python - "$LOGS" <<'PY'
+          import pathlib, re, sys
+          texts = [p.read_text(encoding="utf-8", errors="replace") for p in pathlib.Path(sys.argv[1]).iterdir()]
+          count = lambda pattern: sum(int(n) for t in texts for n in re.findall(pattern, t))
+          print(f"{len(texts)} modules, {count(r'(?m)^Ran (\d+) tests?')} tests, {count(r'skipped=(\d+)')} skipped")
+          PY
+          for one in $(sort "$FAILED"); do
+            echo "::group::$one"; tail -60 "$LOGS/$one.txt"; echo "::endgroup::"; echo "::error::$one failed"
+          done
+          test ! -s "$FAILED"

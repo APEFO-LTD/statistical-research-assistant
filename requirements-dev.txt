@@ -326,10 +326,15 @@ flet==1.1.2 \
     # via
     #   -c requirements.txt
     #   flet-cli
+    #   flet-desktop
     #   flet-web
 flet-cli==1.1.2 \
     --hash=sha256:36308abd813b2e2a5e36c71eb39e650ddc84a34aa63d3bf5d684e8fc55669708 \
     --hash=sha256:8627cd5a063b94e7e7f559adcd37d896ebc17f9527f45eee5bac03d1852bdba5
+    # via -r requirements-dev.in
+flet-desktop==1.1.2 ; sys_platform == 'darwin' \
+    --hash=sha256:e192133923f462a87ad7b92bc1f1b94947c341083c31340f12964da653301f28 \
+    --hash=sha256:eca291ccfaa407b9895502fb0133fcf5ae346459dab21dd25569df49c0a85235
     # via -r requirements-dev.in
 flet-platform-assets==1.1.2 \
     --hash=sha256:ad0ab121cddc2e6c8691c24b43f697fb5a31172c67f95444bb7ad7f9a92fc2f4 \
@@ -1672,6 +1677,7 @@ rich==15.0.0 \
     # via
     #   cookiecutter
     #   flet-cli
+    #   flet-desktop
 scikit-learn==1.9.1 \
     --hash=sha256:09f4d73049cd63575157f6b1060e06a8c83a4bd3488dbfaeedf35ccba7aad712 \
     --hash=sha256:0c0f8b5d09b44101cea2767f300680bada1ea27f976fe4b48b83950a4f55a49a \

@@ -9,6 +9,9 @@
 flet-cli==1.1.2
 # Serves the workspace to Chromium for the browser checks (same release as flet).
 flet-web==1.1.2
+# The toolkit's client for a Mac: the program from source in a native window
+# (tools/check_macos_app.py). No package for a Mac is built for people.
+flet-desktop==1.1.2 ; sys_platform == "darwin"
 # Package-size report (tools/package_audit.py) and the nested-zip budget.
 zstandard>=0.23,<1
 # UI Automation driver of the Windows GUI journeys.
