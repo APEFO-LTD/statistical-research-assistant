@@ -44,6 +44,8 @@ jobs:
       - name: The program from source, in a native window
         if: ${{ !cancelled() }}
         run: python tools/check_macos_app.py source diagnostics/source
+      # For Apple silicon only: the locked `cryptography` has no package for a Mac
+      # with an Intel processor (first run of this check, 2026-12-31).
       - name: Build the program for this Mac (not signed, not kept)
         id: build
         if: ${{ !cancelled() }}
@@ -53,6 +55,7 @@ jobs:
           export FLET_PYTHON_BUILD_MANIFEST="$PWD/packaging/python-build-manifest.json"
           flet build macos . \
             --template "$RUNNER_TEMP/flet-build-template/unpacked/build" \
+            --arch arm64 \
             --module-name app \
             --python-version 3.12 \
             --product "Statistical Research Assistant" \

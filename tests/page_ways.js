@@ -106,6 +106,9 @@ async function one({ name, file, questions, given, chosen, language, width, heig
 const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'));
 const at = (page) => page.evaluate(() => [...document.querySelectorAll('.question[id^="q-"]')].filter((one) => one.offsetParent !== null).map((one) => +one.id.slice(2)));
 const tap = (page, place) => page.locator(place).tap();
+// Where something stands. While one question gives way to the next, what was
+// found can be gone before it is measured: then the next one is measured.
+const placed = async (one) => { for (let n = 0; n < 40; n++) { const box = await one.boundingBox(); if (box) return box; await one.page().waitForTimeout(25); } throw new Error('it stands nowhere for a second'); };
 
 const scenes = {
   // A tap on one answer brings the next question; nothing else does.
@@ -137,7 +140,7 @@ const scenes = {
     for (const [hand, width, height] of [['finger', 390, 844], ['mouse', 1280, 800]]) {
       const { page, context } = await open(file, width, height), press = (x, y) => (hand === 'mouse' ? page.mouse.click(x, y) : page.touchscreen.tap(x, y));
       const looks = () => page.evaluate(() => [...[...document.querySelectorAll('.question')].find((one) => one.offsetParent !== null).querySelectorAll('.choice')].map((one) => { const drawn = getComputedStyle(one); return `${drawn.backgroundColor} ${drawn.boxShadow}`; }));
-      const middle = async (place) => { const box = await page.locator(place).boundingBox(); return [box.x + box.width / 2, box.y + box.height / 2]; };
+      const middle = async (place) => { const box = await placed(page.locator(place)); return [box.x + box.width / 2, box.y + box.height / 2]; };
       await press(...await middle('#next')); await settled(page); const [x, y] = await middle('#q-1 .choice >> nth=3');
       await press(x, y); const chosen = (await looks())[3]; await page.waitForFunction(() => document.querySelector('#q-2')); await settled(page); await page.waitForTimeout(250);
       out[hand] = { chosen, comes: await looks() };
@@ -149,10 +152,10 @@ const scenes = {
   // Two taps for one, a quick rhythm, and nothing lost or skipped.
   async taps({ file }) {
     const { page, context } = await open(file, 390, 844), out = {};
-    const quick = async (place, pause) => { const box = await page.locator(place).boundingBox(), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(pause); await page.touchscreen.tap(x, y); };
+    const quick = async (place, pause) => { const box = await placed(page.locator(place)), x = box.x + box.width / 2, y = box.y + box.height / 2; await page.touchscreen.tap(x, y); await page.waitForTimeout(pause); await page.touchscreen.tap(x, y); };
     await quick('#next', 90); await page.waitForTimeout(350); out.next_twice = await at(page); await quick('#q-1 .choice >> nth=3', 120); await page.waitForTimeout(700); out.answer_twice = await at(page);
     // From here ten taps on the same place, half a second apart.
-    for (let n = 2; n < 12; n++) { const box = await page.locator('.question:not([hidden]) .choice').nth(3).boundingBox(); await page.touchscreen.tap(box.x + 30, box.y + box.height / 2); await page.waitForTimeout(450); }
+    for (let n = 2; n < 12; n++) { const box = await placed(page.locator('.question:not([hidden]) .choice').nth(3)); await page.touchscreen.tap(box.x + 30, box.y + box.height / 2); await page.waitForTimeout(450); }
     out.rhythm = await at(page); out.typed = await page.evaluate(() => document.querySelectorAll('.where').length);
     await page.evaluate(() => { while (!document.getElementById('save')) { const open = document.querySelector('.question input:checked'); if (!open) document.querySelector('.question input').click(); document.getElementById('next').click(); } });
     out.answers = await page.locator('dl > div dd:first-of-type').allTextContents(); await context.close(); return out;

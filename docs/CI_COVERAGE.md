@@ -1,0 +1,61 @@
+# What the hosted checks show, and what they do not
+
+GitHub runs these checks for every push to a pull request. They are easy to misread, because the same program is looked at in four different ways. This page keeps them apart. It names no result: the results, commit by commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md) (*Tests and CI*).
+
+## Four things that are not the same
+
+| | What runs | What it can show | What it cannot |
+|---|---|---|---|
+| **The desktop program** | The program that people start, in a window of its own that the system draws | That it is installed, starts, draws itself, reacts to buttons, writes its files and calculates there | What a person thinks of it, small letters, colours, a screen reader |
+| **The harness** | The same Python code builds every page, and the tests call the handlers of its buttons. There is no window | That the logic, the numbers, the texts and the order of the steps are right, on the system where it runs | Whether the native window draws a page or hands a click over |
+| **The web mode of the toolkit** | The program's pages, drawn by Flet's web client in a browser | Pictures, narrow and wide, light and dark, three languages, rules of accessibility | The native client, the dialogs of the system |
+| **A browser engine with the page for participants** | The HTML file that participants get (experimental). It is **not** the program | That the questionnaire works in this engine on this system | Safari itself, a phone, a person |
+
+A green check of the last three says nothing about the desktop program on a computer, and none of the four replaces a person ([`OWNER_ACCEPTANCE.md`](OWNER_ACCEPTANCE.md), [`USABILITY_TRIAL_D57.md`](USABILITY_TRIAL_D57.md)).
+
+## The desktop program
+
+| System | From source, in a native window | Packaged | Installed | Somebody presses its buttons |
+|---|---|---|---|---|
+| **Windows** (Server 2025, 64-bit) | – | started, both interfaces; calculations and OCR repeated inside; four sizes of the display | installed for one person without administrator rights, updated, removed, installed again; the research data stay | **yes**, by a driver that uses UI Automation and the real dialogs of Windows: the journeys, once in the packaged and once in the installed program |
+| **macOS** (26, Apple silicon) | started | built there, started, calculations repeated inside. **The package is thrown away: none is offered**, signed or notarised | – | **no** |
+| **Linux** | – | – | – | no |
+
+Windows is the system that the program is built for. That it starts on a Mac is shown so that a change that breaks it is seen; it is no promise. The Mac has no journeys, no dialogs, no OCR engine of its own and no check of the Keychain. A program for macOS is planned (`ROADMAP.md`).
+
+## Every check
+
+| Check | Machine | Way | What it does |
+|---|---|---|---|
+| `gui-journeys` | Windows | **program**, packaged | Builds the program as it is distributed and walks through all journeys of `tools/windows_gui_e2e.py`: imports, analyses, reports, questionnaires, keys, restarts |
+| `installer` | Windows | **program**, installed | Builds the installer, installs, walks through the same journeys, updates, removes, installs again |
+| `update` | Windows | **program**, installed | An update inside the program from version A to B, with refusals and a download that breaks off |
+| `rehearsal` | Windows | **program**, installed | Every step of `release.yml` with a key that is thrown away: build, list of parts, installer, a start of the installed program, manifest for updates, sources of the OCR engine, text of the page. It may only read the repository |
+| `native-dpi` | Windows | **program**, packaged | Starts at 100, 125, 150 and 175 % of the system's display scale |
+| `windows-ocr-bundle` | Windows | **program**, packaged | Real OCR, the calculations inside the package against those from source, start of both interfaces, list of parts and licences, size |
+| `packaging-ab` | Windows | **program**, packaged | Size and start of other ways of packaging; for information |
+| `build (a)`, `build (b)`, `compare` | Windows | build only | Two clean machines build one commit; every difference has to be explained |
+| `macos-application` | macOS | **program**, from source and packaged | Starts in a native window, shows the workspace, calculates. Nothing is pressed |
+| `macos-tests` | macOS | harness | Every test module |
+| `unittest` | Linux | harness | Every test, with a real OCR engine |
+| `pruned-runtime` | Linux | harness | The same with the packages cut down as in the package for Windows |
+| `windows-sqlite` | Windows | harness | Files of projects that are open elsewhere |
+| `windows-research-journey` | Windows | harness | Pages and projects on Windows, keys of the assistant in the real Credential Manager |
+| `windows-participants` | Windows | harness, then **browser engines** | Keys of questionnaires in the real Credential Manager, also with two programs at once, answers taken back; then the page for participants in Chromium, Firefox and Microsoft Edge |
+| `mac-participants` | macOS | **browser engines** | The page for participants in WebKit and Chromium |
+| `linux-participants` | Linux | **browser engines** | The page for participants in Chromium, Firefox and WebKit |
+| `workspace-screenshots` | Linux | web mode | Pictures of every page and checks of its states in Chromium |
+
+The other two jobs of `release.yml` write a draft of a release and tell installed previews of a published one. They run only when the owner starts them, and a draft only from `main` ([`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md)).
+
+Every check runs on the merge of the pull request's head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
+
+## Not covered by any check
+
+- A person in front of any of it, on any system; a screen reader; colours and small letters as people see them.
+- The desktop program on Windows 10 and on Windows 11 for people: the hosted machine is a Windows Server.
+- An Intel Mac; the Keychain of a Mac; a package for a Mac that is signed.
+- Safari itself, Google Chrome itself, any phone or tablet.
+- Microsoft Word, IBM SPSS Statistics and Excel opening what the program writes.
+- A real provider of an assistant: the checks speak to simulated ones.
+- The signed channel of updates with the owner's key: the check makes a key of its own and throws it away.
