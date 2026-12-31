@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import io
 import json
@@ -25,6 +26,7 @@ import tomllib
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from packaging.requirements import Requirement
 from packaging.version import Version
@@ -77,7 +79,8 @@ class LockFileTests(unittest.TestCase):
     def test_no_version_with_a_repaired_weakness_is_locked(self):
         """The last weak and the first repaired release of each package that
         had a published weakness in a part the program uses."""
-        repaired = {"pypdf": ("7.1.1", "7.2.0")}    # CVE-2026-150312: memory, a font's table
+        repaired = {"pypdf": ("7.1.1", "7.2.0"),    # CVE-2026-150312: memory, a font's table
+                    "pillow": ("12.3.0", "13.0.0")}   # more than forty, five of them critical (docs D64)
         pins = _pins(toolchain.RUNTIME_LOCK)
         ranges = {toolchain.canonical(r.name): r.specifier for r in _direct(ROOT / "requirements.in")}
         for name, (weak, first) in repaired.items():
@@ -127,7 +130,7 @@ class LockFileTests(unittest.TestCase):
             folders = {path.name for path in ROOT.iterdir() if path.is_dir()}
         folders = {name for name in folders if not name.startswith(('"', ".", "__"))}
         self.assertEqual(folders - exclude - {"build", "dist", "venv", "env", "data", "reports"},
-                         {"assets", "brand", "examples", "handbook", "respondent"})
+                         {"assets", "brand", "examples", "handbook", "licenses", "respondent"})
 
 
 class ToolchainLockTests(unittest.TestCase):
@@ -143,6 +146,27 @@ class ToolchainLockTests(unittest.TestCase):
         self.assertEqual(toolchain.sha256_file(path), manifest["sha256"])
         data = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual(data["pythons"]["3.12"]["full_version"], LOCK["python"]["embedded"])
+
+    def test_the_python_of_the_program_is_the_one_of_the_manifest(self):
+        python = LOCK["python"]
+        entry, manifest = python["embedded_windows"], json.loads((ROOT / python["python_build_manifest"]["path"]).read_text(encoding="utf-8"))
+        name = f"python-windows-for-dart-{python['embedded']}.zip"
+        self.assertEqual(entry["url"], f"https://github.com/flet-dev/python-build/releases/download/{manifest['release']}/{name}")
+        self.assertEqual(entry["cache"], f"python-build/v{python['embedded']}-{manifest['release']}/{name}")
+        self.assertEqual([one["name"] for one in entry["replaced"]], ["OpenSSL", "SQLite"])
+        for one in entry["replaced"]:
+            self.assertGreater(Version(one["version"]), Version(one["instead_of"]))
+            for file in one["files"].values():
+                self.assertTrue(file["url"].startswith("https://"))
+                for key in file.keys() & {"sha256", "archive_sha256"}:
+                    self.assertRegex(file[key], r"^[0-9a-f]{64}$")
+
+    def test_the_list_of_parts_names_what_was_replaced(self):
+        import build_sbom
+
+        parts = {part["name"]: part["version"] for part in build_sbom.toolchain_components(LOCK)}
+        for one in LOCK["python"]["embedded_windows"]["replaced"]:
+            self.assertEqual(parts[f"{one['name']} (of the embedded Python)"], one["version"])
 
     def test_flutter_archive_is_the_release_of_the_lock(self):
         flutter = LOCK["flutter"]
@@ -296,6 +320,81 @@ class PrepareTests(unittest.TestCase):
             lock["flet_build_template"]["sha256"] = "0" * 64
             with self.assertRaises(SystemExit):
                 toolchain.prepare_template(lock, temp / "out2", archive=archive)
+
+    def python_lock(self, temp: Path) -> dict:
+        """An archive as python-build makes it, and two libraries to put in."""
+        files = {"python.zip": io.BytesIO(), "crypto.dll": io.BytesIO(b"new crypto"), "sqlite.zip": io.BytesIO()}
+        with zipfile.ZipFile(files["python.zip"], "w", zipfile.ZIP_DEFLATED) as archive:
+            for name, content in (("DLLs/", b""), ("DLLs/libcrypto-3.dll", b"old crypto"), ("DLLs/sqlite3.dll", b"old sqlite"),
+                                  ("Lib/ssl.py", b"import _ssl"), ("python312.dll", b"python")):
+                archive.writestr(zipfile.ZipInfo(name, (2026, 10, 27, 1, 2, 4)), content)
+        with zipfile.ZipFile(files["sqlite.zip"], "w") as archive:
+            archive.writestr("sqlite3.dll", b"new sqlite")
+        self.served = {f"https://example.invalid/{name}": content.getvalue() for name, content in files.items()}
+        digest = {url.rsplit("/", 1)[1]: hashlib.sha256(content).hexdigest() for url, content in self.served.items()}
+        return {"python": {"embedded_windows": {
+            "url": "https://example.invalid/python.zip", "sha256": digest["python.zip"], "cache": "python-build/v1/python.zip", "replaced": [
+                {"name": "OpenSSL", "version": "3.5.10", "files": {"DLLs/libcrypto-3.dll": {
+                    "url": "https://example.invalid/crypto.dll", "sha256": digest["crypto.dll"]}}},
+                {"name": "SQLite", "version": "3.55.0", "files": {"DLLs/sqlite3.dll": {
+                    "url": "https://example.invalid/sqlite.zip", "archive_sha256": digest["sqlite.zip"], "member": "sqlite3.dll",
+                    "sha256": hashlib.sha256(b"new sqlite").hexdigest()}}}]}}}
+
+    def serve(self):
+        def urlopen(request, timeout=None):
+            return contextlib.closing(io.BytesIO(self.served[request.full_url]))
+        return mock.patch.object(toolchain.urllib.request, "urlopen", urlopen)
+
+    def test_the_embedded_python_gets_the_libraries_of_the_lock_and_nothing_else(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lock = self.python_lock(Path(temp))
+            with self.serve():
+                made = toolchain.prepare_python(lock, cache=Path(temp) / "cache")
+                self.assertEqual(made, Path(temp) / "cache" / "python-build" / "v1" / "python.zip")
+                first = made.read_bytes()
+                with zipfile.ZipFile(made) as archive, zipfile.ZipFile(io.BytesIO(self.served["https://example.invalid/python.zip"])) as given:
+                    self.assertEqual([(i.filename, i.date_time) for i in archive.infolist()], [(i.filename, i.date_time) for i in given.infolist()])
+                    self.assertEqual({name: archive.read(name) for name in archive.namelist()},
+                                     {**{name: given.read(name) for name in given.namelist()},
+                                      "DLLs/libcrypto-3.dll": b"new crypto", "DLLs/sqlite3.dll": b"new sqlite"})
+                made.write_bytes(b"what an unchecked download left there")
+                self.assertEqual(toolchain.prepare_python(lock, cache=Path(temp) / "cache").read_bytes(), first, "twice the same bytes")
+                self.assertEqual([path.name for path in made.parent.iterdir()], ["python.zip"])
+
+    def test_a_library_that_is_not_the_one_of_the_lock_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lock = self.python_lock(Path(temp))
+            replaced = lock["python"]["embedded_windows"]["replaced"]
+            for spoil in (lambda: self.served.update({"https://example.invalid/crypto.dll": b"another"}),
+                          lambda: replaced[1]["files"]["DLLs/sqlite3.dll"].update(sha256="0" * 64),
+                          lambda: replaced[0]["files"].update({"DLLs/not-there.dll": replaced[0]["files"]["DLLs/libcrypto-3.dll"]})):
+                before, files = dict(self.served), json.dumps(lock)
+                spoil()
+                with self.serve(), self.assertRaises(SystemExit):
+                    toolchain.prepare_python(lock, cache=Path(temp) / "cache")
+                self.assertEqual([path for path in (Path(temp) / "cache").rglob("*") if path.is_file()], [])
+                self.served, lock = before, json.loads(files)
+                replaced = lock["python"]["embedded_windows"]["replaced"]
+
+    def test_a_program_with_other_libraries_deviates_from_the_lock(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lock, bundle = self.python_lock(Path(temp)), Path(temp) / "bundle"
+            (bundle / "DLLs").mkdir(parents=True)
+            (bundle / "DLLs" / "libcrypto-3.dll").write_bytes(b"new crypto")
+            (bundle / "DLLs" / "sqlite3.dll").write_bytes(b"old sqlite")
+            found = toolchain.other_libraries(bundle, lock)
+            self.assertEqual(len(found), 1)
+            self.assertIn("DLLs/sqlite3.dll", found[0])
+            self.assertIn("SQLite 3.55.0", found[0])
+            (bundle / "DLLs" / "sqlite3.dll").write_bytes(b"new sqlite")
+            self.assertEqual(toolchain.other_libraries(bundle, lock), [])
+
+    def test_what_the_program_has_loaded_is_compared_with_the_lock(self):
+        with tempfile.TemporaryDirectory() as temp:
+            lock, told = self.python_lock(Path(temp)), {"openssl": "OpenSSL 3.5.10 1 Dec 2026", "sqlite": "3.55.0"}
+            self.assertEqual(toolchain.other_versions(told, lock), [])
+            for key, value in (("openssl", "OpenSSL 3.0.16 11 Feb 2025"), ("sqlite", "3.49.1"), ("sqlite", None)):
+                self.assertEqual(len(toolchain.other_versions({**told, key: value}, lock)), 1, (key, value))
 
     def test_an_existing_sdk_must_be_the_locked_revision(self):
         with tempfile.TemporaryDirectory() as temp:

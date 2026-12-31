@@ -23,6 +23,10 @@ D56B: the step ``questionnaire_file`` makes the page for participants in three
 languages, seals an invented response and takes it. Its hash covers the pages,
 so a packaged program without the parts of the page, or with other line
 endings in them, does not compare equal to the source checkout.
+
+D64: the step ``secure_connection`` lets two ends speak TLS in memory, and
+``libraries`` names the OpenSSL and the SQLite that this Python has loaded: in
+the package for Windows they are replaced by current ones.
 """
 
 from __future__ import annotations
@@ -201,6 +205,7 @@ def run_selftest(output: Path) -> int:
         # Stage 37.3: FTS5 in this runtime's SQLite and an offline library search.
         result["library"], result["steps"]["research_library"] = _library(result["errors"])
         result["steps"]["questionnaire_file"] = _questionnaire_file(result["errors"])
+        result["libraries"], result["steps"]["secure_connection"] = _libraries(result["errors"])
         result["ok"] = not result["errors"]
     except Exception as error:  # report everything; this is a diagnostic
         result["errors"].append(f"{type(error).__name__}: {error}")
@@ -415,6 +420,92 @@ def _questionnaire_file(errors: list[str]) -> dict:
         errors.append(f"questionnaire file: {type(error).__name__}: {error}")
         return {"ok": False, "seconds": round(time.monotonic() - started, 3),
                 "error": f"{type(error).__name__}: {error}"}
+
+
+def _certificates(folder: Path, name: str) -> tuple[Path, Path]:
+    """An authority made for this moment, and a server's certificate by it."""
+    from datetime import datetime, timedelta, timezone
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    now, made = datetime.now(timezone.utc), []
+    keys = [ec.generate_private_key(ec.SECP256R1()) for _ in range(2)]
+    names = [x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, text)]) for text in ("Self-test authority", name)]
+    for key, subject, authority in zip(keys, names, (True, False)):
+        certificate = (
+            x509.CertificateBuilder().subject_name(subject).issuer_name(names[0]).public_key(key.public_key())
+            .serial_number(x509.random_serial_number())
+            .not_valid_before(now - timedelta(days=1)).not_valid_after(now + timedelta(days=1))
+            .add_extension(x509.BasicConstraints(ca=authority, path_length=None), critical=True)
+            .add_extension(x509.SubjectKeyIdentifier.from_public_key(key.public_key()), critical=False)
+            .add_extension(x509.AuthorityKeyIdentifier.from_issuer_public_key(keys[0].public_key()), critical=False))
+        if not authority:
+            certificate = certificate.add_extension(x509.SubjectAlternativeName([x509.DNSName(name)]), critical=False)
+        made.append(certificate.sign(keys[0], hashes.SHA256()).public_bytes(serialization.Encoding.PEM))
+    (folder / "authority.pem").write_bytes(made[0])
+    (folder / "server.pem").write_bytes(made[1] + keys[1].private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return folder / "authority.pem", folder / "server.pem"
+
+
+def _speak(server_file: Path, name: str, trusted: Path | None) -> str:
+    """A question and an answer over TLS between two ends in memory; the
+    version they agreed on. The asking end checks as the program does."""
+    import ssl
+
+    asking = ssl.create_default_context(cafile=str(trusted) if trusted else None)
+    answering = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    answering.load_cert_chain(server_file)
+    there, back = ssl.MemoryBIO(), ssl.MemoryBIO()
+    client = asking.wrap_bio(back, there, server_hostname=name)
+    server = answering.wrap_bio(there, back, server_side=True)
+    waiting = [client, server]
+    for _ in range(12):
+        for end in list(waiting):
+            try:
+                end.do_handshake()
+                waiting.remove(end)
+            except ssl.SSLWantReadError:
+                pass
+    if waiting:
+        raise ssl.SSLError("the two ends did not come to an agreement")
+    client.write(b"question")
+    if server.read() != b"question":
+        raise ssl.SSLError("the question changed on its way")
+    server.write(b"answer")
+    if client.read() != b"answer":
+        raise ssl.SSLError("the answer changed on its way")
+    return client.version() or ""
+
+
+def _libraries(errors: list[str]) -> tuple[dict, dict]:
+    """The two libraries of this Python that read what comes from elsewhere,
+    and whether a secure connection works with them: with a certificate that is
+    right, and not with one of an unknown authority or for another name."""
+    import sqlite3
+    import ssl
+
+    started = time.monotonic()
+    told = {"openssl": ssl.OPENSSL_VERSION, "sqlite": sqlite3.sqlite_version}
+    before = len(errors)
+    try:
+        with TemporaryDirectory(prefix="sra-selftest-tls-") as folder:
+            authority, server = _certificates(Path(folder), "right.invalid")
+            told["tls"] = _speak(server, "right.invalid", authority)
+            for what, name, trusted in (("an unknown authority", "right.invalid", None),
+                                        ("a certificate for another name", "other.invalid", authority)):
+                try:
+                    _speak(server, name, trusted)
+                    errors.append(f"secure connection: {what} was accepted")
+                except ssl.SSLCertVerificationError:
+                    pass
+    except Exception as error:
+        errors.append(f"secure connection: {type(error).__name__}: {error}")
+    return told, {"ok": len(errors) == before, "seconds": round(time.monotonic() - started, 3),
+                  "report_sha256": _digest(json.dumps([told.get("tls"), errors[before:]]))}
 
 
 def maybe_run_from_environment() -> None:

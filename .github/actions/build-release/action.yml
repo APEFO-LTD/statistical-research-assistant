@@ -80,6 +80,12 @@ runs:
         "PUBLISHER=$($leaf.Subject)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
         "THUMBPRINT=$($leaf.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
         "Signing as $($leaf.Subject)"
+    # Asked on the day itself: a weakness may be known since yesterday.
+    - name: No known weakness in a part of the program (or a written reason)
+      shell: pwsh
+      run: |
+        python tools/known_weaknesses.py
+        if ($LASTEXITCODE -ne 0) { throw "a part of the program has a known weakness: see the lines above and packaging/known_weaknesses.json" }
     - name: Cache pinned OCR packages
       uses: actions/cache@v4
       with:

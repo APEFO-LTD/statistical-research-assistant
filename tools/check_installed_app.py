@@ -18,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
@@ -33,6 +34,27 @@ import app_identity  # noqa: E402
 EXE = "StatisticalResearchAssistant.exe"
 UNINSTALL_KEY = (r"Software\Microsoft\Windows\CurrentVersion\Uninstall"
                  "\\" + app_identity.INSTALLER_APP_ID + "_is1")
+
+
+# What says under which licence each part of the program stands (licenses/README.txt).
+NOTICES = ("app/LICENSE", "app/licenses/README.txt", "app/bundled_ocr/windows-x64/THIRD_PARTY_NOTICES.txt",
+           "data/flutter_assets/NOTICES.Z")
+LICENCE_TEXT = re.compile(r"(?i)licen[cs]e|copying|notice")
+
+
+def without_licence(folder: Path) -> list[str]:
+    """Parts of an installed program that came without the text of their licence."""
+    missing = [name for name in NOTICES if not (folder / name).is_file()]
+    readme = folder / NOTICES[1]
+    named = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+    missing += [f"app/licenses/{name}" for name in sorted(set(re.findall(r"app\\licenses\\([\w.-]+\.txt)", named)))
+                if not (folder / "app" / "licenses" / name).is_file()]
+    for info in sorted((folder / "site-packages").glob("*.dist-info")):
+        name, _, version = info.name.removesuffix(".dist-info").rpartition("-")
+        if f"{name} {version}".lower() not in named.lower() and not any(
+                LICENCE_TEXT.search(one.relative_to(info).as_posix()) for one in info.rglob("*") if one.is_file()):
+            missing.append(f"site-packages/{info.name}")
+    return missing
 
 
 def program_folder() -> Path:
@@ -168,6 +190,9 @@ def cmd_verify(args) -> dict:
     duplicates = registrations_named(app_identity.NAME)
     if len(duplicates) != 1:
         fail(f"{len(duplicates)} installations are registered: {duplicates}")
+    missing = without_licence(folder)
+    if missing:
+        fail(f"these parts came without the text of their licence: {missing}")
     size = sum(p.stat().st_size for p in folder.rglob("*") if p.is_file())
     return {"program_folder": str(folder), "version": info.version, "channel": info.channel,
             "shortcut": str(link), "publisher": entry.get("Publisher"),

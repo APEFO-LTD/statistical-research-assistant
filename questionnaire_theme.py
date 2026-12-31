@@ -232,11 +232,12 @@ def _picture_part(place: str, given) -> dict | None:
 
 
 def _kind(raw: bytes) -> str | None:
-    """PNG, JPEG or WEBP by what it is, not by what it is called."""
+    """PNG, JPEG or WEBP by what it is, not by what it is called. The file may
+    come from somebody else: no other reader of Pillow gets to see it."""
     from PIL import Image
 
     try:
-        with Image.open(io.BytesIO(raw)) as image:
+        with Image.open(io.BytesIO(raw), formats=tuple(PICTURE_KINDS)) as image:
             return image.format if image.format in PICTURE_KINDS and image.width * image.height <= 40_000_000 else None
     except Exception:  # noqa: BLE001 - whatever a broken picture raises
         return None
@@ -251,7 +252,7 @@ def picture(raw: bytes, place: str) -> str:
     if len(raw) > 30_000_000 or _kind(raw) is None:
         raise ThemeError("picture")
     try:
-        with Image.open(io.BytesIO(raw)) as opened:
+        with Image.open(io.BytesIO(raw), formats=tuple(PICTURE_KINDS)) as opened:
             image = ImageOps.exif_transpose(opened)
             clear = "A" in image.getbands() or "transparency" in image.info
             image = image.convert("RGBA" if clear else "RGB")

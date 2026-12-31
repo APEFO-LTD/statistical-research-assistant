@@ -39,6 +39,14 @@ runs:
       run: |
         python tools/build_toolchain.py template --out "$env:RUNNER_TEMP\flet-build-template" --github-output
         if ($LASTEXITCODE -ne 0) { throw "the flet build template of the lock could not be prepared" }
+    # serious_python downloads the archive of the embedded Python without a
+    # check, unless it lies in the cache. It lies there now: checked by SHA-256,
+    # with the current OpenSSL and SQLite in place of those of February 2025.
+    - name: The Python of the program, with the OpenSSL and SQLite of the lock
+      shell: pwsh
+      run: |
+        python tools/build_toolchain.py python --github-env
+        if ($LASTEXITCODE -ne 0) { throw "the Python of the lock could not be prepared" }
     - name: Python versions of the lock for flet build (no download)
       shell: pwsh
       run: |

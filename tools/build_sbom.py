@@ -132,6 +132,13 @@ def toolchain_components(lock: dict) -> list[dict]:
          "licenses": [{"expression": "Apache-2.0"}],
          "externalReferences": [{"type": "distribution", "url": template["url"],
                                  "hashes": [{"alg": "SHA-256", "content": template["sha256"]}]}]},
+        *({"type": "library", "bom-ref": f"pkg:generic/{one['name'].lower()}@{one['version']}#embedded-python",
+           "name": f"{one['name']} (of the embedded Python)", "version": one["version"],
+           "licenses": [{"expression": one["licence"]}], "description": one["source"],
+           "externalReferences": [{"type": "distribution", "url": file["url"],
+                                   "hashes": [{"alg": "SHA-256", "content": file.get("archive_sha256", file["sha256"])}]}
+                                  for file in one["files"].values()]}
+          for one in python["embedded_windows"]["replaced"]),
     ]
 
 

@@ -234,9 +234,13 @@ class AnalysisSelftestTests(unittest.TestCase):
         for step in ("descriptive", "explore", "alpha", "omega", "omega_bootstrap", "factor",
                      "correlation_matrix", "correlation", "regression", "groups_mannwhitney",
                      "groups_welch", "paired", "repeated", "chi_square", "omnibus", "posthoc",
-                     "logistic", "ancova", "questionnaire_file"):
+                     "logistic", "ancova", "questionnaire_file", "secure_connection"):
             self.assertTrue(steps[step]["ok"], step)
             self.assertEqual(len(steps[step]["report_sha256"]), 64)
+        import sqlite3
+        import ssl
+
+        self.assertEqual(result["libraries"], {"openssl": ssl.OPENSSL_VERSION, "sqlite": sqlite3.sqlite_version, "tls": "TLSv1.3"})
         self.assertGreater(result["exports"]["docx_bytes"], 1000)
         self.assertEqual(result["exports"]["survey_rows"], 1)
         self.assertEqual(analysis_selftest.compare(result, result), [])
@@ -244,6 +248,23 @@ class AnalysisSelftestTests(unittest.TestCase):
         changed["steps"]["ancova"]["report_sha256"] = "0" * 64
         self.assertEqual(analysis_selftest.compare(result, changed),
                          ["ancova: report differs from the source checkout"])
+
+    def test_a_connection_that_trusts_anybody_is_noticed(self):
+        """The libraries of the embedded Python are replaced (docs D64): what
+        has to be refused is refused with them too."""
+        import ssl
+        from unittest import mock
+
+        import analysis_selftest
+
+        errors: list[str] = []
+        told, step = analysis_selftest._libraries(errors)
+        self.assertEqual((step["ok"], errors, told["tls"]), (True, [], "TLSv1.3"))
+        self.assertEqual(step["report_sha256"], analysis_selftest._libraries([])[1]["report_sha256"])
+        with mock.patch.object(ssl, "create_default_context", lambda **_: ssl._create_unverified_context()):
+            self.assertFalse(analysis_selftest._libraries(errors)[1]["ok"])
+        self.assertEqual(len(errors), 2)                  # an unknown certificate, and one for another name
+        self.assertTrue(all(one.startswith("secure connection") for one in errors))
 
     def test_a_package_without_the_parts_of_the_page_is_noticed(self):
         """The page for participants is made of files that are no code (D56B)."""

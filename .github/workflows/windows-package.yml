@@ -295,6 +295,8 @@ jobs:
           if (-not $json.ok) { throw "Packaged analysis self-test failed: $($json.errors -join '; ')" }
           & $python analysis_selftest.py --compare diagnostics/source-analysis-selftest.json diagnostics/packaged-analysis-selftest.json
           if ($LASTEXITCODE -ne 0) { throw "Packaged reports differ from the source checkout" }
+          & $python tools/build_toolchain.py loaded diagnostics/packaged-analysis-selftest.json
+          if ($LASTEXITCODE -ne 0) { throw "The program runs with another OpenSSL or SQLite than the lock says" }
 
       - name: Measure package composition and size budget
         shell: pwsh

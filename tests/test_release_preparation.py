@@ -1,12 +1,14 @@
 """What a first public preview needs and nobody may forget (docs/INTEGRATION_PLAN.md):
 updates come from the repository where releases are published, the sources of
-the libraries under the GPL and the LGPL go with the program, the page of a
+the libraries under the GPL and the LGPL go with the program, every part of it
+comes with the text of its licence, the page of a
 release says what is experimental and that nothing is independently validated,
 a rehearsal cannot publish anything, and a draft waits for every check of its
 own commit."""
 
 from __future__ import annotations
 
+import contextlib
 import io
 import json
 from pathlib import Path
@@ -23,6 +25,8 @@ for _path in (ROOT, ROOT / "tools"):
         sys.path.insert(0, str(_path))
 
 import app_identity  # noqa: E402
+import check_installed_app  # noqa: E402
+import known_weaknesses  # noqa: E402
 import ocr_sources  # noqa: E402
 import product_facts  # noqa: E402
 import release_checks  # noqa: E402
@@ -68,6 +72,116 @@ class SourceTests(unittest.TestCase):
             with zipfile.ZipFile(made) as archive:
                 self.assertEqual(sorted(archive.namelist()), ["README.txt", "a-1.src.tar.zst"])
                 self.assertIn("a-1.src.tar.zst", archive.read("README.txt").decode())
+
+
+class NoticeTests(unittest.TestCase):
+    """Whoever gets the program gets the licence of every part of it."""
+
+    TEXT = (ROOT / "licenses" / "README.txt").read_text(encoding="utf-8")
+
+    def test_a_package_brings_its_licence_or_is_named_here(self):
+        from importlib import metadata
+
+        without, seen = [], 0
+        for name, version in re.findall(r"(?m)^([\w.-]+)==([\w.]+)", (ROOT / "requirements.txt").read_text(encoding="utf-8")):
+            try:
+                files = [Path(str(one)) for one in metadata.distribution(name).files or []]
+            except metadata.PackageNotFoundError:
+                continue                                    # for another system
+            seen += 1
+            if not any(check_installed_app.LICENCE_TEXT.search(one.as_posix().split(".dist-info/")[1])
+                       for one in files if ".dist-info/" in one.as_posix()):
+                without.append(f"{name} {version}")
+        self.assertGreater(seen, 30)
+        self.assertEqual([one for one in without if one.lower() not in self.TEXT.lower()], [])
+
+    def test_the_notices_are_those_of_the_versions_in_the_lock(self):
+        lock = json.loads((ROOT / "packaging" / "build_toolchain.lock.json").read_text(encoding="utf-8"))
+        self.assertIn(f"Python {lock['python']['embedded']}", self.TEXT)
+        self.assertIn(f"Flet {lock['flet']['version']}", self.TEXT)
+        there = {one.name for one in (ROOT / "licenses").iterdir()} - {"README.txt"}
+        self.assertEqual(set(re.findall(r"app\\licenses\\([\w.-]+\.txt)", self.TEXT)), there)
+        self.assertIn("Python Software Foundation", (ROOT / "licenses" / "Python.txt").read_text(encoding="utf-8"))
+        self.assertIn("Apache License", (ROOT / "licenses" / "Apache-2.0.txt").read_text(encoding="utf-8"))
+        self.assertIn(app_identity.RELEASES_URL, self.TEXT)
+        self.assertNotIn("licenses", re.search(r"(?s)\nexclude = \[(.*?)\]", (ROOT / "pyproject.toml").read_text(encoding="utf-8"))[1])
+
+    def test_an_installation_without_one_of_them_is_refused(self):
+        with TemporaryDirectory() as folder:
+            place = Path(folder)
+            self.assertIn("app/licenses/README.txt", check_installed_app.without_licence(place))
+            for name in check_installed_app.NOTICES:
+                (place / name).parent.mkdir(parents=True, exist_ok=True)
+                (place / name).write_text("text", encoding="utf-8")
+            for one in (ROOT / "licenses").iterdir():
+                (place / "app" / "licenses" / one.name).write_bytes(one.read_bytes())
+            for package, brings in (("numpy-9.9.dist-info", "licenses/LICENSE.txt"), ("flet-1.1.2.dist-info", "METADATA")):
+                (place / "site-packages" / package / brings).parent.mkdir(parents=True)
+                (place / "site-packages" / package / brings).write_text("text", encoding="utf-8")
+            self.assertEqual(check_installed_app.without_licence(place), [])
+            (place / "site-packages" / "forgotten-2.0.dist-info").mkdir()
+            (place / "app" / "licenses" / "Python.txt").unlink()
+            self.assertEqual(check_installed_app.without_licence(place), ["app/licenses/Python.txt", "site-packages/forgotten-2.0.dist-info"])
+
+
+class WeaknessTests(unittest.TestCase):
+    """The first release would have brought Pillow 12.3.0 with more than forty
+    known weaknesses, and nobody would have been told (2026-12-31)."""
+
+    OPENSSL = "<table>" + "".join(f"""<tr><td>CVE-2026-{1000 + n}</td></tr><tr><td>Severity</td><td>{how}</td></tr>
+        <tr><td>Affected</td><td><ul><li>from 3.5.0 before {end}</li><li>from 3.0.0 before 3.0.99</li></ul></td></tr>"""
+                                  for n, (how, end) in enumerate([("High", "3.5.3")] * 16 + [("High", "3.5.12"), ("Low", "3.5.12")])) + "</table>"
+    SQLITE = "<table>" + "".join(f"<tr><td><a>CVE-2026-{2000 + n}</a> CVE-2026-{3000 + n}<td>{end} (2026-01-01)<td>A word</tr>"
+                                 for n, end in enumerate(["3.50.2"] * 15 + ["3.99.0"])) + "</table>"
+
+    def ask(self, url, body=None):
+        if url == known_weaknesses.OSV:
+            self.asked = json.loads(body)["queries"]
+            return json.dumps({"results": [{"vulns": [{"id": "GHSA-x"}, {"id": "PYSEC-x"}]} if one["package"]["name"] == "pillow" else {}
+                                           for one in self.asked]}).encode()
+        if url.startswith("https://api.osv.dev/v1/vulns/"):
+            return json.dumps({"aliases": ["CVE-2026-9", *({"GHSA-x", "PYSEC-x"} - {url.rsplit("/", 1)[1]})], "summary": "A word"}).encode()
+        return {known_weaknesses.PAGES["OpenSSL"]: self.OPENSSL, known_weaknesses.PAGES["SQLite"]: self.SQLITE}[url].encode()
+
+    def run_with(self, accepted: list[str]) -> tuple[int, str]:
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "accepted.json"
+            path.write_text(json.dumps({"accepted": [{"id": one, "reason": "A reason."} for one in accepted]}), encoding="utf-8")
+            told = io.StringIO()
+            with mock.patch.object(known_weaknesses, "ACCEPTED", path), mock.patch.object(known_weaknesses, "fetch", self.ask), \
+                    mock.patch.object(known_weaknesses.weaknesses, "__defaults__", (self.ask,)), contextlib.redirect_stdout(told):
+                return known_weaknesses.main(), told.getvalue()
+
+    def test_every_part_is_asked_about_and_an_open_weakness_stops_a_release(self):
+        code, told = self.run_with([])
+        self.assertEqual(code, 1)
+        self.assertEqual(told.count("::error::"), 3, told)        # Pillow once, OpenSSL once, SQLite once with two names
+        for said in ("CVE-2026-9", "CVE-2026-1016", "CVE-2026-2015", "low: OpenSSL"):
+            self.assertIn(said, told)
+        self.assertNotIn("CVE-2026-1001", told, "repaired long ago")
+        locked = {one["package"]["name"]: one["version"] for one in self.asked}
+        self.assertGreater(len(locked), 35)
+        self.assertTrue(all(set(one) == {"package", "version"} for one in self.asked), "names and versions, nothing else")
+
+    def test_a_reason_lets_it_pass_and_an_old_reason_is_named(self):
+        code, told = self.run_with(["CVE-2026-9", "CVE-2026-1016", "CVE-2026-2015", "CVE-2020-1111"])
+        self.assertEqual(code, 0, told)
+        self.assertIn("::warning::CVE-2020-1111", told)
+
+    def test_a_list_that_looks_different_stops_everything(self):
+        self.SQLITE = "<p>We have a new page.</p>"
+        with self.assertRaises(SystemExit) as caught:
+            self.run_with([])
+        self.assertIn("looks different", str(caught.exception))
+
+    def test_what_is_accepted_has_a_reason_that_holds(self):
+        for one in json.loads(known_weaknesses.ACCEPTED.read_text(encoding="utf-8"))["accepted"]:
+            self.assertGreater(len(one["reason"]), 40)
+        self.assertEqual([path.name for path in ROOT.glob("*.py") if "ImageMath" in path.read_text(encoding="utf-8")], [])
+
+    def test_it_is_asked_before_anything_is_built(self):
+        text = (ROOT / ".github" / "actions" / "build-release" / "action.yml").read_text(encoding="utf-8")
+        self.assertLess(text.index("tools/known_weaknesses.py"), text.index("flet build windows"))
 
 
 class PageTests(unittest.TestCase):

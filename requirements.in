@@ -17,12 +17,16 @@ matplotlib>=3.9,<4
 scipy>=1.16,<2
 statsmodels>=0.14,<1
 python-docx>=1.1,<2
-Pillow>=10,<13
+# 13.0.0 repairs more than forty known weaknesses, five of them critical, among
+# them two in reading a JPEG. A theme from somebody else brings pictures (D64).
+Pillow>=13,<14
 # 7.2.0 is the first release without CVE-2026-150312: a small PDF made for it
 # took gigabytes of memory. Text and spaces read differently since 7.0, so a
 # new major version is a decision with its own check of the import.
 pypdf>=7.2,<8
-pypdfium2>=4.30,<6
+# Draws the pages of PDFs that come from elsewhere. PDFium is repaired all the
+# time, so a release takes the newest (D64).
+pypdfium2>=5.16.1,<6
 # Verifies the Ed25519 signature of update manifests (Stage 35, #45); pypdf 7
 # opens encrypted PDFs with it and needs 43 or later.
 cryptography>=43,<60

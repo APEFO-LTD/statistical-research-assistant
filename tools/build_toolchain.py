@@ -8,6 +8,14 @@
         The flet build template of the lock, checked by SHA-256, plus the
         locked Dart packages (packaging/flutter/pubspec.lock) once that file
         exists. Pass the printed folder to `flet build --template`.
+    python tools/build_toolchain.py python [--github-env]
+        The Python that goes into the program: the archive of the lock, checked
+        by SHA-256, with the OpenSSL and the SQLite of the lock in place of the
+        older ones in it. It is laid into the cache where `flet build windows`
+        looks first; on its own, that downloads the archive without any check.
+    python tools/build_toolchain.py loaded RESULT.json
+        Whether the packaged program has loaded these two: the versions in the
+        result of its self-test against the lock.
     python tools/build_toolchain.py iscc
         The Inno Setup compiler of the lock; installs that version with
         Chocolatey when the runner has another one.
@@ -292,6 +300,64 @@ def prepare_template(lock: dict, out: Path, *, archive: Path | None = None) -> P
     return root
 
 
+# --- The Python inside the program ---------------------------------------------
+
+def embedded_files(lock: dict) -> list[tuple[dict, str, dict]]:
+    """(library, path in the program, its source) for each file that is replaced."""
+    return [(library, name, file) for library in lock["python"]["embedded_windows"]["replaced"]
+            for name, file in library["files"].items()]
+
+
+def prepare_python(lock: dict, *, cache: Path | None = None) -> Path:
+    """The archive of the lock with its replaced libraries, where `flet build` looks first."""
+    entry = lock["python"]["embedded_windows"]
+    root = cache or Path(os.environ.get("FLET_CACHE_DIR") or Path.home() / ".flet" / "cache")
+    with tempfile.TemporaryDirectory(prefix="sra-python-") as temp:
+        given = download(entry["url"], Path(temp) / "given.zip", entry["sha256"])
+        replaced: dict[str, bytes] = {}
+        for library, name, file in embedded_files(lock):
+            got = download(file["url"], Path(temp) / "library", file.get("archive_sha256", file["sha256"]))
+            if "member" in file:
+                with zipfile.ZipFile(got) as archive:
+                    replaced[name] = archive.read(file["member"])
+            else:
+                replaced[name] = got.read_bytes()
+            if hashlib.sha256(replaced[name]).hexdigest() != file["sha256"]:
+                raise SystemExit(f"{name} of {library['name']} is not the file of the lock")
+        made = Path(temp) / "made.zip"
+        with zipfile.ZipFile(given) as old, zipfile.ZipFile(made, "w") as new:
+            absent = sorted(set(replaced) - set(old.namelist()))
+            if absent:
+                raise SystemExit(f"The archive has no {', '.join(absent)} to replace")
+            for info in old.infolist():
+                new.writestr(info, replaced.get(info.filename, old.read(info)))
+        dest = root / entry["cache"]
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(made, dest)
+    return dest
+
+
+def other_libraries(bundle: Path, lock: dict) -> list[str]:
+    """Files of a built program that are not those of the lock."""
+    found = []
+    for library, name, file in embedded_files(lock):
+        path = bundle / name
+        if not path.is_file() or sha256_file(path) != file["sha256"]:
+            found.append(f"{name} is not that of {library['name']} {library['version']}"
+                         + ("" if path.is_file() else ": it is missing"))
+    return found
+
+
+def other_versions(told: dict, lock: dict) -> list[str]:
+    """What the running program says about its libraries against the lock."""
+    found = []
+    for library in lock["python"]["embedded_windows"]["replaced"]:
+        says = str(told.get(library["name"].lower()))
+        if library["version"] not in says.split():
+            found.append(f"the program runs with {library['name']} {says}, the lock says {library['version']}")
+    return found
+
+
 # --- Inno Setup ----------------------------------------------------------------
 
 def find_iscc() -> Path | None:
@@ -553,6 +619,11 @@ def build_identity(args) -> tuple[dict, list[str]]:
                 problems.append(f"bundled packages {key}: {', '.join(bundled[key])}")
         if bundled["mismatched"]:
             problems.append(f"bundled packages differ from requirements.txt: {bundled['mismatched']}")
+        if on_windows:
+            others = other_libraries(bundle, lock)
+            identity["embedded_libraries"] = {library["name"]: library["version"] for library in
+                                              lock["python"]["embedded_windows"]["replaced"]} if not others else others
+            problems += others
     if args.iscc:
         iscc = find_iscc()
         version, seen = iscc_version(iscc) if iscc else (None, {})
@@ -845,6 +916,10 @@ def main(argv=None) -> int:
     template.add_argument("--out", type=Path, required=True)
     template.add_argument("--archive", type=Path)
     template.add_argument("--github-output", action="store_true")
+    python = commands.add_parser("python")
+    python.add_argument("--github-env", action="store_true")
+    loaded = commands.add_parser("loaded")
+    loaded.add_argument("result", type=Path)
     commands.add_parser("iscc")
     identity = commands.add_parser("identity")
     identity.add_argument("--bundle")
@@ -873,6 +948,21 @@ def main(argv=None) -> int:
             _github_file("GITHUB_OUTPUT", f"path={root}")
             _github_file("GITHUB_ENV", f"SRA_FLET_TEMPLATE={root}")
             _github_file("GITHUB_ENV", f"SRA_FLET_TEMPLATE_IDENTITY={args.out / 'template-identity.json'}")
+    elif args.command == "python":
+        made = prepare_python(lock)
+        for library in lock["python"]["embedded_windows"]["replaced"]:
+            print(f"{library['name']} {library['version']} instead of {library['instead_of']}")
+        print(made)
+        if args.github_env:
+            cache = made.parents[len(Path(lock["python"]["embedded_windows"]["cache"]).parts) - 1]
+            _github_file("GITHUB_ENV", f"FLET_CACHE_DIR={cache}")
+    elif args.command == "loaded":
+        told = json.loads(args.result.read_text(encoding="utf-8")).get("libraries") or {}
+        print(json.dumps(told))
+        found = other_versions(told, lock)
+        for one in found:
+            print(f"DEVIATION: {one}")
+        return 1 if found else 0
     elif args.command == "iscc":
         print(json.dumps(prepare_iscc(lock)))
     elif args.command == "identity":

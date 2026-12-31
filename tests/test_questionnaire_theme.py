@@ -186,6 +186,30 @@ class PictureTests(unittest.TestCase):
             with self.assertRaises(qt.ThemeError):
                 qt.picture(raw, "logo")
 
+    def test_no_other_reader_of_pictures_sees_the_file(self):
+        """Pillow knows some forty formats. A theme from somebody else has only
+        three to choose from, so a fault in reading the others is no way in."""
+        from PIL import Image
+
+        asked = []
+
+        def reader(stream, name=None):
+            asked.append(name)
+            raise SyntaxError("not mine")
+
+        before = list(Image.ID)
+        Image.register_open("TRAP", reader, lambda prefix: True)
+        Image.ID.insert(0, Image.ID.pop(Image.ID.index("TRAP")))
+        try:
+            for raw in (b"TRAP" * 40, b"II*\0" + b"\0" * 60):
+                with self.assertRaises(qt.ThemeError):
+                    qt.picture(raw, "logo")
+            self.assertRegex(qt.picture(drawn(), "logo"), r"^data:image/(png|webp);base64,")
+        finally:
+            Image.ID[:] = before
+            Image.OPEN.pop("TRAP", None)
+        self.assertEqual(asked, [])
+
     def test_a_logo_says_what_it_shows(self):
         theme, image = qt.built_in(), qt.picture(drawn(), "logo")
         theme["logo"] = {"image": image, "says": "", "allowed_by": ""}
