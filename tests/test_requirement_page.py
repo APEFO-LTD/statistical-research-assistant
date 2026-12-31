@@ -593,6 +593,25 @@ class ReportTests(PageCase):
             self.assertEqual(texts_of(ws.saved[-1]), texts_of(path))
             self.assertEqual(path.read_bytes(), before, "the exported file itself was never touched")
 
+    def test_every_exported_report_can_be_made_again(self):
+        """Not only the ten latest: the page says how many more there are."""
+        with TemporaryDirectory() as folder:
+            ws = self.applied(Path(folder))
+            ws.click("req-apply")
+            session, project = ws.app.session, ws.app.projects.project
+            session.update_report(title="The first one")
+            asyncio.run(ws.app.pages["reports"]._export_docx())
+            first, = project.report_exports()
+            for number in range(24):
+                project.record_report_export(first["runs"], "docx", {**first["settings"], "title": f"Later {number}"})
+            self.page(ws).open_profile(self.page(ws).profile.id, "report")
+            ws.expand("req-section-exports")
+            self.assertEqual(len(ws.find_all("req-export-")), 10)
+            self.assertIn("(15)", str(ws.find("req-exports-rest").content))
+            ws.click("req-exports-rest")
+            ws.click("req-export-24")
+            self.assertEqual(session.report.title, "The first one")
+
 
 def texts_of(path) -> list[str]:
     """The words and numbers of a Word file without the time it was made."""

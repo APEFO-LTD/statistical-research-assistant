@@ -255,7 +255,7 @@ class ReportView:
 
     # ------------------------------------------------------ the exported reports
     def _exports(self) -> list[ft.Control]:
-        """The latest exports, each with the settings it was written with."""
+        """The exports, each with the settings it was written with."""
         ui, t, projects = self.app.ui, self.app.t, self.app.projects
         kept = [export for export in projects.project.report_exports() if export["settings"]] if projects.active else []
         if not kept:
@@ -263,7 +263,8 @@ class ReportView:
 
         def build() -> list[ft.Control]:
             rows: list[ft.Control] = [wc.readable(wc.caption(ui, t("req.exports.body")))]
-            for number, export in enumerate(kept[:10]):
+            shown, rest = wc.first_of(ui, kept, 10, key="req-exports-rest", opened=self.opened, render=self.app.render)
+            for number, export in enumerate(shown):
                 profile = export["settings"].get("profile") or {}
                 line = t("req.exports.line", date=export["at"][:16].replace("T", " "), format=export["format"].upper(),
                          results=count_text(ui.language, len(export["runs"]), "results"))
@@ -272,7 +273,7 @@ class ReportView:
                 rows.append(ft.Row([ft.Container(wc.text(ui, line), expand=True), wc.button(
                     ui, t("req.exports.again"), lambda e, x=export: self.as_exported(x), dense=True,
                     icon=ft.Icons.HISTORY, data=f"req-export-{number}")], spacing=tk.SPACE_2))
-            return [ft.Container(ft.Column(rows, spacing=tk.SPACE_2, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
+            return [ft.Container(ft.Column(rows + rest, spacing=tk.SPACE_2, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
                                  padding=ft.Padding.only(left=tk.SPACE_4, right=tk.SPACE_4, bottom=tk.SPACE_4))]
 
         return [wc.expansion(ui, wc.heading(ui, t("req.exports.title"), tk.TYPE_TITLE_S), key="req-exports",

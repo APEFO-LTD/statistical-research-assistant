@@ -365,14 +365,17 @@ class QuestionnairesPage:
 
     def _reopen(self) -> None:
         """The draft that was open last, once for each project (and once
-        without one): after a restart the work goes on where it was."""
+        without one): after a restart the work goes on where it was. Without a
+        project the last one may belong to one: then the list is shown, with it
+        on top, and no older draft stands in for it."""
         project = self._project()
         if project in self._reopened:
             return
         self._reopened.add(project)
         if self.open:
             return
-        for draft in drafts.list_drafts(self.app.survey_root)[0]:
+        found = drafts.list_drafts(self.app.survey_root)[0]
+        for draft in found if project else found[:1]:
             if draft.about.get("project", "") == project:
                 self._show(draft)
                 self.saved = True
@@ -417,10 +420,11 @@ class QuestionnairesPage:
     def _drafts_card(self, expand) -> ft.Control:
         ui = self.app.ui
         found, unread = drafts.list_drafts(self.app.survey_root)
-        project = self._project()
-        found.sort(key=lambda draft: draft.about.get("project", "") != project)
+        if project := self._project():          # its own come first; without one, the last
+            found.sort(key=lambda draft: draft.about.get("project", "") != project)
         rows: list[ft.Control] = []
-        for number, draft in enumerate(found[:12]):
+        shown, rest = wc.first_of(ui, found, 12, key="q-drafts-rest", opened=self.opened, render=self.app.render)
+        for number, draft in enumerate(shown):
             facts = " · ".join(filter(None, [
                 count_text(ui.language, len(draft.questions), "questions"),
                 ui.t("q.drafts.saved", when=_when(draft.saved_at)), draft.about.get("origin", "")]))
@@ -437,8 +441,7 @@ class QuestionnairesPage:
                                lambda e, d=draft: self._ask_delete_draft(d),
                                data=f"q-draft-delete-{number}")],
                 spacing=tk.SPACE_2, vertical_alignment=ft.CrossAxisAlignment.CENTER))
-        if not rows:
-            rows.append(wc.caption(ui, ui.t("q.drafts.none")))
+        rows += rest or ([] if rows else [wc.caption(ui, ui.t("q.drafts.none"))])
         if unread:
             rows.append(wc.notice(ui, ui.t("q.drafts.unread", names=", ".join(unread)), "warning",
                                   data="q-drafts-unread"))
@@ -1858,8 +1861,9 @@ class QuestionnairesPage:
         for label, group in parts:
             if group and label:
                 rows.append(wc.section_label(ui, ui.t(label)))
-            rows += [self._survey_row(s, response_count(self.app.survey_root, s.survey_id))
-                     for s in group[:20]]
+            shown, rest = wc.first_of(ui, group, 20, opened=self.opened, render=self.app.render,
+                                      key=f"{label.replace('.', '-') or 'q-published'}-rest")
+            rows += [self._survey_row(s, response_count(self.app.survey_root, s.survey_id)) for s in shown] + rest
         return wc.card(ui, rows or [wc.caption(ui, ui.t("home.saved_none"))],
                        title=ui.t("q.saved_list"), description=ui.t("q.responses.body"),
                        padding=tk.SPACE_4, data="q-published")

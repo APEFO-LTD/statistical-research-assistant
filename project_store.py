@@ -2504,12 +2504,12 @@ class Project:
                                             "runs": [str(r) for r in run_ids],
                                             **({"settings": dict(settings)} if settings else {})})
 
-    def report_exports(self, limit: int = 20) -> list[dict]:
-        """The latest exports, newest first: ``{"at", "format", "runs",
+    def report_exports(self) -> list[dict]:
+        """The exports, newest first: ``{"at", "format", "runs",
         "settings"}``; ``settings`` is {} for one written before D54."""
         with self._db() as db:
-            rows = db.execute("SELECT at, detail FROM events WHERE kind = ? ORDER BY id DESC LIMIT ?",
-                              (self.REPORT_EXPORTED, int(limit))).fetchall()
+            rows = db.execute("SELECT at, detail FROM events WHERE kind = ? ORDER BY id DESC",
+                              (self.REPORT_EXPORTED,)).fetchall()
         found = []
         for row in rows:
             try:

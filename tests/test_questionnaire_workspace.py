@@ -164,6 +164,44 @@ class ProjectTests(Base):
         ws.type("q-title", "Now of the project")
         self.assertEqual([d.title for d in page.project_drafts()], ["Now of the project"])
 
+    def after_a_restart(self, *, last_of_the_project: bool):
+        """One questionnaire of no project, one of a project; then the program
+        starts again. A project is never opened without asking."""
+        ws, page = self.opened(title="Of no project")
+        ws.app.hub.new_title = "Fictional project"
+        ws.run(ws.app.hub.create())
+        self.project = ws.app.projects.info().id
+        page.load_draft(study(), title="Of the project")
+        if not last_of_the_project:
+            other = next(d for d in self.saved() if d.title == "Of no project")
+            drafts.save(self.root / "surveys", other)
+        ws.close()
+        ws = self.workspace()
+        self.assertFalse(ws.app.projects.active)
+        return ws, ws.app.pages["questionnaires"]
+
+    def test_after_a_restart_no_older_questionnaire_stands_in_for_the_last_one(self):
+        """Found by a journey on the installed program: without its project the
+        last questionnaire was not there, and one from weeks ago was open."""
+        ws, page = self.after_a_restart(last_of_the_project=True)
+        self.assertFalse(page.open, f"open: {page.title}")
+        self.assertTrue(ws.find("q-start"))
+        ws.click("q-draft-open-0")
+        self.assertEqual(page.title, "Of the project", "the last one is the first of the list")
+
+    def test_after_a_restart_the_last_one_of_no_project_is_open(self):
+        ws, page = self.after_a_restart(last_of_the_project=False)
+        self.assertEqual((page.open, page.title), (True, "Of no project"))
+
+    def test_with_its_project_the_last_questionnaire_is_open_again(self):
+        ws, page = self.after_a_restart(last_of_the_project=True)
+        ws.run(ws.app.hub.open(self.project))
+        ws.app.navigate("questionnaires")
+        self.assertEqual((page.open, page.title), (True, "Of the project"))
+        ws.click("q-all")
+        ws.click("q-draft-open-0")
+        self.assertEqual(page.title, "Of the project", "what belongs to the open project comes first")
+
 
 class BuildTests(Base):
     def test_a_rating_after_a_rating_has_the_same_answers(self):

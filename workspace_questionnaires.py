@@ -813,7 +813,8 @@ class ImportPage:
         if not offers:
             return []
         rows: list[ft.Control] = []
-        for number, record in enumerate(offers[:8]):
+        shown, rest = wc.first_of(ui, offers, 8, key="imp-resume-rest", opened=self.opened, render=self.app.render)
+        for number, record in enumerate(shown):
             rows.append(ft.Row([
                 wc.button(ui, self.resume_label(record), wc.handler(self.resume_review,
                                                                      record.sha256),
@@ -824,7 +825,7 @@ class ImportPage:
                           kind="quiet", icon=ft.Icons.DELETE_OUTLINE,
                           data=f"imp-resume-discard-{number}"),
             ], wrap=True, spacing=tk.SPACE_2))
-        rows.append(wc.caption(ui, ui.t("imp.resume_note")))
+        rows += [*rest, wc.caption(ui, ui.t("imp.resume_note"))]
         return [wc.card(ui, rows, title=ui.t("imp.resume_title"), padding=tk.SPACE_4,
                         data="imp-resume")]
 
@@ -1715,8 +1716,9 @@ class ImportPage:
         for name, lines in (("excluded", s.non_items), ("asides", s.asides)):
             if not lines:
                 continue
+            shown, rest = wc.first_of(ui, lines, 60, key=f"imp-{name}-rest", opened=self.opened, render=self.app.render)
             listing = [self._line_kept_out(name, k, page, line)
-                       for k, (page, line) in enumerate(lines[:60])]
+                       for k, (page, line) in enumerate(shown)] + rest
             rows.append(wc.expansion(
                 ui, wc.text(ui, ui.t(f"imp.{name}", count=len(lines)), tk.TYPE_LABEL,
                             weight=ft.FontWeight.W_600),

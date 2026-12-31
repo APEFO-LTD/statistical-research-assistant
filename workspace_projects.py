@@ -177,6 +177,7 @@ class ProjectHub:
             content.append(wc.caption(ui, ui.t("project.backup_note")))
         deleted = binding.deleted_projects()
         if deleted:
+            gone, rest = wc.first_of(ui, deleted, 10, key="project-deleted-rest", opened=self.opened, render=app.render)
             rows = [ft.Row([
                 ft.Column([wc.text(ui, d.title, tk.TYPE_BODY, weight=ft.FontWeight.W_600),
                            wc.caption(ui, ui.t("project.deleted_on", date=self._deleted_date(d)))],
@@ -184,11 +185,11 @@ class ProjectHub:
                 wc.button(ui, ui.t("project.restore_deleted"),
                           wc.handler(self.restore_deleted, d.path), kind="quiet",
                           icon=ft.Icons.RESTORE_FROM_TRASH, data=f"project-undelete-{index}"),
-            ], vertical_alignment=ft.CrossAxisAlignment.CENTER) for index, d in enumerate(deleted[:10])]
+            ], vertical_alignment=ft.CrossAxisAlignment.CENTER) for index, d in enumerate(gone)]
             content.append(wc.expansion(
                 ui, wc.text(ui, f"{ui.t('project.recently_deleted')} ({len(deleted)})",
                             tk.TYPE_LABEL, weight=ft.FontWeight.W_600),
-                [ft.Container(ft.Column(rows, spacing=tk.SPACE_2), padding=tk.SPACE_3)],
+                [ft.Container(ft.Column(rows + rest, spacing=tk.SPACE_2), padding=tk.SPACE_3)],
                 key="project-deleted", opened=self.opened, data="project-deleted"))
         return wc.card(ui, content, data="project-list", padding=tk.SPACE_4)
 

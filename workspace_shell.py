@@ -1622,6 +1622,7 @@ class HomePage:
         self.app = app
         # Experienced researchers (optional profile) start without the introduction.
         self.hide_onboarding = app.profile.experience == "experienced"
+        self.opened: set[str] = set()
 
     def build(self) -> ft.Control:
         app, ui = self.app, self.app.ui
@@ -1783,9 +1784,10 @@ class HomePage:
                 app.pages["questionnaires"].show_care(survey)
             return open_
 
+        shown, rest = wc.first_of(ui, due, 5, key="home-due-rest", opened=self.opened, render=app.render)
         return [wc.notice(ui, ui.t(f"qcare.home.{now.state}", title=survey.title, day=now.until, days=now.days), "danger" if now.state == "over" else "warning",
                           actions=[wc.button(ui, ui.t("qcare.home.open"), opener(survey), kind="quiet", data=f"home-due-{number}-open")], data=f"home-due-{number}")
-                for number, (survey, now) in enumerate(due[:5])]
+                for number, (survey, now) in enumerate(shown)] + rest
 
     def _equalize(self, tiles: ft.ResponsiveRow) -> None:
         """Same height for every start tile, estimated from the longest text.

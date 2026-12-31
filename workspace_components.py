@@ -783,6 +783,24 @@ def expansion_handler(opened: set, key: str, on_open: Callable[[], None] | None 
     return remember
 
 
+def first_of(ui: Ui, everything: list, most: int, *, key: str, opened: set,
+             render: Callable[[], None]) -> tuple[list, list[ft.Control]]:
+    """The first ``most`` of a list, and the button to the rest with its number:
+    nothing that is kept on this computer is out of reach without a word.
+    Whether the whole list is shown lives in ``opened``, as for a section."""
+    if len(everything) <= most:
+        return everything, []
+    whole = key in opened
+
+    def change(e=None):
+        opened.symmetric_difference_update({key})
+        render()
+
+    said = ui.t("common.less") if whole else f"{ui.t('common.more')} ({len(everything) - most})"
+    return (everything if whole else everything[:most]), [
+        ft.Row([button(ui, said, change, kind="quiet", data=key)])]
+
+
 def expansion(ui: Ui, title: ft.Control, controls: list[ft.Control] | None = None, *,
               key: str, opened: set, subtitle: ft.Control | None = None, data=None,
               build: Callable[[], list[ft.Control]] | None = None,

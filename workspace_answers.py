@@ -100,6 +100,7 @@ class AnswersCard:
         self._offers: tuple | None = None
         self._shown: tuple = ()          # what the last render showed beside the fields
         self._loaded_for = object()
+        self.opened: set[str] = set()
 
     # ------------------------------------------------------------ the session
     @property
@@ -485,16 +486,19 @@ class AnswersCard:
         groups, cells = self.offers()
         parts: list[ft.Control] = []
         if groups:
+            shown, rest = wc.first_of(ui, groups, 12, key="answers-suggest-rest", opened=self.opened, render=self.app.render)
             parts.append(wc.section_label(ui, ui.t("answers.suggest")))
             parts.append(ft.Row([wc.button(
                 ui, ui.t("answers.suggest_row", first=d.columns[0], last=d.columns[-1],
                          count=len(d.columns)),
                 lambda e, made=d: self._add(self._offered_set(made)), icon=ft.Icons.PLAYLIST_ADD,
-                data=f"answers-suggest-{d.columns[0]}") for d in groups[:12]],
+                data=f"answers-suggest-{d.columns[0]}") for d in shown],
                 wrap=True, spacing=tk.SPACE_2, run_spacing=tk.SPACE_2, data="answers-suggested"))
+            parts += rest
         if cells:
             parts.append(wc.section_label(ui, ui.t("answers.split")))
-            for name, separator in list(cells.items())[:6]:
+            names, rest = wc.first_of(ui, list(cells.items()), 6, key="answers-split-rest", opened=self.opened, render=self.app.render)
+            for name, separator in names:
                 found = rs.answers_in(self.app.session.df[name].head(LOOKED_AT), separator)
                 shown = ", ".join(list(found)[:6]) + (" …" if len(found) > 6 else "")
                 if name in self.ways:
@@ -506,6 +510,7 @@ class AnswersCard:
                               lambda e, n=name, sign=separator: self._split(n, sign),
                               icon=ft.Icons.VIEW_COLUMN_OUTLINED, data=f"answers-split-{name}")],
                     wrap=True, spacing=tk.SPACE_3))
+            parts += rest
         return parts
 
     def _which_ways(self, name: str, separator: str) -> ft.Control:

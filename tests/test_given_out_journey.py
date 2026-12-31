@@ -19,6 +19,7 @@ for _path in (ROOT, ROOT / "tests", ROOT / "tools"):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+import questionnaire_drafts  # noqa: E402
 import secret_store  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
 from harness_gui import HarnessGui, run_journey  # noqa: E402
@@ -27,13 +28,17 @@ from test_survey_keys import FakeStore  # noqa: E402
 
 class GivenOutJourneyTests(unittest.TestCase):
     def test_from_the_file_of_a_questionnaire_to_two_responses(self):
-        """Beside a questionnaire that an earlier journey published."""
+        """Beside a questionnaire that an earlier journey published, and a
+        draft of no project that another one left: on the installed program it
+        was open after the restart instead of the last one (2026-12-31)."""
         store = FakeStore()
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(secret_store, "_BACKEND", store):
             gui = HarnessGui(Path(folder))
             self.addCleanup(lambda: gui.ws.close())
             work = Path(folder) / "work"
             work.mkdir()
+            questionnaire_drafts.save(e2e.data_folder(gui) / "surveys", questionnaire_drafts.Draft(
+                title="An older form about ordinary days", questions=[{"key": "tea", "kind": "yes_no", "prompt": "Tea in the morning?"}]))
             with mock.patch("page_preview.open_address") as opened:
                 walked = [run_journey(name, gui, work) for name in ("portable-questionnaire", "given-out", "care-of-answers", "questionnaire-look")]
         for journey in walked:

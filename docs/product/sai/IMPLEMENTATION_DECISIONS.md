@@ -1039,7 +1039,7 @@ On 2026-12-24 the owner looked at preview.155 and asked for a more practical que
 - **One questionnaire is open at a time, in one of four views.** *Build*: a compact list of the questions beside a wide editor. *Logic*: every rule in words, with the questions named, and what cannot hold. *Preview*: the respondent's view at desktop or phone width, on its own; it is a trial and saves nothing. *Responses*: the versions published on this computer, with collecting, export and analysis; the page says that nothing is online. The respondent's view beside the editor is a choice, offered where there is room.
 - **A page may fill the window.** The questionnaire workspace and an import under review scroll in parts; the title, the state, the views or steps and the main action stay in sight. All other pages scroll as a whole, and so does a window lower than 610 pixels.
 - **The width follows the work.** Text and forms keep 1,240 pixels; Home, Data, Results, Charts, questionnaires and imports use the window up to 1,760. Every page starts at the same left edge. Long sentences among wide content keep a line that reads well.
-- **What is written is a draft on disk at once.** Each draft is a file of its own beside the published questionnaires (`questionnaire_drafts.py`). The program opens the last one again, at its question and in its view. An import or a template opens beside it instead of replacing it; the question that was asked before replacing is asked only when a draft could not be saved. A draft belongs to the project it was written in.
+- **What is written is a draft on disk at once.** Each draft is a file of its own beside the published questionnaires (`questionnaire_drafts.py`). The program opens the last one again, at its question and in its view. An import or a template opens beside it instead of replacing it; the question that was asked before replacing is asked only when a draft could not be saved. A draft belongs to the project it was written in. (Repaired on 2026-12-31: without an open project the last draft may belong to one. The page then opened an older draft of no project as if it were the last, kept it on the page when the project was opened, and would have made it part of that project at the next change. Now the list is shown, with the last one on top, as Home always did. Found by *questionnaire-look* on the installed program.)
 - **A published version never changes, and has a number.** A change after publishing starts the next version of the same questionnaire. The storage keeps the family, the number, the date and a fingerprint of the content in a table that older programs ignore (`survey_storage`); a questionnaire without it reads as version 1.
 - **What cannot be published is said where it is.** The checks are those of the validator, one message for each, at its question (`questionnaire_logic.problems`); a test holds the two together on 1,500 spoilt questionnaires. A rule that breaks when a question moves is named, not dropped. A question that no answer can lead to is named too; it may still be published.
 - **The rules stay what they were:** one earlier question, *equals*, *not equal*, *greater*, *less*. The values are chosen from the answers of that question.
@@ -1732,3 +1732,23 @@ The owner asked for practical statistical methods in three slices: essential met
 **Found on the way:** the import let the order of a set decide between equally frequent answers, so the same document could be read in two ways from one start to the next. The first one counts now, in seven places (`tests/test_import_integrity.py`).
 
 **Weighed and rejected:** to wait for the toolkit (it brings the same libraries); to build Python ourselves (a second toolchain to look after); a sandbox for PDFium (a project of its own; the limits of pages, sizes and times stay).
+
+## D65. What a person keeps can always be reached (follows from D63)
+
+**2026-12-31.** The last journey of the round, *questionnaire-look* on the installed program, wrote a questionnaire in a project and started the program again. The page then showed another questionnaire, an old one of no project, as if it were the last (repaired; see D45). On the way to it a second thing came to light: with more than twelve drafts the last one would not even have been in the list.
+
+| List | Shown, without a word about the rest |
+|---|---|
+| Drafts of questionnaires | the first 12. The others could be neither opened nor deleted |
+| Published questionnaires | the first 20 of each kind. The others could not be reached, with their answers |
+| Unfinished reviews of an import | the first 8 |
+| Lines of a document that are in no form | the first 60, beside the request to check that no item is among them |
+| Columns with several answers in one cell; columns that look like one question | the first 6; the first 12 |
+| Studies whose time of keeping is over, on Home | the first 5 |
+| Deleted projects; reports that were exported | the first 10 (of the exports, only the last 20 were read at all) |
+
+**Decision.** A list may show its first entries only. Then a button under it says how many more there are, brings them, and takes them away again: `first_of` in `workspace_components.py`, used for each of them. Lists that only sum up another page, such as the three drafts on Home, stay short; the page itself is one click away.
+
+`tests/test_long_lists.py`, `tests/test_requirement_page.py`, `tests/test_questionnaire_workspace.py`. The journeys run here with an older draft in the way now, as on Windows (`tests/test_given_out_journey.py`).
+
+**Weighed and rejected:** to open the last questionnaire without its project (a project is never opened without asking, and what belongs to a closed one is put away); pages with numbers (the lists are short for nearly everybody).
