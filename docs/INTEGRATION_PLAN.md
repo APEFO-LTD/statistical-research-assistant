@@ -113,6 +113,7 @@ Then:
 2. *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*.
 3. Read the draft. Install its file on a computer that has never seen the program.
 4. Publish. A second workflow then tells installed previews of it.
+   The product's website, where it is published by then, says on its page *Downloads* that there is nothing to download and that the first public version will be signed. Both sentences change on the same day, or it does not name the preview.
 5. **When it is wrong:** take the release back into a draft and publish the next, higher version. The program never installs an older one ([`STAGE368_RELEASE_CHECKLIST.md`](STAGE368_RELEASE_CHECKLIST.md), section 7).
 
 ## 8. Risks that remain
@@ -132,6 +133,7 @@ Then:
 
 - Every branch was fetched and compared by ancestry on 2026-12-31. Both merges were tried with `git merge-tree`, without touching a branch.
 - `main` was taken into the candidate (`908940d`), and the README of both was made one by hand.
+- **After the merge `main` is the tree that was checked.** Because `main` is inside the candidate, `git merge-tree --write-tree origin/main <candidate>` gives the tree of the candidate itself, byte for byte. That holds as long as nobody changes `main`; ask again just before the merge.
 - The licence: `LICENSE` in both branches is the same MIT text, and no merge touches it. The 42 Python packages of the program are under permissive licences, one (`certifi`) under the MPL.
 - The results of the checks, with their commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md). What each of them shows, and that a browser engine is not the program, is in [`CI_COVERAGE.md`](CI_COVERAGE.md).
 - **Not tried:** the release itself, a key of the owner, a retargeted pull request, `main` after the merge.
