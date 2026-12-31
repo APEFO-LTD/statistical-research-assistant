@@ -394,6 +394,16 @@ class HarnessGui(e2e.Gui):
                    f"{label!r} shows {control.value!r}, not {current!r}")
         self._set(control, entries[option], control.on_select)
 
+    def browser_window(self, title, *, timeout=60):
+        """There is no browser here: the page that it would be sent to."""
+        self.settle()
+        preview = self.ws.app.page_preview
+        e2e.expect(preview is not None and bool(preview.address) and title in preview.window(), f"no preview shows {title!r}")
+        return {"title": title}
+
+    def close_browser(self, window):
+        pass
+
     def file_dialog(self, path, *, save, timeout=30):
         self.settle(Path(path), save=save)
 

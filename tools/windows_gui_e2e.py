@@ -107,6 +107,16 @@ Journeys (synthetic data only; see JOURNEYS):
                  α as numpy computes it; Repeat with changes: a new task,
                  nothing confirmed; one item found by typing and left out
                  with Tab and Space; α of 19 items; the first task unchanged
+* given-out      (D56B) a published version as a file for participants: the key
+                 and its copy, what participants are told, files that come
+                 back, a lost key; Windows keeps the key
+* care-of-answers
+                 (D56C) after given-out: a response is taken back with the
+                 code of its receipt, out of the questionnaire and the project;
+                 the end of the study takes the rest and the key
+* questionnaire-look
+                 (D57) the view Appearance: way, theme, the live preview in the
+                 browser of the computer, a theme as a file, after a restart
 
 The program starts as a researcher starts it: no ``SRA_UI`` (Stage 37: the
 research workspace is the normal start). ``Gui.start_ui`` forces one for a
@@ -1372,6 +1382,30 @@ class Gui:
                     found.append(window)
         return found
 
+    def browser_window(self, title: str, *, timeout: float = 60) -> dict:
+        """The window of the computer's own browser that shows ``title``."""
+        found: list[dict] = []
+
+        def there() -> bool:
+            found[:] = [w for w in top_windows() if w["visible"] and title in w["title"] and w["hwnd"] != self.handle]
+            return bool(found)
+
+        if not wait_for(there, timeout=timeout, interval=1):
+            seen = sorted({w["title"] for w in top_windows() if w["visible"] and w["title"]})
+            raise StepFailure(f"no window shows {title!r}; windows: {seen[:12]}")
+        with contextlib.suppress(Exception):
+            from PIL import ImageGrab
+
+            time.sleep(3)                                   # the page draws itself
+            self.step_index += 1
+            ImageGrab.grab(all_screens=True).save(self.out / "steps" / f"{self.step_index:03d}-browser.png")
+        return found[0]
+
+    def close_browser(self, window: dict) -> None:
+        """Ask the window to close, as a person does with its cross."""
+        ctypes_user32().PostMessageW(window["hwnd"], 0x0010, 0, 0)          # WM_CLOSE
+        wait_for(lambda: not any(w["hwnd"] == window["hwnd"] and w["visible"] for w in top_windows()), timeout=10)
+
     def file_dialog(self, path: Path, *, save: bool, timeout: float = 30) -> None:
         """Fill in the native Windows Open/Save dialog like a person: the
         dialog opens with the keyboard in its File name box."""
@@ -1875,14 +1909,17 @@ ICON = ("Button", "Group")
 
 
 def questionnaires(gui: Gui) -> None:
-    """The start of the Questionnaires page, also when a draft is open there:
-    the last one opens again with the program (D45)."""
+    """The start of the Questionnaires page, also when a draft is open there
+    (the last one opens again with the program, D45) or a questionnaire as a
+    file."""
     nav(gui, "nav.questionnaires")
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline and not gui.has_text(T("q.start.title")):
-        if gui.query(T("q.all"), control_type=ICON):
-            gui.click(T("q.all"), control_type=ICON)
-            break
+        out = next((T(name) for name in ("q.all", "qcol.back") if gui.query(T(name), control_type=ICON)), None)
+        if out:
+            gui.click(out, control_type=ICON)
+            if out == T("q.all"):
+                break
         time.sleep(0.5)                 # the page is not drawn yet
     gui.wait_text(T("q.start.title"))
 
@@ -6589,6 +6626,197 @@ def journey_given_out(gui: Gui, work: Path, journey: Journey) -> None:
     secret_store.remove_collection_key(collection.id)
 
 
+LOOK = "Look of a questionnaire (fictional)"
+
+
+def journey_questionnaire_look(gui: Gui, work: Path, journey: Journey) -> None:
+    """D57 on the packaged program: the view *Appearance* of a draft. One
+    question at a time, another theme and its dark look are chosen, and they
+    are in the draft on disk while its questions stay as they are. The live
+    preview opens in the browser of this computer. A theme goes into a file and
+    comes back from it through the dialogs of Windows. After a restart the look
+    is the one that was left."""
+    import questionnaire_theme as qt
+
+    names = {key: one["name"] for key, one in qt.BUILT_IN.items()}
+    first, second = list(names)[1:3]
+    path = work / "look.theme.json"
+    path.unlink(missing_ok=True)
+
+    def draft() -> dict:
+        return next(one for one in saved_drafts(gui) if one["title"] == LOOK)
+
+    def look() -> tuple:
+        """Way, theme and scheme as the draft on disk has them."""
+        kept = draft()["about"].get("appearance") or {"presentation": {"way": None}, "theme": {"name": None, "scheme": None}}
+        return kept["presentation"]["way"], kept["theme"]["name"], kept["theme"]["scheme"]
+
+    with journey.step("a questionnaire from a template, and its view Appearance"):
+        questionnaires(gui)
+        gui.click(T("q.template.use"), control_type=("Button", "Text"))
+        gui.type_into(T("q.survey_title"), LOOK)
+        gui.wait_text(T("q.state.saved"))
+        questions = draft()["questions"]
+        gui.click(T("q.mode.appearance"), control_type="Button")
+        gui.wait_text(T("qlook.body")[:60])
+        gui.wait_text(T("qlook.way.section.body")[:60])
+    with journey.step("one question at a time, another theme, its dark look: saved with the draft"):
+        gui.click(T("qlook.way.single"), control_type="Button")
+        gui.wait_text(T("qlook.way.single.body")[:60])
+        gui.click(names[first], control_type="Button")
+        gui.click(T("qlook.scheme.dark"), control_type="Button")
+        gui.wait_text(T("qlook.saved"))
+        expect(wait_for(lambda: look() == ("single", names[first], "dark"), timeout=10), f"saved: {look()}")
+        journey.facts["look"] = look()
+        expect(draft()["questions"] == questions, "the look has changed a question")
+    with journey.step("the live preview opens in the browser of this computer"):
+        gui.click(T("qlook.preview.open"), control_type="Button")
+        gui.wait_text(T("qlook.preview.opened"), timeout=30)
+        window = gui.browser_window(T("qlook.window.title", title=LOOK))
+        journey.facts["preview"] = window["title"]
+        gui.close_browser(window)
+    with journey.step("the theme goes into a file and comes back through the dialogs of Windows"):
+        gui.click(T("qlook.theme.write"), control_type="Button")
+        gui.file_dialog(path, save=True)
+        gui.wait_text(T("qlook.theme.written", path=path), timeout=40)
+        expect(qt.read(path)["name"] == names[first], "the file holds another theme")
+        gui.click(names[second], control_type="Button")
+        gui.wait_text(T("qlook.theme.what")[:40])
+        expect(wait_for(lambda: look()[1] == names[second], timeout=10), "the second theme was not saved")
+        gui.click(T("qlook.theme.read"), control_type="Button")
+        gui.file_dialog(path, save=False)
+        gui.wait_text(T("qlook.theme.opened", name=names[first]), timeout=40)
+        expect(wait_for(lambda: look()[1:] == (names[first], "dark"), timeout=10), f"after the file was opened: {look()}")
+    with journey.step("after a restart the look is the one that was left"):
+        gui.stop()
+        gui.start()
+        nav(gui, "nav.questionnaires")
+        gui.wait_text(LOOK, timeout=30)
+        if not gui.query(T("q.mode.appearance"), control_type="Button"):      # the list, where it stands first
+            gui.click(T("q.drafts.continue"), control_type="Button")
+        gui.click(T("q.mode.appearance"), control_type="Button")
+        gui.wait_text(T("qlook.way.single.body")[:60])
+        expect(look() == ("single", names[first], "dark") and draft()["questions"] == questions, f"the draft is not as it was left: {look()}")
+
+
+CARE_PROJECT = "Fictional care of answers"
+
+
+def journey_care_of_answers(gui: Gui, work: Path, journey: Journey) -> None:
+    """D56C on the packaged program, with what *given-out* has left: two
+    responses that came as files. A project of its own analyses them. The code
+    of a receipt finds one of them, the program says what goes, what stays and
+    what it cannot reach, and takes it out of the questionnaire and out of the
+    project; its words are in no file of the program any more, the result that
+    used it is marked, and the same file is refused with the reason. At the end
+    of the study the other one goes too, and the key with it, out of the
+    Credential Manager."""
+    from datetime import date
+    import random
+
+    import demonstration_study as demo
+    import respondent_cases as cases
+    import secret_store
+    import survey_collection as sc
+    import survey_keys as keys
+    import survey_withdrawal as sw
+    from survey_storage import list_surveys, numbers, response_count, responses_dataframe
+
+    root, copy = data_folder(gui) / "surveys", work / "calm.key.json"
+    survey = max((s for s in list_surveys(root) if s.title == demo.TITLE and response_count(root, s.survey_id) == 2),
+                 key=lambda s: s.version)
+    collection, = sc.of_survey(root, survey.survey_id)
+    r = random.Random(3)                                    # the two people of journey_given_out
+    people = []
+    for _ in range(2):
+        person = cases.person(r, list(survey.questions))
+        people.append((person, cases.identifier(r)))
+    (person, identifier), number = people[0], numbers(root, survey.survey_id)[people[0][1]]
+    given = cases.response_text.__kwdefaults__["day"]       # the day in their files
+    said = [value for value in person.values() if isinstance(value, str) and len(value) > 12 and "-" not in value]
+    expect(secret_store.get_collection_key(collection.id) is None, "given-out has left its key")
+    secret_store.set_collection_key(collection.id, keys._scalar(sc.read_copy(copy).open(GIVEN_OUT_PASSWORD)))
+
+    def still_said() -> list[str]:
+        """Files of the program that hold words or the name of this response."""
+        found = []
+        for path in data_folder(gui).rglob("*"):
+            with contextlib.suppress(OSError):
+                if path.is_file() and any(text.encode() in path.read_bytes() for text in (*said, identifier)):
+                    found.append(path.name)
+        return sorted(set(found))
+
+    try:
+        with journey.step("a new start, without the project of an earlier journey"):
+            gui.stop()
+            gui.start()
+        create_project(gui, journey, CARE_PROJECT)
+        with journey.step("both answers in the project, and a result that uses them"):
+            questionnaires(gui)
+            open_given_out(gui, demo.TITLE)
+            gui.click(T("q.analyze_responses"), control_type="Button")
+            gui.wait_text(T("responses.name", title=demo.TITLE)[:40])
+            nav(gui, "nav.data")
+            gui.check(T("data.accept_confirm"))
+            gui.click(T("data.accept_suggestions"), control_type="Button")
+            gui.wait_text(T("context.levels_pending", count=2))          # the two free texts
+
+            def levels() -> dict:
+                return dict(project_query(gui, CARE_PROJECT, "SELECT name, level FROM variables"))
+
+            expect(wait_for(lambda: levels().get("sure") == "ordinal", timeout=15), f"levels in the project: {levels()}")
+            columns = list(responses_dataframe(root, survey.survey_id).columns)          # and one for each answer of several
+            columns = [name for name in [*columns, *(one for one in sorted(levels()) if one not in columns)] if levels()[name] != "id"]
+            ask(gui, "describe")
+            gui.choose(T("role.variable"), option_label("sure", "ordinal"),
+                       options=[option_label(name, levels().get(name) or "unknown") for name in columns])
+            confirm_and_run(gui, "descriptive", {}, "Descriptive: sure")
+            expect(len(stored_results(gui, CARE_PROJECT)) == 1, "not exactly one result was stored")
+            nav(gui, "nav.questionnaires")                               # the page stands as it was left
+            if not wait_for(lambda: gui.has_text(T("qcol.notice_title")), timeout=8):
+                questionnaires(gui)
+                open_given_out(gui, demo.TITLE)
+        with journey.step("the page knows how long the answers may be kept"):
+            left = (date(2036, 12, 31) - date.today()).days
+            gui.wait_text(T("qcare.time.running", day="2036-12-31", days=left))
+            journey.facts["before"] = still_said()
+            expect(journey.facts["before"], "the answers of this person are in no file, so this would show nothing")
+        with journey.step("the code of a receipt finds the response; what goes, what stays, what cannot be reached"):
+            gui.click(T("qcare.back"), control_type="Button")
+            gui.type_into(T("qcare.back.code"), f"Please delete my answers, {sw.shown(identifier)}. Thank you")
+            gui.click(T("qcare.back.look"), control_type="Button")
+            gui.wait_text(T("qcare.back.found", number=number, day=given), timeout=30)
+            for name in ("qcare.goes", "qcare.stays", "qcare.yours"):
+                gui.wait_text(T(name))
+            gui.wait_text(T("qcare.stays.results", count=1)[:50])
+            gui.wait_text(T("qcare.yours.file")[:40])
+            expect(not any(gui.has_text(text[:40]) for text in said), "the program shows the answers of this person")
+            expect(response_count(root, survey.survey_id) == 2, "it was deleted before the researcher said so")
+        with journey.step("it goes out of the questionnaire and out of the project, and its words with it"):
+            gui.click(T("qcare.back.do"), control_type="Button")
+            gui.wait_text(T("qcare.back.done", number=number, rows=1, results=1), timeout=90)
+            journey.facts["after"] = still_said()
+            expect(response_count(root, survey.survey_id) == 1, "not exactly one response is left")
+            expect(journey.facts["after"] == [], f"words of this person are still in {journey.facts['after']}")
+        with journey.step("the same file is not taken in again, and the page says why"):
+            gui.click(T("qcol.import.choose"), control_type="Button")
+            gui.file_dialog(work / "calm-answers-1.txt", save=False)
+            gui.wait_text(T("qcol.n.refused", count=1))
+            gui.wait_text(T("qcol.refused.withdrawn", day=date.today().isoformat())[:30])
+            expect(response_count(root, survey.survey_id) == 1, "a response that was taken back is there again")
+        with journey.step("the end of the study: the other response and the key go too"):
+            gui.click(T("qcare.end"), control_type="Button")
+            gui.wait_text(T("qcare.end.title"))
+            gui.check(T("qcare.end.yes"))
+            gui.click(T("qcare.end.do"), control_type="Button")
+            gui.wait_text(T("qcare.end.done", responses=1, rows=1, results=1), timeout=90)
+            expect(response_count(root, survey.survey_id) == 0, "a response is still stored")
+            expect(secret_store.get_collection_key(collection.id) is None, "Windows still holds the key")
+            gui.wait_text(T("qcare.ended", day=date.today().isoformat()))
+    finally:
+        secret_store.remove_collection_key(collection.id)
+
+
 OWN_PROJECT = "Fictional thesis with its guide"
 OWN_PROFILE = "Guide for theses"
 OWN_REASON = "The thesis goes to the faculty first (fictional)."
@@ -7139,6 +7367,8 @@ JOURNEYS = {
     "category-models": journey_category_models,
     # D56B: a questionnaire as a file for participants, and answers that come back.
     "given-out": journey_given_out,
+    "care-of-answers": journey_care_of_answers,
+    "questionnaire-look": journey_questionnaire_look,
 }
 
 

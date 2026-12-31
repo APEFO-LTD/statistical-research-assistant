@@ -34,10 +34,11 @@ class GivenOutJourneyTests(unittest.TestCase):
             self.addCleanup(lambda: gui.ws.close())
             work = Path(folder) / "work"
             work.mkdir()
-            walked = [run_journey(name, gui, work) for name in ("portable-questionnaire", "given-out")]
+            with mock.patch("page_preview.open_address") as opened:
+                walked = [run_journey(name, gui, work) for name in ("portable-questionnaire", "given-out", "care-of-answers", "questionnaire-look")]
         for journey in walked:
             self.assertEqual([s["step"] for s in journey.steps if not s["ok"]], [])
-        self.assertEqual(len(walked[1].steps), 8)
+        self.assertEqual([len(journey.steps) for journey in walked[1:]], [8, 8, 5])
         self.assertGreater(walked[1].facts["page"]["bytes"], 40_000)
         self.assertEqual(store.kept, {}, "the key of the trial is taken away again")
 

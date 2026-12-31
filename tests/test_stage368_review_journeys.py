@@ -83,7 +83,9 @@ STAGE37_JOURNEYS = ["stage37-hypothesis", "export-data", "research-library",
                     "import-parts", "import-whole", "import-unnumbered", "requirements-own",
                     "essential-methods", "sample-plan", "category-models",
                     # D56B: first run on Windows on 2026-12-30.
-                    "given-out"]
+                    "given-out",
+                    # D56C and D57 in the window of the packaged program.
+                    "care-of-answers", "questionnaire-look"]
 
 
 class JourneyOrderTests(unittest.TestCase):
