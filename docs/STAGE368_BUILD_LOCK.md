@@ -27,6 +27,7 @@ Issue #62, P0 "reproducible runtime and secure release". This document lists exa
   - **Stage 37 (#67):** `pyreadstat>=1.3,<2` was added to `requirements.in` and the lock regenerated with the same command and `--exclude-newer` time. It now pins **50** packages: pyreadstat 1.3.7 (its dependencies narwhals 2.28.0 and numpy 2.5.4 were already pinned). No other pin or hash changed; `requirements-dev.txt` regenerates byte-identical. The lock holds the hash of `pyreadstat-1.3.7-cp312-cp312-win_amd64.whl` (`7b65bd28…4609`). Details: `docs/STAGE37_EXPORT.md`.
   - **Stage 37 integration (`claude/stage37-integration`, `docs/STAGE37_INTEGRATION.md`):** the methods branch moves pingouin to the development lock (§5.3) and the export branch adds pyreadstat. `requirements.in` is the union of both, and both locks were regenerated once with the header's command and `--exclude-newer 2026-11-09T19:00:00Z`. The runtime lock pins **42** packages: the methods lock (41) plus pyreadstat 1.3.7 with the same hashes as on the export branch. No other pin, marker or hash changed. `requirements-dev.txt` (82 packages) is byte-identical to the methods branch's.
   - **pypdf 7.4.2 (2026-12-24, D48 in `docs/product/sai/IMPLEMENTATION_DECISIONS.md`):** `requirements.in` asks for `pypdf>=7.2,<8`, because 7.2.0 is the first release without CVE-2026-150312. That release is newer than the lock's `--exclude-newer` time, so the lock was regenerated with the same command and `--exclude-newer-package pypdf=2026-12-20T00:00:00Z`: only pypdf may be newer. No other pin, marker or hash changed, and `requirements-dev.txt` regenerates byte-identical. `cryptography` asks for 43 or later now, which pypdf 7 needs (the lock has 50.0.2).
+  - **Pillow 13.0.0 and pypdfium2 5.16.1 (2026-12-31, D64):** `requirements.in` asks for `Pillow>=13,<14`, the first release without more than forty known weaknesses, and for `pypdfium2>=5.16.1`, whose PDFium is of December. The lock was regenerated with the header's command; no other pin moved. 382 PDFs were read and drawn as before.
 - `flet build windows` installs this file in pip's hash-checking mode. flet-cli 1.1.2 supports it: "A file with hashes is only checked".
 
 | Package | Version | | Package | Version |
@@ -35,8 +36,8 @@ Issue #62, P0 "reproducible runtime and secure release". This document lists exa
 | pandas | 3.1.1 | | scipy | 1.18.1 |
 | statsmodels | 0.15.0 | | matplotlib | 3.11.2 |
 | python-docx | 1.2.0 | | openpyxl | 3.1.5 |
-| pypdf | 7.4.2 | | pypdfium2 (PDFium) | 5.15.2 |
-| Pillow | 12.3.0 | | pyreadstat | 1.3.7 |
+| pypdf | 7.4.2 | | pypdfium2 (PDFium) | 5.16.1 |
+| Pillow | 13.0.0 | | pyreadstat | 1.3.7 |
 | cryptography | 50.0.2 | | lxml | 6.1.3 |
 | threadpoolctl | 3.8.0 | | | |
 
@@ -57,6 +58,7 @@ The remaining 27 of the 42 are transitive dependencies; all of them are in `requ
 | Component | Version / identity | Source | SHA-256 | Checked by |
 |---|---|---|---|---|
 | Embedded CPython (runs the program) | 3.12.16 (standalone build 20261026) | flet-dev/python-build release 20261027, chosen by flet-cli 1.1.2 / serious_python 6.1.3 | python-build manifest `2a11018e…beaf3b` (`packaging/python-build-manifest.json`, given to flet build via `FLET_PYTHON_BUILD_MANIFEST`) | packaged self-tests report `"python": "3.12.16"` |
+| **OpenSSL and SQLite of the embedded CPython** (since 2026-12-31, D64) | 3.5.10 and 3.55.0, instead of 3.0.16 and 3.49.1 of February 2025, with which that build of Python comes | the builds of the Python Software Foundation (`python/cpython-bin-deps`, tag `openssl-bin-3.5.10`) and of sqlite.org | each file, in `packaging/build_toolchain.lock.json` | `tools/build_toolchain.py python` checks the archive of python-build too, which `flet build` alone downloads without a check, and lays it into the cache; `identity --strict` compares the files of the bundle; `loaded` compares what the packaged program says it runs with |
 | Host Python, Windows | 3.12.10 (the newest 3.12 `actions/setup-python` offers for Windows) | actions/python-versions | — | `identity`; `tests/test_build_lock.py` (every Windows job) |
 | Host Python, Linux | 3.12.16 | actions/python-versions | — | `tests/test_build_lock.py` (every Linux job) |
 | Flet (Python), flet-cli, flet-web | 1.1.2 | PyPI | in the locks | `identity`; lock tests |
@@ -200,8 +202,8 @@ The SBOM (`diagnostics/sbom.cdx.json` of every build) has 228 components: 49 Pyt
 
 | Component | Licence | Where it runs | What it requires before a public release |
 |---|---|---|---|
-| **pingouin 0.7.0** | **GPL-3.0** | imported **in the program's own process** (`reliability.py`, Cronbach's α and its Feldt interval) | **Owner decision (P0 blocker for a public release).** The repository has **no LICENSE file**, so no licence to the program itself is granted. Distributing it with a GPL-3.0 library imported into the same process makes the combined work subject to GPL-3.0. Two ways out: (a) the owner licenses Statistical Research Assistant under GPL-3.0-or-later (all other components are compatible) and ships the source; or (b) α and the Feldt interval are computed in-house, verified against pingouin in the tests (pingouin moves to the build/test lock), and pingouin leaves the bundle. Option (b) is a change to a validated numerical path; it needs an oracle comparison to 1e-12 and the owner's go-ahead. Not done in this RC. **Stage 37 (`claude/stage37-methods`, one separate commit the owner can drop):** option (b) is implemented. See §5.3. |
-| jbigkit 2.1 | GPL-2.0-or-later | `libjbig` DLL loaded by libtiff inside `tesseract.exe`, a separate process the program starts | Ship the licence text (done: `bundled_ocr/…/licenses/`, `THIRD_PARTY_NOTICES.txt`). Offer the corresponding source: attach the pinned MSYS2 source packages (or a written offer) to each public release. Not yet attached; release checklist item |
+| **pingouin 0.7.0** (**not in the program any more**, §5.3) | **GPL-3.0** | imported **in the program's own process** (`reliability.py`, Cronbach's α and its Feldt interval) | **Owner decision (P0 blocker for a public release).** The repository has **no LICENSE file**, so no licence to the program itself is granted. Distributing it with a GPL-3.0 library imported into the same process makes the combined work subject to GPL-3.0. Two ways out: (a) the owner licenses Statistical Research Assistant under GPL-3.0-or-later (all other components are compatible) and ships the source; or (b) α and the Feldt interval are computed in-house, verified against pingouin in the tests (pingouin moves to the build/test lock), and pingouin leaves the bundle. Option (b) is a change to a validated numerical path; it needs an oracle comparison to 1e-12 and the owner's go-ahead. Not done in this RC. **Stage 37 (`claude/stage37-methods`, one separate commit the owner can drop):** option (b) is implemented. See §5.3. |
+| jbigkit 2.1 | GPL-2.0-or-later | `libjbig` DLL loaded by libtiff inside `tesseract.exe`, a separate process the program starts | Ship the licence text (done: `bundled_ocr/…/licenses/`, `THIRD_PARTY_NOTICES.txt`). Offer the corresponding source: attach the pinned MSYS2 source packages (or a written offer) to each public release. **Since 2026-12-31 (D63)** `tools/ocr_sources.py` attaches them to every release |
 | libiconv, gettext-runtime (libintl), libunistring, libidn2 | LGPL-2.1+/LGPL-3.0+ (or dual with GPL) | DLLs of the OCR engine | Licence texts shipped (done). Source available (same as above). DLLs are replaceable separate files (done) |
 | libgcc, libstdc++, libgomp | GPL-3.0+ WITH GCC Runtime Library Exception 3.1 | DLLs of the OCR engine | The exception permits distribution with the compiled program; licence texts shipped |
 | xz, lz4, zstd | permissive library licences (0BSD, BSD); the GPL terms cover their command-line tools, which are not shipped | DLLs | licence texts shipped |
@@ -212,6 +214,8 @@ Everything else is permissive (MIT, BSD, Apache-2.0, PSF, MIT-CMU, Zlib, CC0). P
 **Stage 37 (#67), `.sav` export and import.** pyreadstat 1.3.7 is Apache-2.0 (its `License` metadata). The ReadStat C library compiled into its extension modules is MIT (copyright Evan Miller); both texts are in the wheel's `pyreadstat-1.3.7.dist-info/licenses/LICENSE`, which the bundle keeps (the build's cleanup removes only the `.c`, `.pyx` and `.pxd` sources). `tools/build_sbom.py` lists pyreadstat with `Apache-2.0` and ReadStat as a component inside it with `MIT` (`BUNDLED_IN_WHEEL`), and both appear in `licenses.md`. Neither is copyleft; the copyleft list above is unchanged.
 
 ### 5.2 The project's own licence
+
+**Since 2026-12-21 the program is under the MIT License** (`LICENSE`, © 2026 APEFO LTD), the owner's choice. What follows is the record of Stage 36.8.
 
 There is no `LICENSE` file. Before any public distribution the owner must choose one. That choice also settles the pingouin question above. This RC does not add a licence: it is the owner's decision.
 
@@ -243,6 +247,10 @@ There is no `LICENSE` file. Before any public distribution the owner must choose
 - The main unit-test job installs both locks, so the oracle runs. The pruned-runtime job keeps the runtime lock alone, and the pingouin tests skip there.
 
 **The owner's decision remains.** Choosing the program's licence is still the owner's decision; this commit does not choose one, and it adds no LICENSE file. With the commit, the bundle no longer contains a GPL-3.0 Python library in the program's process. The OCR runtime's GPL/LGPL DLLs (§5.1) still need their notices and the corresponding source. Consult licensing expertise before any public or commercial distribution. Dropping the commit restores option (a)'s situation unchanged.
+
+### 5.4 The texts that go with the program (2026-12-31, D64)
+
+Whoever gets the program gets the licence of every part of it. 41 of the 42 Python packages bring theirs in `site-packages/<name>.dist-info`, Flutter and the Dart packages in `data/flutter_assets/NOTICES.Z`, the OCR engine in `app/bundled_ocr/windows-x64`. The embedded Python and Flet's Python part brought none. `licenses/` has their texts and those of Python's libraries, and its `README.txt` says where each of the others is. `tools/check_installed_app.py verify` refuses an installation in which one is missing.
 
 ## 6. Supported operating systems and architectures
 

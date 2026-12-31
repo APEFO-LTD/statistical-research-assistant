@@ -1707,3 +1707,28 @@ The owner asked for practical statistical methods in three slices: essential met
 - **The preview inside the program (D57, S7) waits for the first preview.** The blocker of 2026-12-30, no Windows to try it on, is gone. The new one is the toolkit: Flet 1.2.0 is a week old, had three repairs in six days and changes the lists on every page. What was accepted and checked would have to be accepted and checked again, just before people get it for the first time.
 
 **Weighed and rejected:** merging the stack one pull request after the other (29 states that nobody uses); squashing (the evidence would name commits that are gone); a first preview from the branch without a merge (the workflow has to be on `main`, and the README would describe something else); calling the package for a Mac an experiment and offering it (nobody has pressed a button in it).
+
+## D64. What comes from elsewhere (follows from D63)
+
+**2026-12-31.** The program opens files that other people made: PDFs, pictures of a theme, project packages. While the first public release was prepared, every part that reads them was asked about, for the first time. The answer was not good enough to publish.
+
+| Found | What was done |
+|---|---|
+| **A project package could make the program do something.** SQLite does what the definitions in a file say, and a trigger in a `.sra` was taken over. In a test it changed a research question at the moment of restoring | `foreign_database.py`: what acts in a database and is not of the program, word for word, is named and never run. A project with it is not opened, by a supervisor neither; a library or a questionnaire with it is left out, with a warning. The search index of a restored library is always built anew (`tests/test_foreign_database.py`) |
+| Pillow 12.3.0 had more than forty known weaknesses, five of them critical; an upper limit in `requirements.in` had kept the repaired release away | 13.0.0. A picture of a theme is only ever opened as PNG, JPEG or WEBP |
+| PDFium was of early November | pypdfium2 5.16.1, of December 26. 382 PDFs are read and drawn exactly as before |
+| The Python that Flet puts into the program for Windows comes with OpenSSL 3.0.16 and SQLite 3.49.1 of February 2025, and its archive was downloaded without a check. The next release of Flet has the same two | `tools/build_toolchain.py python`: the archive is checked, and the official builds of 3.5.10 and 3.55.0 stand in place of the two. A build with others is refused; the packaged program says what it runs with, speaks TLS with itself in memory and refuses a false certificate |
+| Python and Flet came without the text of their licences | `licenses/`, and a check of every installation |
+| Nobody would have been told of the next weakness | `tools/known_weaknesses.py` asks OSV, OpenSSL and SQLite before a draft of a release is built, and in every rehearsal. What a release may have in spite of it stands in `packaging/known_weaknesses.json` with the reason |
+
+**Decisions**
+
+- **Names in a package are told, not repaired.** The program does not take a trigger out and go on: whoever put it there may have done more. The person gets the project from its owner again.
+- **Another ordinary table is no reason to refuse.** Nobody asks for it, and a newer version may have added it.
+- **Current versions at every release, not at every weakness.** The question is asked on the day of the draft. Between releases a new entry makes the rehearsal of a pull request fail, and nothing else.
+- **What OpenSSL itself calls low does not stop a release.** Its repair waits there for the next release: six of them are open in 3.5.10, the newest, in functions the program does not use.
+- **The OCR engine is not asked about.** No open list knows the packages of MSYS2. It gets only PNG pictures that the program itself has drawn, and no network.
+
+**Found on the way:** the import let the order of a set decide between equally frequent answers, so the same document could be read in two ways from one start to the next. The first one counts now, in seven places (`tests/test_import_integrity.py`).
+
+**Weighed and rejected:** to wait for the toolkit (it brings the same libraries); to build Python ourselves (a second toolchain to look after); a sandbox for PDFium (a project of its own; the limits of pages, sizes and times stay).

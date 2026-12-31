@@ -112,6 +112,8 @@ def weaknesses(ask: Callable[..., bytes] = fetch) -> list[tuple[str, set[str], s
 
 
 def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):          # a console of Windows may not know every letter
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     accepted = {one["id"]: one for one in json.loads(ACCEPTED.read_text(encoding="utf-8"))["accepted"]}
     found, open_ones, used = weaknesses(), 0, set()
     for part, names, word in found:

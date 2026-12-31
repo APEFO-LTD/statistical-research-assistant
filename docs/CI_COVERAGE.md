@@ -30,9 +30,9 @@ Windows is the system that the program is built for. That it starts on a Mac is 
 | `gui-journeys` | Windows | **program**, packaged | Builds the program as it is distributed and walks through all journeys of `tools/windows_gui_e2e.py`: imports, analyses, reports, questionnaires, keys, restarts |
 | `installer` | Windows | **program**, installed | Builds the installer, installs, walks through the same journeys, updates, removes, installs again |
 | `update` | Windows | **program**, installed | An update inside the program from version A to B, with refusals and a download that breaks off |
-| `rehearsal` | Windows | **program**, installed | Every step of `release.yml` with a key that is thrown away: build, list of parts, installer, a start of the installed program, manifest for updates, sources of the OCR engine, text of the page. It may only read the repository |
+| `rehearsal` | Windows | **program**, installed | Every step of `release.yml` with a key that is thrown away: build, list of parts, installer, a start of the installed program, manifest for updates, sources of the OCR engine, text of the page. **It asks first whether a part has a known weakness,** so it can fail on a day when nothing here has changed: then no release could be made either. It may only read the repository |
 | `native-dpi` | Windows | **program**, packaged | Starts at 100, 125, 150 and 175 % of the system's display scale |
-| `windows-ocr-bundle` | Windows | **program**, packaged | Real OCR, the calculations inside the package against those from source, start of both interfaces, list of parts and licences, size |
+| `windows-ocr-bundle` | Windows | **program**, packaged | Real OCR, the calculations inside the package against those from source, a secure connection in memory, the versions of OpenSSL and SQLite that it runs with, start of both interfaces, list of parts and licences, size |
 | `packaging-ab` | Windows | **program**, packaged | Size and start of other ways of packaging; for information |
 | `build (a)`, `build (b)`, `compare` | Windows | build only | Two clean machines build one commit; every difference has to be explained |
 | `macos-application` | macOS | **program**, from source and packaged | Starts in a native window, shows the workspace, calculates. Nothing is pressed |

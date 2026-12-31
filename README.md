@@ -113,7 +113,7 @@ A statistician finds everything for a review without the program in [`review/`](
 
 ## Licence
 
-[MIT](LICENSE), © 2026 APEFO LTD. The package for Windows contains work of others under their own licences, among them the libraries of the OCR engine under the GPL and the LGPL, which run as a program of their own; each build lists its parts ([`docs/STAGE368_BUILD_LOCK.md`](docs/STAGE368_BUILD_LOCK.md), section 5).
+[MIT](LICENSE), © 2026 APEFO LTD. The package for Windows contains work of others under their own licences, among them the libraries of the OCR engine under the GPL and the LGPL, which run as a program of their own; each build lists its parts ([`docs/STAGE368_BUILD_LOCK.md`](docs/STAGE368_BUILD_LOCK.md), section 5), and their texts are in the folder of the program ([`licenses/README.txt`](licenses/README.txt)).
 
 ## Where things are written down
 
