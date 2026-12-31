@@ -1495,7 +1495,7 @@ def _majority(values):
     values = [v for v in values if v]
     if not values:
         return None, 0
-    best = max(set(values), key=values.count)
+    best = max(values, key=values.count)
     return best, values.count(best)
 
 

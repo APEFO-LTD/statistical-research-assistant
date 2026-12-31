@@ -801,7 +801,7 @@ def _legend_scale(legends, rows, group) -> DocumentedScale:
     clean = [tokens for tokens in printed
              if tokens and all(re.fullmatch(r"\d{1,2}", t) for t in tokens)]
     if len(clean) >= MIN_ROWS:
-        common = max(set(clean), key=clean.count)
+        common = max(clean, key=clean.count)
         if common != codes:
             issues.append("Most rows print the answer codes " + " ".join(common)
                           + " but the legend lists " + " / ".join(codes) + "; check the source.")

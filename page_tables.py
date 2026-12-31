@@ -727,7 +727,7 @@ def _by_wrapping(pieces: list[list[_Line]], wide: float) -> tuple[list[list[_Lin
                         key=lambda row: row[0].middle)
     # Where the answers stand in the rows that are certainly one.
     places = [_place_of_answers(row) for row in found if _answered(row) == 1 and len(row) > 1]
-    usual = max(set(places), key=places.count) if places else "first"
+    usual = max(places, key=places.count) if places else "first"
     out, sure = [], not places or places.count(usual) >= 0.8 * len(places)
     for row in found:
         if _answered(row) <= 1:
@@ -1462,7 +1462,7 @@ def settled(table: PageTable) -> PageTable:
     printed: list[str] = [""] * size
     if len(answered) >= 0.4 * len(body) and answered:
         columns = [[said[k][n] for k in answered] for n in range(size)]
-        labels = [max(set(column), key=column.count) for column in columns]
+        labels = [max(column, key=column.count) for column in columns]
         if all(re.search(r"[^\W\d_]{3}", label) and column.count(label) >= 0.5 * len(column)
                for label, column in zip(labels, columns)):
             printed = labels                            # the answers stand in every row
@@ -1528,7 +1528,7 @@ def _codes_of_columns(columns: list[list[str | None]]) -> list[str] | None:
     found = {}
     for n, column in enumerate(columns):
         codes = [text for text in column if text and _CODE.match(text)]
-        usual = max(set(codes), key=codes.count) if codes else None
+        usual = max(codes, key=codes.count) if codes else None
         if usual is not None and codes.count(usual) >= max(2, 0.5 * len(column)):
             found[n] = int(usual)
     if len(found) < max(2, 0.6 * len(columns)):

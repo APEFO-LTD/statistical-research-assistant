@@ -8,7 +8,9 @@ questionnaire wording, citation or scoring rule is reproduced here.
 
 import os
 from pathlib import Path
+import re
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import threading
 import unittest
@@ -23,6 +25,7 @@ from synthetic_documents import (
     psq_like_pdf, references_only_pdf, strain_statements,
 )
 
+ROOT = Path(__file__).resolve().parents[1]
 REQUIRE = os.environ.get("SRA_REQUIRE_REAL_OCR") == "1"
 AVAILABLE = tesseract_available()
 CITATION_MARKS = ("(2001)", "(2015)", "(1999)", "et al", "doi:", "Journal of Fictional")
@@ -345,6 +348,25 @@ class LegacyDocTests(unittest.TestCase):
             with self.assertRaises(ValueError) as caught:
                 ImportSession().open(self.SOURCE, "old_form.doc")
         self.assertIn("save it as .docx or PDF, then import that file", str(caught.exception))
+
+
+class TieTests(unittest.TestCase):
+    """Several answers that are equally frequent: the first of them counts,
+    at every start of the program. A set of words has another order each time,
+    and the same document was read in two ways (found 2026-12-31, when two
+    versions of a library were compared)."""
+
+    def test_the_same_document_is_read_the_same_way_at_every_start(self):
+        said = "import scientific_survey_import as si; print(si._majority(['up to 2 years', 'from 2 to 5', 'from 5 to 10', 'more']))"
+        answers = {subprocess.run([sys.executable, "-W", "ignore", "-c", said], cwd=ROOT, capture_output=True, text=True, check=True,
+                                  env={**os.environ, "PYTHONHASHSEED": str(seed)}).stdout for seed in range(5)}
+        self.assertEqual(answers, {"('up to 2 years', 1)\n"})
+
+    def test_no_tie_is_decided_by_the_order_of_a_set(self):
+        found = [f"{path.name}:{number}" for path in sorted(ROOT.glob("*.py"))
+                 for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1)
+                 if re.search(r"(?:max|min)\(set\(.*key=", line)]
+        self.assertEqual(found, [])
 
 
 if __name__ == "__main__":

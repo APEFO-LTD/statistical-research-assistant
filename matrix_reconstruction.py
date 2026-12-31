@@ -202,8 +202,8 @@ def _infer_codes(rows: list[MatrixRow], columns: list[MatrixColumn]) -> list[Mat
             out.append(column)
             continue
         values = [row.cells[c].text.strip() for row in rows if INTEGER.fullmatch(row.cells[c].text.strip())]
-        if values and values.count(max(set(values), key=values.count)) >= max(2, (len(rows) + 1) // 2):
-            out.append(replace(column, code=max(set(values), key=values.count)))
+        if values and values.count(max(values, key=values.count)) >= max(2, (len(rows) + 1) // 2):
+            out.append(replace(column, code=max(values, key=values.count)))
         else:
             out.append(column)
     return out
