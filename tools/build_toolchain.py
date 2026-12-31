@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import json
 import os
@@ -51,6 +52,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.parse
 import urllib.request
 import zipfile
@@ -83,17 +85,27 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def download(url: str, dest: Path, sha256: str) -> Path:
-    """Download ``url`` to ``dest`` and refuse it unless its SHA-256 matches."""
+def download(url: str, dest: Path, sha256: str, *, tries: int = 4) -> Path:
+    """Download ``url`` to ``dest`` and refuse it unless its SHA-256 matches.
+    A connection that breaks off is tried again; other bytes never are."""
     if not url.startswith("https://"):
         raise SystemExit(f"Refusing a non-HTTPS download: {url}")
     dest.parent.mkdir(parents=True, exist_ok=True)
-    digest = hashlib.sha256()
     request = urllib.request.Request(url, headers={"User-Agent": "sra-build-toolchain"})
-    with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as out:
-        for block in iter(lambda: response.read(_CHUNK), b""):
-            digest.update(block)
-            out.write(block)
+    for attempt in range(1, tries + 1):
+        digest = hashlib.sha256()
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as out:
+                for block in iter(lambda: response.read(_CHUNK), b""):
+                    digest.update(block)
+                    out.write(block)
+            break
+        except (OSError, http.client.HTTPException) as error:
+            dest.unlink(missing_ok=True)
+            if attempt == tries or getattr(error, "code", 500) in (401, 403, 404):
+                raise
+            print(f"{url}: {error}; tried again", file=sys.stderr)
+            time.sleep(5 * attempt)
     if digest.hexdigest() != sha256:
         dest.unlink(missing_ok=True)
         raise SystemExit(f"SHA-256 mismatch for {url}: got {digest.hexdigest()}, "

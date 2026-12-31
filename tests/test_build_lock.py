@@ -408,6 +408,24 @@ class PrepareTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 toolchain.prepare_flutter(LOCK, home=sdk)
 
+    def test_a_connection_that_breaks_off_is_tried_again_and_other_bytes_are_not(self):
+        content, asked = b"the file", []
+
+        def urlopen(request, timeout=None):
+            asked.append(request.full_url)
+            if len(asked) < 3:
+                raise ConnectionResetError("broke off")
+            return contextlib.closing(io.BytesIO(content))
+
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(toolchain.urllib.request, "urlopen", urlopen), \
+                mock.patch.object(toolchain.time, "sleep"), contextlib.redirect_stderr(io.StringIO()):
+            path = toolchain.download("https://example.invalid/x", Path(temp) / "x", hashlib.sha256(content).hexdigest())
+            self.assertEqual((path.read_bytes(), len(asked)), (content, 3))
+            with self.assertRaises(SystemExit):
+                toolchain.download("https://example.invalid/x", Path(temp) / "y", "0" * 64)
+            self.assertEqual(len(asked), 4)
+            self.assertFalse((Path(temp) / "y").exists())
+
     def test_only_https_downloads(self):
         with self.assertRaises(SystemExit):
             toolchain.download("http://example.invalid/x", Path(tempfile.mkdtemp()) / "x", "0" * 64)
