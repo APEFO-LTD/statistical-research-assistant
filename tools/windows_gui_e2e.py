@@ -1178,7 +1178,14 @@ class Gui:
     def check(self, label: str, value: bool = True, *, index: int = 0):
         """Tick (or clear) a checkbox like a person: on the box itself. Its row
         spans the page, and a click on the empty part to the right of the label
-        does nothing (run 10: the levels and the scale were never confirmed)."""
+        does nothing (run 10: the levels and the scale were never confirmed).
+
+        The window shows the tick at once; the program hears of it a moment
+        later, and only then does a button that waits for it stop being grey.
+        Windows lists a grey button like any other, so on a busy computer the
+        next click was lost (*category-models*, run 52934456143). The answer of
+        the page is waited for: what is missing, or how many are chosen, says
+        something else now. A tick that changes no words costs three seconds."""
         box = self.find(label, control_type="CheckBox", index=index)
 
         def state():
@@ -1188,6 +1195,7 @@ class Gui:
 
         if state() == value:
             return box
+        before = self.texts()
         self.keep_in_front(self.click_point(box, box=True), why=f"check {label[:50]!r}")
         rect = box.element_info.rectangle
         box.click_input(coords=(min(20, rect.width() // 2), rect.height() // 2))
@@ -1199,6 +1207,8 @@ class Gui:
                 box.toggle()
             time.sleep(0.8)
         expect(state() in (value, None), f"{label[:60]!r} could not be set to {value}")
+        if not wait_for(lambda: self.texts() != before, timeout=3, interval=0.3):
+            print(f"  [check] {label[:50]!r}: the page says nothing new", flush=True)
         return box
 
     # The window's system menu (Restore, Move, Size, Minimize, Maximize, Close).
@@ -1776,11 +1786,22 @@ def open_data(gui: Gui, journey: Journey, csv: Path) -> None:
         gui.wait_text(T("data.loaded", name=csv.name), timeout=40)
 
 
+def accept_suggestions(gui: Gui) -> None:
+    """Tick that the levels were checked, then use the suggestions. The button
+    is grey until the program has the tick, and Windows lists a grey button
+    like any other. The page says in words why it is grey: a person waits until
+    they are gone, and on a busy computer that is later than the next click
+    (*category-models*, run 52934456143)."""
+    gui.check(T("data.accept_confirm"))
+    expect(wait_for(lambda: not gui.has_text(T("data.accept_tick_first")), timeout=30),
+           "the box is ticked, and the page still says that it has to be")
+    gui.click(T("data.accept_suggestions"), control_type="Button")
+
+
 def accept_levels(gui: Gui, journey: Journey) -> None:
     with journey.step("confirm the measurement levels"):
         nav(gui, "nav.data")
-        gui.check(T("data.accept_confirm"))
-        gui.click(T("data.accept_suggestions"), control_type="Button")
+        accept_suggestions(gui)
         gui.wait_text(T("next.analyze"))
 
 
@@ -5994,8 +6015,7 @@ def journey_variable_picker(gui: Gui, work: Path, journey: Journey) -> None:
         # in the bar below the page, in view; the long search finds it at once.
         find_text(gui, T("data.accept_confirm"), exact=True, control_type="CheckBox",
                   timeout=180, moves=80)
-        gui.check(T("data.accept_confirm"))
-        gui.click(T("data.accept_suggestions"), control_type="Button")
+        accept_suggestions(gui)
         gui.wait_text(T("next.analyze"))
     actions = {}
     with journey.step("the item list says which variables it does not offer, and why"):
@@ -6757,8 +6777,7 @@ def journey_care_of_answers(gui: Gui, work: Path, journey: Journey) -> None:
             gui.click(T("q.analyze_responses"), control_type="Button")
             gui.wait_text(T("responses.name", title=demo.TITLE)[:40])
             nav(gui, "nav.data")
-            gui.check(T("data.accept_confirm"))
-            gui.click(T("data.accept_suggestions"), control_type="Button")
+            accept_suggestions(gui)
             gui.wait_text(T("context.levels_pending", count=2))          # the two free texts
 
             def levels() -> dict:
