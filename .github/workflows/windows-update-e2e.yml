@@ -12,6 +12,9 @@ name: Windows in-app update A -> B (installed program)
 
 on:
   workflow_dispatch:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "app.py"

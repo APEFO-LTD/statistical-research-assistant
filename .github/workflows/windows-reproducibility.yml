@@ -7,6 +7,9 @@ name: Reproducible Windows build (two clean runners, one commit)
 # metadata, content). The installers themselves are compared by SHA-256.
 on:
   workflow_dispatch:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "requirements.txt"

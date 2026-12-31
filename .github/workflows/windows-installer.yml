@@ -10,6 +10,9 @@ name: Windows installer (install, upgrade, uninstall)
 
 on:
   workflow_dispatch:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "app.py"

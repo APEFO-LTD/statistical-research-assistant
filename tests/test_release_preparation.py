@@ -2,7 +2,8 @@
 updates come from the repository where releases are published, the sources of
 the libraries under the GPL and the LGPL go with the program, the page of a
 release says what is experimental and that nothing is independently validated,
-and a rehearsal cannot publish anything."""
+a rehearsal cannot publish anything, and a draft waits for every check of its
+own commit."""
 
 from __future__ import annotations
 
@@ -24,7 +25,10 @@ for _path in (ROOT, ROOT / "tools"):
 import app_identity  # noqa: E402
 import ocr_sources  # noqa: E402
 import product_facts  # noqa: E402
+import release_checks  # noqa: E402
 import release_page  # noqa: E402
+
+WORKFLOWS = ROOT / ".github" / "workflows"
 
 
 class AddressTests(unittest.TestCase):
@@ -101,7 +105,7 @@ class PageTests(unittest.TestCase):
 
 class RehearsalTests(unittest.TestCase):
     def setUp(self):
-        self.text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
         jobs = re.split(r"(?m)^  ([a-z-]+):\n", self.text[self.text.index("\njobs:\n") + 7:])
         self.jobs = dict(zip(jobs[1::2], jobs[2::2]))
 
@@ -123,6 +127,64 @@ class RehearsalTests(unittest.TestCase):
     def test_both_do_the_same_steps(self):
         for name in ("draft", "rehearsal"):
             self.assertIn("uses: ./.github/actions/build-release", self.jobs[name])
+
+
+def checks_of(workflow: Path) -> set[str]:
+    """The names of a workflow's checks as GitHub shows them: "build (a)"."""
+    text = workflow.read_text(encoding="utf-8")
+    parts = re.split(r"(?m)^  ([a-z][\w-]*):\n", text[text.index("\njobs:\n") + 7:])
+    names = set()
+    for name, body in zip(parts[1::2], parts[2::2]):
+        legs = re.search(r"(?m)^      matrix:\n        \w+: \[(.*)\]\n", body)
+        names |= {f"{name} ({leg.strip()})" for leg in legs[1].split(",")} if legs else {name}
+    return names
+
+
+class GateTests(unittest.TestCase):
+    """A draft is made from a commit on main whose own checks have passed. On
+    2026-12-31 only the tests of Python ran there: nobody would have walked
+    through the packaged program, and the rule would not have noticed."""
+
+    PASSED = [(name, "completed", "success") for name in release_checks.NEEDED]
+
+    def test_every_check_is_needed_or_the_reason_is_written_down(self):
+        everything = set().union(*(checks_of(workflow) for workflow in WORKFLOWS.glob("*.yml")))
+        self.assertIn("build (a)", everything)
+        self.assertEqual(set(release_checks.NEEDED) | set(release_checks.NOT_NEEDED), everything)
+        self.assertEqual(set(release_checks.NEEDED) & set(release_checks.NOT_NEEDED), set())
+        for reason in release_checks.NOT_NEEDED.values():
+            self.assertGreater(len(reason), 20)
+
+    def test_every_needed_check_runs_on_main_whatever_a_merge_changed(self):
+        for workflow in sorted(WORKFLOWS.glob("*.yml")):
+            if checks_of(workflow) & set(release_checks.NEEDED):
+                on = re.split(r"(?m)^(?=\S)", workflow.read_text(encoding="utf-8").split("\non:\n")[1])[0]
+                push = re.search(r"(?m)^  push:\n((?:    .*\n)+)", on)
+                self.assertIsNotNone(push, f"{workflow.name} does not run on main")
+                self.assertEqual(push[1].strip(), "branches: [main]", workflow.name)
+
+    def test_all_passed_lets_a_draft_begin(self):
+        self.assertEqual(release_checks.problems(self.PASSED), [])
+        self.assertEqual(release_checks.problems(self.PASSED + [("packaging-ab", "completed", "failure"), ("draft", "in_progress", "")]), [])
+
+    def test_a_missing_a_failed_and_a_running_check_stop_it(self):
+        without = [row for row in self.PASSED if row[0] != "gui-journeys"]
+        for more, said in (([], "has not run"), ([("gui-journeys", "in_progress", "")], "in_progress"),
+                           ([("gui-journeys", "completed", "failure")], "failure"),
+                           ([("gui-journeys", "completed", "skipped")], "skipped"),
+                           ([("gui-journeys", "completed", "success"), ("gui-journeys", "completed", "failure")], "failure")):
+            with self.subTest(said=said, rows=len(more)):
+                found = release_checks.problems(without + more)
+                self.assertEqual(len(found), 1, found)
+                self.assertIn("gui-journeys", found[0])
+                self.assertIn(said, found[0])
+        self.assertEqual(len(release_checks.problems([])), len(release_checks.NEEDED))
+
+    def test_the_draft_asks_before_it_builds(self):
+        text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8").split("\n  draft:\n")[1]
+        self.assertLess(text.index("refs/heads/main"), text.index("tools/release_checks.py"))
+        self.assertLess(text.index("tools/release_checks.py"), text.index("build-release"))
+        self.assertIn("checks: read", text)
 
 
 if __name__ == "__main__":

@@ -7,6 +7,9 @@ name: macOS desktop application (native window; no package is offered)
 # What each check shows and what it does not: docs/CI_COVERAGE.md.
 
 on:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

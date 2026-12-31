@@ -1,6 +1,6 @@
 # What the hosted checks show, and what they do not
 
-GitHub runs these checks for every push to a pull request. They are easy to misread, because the same program is looked at in four different ways. This page keeps them apart. It names no result: the results, commit by commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md) (*Tests and CI*).
+GitHub runs these checks for a push to a pull request, those that its files concern, and all but two of them for every merge into `main`. They are easy to misread, because the same program is looked at in four different ways. This page keeps them apart. It names no result: the results, commit by commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md) (*Tests and CI*).
 
 ## Four things that are not the same
 
@@ -46,9 +46,9 @@ Windows is the system that the program is built for. That it starts on a Mac is 
 | `linux-participants` | Linux | **browser engines** | The page for participants in Chromium, Firefox and WebKit |
 | `workspace-screenshots` | Linux | web mode | Pictures of every page and checks of its states in Chromium |
 
-The other two jobs of `release.yml` write a draft of a release and tell installed previews of a published one. They run only when the owner starts them, and a draft only from `main` ([`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md)).
+The other two jobs of `release.yml` write a draft of a release and tell installed previews of a published one. They run only when the owner starts them. A draft is made only from `main`, and only when every check that a release rests on has passed on that very commit: `tools/release_checks.py` has their list ([`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md)).
 
-Every check runs on the merge of the pull request's head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
+In a pull request every check runs on the merge of its head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
 
 ## Not covered by any check
 

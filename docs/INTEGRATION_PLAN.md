@@ -86,7 +86,7 @@ done
 3. **Accept** by the owner on Windows, with the installer that the checks of that SHA built.
 4. **Retarget PR #82 from `claude/stage37-integration` to `main`.** GitHub then runs every check on the merge with `main`. Nothing else changes in the pull request.
 5. **Merge with *Create a merge commit*.** Not squash and not rebase: `IMPLEMENTATION_STATUS.md` names the evidence by commit, and both would leave those names pointing nowhere. The merge needs the owner's own word on that day.
-6. **Look at `main`:** `git diff origin/main origin/claude/sai-continuation` is empty; *Python tests* run once more there.
+6. **Look at `main`:** `git diff origin/main origin/claude/sai-continuation` is empty; **every check runs once more there, on the merge itself** (about 70 minutes). A release can only be made from a commit on `main` that has them all.
 7. **Close what is superseded:** the other open pull requests, #15 to #81, with one sentence that names the merge. Their branches stay until the first public preview has been out for a while.
 8. **Protect `main`** (a ruleset: changes by pull request only, with the checks). It is not protected today.
 9. **The About text and the README** by the reviewer.
@@ -110,7 +110,7 @@ A preview is an unsigned *pre-release* on GitHub. It is not built by hand: `rele
 Then:
 
 1. Write `release-notes/<version>.json` from `unreleased.json`, set the version, merge.
-2. *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*.
+2. Wait until the checks of that commit on `main` have passed. Then *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*. It stops at once and names every check that is missing, still runs or did not pass.
 3. Read the draft. Install its file on a computer that has never seen the program.
 4. Publish. A second workflow then tells installed previews of it.
    The product's website, where it is published by then, says on its page *Downloads* that there is nothing to download and that the first public version will be signed. Both sentences change on the same day, or it does not name the preview.

@@ -17,6 +17,9 @@ on:
         description: "Journeys to run, separated by spaces (empty: all of them)"
         required: false
         default: ""
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "app.py"

@@ -8,6 +8,9 @@ name: Windows native display scale 100/125/150/175 % (packaged program)
 
 on:
   workflow_dispatch:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
   pull_request:
     paths:
       - "workspace_*.py"
