@@ -146,12 +146,17 @@ def draw(size: int) -> Image.Image:
 
 
 def _font(size: int):
-    from PIL import ImageFont
+    """The letters of the name, with the space between A and Y that the font
+    asks for. Only raqm sets it; Pillow has it on Linux and not everywhere, and
+    would draw another name without a word."""
+    from PIL import ImageFont, features
 
+    if not features.check("raqm"):
+        raise RuntimeError("Pillow has no raqm on this system: make the brand images on Linux")
     import matplotlib
 
     path = Path(matplotlib.get_data_path()) / "fonts" / "ttf" / "DejaVuSans-Bold.ttf"
-    return ImageFont.truetype(str(path), size)
+    return ImageFont.truetype(str(path), size, layout_engine=ImageFont.Layout.RAQM)
 
 
 def wizard(width: int, height: int) -> Image.Image:

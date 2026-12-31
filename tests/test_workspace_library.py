@@ -150,15 +150,22 @@ class DocumentTests(LibraryUiCase):
                       texts(ws, "library-message"))
 
     def test_cancel_stops_adding_and_stores_nothing(self):
+        """Pressed while the file is being read. The reading itself presses:
+        a fast computer had the document before the press arrived."""
         ws = self.ws
         self.project()
         page = self.open_library()
+        kind = type(page.library())
+        real = kind.add_document
 
-        def cancel_on_first(stage, done, total, name):
-            page.cancel_adding()
+        def read(library, *what, progress, **more):
+            def told(*where):
+                progress(*where)
+                page.cancel_adding()
+            return real(library, *what, progress=told, **more)
 
-        page._progressed = cancel_on_first
-        self.add((fx.RU_REVIEW, "pdf"))
+        with mock.patch.object(kind, "add_document", read):
+            self.add((fx.RU_REVIEW, "pdf"))
         self.assertIn(T("library.cancelled", name="vymyshlennyj_obzor.pdf"),
                       texts(ws, "library-message"))
         self.assertEqual(page.library().counts(), (0, 0))

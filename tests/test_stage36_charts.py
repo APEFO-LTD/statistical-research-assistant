@@ -246,7 +246,12 @@ class ClipboardTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             image_clipboard.png_to_dib(b"not an image")
 
-    @unittest.skipIf(sys.platform == "win32", "Linux helper selection")
+    def test_another_system_says_that_it_cannot(self):
+        with mock.patch.object(image_clipboard.sys, "platform", "darwin"):
+            outcome = image_clipboard.copy_png(self.png())
+        self.assertEqual((outcome.copied, outcome.how, outcome.detail), (False, "unavailable", "not supported on darwin"))
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux helper selection")
     def test_linux_uses_an_image_helper_or_says_it_is_missing(self):
         with mock.patch.dict("os.environ", {"DISPLAY": "", "WAYLAND_DISPLAY": ""}):
             outcome = image_clipboard.copy_png(self.png())

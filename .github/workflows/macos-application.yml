@@ -117,6 +117,13 @@ jobs:
             requirements-dev.txt
       - name: Python packages from the hashed locks
         run: python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+      # The program reads scans with an engine that is installed beside it when
+      # it runs from source, on a Mac as on Linux.
+      - name: Tesseract with its data for English, Latvian and Russian
+        run: |
+          brew install --quiet tesseract tesseract-lang
+          tesseract --version | head -1
+          tesseract --list-langs | grep -cE '^(eng|lav|rus|osd)$'
       - name: Every test module
         run: |
           mkdir -p "$RUNNER_TEMP/logs"; touch "$RUNNER_TEMP/failed"

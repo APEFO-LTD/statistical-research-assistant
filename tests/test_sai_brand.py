@@ -166,17 +166,21 @@ class InstallerBrandTests(unittest.TestCase):
 
     def test_the_side_panel_is_navy_and_what_the_generator_draws(self):
         import numpy as np
-        from PIL import Image
+        from PIL import Image, features
 
         import make_brand_assets as mark
 
         panel = Image.open(ROOT / "packaging" / "windows" / "brand" / "wizard-100.bmp")
         self.assertTrue(_near(panel.getpixel((4, 4)), PALETTE["navy"]))
         self.assertTrue(_near(panel.getpixel((4, 310)), PALETTE["navy"]))
-        drawn = np.asarray(mark.wizard(164, 314), dtype=float)
-        self.assertLess(np.abs(drawn - np.asarray(panel, dtype=float)).mean(), 1.0)
         white = (np.asarray(panel) == 255).all(axis=-1)
         self.assertGreater(white.sum(), 500, "the glyph and SAI in white")
+        if features.check("raqm"):
+            drawn = np.asarray(mark.wizard(164, 314), dtype=float)
+            self.assertLess(np.abs(drawn - np.asarray(panel, dtype=float)).mean(), 1.0)
+        else:                                   # a Mac: no other image without a word
+            with self.assertRaisesRegex(RuntimeError, "raqm"):
+                mark.wizard(164, 314)
 
 
 class FrozenIdentifierTests(unittest.TestCase):
