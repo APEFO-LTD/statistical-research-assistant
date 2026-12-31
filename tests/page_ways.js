@@ -191,7 +191,9 @@ const scenes = {
     const look = () => page.evaluate(async () => { await new Promise(requestAnimationFrame); const head = document.querySelector('.head').getBoundingClientRect(), at = document.activeElement, one = (at.closest('label') ?? at).getBoundingClientRect();
       return { on: at.name || at.className, under: one.bottom > head.top ? Math.round(Math.max(0, head.bottom - one.top)) : 0, below: Math.round(Math.max(0, one.bottom - innerHeight)), head: Math.round(head.top) }; });
     const seen = async (when) => { const found = await look(); if (found.under || found.below) out.hidden.push({ when, ...found }); return found; };
-    const move = async (key) => { for (let n = 0; n < 9; n++) { await page.keyboard.press(key); if (await page.evaluate(() => document.activeElement.type === 'radio')) return; } throw new Error(`${key} comes to no answer`); };
+    // The page brings an answer into sight in the frame after the key. A slow
+    // computer draws it late: without waiting, that came after the next step.
+    const move = async (key) => { for (let n = 0; n < 9; n++) { await page.keyboard.press(key); if (await page.evaluate(async () => { await new Promise(requestAnimationFrame); return document.activeElement.type === 'radio'; })) return; } throw new Error(`${key} comes to no answer`); };
     await page.locator('#q-1 input').nth(0).focus();
     for (let n = 0; n < 9; n++) { await page.keyboard.press('Space'); out.places.push((await seen('walk')).head); await move(TAB); }
     out.stays = await page.evaluate(() => document.querySelector('.head').classList.contains('stays'));
