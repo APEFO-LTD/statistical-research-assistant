@@ -112,14 +112,16 @@ const at = (page) => page.evaluate(() => [...document.querySelectorAll('.questio
 // nothing, and a person taps again. So does this, and only where no click came:
 // a click that the page does not follow stays a failure.
 async function tapped(page, touch) {
+  // A click can also come late, when the next touch has begun. The page has gone on then, and there is nothing left to touch.
   await page.evaluate(() => { window.clicks = 0; addEventListener('click', () => { window.clicks += 1; }, { capture: true, once: true }); });
   for (let n = 0; n < 5; n++) {
-    await touch();
-    if (await page.waitForFunction(() => window.clicks > 0, undefined, { polling: 20, timeout: 1500 }).then(() => true, () => false)) return;
+    const failed = await touch(n ? { timeout: 5000 } : {}).then(() => null, (error) => error);
+    if (await page.waitForFunction(() => window.clicks > 0, undefined, { polling: 20, timeout: 4000 }).then(() => true, () => false)) return;
+    if (failed) throw failed;
   }
   throw new Error('five taps in a row were no click');
 }
-const tap = (page, place) => tapped(page, () => page.locator(place).tap());
+const tap = (page, place) => tapped(page, (how) => page.locator(place).tap(how));
 // The page has its new size and has drawn itself once with it.
 const sized = async (page, width, height) => {
   await page.setViewportSize({ width, height });
