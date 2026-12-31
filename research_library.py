@@ -45,7 +45,7 @@ order.
 
 from __future__ import annotations
 
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from functools import lru_cache
@@ -1434,6 +1434,15 @@ def restorable(relative: str, data: bytes) -> bool:
     return bool(_STORED_NAME.fullmatch(name) and name[:64] == sha256_bytes(data))
 
 
+def index_anew(project_folder: Path) -> None:
+    """The search index of a restored library was made by somebody else. It is
+    marked as unusable, so the library builds its own before the first search."""
+    path = library_folder(project_folder) / DB_NAME
+    if path.is_file():
+        with suppress(sqlite3.Error), closing(sqlite3.connect(path)) as db, db:
+            db.execute("UPDATE meta SET value = '' WHERE key = 'backend'")
+
+
 def restored_problems(project_folder: Path) -> tuple[int, bool]:
     """(documents without a valid stored copy, database unreadable) of a
     restored library, read-only. Such documents stay listed but can never
@@ -1746,6 +1755,11 @@ class Library:
         text = "replace(replace(text, 'ё', 'е'), 'Ё', 'Е')" if self.fold else "text"
         return f"CREATE VIEW chunk_search AS SELECT id, document_id, {text} AS text FROM chunks"
 
+    @staticmethod
+    def index_definition(tokenizer: str) -> str:
+        return ("CREATE VIRTUAL TABLE chunk_index USING fts5(text, content='chunk_search',"
+                f" content_rowid='id', tokenize='{tokenizer}')")
+
     def _build_index(self, db: sqlite3.Connection) -> None:
         """(Re)build the search index of every stored passage for this backend."""
         db.execute("DELETE FROM postings")
@@ -1753,8 +1767,7 @@ class Library:
             db.execute("DROP TABLE IF EXISTS chunk_index")
             db.execute("DROP VIEW IF EXISTS chunk_search")
             db.execute(self._view_sql())
-            db.execute("CREATE VIRTUAL TABLE chunk_index USING fts5(text, content='chunk_search',"
-                       f" content_rowid='id', tokenize='{self.tokenizer}')")
+            db.execute(self.index_definition(self.tokenizer))
             db.execute("INSERT INTO chunk_index(chunk_index) VALUES ('rebuild')")
             return
         # The FTS5 table of a library made elsewhere cannot be touched without

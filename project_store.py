@@ -61,6 +61,7 @@ import uuid
 import zipfile
 
 import app_identity
+import foreign_database
 import one_window
 
 SCHEMA_VERSION = 6
@@ -1168,12 +1169,18 @@ class ProjectStore:
         staging = self.root / f".new-{new_id}"
         staging.mkdir(parents=True)
         try:
-            from research_library import restorable, restored_problems
+            from research_library import DB_NAME as LIBRARY, index_anew, restorable, restored_problems
 
             dropped = 0
+            unknown = _acting_in(entries.get(f"project/library/{LIBRARY}"), "library")
+            if unknown:
+                warnings.append("The research library in the backup was not restored: its database holds something that this "
+                                f"program does not make and will not run: {', '.join(unknown[:5])}.")
             for name, data in entries.items():
                 if name.startswith("project/"):
                     relative = name.removeprefix("project/")
+                    if unknown and relative.startswith("library/"):
+                        continue
                     # A library file is written only as the library itself
                     # names it (storage F1): its database, its choice and
                     # copies named by their own SHA-256.
@@ -1185,6 +1192,7 @@ class ProjectStore:
                 warnings.append(f"{dropped} file(s) of the research library in the backup were "
                                 "not restored: their names or contents are not those of a "
                                 "stored document.")
+            index_anew(staging)
             unsafe, unreadable = restored_problems(staging)
             if unsafe:
                 warnings.append(f"{unsafe} document(s) of the research library in the backup "
@@ -1431,7 +1439,23 @@ def _read_package(source: Path, data: bytes | None = None) -> dict[str, Any]:
             entries[name] = data
         if f"project/{DB_NAME}" not in entries:
             raise ProjectFormatError("The backup has no project database.")
+        try:
+            unknown = foreign_database.unknown_in(entries[f"project/{DB_NAME}"], "project")
+        except sqlite3.Error as error:
+            raise ProjectFormatError(f"The project database in the backup cannot be read: {str(error)[:200]}") from error
+        if unknown:
+            raise ProjectFormatError("The project database in the backup holds something that this program does not make "
+                                     f"and will not run: {', '.join(unknown[:5])}. The file was not opened.")
         return entries
+
+
+def _acting_in(data: bytes | None, what: str) -> list[str]:
+    """What acts in a database of a backup and is not of this program. One
+    that cannot be read acts on nothing; its own page says that it is damaged."""
+    try:
+        return foreign_database.unknown_in(data, what) if data else []
+    except sqlite3.Error:
+        return []
 
 
 def _restore_surveys(entries: dict, root: Path, surveys: list[str]) -> list[str]:
@@ -1452,6 +1476,11 @@ def _put_surveys(entries: dict, root: Path, surveys: list[str]) -> list[str]:
         if data is None:
             continue
         target = root / name
+        unknown = _acting_in(data, "survey")
+        if unknown:
+            warnings.append(f"Questionnaire {survey_id} was not restored: its file holds something that this program does "
+                            f"not make and will not run: {', '.join(unknown[:5])}.")
+            continue
         if target.exists():
             if _logical_digest(_read_consistent(target)) != _logical_digest(data):
                 warnings.append(f"Questionnaire {survey_id} already exists here with other "
