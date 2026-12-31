@@ -235,22 +235,36 @@ const scenes = {
   },
 };
 
+// On 2026-12-31 Firefox on Windows did not come to the next question within half
+// a minute, once in many thousand taps, and nothing told why. Should it happen
+// again, the error tells what the page looked like and what it had been given.
+const WATCHED = ['pointerdown', 'pointerup', 'pointercancel', 'touchend', 'mousedown', 'mouseup', 'click', 'change'];
+async function watch(page) {
+  await page.evaluate((kinds) => { window.noticed = []; for (const kind of kinds) addEventListener(kind, (event) => {
+    window.noticed.push(`${Math.round(performance.now())} ${kind} ${event.target.id || event.target.className || event.target.tagName}`); window.noticed.splice(0, window.noticed.length - 20); }, true); }, WATCHED);
+}
+async function stands(page) {
+  return JSON.stringify(await page.evaluate(() => ({ now: Math.round(performance.now()), seen: document.visibilityState, asked: [...document.querySelectorAll('.question')].map((one) => one.id),
+    chosen: [...document.querySelectorAll('input')].findIndex((one) => one.checked), marks: Object.keys(document.querySelector('main').dataset), noticed: window.noticed })));
+}
+
 // How far a way is: taps and scrolling, as docs/measurements/d57 counted them on a drawing.
 async function measured({ file, questions, given, language, advance }) {
   const { page, context } = await open(file, 390, 844);
   try {
     if (!advance) { const told = await page.evaluate(walk, { questions, given, comma: language !== 'en' }); return { presses: told.presses, scrolled: told.scrolled + told.around, screens: told.screens }; }
     // Going on by itself: real taps, and a wait for the next question.
-    let presses = 1; await tap(page, '#next');
+    let presses = 1; await watch(page); await tap(page, '#next');
     for (;;) {
       await settled(page); const [place] = await at(page), q = questions[place - 1], codes = Object.keys(q.value_labels ?? {});
       await page.locator(`#q-${place} .choice`).nth(codes.indexOf(String(given[q.key]))).tap(); presses++;
       if (place === questions.length) break;
-      await page.waitForFunction((place) => document.querySelector(`#q-${place}`), place + 1);
+      await page.waitForFunction((place) => document.querySelector(`#q-${place}`), place + 1, { polling: 50 })
+        .catch(async (error) => { throw new Error(`after question ${place}: ${await stands(page)} ${error.message}`); });
     }
     await tap(page, '#next'); presses++; await page.waitForSelector('#save');
     return { presses, scrolled: 0, screens: questions.length + 2 };
-  } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 700) }; } finally { await context.close(); }
+  } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 2600) }; } finally { await context.close(); }
 }
 
 (async () => {
