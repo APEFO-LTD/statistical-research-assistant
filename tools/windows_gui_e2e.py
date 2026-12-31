@@ -2032,12 +2032,28 @@ def wizard_step(gui: Gui, number: int) -> None:
     gui.click(regex=rf"^{number}\. [^\n]* · ", control_type="Button")
 
 
+def read_json(path: Path):
+    """What the program has written. On Windows a file cannot be read in the
+    moment in which it is replaced (*questionnaire-look*, run 52947857798), so
+    it is read again, for two seconds. A file that is not there is not waited
+    for."""
+    for attempt in range(21):
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            raise
+        except (OSError, ValueError):
+            if attempt == 20:
+                raise
+            time.sleep(0.1)
+
+
 def saved_drafts(gui: Gui) -> list[dict]:
     """The drafts of questionnaires on disk, the one saved last first (D45)."""
     found = []
     for path in (data_folder(gui) / "surveys" / "drafts").glob("*.json"):
         with contextlib.suppress(OSError, ValueError):
-            found.append(json.loads(path.read_text(encoding="utf-8")))
+            found.append(read_json(path))
     return sorted(found, key=lambda draft: draft["saved_at"], reverse=True)
 
 
@@ -3913,7 +3929,7 @@ def saved_review(gui: Gui, sha: str) -> dict | None:
     """The review the program keeps on disk for the document ``sha``."""
     path = data_folder(gui) / "import_sessions" / f"{sha}.json"
     with contextlib.suppress(OSError, ValueError):
-        return json.loads(path.read_text(encoding="utf-8"))
+        return read_json(path)
     return None
 
 
@@ -4310,7 +4326,7 @@ def ai_traffic(gui: Gui, title: str) -> dict:
 
     usage = {}
     with contextlib.suppress(OSError, ValueError):
-        usage = json.loads(ai_providers.usage_path(data_folder(gui)).read_text(encoding="utf-8"))
+        usage = read_json(ai_providers.usage_path(data_folder(gui)))
     return {"logged_requests": len(project_query(
                 gui, title, "SELECT id FROM events WHERE kind = 'ai_request'")),
             "tokens_today": int(usage.get("tokens", 0) or 0),
@@ -5472,10 +5488,8 @@ def check_export(path: Path, kind: str, source: dict) -> dict:
 def remembered_export(preferences: Path) -> str | None:
     """The Data page's export format the program remembered: key ``export``
     of the settings file (Stage 37 integration; ``preferences.json`` before)."""
-    import json
-
     try:
-        data = json.loads(preferences.read_text(encoding="utf-8"))
+        data = read_json(preferences)
         return data["export"]["formats"]["data"]
     except (OSError, ValueError, KeyError, TypeError):
         return None
@@ -5666,7 +5680,7 @@ def settings_file(gui: Gui) -> Path:
 def stored_settings(gui: Gui) -> dict:
     """The settings file as the program wrote it (empty if there is none)."""
     with contextlib.suppress(OSError, ValueError):
-        value = json.loads(settings_file(gui).read_text(encoding="utf-8"))
+        value = read_json(settings_file(gui))
         if isinstance(value, dict):
             return value
     return {}
@@ -6915,7 +6929,7 @@ def own_profile(gui: Gui) -> dict:
     """The profile of the fictional guide, as the program keeps it on disk."""
     folder = data_folder(gui) / "requirements" / "profiles"
     found = [data for path in folder.glob("*.json")
-             if (data := json.loads(path.read_text(encoding="utf-8")))["name"] == OWN_PROFILE]
+             if (data := read_json(path))["name"] == OWN_PROFILE]
     expect(len(found) == 1, f"profiles called {OWN_PROFILE!r} on disk: {len(found)}")
     return found[0]
 

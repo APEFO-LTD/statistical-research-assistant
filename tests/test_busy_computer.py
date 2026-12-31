@@ -29,7 +29,7 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import questionnaire_drafts  # noqa: E402
 import secret_store  # noqa: E402
 import windows_gui_e2e as e2e  # noqa: E402  (imports nothing Windows-only)
-from harness_gui import LateGui, run_journey  # noqa: E402
+from harness_gui import Clock, LateGui, run_journey  # noqa: E402
 from test_survey_keys import FakeStore  # noqa: E402
 
 
@@ -160,6 +160,37 @@ class GreyTests(unittest.TestCase):
         gui = e2e.Gui(Path("nowhere"), Path("nowhere"), Path("nowhere"))
         self.assertIsNone(gui.handle)
         self.assertFalse(gui.grey(None))
+
+
+class ReplacedFileTests(unittest.TestCase):
+    """On Windows a file cannot be read in the moment in which the program
+    replaces it. The last step of *questionnaire-look* met that moment on
+    2026-12-31, left the draft out without a word and stopped."""
+
+    def test_a_draft_that_is_replaced_is_read_again(self):
+        import pathlib
+
+        with tempfile.TemporaryDirectory() as folder:
+            gui = LateGui(Path(folder))
+            self.addCleanup(lambda: gui.ws.close())
+            questionnaire_drafts.save(e2e.data_folder(gui) / "surveys", questionnaire_drafts.Draft(
+                title="Fictional", questions=[{"key": "tea", "kind": "yes_no", "prompt": "Tea in the morning?"}]))
+            read, refused = pathlib.Path.read_text, [PermissionError("in use")] * 3
+
+            def busy(path, *args, **kwargs):
+                if refused:
+                    raise refused.pop()
+                return read(path, *args, **kwargs)
+
+            with mock.patch.object(e2e, "time", gui.clock), mock.patch.object(pathlib.Path, "read_text", busy):
+                self.assertEqual([one["title"] for one in e2e.saved_drafts(gui)], ["Fictional"])
+            self.assertEqual(refused, [])
+
+    def test_a_file_that_is_not_there_is_not_waited_for(self):
+        clock = Clock()
+        with mock.patch.object(e2e, "time", clock), self.assertRaises(FileNotFoundError):
+            e2e.read_json(Path("nowhere") / "at all.json")
+        self.assertEqual(clock.now, 0)
 
 
 if __name__ == "__main__":
