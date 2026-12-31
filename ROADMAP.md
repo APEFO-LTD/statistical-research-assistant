@@ -53,7 +53,9 @@ A **local-first, reproducible statistical research workspace**: from hypothesis 
 - [x] A laboratory that tries the methods and the questionnaires on invented studies, against R and against what follows by calculation, at every run (D62, `validation/README.md`): 976 scenarios, all 33 methods with every option. It is an automated comparison and no scientific approval
 - [x] The page for participants in four ways of showing and in a theme of the researcher, with a preview that is the page itself (D57, `docs/QUESTIONNAIRE_EXPERIENCE_D57.md`): by section, compact scale, one question at a time, as written, or each section in its own way. 60 items on a phone need 7.6 screens of scrolling where the first page needed 20.4. **Experimental**
 - [x] The study around the questionnaire (D56C, `docs/DATA_LIFECYCLE.md`): what participants are told, what they may refuse, a receipt; an answer can be taken back from every table and marks the results; how long answers are kept, the end of a study, a history, small groups. **Experimental**
-- [ ] People with phones, a screen reader, Windows and a Mac in front of the page for participants (`docs/USABILITY_TRIAL_D57.md`); a preview inside the program (D57, S7)
+- [ ] **Into `main`, and to a first public preview** (D63, `docs/INTEGRATION_PLAN.md`): planned, prepared and rehearsed, not done. It needs the independent reviewer's review, the owner's word on issue #80 and the scenarios, a key for updates, a version and the word to publish
+- [ ] People with phones, a screen reader, Windows and a Mac in front of the page for participants (`docs/USABILITY_TRIAL_D57.md`)
+- [ ] A preview inside the program (D57, S7), after the first public preview: it needs a newer toolkit, and with it every check again
 - [ ] A multiple response set exchanged with IBM SPSS Statistics itself
 
 Kept from the earlier plan, for later: independently validate advanced psychometric estimates → polish stage-23 light desktop onboarding and respondent-scale UX → add optional ordinal/polychoric modeling and more psychometric diagnostics → build researcher method guidance / optional AI → complete EN/LV/RU UX, packaging and secure respondent-facing distribution. English/Latvian/Russian localization and reporting remain cross-cutting priorities. Do not delay blockers in data collection or export.
@@ -145,7 +147,7 @@ The catalogue had 25 analyses and has 33 (`docs/product/capabilities.json`). Def
 - Four pieces of work, each a milestone with its own security and validation requirements: a macOS package; Linux; a workspace that an institution hosts itself; a hosted service for many customers.
 - Three places to run: on the researcher's computer, on a machine of theirs, at an institution. A service for many customers is a later question with its own security, isolation and operations. The browser version today is an experiment.
 - macOS packaging is a feasibility study of its own: Flet, the scientific packages, local OCR, signing and notarisation. Linux after it.
-- *Needs first:* sign-in, separate projects and a security review for anything that is not on one computer; for macOS a machine to build and try it on. *Done when:* the reference results agree in every place to the precision of the tests, and each installer was walked through as the Windows one is.
+- *Needs first:* sign-in, separate projects and a security review for anything that is not on one computer; for macOS journeys through the program, OCR, the Keychain, a signature and notarisation (the hosted checks start it there since 2026-12-31, `docs/CI_COVERAGE.md`). *Done when:* the reference results agree in every place to the precision of the tests, and each installer was walked through as the Windows one is.
 
 **6. SAYVIQ Academy and video tutorials** (D58)
 

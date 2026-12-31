@@ -51,7 +51,7 @@ What was tried on 2026-12-30, on a copy that was thrown away afterwards:
 3. **What a screen reader finds is not known.** On Windows the page inside the program is a picture that the runtime draws. In the source of that part there is nothing that hands the page's own names to a screen reader (`AutomationProvider`, `WM_GETOBJECT`). The window of the browser gives them all. Therefore the button that opens the browser would stay even with a preview inside.
 4. **WebView2 may be missing** on Windows 10; the program would need the window of the browser there anyway.
 
-**What has to happen first:** the owner's yes to the newer toolkit, a Windows computer or the hosted checks, then all journeys and the state checks with 1.2.2 before anything is built on it. Nothing in the program waits for this: the window of the browser shows the same page, follows every change, and shows more of it at once than the 370 pixels beside the settings.
+**When (2026-12-31):** after the first public preview. The hosted checks on Windows can be used now, so it can be tried where it is needed. But Flet 1.2.0 came out on 2026-12-24 and had three repairs by 2026-12-30 (1.2.3), it brings another Flutter, and it changes the lists of choices on every page. To take it now would mean to accept and to check the whole program again shortly before its first preview. **What has to happen first:** the owner's yes to the newer toolkit, a Windows computer or the hosted checks, then all journeys and the state checks with the newer version before anything is built on it. Nothing in the program waits for this: the window of the browser shows the same page, follows every change, and shows more of it at once than the 370 pixels beside the settings.
 
 ### 0.4 What is different from the plan
 

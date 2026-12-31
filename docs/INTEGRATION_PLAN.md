@@ -14,7 +14,7 @@ For the owner and for the independent reviewer. State of 2026-12-31. **Nothing d
 ```mermaid
 graph BT
   main["main"]
-  stack["28 stacked branches, #15 to #71 (Stages 32 to 37)"] --> main
+  stack["27 stacked branches, #15 to #71 (Stages 32 to 37)"] --> main
   integration["claude/stage37-integration, #79"] --> stack
   sai["claude/sai-continuation, #82"] --> integration
   main -. "taken in on 2026-12-31 (908940d)" .-> sai
@@ -63,9 +63,9 @@ done
 
 | Issue | What it asks for | Automatic | Open |
 |---|---|---|---|
-| [#80](https://github.com/APEFO-LTD/statistical-research-assistant/issues/80) scales crash, migration window unreadable | no crash in long work with 98 variables, contrast, one corrected installer | both repaired with tests that failed before; the journeys *psychometrics* and *real data* on the installed program | **the owner's own word**, on Windows |
+| [#80](https://github.com/APEFO-LTD/statistical-research-assistant/issues/80) scales crash, migration window unreadable | no crash in long work with 98 variables, contrast, one corrected installer | both repaired with tests that failed before; the journeys *psychometrics* and *variable-picker*, and *installed-data* for the window that takes over older data | **the owner's own word**, on Windows |
 | [#62](https://github.com/APEFO-LTD/statistical-research-assistant/issues/62) release candidate | every journey, installer, update, numbers and three languages from one commit; a person's acceptance beside it | the round of the candidate | **the owner's scenarios 1 to 71** ([`OWNER_ACCEPTANCE.md`](OWNER_ACCEPTANCE.md)) |
-| [#14](https://github.com/APEFO-LTD/statistical-research-assistant/issues/14), [#18](https://github.com/APEFO-LTD/statistical-research-assistant/issues/18), [#20](https://github.com/APEFO-LTD/statistical-research-assistant/issues/20), [#31](https://github.com/APEFO-LTD/statistical-research-assistant/issues/31) import of questionnaires | scans, scales in a table, versions kept apart, nothing published unconfirmed | nine journeys with invented documents; real OCR | the owner's own documents, on the owner's computer only |
+| [#14](https://github.com/APEFO-LTD/statistical-research-assistant/issues/14), [#18](https://github.com/APEFO-LTD/statistical-research-assistant/issues/18), [#20](https://github.com/APEFO-LTD/statistical-research-assistant/issues/20), [#31](https://github.com/APEFO-LTD/statistical-research-assistant/issues/31) import of questionnaires | scans, scales in a table, versions kept apart, nothing published unconfirmed | ten journeys with invented documents; real OCR | the owner's own documents, on the owner's computer only |
 | [#16](https://github.com/APEFO-LTD/statistical-research-assistant/issues/16), [#17](https://github.com/APEFO-LTD/statistical-research-assistant/issues/17) black window, slow start | a visible window at once | the start is photographed twice a second; four sizes of the display | a computer of a person, Windows 10 and 11 |
 | [#19](https://github.com/APEFO-LTD/statistical-research-assistant/issues/19), [#30](https://github.com/APEFO-LTD/statistical-research-assistant/issues/30), [#32](https://github.com/APEFO-LTD/statistical-research-assistant/issues/32), [#68](https://github.com/APEFO-LTD/statistical-research-assistant/issues/68), [#70](https://github.com/APEFO-LTD/statistical-research-assistant/issues/70) the workspace | few decisions, no jump, no lost work | journeys, the harness, pictures | *"Never claim design is approved without user evaluation"* (#19): nobody has evaluated it |
 | [#24](https://github.com/APEFO-LTD/statistical-research-assistant/issues/24), [#39](https://github.com/APEFO-LTD/statistical-research-assistant/issues/39), [#40](https://github.com/APEFO-LTD/statistical-research-assistant/issues/40) projects | nothing mixed, nothing lost through an update | journeys *project-a* and *project-b*; update, removal and new installation keep the data | – |
@@ -125,7 +125,7 @@ Then:
 | Windows warns before an unsigned installer, and people learn to click it away | the SHA-256 beside it, the words on the page | the owner: a certificate |
 | The Latvian and Russian texts mislead | they are called drafts | native readers |
 | The key for updates gets lost or known | lost: no update can be offered to those who have the program; known: somebody could offer one of their own | the owner: one copy on paper or in a safe |
-| A newer toolkit changes what was checked | the version is locked; a change of it runs every check again | this work |
+| A newer toolkit changes what was checked | the version is locked (Flet 1.1.2). **The preview inside the program (D57, S7) waits for this reason:** it needs Flet 1.2, which came out on 2026-12-24, had three repairs within the next six days, brings another Flutter and changes the lists on every page. It comes after the first preview, with every check and the scenarios again | this work, then the owner |
 | `main` can be changed by a push | – | the owner: a ruleset |
 
 ## 9. What was tried for this plan
@@ -135,3 +135,24 @@ Then:
 - The licence: `LICENSE` in both branches is the same MIT text, and no merge touches it. The 42 Python packages of the program are under permissive licences, one (`certifi`) under the MPL.
 - The results of the checks, with their commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md). What each of them shows, and that a browser engine is not the program, is in [`CI_COVERAGE.md`](CI_COVERAGE.md).
 - **Not tried:** the release itself, a key of the owner, a retargeted pull request, `main` after the merge.
+
+## 10. For the reviewer: where to begin
+
+| To see | Look at, or run |
+|---|---|
+| what the program claims, and who checked it | [`product/capabilities.json`](product/capabilities.json); `independent_validation` in it is empty and waits for entries such as yours |
+| what each hosted check really runs | [`CI_COVERAGE.md`](CI_COVERAGE.md) |
+| the last round, commit by commit, with what failed before | [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md), *Tests and CI* |
+| the program on Windows and on a Mac in pictures | the artifacts of a round: `windows-gui-e2e` and `windows-installer-evidence` (every step of every journey), `macos-application-evidence` |
+| what a release would consist of | the artifact `release-rehearsal`: its page, its list of parts, its manifest |
+| whether the numbers are right | `python tools/lab.py regression` (about a minute), [`../validation/README.md`](../validation/README.md); with R and without the program: [`../review/README.md`](../review/README.md) |
+| why something is as it is | [`product/sai/IMPLEMENTATION_DECISIONS.md`](product/sai/IMPLEMENTATION_DECISIONS.md), D1 to D63 |
+
+From source, without the hosted checks, in PowerShell or a shell with Python 3.12:
+
+```bash
+python -m pip install --require-hashes -r requirements.txt -r requirements-dev.txt
+python -m unittest discover -s tests
+```
+
+What helps most is what no check can do: install the preview on a computer that has never seen it, work through a study with the Handbook beside it, and write down every place where the program was not understood.

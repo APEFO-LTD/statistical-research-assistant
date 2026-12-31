@@ -1689,3 +1689,21 @@ The owner asked for practical statistical methods in three slices: essential met
 
 **Weighed and rejected:** thousands of random tables, because they test the same thing; a comparison with another Python library as the main reference, because it shares code with the engine; a single number for "coverage".
 
+
+## D63. Into `main`, and to a first public preview (owner)
+
+**2026-12-31.** The owner asked for the way from this branch into `main`, with its conflicts, dependencies and criteria, for checks of the desktop program on Windows and on a Mac that nobody can take for checks of a browser, and for a first public pre-release that is prepared and not published. An independent reviewer looks after the public pages, the integration and the question whether it is ready. The plan is [`docs/INTEGRATION_PLAN.md`](../../INTEGRATION_PLAN.md), the map of the checks [`docs/CI_COVERAGE.md`](../../CI_COVERAGE.md).
+
+**Decisions**
+
+- **One merge, not 29.** Every open branch but one is inside this one. `main` was taken into the branch, so what the checks say about the branch they say about `main` after the merge. A merge commit, because the records name their evidence by commit.
+- **One README.** The introduction that the reviewer wrote stays; what is below it is the program of today. 72 KB of notes from the stages moved to `docs/HISTORY.md` as they were: some of them called missing what has long been there.
+- **The project's own check is not an independent validation.** The register had one word, *verified*, for "compared with something independent", which could be read as "validated by somebody independent". It says now whose check it was. What somebody outside has validated has a place of its own, and it is empty.
+- **The Mac is started and not promised.** The checks start the program there in a window of its own, from source and as a package that is thrown away. No package for a Mac is offered: it would need journeys, OCR, the Keychain, a signature and notarisation, which are D60.
+- **Updates are looked for where releases are published.** The program asked the address from before the repository moved. It worked because GitHub forwards it, and would have stopped, or led elsewhere, had somebody made a repository of the old name. No public release had it.
+- **A draft of a release comes from `main` only, and only after passed checks.** Its steps are rehearsed in every pull request with a key that is thrown away and without the right to write.
+- **The sources of the OCR engine's libraries go with the program.** The notices offered them on request. MSYS2 does not promise to keep them, so they are locked and attached. The rule makes no exception: every package that is used and names the GPL.
+- **The page of a release is written from the register**, so that it cannot promise more than the program keeps.
+- **The preview inside the program (D57, S7) waits for the first preview.** The blocker of 2026-12-30, no Windows to try it on, is gone. The new one is the toolkit: Flet 1.2.0 is a week old, had three repairs in six days and changes the lists on every page. What was accepted and checked would have to be accepted and checked again, just before people get it for the first time.
+
+**Weighed and rejected:** merging the stack one pull request after the other (29 states that nobody uses); squashing (the evidence would name commits that are gone); a first preview from the branch without a merge (the workflow has to be on `main`, and the README would describe something else); calling the package for a Mac an experiment and offering it (nobody has pressed a button in it).

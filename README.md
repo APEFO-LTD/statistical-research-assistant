@@ -89,7 +89,7 @@ python -m pip install --require-hashes -r requirements.txt
 python app.py
 ```
 
-The first start fetches the native window of the toolkit once and needs the network for it. Scans are read with Tesseract 5 and its data for English, Latvian and Russian, which has to be installed beside the program when it runs from source; the Windows package brings its own.
+`git clone` brings `main`. If you read this on another branch, add `--branch` and its name. The first start fetches the native window of the toolkit once and needs the network for it. Scans are read with Tesseract 5 and its data for English, Latvian and Russian, which has to be installed beside the program when it runs from source; the Windows package brings its own.
 
 The tests take the better part of an hour in one process:
 
