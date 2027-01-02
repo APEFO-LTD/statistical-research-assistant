@@ -245,8 +245,15 @@ const scenes = {
   },
 };
 
+// Firefox takes pages that it believes to stand behind others for less
+// important, and on a busy Windows such a page or the answer about it was kept
+// waiting for up to fifty seconds (2027-01-02: 19 of 58 runs, with this 2 of
+// 56). Mozilla switches it off for its own automated runs, "to not cause
+// stalled processes in background tabs when the overall CPU load on the machine
+// is high". The page of a person who answers stands in front.
+const SETTINGS = { firefox: { firefoxUserPrefs: { 'dom.ipc.processPriorityManager.enabled': false, 'threads.lower_mainthread_priority_in_background.enabled': false } } };
 (async () => {
-  browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
+  browser = await playwright[what.engine].launch({ ...SETTINGS[what.engine], ...(what.executable ? { executablePath: what.executable } : {}) });
   told.version = browser.version();
   try {
     told.people = []; told.seconds = {};
