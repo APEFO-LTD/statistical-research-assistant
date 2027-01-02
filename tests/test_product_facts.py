@@ -122,6 +122,16 @@ class WrittenTests(unittest.TestCase):
         for item in data["not_verified"]:
             self.assertIn(item["text"], text)
 
+    def test_a_limit_names_as_many_items_as_the_program_takes(self):
+        from workspace_methods import METHODS
+
+        named = {key: one.get("limits", "") for key, one in pf.registry()["methods"].items() if key != "_"}
+        counted = {key: role for key, method in METHODS.items() for role in method.roles
+                   if role.key == "items" and role.maximum and "items" in named[key]}
+        self.assertLessEqual({"omega", "item_diagnostics", "factor"}, set(counted))
+        for key, role in counted.items():
+            self.assertIn(f"{role.minimum} to {role.maximum} items", named[key], key)
+
     def test_what_is_planned_stands_in_the_roadmap_by_its_name(self):
         text = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
         planned = [c["title"] for c in pf.registry()["capabilities"] if c["status"] == "planned"]
