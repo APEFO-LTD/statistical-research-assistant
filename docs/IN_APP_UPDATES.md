@@ -67,7 +67,7 @@ Nothing downloaded is executed before every check below has passed. Each refusal
 
 ## Releasing a version
 
-1. Set `app_identity.VERSION` and add `release-notes/<version>.json` (change list and known limitations, EN/LV/RU). A draft for the next version, without a number, is `release-notes/unreleased.json`: it gets its name when the owner decides on a release. Without the file of its version nothing is built.
+1. Add `release-notes/<version>.json` (change list and known limitations, EN/LV/RU); for a stable version also set `app_identity.VERSION`. The draft for the next version is `release-notes/unreleased.json`. Without the file of its version nothing is built. The notes of the first preview, `1.0.0-preview.300`, are there; as long as `CHANGELOG.md` calls a version *prepared*, a test keeps the two files the same.
 2. On `main`, after its checks have passed, run **Release (draft)** (`.github/workflows/release.yml`) with the version and channel. From another branch, or for a commit with a check that is missing, failed or still running, it stops and names the check. It:
    - builds the application and the installer, signing them if a certificate is configured;
    - installs it, starts it and uninstalls it on a clean runner;

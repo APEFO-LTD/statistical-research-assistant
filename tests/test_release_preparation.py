@@ -217,6 +217,26 @@ class PageTests(unittest.TestCase):
             self.assertIn(words.lower(), notes["known_limitations"][language].lower())
 
 
+class PreparedTests(unittest.TestCase):
+    """The version that is prepared for the owner: its notes are there when the
+    draft is made, and the page of changes says the same."""
+
+    def test_the_notes_of_the_prepared_version_are_the_draft(self):
+        changes = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        for version in re.findall(r"(?m)^## (\S+) \(prepared, not published\)$", changes):
+            self.assertEqual(app_identity.parse_version(version).prerelease[0], "preview")
+            notes = [json.loads((ROOT / "release-notes" / f"{name}.json").read_text(encoding="utf-8")) for name in (version, "unreleased")]
+            self.assertEqual(notes[0], notes[1], f"release-notes/{version}.json is the draft of unreleased.json")
+            # Higher than every installer that was handed out for testing, or nobody who tried one is offered it.
+            self.assertGreaterEqual(int(version.rsplit(".", 1)[1]), 300)
+
+    def test_the_root_folder_brings_nothing_into_the_program(self):
+        """The public pages of the repository are not read by the program."""
+        left_out = re.search(r"(?s)\nexclude = \[(.*?)\]", (ROOT / "pyproject.toml").read_text(encoding="utf-8"))[1]
+        for path in ROOT.glob("*.md"):
+            self.assertIn(f'"{path.name}"', left_out)
+
+
 class RehearsalTests(unittest.TestCase):
     def setUp(self):
         self.text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
@@ -276,6 +296,25 @@ class GateTests(unittest.TestCase):
                 push = re.search(r"(?m)^  push:\n((?:    .*\n)+)", on)
                 self.assertIsNotNone(push, f"{workflow.name} does not run on main")
                 self.assertEqual(push[1].strip(), "branches: [main]", workflow.name)
+
+    def test_the_rule_for_main_asks_for_checks_that_every_pull_request_has(self):
+        """A check that does not start for a change of some files would keep
+        its pull request waiting for ever. And one person has to be able to
+        work here: nobody else has to approve anything."""
+        rule = json.loads((ROOT / ".github" / "rulesets" / "main.json").read_text(encoding="utf-8"))
+        rules = {one["type"]: one.get("parameters", {}) for one in rule["rules"]}
+        self.assertEqual(rule["conditions"]["ref_name"]["include"], ["~DEFAULT_BRANCH"])
+        self.assertLessEqual({"deletion", "non_fast_forward", "pull_request"}, set(rules))
+        self.assertEqual(rules["pull_request"]["required_approving_review_count"], 0)
+        self.assertEqual([one["bypass_mode"] for one in rule["bypass_actors"]], ["pull_request"])
+        always = set()
+        for workflow in WORKFLOWS.glob("*.yml"):
+            on = re.split(r"(?m)^(?=\S)", workflow.read_text(encoding="utf-8").split("\non:\n")[1])[0]
+            if re.search(r"(?m)^  pull_request:\n(?!    paths:)|^  pull_request:\Z", on):
+                always |= checks_of(workflow)
+        wanted = {one["context"] for one in rules["required_status_checks"]["required_status_checks"]}
+        self.assertIn("unittest", wanted)
+        self.assertLessEqual(wanted, always & set(release_checks.NEEDED))
 
     def test_all_passed_lets_a_draft_begin(self):
         self.assertEqual(release_checks.problems(self.PASSED), [])

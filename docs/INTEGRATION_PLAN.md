@@ -1,65 +1,58 @@
-# From the development branch into `main`, and to a first public preview
+# Into `main`, and to a first public preview
 
-For the owner and for the independent reviewer. State of 2026-12-31. **Nothing described here has been done to `main`:** nothing is merged, tagged or published by this work. What was tried is said; what was not is said too.
+For the owner and for reviewers. State of 2027-01-02.
 
 ## 1. In short
 
-- **One merge brings everything.** `claude/sai-continuation` (PR #82) contains every open branch of this repository but one, which adds documents only, and it contains `main`.
-- **The merge changes nothing that was not checked.** `main` was taken into the branch, so the files that a merge into `main` leaves are exactly the files of the branch. What the hosted checks say about the branch's head they say about `main` after the merge.
-- **What is missing is not code:** a person in front of the program on Windows, a few decisions, and one key.
-- **A preview can be released only after the merge**, because GitHub starts `release.yml` only when it is on the default branch.
+- **The whole program is in `main`.** The owner decided on 2027-01-02 to merge pull request [#82](https://github.com/APEFO-LTD/statistical-research-assistant/pull/82), with a merge commit, so that the history and every commit that the records name are kept (D66).
+- **That was a decision about the source code.** It is no acceptance of the program, no approval of a method and no release. What people still have to look at is as open as before: section 4.
+- **The first public preview is prepared and not published.** It needs one key and the owner's word: section 5.
 
-## 2. What lies where
+## 2. What the merge did
 
 ```mermaid
 graph BT
-  main["main"]
-  stack["27 stacked branches, #15 to #71 (Stages 32 to 37)"] --> main
-  integration["claude/stage37-integration, #79"] --> stack
-  sai["claude/sai-continuation, #82"] --> integration
-  main -. "taken in on 2026-12-31 (908940d)" .-> sai
-  brand["gemini/sai-product-ux-strategy, #81"] -. "taken in" .-> sai
-  review["claude/stage37-review, #72: 3 commits, documents only"] -. "not in" .-> integration
+  main["main: 3aa939c"]
+  stack["32 stacked branches, #15 to #71 (Stages 32 to 37)"] --> integration
+  parts["Stage 37 in parts, #73 to #78"] --> integration["claude/stage37-integration, #79"]
+  brand["gemini/sai-product-ux-strategy, #81"] --> sai
+  integration --> sai["claude/sai-continuation, #82"]
+  main -- "taken in on 2026-12-31 (908940d)" --> sai
+  sai == "merged on 2027-01-02" ==> after["main: the whole program"]
+  review["claude/stage37-review, #72: documents of November"] -. "what is still of use: STAGE374_REVIEW_RECORD.md" .-> sai
 ```
 
-| Branch | State |
+| | |
 |---|---|
-| `main` | Stage 31 and, since then, the licence and the introduction of the README (`3aa939c`). It has two workflows and no `release.yml`. It is not protected |
-| `claude/stage37-integration` (PR #79) | `fb00e61`, 14 of 14 checks. Everything of it is in PR #82 |
-| `claude/sai-continuation` (PR #82) | the candidate. The commit with the last full round of checks is named in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md) (*Tests and CI*) |
-| Every other open pull request, #15 to #78 and #81 | each head is an ancestor of the candidate |
-| `claude/stage37-review` (PR #72) | three commits of 2026-11-13: a review of Stage 37, options for a licence and notes of a pause. **Not in the candidate.** The licence has been chosen since (MIT), and what the review found was worked on from its text. It merges without a conflict. Recommended: close it without merging and keep the branch as a record; the owner decides |
-| `feature/stage23…31`, `fix/…` | squash-merged into `main` in November as #1 to #13 |
+| **Before it** | `8cb5454` had passed all 20 hosted checks: 3,958 tests on Linux and on a Mac, and all 37 journeys through the packaged and the installed program on Windows. After that commit only these changed: documents and pictures, the register of capabilities and the tool that writes the public pages from it, tests, forms for reports, and the list of files that stay out of the package. No file that the program runs did |
+| **The files** | `main` had been taken into the branch before, so the merge left exactly the files of the branch. Nothing of `main` was lost: its licence and the introduction of its README are there |
+| **Published by it** | the history was looked through for keys, personal data, private documents and the wording of questionnaires that belong to somebody (all 4,642 versions of its files). Nothing was found. Test keys are made up, people and studies are invented |
+| **The checks on `main`** | every check runs once more on the merge itself. Their results stand beside [the commit on GitHub](https://github.com/APEFO-LTD/statistical-research-assistant/commits/main), and `tools/release_checks.py` reads them from there before it lets a release begin |
+| **The other pull requests** | the 40 open ones from #15 to #81 are closed: each head is in `main`. #72 was closed without merging; [`STAGE374_REVIEW_RECORD.md`](STAGE374_REVIEW_RECORD.md) keeps what it found and says what became of it. **All branches stay** |
+| **The way back** | `git revert -m 1 <the merge>` gives `main` its old files in one commit. Nothing outside depends on `main` before the first release |
 
-Anybody can repeat this:
+Anybody can repeat the comparison:
 
 ```bash
 git fetch origin '+refs/heads/*:refs/remotes/origin/*'
 for b in $(git branch -r --format='%(refname:short)' | grep -v HEAD); do
-  echo "$(git rev-list --count origin/claude/sai-continuation..$b) commits outside: $b"
+  echo "$(git rev-list --count origin/main..$b) commits outside main: $b"
 done
 ```
 
-## 3. Conflicts
+Thirteen branches of November (`feature/…`, `fix/…`) show commits outside: they were squashed into `main` at the time, as #1 to #13. `claude/stage37-review` shows its three.
 
-| | |
-|---|---|
-| **In the text of files** | none, for `main` and for `claude/stage37-review` (`git merge-tree --write-tree`) |
-| **In what the files say** | the README. Both sides had an introduction, and the one of `main` called everything below it *the earlier version*. The candidate has one README now: the introduction, the manuals and *Review and contribute* as the reviewer wrote them, with links that do not name a branch and so stay right after the merge, and below them what the program is today. Three sentences had to go because they are about two versions side by side. The notes of the earlier stages are in [`HISTORY.md`](HISTORY.md), whole |
-| **In the settings of the repository** | the check for updates asked the address that the repository had before it moved. It asks this repository now; no public release had the old one |
-| **Later** | when `main` gets another commit before the merge, take `main` into the branch again and run the checks; a clean merge of the README still has to be read by a person |
+## 3. How `main` is protected
 
-## 4. What depends on what
+The rule is in [`.github/rulesets/main.json`](../.github/rulesets/main.json): changes by pull request only, no rewriting of the history, no deletion, and five checks that every pull request has (`unittest`, `pruned-runtime`, `windows-sqlite`, `windows-research-journey`, `linux-participants`). Nobody else has to approve, because one person works here; an administrator can let a pull request through when GitHub has no free computer, but cannot push to `main` past it. A test keeps the rule from asking for a check that some pull requests never get.
 
-1. **The release on the merge:** `release.yml` can be started only from `main`, and it now refuses any other branch and any commit whose checks have not passed.
-2. **Updates on a key:** without the secret `SRA_UPDATE_SIGNING_KEY` no release is built (section 7).
-3. **A stable version on a certificate.** A preview needs none and is called unsigned everywhere.
-4. **The builds on the outside:** the toolkit and Flutter from their releases, packages from PyPI, the OCR engine from MSYS2. Each is locked by its SHA-256, so a file that is taken away stops a build and cannot change it.
-5. **The website on the checked commit:** its facts are read from the program at one commit; it is in its own private repository and not published from here.
+**It works as soon as the owner imports it:** *Settings → Rules → Rulesets → New ruleset → Import a ruleset*, then the file, then *Create*. A rule cannot be created by the automation that works on this repository.
 
-## 5. What has to be true before the merge
+Weaknesses are reported in private: [`SECURITY.md`](../SECURITY.md).
 
-*Automatic* names what the checks of the candidate show. *Open* is what no check can show. The issues stay open until the owner closes them.
+## 4. What is open behind each issue
+
+The merge closed none of them. *Automatic* names what the checks show; *Open* is what no check can show. An issue stays open until the owner closes it.
 
 | Issue | What it asks for | Automatic | Open |
 |---|---|---|---|
@@ -77,46 +70,31 @@ done
 | [#45](https://github.com/APEFO-LTD/statistical-research-assistant/issues/45) updates | A to B, refusals, rollback | with a key that is made for the check | **the owner's key**, and a first published manifest |
 | [#46](https://github.com/APEFO-LTD/statistical-research-assistant/issues/46) display, themes, accessibility | 125 % and 150 % in the real program | `native-dpi` | **a screen reader**; a screen in front of a person |
 
-**The least for the merge,** as this work sees it: the full round of checks on the candidate, the reviewer's integration review, and the owner's word on #80. The other open points do not make `main` worse than it is; they belong to the release (section 7) or later. That is the owner's and the reviewer's to decide.
-
-## 6. The merge, step by step
-
-1. **Freeze.** Name the candidate by its full SHA. From here only repairs go in, and each starts the checks again.
-2. **Review** by the independent reviewer, on that SHA.
-3. **Accept** by the owner on Windows, with the installer that the checks of that SHA built.
-4. **Retarget PR #82 from `claude/stage37-integration` to `main`.** GitHub then runs every check on the merge with `main`. Nothing else changes in the pull request.
-5. **Merge with *Create a merge commit*.** Not squash and not rebase: `IMPLEMENTATION_STATUS.md` names the evidence by commit, and both would leave those names pointing nowhere. The merge needs the owner's own word on that day.
-6. **Look at `main`:** `git diff origin/main origin/claude/sai-continuation` is empty; **every check runs once more there, on the merge itself** (about 70 minutes). A release can only be made from a commit on `main` that has them all.
-7. **Close what is superseded:** the other open pull requests, #15 to #81, with one sentence that names the merge. Their branches stay until the first public preview has been out for a while.
-8. **Protect `main`** (a ruleset: changes by pull request only, with the checks). It is not protected today.
-9. **The About text and the README** by the reviewer.
-
-**The way back:** `git revert -m 1 <the merge>` gives `main` its old files in one commit. Nothing outside depends on `main` before the first release.
-
-**Why not one pull request after the other:** the stack has 29 steps. Each is contained in the next, none can be released alone, and the checks would run on 29 states that nobody uses.
-
-## 7. The first public preview
+## 5. The first public preview
 
 A preview is an unsigned *pre-release* on GitHub. It is not built by hand: `release.yml` makes a draft, the owner reads it and publishes it, or does not.
 
 | | |
 |---|---|
-| **Ready** | the installer and its checks; the workflow, which writes a draft only from `main` and only after passed checks; a **rehearsal** of all of it in every pull request, with a key that is thrown away and without the right to write anything; the page of the release, written from the register, so that it cannot promise more; the list of parts with their licences, and the texts of all of them in the installed program; **a question to the open lists of known weaknesses** about every Python package, OpenSSL and SQLite, on the day itself: one that is known stops the draft, unless a reason is written down (`tools/known_weaknesses.py`). No open list knows the libraries of the OCR engine, which gets only pictures that the program has drawn; **the sources of the OCR engine's libraries under the GPL and the LGPL** as a file of the release; the draft of what is new and what is known to be wrong, in three languages (`release-notes/unreleased.json`) |
-| **The owner's** | 1. *The key for updates*, once, on the owner's computer: [`IN_APP_UPDATES.md`](IN_APP_UPDATES.md), *Owner setup*. Never in a chat or a file of the repository. 2. *The version.* Recommended: `1.0.0-preview.300`. It has to be higher than every installer handed out for testing, or those who tested are not offered the update. Each round of checks builds the next one (199 to 201 on 2026-12-31), so look at the last number before you decide. 3. *The name.* The program calls itself SAYVIQ, the installer, its folder and its shortcuts still *Statistical Research Assistant*. A check of SAYVIQ as a trademark is open (D44); a public release under it is hard to take back. 4. *The word to publish* |
-| **The reviewer's** | the assessment whether it is ready; the public pages. The product page of the company names 24 procedures of the build of December 22; the program has 33 analyses now |
-| **Would be good first** | the owner's scenarios; somebody who has never seen the program and installs it on Windows 11; a screen reader; a way to report a weakness in private (`SECURITY.md` and GitHub's private reports) |
-| **Not needed for a preview** | the certificate, a package for a Mac, the statistician's review. The page says that they are missing |
+| **Version** | `1.0.0-preview.300`. Higher than every installer that was built for testing: those are numbered by their run and are below 300. Whoever tried one is offered this one |
+| **Ready** | the notes in three languages (`release-notes/1.0.0-preview.300.json`); the installer and its checks; the workflow, which writes a draft only from `main` and only after passed checks; a **rehearsal** of all of it in every pull request, with a key that is thrown away and without the right to write anything; the page of the release, written from the register, so that it cannot promise more; the list of parts with their licences, and the texts of all of them in the installed program; **a question to the open lists of known weaknesses** about every Python package, OpenSSL and SQLite, on the day itself: one that is known stops the draft, unless a reason is written down (`tools/known_weaknesses.py`); **the sources of the OCR engine's libraries under the GPL and the LGPL** as a file of the release |
+| **Missing: a key** | the secret `SRA_UPDATE_SIGNING_KEY`. Without it no release is built, because an installed program could not check its own updates. The owner makes it once, on the owner's computer: [`IN_APP_UPDATES.md`](IN_APP_UPDATES.md), *Owner setup*. Never in a chat or a file of the repository |
+| **Missing: the owner's word** | 1. *to publish*; 2. *on the name:* the program calls itself SAYVIQ, the installer, its folder and its shortcuts still *Statistical Research Assistant*. A check of SAYVIQ as a trademark is open (D44), and a public release under it is hard to take back |
+| **Would be good first** | the owner's scenarios ([`OWNER_ACCEPTANCE.md`](OWNER_ACCEPTANCE.md)); somebody who has never seen the program and installs it on Windows 11; a screen reader |
+| **Not needed for a preview** | a certificate, a package for a Mac, the statistician's review. The page says that they are missing |
 
 Then:
 
-1. Write `release-notes/<version>.json` from `unreleased.json`, set the version, merge.
-2. Wait until the checks of that commit on `main` have passed. One that GitHub had no computer for is cancelled, not passed: run it again ([`CI_COVERAGE.md`](CI_COVERAGE.md), *When a check stops*). Then *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*. It stops at once and names every check that is missing, still runs or did not pass.
-3. Read the draft. Install its file on a computer that has never seen the program.
-4. Publish. A second workflow then tells installed previews of it.
-   The product's website, where it is published by then, says on its page *Downloads* that there is nothing to download and that the first public version will be signed. Both sentences change on the same day, or it does not name the preview.
-5. **When it is wrong:** take the release back into a draft and publish the next, higher version. The program never installs an older one ([`STAGE368_RELEASE_CHECKLIST.md`](STAGE368_RELEASE_CHECKLIST.md), section 7).
+1. Add the key as a secret.
+2. Look at the checks of the last commit on `main`. One that GitHub had no computer for is cancelled, not passed: run it again ([`CI_COVERAGE.md`](CI_COVERAGE.md), *When a check stops*).
+3. *Actions → Release (draft) → Run workflow*, on `main`, with the version and *preview*. It stops at once and names every check that is missing, still runs or did not pass.
+4. Read the draft. Install its file on a computer that has never seen the program.
+5. Publish. A second workflow then tells installed previews of it. On the same day the changes ([`CHANGELOG.md`](../CHANGELOG.md)), the README and the [installation guide](INSTALLATION.md) say that there is a release, and so does the product's website, where it is published by then.
+6. **When it is wrong:** take the release back into a draft and publish the next, higher version. The program never installs an older one ([`STAGE368_RELEASE_CHECKLIST.md`](STAGE368_RELEASE_CHECKLIST.md), section 7).
 
-## 8. Risks that remain
+**A stable version** needs more: a certificate for signing, the owner's acceptance, native readers.
+
+## 6. Risks that remain
 
 | Risk | What limits it | Whose |
 |---|---|---|
@@ -128,18 +106,9 @@ Then:
 | The key for updates gets lost or known | lost: no update can be offered to those who have the program; known: somebody could offer one of their own | the owner: one copy on paper or in a safe |
 | A newer toolkit changes what was checked | the version is locked (Flet 1.1.2). **The preview inside the program (D57, S7) waits for this reason:** it needs Flet 1.2, which came out on 2026-12-24, had three repairs within the next six days, brings another Flutter and changes the lists on every page. It comes after the first preview, with every check and the scenarios again | this work, then the owner |
 | A file made to do harm: a PDF, a picture, a project package | current parts, asked about at every release; limits of size, pages and time; a package from somebody else cannot make the program do anything (D64). The part that draws PDFs runs in the program's own process | this work; a security specialist |
-| `main` can be changed by a push | – | the owner: a ruleset |
+| `main` can be changed by a push, and its history rewritten | the rule is ready as a file (section 3) | the owner: two minutes in the settings |
 
-## 9. What was tried for this plan
-
-- Every branch was fetched and compared by ancestry on 2026-12-31. Both merges were tried with `git merge-tree`, without touching a branch.
-- `main` was taken into the candidate (`908940d`), and the README of both was made one by hand.
-- **After the merge `main` is the tree that was checked.** Because `main` is inside the candidate, `git merge-tree --write-tree origin/main <candidate>` gives the tree of the candidate itself, byte for byte. That holds as long as nobody changes `main`; ask again just before the merge.
-- The licence: `LICENSE` in both branches is the same MIT text, and no merge touches it. The 42 Python packages of the program are under permissive licences, one (`certifi`) under the MPL.
-- The results of the checks, with their commit, are in [`product/sai/IMPLEMENTATION_STATUS.md`](product/sai/IMPLEMENTATION_STATUS.md). What each of them shows, and that a browser engine is not the program, is in [`CI_COVERAGE.md`](CI_COVERAGE.md).
-- **Not tried:** the release itself, a key of the owner, a retargeted pull request, `main` after the merge.
-
-## 10. For the reviewer: where to begin
+## 7. For a reviewer: where to begin
 
 | To see | Look at, or run |
 |---|---|
@@ -149,7 +118,7 @@ Then:
 | the program on Windows and on a Mac in pictures | the artifacts of a round: `windows-gui-e2e` and `windows-installer-evidence` (every step of every journey), `macos-application-evidence` |
 | what a release would consist of | the artifact `release-rehearsal`: its page, its list of parts, its manifest |
 | whether the numbers are right | `python tools/lab.py regression` (about a minute), [`../validation/README.md`](../validation/README.md); with R and without the program: [`../review/README.md`](../review/README.md) |
-| why something is as it is | [`product/sai/IMPLEMENTATION_DECISIONS.md`](product/sai/IMPLEMENTATION_DECISIONS.md), D1 to D65 |
+| why something is as it is | [`product/sai/IMPLEMENTATION_DECISIONS.md`](product/sai/IMPLEMENTATION_DECISIONS.md), D1 to D66 |
 
 From source, without the hosted checks, in PowerShell or a shell with Python 3.12:
 

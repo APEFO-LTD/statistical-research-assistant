@@ -14,7 +14,7 @@ MADE = {("handbook", "references.md"), ("docs/HANDBOOK.md", "two-groups.md")}
 
 
 def documents() -> list[Path]:
-    return [ROOT / "README.md", ROOT / "ROADMAP.md", *sorted((ROOT / "docs").rglob("*.md")), *sorted((ROOT / "handbook").rglob("*.md")),
+    return [*sorted(ROOT.glob("*.md")), *sorted((ROOT / "docs").rglob("*.md")), *sorted((ROOT / "handbook").rglob("*.md")),
             *sorted((ROOT / "review").rglob("*.md")), *sorted((ROOT / "validation").rglob("*.md"))]
 
 
@@ -44,10 +44,29 @@ class LinkTests(unittest.TestCase):
 
     def test_the_readme_leads_to_what_a_newcomer_needs(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        for to in ("ROADMAP.md", "LICENSE", "validation/COVERAGE.md", "docs/CI_COVERAGE.md", "docs/INTEGRATION_PLAN.md", "docs/HISTORY.md",
+        for to in ("ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "LICENSE", "docs/INSTALLATION.md", "docs/KNOWN_LIMITATIONS.md",
+                   "docs/STATISTICAL_EXPANSION.md", "handbook/en/choose-questionnaire.md", "handbook/en/build-questionnaire.md",
+                   "docs/SCIENTIFIC_IMPORTER.md", "review/README.md", "licenses/README.txt",
+                   "validation/COVERAGE.md", "docs/CI_COVERAGE.md", "docs/INTEGRATION_PLAN.md", "docs/HISTORY.md",
                    *(f"handbook/pdf/Research-Handbook-{language}.pdf" for language in ("EN", "LV", "RU"))):
             self.assertIn(f"]({to})", text)
-        self.assertNotIn("claude/sai-continuation", text, "a link to a branch leads nowhere when the branch has gone")
+
+    def test_no_public_page_leads_to_a_branch_or_to_a_file_that_expires(self):
+        """A link to a branch leads nowhere when the branch has gone, and what
+        a run of the checks has kept is deleted after two weeks."""
+        for name in ("README.md", "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "docs/INSTALLATION.md", "docs/KNOWN_LIMITATIONS.md"):
+            links = re.findall(r"\]\(<?([^)\s>]+)>?\)", (ROOT / name).read_text(encoding="utf-8"))
+            self.assertGreater(len(links), 1, name)
+            for to in links:
+                self.assertNotRegex(to, r"/(tree|blob)/(?!main/)|/actions/runs/|/artifacts/|claude/", name)
+
+    def test_every_picture_of_the_readme_is_there_and_says_what_it_shows(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        pictures = [(said, to) for said, to in re.findall(r"!\[([^\]]*)\]\(([^)]+)\)", text) if not to.startswith("https://")]
+        self.assertGreater(len(pictures), 3)
+        for said, to in pictures:
+            self.assertTrue((ROOT / to).is_file(), to)
+            self.assertGreater(len(said), 40, to)
 
 
 class CoverageTests(unittest.TestCase):

@@ -2,6 +2,7 @@
 
     python tools/product_facts.py --out product_facts.json      # with its commit
     python tools/product_facts.py --check                       # the registry against the code
+    python tools/product_facts.py --readme                      # the written parts of the public pages
 
 The lists come from the program's own registries: methods and their options,
 languages, question types, formats, Handbook articles, names shown on screen.
@@ -32,10 +33,12 @@ FORMAT, VERSION = "sayviq-product-facts", 1
 CAPABILITIES = ROOT / "docs" / "product" / "capabilities.json"
 REPOSITORY = "https://github.com/APEFO-LTD/statistical-research-assistant"
 CHANNELS = ("source", "preview", "stable")
-README = ROOT / "README.md"
-BEGIN, END = "<!-- The table: python tools/product_facts.py --readme -->", "<!-- The end of the table. -->"
+NOTES = ROOT / "release-notes" / "unreleased.json"
 WORDS = {"verified": "Implemented, and checked by the project", "implemented": "Implemented", "partial": "Partly there",
          "experimental": "Experimental", "planned": "Planned"}
+# The families of workspace_methods.METHODS for a reader of the README.
+FAMILIES = {"describe": "Describe", "one_sample": "One group against a known value", "differences": "Compare groups, or the same people again",
+            "relationships": "Relationships", "models": "Models", "measurement": "Scales and their items"}
 # Texts by which the website speaks of the program: a page that is renamed
 # there has to be renamed here.
 NAMES = ("app.name", "app.long_name", "nav.", "q.mode.", "presentation.", "analyze.mode.",
@@ -102,20 +105,67 @@ def problems() -> list[str]:
 def status_table(data: dict) -> str:
     """The registry for a reader of the README: whose check stands behind
     each part of the program, and what nobody has looked at."""
-    rows = ["| | What it means | What it is |", "|---|---|---|"]
-    for status, words in WORDS.items():
-        titles = [item["title"] for item in data["capabilities"] if item["status"] == status]
-        rows.append(f"| **{words}** ({len(titles)}) | {data['statuses'][status]} | {'; '.join(titles)} |")
+    parts = {status: [item["title"] for item in data["capabilities"] if item["status"] == status] for status in WORDS}
+    rows = ["| | What it means | Parts |", "|---|---|---|"]
+    rows += [f"| **{words}** | {data['statuses'][status]} | {len(parts[status])} |" for status, words in WORDS.items()]
     outside = data["independent_validation"]
     said = "; ".join(f"{one['who']}, {one['date']}, [{', '.join(one['scope'])}]({one['document']})" for one in outside["entries"])
-    rows.append(f"| **Independently validated** | {outside['_'].split('. ')[0]}. | {said or '**Nothing yet.**'} |")
-    return "\n".join([*rows, "", "What nobody has done yet:", "", *(f"- {one['text']}" for one in data["not_verified"])])
+    rows.append(f"| **Independently validated** | {outside['_'].split('. ')[0]}. | {said or '**Nothing yet**'} |")
+    every = ["", "<details>", "<summary>Every part, by its status</summary>"]
+    for status, words in WORDS.items():
+        every += ["", f"**{words}**", "", *(f"- {title}" for title in parts[status])]
+    return "\n".join([*rows, *every, "", "</details>", "", "What nobody has done yet:", "", *(f"- {one['text']}" for one in data["not_verified"])])
 
 
-def with_table(text: str) -> str:
-    """The README with the table of the registry as it is now."""
-    before, rest = text.split(BEGIN, 1)
-    return f"{before}{BEGIN}\n{status_table(registry())}\n{END}{rest.split(END, 1)[1]}"
+def method_list(data: dict) -> str:
+    """Every analysis by its family, each beside its article in the Handbook."""
+    import research_handbook as rh
+    from workspace_methods import METHODS
+    from workspace_text import label
+
+    families: dict[str, list[str]] = {family: [] for family in FAMILIES}
+    for method in METHODS.values():
+        families[method.family].append(f"[{label('en', method.title)}](handbook/en/{rh.article_for(method=method.key)}.md)")
+    return "\n".join([f"**{len(METHODS)} analyses, each beside its article in the Handbook:**", "",
+                      *(f"- **{FAMILIES[family]}:** {' · '.join(there)}" for family, there in families.items())])
+
+
+def limits(data: dict) -> str:
+    """Every limit of the registry, for docs/KNOWN_LIMITATIONS.md."""
+    from workspace_methods import METHODS
+    from workspace_text import label
+
+    def some(*statuses) -> list[str]:
+        return [f"- **{one['title']}.** {one['limits']}".rstrip() for one in data["capabilities"] if one["status"] in statuses and one["limits"]]
+
+    return "\n".join([
+        "## What nobody has done yet", "", *(f"- {one['text']}" for one in data["not_verified"]), "",
+        "## Experimental: works in tests; how it does in real use is not known", "", *some("experimental"), "",
+        "## There only in part", "", *some("partial"), "",
+        "## Limits of what works", "", *some("verified", "implemented"), "",
+        "## Limits of single analyses", "",
+        *(f"- **{label('en', METHODS[key].title)}.** {one['limits']}" for key, one in data["methods"].items() if key != "_" and one.get("limits")), "",
+        "## Planned, and not there", "", *(f"- {one['title']}. {one['limits']}".rstrip() for one in data["capabilities"] if one["status"] == "planned")])
+
+
+def news(data: dict) -> str:
+    """The notes of the next version as a list, one sentence a line."""
+    notes = json.loads(NOTES.read_text(encoding="utf-8"))
+    lines = lambda part: [f"- {one}" for one in re.split(r"(?<=\.) (?=[A-Z])", notes[part]["en"])]  # noqa: E731
+    return "\n".join([*lines("changelog"), "", "**Known limitations**", "", *lines("known_limitations")])
+
+
+PARTS = {"status": status_table, "methods": method_list, "limits": limits, "news": news}
+WRITTEN = {ROOT / "README.md": ("methods", "status"), ROOT / "docs" / "KNOWN_LIMITATIONS.md": ("limits",), ROOT / "CHANGELOG.md": ("news",)}
+
+
+def with_parts(page: Path, text: str) -> str:
+    """A public page with its written parts as they are now."""
+    for part in WRITTEN[page]:
+        begin, end = f"<!-- {part}: python tools/product_facts.py --readme -->", f"<!-- {part}: end -->"
+        before, rest = text.split(begin, 1)
+        text = f"{before}{begin}\n{PARTS[part](registry())}\n{end}{rest.split(end, 1)[1]}"
+    return text
 
 
 def methods(data: dict) -> list[dict]:
@@ -249,10 +299,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--readme", action="store_true", help="write the table of the registry into README.md")
+    parser.add_argument("--readme", action="store_true", help="write the parts of README.md, CHANGELOG.md and docs/KNOWN_LIMITATIONS.md")
     options = parser.parse_args(argv)
     if options.readme:
-        README.write_text(with_table(README.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
+        for page in WRITTEN:
+            page.write_text(with_parts(page, page.read_text(encoding="utf-8")), encoding="utf-8", newline="\n")
     found = problems()
     for line in found:
         print("  ", line)

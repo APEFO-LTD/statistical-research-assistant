@@ -48,7 +48,8 @@ It refuses to write while changes are not committed, because the file names the 
 - **A function in the code, or a line in the roadmap, is not an offer.** What the public reads is decided on the website, from a status, by a person.
 - **Nothing here says that people confirmed anything.** What no person has checked yet is in `not_verified`.
 - **Independent validation stands apart, in `independent_validation`, and is empty.** An entry needs somebody outside the project, a date, the full commit, what was looked at and a document in `review/`; `tests/test_product_facts.py` refuses anything less. No status can stand for it.
-- **The README shows this registry.** After a change: `python tools/product_facts.py --readme`. A test compares the two.
+- **The public pages show this registry:** the README (every analysis, every part with its status), `docs/KNOWN_LIMITATIONS.md` (every limit) and `CHANGELOG.md` (the notes of the next version, from `release-notes/unreleased.json`). After a change: `python tools/product_facts.py --readme`. A test compares them.
+- **What is planned stands in `ROADMAP.md` by the same name.** A test looks for it.
 - When a feature, a limit or a status changes, change the registry in the same commit.
 
 ## What is not in it

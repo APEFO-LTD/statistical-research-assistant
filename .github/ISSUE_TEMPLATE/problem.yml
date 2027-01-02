@@ -1,0 +1,36 @@
+name: Something does not work
+description: The program stops, looks wrong, or does something else than it says
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Please use an invented example: **no data of participants, no licensed questionnaire, no keys or private paths**, also not in pictures.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Step by step, from the start of the program.
+      placeholder: |
+        1. Home → Load sample data
+        2. Analyze → …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect, and what happened?
+    validations:
+      required: true
+  - type: textarea
+    id: version
+    attributes:
+      label: Version and system
+      description: "*Help → About SAYVIQ → Copy diagnostics info* copies them, and nothing about your study. From source: the commit and `python --version`."
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else
+      description: A picture, or the lines of `startup.log` when the program does not start (docs/INSTALLATION.md).

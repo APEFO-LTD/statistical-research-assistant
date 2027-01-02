@@ -83,7 +83,7 @@ CANDIDATES = (
 
 _BUILD_ONLY = re.compile(r"\.(h|hpp|hxx|pxd|pyx|pxi|lib|a|pyi)$", re.IGNORECASE)
 _APP_DEV = re.compile(
-    r"^app/(tests|tools|docs|packaging)/|^app/(README|ROADMAP)\.md$|^app/\.github/"
+    r"^app/(tests|tools|docs|packaging)/|^app/(README|ROADMAP|CHANGELOG|CONTRIBUTING|SECURITY)\.md$|^app/\.github/"
 )
 
 

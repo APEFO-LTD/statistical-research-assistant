@@ -78,11 +78,55 @@ class IndependentTests(unittest.TestCase):
 
     def test_the_readme_shows_the_registry_as_it_is(self):
         text = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertEqual(pf.with_table(text), text, "python tools/product_facts.py --readme")
         table = pf.status_table(pf.registry())
+        self.assertIn(table, text)
         for capability in pf.registry()["capabilities"]:
             self.assertEqual(table.count(capability["title"]), 1, capability["title"])
         self.assertRegex(table, r"\*\*Independently validated\*\* \| [^|]+ \| \*\*Nothing yet")
+
+
+class WrittenTests(unittest.TestCase):
+    """What the public pages say of the program is written by the tool from the
+    registries, so that nobody has to keep a second list."""
+
+    def test_every_written_part_is_the_one_of_today(self):
+        for page, parts in pf.WRITTEN.items():
+            text = page.read_text(encoding="utf-8")
+            for part in parts:
+                self.assertEqual(text.count(f"<!-- {part}: "), 2, (page.name, part))
+            self.assertEqual(pf.with_parts(page, text), text, "python tools/product_facts.py --readme")
+
+    def test_every_method_stands_in_the_readme_once_beside_its_article(self):
+        from workspace_methods import METHODS
+        from workspace_text import label
+
+        text = pf.method_list(pf.registry())
+        self.assertIn(f"**{len(METHODS)} analyses", text)
+        for method in METHODS.values():
+            self.assertEqual(text.count(f"[{label('en', method.title)}]("), 1, method.key)
+        for to in re.findall(r"\]\(([^)]+)\)", text):
+            self.assertTrue((ROOT / to).is_file(), to)
+
+    def test_a_family_without_a_name_is_found(self):
+        from workspace_methods import METHODS
+        import dataclasses
+
+        odd = dataclasses.replace(next(iter(METHODS.values())), key="odd", family="odd")
+        with mock.patch.dict(METHODS, {"odd": odd}), self.assertRaises(KeyError):
+            pf.method_list(pf.registry())
+
+    def test_every_limit_is_told(self):
+        data, text = pf.registry(), (ROOT / "docs" / "KNOWN_LIMITATIONS.md").read_text(encoding="utf-8")
+        for item in (*data["capabilities"], *(m for key, m in data["methods"].items() if key != "_")):
+            self.assertIn(item.get("limits", ""), text)
+        for item in data["not_verified"]:
+            self.assertIn(item["text"], text)
+
+    def test_what_is_planned_stands_in_the_roadmap_by_its_name(self):
+        text = (ROOT / "ROADMAP.md").read_text(encoding="utf-8")
+        planned = [c["title"] for c in pf.registry()["capabilities"] if c["status"] == "planned"]
+        self.assertGreater(len(planned), 10)
+        self.assertEqual([title for title in planned if title not in text], [])
 
 
 class FactsTests(unittest.TestCase):

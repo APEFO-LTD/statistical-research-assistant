@@ -19,7 +19,7 @@ copyright = "Copyright (c) 2026 APEFO LTD"
 # sample datasets are opened from the interface.
 [tool.flet.app]
 exclude = ["tests", "tools", "docs", "review", "validation", "packaging", "release-notes", "README.md",
-           "ROADMAP.md", "diagnostics", "experiments", "requirements.in", "requirements-dev.in",
+           "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "diagnostics", "experiments", "requirements.in", "requirements-dev.in",
            "requirements-dev.txt"]
 
 # Extra files removed from the installed packages, on top of serious_python's

@@ -4,7 +4,7 @@ For the owner, on a Windows 10 or 11 computer, in about an hour. The automated j
 
 You need
 
-- the unsigned preview installer named in pull request #82 (Windows SmartScreen will warn; that is expected for an unsigned preview);
+- an unsigned installer: the one of the first preview as soon as it is there, and until then the one that the newest run of the check "Windows installer" on `main` has built (on GitHub under "Actions", artifact `StatisticalResearchAssistant-Setup-unsigned-preview`; it is kept for 14 days and needs a sign-in). Windows SmartScreen will warn; that is expected for an unsigned installer;
 - the invented documents. They are in the artifact `synthetic-acceptance-files` of the check "Windows installer", or are made with
 
 ```bash

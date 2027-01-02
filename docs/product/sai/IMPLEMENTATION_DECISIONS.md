@@ -1754,3 +1754,19 @@ The owner asked for practical statistical methods in three slices: essential met
 `tests/test_long_lists.py`, `tests/test_requirement_page.py`, `tests/test_questionnaire_workspace.py`, `tests/test_answers_journey.py`. The journeys run here with an older draft in the way now, as on Windows (`tests/test_given_out_journey.py`).
 
 **Weighed and rejected:** to open the last questionnaire without its project (a project is never opened without asking, and what belongs to a closed one is put away); pages with numbers (the lists are short for nearly everybody).
+
+## D66. The merge into `main`, and public pages that are written from the register (owner)
+
+**2027-01-02.** The owner decided to merge pull request #82 into `main` and asked for public pages that somebody can use who has never heard of the program. Manual acceptance, the statistical review, the security review and the legal review stay open and are named as open. Nothing was released.
+
+**Decisions**
+
+- **The merge is a decision about the source code**, with a merge commit, because the records name their evidence by commit. Every branch stays. It accepts nothing and validates nothing: no issue was closed by it.
+- **One round of checks, on the merge itself.** The candidate had passed all 20 (`8cb5454`), and no file that the program runs has changed since. A second round on the branch would have said the same again; the one on `main` is the one that a release rests on. The notes of `1.0.0-preview.300` are in the same merge for this reason: as soon as the owner's key is there, a draft can be made from this commit without another round.
+- **What the public pages say of the program is written by a tool.** The README lists every analysis and every part with its status; `docs/KNOWN_LIMITATIONS.md` has every limit; the changes are the notes of the next version. All three come from the registers (`tools/product_facts.py --readme`), and a test compares them. What is planned has to stand in the roadmap by the same name.
+- **The roadmap begins with what comes next,** in the order that the owner set in issue #83, with three new numbers: D67 (working with data), D68 (more statistics, second round), D69 (speed that is measured). The interface for AI services belongs to D61, packages for macOS and Linux to D60. The stages of November and December moved to a page of their own, unchanged.
+- **The review of November ends with a record and not with a merge.** Pull request #72 holds 3,476 lines about a program that is gone. Each of its 48 findings was looked up; [`docs/STAGE374_REVIEW_RECORD.md`](../../STAGE374_REVIEW_RECORD.md) says what became of it and where the open ones are tracked. Six limits that nobody had written into the register are there now: proposals of levels, α and direction of the plan, 3 to 12 items for ω and factors, the tools under *Data → Prepare*, who changed a record.
+- **Protection that one person can work with.** Changes by pull request, no rewritten history, five checks that every pull request has, no approval by a second person who does not exist. The rule is a file that the owner imports, because the automation here may not create one.
+- **Pictures of the program itself.** Those in the README are steps of the journeys on `8cb5454`: the packaged program on Windows with invented data, cut at the edge of the window and not changed otherwise.
+
+**Weighed and rejected:** documents in several small commits after the merge (each would start every check again); the Handbook in a wiki or on a site of its own (a second copy that ages); the tools under *Data → Prepare* in three languages now (a change of the program, which would need the journeys again); badges for tests that are not public or for a coverage that nobody measures.

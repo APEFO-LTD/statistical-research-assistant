@@ -46,7 +46,7 @@ Windows is the system that the program is built for. That it starts on a Mac is 
 | `linux-participants` | Linux | **browser engines** | The page for participants in Chromium, Firefox and WebKit |
 | `workspace-screenshots` | Linux | web mode | Pictures of every page and checks of its states in Chromium |
 
-The other two jobs of `release.yml` write a draft of a release and tell installed previews of a published one. They run only when the owner starts them. A draft is made only from `main`, and only when every check that a release rests on has passed on that very commit: `tools/release_checks.py` has their list ([`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md)).
+The other two jobs of `release.yml` write a draft of a release and tell installed previews of a published one. They run only when the owner starts them. A draft is made only from `main`, and only when every check that a release rests on has passed on that very commit: `tools/release_checks.py` has their list ([`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md)). The rule that protects `main` asks for five of them before a pull request is merged, those that start for every change ([`.github/rulesets/main.json`](../.github/rulesets/main.json)).
 
 In a pull request every check runs on the merge of its head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
 
