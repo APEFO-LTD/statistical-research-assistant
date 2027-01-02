@@ -1,0 +1,39 @@
+{
+ "document": "lu_geografija",
+ "about": "University of Latvia, geography: how a master's thesis is written and defended",
+ "language": "lv",
+ "pages": 28,
+ "url": "https://www.lu.lv/fileadmin/user_upload/lu_portal/fakultates/gzzf/studijas/Magistra_darba_geografija_izstradasanas_un_aizstavesanas_kartiba.pdf",
+ "sha256": "630cc96f72b982ae50effc1e733ff335a950777e271b770a1395a65c02964dbe",
+ "rules": [
+  {"page": 4, "kind": "length", "value": [50, 70], "strength": ["required"], "relation": "between", "works": ["master"]},
+  {"page": 4, "kind": "parts", "strength": ["required"]},
+  {"page": 4, "kind": "length_signs", "value": [750, 850], "strength": ["required"], "relation": "between", "place": "abstract", "limits": "intervālus"},
+  {"page": 5, "kind": "minimum_sources", "value": 25, "strength": ["required", "recommended", "optional"], "relation": ["at_least", "is"], "works": "any", "limits": "teorētiskas"},
+  {"page": 5, "kind": "software", "strength": ["required"]},
+  {"page": 19, "kind": "line_spacing", "value": 1.5, "strength": ["required"], "place": "text"},
+  {"page": 19, "kind": "line_spacing", "value": 1, "strength": ["required"], "place": "tables"},
+  {"page": 19, "kind": "line_spacing", "value": 1, "strength": ["required"], "place": "references"},
+  {"page": 19, "kind": "page_size", "value": "a4", "strength": ["required"], "limits": "kartogrāfiskā"},
+  {"page": 19, "kind": "first_line", "value": 10, "strength": ["required"]},
+  {"page": 19, "kind": "margin_left", "value": 30, "strength": ["required"]},
+  {"page": 19, "kind": "margin_right", "value": 20, "strength": ["required"]},
+  {"page": 19, "kind": "margin_top", "value": 20, "strength": ["required"]},
+  {"page": 19, "kind": "margin_bottom", "value": 20, "strength": ["required"]},
+  {"page": 19, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
+  {"page": 19, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text", "note": "misspelt in the document"},
+  {"page": 19, "kind": "headings", "strength": ["required"]},
+  {"page": 19, "kind": "page_number", "value": "bottom_center", "strength": ["required"]},
+  {"page": 19, "kind": "numbering", "value": "by_chapter", "strength": ["required"], "place": "figures"},
+  {"page": 19, "kind": "numbering", "value": "by_chapter", "strength": ["required"], "place": "tables"},
+  {"page": 19, "kind": "figure_title", "value": "below", "strength": ["required"]},
+  {"page": 19, "kind": "table_title", "value": "above", "strength": ["required"]},
+  {"page": 19, "kind": "font_size", "value": 11, "strength": ["required"], "place": "captions"},
+  {"page": 19, "kind": "references_in_text", "strength": ["required"], "place": "tables"},
+  {"page": 19, "kind": "references_in_text", "strength": ["required"], "place": "figures"},
+  {"page": 27, "kind": "length_signs", "value": 850, "strength": ["required"], "relation": ["is", "at_most"], "place": "abstract", "limits": "atstarpes"}
+ ],
+ "judged": [
+  {"page": 19, "kind": "font_size", "place": "headings", "value": 14, "verdict": "right", "why": "chapter headings; its sentence says so"}
+ ]
+}

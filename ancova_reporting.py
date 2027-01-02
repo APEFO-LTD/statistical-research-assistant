@@ -1,6 +1,7 @@
 """Concise and APA-style output for Gaussian ANCOVA / interaction GLM."""
 
 from correlation_reporting import apa_p_value
+from decimals import p_text, size
 
 
 def ancova_main(result) -> str:
@@ -12,8 +13,8 @@ def ancova_main(result) -> str:
         f"{method} | Complete N = {result.n_complete}/{result.n_total}\n"
         f"Group F({result.df_group}, {result.df_error}) = "
         f"{result.f_group:.2f}, {apa_p_value(result.p_group)}\n"
-        f"Partial η² = {result.eta_squared_partial:.3f} | "
-        f"R² = {result.r_squared:.3f}\n"
+        f"Partial η² = {size(result.eta_squared_partial)} | "
+        f"R² = {size(result.r_squared)}\n"
         f"Joint slope-interaction F({result.df_interaction}, "
         f"{result.n_complete - (len(result.groups) * (len(result.covariates) + 1))}) "
         f"= {result.f_interaction:.2f}, {apa_p_value(result.p_interaction)}"
@@ -77,7 +78,7 @@ def format_ancova_report(result) -> str:
     lines += [
         "",
         "Adjusted mean comparisons (second − first):",
-        "Pair | Difference | t | Raw p | Holm-adjusted p | Unadjusted 95% CI",
+        "Pair | Difference | t | Unadjusted p | Holm-adjusted p | Unadjusted 95% CI",
     ]
     for p in result.pairs:
         lines.append(
@@ -89,8 +90,8 @@ def format_ancova_report(result) -> str:
     lines.extend([
         "",
         (
-            f"Residual Shapiro–Wilk p = {result.residual_shapiro_p:.3f}; "
-            f"median-centered Levene p = {result.residual_levene_p:.3f}; "
+            f"Residual Shapiro–Wilk {p_text(result.residual_shapiro_p)}; "
+            f"median-centered Levene {p_text(result.residual_levene_p)}; "
             f"{result.high_cook_count} observations have Cook's D > 4/N."
         ),
         "Assumptions and limitations:",

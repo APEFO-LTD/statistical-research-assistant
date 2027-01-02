@@ -1,0 +1,210 @@
+name: Build a release
+description: >-
+  Everything of a release but the release: the program with the exact toolchain,
+  its installer, a smoke test of the installed program, the list of its parts,
+  the sources of the libraries under the GPL and the LGPL, the signed manifest
+  for updates and the text of its page. The files are in dist/, the evidence in
+  release-evidence/. The workflow release.yml uses it twice: for the owner's
+  draft, and as a rehearsal in a pull request, which cannot publish anything.
+  Run after checkout.
+inputs:
+  version:
+    description: "SemVer: 1.0.0 (stable) or 1.1.0-preview.1 (preview)"
+    required: true
+  channel:
+    description: preview or stable
+    required: true
+  rehearsal:
+    description: "'true': a key for updates that is made here and thrown away, and the draft of the notes"
+    default: "false"
+  update-signing-key:
+    description: The Ed25519 key of the owner (docs/IN_APP_UPDATES.md)
+    default: ""
+  pfx-base64:
+    description: The certificate for signing the program (required for stable)
+    default: ""
+  pfx-password:
+    description: Its password
+    default: ""
+runs:
+  using: composite
+  steps:
+    - name: What is built
+      shell: pwsh
+      run: |
+        @("PYTHONUTF8=1", "MPLBACKEND=Agg", "RUNTIME_DIR=bundled_ocr\windows-x64", "VERSION=${{ inputs.version }}", "CHANNEL=${{ inputs.channel }}",
+          "TAG=v${{ inputs.version }}", "REHEARSAL=${{ inputs.rehearsal }}") | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    - name: Pinned build toolchain (exact Python, hashed locks, verified Flutter and template)
+      uses: ./.github/actions/pinned-windows-toolchain
+    - name: The update-signing key is configured
+      shell: pwsh
+      env:
+        SRA_UPDATE_SIGNING_KEY: ${{ inputs.update-signing-key }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        if (-not $env:SRA_UPDATE_SIGNING_KEY -and $env:REHEARSAL -eq "true") {
+          # A key for this run alone: no installed program trusts it.
+          python tools/update_signing.py new-key --private-out "$env:RUNNER_TEMP\rehearsal.key"
+          $env:SRA_UPDATE_SIGNING_KEY = (Get-Content "$env:RUNNER_TEMP\rehearsal.key" -Raw).Trim()
+          Remove-Item "$env:RUNNER_TEMP\rehearsal.key"
+          "::add-mask::$env:SRA_UPDATE_SIGNING_KEY"
+          "REHEARSAL_KEY=$env:SRA_UPDATE_SIGNING_KEY" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        }
+        if (-not $env:SRA_UPDATE_SIGNING_KEY) {
+          throw "The repository secret SRA_UPDATE_SIGNING_KEY is missing. Create it once (docs/IN_APP_UPDATES.md): python tools/update_signing.py new-key --private-out update-signing.key. No release is built without it, so no build ships that cannot verify its own updates."
+        }
+        $public = python tools/update_signing.py public-key
+        if ($LASTEXITCODE -ne 0) { throw "the update-signing key is not a valid Ed25519 key" }
+        "UPDATE_PUBLIC_KEY=$public" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    - name: Code-signing certificate (required for stable)
+      shell: pwsh
+      env:
+        PFX_BASE64: ${{ inputs.pfx-base64 }}
+        PFX_PASSWORD: ${{ inputs.pfx-password }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        if (-not $env:PFX_BASE64) {
+          if ($env:CHANNEL -eq "stable") {
+            throw "A stable release needs a code-signing certificate (secrets WINDOWS_SIGNING_PFX_BASE64 and WINDOWS_SIGNING_PFX_PASSWORD). Build a preview release instead, or add the certificate."
+          }
+          "SIGNED=0" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "No certificate: building an UNSIGNED PREVIEW."
+          exit 0
+        }
+        $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
+        [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+        $cert = Get-PfxData -FilePath $pfx -Password (ConvertTo-SecureString $env:PFX_PASSWORD -AsPlainText -Force)
+        $leaf = $cert.EndEntityCertificates[0]
+        "SIGNED=1" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "PFX_PATH=$pfx" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "PUBLISHER=$($leaf.Subject)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "THUMBPRINT=$($leaf.Thumbprint)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "Signing as $($leaf.Subject)"
+    # Asked on the day itself: a weakness may be known since yesterday.
+    - name: No known weakness in a part of the program (or a written reason)
+      shell: pwsh
+      run: |
+        python tools/known_weaknesses.py
+        if ($LASTEXITCODE -ne 0) { throw "a part of the program has a known weakness: see the lines above and packaging/known_weaknesses.json" }
+    - name: Cache pinned OCR packages
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}\ocr-cache
+        key: ocr-msys2-${{ hashFiles('packaging/windows_ocr_runtime.lock.json') }}
+    - name: Prepare pinned Tesseract runtime (SHA-256 verified)
+      shell: pwsh
+      run: python tools/prepare_windows_ocr_runtime.py fetch --out "${{ env.RUNTIME_DIR }}" --cache "${{ runner.temp }}\ocr-cache"
+    - name: Version identity
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        $args = @("--channel", $env:CHANNEL, "--version", $env:VERSION, "--build", "${{ github.run_number }}",
+                  "--commit", "${{ github.sha }}", "--update-key", $env:UPDATE_PUBLIC_KEY)
+        if ($env:SIGNED -eq "1") {
+          $args += @("--signed", "--require-signature", "--publisher", $env:PUBLISHER, "--publisher-thumbprint", $env:THUMBPRINT)
+        }
+        python tools/write_build_info.py @args
+        if ($LASTEXITCODE -ne 0) { throw "the version does not fit the channel" }
+        $numeric = python -c "import app_identity as a; v = a.parse_version('$env:VERSION'); print(f'{v.major}.{v.minor}.{v.patch}')"
+        "NUMERIC=$numeric" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    - name: Build the Windows application
+      shell: pwsh
+      run: >-
+        flet build windows .
+        --template "$env:SRA_FLET_TEMPLATE"
+        --module-name app
+        --python-version 3.12
+        --product "Statistical Research Assistant"
+        --artifact "StatisticalResearchAssistant"
+        --build-version ${{ env.NUMERIC }}
+        --build-number ${{ github.run_number }}
+        --no-rich-output --yes
+    - name: Locate the bundle
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        $exe = Get-ChildItem -Path build/windows -Filter StatisticalResearchAssistant.exe -Recurse | Select-Object -First 1
+        "BUNDLE=$(Split-Path $exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        "EXE=$($exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+        python tools/check_packaged_ocr.py build/windows
+        if ($LASTEXITCODE -ne 0) { throw "packaged OCR check failed" }
+    - name: Build identity and SBOM (a release must match the locks exactly)
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force dist, release-evidence | Out-Null
+        python tools/build_toolchain.py identity --bundle build/windows --strict --out release-evidence/build-identity.json
+        if ($LASTEXITCODE -ne 0) { throw "this build deviates from the locks (release-evidence/build-identity.json)" }
+        python tools/build_sbom.py --out dist/sbom.cdx.json --pubspec-lock build/flutter/pubspec.lock --licenses-md release-evidence/licenses.md
+        if ($LASTEXITCODE -ne 0) { throw "SBOM failed" }
+    - name: Sign the program
+      if: env.SIGNED == '1'
+      shell: pwsh
+      env:
+        PFX_PASSWORD: ${{ inputs.pfx-password }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+        & $signtool.FullName sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f $env:PFX_PATH /p $env:PFX_PASSWORD $env:EXE
+        if ($LASTEXITCODE -ne 0) { throw "signing the program failed" }
+        "SIGNTOOL=$($signtool.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+    - name: Inno Setup compiler of the lock (installed if the runner has another version)
+      shell: pwsh
+      run: |
+        python tools/build_toolchain.py iscc
+        if ($LASTEXITCODE -ne 0) { throw "the Inno Setup version of the lock is not available" }
+    - name: Build the installer
+      shell: pwsh
+      env:
+        PFX_PASSWORD: ${{ inputs.pfx-password }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        if ($env:SIGNED -eq "1") {
+          python tools/build_installer.py $env:BUNDLE --out dist --sign-command "`"$env:SIGNTOOL`" sign /fd sha256 /tr http://timestamp.digicert.com /td sha256 /f `"$env:PFX_PATH`" /p $env:PFX_PASSWORD `$f"
+        } else {
+          python tools/build_installer.py $env:BUNDLE --out dist
+        }
+        if ($LASTEXITCODE -ne 0) { throw "the installer could not be built" }
+    - name: Smoke test of the installed program
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        python tools/check_installed_app.py install "dist\StatisticalResearchAssistant-$env:VERSION-Setup.exe" --log release-evidence\install.log
+        python tools/check_installed_app.py verify --version $env:VERSION --json release-evidence\installed.json
+        python tools/check_gui_startup.py "$env:LOCALAPPDATA\Programs\Statistical Research Assistant\StatisticalResearchAssistant.exe" release-evidence\startup
+        if ($LASTEXITCODE -ne 0) { throw "the installed program did not start" }
+        python tools/check_installed_app.py uninstall --log release-evidence\uninstall.log
+        python tools/check_installed_app.py removed
+    - name: Signed update manifest
+      shell: pwsh
+      env:
+        SRA_UPDATE_SIGNING_KEY: ${{ inputs.update-signing-key }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+        if ($env:REHEARSAL -eq "true") { $env:SRA_UPDATE_SIGNING_KEY = $env:REHEARSAL_KEY }
+        $file = "StatisticalResearchAssistant-$env:VERSION-Setup.exe"
+        $notes = if ($env:REHEARSAL -eq "true") { "release-notes\unreleased.json" } else { "release-notes\$env:VERSION.json" }
+        if (-not (Test-Path $notes)) { throw "$notes is missing: what is new and what is known to be wrong, in English, Latvian and Russian (docs/IN_APP_UPDATES.md)" }
+        $args = @("manifest", "--installer", "dist\$file", "--version", $env:VERSION, "--channel", $env:CHANNEL,
+                  "--url", "https://github.com/${{ github.repository }}/releases/download/$env:TAG/$file",
+                  "--build", "${{ github.run_number }}", "--out", "dist\sra-update-$env:CHANNEL.json",
+                  "--release-notes-url", "https://github.com/${{ github.repository }}/releases/tag/$env:TAG")
+        $args += @("--changelog-file", $notes)
+        if ($env:SIGNED -eq "1") { $args += @("--signed", "--publisher", $env:PUBLISHER) }
+        python tools/update_signing.py @args
+        if ($LASTEXITCODE -ne 0) { throw "the manifest could not be signed" }
+        # The manifest must pass the same checks the installed program applies.
+        python -c "import json, app_identity as a, update_manifest as m; b = a.read_build_info(r'$env:BUNDLE\app\build_info.json'); b = a.BuildInfo(**{**b.__dict__, 'version': '0.0.1', 'channel': '$env:CHANNEL'}); p = m.verify_envelope(open(r'dist\sra-update-$env:CHANNEL.json','rb').read(), b.update_keys); print(m.decide(m.parse_manifest(p, b), b))"
+        if ($LASTEXITCODE -ne 0) { throw "the manifest fails the program's own checks" }
+        Copy-Item "$env:BUNDLE\app\build_info.json" dist\build_info.json
+    - name: Sources of the OCR engine's libraries under the GPL and the LGPL
+      shell: pwsh
+      run: |
+        python tools/ocr_sources.py fetch --out dist
+        if ($LASTEXITCODE -ne 0) { throw "the sources could not be put together" }
+    - name: The page of the release
+      shell: pwsh
+      run: |
+        python tools/release_page.py --version $env:VERSION --channel $env:CHANNEL --meta dist\installer.json "--publisher=$env:PUBLISHER" --commit "${{ github.sha }}" --run "${{ github.run_id }}" --out release-page.md
+        if ($LASTEXITCODE -ne 0) { throw "the page could not be written" }
+        Copy-Item release-page.md release-evidence\release-page.md
+        Get-ChildItem dist | Select-Object Name, Length | Format-Table -AutoSize

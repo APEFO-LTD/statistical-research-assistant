@@ -98,6 +98,37 @@ class ScientificQuestionnaireTests(unittest.TestCase):
             {"1":"Never","2":"Rarely","3":"Sometimes","4":"Always"},
         )
 
+    def test_a_wrapped_statement_ends_with_its_last_word_and_without_the_codes(self):
+        """In the narrow first column of a table the last line of a statement
+        is often one word, and the codes of the row stand after it."""
+        review = parse_scientific_lines(numbered([
+            "Study and rest",
+            "Strongly disagree Disagree Neither Agree Strongly agree",
+            "1. I find it difficult to concentrate",
+            "after lunch with my colleagues. 1 2 3 4 5",
+            "2. Which of these did you do last",
+            "week? 1 2 3 4 5",
+            "3. После обеда мне трудно",
+            "сосредоточиться. 1 2 3 4 5",
+            "4. I plan my week before it starts. 1 2 3 4 5",
+        ]), "table.pdf")
+        (instrument,) = review.instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions], [
+            "I find it difficult to concentrate after lunch with my colleagues.",
+            "Which of these did you do last week?", "После обеда мне трудно сосредоточиться.",
+            "I plan my week before it starts."])
+
+    def test_a_single_word_after_a_question_is_not_taken_for_its_end(self):
+        """An answer is not; the word that had no room on a full line is (D51)."""
+        review = parse_scientific_lines(numbered([
+            "Study and rest", "1. How often do you travel by", "bus", "never", "Often",
+            "2. How do you rest after", "work?", "3. Do you sleep", "well", "badly",
+        ]), "list.pdf")
+        (instrument,) = review.instruments
+        self.assertEqual([row.question["prompt"] for row in instrument.questions],
+                         ["How often do you travel by bus", "How do you rest after work?",
+                          "Do you sleep"])
+
     def test_collection_isolates_versions_and_does_not_merge_items(self):
         lines = []
         for heading, page in [

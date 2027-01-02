@@ -1,0 +1,19 @@
+"""One HTML file from a published questionnaire (prototype of docs D56A)."""
+import base64, hashlib, json, re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CSS = """:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:1.06rem/1.5 system-ui,sans-serif;color:#1a2430;background:#f6f7f9}main{max-width:40rem;margin:0 auto;padding:1rem 1rem 4rem}h1{font-size:1.5rem;line-height:1.25;color:#163a5f}
+.q{border:0;margin:0 0 1rem;padding:1rem;background:#fff;border-radius:.6rem;min-width:0}legend,.q>label{font-weight:600;padding:0;margin-bottom:.4rem;display:block;float:left;width:100%}legend+*{clear:both}.choice{display:flex;gap:.7rem;align-items:center;min-height:2.75rem;padding:.2rem .3rem;cursor:pointer;clear:both}input[type=radio],input[type=checkbox]{width:1.35rem;height:1.35rem;flex:none;accent-color:#1f4e8c}
+input:not([type=radio],[type=checkbox]),textarea{width:100%;font:inherit;padding:.6rem;border:1px solid #6b7785;border-radius:.4rem;clear:both}textarea{min-height:7rem}.error,.summary{color:#a11212;font-weight:600;margin:.5rem 0 0;clear:both}.row{display:flex;gap:.8rem;justify-content:space-between}button{font:inherit;min-height:2.9rem;padding:0 1.4rem;border-radius:.4rem;border:1px solid #1f4e8c;background:#fff;color:#1f4e8c}button.main{background:#1f4e8c;color:#fff;margin-left:auto}:focus-visible{outline:3px solid #b25500;outline-offset:2px}progress{width:100%;height:.5rem;accent-color:#1f4e8c}.step{margin:0;color:#4a5665}.code{font:1.2rem ui-monospace,monospace}[hidden]{display:none!important}"""
+TEXTS = {"yes": "Yes", "no": "No", "agree": "I agree", "page": "Page", "back": "Back", "next": "Next", "send": "Send my answers", "save": "Save my answers", "fix": "Some answers are missing or cannot be right. They are marked below.", "failed": "Your answers were not sent. They are still here; please try again.", "thanks": "Thank you. Your answers were saved.", "code": "If you want them to be deleted, tell the researcher this code:",
+         "errors": {"required": "Please answer this question.", "number": "Please write a number.", "date": "Please write a date.", "option": "Please choose one of the answers.", "none": "This answer excludes the others.", "consent": "The study can begin only if you agree.", "text": "This text is too long.", "code": "Please choose one of the answers.", "distinct": "Please choose each answer once."}}
+def bundle():
+    parts = [re.sub(r"^export ", "", re.sub(r"^import .*$", "", (HERE / f).read_text(encoding="utf-8"), flags=re.M), flags=re.M) for f in ("rules.mjs", "seal.mjs", "page.mjs")]
+    return "\n".join(parts)
+def page(survey, about, key: bytes, study_id: str, drop: str = "") -> str:
+    data = {"id": study_id, "title": survey.title, "description": survey.description, "questionnaire": about, "questions": list(survey.questions), "key": base64.b64encode(key).decode(), "drop": drop, "texts": TEXTS}
+    js, blob = "(async()=>{'use strict';" + bundle() + "})()", json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    sha = lambda t: "'sha256-" + base64.b64encode(hashlib.sha256(t.encode()).digest()).decode() + "'"
+    where = re.match(r"https?://[^/]+", drop); csp = f"default-src 'none'; script-src {sha(js)}; style-src {sha(CSS)}; connect-src {where[0] if where else chr(39)+'none'+chr(39)}; form-action 'none'; base-uri 'none'"
+    return f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>{survey.title}</title><style>{CSS}</style></head><body><main></main><noscript>This questionnaire needs JavaScript.</noscript><script type="application/json" id="study">{blob}</script><script>{js}</script></body></html>'

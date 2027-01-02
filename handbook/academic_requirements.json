@@ -1,0 +1,2057 @@
+{
+ "format": 1,
+ "read_on": "2026-12-22",
+ "status": "Drafts of optional Academic Requirements Profiles. Read from the public documents named here; not reviewed or approved by any university.",
+ "words": {
+  "applies": {
+   "en": "Applies to",
+   "lv": "Attiecas uz",
+   "ru": "Для кого"
+  },
+  "document": {
+   "en": "Document",
+   "lv": "Dokuments",
+   "ru": "Документ"
+  },
+  "read": {
+   "en": "Read on",
+   "lv": "Lasīts",
+   "ru": "Прочитано"
+  }
+ },
+ "universities": [
+  {
+   "id": "lu",
+   "name": {
+    "en": "University of Latvia (LU)",
+    "lv": "Latvijas Universitāte (LU)",
+    "ru": "Латвийский университет (LU)"
+   },
+   "url": "https://www.lu.lv"
+  },
+  {
+   "id": "rsu",
+   "name": {
+    "en": "Rīga Stradiņš University (RSU)",
+    "lv": "Rīgas Stradiņa universitāte (RSU)",
+    "ru": "Рижский университет имени Страдиня (RSU)"
+   },
+   "url": "https://www.rsu.lv"
+  },
+  {
+   "id": "rtu",
+   "name": {
+    "en": "Riga Technical University (RTU)",
+    "lv": "Rīgas Tehniskā universitāte (RTU)",
+    "ru": "Рижский технический университет (RTU)"
+   },
+   "url": "https://www.rtu.lv"
+  },
+  {
+   "id": "du",
+   "name": {
+    "en": "Daugavpils University (DU)",
+    "lv": "Daugavpils Universitāte (DU)",
+    "ru": "Даугавпилсский университет (DU)"
+   },
+   "url": "https://du.lv"
+  }
+ ],
+ "profiles": [
+  {
+   "id": "lu-final-examinations-2026",
+   "university": "lu",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: final examinations",
+    "lv": "Visa universitāte: noslēguma pārbaudījumi",
+    "ru": "Весь университет: итоговые испытания"
+   },
+   "applies": {
+    "en": "all study programmes except doctoral studies and residency.",
+    "lv": "visām studiju programmām, izņemot doktorantūru un rezidentūru.",
+    "ru": "все программы, кроме докторантуры и резидентуры."
+   },
+   "document": {
+    "title": "Nolikums par noslēguma pārbaudījumiem Latvijas Universitātē",
+    "url": "https://www.lu.lv/fileadmin/user_upload/LU.LV/www.lu.lv/Studijas/Studiju_reglaments/2026_nosleguma_parabudijumu_nolikums.doc",
+    "approved_on": "2011-12-27",
+    "amended_on": "2026-06-29",
+    "language": "lv",
+    "approved": {
+     "en": "Senate, 27.12.2011, with amendments up to 29.06.2026",
+     "lv": "Senāts, 27.12.2011., ar grozījumiem līdz 29.06.2026.",
+     "ru": "Сенат, 27.12.2011, с поправками до 29.06.2026"
+    }
+   },
+   "settings": {},
+   "rules": [
+    {
+     "kind": "form",
+     "where": {
+      "en": "clause 5.1",
+      "lv": "5.1. punkts",
+      "ru": "п. 5.1"
+     },
+     "text": {
+      "en": "Each faculty’s study council approves the guidelines for theses. Look for the one of your programme.",
+      "lv": "Metodiskos norādījumus apstiprina fakultātes studiju padome. Meklējiet savas programmas norādījumus.",
+      "ru": "Методические указания утверждает совет по учёбе факультета. Ищите указания своей программы."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "clause 5.4–5.5",
+      "lv": "5.4–5.5. punkts",
+      "ru": "п. 5.4–5.5"
+     },
+     "text": {
+      "en": "The thesis is written in Latvian. Other languages are allowed for foreign students, for language and culture programmes and in cases set by law.",
+      "lv": "Darbu raksta valsts valodā. Citas valodas pieļaujamas ārvalstu studējošajiem, valodu un kultūras programmās un normatīvajos aktos paredzētos gadījumos.",
+      "ru": "Работа пишется на государственном языке. Другие языки допустимы для иностранных студентов, на программах языков и культуры и в случаях, предусмотренных законом."
+     }
+    },
+    {
+     "kind": "process",
+     "where": {
+      "en": "clause 4.6",
+      "lv": "4.6. punkts",
+      "ru": "п. 4.6"
+     },
+     "text": {
+      "en": "The topic is approved at least 10 weeks before submission for bachelor’s and professional programmes, and 20 weeks for master’s programmes.",
+      "lv": "Tematu apstiprina vismaz 10 nedēļas pirms iesniegšanas bakalaura un profesionālajās programmās un 20 nedēļas – maģistra programmās.",
+      "ru": "Тема утверждается не позднее чем за 10 недель до сдачи на бакалаврских и профессиональных программах и за 20 недель — на магистерских."
+     }
+    },
+    {
+     "kind": "integrity",
+     "where": {
+      "en": "clause 5.18",
+      "lv": "5.18. punkts",
+      "ru": "п. 5.18"
+     },
+     "text": {
+      "en": "After a breach of academic integrity the defence may be refused; a new attempt is possible after 11 months at the earliest.",
+      "lv": "Ja pārkāpti akadēmiskā godīguma noteikumi, no aizstāvēšanas var atstādināt; atkārtoti kārtot drīkst ne agrāk kā pēc 11 mēnešiem.",
+      "ru": "При нарушении академической честности к защите могут не допустить; повторная попытка возможна не ранее чем через 11 месяцев."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lu-ai-2024",
+   "university": "lu",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: guidelines on AI",
+    "lv": "Visa universitāte: mākslīgā intelekta vadlīnijas",
+    "ru": "Весь университет: руководство по ИИ"
+   },
+   "applies": {
+    "en": "everyone who teaches or studies there.",
+    "lv": "visiem, kas tajā māca vai studē.",
+    "ru": "все, кто там преподаёт или учится."
+   },
+   "document": {
+    "title": "Vadlīnijas mākslīgā intelekta izmantošanai Latvijas Universitātē",
+    "url": "https://www.lu.lv/fileadmin/user_upload/LU.LV/www.lu.lv/Studijas/Vadlinijas-MI-izmantosanai-LU-11.04.2024.v.1.0.pdf",
+    "approved_on": "2024-04-11",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "version 1.0, 11.04.2024",
+     "lv": "1.0. versija, 11.04.2024.",
+     "ru": "версия 1.0, 11.04.2024"
+    }
+   },
+   "rules": [
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 4",
+      "lv": "PDF 4. lpp.",
+      "ru": "PDF, с. 4"
+     },
+     "text": {
+      "en": "A lecturer may allow AI tools in a course or, with reasons, forbid them.",
+      "lv": "Mācībspēks savā kursā var atļaut vai argumentēti aizliegt MI rīkus.",
+      "ru": "Преподаватель может разрешить инструменты ИИ в своём курсе или обоснованно запретить их."
+     }
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "PDF p. 10",
+      "lv": "PDF 10. lpp.",
+      "ru": "PDF, с. 10"
+     },
+     "text": {
+      "en": "Personal, sensitive or confidential data must not be given to AI systems of third parties.",
+      "lv": "Personas datus un sensitīvu vai konfidenciālu informāciju nedrīkst sniegt trešo pušu MI sistēmām.",
+      "ru": "Личные, чувствительные и конфиденциальные данные нельзя передавать сторонним системам ИИ."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 21",
+      "lv": "PDF 21. lpp.",
+      "ru": "PDF, с. 21"
+     },
+     "text": {
+      "en": "If AI made content for your work, it is recommended to refer to the tool, whether you quote or paraphrase it.",
+      "lv": "Ja MI ir radījis saturu jūsu darbam, uz rīku ieteicams atsaukties gan citējot, gan atstāstot.",
+      "ru": "Если ИИ создал содержание для вашей работы, на инструмент рекомендуется ссылаться и при цитате, и при пересказе."
+     }
+    }
+   ],
+   "settings": {
+    "ai_disclosure": true
+   },
+   "terms": {
+    "ai_disclosure": {
+     "strength": "recommended"
+    }
+   }
+  },
+  {
+   "id": "lu-eszf-economics-2025",
+   "university": "lu",
+   "scope": "faculty",
+   "title": {
+    "en": "Faculty of Economics and Social Sciences: economics and management",
+    "lv": "Ekonomikas un sociālo zinātņu fakultāte: ekonomika un vadība",
+    "ru": "Факультет экономики и социальных наук: экономика и управление"
+   },
+   "applies": {
+    "en": "programmes in economics and in management, administration and real estate.",
+    "lv": "ekonomikas un vadības, administrēšanas un nekustamo īpašumu pārvaldības studiju virzienu programmām.",
+    "ru": "программы по экономике, управлению, администрированию и управлению недвижимостью."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi noslēguma darbu izstrādāšanai un aizstāvēšanai",
+    "url": "https://www.lu.lv/fileadmin/user_upload/lu_portal/eszf.lu.lv/2_STUDIJAS/dokumenti/metodiskie_noradijumi_nosleguma_darbu_izstradasanai.pdf",
+    "approved_on": "2025-10-14",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "faculty council, 14.10.2025",
+     "lv": "fakultātes dome, 14.10.2025.",
+     "ru": "совет факультета, 14.10.2025"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 20,
+     "top": 20,
+     "bottom": 20
+    },
+    "pages": {
+     "bachelor": [
+      60,
+      80
+     ],
+     "master": [
+      80,
+      100
+     ]
+    },
+    "citation": "APA",
+    "table_title": "above",
+    "figure_title": "below",
+    "ai_disclosure": true
+   },
+   "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 13",
+      "lv": "PDF 13. lpp.",
+      "ru": "PDF, с. 13"
+     },
+     "text": {
+      "en": "Use quantitative and qualitative methods; statistical methods as far as possible. Describe the method clearly; for a well-known one a reference is enough.",
+      "lv": "Jāizmanto kvantitatīvās un kvalitatīvās analīzes metodes, maksimāli – statistikas metodes. Metodika jāapraksta nepārprotami; vispārzināmai metodikai pietiek ar atsauci.",
+      "ru": "Используйте количественные и качественные методы, по возможности — статистические. Метод опишите однозначно; для общеизвестного достаточно ссылки."
+     }
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 10",
+      "lv": "PDF 10. lpp.",
+      "ru": "PDF, с. 10"
+     },
+     "text": {
+      "en": "A hypothesis is required only in a master’s thesis.",
+      "lv": "Hipotēze jāizvirza tikai maģistra darbā.",
+      "ru": "Гипотеза требуется только в магистерской работе."
+     }
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 16–17",
+      "lv": "PDF 16.–17. lpp.",
+      "ru": "PDF, с. 16–17"
+     },
+     "text": {
+      "en": "Table title above, figure title below, the data source under both. Analyse the numbers in the text; do not retell the table.",
+      "lv": "Tabulas virsraksts – virs tabulas, attēla nosaukums – zem attēla, zem abiem – datu avots. Tekstā skaitļus analizē, nevis pārstāsta tabulu.",
+      "ru": "Заголовок таблицы — над ней, название рисунка — под ним, под обоими — источник данных. В тексте числа анализируют, а не пересказывают таблицу."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF pp. 7–8",
+      "lv": "PDF 7.–8. lpp.",
+      "ru": "PDF, с. 7–8"
+     },
+     "text": {
+      "en": "60–80 pages for a bachelor’s and 80–100 for a master’s thesis, without appendices.",
+      "lv": "Bakalaura darbs 60–80 lpp., maģistra darbs 80–100 lpp. bez pielikumiem.",
+      "ru": "Бакалаврская работа — 60–80 страниц, магистерская — 80–100, без приложений."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF pp. 12–13",
+      "lv": "PDF 12.–13. lpp.",
+      "ru": "PDF, с. 12–13"
+     },
+     "text": {
+      "en": "Any use of artificial intelligence must be referenced. For the details the guide points to the university’s guidelines on AI of 2024.",
+      "lv": "Uz mākslīgā intelekta izmantošanu obligāti jāatsaucas. Sīkāk norādījumi atsaucas uz universitātes 2024. gada MI vadlīnijām.",
+      "ru": "На использование искусственного интеллекта обязательно нужно ссылаться. За подробностями указания отсылают к руководству университета по ИИ 2024 года."
+     }
+    }
+   ]
+  },
+  {
+   "id": "lu-biology-2023",
+   "university": "lu",
+   "scope": "faculty",
+   "title": {
+    "en": "Biology",
+    "lv": "Bioloģija",
+    "ru": "Биология"
+   },
+   "applies": {
+    "en": "course papers and theses in biology. It was approved by the Faculty of Biology; check whether your programme still uses it.",
+    "lv": "kursa un noslēguma darbiem bioloģijā. Dokumentu apstiprināja Bioloģijas fakultāte; pārbaudiet, vai jūsu programma to joprojām lieto.",
+    "ru": "курсовые и итоговые работы по биологии. Документ утвердил факультет биологии; проверьте, пользуется ли им ваша программа."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi kursa un noslēguma darba izstrādāšanai un aizstāvēšanai",
+    "url": "https://www.bf.lu.lv/fileadmin/user_upload/LU.LV/Apaksvietnes/Fakultates/www.bf.lu.lv/Metodiskie_noradijumi_LU_BF_2023.pdf",
+    "approved_on": "2023-04-20",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "faculty council, 20.04.2023",
+     "lv": "fakultātes dome, 20.04.2023.",
+     "ru": "совет факультета, 20.04.2023"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "pages": {
+     "bachelor": [
+      30,
+      40
+     ],
+     "master": [
+      45,
+      55
+     ]
+    },
+    "table_title": "above",
+    "figure_title": "below"
+   },
+   "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 9",
+      "lv": "PDF 9. lpp.",
+      "ru": "PDF, с. 9"
+     },
+     "text": {
+      "en": "Results about group differences, associations and the influence of variables must rest on the results of suitable statistical tests.",
+      "lv": "Rezultātiem par grupu atšķirībām, saistībām un mainīgo ietekmi jābūt pamatotiem ar atbilstošu statistisko testu rezultātiem.",
+      "ru": "Результаты о различиях групп, связях и влиянии переменных должны опираться на результаты подходящих статистических критериев."
+     }
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 14",
+      "lv": "PDF 14. lpp.",
+      "ru": "PDF, с. 14"
+     },
+     "text": {
+      "en": "Give the sample size behind percentages and shares, in the figure or in its title.",
+      "lv": "Pie procentiem un proporcijām norādiet izlases apjomu attēlā vai tā nosaukumā.",
+      "ru": "Для процентов и долей указывайте объём выборки на рисунке или в его названии."
+     }
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 13",
+      "lv": "PDF 13. lpp.",
+      "ru": "PDF, с. 13"
+     },
+     "text": {
+      "en": "The number of decimals follows the precision of the measurement.",
+      "lv": "Zīmju skaits aiz komata atbilst mērījumu precizitātei.",
+      "ru": "Число знаков после запятой соответствует точности измерения."
+     }
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 13–14",
+      "lv": "PDF 13.–14. lpp.",
+      "ru": "PDF, с. 13–14"
+     },
+     "text": {
+      "en": "Table title above, figure title below. Mark statistically reliable differences in tables. With a chart it is recommended to give n and the test used; percentages are better without decimals.",
+      "lv": "Tabulas virsraksts – virs tabulas, attēla paraksts – zem attēla. Tabulās norādiet statistiski drošas atšķirības. Pie grafika ieteicams norādīt n un izmantoto statistisko testu; procentus ieteicams rakstīt bez decimāldaļām.",
+      "ru": "Заголовок таблицы — над ней, подпись рисунка — под ним. В таблицах отмечайте статистически надёжные различия. К графику рекомендуется указать n и использованный критерий; проценты лучше писать без десятичных знаков."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 5",
+      "lv": "PDF 5. lpp.",
+      "ru": "PDF, с. 5"
+     },
+     "text": {
+      "en": "30–40 pages for a bachelor’s and 45–55 for a master’s thesis, without appendices.",
+      "lv": "Bakalaura darbs 30–40 lpp., maģistra darbs 45–55 lpp. bez pielikumiem.",
+      "ru": "Бакалаврская работа — 30–40 страниц, магистерская — 45–55, без приложений."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 4",
+      "lv": "PDF 4. lpp.",
+      "ru": "PDF, с. 4"
+     },
+     "text": {
+      "en": "The guide describes the work as free of plagiarism and copying, “including without the use of artificial intelligence”. Ask your supervisor what this allows before you use any AI tool.",
+      "lv": "Norādījumos teikts, ka darbs ir bez plaģiāta un kopēšanas pazīmēm, “tai skaitā bez mākslīgā intelekta izmantošanas”. Pirms izmantojat kādu MI rīku, jautājiet darba vadītājam, ko tas pieļauj.",
+      "ru": "В указаниях сказано, что работа не содержит признаков плагиата и копирования, «в том числе без использования искусственного интеллекта». Прежде чем пользоваться инструментом ИИ, спросите руководителя, что это допускает."
+     }
+    }
+   ]
+  },
+  {
+   "id": "rsu-theses-2025",
+   "university": "rsu",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: regulation on theses",
+    "lv": "Visa universitāte: nolikums par noslēguma darbiem",
+    "ru": "Весь университет: положение об итоговых работах"
+   },
+   "applies": {
+    "en": "qualification papers, student research papers, diploma, bachelor’s and master’s theses.",
+    "lv": "kvalifikācijas, studējošo pētnieciskajiem, diplomdarbiem, bakalaura un maģistra darbiem.",
+    "ru": "квалификационные, исследовательские, дипломные, бакалаврские и магистерские работы."
+   },
+   "document": {
+    "title": "Nolikums par kvalifikācijas darba, studējošā pētnieciskā darba, diplomdarba, bakalaura darba un maģistra darba izstrādāšanu un aizstāvēšanu",
+    "url": "https://www.rsu.lv/sites/default/files/imce/Dokumenti/Nolikumi/nolikums_par_kvalif_darba_stud_petn_petnieciska_projekta_bak_darba_un_mag_darba.pdf",
+    "approved_on": "2025-10-14",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "Senate, 14.10.2025",
+     "lv": "Senāts, 14.10.2025.",
+     "ru": "Сенат, 14.10.2025"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "ai_disclosure": true,
+    "minimum_statistics": {
+     "qualification": [
+      "descriptive"
+     ],
+     "bachelor": [
+      "descriptive",
+      "inferential_differences"
+     ],
+     "master": [
+      "descriptive",
+      "inferential_differences",
+      "analytical"
+     ]
+    }
+   },
+   "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "clause 24",
+      "lv": "24. punkts",
+      "ru": "п. 24"
+     },
+     "text": {
+      "en": "A quantitative study uses at least: descriptive statistics in a qualification paper; also inferential tests of differences in a bachelor’s or diploma thesis; also analytical methods in a master’s or student research paper. The clause adds that this depends on the field, and that in the social sciences it may differ or not be required.",
+      "lv": "Kvantitatīvā pētījumā izmanto vismaz: kvalifikācijas darbā – aprakstošo statistiku; bakalaura darbā un diplomdarbā – arī slēdzienstatistiku atšķirību novērtēšanai; maģistra un studējošā pētnieciskajā darbā – arī analītiskas statistikas metodes. Punktā norādīts, ka tas atkarīgs no jomas un sociālajās zinātnēs var atšķirties vai nebūt obligāts.",
+      "ru": "В количественном исследовании применяют как минимум: в квалификационной работе — описательную статистику; в бакалаврской и дипломной — также проверку различий; в магистерской и исследовательской — также аналитические методы. В пункте оговорено, что это зависит от области и в социальных науках может отличаться или не требоваться."
+     },
+     "program": "check",
+     "own": "statistics"
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "clause 25",
+      "lv": "25. punkts",
+      "ru": "п. 25"
+     },
+     "text": {
+      "en": "If you used generative AI for text, images or other content, list the tools and describe how you used them, preferably in the introduction. Using them does not free you from responsibility for plagiarism.",
+      "lv": "Ja izmantots ģeneratīvais mākslīgais intelekts teksta, attēla vai cita satura radīšanai, darbā uzskaita rīkus un apraksta to lietojumu, ieteicams – ievadā. To izmantošana neatbrīvo no atbildības par plaģiātu.",
+      "ru": "Если для текста, изображений или другого содержания использовался генеративный ИИ, перечислите инструменты и опишите их применение, желательно во введении. Их использование не освобождает от ответственности за плагиат."
+     },
+     "program": "check",
+     "own": "ai"
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "clause 16.1",
+      "lv": "16.1. punkts",
+      "ru": "п. 16.1"
+     },
+     "text": {
+      "en": "Biomedical studies and studies with data of identified or identifiable people need the permission of the Research Ethics Committee.",
+      "lv": "Biomedicīniskiem pētījumiem un pētījumiem ar identificētu vai identificējamu personu datiem vajadzīga Pētījumu ētikas komitejas atļauja.",
+      "ru": "Для биомедицинских исследований и исследований с данными установленных или устанавливаемых лиц нужно разрешение Комитета по этике исследований."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "clause 23",
+      "lv": "23. punkts",
+      "ru": "п. 23"
+     },
+     "text": {
+      "en": "A table or figure larger than a third of a page usually goes to the appendix. The faculty sets the length of the thesis.",
+      "lv": "Tabulu vai attēlu, kas aizņem vairāk nekā trešdaļu lappuses, parasti ievieto pielikumā. Darba apjomu nosaka fakultāte.",
+      "ru": "Таблицу или рисунок больше трети страницы обычно помещают в приложение. Объём работы устанавливает факультет."
+     },
+     "program": "check"
+    }
+   ],
+   "terms": {
+    "minimum_statistics": {
+     "strength": "required",
+     "note": {
+      "en": "Depends on the field of study; in the social sciences the methods may differ or not be required.",
+      "lv": "Atkarīgs no studiju jomas; sociālajās zinātnēs metodes var atšķirties vai nebūt obligātas.",
+      "ru": "Зависит от области; в социальных науках методы могут отличаться или не требоваться."
+     }
+    }
+   }
+  },
+  {
+   "id": "rsu-psychology-bachelor-2022",
+   "university": "rsu",
+   "scope": "programme",
+   "offered": true,
+   "title": {
+    "en": "Psychology, bachelor’s programme",
+    "lv": "Psiholoģija, bakalaura programma",
+    "ru": "Психология, бакалавриат"
+   },
+   "short": {
+    "en": "psychology, bachelor’s",
+    "lv": "psiholoģija, bakalaura programma",
+    "ru": "психология, бакалавриат"
+   },
+   "applies": {
+    "en": "course papers and bachelor’s theses in psychology. This edition of 2022 rests on RSU’s regulation of that year; a newer regulation applies since autumn 2025. Ask whether a newer guide applies.",
+    "lv": "kursa darbiem un bakalaura darbiem psiholoģijā. Šis 2022. gada izdevums balstās uz tā gada RSU nolikumu; kopš 2025. gada rudens ir spēkā jaunāks nolikums. Jautājiet, vai nav jaunāku norādījumu.",
+    "ru": "курсовые и бакалаврские работы по психологии. Это издание 2022 года основано на положении РСУ того же года; с осени 2025 года действует новое положение. Спросите, нет ли более новых указаний."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi kursa un bakalaura darbu izstrādei RSU bakalaura psiholoģijas studiju programmā",
+    "url": "https://www.rsu.lv/sites/default/files/imce/Dokumenti/studijas/psb_md_bakalaura_kursa_darbi_2023_2024.pdf",
+    "approved_on": "2022",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "edition of 2022, published for the study year 2023/2024",
+     "lv": "2022. gada izdevums, publicēts 2023./2024. studiju gadam",
+     "ru": "издание 2022 года, опубликовано для 2023/2024 учебного года"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 20,
+     "top": 20,
+     "bottom": 20
+    },
+    "pages": {
+     "bachelor": [
+      40,
+      50
+     ],
+     "bachelor_professional": [
+      30,
+      40
+     ]
+    },
+    "citation": "APA 7",
+    "decimal_mark": "comma",
+    "leading_zero": true,
+    "decimals": 2,
+    "p_decimals": 3,
+    "minimum_sample": {
+     "per_group": 30,
+     "correlation": 50
+    },
+    "software_and_version": true,
+    "reliability_of_scales": true,
+    "correlation_table": "each_once",
+    "table_title": "above",
+    "figure_title": "above",
+    "figure_colours": "black_and_white"
+   },
+   "rules": [
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF pp. 33–34",
+      "lv": "PDF 33.–34. lpp.",
+      "ru": "PDF, с. 33–34"
+     },
+     "text": {
+      "en": "Usually at least 30 people in each compared group, and at least 50 in a correlational study. Clinical and experimental studies may have fewer.",
+      "lv": "Parasti vismaz 30 respondentu katrā salīdzināmajā grupā un vismaz 50 korelatīvā pētījumā. Klīniskos un eksperimentālos pētījumos var būt mazāk.",
+      "ru": "Обычно не менее 30 человек в каждой сравниваемой группе и не менее 50 в корреляционном исследовании. В клинических и экспериментальных может быть меньше."
+     },
+     "program": "check",
+     "own": "sample"
+    },
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF p. 33",
+      "lv": "PDF 33. lpp.",
+      "ru": "PDF, с. 33"
+     },
+     "text": {
+      "en": "Always give the participants’ sex and age, usually with the range, M and SD; with several groups, for each of them.",
+      "lv": "Vienmēr norāda dalībnieku dzimumu un vecumu, parasti ar diapazonu, M un SD; ja ir vairākas grupas, katrai grupai.",
+      "ru": "Всегда указывают пол и возраст участников, обычно с диапазоном, M и SD; если групп несколько — для каждой."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 36",
+      "lv": "PDF 36. lpp.",
+      "ru": "PDF, с. 36"
+     },
+     "text": {
+      "en": "Name the program used for the calculations (the examples give its version too) and the method used for each hypothesis or question.",
+      "lv": "Nosauc aprēķinu programmu (piemēros minēta arī versija) un katrai hipotēzei vai jautājumam izmantoto metodi.",
+      "ru": "Называют программу для расчётов (в примерах указана и версия) и метод для каждой гипотезы или вопроса."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 36",
+      "lv": "PDF 36. lpp.",
+      "ru": "PDF, с. 36"
+     },
+     "text": {
+      "en": "Begin the results with the reliability of the instruments, for example Cronbach’s α. It is required for an instrument you adapted or developed.",
+      "lv": "Rezultātus sāk ar instrumentu drošuma (ticamības) rādītājiem, piemēram, Kronbaha α. Tie ir obligāti, ja instruments darbā adaptēts vai izstrādāts.",
+      "ru": "Результаты начинают с показателей надёжности инструментов, например α Кронбаха. Они обязательны, если инструмент в работе адаптирован или разработан."
+     },
+     "program": "check",
+     "own": "reliability"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 37",
+      "lv": "PDF 37. lpp.",
+      "ru": "PDF, с. 37"
+     },
+     "text": {
+      "en": "Give M and SD (also Mdn when the distribution is clearly skewed), degrees of freedom, p, the direction of the effect and usually an effect size (d, R², η²).",
+      "lv": "Norāda M un SD (izteikti asimetriskam sadalījumam arī Mdn), brīvības pakāpes, p, efekta virzienu un visbiežāk arī efekta lielumu (d, R², η²).",
+      "ru": "Указывают M и SD (при явно асимметричном распределении также Mdn), степени свободы, p, направление эффекта и чаще всего размер эффекта (d, R², η²)."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 54",
+      "lv": "PDF 54. lpp.",
+      "ru": "PDF, с. 54"
+     },
+     "text": {
+      "en": "In Latvian a decimal comma with a zero before it: r = 0,47, p < 0,001.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli: r = 0,47, p < 0,001.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней: r = 0,47, p < 0,001."
+     },
+     "program": "sets",
+     "own": "numbers"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF pp. 37 and 54",
+      "lv": "PDF 37. un 54. lpp.",
+      "ru": "PDF, с. 37 и 54"
+     },
+     "text": {
+      "en": "Two decimals; up to three for p, and sometimes for errors of measurement.",
+      "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
+      "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
+     },
+     "program": "sets",
+     "own": "decimals"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 53–54",
+      "lv": "PDF 53.–54. lpp.",
+      "ru": "PDF, с. 53–54"
+     },
+     "text": {
+      "en": "Tables with horizontal lines only and single-spaced; the number in bold and the title in italics above the table; heads centred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi; virs tabulas numurs treknrakstā un nosaukums slīprakstā; kolonnu virsraksti centrēti.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом; над таблицей номер полужирным и название курсивом; заголовки столбцов по центру."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 55",
+      "lv": "PDF 55. lpp.",
+      "ru": "PDF, с. 55"
+     },
+     "text": {
+      "en": "In a correlation table each coefficient appears once, with a dash on the diagonal; the variables are numbered, and the heads are their numbers. The title names the coefficient.",
+      "lv": "Korelāciju tabulā katrs koeficients ir vienu reizi, pa diagonāli – domuzīme; mainīgos numurē, un kolonnu virsrakstos raksta tikai numurus. Nosaukumā norāda koeficienta veidu.",
+      "ru": "В таблице корреляций каждый коэффициент стоит один раз, на диагонали — тире; переменные нумеруют, в заголовках столбцов только их номера. В названии указывают вид коэффициента."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 53",
+      "lv": "PDF 53. lpp.",
+      "ru": "PDF, с. 53"
+     },
+     "text": {
+      "en": "A table with its title and notes fits on one page. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu un piezīmēm nepārsniedz vienu lappusi. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием и примечаниями занимает не больше страницы. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 50",
+      "lv": "PDF 50. lpp.",
+      "ru": "PDF, с. 50"
+     },
+     "text": {
+      "en": "The number of a figure (in bold) and its title (in italics) stand above it.",
+      "lv": "Attēla numuru (treknrakstā) un nosaukumu (slīprakstā) raksta virs attēla.",
+      "ru": "Номер рисунка (полужирным) и его название (курсивом) пишут над рисунком."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 51",
+      "lv": "PDF 51. lpp.",
+      "ru": "PDF, с. 51"
+     },
+     "text": {
+      "en": "Charts are black and white; coloured ones may go into the appendices.",
+      "lv": "Grafiki ir melnbalti; krāsaini pieļaujami pielikumos.",
+      "ru": "Графики чёрно-белые; цветные допускаются в приложениях."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 51",
+      "lv": "PDF 51. lpp.",
+      "ru": "PDF, с. 51"
+     },
+     "text": {
+      "en": "Letters and numbers inside a chart have one size, not less than 10 points (11 is better).",
+      "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10 punktiem (vēlams 11).",
+      "ru": "В графике все буквы и цифры одного размера, не меньше 10 пунктов (лучше 11)."
+     },
+     "program": "always",
+     "own": "letters"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 48",
+      "lv": "PDF 48. lpp.",
+      "ru": "PDF, с. 48"
+     },
+     "text": {
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, the others 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, остальные 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 50",
+      "lv": "PDF 50. lpp.",
+      "ru": "PDF, с. 50"
+     },
+     "text": {
+      "en": "The text refers to every table and figure before it appears.",
+      "lv": "Tekstā ir atsauce uz katru tabulu un attēlu, un tā ir pirms tabulas vai attēla.",
+      "ru": "В тексте есть ссылка на каждую таблицу и каждый рисунок, и она стоит раньше них."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 11",
+      "lv": "PDF 11. lpp.",
+      "ru": "PDF, с. 11"
+     },
+     "text": {
+      "en": "40–50 pages for an academic and 30–40 for a professional bachelor’s thesis, without appendices.",
+      "lv": "Akadēmiskais bakalaura darbs 40–50 lpp., profesionālais 30–40 lpp. bez pielikumiem.",
+      "ru": "Академическая бакалаврская работа — 40–50 страниц, профессиональная — 30–40, без приложений."
+     },
+     "program": "check"
+    }
+   ],
+   "terms": {
+    "minimum_sample": {
+     "strength": "usual",
+     "note": {
+      "en": "Clinical and experimental studies may have fewer people.",
+      "lv": "Klīniskos un eksperimentālos pētījumos cilvēku var būt mazāk.",
+      "ru": "В клинических и экспериментальных исследованиях людей может быть меньше."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "usual",
+     "note": {
+      "en": "Required for an instrument you adapted or developed.",
+      "lv": "Obligāti, ja instrumentu adaptējāt vai izstrādājāt pats.",
+      "ru": "Обязательно, если вы адаптировали или разработали инструмент."
+     }
+    },
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    }
+   }
+  },
+  {
+   "id": "rsu-psychology-master-2020",
+   "university": "rsu",
+   "scope": "programme",
+   "offered": true,
+   "title": {
+    "en": "Psychology, arts therapies and supervision, master’s programmes",
+    "lv": "Psiholoģija, mākslu terapijas un supervīzija, maģistra programmas",
+    "ru": "Психология, арт-терапия и супервизия, магистратура"
+   },
+   "short": {
+    "en": "psychology, arts therapies, supervision, master’s",
+    "lv": "psiholoģija, mākslu terapija, supervīzija, maģistrantūra",
+    "ru": "психология, арт-терапия, супервизия, магистратура"
+   },
+   "applies": {
+    "en": "master’s theses in these programmes. It is the third edition, of 2020; ask whether a newer one applies.",
+    "lv": "šo programmu maģistra darbiem. Trešais izdevums, 2020. gads; noskaidrojiet, vai nav jaunāka.",
+    "ru": "магистерские работы этих программ. Третье издание, 2020 год; узнайте, нет ли более нового."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi maģistra darbu izstrādei RSU psiholoģijas, mākslu terapijas un supervīzijas studiju programmās",
+    "url": "https://www.rsu.lv/sites/default/files/book_download/noradijumi_magistra_darbu_izstradei_2020.pdf",
+    "approved_on": "2020",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "third edition, 2020",
+     "lv": "trešais izdevums, 2020. gads",
+     "ru": "третье издание, 2020"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 20,
+     "top": 20,
+     "bottom": 20
+    },
+    "pages": {
+     "master": [
+      50,
+      70
+     ]
+    },
+    "citation": "APA 7",
+    "decimal_mark": "comma",
+    "leading_zero": true,
+    "decimals": 2,
+    "p_decimals": 3,
+    "software_and_version": true,
+    "table_title": "above",
+    "figure_colours": "black_and_white",
+    "figure_title": "above",
+    "correlation_table": "each_once",
+    "reliability_of_scales": true
+   },
+   "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF pp. 29–30",
+      "lv": "PDF 29.–30. lpp.",
+      "ru": "PDF, с. 29–30"
+     },
+     "text": {
+      "en": "Name the program used for the calculations (the examples give its version too) and the method used for each hypothesis or question.",
+      "lv": "Nosauc aprēķinu programmu (piemēros minēta arī versija) un katrai hipotēzei vai jautājumam izmantoto metodi.",
+      "ru": "Называют программу для расчётов (в примерах указана и версия) и метод для каждой гипотезы или вопроса."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "The results usually begin with the reliability of the instruments, for example Cronbach’s α. It is required for an instrument you adapted or developed.",
+      "lv": "Rezultātus parasti sāk ar instrumentu noturīguma (ticamības) rādītājiem, piemēram, Kronbaha α. Tie ir obligāti, ja instruments darbā adaptēts vai izstrādāts.",
+      "ru": "Результаты обычно начинают с показателей надёжности инструментов, например α Кронбаха. Они обязательны, если инструмент в работе адаптирован или разработан."
+     },
+     "program": "check",
+     "own": "reliability"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "Say whether the distributions are normal, with the measures that show it: they support the choice of parametric or nonparametric methods.",
+      "lv": "Norāda, vai sadalījumi atbilst normālajam, un rādītājus, kas to parāda: tie pamato parametrisko vai neparametrisko metožu izvēli.",
+      "ru": "Указывают, нормальны ли распределения, и показатели, по которым это видно: ими обосновывают выбор параметрических или непараметрических методов."
+     },
+     "program": "check",
+     "own": "distributions"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 31",
+      "lv": "PDF 31. lpp.",
+      "ru": "PDF, с. 31"
+     },
+     "text": {
+      "en": "Give M and SD, preferably also Mdn when the distribution is clearly skewed, and always the sample size: N for the whole sample, n for a part of it.",
+      "lv": "Norāda M un SD, ja sadalījums izteikti asimetrisks – vēlams arī Mdn, un vienmēr izlases apjomu: N kopīgajai izlasei, n apakšizlasei.",
+      "ru": "Указывают M и SD, при явно асимметричном распределении желательно и Mdn, и всегда объём выборки: N для всей выборки, n для её части."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 90",
+      "lv": "PDF 90. lpp.",
+      "ru": "PDF, с. 90"
+     },
+     "text": {
+      "en": "With a one-way ANOVA give F with its degrees of freedom and p, the post hoc test by name and the descriptive statistics; the effect size η² is recommended.",
+      "lv": "Vienfaktora dispersijas analīzē norāda F ar brīvības pakāpēm un p, post hoc testa nosaukumu un aprakstošo statistiku; ieteicams arī efekta lielums η².",
+      "ru": "Для однофакторного дисперсионного анализа указывают F со степенями свободы и p, название post hoc критерия и описательную статистику; рекомендуется и размер эффекта η²."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 92",
+      "lv": "PDF 92. lpp.",
+      "ru": "PDF, с. 92"
+     },
+     "text": {
+      "en": "For a regression give R², F with degrees of freedom and p; for a stepwise method also the change at each step.",
+      "lv": "Regresijai norāda R², F ar brīvības pakāpēm un p; soļu metodei – arī izmaiņas pēc katra soļa.",
+      "ru": "Для регрессии указывают R², F со степенями свободы и p; для пошагового метода — также изменение на каждом шаге."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 39",
+      "lv": "PDF 39. lpp.",
+      "ru": "PDF, с. 39"
+     },
+     "text": {
+      "en": "In Latvian a decimal comma with a zero before it: r = 0,47, p < 0,001.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli: r = 0,47, p < 0,001.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней: r = 0,47, p < 0,001."
+     },
+     "program": "sets",
+     "own": "numbers"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF pp. 31 and 39",
+      "lv": "PDF 31. un 39. lpp.",
+      "ru": "PDF, с. 31 и 39"
+     },
+     "text": {
+      "en": "Two decimals; up to three for p, and sometimes for errors of measurement.",
+      "lv": "Divas zīmes aiz komata; p vērtībai līdz trim, dažreiz arī mērījuma kļūdām.",
+      "ru": "Два знака после запятой; для p — до трёх, иногда и для ошибок измерения."
+     },
+     "program": "sets",
+     "own": "decimals"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38–39",
+      "lv": "PDF 38.–39. lpp.",
+      "ru": "PDF, с. 38–39"
+     },
+     "text": {
+      "en": "Tables with horizontal lines only and single-spaced; the number in bold and the title in italics above the table; heads centred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi; virs tabulas numurs treknrakstā un nosaukums slīprakstā; kolonnu virsraksti centrēti.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом; над таблицей номер полужирным и название курсивом; заголовки столбцов по центру."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38 and 88",
+      "lv": "PDF 38. un 88. lpp.",
+      "ru": "PDF, с. 38 и 88"
+     },
+     "text": {
+      "en": "In the examples of a correlation table each coefficient appears once, with a dash on the diagonal and numbers for heads; the note names the coefficient.",
+      "lv": "Korelāciju tabulu piemēros katrs koeficients ir vienu reizi, pa diagonāli – domuzīme, kolonnu virsrakstos – numuri; koeficienta veids minēts piezīmē.",
+      "ru": "В примерах таблиц корреляций каждый коэффициент стоит один раз, на диагонали — тире, в заголовках столбцов — номера; вид коэффициента назван в примечании."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 38–39",
+      "lv": "PDF 38.–39. lpp.",
+      "ru": "PDF, с. 38–39"
+     },
+     "text": {
+      "en": "A table with its title and notes fits on one page. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu un piezīmēm nepārsniedz vienu lappusi. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием и примечаниями занимает не больше страницы. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 39–40",
+      "lv": "PDF 39.–40. lpp.",
+      "ru": "PDF, с. 39–40"
+     },
+     "text": {
+      "en": "The title of a figure (in italics) stands under its number (in bold); in the guide’s examples both are above the figure.",
+      "lv": "Attēla nosaukumu (slīprakstā) raksta zem numura (treknrakstā); norādījumu piemēros abi ir virs attēla.",
+      "ru": "Название рисунка (курсивом) пишут под его номером (полужирным); в примерах указаний оба стоят над рисунком."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 40",
+      "lv": "PDF 40. lpp.",
+      "ru": "PDF, с. 40"
+     },
+     "text": {
+      "en": "Charts are black and white; coloured ones may go into the appendices and, in single cases agreed with the supervisor, into the text.",
+      "lv": "Grafiki ir melnbalti; krāsaini pieļaujami pielikumos un atsevišķos gadījumos, konsultējoties ar darba vadītāju, arī tekstā.",
+      "ru": "Графики чёрно-белые; цветные допускаются в приложениях и в отдельных случаях, по согласованию с руководителем, в тексте."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 40",
+      "lv": "PDF 40. lpp.",
+      "ru": "PDF, с. 40"
+     },
+     "text": {
+      "en": "Letters and numbers inside a chart have one size, from 8 to 14 points (10 is recommended), in a typeface without serifs.",
+      "lv": "Grafikā visiem burtiem un skaitļiem ir viens lielums, no 8 līdz 14 punktiem (ieteicami 10), burtveidols bez serifa.",
+      "ru": "В графике все буквы и цифры одного размера, от 8 до 14 пунктов (рекомендуется 10), шрифт без засечек."
+     },
+     "program": "always",
+     "own": "letters"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 36",
+      "lv": "PDF 36. lpp.",
+      "ru": "PDF, с. 36"
+     },
+     "text": {
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, the others 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, pārējās 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, остальные 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 35",
+      "lv": "PDF 35. lpp.",
+      "ru": "PDF, с. 35"
+     },
+     "text": {
+      "en": "50–70 pages; not more than 70 without appendices.",
+      "lv": "50–70 lpp.; bez pielikumiem ne vairāk kā 70.",
+      "ru": "50–70 страниц; без приложений не больше 70."
+     },
+     "program": "check"
+    }
+   ],
+   "terms": {
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    },
+    "figure_title": {
+     "strength": "usual",
+     "basis": "example",
+     "note": {
+      "en": "Shown in the guide’s examples, not said in its text.",
+      "lv": "Redzams norādījumu piemēros, tekstā nav minēts.",
+      "ru": "Видно в примерах указаний, в тексте не сказано."
+     }
+    },
+    "correlation_table": {
+     "strength": "usual",
+     "basis": "example",
+     "note": {
+      "en": "Shown in the guide’s examples, not said in its text.",
+      "lv": "Redzams norādījumu piemēros, tekstā nav minēts.",
+      "ru": "Видно в примерах указаний, в тексте не сказано."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "usual",
+     "note": {
+      "en": "Required for an instrument you adapted or developed.",
+      "lv": "Obligāti, ja instrumentu adaptējāt vai izstrādājāt pats.",
+      "ru": "Обязательно, если вы адаптировали или разработали инструмент."
+     }
+    }
+   }
+  },
+  {
+   "id": "rtu-ievf-2026",
+   "university": "rtu",
+   "scope": "faculty",
+   "title": {
+    "en": "Faculty of Engineering Economics and Management",
+    "lv": "Inženierekonomikas un vadības fakultāte",
+    "ru": "Факультет инженерной экономики и управления"
+   },
+   "applies": {
+    "en": "study papers and theses of the faculty (IEVF).",
+    "lv": "fakultātes (IEVF) studiju un noslēguma darbiem.",
+    "ru": "учебные и итоговые работы факультета (IEVF)."
+   },
+   "document": {
+    "title": "Studiju un noslēguma darbu noformēšanas metodiskie norādījumi",
+    "url": "https://ebooks.rtu.lv/wp-content/uploads/sites/32/2026/01/Studiju-un-nosleguma-darbu-noformesanas-metodiskie-noradijumi.pdf",
+    "approved_on": "2025-10-28",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "faculty methodology commission, 28.10.2025; published 2026",
+     "lv": "fakultātes Metodiskā komisija, 28.10.2025.; izdots 2026. gadā",
+     "ru": "методическая комиссия факультета, 28.10.2025; издано в 2026 году"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman or Calibri",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 20,
+     "right": 20,
+     "top": 30,
+     "bottom": 20
+    },
+    "decimals": 2,
+    "table_title": "above",
+    "figure_title": "below",
+    "ai_disclosure": true
+   },
+   "rules": [
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 11",
+      "lv": "PDF 11. lpp.",
+      "ru": "PDF, с. 11"
+     },
+     "text": {
+      "en": "In tables not more than two decimals unless they are really needed; avoid very large numbers by using larger units.",
+      "lv": "Tabulās ne vairāk kā divi cipari aiz komata, ja vien tas nav īpaši nepieciešams; lielu skaitļu vietā – lielākas mērvienības.",
+      "ru": "В таблицах не более двух знаков после запятой, если это действительно не нужно; вместо очень больших чисел — более крупные единицы."
+     }
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 10–12",
+      "lv": "PDF 10.–12. lpp.",
+      "ru": "PDF, с. 10–12"
+     },
+     "text": {
+      "en": "Table number and title above the table; figure number and title below the figure, in one line. A table larger than two thirds of a page goes to the appendix.",
+      "lv": "Tabulas numurs un nosaukums – virs tabulas; attēla numurs un nosaukums – zem attēla, vienā rindā. Tabulu, kas lielāka par 2/3 lapas, liek pielikumā.",
+      "ru": "Номер и название таблицы — над таблицей; номер и название рисунка — под рисунком, в одну строку. Таблицу больше двух третей страницы помещают в приложение."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF pp. 8–9",
+      "lv": "PDF 8.–9. lpp.",
+      "ru": "PDF, с. 8–9"
+     },
+     "text": {
+      "en": "Times New Roman or Calibri, 12 points, spacing 1.5; top margin 30 mm, the others 20 mm.",
+      "lv": "Times New Roman vai Calibri, 12 punkti, atstarpe 1,5; augšējā mala 30 mm, pārējās 20 mm.",
+      "ru": "Times New Roman или Calibri, 12 пунктов, интервал 1,5; верхнее поле 30 мм, остальные 20 мм."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF pp. 18 and 25–26",
+      "lv": "PDF 18. un 25.–26. lpp.",
+      "ru": "PDF, с. 18 и 25–26"
+     },
+     "text": {
+      "en": "AI tools may support your work, for example with structure, literature search and charts; handing the task itself over to AI goes against academic integrity. If you used one, describe how, and name the tool in the text and in the reference list.",
+      "lv": "MI rīki var palīdzēt, piemēram, strukturēt pētījumu, meklēt literatūru un vizualizēt datus; uzdevuma deleģēšana MI neatbilst akadēmiskajam godīgumam. Ja rīku izmantojāt, aprakstiet, kā, un norādiet to gan tekstā, gan literatūras sarakstā.",
+      "ru": "Инструменты ИИ могут помогать, например, со структурой, поиском литературы и визуализацией данных; передать само задание ИИ — нарушение академической честности. Если вы им пользовались, опишите, как именно, и укажите его и в тексте, и в списке литературы."
+     }
+    }
+   ]
+  },
+  {
+   "id": "rtu-ditef-2025",
+   "university": "rtu",
+   "scope": "faculty",
+   "title": {
+    "en": "Faculty of Computer Science, Information Technology and Energy",
+    "lv": "Datorzinātnes, informācijas tehnoloģijas un enerģētikas fakultāte",
+    "ru": "Факультет компьютерных наук, информационных технологий и энергетики"
+   },
+   "applies": {
+    "en": "bachelor’s, master’s, diploma and qualification theses of the faculty (DITEF). A programme may add rules.",
+    "lv": "fakultātes (DITEF) bakalaura, maģistra, diplomdarbiem un kvalifikācijas darbiem. Programmai var būt papildu prasības.",
+    "ru": "бакалаврские, магистерские, дипломные и квалификационные работы факультета (DITEF). У программы могут быть дополнительные требования."
+   },
+   "document": {
+    "title": "Studiju noslēguma darba noformēšanas norādījumi",
+    "url": "https://ebooks.rtu.lv/wp-content/uploads/sites/32/2025/01/DITEF-Studiju-nosleguma-darba-noformesanas-noradijumi.pdf",
+    "approved_on": "2024-10-09",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "faculty council, 09.10.2024; published 2025",
+     "lv": "fakultātes dome, 09.10.2024.; izdots 2025. gadā",
+     "ru": "совет факультета, 09.10.2024; издано в 2025 году"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 31.8,
+     "right": 31.8,
+     "top": 25.4,
+     "bottom": 25.4
+    },
+    "pages": {
+     "bachelor": [
+      50,
+      80
+     ],
+     "master": [
+      70,
+      100
+     ]
+    },
+    "citation": "LVS ISO 690",
+    "table_title": "above",
+    "figure_title": "below",
+    "ai_disclosure": true
+   },
+   "rules": [
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF pp. 5, 12 and 14",
+      "lv": "PDF 5., 12. un 14. lpp.",
+      "ru": "PDF, с. 5, 12 и 14"
+     },
+     "text": {
+      "en": "At least 50 pages for a bachelor’s and 70 for a master’s thesis; better not more than 80 and 100. Spacing 1.5; left and right margins 31.8 mm, top and bottom 25.4 mm. Table title above; figure number and title below the figure, in bold and centred.",
+      "lv": "Bakalaura darbs vismaz 50 lpp., maģistra darbs vismaz 70 lpp.; ieteicams nepārsniegt 80 un 100. Rindstarpa 1,5; kreisā un labā mala 31,8 mm, augšējā un apakšējā 25,4 mm. Tabulas virsraksts – virs tabulas; attēla numurs un paraksts – zem attēla, treknrakstā un centrēti.",
+      "ru": "Бакалаврская работа — не менее 50 страниц, магистерская — не менее 70; желательно не более 80 и 100. Интервал 1,5; левое и правое поля 31,8 мм, верхнее и нижнее 25,4 мм. Заголовок таблицы — над ней; номер и подпись рисунка — под ним, жирным и по центру."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF pp. 26 and 40",
+      "lv": "PDF 26. un 40. lpp.",
+      "ru": "PDF, с. 26 и 40"
+     },
+     "text": {
+      "en": "References by LVS ISO 690; another recognised style, such as APA or IEEE, is allowed if used throughout.",
+      "lv": "Atsauces pēc LVS ISO 690; atļauts arī cits atzīts stils, piemēram, APA vai IEEE, ja to lieto visā darbā.",
+      "ru": "Ссылки по LVS ISO 690; допустим и другой признанный стиль, например APA или IEEE, если он выдержан во всей работе."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF pp. 28–29",
+      "lv": "PDF 28.–29. lpp.",
+      "ru": "PDF, с. 28–29"
+     },
+     "text": {
+      "en": "AI tools may generate content only under four conditions, among them: it does not touch the skills and the original contribution the thesis must show, and the programme allows it. They may not write the aim, the tasks or the conclusions, and generated content has no place in the solution part. Refer to the tool and put its answer into an appendix as a screenshot; you answer for its accuracy.",
+      "lv": "MI rīki drīkst ģenerēt saturu tikai ar četriem nosacījumiem, tostarp: tas neskar prasmes un oriģinālo ieguldījumu, kas darbā jāparāda, un programma to atļauj. Ar tiem nedrīkst formulēt mērķi, uzdevumus un secinājumus, un risinājuma daļā ģenerētam saturam nav vietas. Uz rīku jāatsaucas, un tā atbilde jāpievieno pielikumā kā ekrānuzņēmums; par satura pareizību atbildat jūs.",
+      "ru": "Инструменты ИИ могут создавать содержание лишь при четырёх условиях, среди них: это не касается навыков и собственного вклада, которые должна показать работа, и программа это разрешает. Ими нельзя формулировать цель, задачи и выводы, а в части с решением созданному ими содержанию нет места. На инструмент нужно сослаться, а его ответ приложить скриншотом; за достоверность отвечаете вы."
+     }
+    }
+   ],
+   "terms": {
+    "pages": {
+     "strength": "required",
+     "note": {
+      "en": "The lower number is required; the upper one is a recommendation.",
+      "lv": "Mazākais skaitlis ir prasība, lielākais — ieteikums.",
+      "ru": "Меньшее число — требование, большее — рекомендация."
+     }
+    }
+   }
+  },
+  {
+   "id": "du-studies-2024",
+   "university": "du",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: regulation on studies",
+    "lv": "Visa universitāte: nolikums par studijām",
+    "ru": "Весь университет: положение об обучении"
+   },
+   "applies": {
+    "en": "all study programmes.",
+    "lv": "visām studiju programmām.",
+    "ru": "все программы."
+   },
+   "document": {
+    "title": "Nolikums par studijām Daugavpils Universitātē",
+    "url": "https://du.lv/wp-content/uploads/2025/03/Nolikums-par-studijam-Daugavpils-Universitate.pdf",
+    "approved_on": "2024-04-03",
+    "amended_on": "2024-10-29",
+    "language": "lv",
+    "approved": {
+     "en": "Senate, 03.04.2024, amended 29.10.2024",
+     "lv": "Senāts, 03.04.2024., grozījumi 29.10.2024.",
+     "ru": "Сенат, 03.04.2024, поправки 29.10.2024"
+    }
+   },
+   "settings": {},
+   "rules": [
+    {
+     "kind": "integrity",
+     "where": {
+      "en": "clause 14.12",
+      "lv": "14.12. punkts",
+      "ru": "п. 14.12"
+     },
+     "text": {
+      "en": "A plagiarised thesis means removal from the examination; a new attempt is possible in the next academic year at the earliest.",
+      "lv": "Ja noslēguma darbs ir plaģiāts, studējošo atstādina no pārbaudījuma; atkārtoti kārtot var ne agrāk kā nākamajā akadēmiskajā gadā.",
+      "ru": "Если работа — плагиат, студента отстраняют от испытания; повторная попытка возможна не ранее следующего учебного года."
+     }
+    }
+   ]
+  },
+  {
+   "id": "du-ai-2025",
+   "university": "du",
+   "scope": "institution",
+   "title": {
+    "en": "Whole university: guidelines on AI",
+    "lv": "Visa universitāte: mākslīgā intelekta vadlīnijas",
+    "ru": "Весь университет: руководство по ИИ"
+   },
+   "applies": {
+    "en": "everyone who teaches or studies there.",
+    "lv": "visiem, kas tajā māca vai studē.",
+    "ru": "все, кто там преподаёт или учится."
+   },
+   "document": {
+    "title": "Par mākslīgā intelekta izmantošanu Daugavpils Universitātē",
+    "url": "https://du.lv/wp-content/uploads/2025/10/Par-maksliga-intelekta-izmantosanu-Daugavpils-Universitate.pdf",
+    "approved_on": "2025-06-25",
+    "amended_on": "2025-08-18",
+    "language": "lv",
+    "approved": {
+     "en": "study council, 25.06.2025, amended 18.08.2025",
+     "lv": "Studiju padome, 25.06.2025., grozījumi 18.08.2025.",
+     "ru": "учебный совет, 25.06.2025, поправки 18.08.2025"
+    }
+   },
+   "rules": [
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 1",
+      "lv": "PDF 1. lpp.",
+      "ru": "PDF, с. 1"
+     },
+     "text": {
+      "en": "A lecturer may allow AI tools in a course or, with reasons, forbid them. Using them without permission counts as using an unauthorised aid.",
+      "lv": "Docētājs savā kursā var atļaut vai pamatoti aizliegt MI rīkus. Neatļauta vai nesaskaņota izmantošana ir neatļauta palīglīdzekļa izmantošana.",
+      "ru": "Преподаватель может разрешить инструменты ИИ в своём курсе или обоснованно запретить их. Использование без разрешения считается использованием недозволенного вспомогательного средства."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "PDF p. 1",
+      "lv": "PDF 1. lpp.",
+      "ru": "PDF, с. 1"
+     },
+     "text": {
+      "en": "Personal, sensitive or confidential data must not be given to AI systems.",
+      "lv": "Personas datus un sensitīvu vai konfidenciālu informāciju nedrīkst sniegt MI sistēmām.",
+      "ru": "Личные, чувствительные и конфиденциальные данные нельзя передавать системам ИИ."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 3",
+      "lv": "PDF 3. lpp.",
+      "ru": "PDF, с. 3"
+     },
+     "text": {
+      "en": "AI-generated content without a reference is academic dishonesty, like plagiarism. Refer to the tool, whether you quote or paraphrase it.",
+      "lv": "MI ģenerēts saturs bez atsauces ir akadēmisks negodīgums, līdzīgi kā plaģiātisms. Uz rīku atsaucas gan citējot, gan atstāstot.",
+      "ru": "Созданное ИИ содержание без ссылки — академическая нечестность, как и плагиат. На инструмент ссылаются и при цитате, и при пересказе."
+     },
+     "program": "check",
+     "own": "ai"
+    }
+   ],
+   "settings": {
+    "ai_disclosure": true
+   }
+  },
+  {
+   "id": "du-psychology-2023",
+   "university": "du",
+   "scope": "programme",
+   "offered": true,
+   "title": {
+    "en": "Psychology",
+    "lv": "Psiholoģija",
+    "ru": "Психология"
+   },
+   "short": {
+    "en": "psychology",
+    "lv": "psiholoģija",
+    "ru": "психология"
+   },
+   "applies": {
+    "en": "study papers, bachelor’s and master’s theses in psychology.",
+    "lv": "studiju, bakalaura un maģistra darbiem psiholoģijā.",
+    "ru": "учебные, бакалаврские и магистерские работы по психологии."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi zinātniskā darba izstrādei psiholoģijā",
+    "url": "https://du.lv/wp-content/uploads/2023/12/Metodiskie-noradijumi-zin-darba-izstrade-PSIHOLOGIJA_2023.pdf",
+    "approved_on": "2023-11-30",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "council of the study field, 30.11.2023",
+     "lv": "studiju virziena sēde, 30.11.2023.",
+     "ru": "заседание учебного направления, 30.11.2023"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 15,
+     "top": 20,
+     "bottom": 20
+    },
+    "pages": {
+     "bachelor": [
+      50,
+      60
+     ],
+     "master": [
+      60,
+      70
+     ]
+    },
+    "minimum_sources": {
+     "bachelor": 50,
+     "master": 60
+    },
+    "citation": "APA",
+    "decimal_mark": "comma",
+    "leading_zero": true,
+    "decimals": 2,
+    "minimum_sample": {
+     "per_sample": 50
+    },
+    "software_and_version": true,
+    "figure_title": "below",
+    "figure_colours": "black_and_white",
+    "reliability_of_scales": true
+   },
+   "rules": [
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF p. 8",
+      "lv": "PDF 8. lpp.",
+      "ru": "PDF, с. 8"
+     },
+     "text": {
+      "en": "In a quantitative study one sample should preferably have at least 50 people; experimental and clinical groups may be smaller.",
+      "lv": "Kvantitatīvā pētījumā vienas izlases apjoms vēlams ne mazāks par 50 respondentiem; eksperimentālās un klīniskās grupas var būt mazākas.",
+      "ru": "В количественном исследовании в одной выборке желательно не менее 50 человек; экспериментальные и клинические группы могут быть меньше."
+     },
+     "program": "check",
+     "own": "sample"
+    },
+    {
+     "kind": "sample",
+     "where": {
+      "en": "PDF p. 8",
+      "lv": "PDF 8. lpp.",
+      "ru": "PDF, с. 8"
+     },
+     "text": {
+      "en": "Always give the participants’ age and sex; with several groups, for each of them.",
+      "lv": "Vienmēr norāda dalībnieku vecumu un dzimumu; ja ir vairākas grupas, katrai grupai.",
+      "ru": "Всегда указывают возраст и пол участников; если групп несколько — для каждой."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF pp. 7 and 9",
+      "lv": "PDF 7. un 9. lpp.",
+      "ru": "PDF, с. 7 и 9"
+     },
+     "text": {
+      "en": "Name the program used (the examples give its version too) and the main statistical methods.",
+      "lv": "Nosauc datu apstrādes programmu (piemēros minēta arī versija) un galvenās statistiskās metodes.",
+      "ru": "Называют программу обработки данных (в примерах указана и версия) и основные статистические методы."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 9",
+      "lv": "PDF 9. lpp.",
+      "ru": "PDF, с. 9"
+     },
+     "text": {
+      "en": "If you adapted a questionnaire, begin the results with its psychometric properties.",
+      "lv": "Ja aptauja darbā adaptēta, rezultātus sāk ar tās psihometriskajiem rādītājiem.",
+      "ru": "Если опросник в работе адаптирован, результаты начинают с его психометрических показателей."
+     },
+     "program": "check",
+     "own": "reliability"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "In Latvian a decimal comma with a zero before it.",
+      "lv": "Latviešu valodā raksta decimālkomatu un pirms tā nulli.",
+      "ru": "По-латышски ставят десятичную запятую и ноль перед ней."
+     },
+     "program": "sets",
+     "own": "numbers"
+    },
+    {
+     "kind": "numbers",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "Two decimals in tables, except for whole numbers.",
+      "lv": "Tabulās divas zīmes aiz komata, izņemot veselus skaitļus.",
+      "ru": "В таблицах два знака после запятой, кроме целых чисел."
+     },
+     "program": "sets",
+     "own": "decimals"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF pp. 15–16",
+      "lv": "PDF 15.–16. lpp.",
+      "ru": "PDF, с. 15–16"
+     },
+     "text": {
+      "en": "Tables with horizontal lines only and single-spaced (the guide says: unlike APA); heads centred and not bold. Otherwise the APA forms are preferred.",
+      "lv": "Tabulas tikai ar horizontālām līnijām un vienu atstarpi (norādījumos: atšķirībā no APA); kolonnu virsraksti centrēti un nav treknrakstā. Citādi vēlamas APA formas.",
+      "ru": "Таблицы только с горизонтальными линиями и одинарным интервалом (в указаниях: в отличие от APA); заголовки столбцов по центру и не полужирные. В остальном желательны формы APA."
+     },
+     "program": "always"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "A table with its title is at most one page long; a longer one becomes two. Its title names the variables and the statistics it shows.",
+      "lv": "Tabula ar nosaukumu nepārsniedz vienu lappusi; garāku sadala divās. Nosaukumā min mainīgos un statistiskos rādītājus.",
+      "ru": "Таблица с названием занимает не больше страницы; более длинную делят на две. В названии указывают переменные и показатели."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "The title of a figure stands below it.",
+      "lv": "Attēla nosaukumu raksta zem attēla.",
+      "ru": "Название рисунка пишут под ним."
+     },
+     "program": "sets",
+     "own": "figure_title"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "Figures must be black and white.",
+      "lv": "Attēliem jābūt melnbaltiem.",
+      "ru": "Рисунки должны быть чёрно-белыми."
+     },
+     "program": "sets",
+     "own": "grey"
+    },
+    {
+     "kind": "tables",
+     "where": {
+      "en": "PDF p. 16",
+      "lv": "PDF 16. lpp.",
+      "ru": "PDF, с. 16"
+     },
+     "text": {
+      "en": "Letters and numbers inside a figure have one size, not less than 10 points; both axes are named.",
+      "lv": "Attēlā visiem burtiem un skaitļiem ir viens lielums, ne mazāks par 10; abām asīm ir nosaukums.",
+      "ru": "На рисунке все буквы и цифры одного размера, не меньше 10; обе оси подписаны."
+     },
+     "program": "always",
+     "own": "letters"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 12",
+      "lv": "PDF 12. lpp.",
+      "ru": "PDF, с. 12"
+     },
+     "text": {
+      "en": "Times New Roman 12, line spacing 1.5; left margin 30 mm, right 15 mm, top and bottom 20 mm.",
+      "lv": "Times New Roman 12, rindstarpa 1,5; kreisā mala 30 mm, labā 15 mm, augšējā un apakšējā 20 mm.",
+      "ru": "Times New Roman 12, интервал 1,5; левое поле 30 мм, правое 15 мм, верхнее и нижнее 20 мм."
+     },
+     "program": "sets",
+     "own": "page"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 15",
+      "lv": "PDF 15. lpp.",
+      "ru": "PDF, с. 15"
+     },
+     "text": {
+      "en": "The text refers to every table before it appears.",
+      "lv": "Tekstā ir atsauce uz katru tabulu, un tā ir pirms tabulas.",
+      "ru": "В тексте есть ссылка на каждую таблицу, и она стоит раньше таблицы."
+     },
+     "program": "check"
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 11",
+      "lv": "PDF 11. lpp.",
+      "ru": "PDF, с. 11"
+     },
+     "text": {
+      "en": "About 50–60 pages and at least 50 sources for a bachelor’s, 60–70 pages and at least 60 sources for a master’s thesis, without appendices.",
+      "lv": "Bakalaura darbs aptuveni 50–60 lpp. un vismaz 50 avoti, maģistra darbs 60–70 lpp. un vismaz 60 avoti, bez pielikumiem.",
+      "ru": "Бакалаврская работа — примерно 50–60 страниц и не менее 50 источников, магистерская — 60–70 страниц и не менее 60 источников, без приложений."
+     },
+     "program": "check"
+    }
+   ],
+   "terms": {
+    "minimum_sample": {
+     "strength": "recommended",
+     "note": {
+      "en": "Experimental and clinical groups may be smaller.",
+      "lv": "Eksperimentālās un klīniskās grupas var būt mazākas.",
+      "ru": "Экспериментальные и клинические группы могут быть меньше."
+     }
+    },
+    "citation": {
+     "strength": "recommended"
+    },
+    "software_and_version": {
+     "strength": "required",
+     "basis": "example",
+     "note": {
+      "en": "The guide asks for the program; the version appears in its examples.",
+      "lv": "Norādījumi prasa nosaukt programmu; versija ir minēta piemēros.",
+      "ru": "Указания требуют назвать программу; версия приведена в примерах."
+     }
+    },
+    "reliability_of_scales": {
+     "strength": "required",
+     "note": {
+      "en": "Only for a questionnaire you adapted.",
+      "lv": "Tikai darbā adaptētai aptaujai.",
+      "ru": "Только для адаптированного в работе опросника."
+     }
+    }
+   }
+  },
+  {
+   "id": "du-nursing-2025",
+   "university": "du",
+   "scope": "programme",
+   "title": {
+    "en": "Nursing, professional bachelor’s programme",
+    "lv": "Māszinības, profesionālā bakalaura programma",
+    "ru": "Сестринское дело, профессиональный бакалавриат"
+   },
+   "applies": {
+    "en": "study papers and bachelor’s theses in nursing.",
+    "lv": "studiju un bakalaura darbiem māszinībās.",
+    "ru": "учебные и бакалаврские работы по сестринскому делу."
+   },
+   "document": {
+    "title": "Studiju un noslēguma darbu noformēšanas metodiskie norādījumi (studiju virziens “Veselības aprūpe”)",
+    "url": "https://du.lv/wp-content/uploads/2026/03/Metodiskie-noradijumi-VAK-2025.pdf",
+    "approved_on": "2025-09-17",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "Department of Health Care, 17.09.2025",
+     "lv": "Veselības aprūpes katedra, 17.09.2025.",
+     "ru": "кафедра здравоохранения, 17.09.2025"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "pages": {
+     "bachelor": [
+      40,
+      50
+     ]
+    },
+    "citation": "APA 7"
+   },
+   "rules": [
+    {
+     "kind": "statistics",
+     "where": {
+      "en": "PDF p. 49",
+      "lv": "PDF 49. lpp.",
+      "ru": "PDF, с. 49"
+     },
+     "text": {
+      "en": "The reviewer’s form asks whether the results are processed statistically in line with the aim, the tasks and the methods: descriptive statistics “if the data are normally distributed”, frequencies, a correlation analysis if needed, and in experimental studies comparative statistics with measures of reliability (“ticamības koeficienti”).",
+      "lv": "Recenzenta veidlapa jautā, vai rezultāti ir statistiski apstrādāti atbilstoši mērķim, uzdevumiem un metodēm: aprakstošā statistika, “ja datiem ir normāls sadalījums”, biežumi, vajadzības gadījumā korelāciju analīze un eksperimentālos pētījumos salīdzinošā statistika ar ticamības koeficientiem.",
+      "ru": "Форма рецензента спрашивает, обработаны ли результаты статистически в соответствии с целью, задачами и методами: описательная статистика, «если данные распределены нормально», частоты, при необходимости корреляционный анализ, а в экспериментальных исследованиях — сравнительная статистика с коэффициентами достоверности."
+     }
+    },
+    {
+     "kind": "ethics",
+     "where": {
+      "en": "PDF pp. 8 and 49",
+      "lv": "PDF 8. un 49. lpp.",
+      "ru": "PDF, с. 8 и 49"
+     },
+     "text": {
+      "en": "The study needs the approval of the university’s ethics committee (BMPĒK).",
+      "lv": "Pētījumam vajadzīga universitātes ētikas komitejas (BMPĒK) atļauja.",
+      "ru": "Исследованию нужно разрешение этического комитета университета (BMPĒK)."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 48",
+      "lv": "PDF 48. lpp.",
+      "ru": "PDF, с. 48"
+     },
+     "text": {
+      "en": "40–50 pages are recommended for the bachelor’s thesis, without appendices.",
+      "lv": "Bakalaura darbam ieteicamas 40–50 lpp. bez pielikumiem.",
+      "ru": "Для бакалаврской работы рекомендуется 40–50 страниц без приложений."
+     }
+    }
+   ],
+   "terms": {
+    "pages": {
+     "strength": "recommended"
+    }
+   }
+  },
+  {
+   "id": "du-it-2026",
+   "university": "du",
+   "scope": "programme",
+   "title": {
+    "en": "Information technology",
+    "lv": "Informācijas tehnoloģijas",
+    "ru": "Информационные технологии"
+   },
+   "applies": {
+    "en": "study papers and theses of the study field information technology and computer science.",
+    "lv": "studiju virziena “Informācijas tehnoloģija, datortehnika, elektronika, telekomunikācijas, datorvadība un datorzinātne” darbiem.",
+    "ru": "работы учебного направления информационных технологий и компьютерных наук."
+   },
+   "document": {
+    "title": "Metodiskie norādījumi studiju un noslēguma darbu noformēšanai un aizstāvēšanai",
+    "url": "https://du.lv/wp-content/uploads/2026/05/IT_metodiskie_noteikumi.pdf",
+    "approved_on": "2026-05-11",
+    "amended_on": null,
+    "language": "lv",
+    "approved": {
+     "en": "council of the study field, 11.05.2026",
+     "lv": "studiju virziena padome, 11.05.2026.",
+     "ru": "совет учебного направления, 11.05.2026"
+    }
+   },
+   "settings": {
+    "font": "Times New Roman",
+    "font_size_pt": 12,
+    "line_spacing": 1.5,
+    "margins_mm": {
+     "left": 30,
+     "right": 20,
+     "top": 20,
+     "bottom": 20
+    },
+    "pages": {
+     "bachelor": [
+      40,
+      60
+     ],
+     "qualification": [
+      30,
+      40
+     ]
+    },
+    "citation": "APA",
+    "table_title": "above",
+    "figure_title": "below"
+   },
+   "rules": [
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF pp. 10–11",
+      "lv": "PDF 10.–11. lpp.",
+      "ru": "PDF, с. 10–11"
+     },
+     "text": {
+      "en": "40–60 pages for a bachelor’s thesis and 30–40 for a qualification paper; left margin 30 mm, the others 20 mm. Table title above; figure number and title below the figure, in bold and centred.",
+      "lv": "Bakalaura darbs 40–60 lpp., kvalifikācijas darbs 30–40 lpp.; kreisā mala 30 mm, pārējās 20 mm. Tabulas nosaukums – virs tabulas; attēla numurs un nosaukums – zem attēla, treknrakstā un centrēti.",
+      "ru": "Бакалаврская работа — 40–60 страниц, квалификационная — 30–40; левое поле 30 мм, остальные 20 мм. Название таблицы — над ней; номер и название рисунка — под ним, жирным и по центру."
+     }
+    },
+    {
+     "kind": "form",
+     "where": {
+      "en": "PDF p. 8",
+      "lv": "PDF 8. lpp.",
+      "ru": "PDF, с. 8"
+     },
+     "text": {
+      "en": "References in APA style.",
+      "lv": "Atsauces APA stilā.",
+      "ru": "Ссылки в стиле APA."
+     }
+    },
+    {
+     "kind": "ai",
+     "where": {
+      "en": "PDF p. 9",
+      "lv": "PDF 9. lpp.",
+      "ru": "PDF, с. 9"
+     },
+     "text": {
+      "en": "For AI tools the guide refers to the university’s own document (see above).",
+      "lv": "Par MI rīkiem norādījumi atsaucas uz universitātes dokumentu (skat. iepriekš).",
+      "ru": "Об инструментах ИИ указания отсылают к документу университета (см. выше)."
+     }
+    }
+   ]
+  }
+ ],
+ "not_read": [
+  {
+   "university": "lu",
+   "title": "Prasības noslēguma darbu izstrādāšanai un aizstāvēšanai Latvijas Universitātē (rector's order No. 1/38, 03.02.2012)",
+   "reason": "cited by the biology (2023) and geology (2025) guides; its text was not found on lu.lv"
+  },
+  {
+   "university": "lu",
+   "title": "Psychology: guides for bachelor's (2021, 2024) and master's (2013) theses, izpf.lu.lv",
+   "reason": "listed by a web search; the files answered 404 on 2026-12-22"
+  },
+  {
+   "university": "rtu",
+   "title": "Regulation on Final Examinations at Riga Technical University (Senate, 26.04.2021, minutes No. 649)",
+   "reason": "listed by a web search; rtu.lv refused the download (403) on 2026-12-22"
+  }
+ ]
+}

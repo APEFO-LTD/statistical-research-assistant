@@ -1,0 +1,837 @@
+case,quantity,reference,within,how
+REG-01,n,153,1.53e-06,summary(lm)
+REG-01,r2,0.086837700000229473,8.68e-10,summary(lm)
+REG-01,r2_adjusted,0.068451881879428633,6.85e-10,summary(lm)
+REG-01,F,4.7230805520688719,4.72e-08,summary(lm)
+REG-01,F:df1,3,3e-08,summary(lm)
+REG-01,F:df2,149,1.49e-06,summary(lm)
+REG-01,F:p,0.0035357521425250379,3.54e-11,summary(lm)
+REG-01,breusch_pagan:p,0.73678021900196744,7.37e-07,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-01,shapiro:p,0.61165529911183547,6.12e-07,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-01,cook_above,10,1e-05,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-01,Intercept:b,24.86523363523353,2.49e-07,"summary(lm), confint"
+REG-01,Intercept:se,11.450724814332084,1.15e-07,"summary(lm), confint"
+REG-01,Intercept:t,2.171498663919635,2.17e-08,"summary(lm), confint"
+REG-01,Intercept:p,0.031475882051989035,3.15e-10,"summary(lm), confint"
+REG-01,Intercept:low,2.2384505080207724,2.24e-08,"summary(lm), confint"
+REG-01,Intercept:high,47.492016762446283,4.75e-07,"summary(lm), confint"
+REG-01,study_hours:b,0.35475813364363079,3.55e-09,"summary(lm), confint"
+REG-01,study_hours:se,0.17381685491764304,1.74e-09,"summary(lm), confint"
+REG-01,study_hours:t,2.0409881067731916,2.04e-08,"summary(lm), confint"
+REG-01,study_hours:p,0.043017005028559867,4.3e-10,"summary(lm), confint"
+REG-01,study_hours:low,0.011293737821878758,1.13e-10,"summary(lm), confint"
+REG-01,study_hours:high,0.69822252946538277,6.98e-09,"summary(lm), confint"
+REG-01,sleep_hours:b,2.6552076778332427,2.66e-08,"summary(lm), confint"
+REG-01,sleep_hours:se,0.99684615545097166,9.97e-09,"summary(lm), confint"
+REG-01,sleep_hours:t,2.6636082843014335,2.66e-08,"summary(lm), confint"
+REG-01,sleep_hours:p,0.0085813634155474904,8.58e-11,"summary(lm), confint"
+REG-01,sleep_hours:low,0.68542653853331981,6.85e-09,"summary(lm), confint"
+REG-01,sleep_hours:high,4.6249888171331657,4.62e-08,"summary(lm), confint"
+REG-01,age:b,0.50666705122520173,5.07e-09,"summary(lm), confint"
+REG-01,age:se,0.43119580659704571,4.31e-09,"summary(lm), confint"
+REG-01,age:t,1.1750277796617912,1.18e-08,"summary(lm), confint"
+REG-01,age:p,0.24185793788668991,2.42e-09,"summary(lm), confint"
+REG-01,age:low,-0.34538154477487826,3.45e-09,"summary(lm), confint"
+REG-01,age:high,1.3587156472252817,1.36e-08,"summary(lm), confint"
+REG-01,study_hours:vif,1.0127829545152915,1.01e-08,1 / (1 - R squared) of each predictor on the others
+REG-01,sleep_hours:vif,1.0052218601425775,1.01e-08,1 / (1 - R squared) of each predictor on the others
+REG-01,age:vif,1.0122319842001006,1.01e-08,1 / (1 - R squared) of each predictor on the others
+REG-02,n,88,8.8e-07,summary(lm)
+REG-02,r2,0.0056135949878874745,1e-10,summary(lm)
+REG-02,r2_adjusted,-0.017783732188868084,1.78e-10,summary(lm)
+REG-02,F,0.23992462666694606,2.4e-09,summary(lm)
+REG-02,F:df1,2,2e-08,summary(lm)
+REG-02,F:df2,85,8.5e-07,summary(lm)
+REG-02,F:p,0.78721809799027542,7.87e-09,summary(lm)
+REG-02,breusch_pagan:p,0.79200147444476277,7.92e-07,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-02,shapiro:p,1.7864721841044836e-20,1.79e-26,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-02,cook_above,1,1e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-02,Intercept:b,26.465332922136831,2.65e-07,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,Intercept:se,31.648204340924938,3.16e-07,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,Intercept:t,0.83623489778577953,8.36e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,Intercept:p,0.40536747341697155,4.05e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,Intercept:low,-36.459776098205516,3.65e-07,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,Intercept:high,89.390441942479185,8.94e-07,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:b,0.64715585972333078,6.47e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:se,0.48569300751555361,4.86e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:t,1.3324380827175211,1.33e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:p,0.1862774233594568,1.86e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:low,-0.31853196000593742,3.19e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:high,1.6128436794525989,1.61e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:b,-1.2906319159003838,1.29e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:se,1.3337707044062161,1.33e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:t,-0.96765651819812815,9.68e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:p,0.33596122476856616,3.36e-09,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:low,-3.9425254034045509,3.94e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,skewed:high,1.3612615716037832,1.36e-08,"coef(lm), car::hccm(type = ""hc3"")"
+REG-02,y:vif,1.0180629920771749,1.02e-08,1 / (1 - R squared) of each predictor on the others
+REG-02,skewed:vif,1.0180629920771747,1.02e-08,1 / (1 - R squared) of each predictor on the others
+REG-04,n,60,6e-06,summary(lm)
+REG-04,r2,0.76632632784231813,7.66e-08,summary(lm)
+REG-04,r2_adjusted,0.75380809540529947,7.54e-08,summary(lm)
+REG-04,F,61.216815688463569,6.12e-06,summary(lm)
+REG-04,F:df1,3,3e-07,summary(lm)
+REG-04,F:df2,56,5.6e-06,summary(lm)
+REG-04,F:p,1.115138704708596e-17,1.12e-24,summary(lm)
+REG-04,breusch_pagan:p,0.12582905137675451,1.26e-07,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-04,shapiro:p,0.70210004930252656,7.02e-07,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-04,cook_above,6,6e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+REG-04,Intercept:b,9.4549404844740419,9.45e-07,"summary(lm), confint"
+REG-04,Intercept:se,2.2344257520965383,2.23e-07,"summary(lm), confint"
+REG-04,Intercept:t,4.2314856403720595,4.23e-07,"summary(lm), confint"
+REG-04,Intercept:p,8.6920192027218279e-05,8.69e-12,"summary(lm), confint"
+REG-04,Intercept:low,4.9788478346319751,4.98e-07,"summary(lm), confint"
+REG-04,Intercept:high,13.93103313431611,1.39e-06,"summary(lm), confint"
+REG-04,x:b,0.64748535594051759,6.47e-08,"summary(lm), confint"
+REG-04,x:se,2.7489062070295218,2.75e-07,"summary(lm), confint"
+REG-04,x:t,0.23554290586007032,2.36e-08,"summary(lm), confint"
+REG-04,x:p,0.8146466584073031,8.15e-08,"summary(lm), confint"
+REG-04,x:low,-4.8592354902746795,4.86e-07,"summary(lm), confint"
+REG-04,x:high,6.1542062021557147,6.15e-07,"summary(lm), confint"
+REG-04,near:b,0.5921426422959003,5.92e-08,"summary(lm), confint"
+REG-04,near:se,2.7273296054527942,2.73e-07,"summary(lm), confint"
+REG-04,near:t,0.21711444084793416,2.17e-08,"summary(lm), confint"
+REG-04,near:p,0.828908245197709,8.29e-08,"summary(lm), confint"
+REG-04,near:low,-4.8713550770664398,4.87e-07,"summary(lm), confint"
+REG-04,near:high,6.0556403616582397,6.06e-07,"summary(lm), confint"
+REG-04,free:b,-1.039532122930086,1.04e-07,"summary(lm), confint"
+REG-04,free:se,0.19135265143678359,1.91e-08,"summary(lm), confint"
+REG-04,free:t,-5.4325462183287909,5.43e-07,"summary(lm), confint"
+REG-04,free:p,1.2477130435981288e-06,1.25e-13,"summary(lm), confint"
+REG-04,free:low,-1.4228575459477546,1.42e-07,"summary(lm), confint"
+REG-04,free:high,-0.65620669991241731,6.56e-08,"summary(lm), confint"
+REG-04,x:vif,700.98406581867039,7.01e-05,1 / (1 - R squared) of each predictor on the others
+REG-04,near:vif,700.57808631713056,7.01e-05,1 / (1 - R squared) of each predictor on the others
+REG-04,free:vif,1.015867621113997,1.02e-07,1 / (1 - R squared) of each predictor on the others
+REG-03,n,35,3.5e-05,known by construction
+REG-03,r2,1,1e-06,known by construction
+REG-03,r2_adjusted,1,1e-06,known by construction
+REG-03,F:df1,5,5e-06,known by construction
+REG-03,F:df2,29,2.9e-05,known by construction
+REG-03,Intercept:b,1,1e-06,known by construction
+REG-03,x1:b,1,1e-06,known by construction
+REG-03,x2:b,1,1e-06,known by construction
+REG-03,x3:b,1,1e-06,known by construction
+REG-03,x4:b,1,1e-06,known by construction
+REG-03,x5:b,1,1e-06,known by construction
+REG-03,Intercept:se,0,1e-06,known by construction: nothing is left over
+REG-03,x1:se,0,1e-06,known by construction: nothing is left over
+REG-03,x2:se,0,1e-06,known by construction: nothing is left over
+REG-03,x3:se,0,1e-06,known by construction: nothing is left over
+REG-03,x4:se,0,1e-06,known by construction: nothing is left over
+REG-03,x5:se,0,1e-06,known by construction: nothing is left over
+REG-03,Intercept:low,1,1e-06,known by construction
+REG-03,x1:low,1,1e-06,known by construction
+REG-03,x2:low,1,1e-06,known by construction
+REG-03,x3:low,1,1e-06,known by construction
+REG-03,x4:low,1,1e-06,known by construction
+REG-03,x5:low,1,1e-06,known by construction
+REG-03,Intercept:high,1,1e-06,known by construction
+REG-03,x1:high,1,1e-06,known by construction
+REG-03,x2:high,1,1e-06,known by construction
+REG-03,x3:high,1,1e-06,known by construction
+REG-03,x4:high,1,1e-06,known by construction
+REG-03,x5:high,1,1e-06,known by construction
+REG-03,x1:vif,904.20242876037378,0.00904,1 / (1 - R squared) of each predictor on the others
+REG-03,x2:vif,39988.907597956604,0.4,1 / (1 - R squared) of each predictor on the others
+REG-03,x3:vif,245229.58677673005,2.45,1 / (1 - R squared) of each predictor on the others
+REG-03,x4:vif,273449.98347563134,2.73,1 / (1 - R squared) of each predictor on the others
+REG-03,x5:vif,39451.453235690315,0.395,1 / (1 - R squared) of each predictor on the others
+REG-03,F,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,F:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,breusch_pagan:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,shapiro:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,cook_above,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,Intercept:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x1:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x2:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x3:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x4:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x5:t,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,Intercept:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x1:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x2:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x3:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x4:p,,,a statistic of rounding errors: nothing is left over by the model
+REG-03,x5:p,,,a statistic of rounding errors: nothing is left over by the model
+LIN-01,n,153,1.53e-06,summary(lm)
+LIN-01,r2,0.15042993445836572,1.5e-09,summary(lm)
+LIN-01,r2_adjusted,0.12153299345354818,1.22e-09,summary(lm)
+LIN-01,F,5.2057390584452206,5.21e-08,summary(lm)
+LIN-01,F:df1,5,5e-08,summary(lm)
+LIN-01,F:df2,147,1.47e-06,summary(lm)
+LIN-01,F:p,0.00019828482926795179,1.98e-12,summary(lm)
+LIN-01,breusch_pagan:p,0.9016657558884551,9.02e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-01,shapiro:p,0.22542486575703183,2.25e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-01,cook_above,7,7e-05,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-01,cook_largest,0.05295580748354705,5.3e-10,cooks.distance; hatvalues above 2 p / n
+LIN-01,leverage_above,2,2e-08,cooks.distance; hatvalues above 2 p / n
+LIN-01,leverage_largest,0.12276474656988359,1.23e-09,cooks.distance; hatvalues above 2 p / n
+LIN-01,Constant:b,37.748628339414893,3.77e-07,"summary(lm), confint"
+LIN-01,Constant:se,7.054187461177281,7.05e-08,"summary(lm), confint"
+LIN-01,Constant:t,5.3512369138422331,5.35e-08,"summary(lm), confint"
+LIN-01,Constant:p,3.2832713627876449e-07,3.28e-15,"summary(lm), confint"
+LIN-01,Constant:low,23.807908111444632,2.38e-07,"summary(lm), confint"
+LIN-01,Constant:high,51.689348567385153,5.17e-07,"summary(lm), confint"
+LIN-01,study_hours:b,0.30696477857329174,3.07e-09,"summary(lm), confint"
+LIN-01,study_hours:se,0.18545771772860647,1.85e-09,"summary(lm), confint"
+LIN-01,study_hours:t,1.655173924994026,1.66e-08,"summary(lm), confint"
+LIN-01,study_hours:p,0.10002264910788738,1e-09,"summary(lm), confint"
+LIN-01,study_hours:low,-0.059542940593686644,5.95e-10,"summary(lm), confint"
+LIN-01,study_hours:high,0.67347249774027018,6.73e-09,"summary(lm), confint"
+LIN-01,study_hours:vif,1.2226503272335729,1.22e-08,1 / (1 - R squared) of each column on the others
+LIN-01,study_hours:beta,0.13913477937276461,1.39e-09,b sd(x) / sd(y)
+LIN-01,sleep_hours:b,2.8437352188487277,2.84e-08,"summary(lm), confint"
+LIN-01,sleep_hours:se,0.97170270279227744,9.72e-09,"summary(lm), confint"
+LIN-01,sleep_hours:t,2.9265486353768408,2.93e-08,"summary(lm), confint"
+LIN-01,sleep_hours:p,0.003972510218454359,3.97e-11,"summary(lm), confint"
+LIN-01,sleep_hours:low,0.92342397124701869,9.23e-09,"summary(lm), confint"
+LIN-01,sleep_hours:high,4.7640464664504369,4.76e-08,"summary(lm), confint"
+LIN-01,sleep_hours:vif,1.0128667331548893,1.01e-08,1 / (1 - R squared) of each column on the others
+LIN-01,sleep_hours:beta,0.22390966131534079,2.24e-09,b sd(x) / sd(y)
+LIN-01,faculty = Engineering (vs Business):b,1.7446429814390962,1.74e-08,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):se,2.1827530938223583,2.18e-08,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):t,0.79928553823920623,7.99e-09,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):p,0.42541446713997944,4.25e-09,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):low,-2.5689863876669614,2.57e-08,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):high,6.0582723505451535,6.06e-08,"summary(lm), confint"
+LIN-01,faculty = Engineering (vs Business):vif,1.6623362782181212,1.66e-08,1 / (1 - R squared) of each column on the others
+LIN-01,faculty = Social sciences (vs Business):b,-2.0741285849131472,2.07e-08,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):se,1.9651840724402942,1.97e-08,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):t,-1.0554373068664096,1.06e-08,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):p,0.29295691409449032,2.93e-09,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):low,-5.9577908069802117,5.96e-08,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):high,1.8095336371539172,1.81e-08,"summary(lm), confint"
+LIN-01,faculty = Social sciences (vs Business):vif,1.3754887973529288,1.38e-08,1 / (1 - R squared) of each column on the others
+LIN-01,course_format = online (vs on site):b,-4.8636070778303635,4.86e-08,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):se,1.6197961215533832,1.62e-08,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):t,-3.002604471707321,3e-08,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):p,0.0031466721192379798,3.15e-11,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):low,-8.0647021268636134,8.06e-08,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):high,-1.662512028797114,1.66e-08,"summary(lm), confint"
+LIN-01,course_format = online (vs on site):vif,1.0490925313791126,1.05e-08,1 / (1 - R squared) of each column on the others
+LIN-01,block faculty:r2_change,0.020532348592665006,2.05e-09,anova of the models with and without the block
+LIN-01,block faculty:F,1.776342744136991,1.78e-07,anova of the models with and without the block
+LIN-01,block faculty:df1,2,2e-07,anova of the models with and without the block
+LIN-01,block faculty:df2,147,1.47e-05,anova of the models with and without the block
+LIN-01,block faculty:p,0.17286969451045808,1.73e-08,anova of the models with and without the block
+LIN-01,block faculty:f2,0.024167928491659871,2.42e-09,anova of the models with and without the block
+LIN-01,block course_format:r2_change,0.05210484653016878,5.21e-09,anova of the models with and without the block
+LIN-01,block course_format:F,9.0156336135168011,9.02e-07,anova of the models with and without the block
+LIN-01,block course_format:df1,1,1e-07,anova of the models with and without the block
+LIN-01,block course_format:df2,147,1.47e-05,anova of the models with and without the block
+LIN-01,block course_format:p,0.0031466721192379798,3.15e-10,anova of the models with and without the block
+LIN-01,block course_format:f2,0.061330840908277402,6.13e-09,anova of the models with and without the block
+LIN-02,n,156,1.56e-06,summary(lm)
+LIN-02,r2,0.058521816228039862,5.85e-10,summary(lm)
+LIN-02,r2_adjusted,0.027139210102307798,2.71e-10,summary(lm)
+LIN-02,F,1.864785097629454,1.86e-08,summary(lm)
+LIN-02,F:df1,5,5e-08,summary(lm)
+LIN-02,F:df2,150,1.5e-06,summary(lm)
+LIN-02,F:p,0.10378886563666878,1.04e-09,summary(lm)
+LIN-02,breusch_pagan:p,0.51568164782887638,5.16e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-02,shapiro:p,0.57475333374911319,5.75e-06,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-02,cook_above,9,9e-05,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-02,cook_largest,0.060979934261406278,6.1e-10,cooks.distance; hatvalues above 2 p / n
+LIN-02,leverage_above,11,1.1e-07,cooks.distance; hatvalues above 2 p / n
+LIN-02,leverage_largest,0.22213930033148499,2.22e-09,cooks.distance; hatvalues above 2 p / n
+LIN-02,Constant:b,59.85558540252233,5.99e-07,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,Constant:se,1.8108582545501637,1.81e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,Constant:t,33.053710997049343,3.31e-07,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,Constant:p,9.4205623282510697e-71,9.42e-79,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,Constant:low,56.277500923858526,5.63e-07,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,Constant:high,63.433669881186134,6.34e-07,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:b,0.42583554707774796,4.26e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:se,0.47780289657775543,4.78e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:t,0.8912368470927623,8.91e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:p,0.37422947155956821,3.74e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:low,-0.51825774338808273,5.18e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:high,1.3699288375435787,1.37e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours:vif,5.0123156010847421,5.01e-08,1 / (1 - R squared) of each column on the others
+LIN-02,study_hours:beta,0.19165337606004279,1.92e-09,b sd(x) / sd(y)
+LIN-02,faculty = Engineering (vs Business):b,1.2840543273648184,1.28e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):se,2.4670600193651979,2.47e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):t,0.52047956567153963,5.2e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):p,0.60349676260306329,6.03e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):low,-3.5906227165407811,3.59e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):high,6.1587313712704175,6.16e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Engineering (vs Business):vif,1.7257608908360682,1.73e-08,1 / (1 - R squared) of each column on the others
+LIN-02,faculty = Social sciences (vs Business):b,-2.7142957526146865,2.71e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):se,2.4485799081756769,2.45e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):t,-1.1085183471251228,1.11e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):p,0.26941222994619846,2.69e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):low,-7.5524578463053498,7.55e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):high,2.1238663410759764,2.12e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,faculty = Social sciences (vs Business):vif,1.5402895225772597,1.54e-08,1 / (1 - R squared) of each column on the others
+LIN-02,study_hours × faculty=Engineering:b,-0.12681931206663885,1.27e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:se,0.54110016351622514,5.41e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:t,-0.2343730802861532,2.34e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:p,0.81501495975836247,8.15e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:low,-1.1959820097073777,1.2e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:high,0.94234338557410002,9.42e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Engineering:vif,3.4211195896921374,3.42e-08,1 / (1 - R squared) of each column on the others
+LIN-02,study_hours × faculty=Social sciences:b,-0.087790011967420978,8.78e-10,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:se,0.60366808381805526,6.04e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:t,-0.14542761878708296,1.45e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:p,0.88456849676903904,8.85e-09,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:low,-1.2805809968756607,1.28e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:high,1.1050009729408186,1.11e-08,"coef(lm), car::hccm(type = ""hc3"")"
+LIN-02,study_hours × faculty=Social sciences:vif,2.3083076698672444,2.31e-08,1 / (1 - R squared) of each column on the others
+LIN-02,block faculty (with its products):r2_change,0.022664257566803327,2.27e-09,anova of the models with and without the block
+LIN-02,block faculty (with its products):F,0.90273962095437688,9.03e-08,anova of the models with and without the block
+LIN-02,block faculty (with its products):df1,4,4e-07,anova of the models with and without the block
+LIN-02,block faculty (with its products):df2,150,1.5e-05,anova of the models with and without the block
+LIN-02,block faculty (with its products):p,0.4640516142855281,4.64e-08,anova of the models with and without the block
+LIN-02,block faculty (with its products):f2,0.024073056558783675,2.41e-09,anova of the models with and without the block
+LIN-02,block faculty (with its products):robust_F,0.78010136877117553,7.8e-09,car::linearHypothesis with HC3
+LIN-02,block faculty (with its products):robust_p,0.53977311783747006,5.4e-09,car::linearHypothesis with HC3
+LIN-02,block study_hours × faculty:r2_change,0.00042233570150947142,1e-10,anova of the models with and without the block
+LIN-02,block study_hours × faculty:F,0.033644090919136088,3.36e-09,anova of the models with and without the block
+LIN-02,block study_hours × faculty:df1,2,2e-07,anova of the models with and without the block
+LIN-02,block study_hours × faculty:df2,150,1.5e-05,anova of the models with and without the block
+LIN-02,block study_hours × faculty:p,0.96692287179031933,9.67e-08,anova of the models with and without the block
+LIN-02,block study_hours × faculty:f2,0.00044858787892186288,1e-10,anova of the models with and without the block
+LIN-02,block study_hours × faculty:robust_F,0.027795520503779595,2.78e-10,car::linearHypothesis with HC3
+LIN-02,block study_hours × faculty:robust_p,0.97259222880421148,9.73e-09,car::linearHypothesis with HC3
+LIN-03,n,100,0.1,summary(lm)
+LIN-03,r2,0.66666666666666674,0.000667,summary(lm)
+LIN-03,r2_adjusted,0.65263157894736845,0.000653,summary(lm)
+LIN-03,F,47.500000000000014,0.0475,summary(lm)
+LIN-03,F:df1,4,0.004,summary(lm)
+LIN-03,F:df2,95,0.095,summary(lm)
+LIN-03,F:p,7.0932492659920739e-22,7.09e-25,summary(lm)
+LIN-03,shapiro:p,2.2336015656223982e-14,2.23e-17,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-03,cook_above,0,1e-10,lm of the squared residuals (Koenker); shapiro.test; cooks.distance above 4 / n
+LIN-03,cook_largest,0.010526315789473953,1.05e-05,cooks.distance; hatvalues above 2 p / n
+LIN-03,leverage_above,0,1e-10,cooks.distance; hatvalues above 2 p / n
+LIN-03,leverage_largest,0.050000000000000211,5e-05,cooks.distance; hatvalues above 2 p / n
+LIN-03,Constant:b,1000000000.1,1e+06,"summary(lm), confint"
+LIN-03,Constant:se,0.022941573387056172,2.29e-05,"summary(lm), confint"
+LIN-03,Constant:t,43588989439.765648,4.36e+07,"summary(lm), confint"
+LIN-03,Constant:low,1000000000.0544552,1e+06,"summary(lm), confint"
+LIN-03,Constant:high,1000000000.1455448,1e+06,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):b,0.099999999999999631,0.0001,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):se,0.032444284226152469,3.24e-05,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):t,3.0822070014844805,0.00308,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):p,0.0026890094791844352,2.69e-06,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):low,0.035589952182012857,3.56e-05,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):high,0.1644100478179864,0.000164,"summary(lm), confint"
+LIN-03,group = g2 (vs g1):vif,1.6000000000000005,0.0016,1 / (1 - R squared) of each column on the others
+LIN-03,group = g3 (vs g1):b,0.19999999999999993,0.0002,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):se,0.032444284226152517,3.24e-05,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):t,6.1644140029689725,0.00616,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):p,1.7073593789641579e-08,1.71e-11,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):low,0.13558995218201306,0.000136,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):high,0.26441004781798683,0.000264,"summary(lm), confint"
+LIN-03,group = g3 (vs g1):vif,1.5999999999999994,0.0016,1 / (1 - R squared) of each column on the others
+LIN-03,group = g4 (vs g1):b,0.29999999999999949,0.0003,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):se,0.032444284226152482,3.24e-05,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):t,9.2466210044534556,0.00925,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):p,6.7383286065411804e-15,6.74e-18,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):low,0.23558995218201267,0.000236,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):high,0.3644100478179863,0.000364,"summary(lm), confint"
+LIN-03,group = g4 (vs g1):vif,1.6000000000000001,0.0016,1 / (1 - R squared) of each column on the others
+LIN-03,group = g5 (vs g1):b,0.3999999999999993,0.0004,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):se,0.032444284226152496,3.24e-05,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):t,12.328828005937936,0.0123,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):p,2.0108166157608155e-21,2.01e-24,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):low,0.33558995218201249,0.000336,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):high,0.46441004781798612,0.000464,"summary(lm), confint"
+LIN-03,group = g5 (vs g1):vif,1.6000000000000001,0.0016,1 / (1 - R squared) of each column on the others
+LIN-03,block group:r2_change,0.66666666666666674,0.000667,anova of the models with and without the block
+LIN-03,block group:F,47.499999999999993,0.0475,anova of the models with and without the block
+LIN-03,block group:df1,4,0.004,anova of the models with and without the block
+LIN-03,block group:df2,95,0.095,anova of the models with and without the block
+LIN-03,block group:p,7.0932492659921755e-22,7.09e-25,anova of the models with and without the block
+LIN-03,block group:f2,2.0000000000000009,0.002,anova of the models with and without the block
+LIN-03,breusch_pagan:p,,,every squared residual is 0.01 by construction: a test of rounding errors
+LIN-03,Constant:p,,,"the constant is 1,000,000,000 and its standard error 0.02"
+ANC-01,n,179,1.79e-06,car::linearHypothesis of the group; anova with and without the products
+ANC-01,group:F,95.324731916287931,9.53e-07,car::linearHypothesis of the group; anova with and without the products
+ANC-01,group:df,2,2e-08,car::linearHypothesis of the group; anova with and without the products
+ANC-01,error:df,174,1.74e-06,car::linearHypothesis of the group; anova with and without the products
+ANC-01,group:p,1.1081771704111863e-28,1.11e-36,car::linearHypothesis of the group; anova with and without the products
+ANC-01,group:eta2p,0.52282940945200496,5.23e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-01,interaction:F,0.93118849388001368,9.31e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-01,interaction:df,4,4e-08,car::linearHypothesis of the group; anova with and without the products
+ANC-01,interaction:p,0.44723841522614205,4.47e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-01,r2,0.88319426797708889,8.83e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-01,shapiro:p,0.24919882860498777,2.49e-07,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-01,levene:p,0.58304886475593509,5.83e-07,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-01,cook_above,7,7e-06,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-01,A:n,59,5.9e-07,mean; emmeans at the grand means
+ANC-01,A:mean,45.986610169491527,4.6e-07,mean; emmeans at the grand means
+ANC-01,A:adjusted,46.517026894303051,4.65e-07,mean; emmeans at the grand means
+ANC-01,A:se,0.29479084392448074,2.95e-09,mean; emmeans at the grand means
+ANC-01,A:low,45.935200729130834,4.59e-07,mean; emmeans at the grand means
+ANC-01,A:high,47.098853059475267,4.71e-07,mean; emmeans at the grand means
+ANC-01,B:n,60,6e-07,mean; emmeans at the grand means
+ANC-01,B:mean,49.482166666666664,4.95e-07,mean; emmeans at the grand means
+ANC-01,B:adjusted,49.540482268628743,4.95e-07,mean; emmeans at the grand means
+ANC-01,B:se,0.28991310469808595,2.9e-09,mean; emmeans at the grand means
+ANC-01,B:low,48.968283255613024,4.9e-07,mean; emmeans at the grand means
+ANC-01,B:high,50.112681281644463,5.01e-07,mean; emmeans at the grand means
+ANC-01,C:n,60,6e-07,mean; emmeans at the grand means
+ANC-01,C:mean,52.848666666666666,5.28e-07,mean; emmeans at the grand means
+ANC-01,C:adjusted,52.268774618639966,5.23e-07,mean; emmeans at the grand means
+ANC-01,C:se,0.29070366588499486,2.91e-09,mean; emmeans at the grand means
+ANC-01,C:low,51.695015281777046,5.17e-07,mean; emmeans at the grand means
+ANC-01,C:high,52.842533955502887,5.28e-07,mean; emmeans at the grand means
+ANC-01,A - B:difference,3.0234553743256907,3.02e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - B:t,7.2864695729106623,7.29e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - B:p,1.064141295936108e-11,1.06e-19,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - B:p_adjusted,2.128282591872216e-11,2.13e-19,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - B:low,2.2044897653871258,2.2e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - B:high,3.8424209832642555,3.84e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:difference,5.7517477243369175,5.75e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:t,13.805881804919363,1.38e-07,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:p,9.3143269500252314e-30,9.31e-38,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:p_adjusted,2.7942980850075697e-29,2.79e-37,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:low,4.9294767960782684,4.93e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,A - C:high,6.5740186525955666,6.57e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:difference,2.7282923500112268,2.73e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:t,6.6577446116048353,6.66e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:p,3.4974256481138889e-10,3.5e-18,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:p_adjusted,3.4974256481138889e-10,3.5e-18,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:low,1.9194888331290829,1.92e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-01,B - C:high,3.5370958668933707,3.54e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,n,180,1.8e-06,car::linearHypothesis of the group; anova with and without the products
+ANC-02,group:F,59.743052643128614,5.97e-07,car::linearHypothesis of the group; anova with and without the products
+ANC-02,group:df,2,2e-08,car::linearHypothesis of the group; anova with and without the products
+ANC-02,error:df,174,1.74e-06,car::linearHypothesis of the group; anova with and without the products
+ANC-02,group:p,1.768757067778301e-20,1.77e-28,car::linearHypothesis of the group; anova with and without the products
+ANC-02,group:eta2p,0.40712695808789379,4.07e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-02,interaction:F,76.820064165713447,7.68e-07,car::linearHypothesis of the group; anova with and without the products
+ANC-02,interaction:df,2,2e-08,car::linearHypothesis of the group; anova with and without the products
+ANC-02,interaction:p,1.2252874906098864e-24,1.23e-32,car::linearHypothesis of the group; anova with and without the products
+ANC-02,r2,0.76465692419432385,7.65e-09,car::linearHypothesis of the group; anova with and without the products
+ANC-02,shapiro:p,0.017354436976286303,1.74e-08,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-02,levene:p,0.26671269635552869,2.67e-07,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-02,cook_above,4,4e-06,shapiro.test and Brown-Forsythe on the residuals; cooks.distance above 4 / n
+ANC-02,A:n,60,6e-07,mean; emmeans at the grand means
+ANC-02,A:mean,45.638666666666666,4.56e-07,mean; emmeans at the grand means
+ANC-02,A:adjusted,45.828992538323007,4.58e-07,mean; emmeans at the grand means
+ANC-02,A:se,0.49368140832741791,4.94e-09,mean; emmeans at the grand means
+ANC-02,A:low,44.854617768740461,4.49e-07,mean; emmeans at the grand means
+ANC-02,A:high,46.803367307905553,4.68e-07,mean; emmeans at the grand means
+ANC-02,B:n,60,6e-07,mean; emmeans at the grand means
+ANC-02,B:mean,49.657333333333334,4.97e-07,mean; emmeans at the grand means
+ANC-02,B:adjusted,49.461335953309586,4.95e-07,mean; emmeans at the grand means
+ANC-02,B:se,0.48709175087664863,4.87e-09,mean; emmeans at the grand means
+ANC-02,B:low,48.499967134228548,4.85e-07,mean; emmeans at the grand means
+ANC-02,B:high,50.422704772390624,5.04e-07,mean; emmeans at the grand means
+ANC-02,C:n,60,6e-07,mean; emmeans at the grand means
+ANC-02,C:mean,54.926666666666669,5.49e-07,mean; emmeans at the grand means
+ANC-02,C:adjusted,53.458803343093116,5.35e-07,mean; emmeans at the grand means
+ANC-02,C:se,0.49381796177085663,4.94e-09,mean; emmeans at the grand means
+ANC-02,C:low,52.484159059148183,5.25e-07,mean; emmeans at the grand means
+ANC-02,C:high,54.433447627038049,5.44e-07,mean; emmeans at the grand means
+ANC-02,A - B:difference,3.6323434149865803,3.63e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - B:t,5.2374938375338855,5.24e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - B:p,4.6586167801480086e-07,4.66e-15,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - B:p_adjusted,4.6586167801480086e-07,4.66e-15,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - B:low,2.2635351019272592,2.26e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - B:high,5.001151728045901,5e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:difference,7.629810804770111,7.63e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:t,10.926773365139788,1.09e-07,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:p,1.7069831982625959e-21,1.71e-29,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:p_adjusted,5.1209495947877876e-21,5.12e-29,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:low,6.2516462021824655,6.25e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,A - C:high,9.0079754073577565,9.01e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:difference,3.9974673897835307,4e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:t,5.7631600758491439,5.76e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:p,3.6797598559744413e-08,3.68e-16,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:p_adjusted,7.3595197119488825e-08,7.36e-16,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:low,2.6284672120889487,2.63e-08,"pairs(emmeans), p.adjust(""holm"")"
+ANC-02,B - C:high,5.3664675674781126,5.37e-08,"pairs(emmeans), p.adjust(""holm"")"
+LGT-01,n,208,2.08e-06,glm(binomial)
+LGT-01,events,91,9.1e-07,glm(binomial)
+LGT-01,chi2,40.509354636217353,4.05e-07,glm(binomial)
+LGT-01,chi2:p,1.5977374246217565e-09,1.6e-17,glm(binomial)
+LGT-01,mcfadden,0.14209286091420281,1.42e-09,glm(binomial)
+LGT-01,aic,250.58135559078929,2.51e-06,glm(binomial)
+LGT-01,auc,0.75072790457405847,7.51e-09,glm(binomial)
+LGT-01,Intercept:b,-5.9112442126476852,5.91e-06,summary(glm); exp of b and its limits
+LGT-01,Intercept:se,1.1238797611686271,1.12e-06,summary(glm); exp of b and its limits
+LGT-01,Intercept:z,-5.2596767171081398,5.26e-06,summary(glm); exp of b and its limits
+LGT-01,Intercept:p,1.4430888475844243e-07,1.44e-13,summary(glm); exp of b and its limits
+LGT-01,Intercept:low,-8.114008067491671,8.11e-06,summary(glm); exp of b and its limits
+LGT-01,Intercept:high,-3.7084803578036989,3.71e-06,summary(glm); exp of b and its limits
+LGT-01,Intercept:odds,0.0027088144486090244,2.71e-09,summary(glm); exp of b and its limits
+LGT-01,Intercept:odds_low,0.0002993167839018346,2.99e-10,summary(glm); exp of b and its limits
+LGT-01,Intercept:odds_high,0.024514748626323333,2.45e-08,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:b,0.58884342576273385,5.89e-07,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:se,0.14409765132663505,1.44e-07,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:z,4.0864193159398976,4.09e-06,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:p,4.3808173452360545e-05,4.38e-11,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:low,0.30641721890571888,3.06e-07,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:high,0.87126963261974888,8.71e-07,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:odds,1.8019031749724044,1.8e-06,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:odds_low,1.3585490006493419,1.36e-06,summary(glm); exp of b and its limits
+LGT-01,sleep_hours:odds_high,2.3899432780295307,2.39e-06,summary(glm); exp of b and its limits
+LGT-01,activity_hours:b,0.55188242349690309,5.52e-07,summary(glm); exp of b and its limits
+LGT-01,activity_hours:se,0.11645795121177735,1.16e-07,summary(glm); exp of b and its limits
+LGT-01,activity_hours:z,4.7388986132283204,4.74e-06,summary(glm); exp of b and its limits
+LGT-01,activity_hours:p,2.1488297933110632e-06,2.15e-12,summary(glm); exp of b and its limits
+LGT-01,activity_hours:low,0.3236290334084968,3.24e-07,summary(glm); exp of b and its limits
+LGT-01,activity_hours:high,0.78013581358530937,7.8e-07,summary(glm); exp of b and its limits
+LGT-01,activity_hours:odds,1.7365188069089557,1.74e-06,summary(glm); exp of b and its limits
+LGT-01,activity_hours:odds_low,1.3821344862862857,1.38e-06,summary(glm); exp of b and its limits
+LGT-01,activity_hours:odds_high,2.1817685591877303,2.18e-06,summary(glm); exp of b and its limits
+LGT-02,n,240,2.4e-06,glm(binomial)
+LGT-02,events,115,1.15e-06,glm(binomial)
+LGT-02,chi2,34.088615563341193,3.41e-07,glm(binomial)
+LGT-02,chi2:p,5.2658448510170516e-09,5.27e-17,glm(binomial)
+LGT-02,mcfadden,0.10258575235036127,1.03e-09,glm(binomial)
+LGT-02,aic,302.20524379169188,3.02e-06,glm(binomial)
+LGT-02,auc,0.71446956521739136,7.14e-09,glm(binomial)
+LGT-02,Intercept:b,-404.83616722759996,0.000405,summary(glm); exp of b and its limits
+LGT-02,Intercept:se,73.736797309444412,7.37e-05,summary(glm); exp of b and its limits
+LGT-02,Intercept:z,-5.49028683099242,5.49e-06,summary(glm); exp of b and its limits
+LGT-02,Intercept:p,4.0128153673334673e-08,4.01e-14,summary(glm); exp of b and its limits
+LGT-02,Intercept:low,-549.35763428944097,0.000549,summary(glm); exp of b and its limits
+LGT-02,Intercept:high,-260.31470016575895,0.00026,summary(glm); exp of b and its limits
+LGT-02,year:b,0.20059287024885941,2.01e-07,summary(glm); exp of b and its limits
+LGT-02,year:se,0.036542985063593027,3.65e-08,summary(glm); exp of b and its limits
+LGT-02,year:z,5.489230556830063,5.49e-06,summary(glm); exp of b and its limits
+LGT-02,year:p,4.0368840919076518e-08,4.04e-14,summary(glm); exp of b and its limits
+LGT-02,year:low,0.12896993563663195,1.29e-07,summary(glm); exp of b and its limits
+LGT-02,year:high,0.27221580486108687,2.72e-07,summary(glm); exp of b and its limits
+LGT-02,year:odds,1.2221271062183474,1.22e-06,summary(glm); exp of b and its limits
+LGT-02,year:odds_low,1.137655920750593,1.14e-06,summary(glm); exp of b and its limits
+LGT-02,year:odds_high,1.3128702945335184,1.31e-06,summary(glm); exp of b and its limits
+LGM-01,n,160,1.6e-06,glm(binomial)
+LGM-01,events,101,1.01e-06,glm(binomial)
+LGM-01,chi2,13.471904080568322,1.35e-07,glm(binomial)
+LGM-01,df,4,4e-08,glm(binomial)
+LGM-01,chi2:p,0.0091860111277115714,9.19e-11,glm(binomial)
+LGM-01,mcfadden,0.063953407307158039,6.4e-10,glm(binomial)
+LGM-01,aic,207.17995401144699,2.07e-06,glm(binomial)
+LGM-01,auc,0.67360295351569055,6.74e-09,glm(binomial)
+LGM-01,constant,-1.3943482423810067,1.39e-06,summary(glm)
+LGM-01,constant:low,-2.552950630392818,2.55e-06,summary(glm)
+LGM-01,constant:high,-0.23574585436919548,2.36e-07,summary(glm)
+LGM-01,constant:p,0.018335795856259555,1.83e-08,summary(glm)
+LGM-01,or:study_hours,1.1561310117790127,1.16e-06,summary(glm); exp of b and its limits
+LGM-01,or:study_hours:low,1.0610032583397488,1.06e-06,summary(glm); exp of b and its limits
+LGM-01,or:study_hours:high,1.2597877583229364,1.26e-06,summary(glm); exp of b and its limits
+LGM-01,or:study_hours:p,0.0009275622822687245,9.28e-10,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Engineering (vs Business),0.81917080243552276,8.19e-07,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Engineering (vs Business):low,0.32943713537577929,3.29e-07,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Engineering (vs Business):high,2.0369312730862039,2.04e-06,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Engineering (vs Business):p,0.66779499304470791,6.68e-07,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Social sciences (vs Business),1.1626132343315381,1.16e-06,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Social sciences (vs Business):low,0.51148578742877682,5.11e-07,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Social sciences (vs Business):high,2.6426336095038745,2.64e-06,summary(glm); exp of b and its limits
+LGM-01,or:faculty = Social sciences (vs Business):p,0.71911107070860902,7.19e-07,summary(glm); exp of b and its limits
+LGM-01,or:course_format = online (vs on site),1.0830252531576743,1.08e-06,summary(glm); exp of b and its limits
+LGM-01,or:course_format = online (vs on site):low,0.54349220799539522,5.43e-07,summary(glm); exp of b and its limits
+LGM-01,or:course_format = online (vs on site):high,2.1581610218543963,2.16e-06,summary(glm); exp of b and its limits
+LGM-01,or:course_format = online (vs on site):p,0.82064109490328219,8.21e-07,summary(glm); exp of b and its limits
+LGM-01,lr:study_hours,12.263339812695932,1.23e-05,"two glm, with and without it; car::vif"
+LGM-01,lr:study_hours:p,0.00046194400585267901,4.62e-10,"two glm, with and without it; car::vif"
+LGM-01,df:study_hours,1,1e-06,"two glm, with and without it; car::vif"
+LGM-01,gvif:study_hours,1.1802948963283493,1.18e-06,"two glm, with and without it; car::vif"
+LGM-01,lr:faculty,0.61346753364506412,6.13e-07,"two glm, with and without it; car::vif"
+LGM-01,lr:faculty:p,0.73584648157804877,7.36e-07,"two glm, with and without it; car::vif"
+LGM-01,df:faculty,2,2e-06,"two glm, with and without it; car::vif"
+LGM-01,gvif:faculty,1.2417896510688462,1.24e-06,"two glm, with and without it; car::vif"
+LGM-01,lr:course_format,0.051416909020161938,5.14e-08,"two glm, with and without it; car::vif"
+LGM-01,lr:course_format:p,0.82061583627436963,8.21e-07,"two glm, with and without it; car::vif"
+LGM-01,df:course_format,1,1e-06,"two glm, with and without it; car::vif"
+LGM-01,gvif:course_format,1.0569804959970772,1.06e-06,"two glm, with and without it; car::vif"
+LGM-01,share:0:Business,64.677992011697725,6.47e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Business:low,50.119593724269471,5.01e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Business:high,76.942118141023812,7.69e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Engineering,59.999687731594605,6e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Engineering:low,44.409200173912993,4.44e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Engineering:high,73.797600975918655,7.38e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Social sciences,68.039442806292669,6.8e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Social sciences:low,54.118022286348243,5.41e-05,"emmeans, weights = ""equal"""
+LGM-01,share:0:Social sciences:high,79.348722820322394,7.93e-05,"emmeans, weights = ""equal"""
+LGM-01,pair:0:Business:Engineering,1.220746634312214,1.22e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Engineering:low,0.49093458047058985,4.91e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Engineering:high,3.0354804987583726,3.04e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Engineering:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Engineering:p_unadjusted,0.66779499304470791,6.68e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Engineering:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences,0.86013127192291505,8.6e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences:low,0.37841038439972735,3.78e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences:high,1.9550885373119926,1.96e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences:p_unadjusted,0.71911107070860902,7.19e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Business:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences,0.70459442422098117,7.05e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences:low,0.29225226468024668,2.92e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences:high,1.6987149892113433,1.7e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences:p_unadjusted,0.43549521066392494,4.35e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-01,pair:0:Engineering:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,n,157,1.57e-06,glm(binomial)
+LGM-02,events,100,1e-06,glm(binomial)
+LGM-02,chi2,28.669375430592254,2.87e-07,glm(binomial)
+LGM-02,df,6,6e-08,glm(binomial)
+LGM-02,chi2:p,7.0256586986027031e-05,7.03e-13,glm(binomial)
+LGM-02,mcfadden,0.13936162173660838,1.39e-09,glm(binomial)
+LGM-02,aic,191.04992571801952,1.91e-06,glm(binomial)
+LGM-02,auc,0.74263157894736842,7.43e-09,glm(binomial)
+LGM-02,constant,-8.0595272300621712,8.06e-06,summary(glm)
+LGM-02,constant:low,-12.008831343265243,1.2e-05,summary(glm)
+LGM-02,constant:high,-4.1102231168590988,4.11e-06,summary(glm)
+LGM-02,constant:p,6.3398987001593484e-05,6.34e-11,summary(glm)
+LGM-02,or:study_hours,1.2150467485146774,1.22e-06,summary(glm); exp of b and its limits
+LGM-02,or:study_hours:low,1.0250279955260455,1.03e-06,summary(glm); exp of b and its limits
+LGM-02,or:study_hours:high,1.4402910042651385,1.44e-06,summary(glm); exp of b and its limits
+LGM-02,or:study_hours:p,0.024777122392178864,2.48e-08,summary(glm); exp of b and its limits
+LGM-02,or:sleep_hours,2.4635500705422029,2.46e-06,summary(glm); exp of b and its limits
+LGM-02,or:sleep_hours:low,1.5350932425962032,1.54e-06,summary(glm); exp of b and its limits
+LGM-02,or:sleep_hours:high,3.9535572052966996,3.95e-06,summary(glm); exp of b and its limits
+LGM-02,or:sleep_hours:p,0.00018707080310008276,1.87e-10,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering (vs Business),0.80691329222342068,8.07e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering (vs Business):low,0.033828354448040922,3.38e-08,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering (vs Business):high,19.247435229724768,1.92e-05,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering (vs Business):p,0.89453649841005645,8.95e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences (vs Business),5.1185684194848093,5.12e-06,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences (vs Business):low,0.30096753002903937,3.01e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences (vs Business):high,87.051725023025909,8.71e-05,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences (vs Business):p,0.25871772308961405,2.59e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering × study_hours,0.98422437037337285,9.84e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering × study_hours:low,0.78288000127606472,7.83e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering × study_hours:high,1.2373513305460886,1.24e-06,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Engineering × study_hours:p,0.89168580297684208,8.92e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences × study_hours,0.87984077522303261,8.8e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences × study_hours:low,0.70049196187208596,7e-07,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences × study_hours:high,1.1051087405431583,1.11e-06,summary(glm); exp of b and its limits
+LGM-02,or:faculty = Social sciences × study_hours:p,0.27104629412693437,2.71e-07,summary(glm); exp of b and its limits
+LGM-02,lr:study_hours,12.482848622158286,1.25e-05,"two glm, with and without it; car::vif"
+LGM-02,lr:study_hours:p,0.0058995480170406043,5.9e-09,"two glm, with and without it; car::vif"
+LGM-02,df:study_hours,3,3e-06,"two glm, with and without it; car::vif"
+LGM-02,gvif:study_hours,4.0994196375247203,4.1e-06,"two glm, with and without it; car::vif"
+LGM-02,lr:sleep_hours,15.925831861329101,1.59e-05,"two glm, with and without it; car::vif"
+LGM-02,lr:sleep_hours:p,6.5873508911247586e-05,6.59e-11,"two glm, with and without it; car::vif"
+LGM-02,df:sleep_hours,1,1e-06,"two glm, with and without it; car::vif"
+LGM-02,gvif:sleep_hours,1.031849499131835,1.03e-06,"two glm, with and without it; car::vif"
+LGM-02,lr:faculty,2.0863455140402039,2.09e-06,"two glm, with and without it; car::vif"
+LGM-02,lr:faculty:p,0.71988134130300396,7.2e-07,"two glm, with and without it; car::vif"
+LGM-02,df:faculty,4,4e-06,"two glm, with and without it; car::vif"
+LGM-02,gvif:faculty,145.08454528558823,0.000145,"two glm, with and without it; car::vif"
+LGM-02,lr:faculty × study_hours,1.5219660352649669,1.52e-06,"two glm, with and without it; car::vif"
+LGM-02,lr:faculty × study_hours:p,0.46720692855058371,4.67e-07,"two glm, with and without it; car::vif"
+LGM-02,df:faculty × study_hours,2,2e-06,"two glm, with and without it; car::vif"
+LGM-02,gvif:faculty × study_hours,215.10869132737568,0.000215,"two glm, with and without it; car::vif"
+LGM-02,share:0:Business,48.071614392521624,4.81e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Business:low,30.853221989614553,3.09e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Business:high,65.760577988999074,6.58e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Engineering,39.360829018428518,3.94e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Engineering:low,16.314693704426269,1.63e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Engineering:high,68.366308165941774,6.84e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Social sciences,60.466688187235583,6.05e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Social sciences:low,40.013772141776755,4e-05,"emmeans, weights = ""equal"""
+LGM-02,share:0:Social sciences:high,77.812779429439445,7.78e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Business,69.772006445047523,6.98e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Business:low,53.028324642447231,5.3e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Business:high,82.515154791191492,8.25e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Engineering,60.033997691682664,6e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Engineering:low,42.351043093964478,4.24e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Engineering:high,75.438597878134857,7.54e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Social sciences,67.658657339984543,6.77e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Social sciences:low,52.734926954842201,5.27e-05,"emmeans, weights = ""equal"""
+LGM-02,share:1:Social sciences:high,79.685480571276003,7.97e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Business,85.196574073776915,8.52e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Business:low,60.40430523944498,6.04e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Business:high,95.597041565986586,9.56e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Engineering,77.659517063814434,7.77e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Engineering:low,60.947114110974901,6.09e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Engineering:high,88.562161394463473,8.86e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Social sciences,74.102617349290256,7.41e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Social sciences:low,49.904348634155852,4.99e-05,"emmeans, weights = ""equal"""
+LGM-02,share:2:Social sciences:high,89.152792086460579,8.92e-05,"emmeans, weights = ""equal"""
+LGM-02,pair:0:Business:Engineering,1.4261752800132077,1.43e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Engineering:low,0.34843526815106418,3.48e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Engineering:high,5.8374570981687217,5.84e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Engineering:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Engineering:p_unadjusted,0.62151360869603134,6.22e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Engineering:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences,0.60524456960148376,6.05e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences:low,0.20077271877204064,2.01e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences:high,1.8245556033337866,1.82e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences:p_unadjusted,0.37246249680748933,3.72e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Business:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences,0.42438301805082373,4.24e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences:low,0.098134280628683221,9.81e-08,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences:high,1.8352500762846056,1.84e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences:p_unadjusted,0.2512770745251065,2.51e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:0:Engineering:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering,1.5366159478486658,1.54e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering:low,0.55942261909494628,5.59e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering:high,4.2207599238709159,4.22e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering:p_unadjusted,0.40469071094394443,4.05e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Engineering:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences,1.1033328834207303,1.1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences:low,0.42801986087900856,4.28e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences:high,2.8441284223061274,2.84e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences:p_unadjusted,0.83871489188968396,8.39e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Business:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences,0.71802774464592001,7.18e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences:low,0.277175475342407,2.77e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences:high,1.8600629851699833,1.86e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences:p_unadjusted,0.49519539636414645,4.95e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:1:Engineering:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering,1.6556089593426322,1.66e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering:low,0.35617534105586146,3.56e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering:high,7.6957630422418779,7.7e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering:p_unadjusted,0.52014694382633164,5.2e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Engineering:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences,2.0113248639951422,2.01e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences:low,0.37045033392637927,3.7e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences:high,10.920297103387243,1.09e-05,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences:p_unadjusted,0.41820233189252953,4.18e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Business:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences,1.2148550251828478,1.21e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences:low,0.3239332058259255,3.24e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences:high,4.5561020163061619,4.56e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences:p,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences:p_unadjusted,0.77290272400153093,7.73e-07,"pairs(emmeans), p.adjust(""holm"")"
+LGM-02,pair:2:Engineering:Social sciences:p_adjusted,1,1e-06,"pairs(emmeans), p.adjust(""holm"")"
+LGM-03,n,240,2.4e-06,glm(binomial)
+LGM-03,events,115,1.15e-06,glm(binomial)
+LGM-03,chi2,38.523962641672313,3.85e-07,glm(binomial)
+LGM-03,df,3,3e-08,glm(binomial)
+LGM-03,chi2:p,2.1892598583108585e-08,2.19e-16,glm(binomial)
+LGM-03,mcfadden,0.11593341723631467,1.16e-09,glm(binomial)
+LGM-03,aic,301.76989671336077,3.02e-06,glm(binomial)
+LGM-03,auc,0.72438260869565219,7.24e-09,glm(binomial)
+LGM-03,constant,-0.38278035393479953,3.83e-07,summary(glm)
+LGM-03,constant:low,-0.77142548169042524,7.71e-07,summary(glm)
+LGM-03,constant:high,0.0058647738208261746,5.86e-09,summary(glm)
+LGM-03,constant:p,0.053558839024725642,5.36e-08,summary(glm)
+LGM-03,or:year,1.2021652754057874,1.2e-06,summary(glm); exp of b and its limits
+LGM-03,or:year:low,1.0873382894484469,1.09e-06,summary(glm); exp of b and its limits
+LGM-03,or:year:high,1.3291184201050736,1.33e-06,summary(glm); exp of b and its limits
+LGM-03,or:year:p,0.00032477139243792023,3.25e-10,summary(glm); exp of b and its limits
+LGM-03,or:group = new (vs old),1.7805107536476998,1.78e-06,summary(glm); exp of b and its limits
+LGM-03,or:group = new (vs old):low,1.0268958255934746,1.03e-06,summary(glm); exp of b and its limits
+LGM-03,or:group = new (vs old):high,3.0871861242818217,3.09e-06,summary(glm); exp of b and its limits
+LGM-03,or:group = new (vs old):p,0.039929153152854953,3.99e-08,summary(glm); exp of b and its limits
+LGM-03,or:group = new × year,1.0290273151551201,1.03e-06,summary(glm); exp of b and its limits
+LGM-03,or:group = new × year:low,0.88997220520715858,8.9e-07,summary(glm); exp of b and its limits
+LGM-03,or:group = new × year:high,1.189809309931062,1.19e-06,summary(glm); exp of b and its limits
+LGM-03,or:group = new × year:p,0.69927579327469924,6.99e-07,summary(glm); exp of b and its limits
+LGM-03,lr:year,32.471167801637478,3.25e-05,"two glm, with and without it; car::vif"
+LGM-03,lr:year:p,8.8915095933294835e-08,8.89e-14,"two glm, with and without it; car::vif"
+LGM-03,df:year,2,2e-06,"two glm, with and without it; car::vif"
+LGM-03,gvif:year,1.9168307687978554,1.92e-06,"two glm, with and without it; car::vif"
+LGM-03,lr:group,4.4353470783310058,4.44e-06,"two glm, with and without it; car::vif"
+LGM-03,lr:group:p,0.10886207781002907,1.09e-07,"two glm, with and without it; car::vif"
+LGM-03,df:group,2,2e-06,"two glm, with and without it; car::vif"
+LGM-03,gvif:group,1.0004000843189917,1e-06,"two glm, with and without it; car::vif"
+LGM-03,lr:group × year,0.14943838793163877,1.49e-07,"two glm, with and without it; car::vif"
+LGM-03,lr:group × year:p,0.69907263358299099,6.99e-07,"two glm, with and without it; car::vif"
+LGM-03,df:group × year,1,1e-06,"two glm, with and without it; car::vif"
+LGM-03,gvif:group × year,1.9163583800222943,1.92e-06,"two glm, with and without it; car::vif"
+FCT-01,n,156,1.56e-06,length
+FCT-01,f:faculty,3.3861046029406805,3.39e-08,"car::Anova(type = ""III"")"
+FCT-01,f:faculty:p,0.036447147997698826,3.64e-10,"car::Anova(type = ""III"")"
+FCT-01,eta:faculty,0.043197765982794477,4.32e-10,"car::Anova(type = ""III"")"
+FCT-01,eta:faculty:low,0,1e-10,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,eta:faculty:high,0.11188365964710915,1.12e-07,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,f:course_format,7.8322683848484109,7.83e-08,"car::Anova(type = ""III"")"
+FCT-01,f:course_format:p,0.0058066763243810491,5.81e-11,"car::Anova(type = ""III"")"
+FCT-01,eta:course_format,0.049623999357030678,4.96e-10,"car::Anova(type = ""III"")"
+FCT-01,eta:course_format:low,0.0041412166789429458,4.14e-09,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,eta:course_format:high,0.12772552255977335,1.28e-07,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,f:faculty × course_format,1.9274460104534885,1.93e-08,"car::Anova(type = ""III"")"
+FCT-01,f:faculty × course_format:p,0.14910636956415277,1.49e-09,"car::Anova(type = ""III"")"
+FCT-01,eta:faculty × course_format,0.025055375037299071,2.51e-10,"car::Anova(type = ""III"")"
+FCT-01,eta:faculty × course_format:low,0,1e-10,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,eta:faculty × course_format:high,0.082590885288237631,8.26e-08,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-01,mean:0:Business,58.608730158730054,5.86e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Business:low,55.726839820136121,5.57e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Business:high,61.490620497323988,6.15e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Engineering,62.207258064515997,6.22e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Engineering:low,59.357558773870565,5.94e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Engineering:high,65.05695735516143,6.51e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Social sciences,57.099259259259156,5.71e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Social sciences:low,54.341479521442118,5.43e-07,"emmeans, weights = ""equal"""
+FCT-01,mean:0:Social sciences:high,59.857038997076195,5.99e-07,"emmeans, weights = ""equal"""
+FCT-01,pair:0:Business:Engineering,-3.5985279057859456,3.6e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Engineering:low,-7.6514377210651014,7.65e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Engineering:high,0.45438190949321022,4.54e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Engineering:p,0.16281437236658095,1.63e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Engineering:p_unadjusted,0.081407186183290473,8.14e-10,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Engineering:p_adjusted,0.16281437236658095,1.63e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences,1.5094708994708972,1.51e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences:low,-2.4793435868138789,2.48e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences:high,5.4982853857556737,5.5e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences:p,0.4557913530439105,4.56e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences:p_unadjusted,0.4557913530439105,4.56e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Business:Social sciences:p_adjusted,0.4557913530439105,4.56e-09,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences,5.1079988052568428,5.11e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences:low,1.1423796695581938,1.14e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences:high,9.0736179409554918,9.07e-08,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences:p,0.035803484954615383,3.58e-10,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences:p_unadjusted,0.011934494984871796,1.19e-10,"pairs(emmeans), p.adjust"
+FCT-01,pair:0:Engineering:Social sciences:p_adjusted,0.035803484954615383,3.58e-10,"pairs(emmeans), p.adjust"
+FCT-01,levene,1.3490994724953045,1.35e-08,car::leveneTest
+FCT-01,levene:p,0.24687566213646381,2.47e-09,car::leveneTest
+FCT-02,n,156,1.56e-06,length
+FCT-02,f:faculty,4.096745707321702,4.1e-08,"car::Anova(type = ""II"")"
+FCT-02,f:faculty:p,0.018522456525485023,1.85e-10,"car::Anova(type = ""II"")"
+FCT-02,eta:faculty,0.051794112016703121,5.18e-10,"car::Anova(type = ""II"")"
+FCT-02,eta:faculty:low,0.0011070317770631359,1.11e-09,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,eta:faculty:high,0.12443672274696208,1.24e-07,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,f:course_format,8.2441224799362036,8.24e-08,"car::Anova(type = ""II"")"
+FCT-02,f:course_format:p,0.004680432770298816,4.68e-11,"car::Anova(type = ""II"")"
+FCT-02,eta:course_format,0.052097495633567546,5.21e-10,"car::Anova(type = ""II"")"
+FCT-02,eta:course_format:low,0.0049174703833977478,4.92e-09,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,eta:course_format:high,0.13118148516266137,1.31e-07,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,f:faculty × course_format,1.9274460104534885,1.93e-08,"car::Anova(type = ""II"")"
+FCT-02,f:faculty × course_format:p,0.14910636956415277,1.49e-09,"car::Anova(type = ""II"")"
+FCT-02,eta:faculty × course_format,0.025055375037299071,2.51e-10,"car::Anova(type = ""II"")"
+FCT-02,eta:faculty × course_format:low,0,1e-10,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,eta:faculty × course_format:high,0.082590885288237631,8.26e-08,"lambda / (lambda + n), lambda by inversion of pf"
+FCT-02,mean:0:on site,59.828571428571323,5.98e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:0:on site:low,56.469604217282992,5.65e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:0:on site:high,63.187538639859653,6.32e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:0:online,57.388888888888786,5.74e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:0:online:low,52.705032895349476,5.27e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:0:online:high,62.072744882428097,6.21e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:on site,63.349999999999888,6.33e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:on site:low,58.906504048455346,5.89e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:on site:high,67.793495951544429,6.78e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:online,61.064516129032107,6.11e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:online:low,57.495414292851535,5.75e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:1:online:high,64.633617965212679,6.46e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:on site,61.679999999999893,6.17e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:on site:low,57.705616397840409,5.77e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:on site:high,65.654383602159371,6.57e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:online,52.51851851851842,5.25e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:online:low,48.694166114235735,4.87e-07,"emmeans, weights = ""equal"""
+FCT-02,mean:2:online:high,56.342870922801104,5.63e-07,"emmeans, weights = ""equal"""
+FCT-02,pair:0:on site:online,2.4396825396825337,2.44e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:0:on site:online:low,-3.3240981375053371,3.32e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:0:on site:online:high,8.2034632168704036,8.2e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:0:on site:online:p,0.40428413635266036,4.04e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:0:on site:online:p_unadjusted,0.40428413635266036,4.04e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:0:on site:online:p_adjusted,0.40428413635266036,4.04e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online,2.2854838709677816,2.29e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online:low,-3.4139147103230778,3.41e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online:high,7.984882452258641,7.98e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online:p,0.42940987488458304,4.29e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online:p_unadjusted,0.42940987488458304,4.29e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:1:on site:online:p_adjusted,0.42940987488458304,4.29e-09,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online,9.1614814814814736,9.16e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online:low,3.6459220058473907,3.65e-08,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online:high,14.677040957115556,1.47e-07,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online:p,0.001282115816017804,1.28e-11,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online:p_unadjusted,0.001282115816017804,1.28e-11,"pairs(emmeans), p.adjust"
+FCT-02,pair:2:on site:online:p_adjusted,0.001282115816017804,1.28e-11,"pairs(emmeans), p.adjust"
+FCT-02,levene,1.3490994724953045,1.35e-08,car::leveneTest
+FCT-02,levene:p,0.24687566213646381,2.47e-09,car::leveneTest

@@ -9,7 +9,7 @@ from __future__ import annotations
 import flet as ft
 
 from interpretation_wizard import (
-    AnalysisEvidence, interpretation_summary,
+    AnalysisEvidence, evidence_table, interpretation_summary,
 )
 from interpretation_i18n import translate_assumption, translate_method
 from statistical_guide import method_guide_items
@@ -215,17 +215,14 @@ class InterpretationWizardView:
             controls.append(ft.Text(labels["estimate"], weight="bold", size=12))
             if not item.has_structured_values:
                 controls.append(ft.Text(labels["not_structured"], color="#9A4D25"))
+            heads, rows = evidence_table(item.rows, "Statistic")
             table = ft.DataTable(
-                columns=[
-                    ft.DataColumn(label=ft.Text(title)) for title in
-                    ("Statistic", "Estimate", "95% CI", "p")
-                ],
+                columns=[ft.DataColumn(label=ft.Text(title)) for title in heads],
                 rows=[
                     ft.DataRow(cells=[
-                        ft.DataCell(ft.Text(text, selectable=True))
-                        for text in (row.parameter, row.estimate, row.ci, row.p)
+                        ft.DataCell(ft.Text(text, selectable=True)) for text in row
                     ])
-                    for row in item.rows
+                    for row in rows
                 ],
             )
             controls.append(ft.Row(controls=[table], scroll=ft.ScrollMode.AUTO))

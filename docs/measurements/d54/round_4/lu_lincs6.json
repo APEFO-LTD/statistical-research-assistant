@@ -1,0 +1,32 @@
+{
+ "document": "lu_lincs6",
+ "about": "University of Latvia, Language for International Communication: guidelines for articles",
+ "language": "en",
+ "pages": 5,
+ "url": "https://conferences.lu.lv/event/393/attachments/371/956/LINCS6_Article-submission_Guidelines_ENG_FINAL.pdf",
+ "sha256": "567bbc73b186482d237d6bf9c57f51fc9fca8c1ab7bc5d5037addaffab3bb293",
+ "rules": [
+  {"page": 1, "kind": "length_signs", "value": [20000, 35000], "strength": ["required"], "relation": "between", "works": "any", "limits": "including"},
+  {"page": 2, "kind": "margin_left", "value": 30, "strength": ["required"]},
+  {"page": 2, "kind": "margin_right", "value": 20, "strength": ["required"]},
+  {"page": 2, "kind": "margin_top", "value": 20, "strength": ["required"]},
+  {"page": 2, "kind": "margin_bottom", "value": 20, "strength": ["required"]},
+  {"page": 2, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text"},
+  {"page": 2, "kind": "line_spacing", "value": 1, "strength": ["required"], "place": "text"},
+  {"page": 2, "kind": "length_words", "value": 200, "strength": ["required", "recommended"], "relation": "at_most", "place": "abstract"},
+  {"page": 2, "kind": "font_size", "value": 12, "strength": ["required"], "place": "headings"},
+  {"page": 2, "kind": "headings", "strength": ["required"], "maybe": true},
+  {"page": 2, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
+  {"page": 2, "kind": "alignment", "value": "justify", "strength": ["required"]},
+  {"page": 2, "kind": "first_line", "value": 10, "strength": ["required"], "limits": "except"},
+  {"page": 2, "kind": "font_size", "value": 11, "strength": ["required"], "place": "captions"},
+  {"page": 2, "kind": "table_title", "value": "above", "strength": ["required"], "pages": [2, 3]},
+  {"page": 2, "kind": "figure_title", "value": "below", "strength": ["required"], "pages": [2, 3]},
+  {"page": 3, "kind": "font_size", "value": 11, "strength": ["required"], "place": "tables"},
+  {"page": 3, "kind": "font_size", "value": 11, "strength": ["required"], "place": "references"},
+  {"page": 4, "kind": "ai_use", "value": "disclose", "strength": ["required"]}
+ ],
+ "judged": [
+  {"page": 2, "kind": "alignment", "place": "text", "value": "left", "verdict": "wrong", "why": "the text of the abstract"}
+ ]
+}

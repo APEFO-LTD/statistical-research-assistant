@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from decimals import cell, p_text
+from figure_numbers import alone, savefig
 from variable_rules import looks_like_identifier
 
 
@@ -152,19 +154,20 @@ def format_explore_report(result: ExploreResult) -> str:
         )
     if result.shapiro_w is not None:
         lines.append(
-            f"Shapiro–Wilk W = {result.shapiro_w:.3f}, "
-            f"p = {result.shapiro_p:.3f}"
+            f"Shapiro–Wilk W = {cell(result.shapiro_w)}, "
+            f"{p_text(result.shapiro_p)}"
         )
     if result.levene_w is not None:
         lines.append(
             f"Median-centered Levene (Brown–Forsythe) = "
-            f"{result.levene_w:.3f}, p = {result.levene_p:.3f}"
+            f"{cell(result.levene_w)}, {p_text(result.levene_p)}"
         )
     lines.append("")
     lines.extend(result.warnings)
     return "\n".join(lines)
 
 
+@alone
 def make_explore_chart(result: ExploreResult) -> bytes:
     """Two-panel chart: group boxplots + normal Q–Q of pooled residuals."""
     fig, (box_ax, qq_ax) = plt.subplots(1, 2, figsize=(11.4, 5.2))
@@ -179,6 +182,7 @@ def make_explore_chart(result: ExploreResult) -> bytes:
             box_ax.scatter(x, values, alpha=0.55, s=18)
         box_ax.set_title("Boxplot and individual observations")
         box_ax.set_ylabel(result.variable)
+        box_ax.set_xlabel(result.group or "")
         box_ax.tick_params(axis="x", labelrotation=20)
 
         residuals = np.concatenate([
@@ -204,7 +208,7 @@ def make_explore_chart(result: ExploreResult) -> bytes:
         )
         fig.tight_layout(rect=(0.02, 0.11, 0.98, 0.86))
         buff = BytesIO()
-        fig.savefig(buff, format="png", dpi=115)
+        savefig(fig, buff, format="png", dpi=115)
         return buff.getvalue()
     finally:
         plt.close(fig)

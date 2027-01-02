@@ -1,0 +1,7 @@
+{
+ "comment": "Known weaknesses of parts of the program that a release may have, each with the reason (tools/known_weaknesses.py). An entry goes when the part is repaired.",
+ "accepted": [
+  {"id": "CVE-2026-137940", "part": "pillow", "seen": "2026-12-31",
+   "reason": "Division by zero in ImageMath, not repaired in any release yet. The program never uses ImageMath; tests/test_release_preparation.py keeps it so."}
+ ]
+}

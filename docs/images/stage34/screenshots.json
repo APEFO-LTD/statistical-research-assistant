@@ -1,0 +1,145 @@
+[
+ {
+  "name": "results_detail",
+  "scenario": "results",
+  "size": [
+   1440,
+   2600
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "reports",
+  "scenario": "reports",
+  "size": [
+   1440,
+   900
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "home_projects",
+  "scenario": "projects",
+  "size": [
+   1440,
+   1500
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "home_projects_lv_125",
+  "scenario": "projects",
+  "size": [
+   1280,
+   1600
+  ],
+  "scale": 1.25,
+  "language": "lv",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "home_projects_ru_dark",
+  "scenario": "projects",
+  "size": [
+   1100,
+   1600
+  ],
+  "scale": 1,
+  "language": "ru",
+  "theme": "dark",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "results_stale",
+  "scenario": "results-stale",
+  "size": [
+   1440,
+   1500
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "results_wide",
+  "scenario": "results",
+  "size": [
+   1920,
+   1100
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "analyze_guided_fold",
+  "scenario": "guided",
+  "size": [
+   1440,
+   900
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "import_zoom",
+  "scenario": "import-zoom",
+  "size": [
+   1600,
+   1100
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "settings_profile",
+  "scenario": "settings-profile",
+  "size": [
+   1440,
+   2600
+  ],
+  "scale": 1,
+  "language": "en",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ },
+ {
+  "name": "settings_profile_ru",
+  "scenario": "settings-profile",
+  "size": [
+   1280,
+   2600
+  ],
+  "scale": 1.25,
+  "language": "ru",
+  "theme": "light",
+  "ok": true,
+  "problems": []
+ }
+]

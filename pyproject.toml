@@ -1,0 +1,54 @@
+# Flet desktop build settings only.
+#
+# Python dependencies intentionally stay in requirements.txt: this file has no
+# [project].dependencies, so `flet build` keeps installing requirements.txt.
+
+# Shown in the executable's file properties (the build template's default
+# was the placeholder "Your Company"). The research data folder does not
+# depend on these names (app_paths.py). `company` stays as it is (SAI Phase
+# 2): Flutter keeps its own per-user files under the company and product
+# names. `copyright` is the notice of LICENSE.
+[tool.flet]
+company = "Statistical Research Assistant"
+copyright = "Copyright (c) 2026 APEFO LTD"
+
+# Files of the repository that the running application never reads
+# (issue #23; checked with a source search), the CI diagnostics folders that
+# exist while a build runs, and the lock inputs and build-tool lock (Stage
+# 36.8; `flet build` reads requirements.txt itself). `examples/` stays: the
+# sample datasets are opened from the interface.
+[tool.flet.app]
+exclude = ["tests", "tools", "docs", "review", "validation", "packaging", "release-notes", "README.md",
+           "ROADMAP.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "diagnostics", "experiments", "requirements.in", "requirements-dev.in",
+           "requirements-dev.txt"]
+
+# Extra files removed from the installed packages, on top of serious_python's
+# defaults (C/C++ sources and headers, .pyi/.pxd/.pyx, .a, .pdb, __pycache__).
+# Globs are relative to site-packages; a matching folder is removed whole.
+# - `tests` / `test`: package test suites, never imported at runtime; the
+#   `testing` modules libraries do import (numpy.testing, pandas._testing,
+#   xarray.testing, sklearn.utils._testing) have other names and stay.
+# - `.lib` / `.pxi`: import libraries and Cython includes, build-time only.
+# - Pillow's AVIF codec: the application never reads or writes AVIF images.
+# `tools/prune_packages.py` applies the same list to a Python environment so
+# the full test suite can prove nothing at runtime needs these files.
+[tool.flet.cleanup]
+package_files = ["**/tests", "**/test", "**.lib", "**.pxi", "PIL/_avif.*"]
+
+# Native boot screen shown by the Flutter shell while the embedded Python
+# interpreter starts (before app.py can draw its own startup screen). Flet's
+# default boot screen has no spinner or text and follows the OS theme, which
+# looked like an empty black window on dark-mode Windows PCs.
+[tool.flet.boot_screen]
+name = "flet"
+
+# The SAI palette (Phase 2), the same as the startup screen (app.py).
+[tool.flet.boot_screen.flet]
+theme_mode = "light"
+bgcolor_light = "#F6F7F9"
+spinner_size = 34
+spinner_color_light = "#163A5F"
+text_color_light = "#415570"
+startup_message = "Starting SAYVIQ — Statistical analysis and research workspace…"
+prepare_message = "Preparing SAYVIQ for first use…"
+fade_out_duration = 150

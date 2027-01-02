@@ -1,0 +1,443 @@
+case,quantity,reference,within,how
+CHI-01,n,160,1.6e-06,chisq.test(correct = FALSE)
+CHI-01,chi2,8.1244510012489997,8.12e-08,chisq.test(correct = FALSE)
+CHI-01,df,2,2e-08,chisq.test(correct = FALSE)
+CHI-01,p,0.017210674096790866,1.72e-10,chisq.test(correct = FALSE)
+CHI-01,V,0.22533934134501737,2.25e-09,chisq.test(correct = FALSE)
+CHI-01,V:low,0.036351600985713751,3.64e-08,inversion of pchisq in its non-centrality
+CHI-01,V:high,0.36941895618153142,3.69e-07,inversion of pchisq in its non-centrality
+CHI-01,count:Business:on site,36,3.6e-07,table; expected counts of chisq.test
+CHI-01,expected:Business:on site,27.675000000000001,2.77e-07,table; expected counts of chisq.test
+CHI-01,count:Business:online,18,1.8e-07,table; expected counts of chisq.test
+CHI-01,expected:Business:online,26.324999999999999,2.63e-07,table; expected counts of chisq.test
+CHI-01,count:Engineering:on site,21,2.1e-07,table; expected counts of chisq.test
+CHI-01,expected:Engineering:on site,26.649999999999999,2.67e-07,table; expected counts of chisq.test
+CHI-01,count:Engineering:online,31,3.1e-07,table; expected counts of chisq.test
+CHI-01,expected:Engineering:online,25.350000000000001,2.54e-07,table; expected counts of chisq.test
+CHI-01,count:Social sciences:on site,25,2.5e-07,table; expected counts of chisq.test
+CHI-01,expected:Social sciences:on site,27.675000000000001,2.77e-07,table; expected counts of chisq.test
+CHI-01,count:Social sciences:online,29,2.9e-07,table; expected counts of chisq.test
+CHI-01,expected:Social sciences:online,26.324999999999999,2.63e-07,table; expected counts of chisq.test
+CHI-02,n,40,4e-07,chisq.test(correct = FALSE)
+CHI-02,chi2,8.9113337642749411,8.91e-08,chisq.test(correct = FALSE)
+CHI-02,df,6,6e-08,chisq.test(correct = FALSE)
+CHI-02,p,0.17862634746871586,1.79e-09,chisq.test(correct = FALSE)
+CHI-02,V,0.33375390942045424,3.34e-09,chisq.test(correct = FALSE)
+CHI-02,V:low,0,1e-10,inversion of pchisq in its non-centrality
+CHI-02,V:high,0.47350540042614447,4.74e-07,inversion of pchisq in its non-centrality
+CHI-02,count:east:early,1,1e-08,table; expected counts of chisq.test
+CHI-02,expected:east:early,2.1000000000000001,2.1e-08,table; expected counts of chisq.test
+CHI-02,count:east:late,3,3e-08,table; expected counts of chisq.test
+CHI-02,expected:east:late,1.8,1.8e-08,table; expected counts of chisq.test
+CHI-02,count:east:middle,2,2e-08,table; expected counts of chisq.test
+CHI-02,expected:east:middle,2.1000000000000001,2.1e-08,table; expected counts of chisq.test
+CHI-02,count:north:early,9,9e-08,table; expected counts of chisq.test
+CHI-02,expected:north:early,5.9500000000000002,5.95e-08,table; expected counts of chisq.test
+CHI-02,count:north:late,3,3e-08,table; expected counts of chisq.test
+CHI-02,expected:north:late,5.0999999999999996,5.1e-08,table; expected counts of chisq.test
+CHI-02,count:north:middle,5,5e-08,table; expected counts of chisq.test
+CHI-02,expected:north:middle,5.9500000000000002,5.95e-08,table; expected counts of chisq.test
+CHI-02,count:south:early,4,4e-08,table; expected counts of chisq.test
+CHI-02,expected:south:early,4.5499999999999998,4.55e-08,table; expected counts of chisq.test
+CHI-02,count:south:late,3,3e-08,table; expected counts of chisq.test
+CHI-02,expected:south:late,3.8999999999999999,3.9e-08,table; expected counts of chisq.test
+CHI-02,count:south:middle,6,6e-08,table; expected counts of chisq.test
+CHI-02,expected:south:middle,4.5499999999999998,4.55e-08,table; expected counts of chisq.test
+CHI-02,count:west:early,0,1e-10,table; expected counts of chisq.test
+CHI-02,expected:west:early,1.3999999999999999,1.4e-08,table; expected counts of chisq.test
+CHI-02,count:west:late,3,3e-08,table; expected counts of chisq.test
+CHI-02,expected:west:late,1.2,1.2e-08,table; expected counts of chisq.test
+CHI-02,count:west:middle,1,1e-08,table; expected counts of chisq.test
+CHI-02,expected:west:middle,1.3999999999999999,1.4e-08,table; expected counts of chisq.test
+CHI-03,n,40,4e-07,chisq.test(correct = FALSE)
+CHI-03,chi2,5.7142857142857144,5.71e-08,chisq.test(correct = FALSE)
+CHI-03,df,1,1e-08,chisq.test(correct = FALSE)
+CHI-03,p,0.016827409482756819,1.68e-10,chisq.test(correct = FALSE)
+CHI-03,V,0.3779644730092272,3.78e-09,chisq.test(correct = FALSE)
+CHI-03,V:low,0.060117930385989844,6.01e-08,inversion of pchisq in its non-centrality
+CHI-03,V:high,0.68786198914021268,6.88e-07,inversion of pchisq in its non-centrality
+CHI-03,count:A:no,20,2e-07,table; expected counts of chisq.test
+CHI-03,expected:A:no,17.5,1.75e-07,table; expected counts of chisq.test
+CHI-03,count:A:yes,0,1e-10,table; expected counts of chisq.test
+CHI-03,expected:A:yes,2.5,2.5e-08,table; expected counts of chisq.test
+CHI-03,count:B:no,15,1.5e-07,table; expected counts of chisq.test
+CHI-03,expected:B:no,17.5,1.75e-07,table; expected counts of chisq.test
+CHI-03,count:B:yes,5,5e-08,table; expected counts of chisq.test
+CHI-03,expected:B:yes,2.5,2.5e-08,table; expected counts of chisq.test
+CHI-03,fisher:p,0.047124047124047129,4.71e-10,fisher.test
+TWO-01,n,114,1.14e-06,prop.test(correct = FALSE)$conf.int
+TWO-01,share:0,72.58064516129032,7.26e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,share:0:low,60.407460358011036,6.04e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,share:0:high,82.118936385797952,8.21e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,share:1,92.307692307692307,9.23e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,share:1:low,81.826437615704677,8.18e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,share:1:high,96.968065481506997,9.7e-07,prop.test(correct = FALSE)$conf.int
+TWO-01,smallest,9.5789473684210531,9.58e-08,prop.test(correct = FALSE)$conf.int
+TWO-01,difference,-19.727047146401986,1.97e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-01,difference:low,-32.761827787977872,3.28e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-01,difference:high,-5.5553958875743046,5.56e-08,Newcombe's method 10 from the two intervals of Wilson
+TWO-01,ratio,0.78629032258064513,7.86e-07,inversion of Koopman's score test
+TWO-01,ratio:low,0.64759145824690167,6.48e-07,inversion of Koopman's score test
+TWO-01,ratio:high,0.92975110341592004,9.3e-07,inversion of Koopman's score test
+TWO-01,odds_ratio,0.22058823529411764,2.21e-07,inversion of the score test of Miettinen and Nurminen
+TWO-01,odds_ratio:low,0.072193478937698424,7.22e-08,inversion of the score test of Miettinen and Nurminen
+TWO-01,odds_ratio:high,0.68108571792278549,6.81e-07,inversion of the score test of Miettinen and Nurminen
+TWO-01,difference:p,0.0076292384979308788,7.63e-11,fisher.test
+TWO-02,n,40,4e-07,prop.test(correct = FALSE)$conf.int
+TWO-02,share:0,0,1e-10,prop.test(correct = FALSE)$conf.int
+TWO-02,share:0:low,0,1e-10,prop.test(correct = FALSE)$conf.int
+TWO-02,share:0:high,16.11251580528193,1.61e-07,prop.test(correct = FALSE)$conf.int
+TWO-02,share:1,25,2.5e-07,prop.test(correct = FALSE)$conf.int
+TWO-02,share:1:low,11.186170140766569,1.12e-07,prop.test(correct = FALSE)$conf.int
+TWO-02,share:1:high,46.870087761874395,4.69e-07,prop.test(correct = FALSE)$conf.int
+TWO-02,smallest,2.5,2.5e-08,prop.test(correct = FALSE)$conf.int
+TWO-02,difference,-25,2.5e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-02,difference:low,-46.870087761874395,4.69e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-02,difference:high,-3.7765445566630418,3.78e-08,Newcombe's method 10 from the two intervals of Wilson
+TWO-02,ratio,0,1e-10,inversion of Koopman's score test
+TWO-02,ratio:low,0,1e-10,inversion of Koopman's score test
+TWO-02,ratio:high,0.68827002731743214,6.88e-07,inversion of Koopman's score test
+TWO-02,odds_ratio,0,1e-10,inversion of the score test of Miettinen and Nurminen
+TWO-02,odds_ratio:low,0,1e-10,inversion of the score test of Miettinen and Nurminen
+TWO-02,odds_ratio:high,0.65724266954421118,6.57e-07,inversion of the score test of Miettinen and Nurminen
+TWO-02,difference:p,0.047124047124047094,4.71e-10,fisher.test
+TWO-03,n,114,1.14e-06,prop.test(correct = FALSE)$conf.int
+TWO-03,share:0,72.58064516129032,7.26e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,share:0:low,60.407460358011036,6.04e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,share:0:high,82.118936385797952,8.21e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,share:1,92.307692307692307,9.23e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,share:1:low,81.826437615704677,8.18e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,share:1:high,96.968065481506997,9.7e-07,prop.test(correct = FALSE)$conf.int
+TWO-03,smallest,9.5789473684210531,9.58e-08,prop.test(correct = FALSE)$conf.int
+TWO-03,difference,-19.727047146401986,1.97e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-03,difference:low,-32.761827787977872,3.28e-07,Newcombe's method 10 from the two intervals of Wilson
+TWO-03,difference:high,-5.5553958875743046,5.56e-08,Newcombe's method 10 from the two intervals of Wilson
+TWO-03,ratio,0.78629032258064513,7.86e-07,inversion of Koopman's score test
+TWO-03,ratio:low,0.64759145824690167,6.48e-07,inversion of Koopman's score test
+TWO-03,ratio:high,0.92975110341592004,9.3e-07,inversion of Koopman's score test
+TWO-03,odds_ratio,0.22058823529411764,2.21e-07,inversion of the score test of Miettinen and Nurminen
+TWO-03,odds_ratio:low,0.072193478937698424,7.22e-08,inversion of the score test of Miettinen and Nurminen
+TWO-03,odds_ratio:high,0.68108571792278549,6.81e-07,inversion of the score test of Miettinen and Nurminen
+TWO-03,z,-2.7062063147582691,2.71e-08,prop.test(correct = FALSE)
+TWO-03,z:p,0.0034028374834935227,3.4e-11,prop.test(correct = FALSE)
+PRP-01,n,114,1.14e-06,prop.test(correct = FALSE)$conf.int
+PRP-01,count,93,9.3e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,share,81.578947368421055,8.16e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,share:low,73.475071398428923,7.35e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,share:high,87.623968549433712,8.76e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,reference,75,7.5e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,difference,6.5789473684210549,6.58e-08,prop.test(correct = FALSE)$conf.int
+PRP-01,difference:low,-1.5249286015710766,1.52e-08,prop.test(correct = FALSE)$conf.int
+PRP-01,difference:high,12.623968549433712,1.26e-07,prop.test(correct = FALSE)$conf.int
+PRP-01,share_exact,81.578947368421055,8.16e-07,binom.test
+PRP-01,share_exact:low,73.230465955046441,7.32e-07,binom.test
+PRP-01,share_exact:high,88.220364506368327,8.82e-07,binom.test
+PRP-01,difference:p,0.12915372731951263,1.29e-09,binom.test
+PRP-02,n,40,4e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,count,40,4e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,share,100,1e-06,prop.test(correct = FALSE)$conf.int
+PRP-02,share:low,91.237839880271338,9.12e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,share:high,100,1e-06,prop.test(correct = FALSE)$conf.int
+PRP-02,reference,90,9e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,difference,10,1e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,difference:low,1.2378398802713377,1.24e-08,prop.test(correct = FALSE)$conf.int
+PRP-02,difference:high,10,1e-07,prop.test(correct = FALSE)$conf.int
+PRP-02,share_exact,100,1e-06,binom.test
+PRP-02,share_exact:low,91.190269712119772,9.12e-07,binom.test
+PRP-02,share_exact:high,100,1e-06,binom.test
+PRP-02,difference:p,0.030276188355879093,3.03e-10,binom.test
+GOF-01,n,120,1.2e-06,chisq.test(p = )
+GOF-01,chi2,7.8000000000000007,7.8e-08,chisq.test(p = )
+GOF-01,df,2,2e-08,chisq.test(p = )
+GOF-01,w,0.25495097567963926,2.55e-09,chisq.test(p = )
+GOF-01,chi2:p,0.020241911445804381,2.02e-10,chisq.test(p = )
+GOF-01,w:low,0.031265148969446613,3.13e-08,inversion of pchisq in its non-centrality
+GOF-01,w:high,0.42110700475801921,4.21e-07,inversion of pchisq in its non-centrality
+GOF-01,share:Business,45,4.5e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Business:low,36.391735083874615,3.64e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Business:high,53.918456580312423,5.39e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Engineering,30,3e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Engineering:low,22.525624224274569,2.25e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Engineering:high,38.715142432473577,3.87e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Social sciences,25,2.5e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Social sciences:low,18.109821656809569,1.81e-07,prop.test(correct = FALSE)$conf.int
+GOF-01,share:Social sciences:high,33.441136664125615,3.34e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,n,40,4e-07,chisq.test(p = )
+GOF-02,chi2,4.1333333333333337,4.13e-08,chisq.test(p = )
+GOF-02,df,2,2e-08,chisq.test(p = )
+GOF-02,w,0.32145502536643183,3.21e-09,chisq.test(p = )
+GOF-02,chi2:p,0.12964870351296487,0.0141,"chisq.test(simulate.p.value = TRUE, B = 100,000)"
+GOF-02,w:low,0,1e-10,inversion of pchisq in its non-centrality
+GOF-02,w:high,0.60272487890013227,6.03e-07,inversion of pchisq in its non-centrality
+GOF-02,share:early,35,3.5e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:early:low,22.13452887317629,2.21e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:early:high,50.494119162742301,5.05e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:late,30,3e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:late:low,18.074845229746529,1.81e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:late:high,45.430018818144937,4.54e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:middle,35,3.5e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:middle:low,22.13452887317629,2.21e-07,prop.test(correct = FALSE)$conf.int
+GOF-02,share:middle:high,50.494119162742301,5.05e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,n,118,1.18e-06,prop.test(correct = FALSE)$conf.int
+MCN-01,before,40.677966101694921,4.07e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,before:low,32.244480291963505,3.22e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,before:high,49.699268401676221,4.97e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,after,65.254237288135599,6.53e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,after:low,56.304780299843252,5.63e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,after:high,73.241812746928119,7.32e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,gained,37,3.7e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,lost,8,8e-08,prop.test(correct = FALSE)$conf.int
+MCN-01,unchanged,73,7.3e-07,prop.test(correct = FALSE)$conf.int
+MCN-01,change,24.576271186440678,2.46e-07,Newcombe's method 10 for pairs
+MCN-01,change:low,13.916350580528835,1.39e-07,Newcombe's method 10 for pairs
+MCN-01,change:high,34.323409469466803,3.43e-07,Newcombe's method 10 for pairs
+MCN-01,odds_ratio,4.625,4.63e-08,limits of binom.test as odds
+MCN-01,odds_ratio:low,2.119791475049257,2.12e-08,limits of binom.test as odds
+MCN-01,odds_ratio:high,11.497194776979327,1.15e-07,limits of binom.test as odds
+MCN-01,change:p,1.5374090196473922e-05,1.54e-13,binom.test
+MCN-02,n,118,1.18e-06,prop.test(correct = FALSE)$conf.int
+MCN-02,before,40.677966101694921,4.07e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,before:low,32.244480291963505,3.22e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,before:high,49.699268401676221,4.97e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,after,65.254237288135599,6.53e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,after:low,56.304780299843252,5.63e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,after:high,73.241812746928119,7.32e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,gained,37,3.7e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,lost,8,8e-08,prop.test(correct = FALSE)$conf.int
+MCN-02,unchanged,73,7.3e-07,prop.test(correct = FALSE)$conf.int
+MCN-02,change,24.576271186440678,2.46e-07,Newcombe's method 10 for pairs
+MCN-02,change:low,13.916350580528835,1.39e-07,Newcombe's method 10 for pairs
+MCN-02,change:high,34.323409469466803,3.43e-07,Newcombe's method 10 for pairs
+MCN-02,odds_ratio,4.625,4.63e-08,limits of binom.test as odds
+MCN-02,odds_ratio:low,2.119791475049257,2.12e-08,limits of binom.test as odds
+MCN-02,odds_ratio:high,11.497194776979327,1.15e-07,limits of binom.test as odds
+MCN-02,chi2,18.68888888888889,1.87e-07,mcnemar.test
+MCN-02,change:p,1.5387654351137037e-05,1.54e-13,mcnemar.test
+MCN-03,n,118,1.18e-06,prop.test(correct = FALSE)$conf.int
+MCN-03,before,40.677966101694921,4.07e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,before:low,32.244480291963505,3.22e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,before:high,49.699268401676221,4.97e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,after,65.254237288135599,6.53e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,after:low,56.304780299843252,5.63e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,after:high,73.241812746928119,7.32e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,gained,37,3.7e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,lost,8,8e-08,prop.test(correct = FALSE)$conf.int
+MCN-03,unchanged,73,7.3e-07,prop.test(correct = FALSE)$conf.int
+MCN-03,change,24.576271186440678,2.46e-07,Newcombe's method 10 for pairs
+MCN-03,change:low,13.916350580528835,1.39e-07,Newcombe's method 10 for pairs
+MCN-03,change:high,34.323409469466803,3.43e-07,Newcombe's method 10 for pairs
+MCN-03,odds_ratio,4.625,4.63e-08,limits of binom.test as odds
+MCN-03,odds_ratio:low,2.119791475049257,2.12e-08,limits of binom.test as odds
+MCN-03,odds_ratio:high,11.497194776979327,1.15e-07,limits of binom.test as odds
+MCN-03,chi2,17.422222222222221,1.74e-07,mcnemar.test
+MCN-03,change:p,2.993062222303389e-05,2.99e-13,mcnemar.test
+MCN-04,n,40,4e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,before,25,2.5e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,before:low,14.187118639096308,1.42e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,before:high,40.193961420768026,4.02e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,after,40,4e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,after:low,26.348325684291929,2.63e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,after:high,55.404106339653801,5.54e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,gained,6,6e-08,prop.test(correct = FALSE)$conf.int
+MCN-04,lost,0,1e-10,prop.test(correct = FALSE)$conf.int
+MCN-04,unchanged,34,3.4e-07,prop.test(correct = FALSE)$conf.int
+MCN-04,change,15.000000000000002,1.5e-07,Newcombe's method 10 for pairs
+MCN-04,change:low,2.8209493880098262,2.82e-08,Newcombe's method 10 for pairs
+MCN-04,change:high,26.759216479814963,2.68e-07,Newcombe's method 10 for pairs
+MCN-04,change:p,0.015625,1.56e-10,binom.test less half of the chance of the observed counts
+MRE-01,respondents,133,1.33e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses,328,3.28e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,mean,2.4661654135338344,2.47e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,rows,140,1.4e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,no_answer,7,7e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,answered,133,1.33e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,nothing_selected,3,3e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,selecting,130,1.3e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,nothing,2.2556390977443606,2.26e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,nothing:low,0.77004228198211866,7.7e-09,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,nothing:high,6.4218269844728422,6.42e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_1,51.127819548872175,5.11e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_1:low,42.720830717379769,4.27e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_1:high,59.471487331444116,5.95e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,n:sources_1,68,6.8e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses:sources_1,20.73170731707317,2.07e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_2,52.631578947368418,5.26e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_2:low,44.191589405355586,4.42e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_2:high,60.923819375233499,6.09e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,n:sources_2,70,7e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses:sources_2,21.341463414634145,2.13e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_3,30.82706766917293,3.08e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_3:low,23.609583013414838,2.36e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_3:high,39.121010156578876,3.91e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,n:sources_3,41,4.1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses:sources_3,12.5,1.25e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_4,63.157894736842103,6.32e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_4:low,54.697965898505394,5.47e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_4:high,70.879078004440075,7.09e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,n:sources_4,84,8.4e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses:sources_4,25.609756097560975,2.56e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_5,48.872180451127818,4.89e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_5:low,40.528512668555869,4.05e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,respondents:sources_5:high,57.279169282620209,5.73e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,n:sources_5,65,6.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-01,responses:sources_5,19.817073170731707,1.98e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents,133,1.33e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses,328,3.28e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,mean,2.4661654135338344,2.47e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,rows,140,1.4e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,no_answer,7,7e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,answered,133,1.33e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,nothing_selected,3,3e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,selecting,130,1.3e-06,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,nothing,2.2556390977443606,2.26e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,nothing:low,0.77004228198211866,7.7e-09,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,nothing:high,6.4218269844728422,6.42e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_1,51.127819548872175,5.11e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_1:low,42.720830717379769,4.27e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_1:high,59.471487331444116,5.95e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,n:sources_1,68,6.8e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses:sources_1,20.73170731707317,2.07e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_2,52.631578947368418,5.26e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_2:low,44.191589405355586,4.42e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_2:high,60.923819375233499,6.09e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,n:sources_2,70,7e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses:sources_2,21.341463414634145,2.13e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_3,30.82706766917293,3.08e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_3:low,23.609583013414838,2.36e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_3:high,39.121010156578876,3.91e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,n:sources_3,41,4.1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses:sources_3,12.5,1.25e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_4,63.157894736842103,6.32e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_4:low,54.697965898505394,5.47e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_4:high,70.879078004440075,7.09e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,n:sources_4,84,8.4e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses:sources_4,25.609756097560975,2.56e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_5,48.872180451127818,4.89e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_5:low,40.528512668555869,4.05e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,respondents:sources_5:high,57.279169282620209,5.73e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,n:sources_5,65,6.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,responses:sources_5,19.817073170731707,1.98e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0,35,3.5e-07,counts
+MRE-02,by:0:sources_1,20,2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_1:low,10.042446473798629,1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_1:high,35.891613065665616,3.59e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_1:n,7,7e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_2,45.714285714285715,4.57e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_2:low,30.466019288407221,3.05e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_2:high,61.810274931516254,6.18e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_2:n,16,1.6e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_3,20,2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_3:low,10.042446473798629,1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_3:high,35.891613065665616,3.59e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_3:n,7,7e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_4,68.571428571428569,6.86e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_4:low,52.020236387930815,5.2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_4:high,81.449155325734182,8.14e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_4:n,24,2.4e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_5,68.571428571428569,6.86e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_5:low,52.020236387930815,5.2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_5:high,81.449155325734182,8.14e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:sources_5:n,24,2.4e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:nothing,2.8571428571428572,2.86e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:nothing:low,0.50614918554442012,5.06e-09,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:nothing:high,14.533087233613672,1.45e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:0:nothing:n,1,1e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1,32,3.2e-07,counts
+MRE-02,by:1:sources_1,53.125,5.31e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_1:low,36.449517118974647,3.64e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_1:high,69.13061289193115,6.91e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_1:n,17,1.7e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_2,31.25,3.13e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_2:low,17.952541633609737,1.8e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_2:high,48.566678300955409,4.86e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_2:n,10,1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_3,15.625,1.56e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_3:low,6.8644202825057121,6.86e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_3:high,31.75414959753039,3.18e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_3:n,5,5e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_4,78.125,7.81e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_4:low,61.245006350756469,6.12e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_4:high,88.976163747395816,8.9e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_4:n,25,2.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_5,37.5,3.75e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_5:low,22.933887309454214,2.29e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_5:high,54.745592646922546,5.47e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:sources_5:n,12,1.2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:nothing,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:nothing:low,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:nothing:high,10.717919825507058,1.07e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:1:nothing:n,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2,46,4.6e-07,counts
+MRE-02,by:2:sources_1,65.217391304347828,6.52e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_1:low,50.770058842062774,5.08e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_1:high,77.319006629245663,7.73e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_1:n,30,3e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_2,67.391304347826093,6.74e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_2:low,52.967732419322424,5.3e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_2:high,79.134056690744345,7.91e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_2:n,31,3.1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_3,41.304347826086953,4.13e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_3:low,28.288603224812768,2.83e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_3:high,55.660502220153852,5.57e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_3:n,19,1.9e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_4,54.347826086956516,5.43e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_4:low,40.180181059801271,4.02e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_4:high,67.84526621771542,6.78e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_4:n,25,2.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_5,47.826086956521742,4.78e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_5:low,34.124689434045685,3.41e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_5:high,61.862586927195963,6.19e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:sources_5:n,22,2.2e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:nothing,4.3478260869565215,4.35e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:nothing:low,1.2005445598556617,1.2e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:nothing:high,14.532259026219066,1.45e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:2:nothing:n,2,2e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3,20,2e-07,counts
+MRE-02,by:3:sources_1,70,7e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_1:low,48.102718164647662,4.81e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_1:high,85.452275513239556,8.55e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_1:n,14,1.4e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_2,65,6.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_2:low,43.285427668523639,4.33e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_2:high,81.880817589891791,8.19e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_2:n,13,1.3e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_3,50,5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_3:low,29.929800819821239,2.99e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_3:high,70.070199180178776,7.01e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_3:n,10,1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_4,50,5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_4:low,29.929800819821239,2.99e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_4:high,70.070199180178776,7.01e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_4:n,10,1e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_5,35,3.5e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_5:low,18.119182410108206,1.81e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_5:high,56.714572331476361,5.67e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:sources_5:n,7,7e-08,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:nothing,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:nothing:low,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:nothing:high,16.11251580528193,1.61e-07,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,by:3:nothing:n,0,1e-10,counts; prop.test(correct = FALSE)$conf.int
+MRE-02,compare:sources_1,0.38902656187841567,3.89e-09,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_1:p,0.00015964982304127979,1.6e-12,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_1:p_unadjusted,0.00015964982304127979,1.6e-12,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_2,0.29769274449872191,2.98e-09,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_2:p,0.0081511437186516135,8.15e-11,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_2:p_unadjusted,0.0081511437186516135,8.15e-11,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_3,0.29029326578556724,2.9e-09,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_3:p,0.010653029178901634,1.07e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_3:p_unadjusted,0.010653029178901634,1.07e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_4,0.22181854368924611,2.22e-09,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_4:p,0.087940948643346048,8.79e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_4:p_unadjusted,0.087940948643346048,8.79e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_5,0.25505802034802211,2.55e-09,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_5:p,0.034290020198834835,3.43e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_5:p_unadjusted,0.034290020198834835,3.43e-10,chisq.test of each answer by group; the value is Cramer's V
+MRE-02,compare:sources_1:p_adjusted,0.0007982491152063989,7.98e-12,p.adjust
+MRE-02,compare:sources_2:p_adjusted,0.032604574874606454,3.26e-10,p.adjust
+MRE-02,compare:sources_3:p_adjusted,0.032604574874606454,3.26e-10,p.adjust
+MRE-02,compare:sources_4:p_adjusted,0.087940948643346048,8.79e-10,p.adjust
+MRE-02,compare:sources_5:p_adjusted,0.06858004039766967,6.86e-10,p.adjust
+MRE-02,whole,58.319286534978005,5.83e-06,"sum of the chi-squares, corrected by the eigenvalues of its quadratic form"
+MRE-02,whole_corrected,62.5321273455761,6.25e-06,"sum of the chi-squares, corrected by the eigenvalues of its quadratic form"
+MRE-02,whole_df,16.083562847104972,1.61e-06,"sum of the chi-squares, corrected by the eigenvalues of its quadratic form"
+MRE-02,whole_corrected:p,2.0718299514097931e-07,2.07e-14,"sum of the chi-squares, corrected by the eigenvalues of its quadratic form"

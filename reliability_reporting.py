@@ -35,6 +35,11 @@ def apa_coefficient(value: float, decimals: int = 2) -> str:
     return text
 
 
+def bounds(analysis) -> tuple[float, float]:
+    """The confidence interval of alpha, exact if the result has it."""
+    return getattr(analysis, "interval", None) or (analysis.ci_low, analysis.ci_high)
+
+
 def interpret_alpha(value: float) -> str:
     """Return a tentative description, not a validity judgment."""
     if not math.isfinite(value):
@@ -57,8 +62,7 @@ def interpret_alpha(value: float) -> str:
 def apa_reliability_report(analysis) -> str:
     """Copyable reporting text, followed by item-deletion diagnostics."""
     alpha = apa_coefficient(analysis.alpha)
-    low = apa_coefficient(analysis.ci_low)
-    high = apa_coefficient(analysis.ci_high)
+    low, high = map(apa_coefficient, bounds(analysis))
     k = len(analysis.items)
 
     lines = [

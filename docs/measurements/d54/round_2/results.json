@@ -1,0 +1,1414 @@
+{
+ "round": 2,
+ "reader": 2,
+ "reader_sha256": "be07458323b1221a26db5a9044e5b9f481dfd32160beca2365410f6229422b8a",
+ "collections": {
+  "invented": {
+   "total": {
+    "listed": 148,
+    "found": 115,
+    "wrong_value": 5,
+    "wrong_scope": 0,
+    "missed": 28,
+    "wrong_strength": 3,
+    "lost_limits": 6,
+    "wrong_place": 0,
+    "repeat": 0,
+    "right_not_listed": 0,
+    "false": 3,
+    "right_optional": 5,
+    "words_only": 1,
+    "share_found": 0.777,
+    "share_right": 0.938
+   },
+   "documents": [
+    {
+     "document": "en_office",
+     "language": "en",
+     "pages": 4,
+     "seconds": 0.1,
+     "numbers": {
+      "listed": 20,
+      "found": 13,
+      "wrong_value": 3,
+      "wrong_scope": 0,
+      "missed": 4,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 1,
+      "right_optional": 3,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 6,
+       "unsupported": 1,
+       "check": 5,
+       "always": 1
+      },
+      "wrong": {
+       "setting": 3,
+       "check": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "page_size",
+       "value": "letter",
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "margin_left",
+       "value": 38.1,
+       "outcome": "wrong_value",
+       "proposed": {
+        "page": 2,
+        "kind": "margin_left",
+        "place": "whole",
+        "relation": "is",
+        "value": 25.4
+       }
+      },
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "between",
+       "value": [
+        10,
+        12
+       ],
+       "outcome": "wrong_value",
+       "proposed": {
+        "page": 2,
+        "kind": "font_size",
+        "place": "text",
+        "relation": "is",
+        "value": 12
+       }
+      },
+      {
+       "page": 2,
+       "kind": "first_line",
+       "value": 12.7,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "page_number",
+       "value": "bottom_center",
+       "outcome": "wrong_value",
+       "proposed": {
+        "page": 2,
+        "kind": "page_number",
+        "place": "whole",
+        "relation": "is"
+       }
+      },
+      {
+       "page": 3,
+       "kind": "figure_colours",
+       "value": "colour",
+       "outcome": "missed"
+      },
+      {
+       "page": 4,
+       "kind": "plagiarism",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 10
+      }
+     ],
+     "right_not_listed": []
+    },
+    {
+     "document": "en_checklist",
+     "language": "en",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 13,
+      "found": 6,
+      "wrong_value": 1,
+      "wrong_scope": 0,
+      "missed": 6,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 4,
+       "always": 1,
+       "setting": 1
+      },
+      "wrong": {
+       "always": 1
+      }
+     },
+     "not_found": [
+      {
+       "kind": "minimum_sample",
+       "place": "group",
+       "relation": "at_least",
+       "value": 20,
+       "outcome": "missed"
+      },
+      {
+       "kind": "descriptives",
+       "outcome": "missed"
+      },
+      {
+       "kind": "p_decimals",
+       "relation": "between",
+       "value": [
+        2,
+        3
+       ],
+       "outcome": "wrong_value",
+       "proposed": {
+        "kind": "p_decimals",
+        "place": "whole",
+        "relation": "is",
+        "value": 3
+       }
+      },
+      {
+       "kind": "confidence_interval",
+       "outcome": "missed"
+      },
+      {
+       "kind": "effect_size",
+       "outcome": "missed"
+      },
+      {
+       "kind": "reliability",
+       "outcome": "missed"
+      },
+      {
+       "kind": "software",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "en_review",
+     "language": "en",
+     "pages": 1,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 13,
+      "found": 11,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 2,
+      "wrong_strength": 0,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 2,
+       "unsupported": 2,
+       "setting": 7
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 1,
+       "kind": "minimum_sources",
+       "relation": "at_least",
+       "value": 15,
+       "outcome": "missed"
+      },
+      {
+       "page": 1,
+       "kind": "ai_use",
+       "value": "forbidden",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 1,
+       "kind": "length_words",
+       "works": "any",
+       "relation": "between",
+       "value": [
+        3000,
+        4000
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "en_typed",
+     "language": "en",
+     "pages": 2,
+     "seconds": 1.0,
+     "numbers": {
+      "listed": 10,
+      "found": 8,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 2,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "always": 1,
+       "setting": 6,
+       "check": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "table_title",
+       "value": "above",
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "figure_title",
+       "value": "below",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "en_orders",
+     "language": "en",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 4,
+      "found": 4,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 0,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 1,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 4
+      },
+      "wrong": {
+       "check": 1
+      }
+     },
+     "not_found": [],
+     "faults": [],
+     "false": [
+      {
+       "kind": "ai_use",
+       "place": "whole",
+       "relation": "is"
+      }
+     ],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_college",
+     "language": "lv",
+     "pages": 3,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 21,
+      "found": 20,
+      "wrong_value": 1,
+      "wrong_scope": 0,
+      "missed": 0,
+      "wrong_strength": 3,
+      "lost_limits": 3,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "always": 2,
+       "setting": 10,
+       "check": 6,
+       "unsupported": 2
+      },
+      "wrong": {
+       "check": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "table_split",
+       "value": "may_continue",
+       "outcome": "wrong_value",
+       "proposed": {
+        "page": 2,
+        "kind": "table_split",
+        "place": "tables",
+        "relation": "is",
+        "value": "whole"
+       }
+      }
+     ],
+     "faults": [
+      {
+       "page": 2,
+       "kind": "margin_right",
+       "value": 15,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "uncertain"
+      },
+      {
+       "page": 2,
+       "kind": "margin_top",
+       "value": 25,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "uncertain"
+      },
+      {
+       "page": 2,
+       "kind": "margin_bottom",
+       "value": 25,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "uncertain"
+      },
+      {
+       "page": 3,
+       "kind": "length",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        20,
+        30
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 3,
+       "kind": "length",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        40,
+        60
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 3,
+       "kind": "minimum_sources",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "at_least",
+       "value": 35,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_numbers",
+     "language": "lv",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 10,
+      "found": 7,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 3,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 1,
+      "right_optional": 1,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 7
+      },
+      "wrong": {
+       "unsupported": 1
+      }
+     },
+     "not_found": [
+      {
+       "kind": "decimal_mark",
+       "value": "comma",
+       "outcome": "missed"
+      },
+      {
+       "kind": "p_notation",
+       "value": "exact",
+       "outcome": "missed"
+      },
+      {
+       "kind": "software",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [
+      {
+       "kind": "decimals",
+       "place": "whole",
+       "relation": "at_most",
+       "value": 1
+      }
+     ],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_general",
+     "language": "lv",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 10,
+      "found": 10,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 0,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "always": 1,
+       "setting": 8,
+       "check": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "lv_programme",
+     "language": "lv",
+     "pages": 2,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 6,
+      "found": 5,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 1,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 3,
+       "check": 2
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "line_spacing",
+       "place": "text",
+       "value": 1,
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "ru_final",
+     "language": "ru",
+     "pages": 3,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 21,
+      "found": 16,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 5,
+      "wrong_strength": 0,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 1,
+      "words_only": 1
+     },
+     "support": {
+      "found": {
+       "always": 3,
+       "setting": 9,
+       "check": 4
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "text",
+       "value": 14,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "font_size",
+       "place": "footnotes",
+       "value": 10,
+       "outcome": "missed"
+      },
+      {
+       "page": 2,
+       "kind": "page_number",
+       "value": "bottom_center",
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "citation_style",
+       "value": [
+        "GOST"
+       ],
+       "outcome": "missed"
+      },
+      {
+       "page": 3,
+       "kind": "plagiarism",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 3,
+       "kind": "minimum_sources",
+       "relation": "at_least",
+       "value": 50,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "ru_report",
+     "language": "ru",
+     "pages": 0,
+     "seconds": 0.0,
+     "numbers": {
+      "listed": 11,
+      "found": 7,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 4,
+      "wrong_strength": 0,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "check": 4,
+       "always": 2,
+       "setting": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "kind": "informed_consent",
+       "outcome": "missed"
+      },
+      {
+       "kind": "personal_data",
+       "outcome": "missed"
+      },
+      {
+       "kind": "ai_use",
+       "value": "disclose",
+       "outcome": "missed"
+      },
+      {
+       "kind": "figure_colours",
+       "value": "black_and_white",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "kind": "minimum_sample",
+       "place": "group",
+       "relation": "at_least",
+       "value": 20,
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [],
+     "right_not_listed": []
+    },
+    {
+     "document": "ru_typed",
+     "language": "ru",
+     "pages": 2,
+     "seconds": 0.6,
+     "numbers": {
+      "listed": 9,
+      "found": 8,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 1,
+      "wrong_strength": 0,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 0,
+      "right_optional": 0,
+      "words_only": 0
+     },
+     "support": {
+      "found": {
+       "setting": 7,
+       "check": 1
+      },
+      "wrong": {}
+     },
+     "not_found": [
+      {
+       "page": 2,
+       "kind": "font",
+       "place": "text",
+       "value": [
+        "Arial"
+       ],
+       "outcome": "missed"
+      }
+     ],
+     "faults": [],
+     "false": [],
+     "right_not_listed": []
+    }
+   ]
+  },
+  "real": {
+   "total": {
+    "listed": 78,
+    "found": 60,
+    "wrong_value": 0,
+    "wrong_scope": 2,
+    "missed": 16,
+    "wrong_strength": 4,
+    "lost_limits": 7,
+    "wrong_place": 0,
+    "repeat": 0,
+    "right_not_listed": 1,
+    "false": 12,
+    "right_optional": 10,
+    "words_only": 15,
+    "share_found": 0.769,
+    "share_right": 0.835
+   },
+   "documents": [
+    {
+     "document": "du_econ_2023",
+     "language": "lv",
+     "pages": 31,
+     "seconds": 1.5,
+     "numbers": {
+      "listed": 27,
+      "found": 21,
+      "wrong_value": 0,
+      "wrong_scope": 2,
+      "missed": 4,
+      "wrong_strength": 0,
+      "lost_limits": 1,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 7,
+      "right_optional": 4,
+      "words_only": 6
+     },
+     "support": {
+      "found": {
+       "check": 9,
+       "always": 2,
+       "setting": 8,
+       "unsupported": 2
+      },
+      "wrong": {
+       "check": 6,
+       "setting": 1,
+       "unsupported": 2
+      }
+     },
+     "not_found": [
+      {
+       "page": 5,
+       "kind": "parts",
+       "outcome": "missed"
+      },
+      {
+       "page": 5,
+       "kind": "length",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        25,
+        30
+       ],
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 5,
+        "kind": "length",
+        "place": "whole",
+        "relation": "between",
+        "value": [
+         25,
+         30
+        ]
+       }
+      },
+      {
+       "page": 5,
+       "kind": "length_signs",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        45000,
+        54000
+       ],
+       "outcome": "wrong_scope",
+       "proposed": {
+        "page": 5,
+        "kind": "length_signs",
+        "place": "whole",
+        "relation": "between",
+        "value": [
+         45000,
+         54000
+        ]
+       }
+      },
+      {
+       "page": 7,
+       "kind": "minimum_sources",
+       "works": [
+        "course"
+       ],
+       "relation": "at_least",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 7,
+       "kind": "minimum_sources",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "at_least",
+       "value": 50,
+       "outcome": "missed"
+      },
+      {
+       "page": 10,
+       "kind": "table_split",
+       "value": "whole",
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 7,
+       "kind": "minimum_sources",
+       "works": "any",
+       "relation": "between",
+       "value": [
+        2,
+        3
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      }
+     ],
+     "false": [
+      {
+       "page": 7,
+       "kind": "length",
+       "place": "whole",
+       "works": [
+        "bachelor",
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        25,
+        30
+       ]
+      },
+      {
+       "page": 7,
+       "kind": "length",
+       "place": "whole",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        60,
+        80
+       ]
+      },
+      {
+       "page": 7,
+       "kind": "length",
+       "place": "whole",
+       "works": [
+        "bachelor",
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        70,
+        100
+       ]
+      },
+      {
+       "page": 13,
+       "kind": "page_number",
+       "place": "whole",
+       "relation": "is"
+      },
+      {
+       "page": 24,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 14
+      },
+      {
+       "page": 24,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 16
+      },
+      {
+       "page": 24,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 18
+      }
+     ],
+     "right_not_listed": []
+    },
+    {
+     "document": "lu_hzf_2025",
+     "language": "lv",
+     "pages": 24,
+     "seconds": 0.8,
+     "numbers": {
+      "listed": 20,
+      "found": 14,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 6,
+      "wrong_strength": 3,
+      "lost_limits": 0,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 1,
+      "false": 2,
+      "right_optional": 4,
+      "words_only": 3
+     },
+     "support": {
+      "found": {
+       "check": 8,
+       "setting": 3,
+       "unsupported": 2,
+       "always": 1
+      },
+      "wrong": {
+       "always": 1,
+       "check": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 7,
+       "kind": "parts",
+       "outcome": "missed"
+      },
+      {
+       "page": 13,
+       "kind": "margin_left",
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 13,
+       "kind": "margin_right",
+       "value": 20,
+       "outcome": "missed"
+      },
+      {
+       "page": 13,
+       "kind": "margin_top",
+       "value": 20,
+       "outcome": "missed"
+      },
+      {
+       "page": 13,
+       "kind": "margin_bottom",
+       "value": 20,
+       "outcome": "missed"
+      },
+      {
+       "page": 13,
+       "kind": "first_line",
+       "value": 10,
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 13,
+       "kind": "line_spacing",
+       "place": "text",
+       "value": 1.5,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "optional"
+      },
+      {
+       "page": 13,
+       "kind": "font_size",
+       "place": "text",
+       "value": 12,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "optional"
+      },
+      {
+       "page": 13,
+       "kind": "font_size",
+       "place": "footnotes",
+       "value": 10,
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "optional"
+      }
+     ],
+     "false": [
+      {
+       "page": 6,
+       "kind": "software",
+       "place": "whole",
+       "relation": "is"
+      },
+      {
+       "page": 14,
+       "kind": "font_size",
+       "place": "tables",
+       "relation": "is",
+       "value": 11
+      }
+     ],
+     "right_not_listed": [
+      {
+       "page": 13,
+       "kind": "font_size",
+       "place": "headings",
+       "relation": "is",
+       "value": 14
+      }
+     ]
+    },
+    {
+     "document": "rsu_jf",
+     "language": "lv",
+     "pages": 53,
+     "seconds": 1.9,
+     "numbers": {
+      "listed": 31,
+      "found": 25,
+      "wrong_value": 0,
+      "wrong_scope": 0,
+      "missed": 6,
+      "wrong_strength": 1,
+      "lost_limits": 6,
+      "wrong_place": 0,
+      "repeat": 0,
+      "right_not_listed": 0,
+      "false": 3,
+      "right_optional": 2,
+      "words_only": 6
+     },
+     "support": {
+      "found": {
+       "check": 12,
+       "always": 2,
+       "setting": 9,
+       "unsupported": 2
+      },
+      "wrong": {
+       "setting": 2,
+       "unsupported": 1
+      }
+     },
+     "not_found": [
+      {
+       "page": 4,
+       "kind": "length_signs",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        70000,
+        85000
+       ],
+       "outcome": "missed"
+      },
+      {
+       "page": 4,
+       "kind": "minimum_sources",
+       "works": [
+        "course"
+       ],
+       "relation": [
+        "is",
+        "at_least"
+       ],
+       "value": 30,
+       "outcome": "missed"
+      },
+      {
+       "page": 5,
+       "kind": "length_signs",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        140000,
+        170000
+       ],
+       "outcome": "missed"
+      },
+      {
+       "page": 5,
+       "kind": "length_signs",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        196000,
+        224000
+       ],
+       "outcome": "missed"
+      },
+      {
+       "page": 10,
+       "kind": "personal_data",
+       "outcome": "missed"
+      },
+      {
+       "page": 12,
+       "kind": "length_signs",
+       "place": "abstract",
+       "relation": "at_most",
+       "value": 850,
+       "outcome": "missed"
+      }
+     ],
+     "faults": [
+      {
+       "page": 4,
+       "kind": "length",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        25,
+        30
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 4,
+       "kind": "length_words",
+       "works": [
+        "course"
+       ],
+       "relation": "between",
+       "value": [
+        9000,
+        11500
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 5,
+       "kind": "length",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        50,
+        60
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 5,
+       "kind": "length_words",
+       "works": [
+        "bachelor"
+       ],
+       "relation": "between",
+       "value": [
+        18000,
+        21000
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 5,
+       "kind": "length",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        70,
+        80
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 5,
+       "kind": "length_words",
+       "works": [
+        "master"
+       ],
+       "relation": "between",
+       "value": [
+        25000,
+        29000
+       ],
+       "faults": [
+        "lost_limits"
+       ],
+       "proposed_strength": "required"
+      },
+      {
+       "page": 10,
+       "kind": "plagiarism",
+       "faults": [
+        "wrong_strength"
+       ],
+       "proposed_strength": "conditional"
+      }
+     ],
+     "false": [
+      {
+       "page": 20,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 10
+      },
+      {
+       "page": 20,
+       "kind": "line_spacing",
+       "place": "text",
+       "relation": "is",
+       "value": 1
+      },
+      {
+       "page": 23,
+       "kind": "font_size",
+       "place": "text",
+       "relation": "is",
+       "value": 24
+      }
+     ],
+     "right_not_listed": []
+    }
+   ]
+  }
+ },
+ "contradictions": [
+  {
+   "name": "a school and one of its programmes",
+   "expected": [
+    "font/text",
+    "line_spacing/text"
+   ],
+   "found": [
+    "font/text"
+   ],
+   "missed": [
+    "line_spacing/text"
+   ],
+   "false": [],
+   "reached_a_report_undecided": 0
+  },
+  {
+   "name": "a university and an old page",
+   "expected": [
+    "font/text",
+    "font_size/text",
+    "margin_left/whole",
+    "margin_right/whole",
+    "page_number/whole"
+   ],
+   "found": [
+    "margin_left/whole",
+    "margin_right/whole"
+   ],
+   "missed": [
+    "font/text",
+    "font_size/text",
+    "page_number/whole"
+   ],
+   "false": [],
+   "reached_a_report_undecided": 0
+  }
+ ]
+}

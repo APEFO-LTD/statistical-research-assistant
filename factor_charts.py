@@ -8,7 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from decimals import cell
+from figure_numbers import alone, ink_on, savefig
 
+
+@alone
 def make_factor_chart(result) -> bytes:
     oblique = result.factor_correlations is not None
     columns = 3 if oblique else 2
@@ -50,6 +54,7 @@ def make_factor_chart(result) -> bytes:
             ],
         )
         heat.set_yticks(range(k), labels=result.items)
+        heat.set(xlabel="Component" if result.method == "pca" else "Factor", ylabel="Item")
         heat.set_title(
             "PCA loadings" if result.method == "pca"
             else f"Principal-axis EFA loadings ({result.rotation})"
@@ -58,15 +63,15 @@ def make_factor_chart(result) -> bytes:
             for j in range(result.n_components):
                 value = float(result.loadings[i, j])
                 heat.text(
-                    j, i, f"{value:+.2f}",
+                    j, i, cell(value, 2, "+"),
                     ha="center", va="center", fontsize=8,
-                    color="white" if abs(value) > .55 else "#1d2430",
+                    color=ink_on(im.to_rgba(value)),
                 )
         fig.colorbar(im, ax=heat, shrink=.78, label="Loading")
         if oblique:
             corr_ax = axes[2]
             factor_corr = result.factor_correlations
-            corr_ax.imshow(
+            phi = corr_ax.imshow(
                 factor_corr, cmap="coolwarm", vmin=-1, vmax=1,
                 aspect="equal",
             )
@@ -82,9 +87,9 @@ def make_factor_chart(result) -> bytes:
                 for j in range(result.n_components):
                     v = factor_corr[i, j]
                     corr_ax.text(
-                        j, i, f"{v:+.2f}",
+                        j, i, cell(v, 2, "+"),
                         ha="center", va="center", fontsize=9,
-                        color="white" if abs(v) > .55 else "#1d2430",
+                        color=ink_on(phi.to_rgba(v)),
                     )
         fig.text(.055, .985, "Figure 14", weight="bold", va="top", fontsize=11)
         fig.text(
@@ -98,8 +103,8 @@ def make_factor_chart(result) -> bytes:
             "Shown loadings reflect the user-selected model; factors are not "
             "automatically retained. PCA is NOT common factor analysis. "
             "Correlations are Pearson, not polychoric. "
-            + ("For oblimin, loadings are PATTERN coefficients; the right "
-               "panel shows correlations between extracted factors. "
+            + ("For oblimin, loadings are PATTERN coefficients; the last "
+               "plot shows correlations between extracted factors. "
                if oblique else "")
         )
         fig.text(
@@ -108,7 +113,7 @@ def make_factor_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(.02, .12, .995, .88))
         out = BytesIO()
-        fig.savefig(out, format="png", dpi=120)
+        savefig(fig, out, format="png", dpi=120)
         return out.getvalue()
     finally:
         plt.close(fig)

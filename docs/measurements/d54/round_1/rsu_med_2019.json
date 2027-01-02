@@ -1,0 +1,42 @@
+{
+ "document": "rsu_med_2019",
+ "about": "Rīga Stradiņš University, Faculty of Communication: rules for final theses and course papers, 2019",
+ "language": "lv",
+ "pages": 29,
+ "url": "https://sp.rsu.lv/sites/default/files/documents/Metodiskie%20noraadiijumi%20ND_KD%202019_2020.pdf",
+ "sha256": "f1c877c5c84a94b8efde8a479d706614b7a4dec2e62690b3718d74769da4a90b",
+ "rules": [
+  {"page": 5, "kind": "parts", "strength": ["required"]},
+  {"page": 8, "kind": "length_words", "relation": "at_least", "value": 4500, "strength": ["required"], "works": "any"},
+  {"page": 8, "kind": "length_words", "relation": "at_most", "value": 6000, "strength": ["required"], "works": "any"},
+  {"page": 8, "kind": "length_words", "works": ["course"], "relation": "at_least", "value": 6500, "strength": ["required"]},
+  {"page": 8, "kind": "length_words", "works": ["course"], "relation": "at_most", "value": 7500, "strength": ["required"]},
+  {"page": 9, "kind": "citation_style", "value": ["Chicago"], "strength": ["recommended"]},
+  {"page": 15, "kind": "plagiarism", "strength": ["required"]},
+  {"page": 17, "kind": "page_size", "value": "a4", "strength": ["required"]},
+  {"page": 17, "kind": "margin_left", "relation": "is", "value": 30, "strength": ["required"]},
+  {"page": 17, "kind": "margin_right", "relation": "is", "value": 20, "strength": ["required"]},
+  {"page": 17, "kind": "margin_top", "relation": "is", "value": 20, "strength": ["required"]},
+  {"page": 17, "kind": "margin_bottom", "relation": "is", "value": 20, "strength": ["required"]},
+  {"page": 17, "kind": "font", "place": "text", "value": ["Times New Roman"], "strength": ["required"]},
+  {"page": 17, "kind": "font_size", "place": "text", "relation": "is", "value": 12, "strength": ["required"]},
+  {"page": 17, "kind": "line_spacing", "place": "text", "relation": "is", "value": 1.5, "strength": ["required"]},
+  {"page": 17, "kind": "page_number", "value": "top_right", "strength": ["required"]},
+  {"page": 17, "kind": "headings", "strength": ["required"]},
+  {"page": 18, "kind": "numbering", "place": "tables", "value": "by_chapter", "strength": ["required"]},
+  {"page": 18, "kind": "table_title", "value": "above", "strength": ["required"]},
+  {"page": 19, "kind": "table_split", "value": "may_continue", "strength": ["required", "conditional"]},
+  {"page": 20, "kind": "numbering", "place": "figures", "value": "by_chapter", "strength": ["required"]},
+  {"page": 20, "kind": "figure_title", "value": "below", "strength": ["required"]},
+  {"page": 19, "kind": "references_in_text", "place": "tables", "strength": ["required", "recommended"], "maybe": true},
+  {"page": 20, "kind": "references_in_text", "place": "figures", "strength": ["required", "recommended"], "maybe": true},
+  {"page": 18, "kind": "references_in_text", "place": "tables", "strength": ["required", "recommended"], "maybe": true},
+  {"page": 28, "kind": "personal_data", "strength": ["required", "uncertain"], "maybe": true},
+  {"page": 4, "kind": "personal_data", "strength": ["required"], "maybe": true},
+  {"page": 28, "kind": "informed_consent", "strength": ["required", "conditional"], "maybe": true},
+  {"page": 5, "kind": "sample_size", "strength": ["required"], "maybe": true}
+ ],
+ "judged": [
+  {"page": 27, "kind": "page_number", "verdict": "right", "why": "no value; the sentence says which pages of the appendices get no number"}
+ ]
+}

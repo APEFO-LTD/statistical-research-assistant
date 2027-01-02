@@ -3,6 +3,7 @@
 import numpy as np
 
 from correlation_reporting import apa_p_value
+from decimals import cell, size
 
 
 def repeated_main(result) -> str:
@@ -10,7 +11,7 @@ def repeated_main(result) -> str:
         return (
             f"Friedman χ²({int(result.df1)}, N = {result.n_complete}) "
             f"= {result.statistic:.2f}, {apa_p_value(result.p_primary)}\n"
-            f"Kendall’s W = {result.effect_size:.3f} | "
+            f"Kendall’s W = {size(result.effect_size)} | "
             f"Occasions = {len(result.columns)}"
         )
     return (
@@ -19,7 +20,7 @@ def repeated_main(result) -> str:
         f"{apa_p_value(result.p_primary)} [Greenhouse–Geisser]\n"
         f"Uncorrected F({int(result.df1)}, {int(result.df2)}) "
         f"{apa_p_value(result.p_uncorrected)}; "
-        f"εGG = {result.epsilon_gg:.3f}, partial η² = {result.effect_size:.3f}"
+        f"εGG = {cell(result.epsilon_gg)}, partial η² = {size(result.effect_size)}"
     )
 
 
@@ -60,15 +61,15 @@ def format_repeated_report(result) -> str:
     ])
     if result.method == "friedman":
         lines.append(
-            "Pair | Median paired change | W | Raw p | Adjusted p | Rank-biserial r"
+            "Pair | Median paired change | W | Unadjusted p | Adjusted p | Rank-biserial r"
         )
     else:
         lines.append(
-            "Pair | Mean paired change | t | Raw p | Adjusted p | Cohen’s dz"
+            "Pair | Mean paired change | t | Unadjusted p | Adjusted p | Cohen’s dz"
         )
     for p in result.pairs:
         stat = f"{p.statistic:.2f}" if p.statistic is not None else "N/A"
-        effect = f"{p.effect_size:+.3f}" if p.effect_size is not None else "N/A"
+        effect = size(p.effect_size, sign="+") if p.effect_size is not None else "N/A"
         lines.append(
             f"{p.before} → {p.after} | {p.estimate:+.2f} | {stat} | "
             f"{apa_p_value(p.p_raw)} | {apa_p_value(p.p_holm)} | {effect}"

@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from effect_intervals import cramers_v as interval_of_v, with_interval
 from variable_rules import looks_like_identifier
 
 
@@ -27,6 +28,12 @@ class ChiSquareResult:
     fisher_p: float | None
     sparse: bool
     warnings: list[str]
+    # The 95 % interval of the effect size and what it assumes (docs D55); the
+    # sentence is one of the warnings too. None and a reason where it has none.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
+    effect_before: str = ""         # the sentence of earlier versions that it replaces
 
 
 def analyze_chi_square(
@@ -110,7 +117,7 @@ def analyze_chi_square(
                 "exact/resampling approach; never merge groups solely to obtain significance."
             )
 
-    return ChiSquareResult(
+    return with_interval(ChiSquareResult(
         variable_a=variable_a,
         variable_b=variable_b,
         row_labels=list(map(str, contingency.index)),
@@ -126,4 +133,4 @@ def analyze_chi_square(
         fisher_p=fisher,
         sparse=sparse,
         warnings=warnings,
-    )
+    ), interval_of_v(chi2, degrees, n, min(rows, columns)), "v", "v_none")

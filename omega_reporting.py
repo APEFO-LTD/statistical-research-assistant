@@ -1,5 +1,6 @@
 """Researcher-reviewed APA-style reporting for one-factor omega and items."""
 
+from decimals import cell
 from reliability_reporting import apa_coefficient
 
 
@@ -17,7 +18,7 @@ def format_omega_report(result, ci=None) -> str:
             f"First/second eigenvalues = {result.first_eigenvalue:.2f} / "
             f"{result.second_eigenvalue:.2f}; "
             "largest residual Pearson correlation magnitude = "
-            f"{result.largest_residual_corr:.3f}."
+            f"{cell(result.largest_residual_corr)}."
         ),
         "This does not test or confirm unidimensionality or validity.",
         (

@@ -1,0 +1,17 @@
+{
+ "document": "lu_rrss",
+ "about": "University of Latvia, Riga Readings in Social Sciences: instructions to authors",
+ "language": "en",
+ "pages": 1,
+ "url": "https://www.rrss.lu.lv/fileadmin/user_upload/lu_portal/projekti/rrss2017/Instructions_to_Authors_RRSS_01.pdf",
+ "sha256": "94eb75ef8ddaceb6dbb4dab3e2d83bfdefd6a7ca55bada762ebb41aa629a3e55",
+ "rules": [
+  {"page": 1, "kind": "length_signs", "value": 15000, "strength": ["required", "recommended"], "relation": "at_most", "works": "any", "limits": "without space"},
+  {"page": 1, "kind": "length_words", "value": 200, "strength": ["required", "recommended"], "relation": "at_most", "place": "abstract"},
+  {"page": 1, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text"},
+  {"page": 1, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
+  {"page": 1, "kind": "line_spacing", "value": 1.5, "strength": ["required"], "place": "text"},
+  {"page": 1, "kind": "citation_style", "value": ["APA"], "strength": ["required", "recommended"]}
+ ],
+ "judged": []
+}

@@ -1,0 +1,101 @@
+file,variable,level,meaning
+handbook_study.csv,faculty,nominal,Faculty (3 categories)
+handbook_study.csv,course_format,nominal,Format of the course: on site or online
+handbook_study.csv,works,nominal,Has a job: 0 no; 1 yes
+handbook_study.csv,passed_first_try,nominal,Passed at the first try: 0 no; 1 yes
+handbook_study.csv,age,scale,Age in years
+handbook_study.csv,sleep_hours,scale,Hours of sleep per night (3 missing)
+handbook_study.csv,study_hours,scale,Hours of study per week
+handbook_study.csv,stress_1 to stress_6,ordinal,Six items of one scale: 1 to 5; the fourth is worded the other way round and is not recoded in this file (3 answers missing in all)
+handbook_study.csv,engagement_1 to engagement_5,ordinal,Five items of one scale: 1 to 5 (2 answers missing in all)
+handbook_study.csv,exam_1,scale,Result of the first examination: 0 to 100
+handbook_study.csv,exam_2,scale,Result of the second examination: 0 to 100 (4 missing)
+sample_workshop.csv,programme,nominal,Study programme (3 categories)
+sample_workshop.csv,format,nominal,Format of the workshop: evening or weekend
+sample_workshop.csv,test_score,scale,Result of the test: 0 to 100 (4 missing)
+sample_workshop.csv,ready_before,nominal,Feels ready for the examination before the workshop: yes or no (1 missing)
+sample_workshop.csv,ready_after,nominal,The same after the workshop (1 missing)
+sample_workshop.csv,would_recommend,nominal,Would recommend the workshop: yes or no (6 missing)
+sample_students.csv,programme,nominal,Study programme (4 categories)
+sample_students.csv,sources_1 to sources_5,nominal,A source of literature was used: 0 no; 1 yes; empty when the question was not answered
+sample_students.csv,sources_6,nominal,The answer “None of these”: 0 no; 1 yes
+sample_factor.csv,wellbeing_q1 to wellbeing_q3,ordinal,Three items made from one factor: 1 to 5
+sample_factor.csv,workstress_q1 to workstress_q3,ordinal,Three items made from a second factor: 1 to 5
+sample_omega_bootstrap.csv,wellbeing_q1 to wellbeing_q4,ordinal,Four items of one scale: 1 to 5
+sample_repeated.csv,stress_before,scale,A score at the first of three times
+sample_repeated.csv,stress_mid,scale,The score at the second time
+sample_repeated.csv,stress_after,scale,The score at the third time (1 missing)
+sample_ancova.csv,group,nominal,Group (3 categories)
+sample_ancova.csv,age,scale,Age in years
+sample_ancova.csv,baseline_score,scale,Score before the treatment
+sample_ancova.csv,wellbeing,scale,Score after the treatment (1 missing)
+sample_ancova_interaction.csv,group,nominal,Group (3 categories)
+sample_ancova_interaction.csv,age,scale,Age in years
+sample_ancova_interaction.csv,wellbeing,scale,Score after the treatment: its slope on age differs between the groups
+sample_logistic.csv,sleep_hours,scale,Hours of sleep per night (1 missing)
+sample_logistic.csv,activity_hours,scale,Hours of activity per week (1 missing)
+sample_logistic.csv,wellbeing_improved,nominal,Outcome: 0 no; 1 yes
+small_ties.csv,group3,nominal,Groups of 2; 4 and 6 people
+small_ties.csv,group2,nominal,Groups of 5 and 7 people
+small_ties.csv,answer,ordinal,One answer: 1 to 5
+small_ties.csv,before,ordinal,A score before: 1 to 7
+small_ties.csv,after,ordinal,The same score after: three people did not change
+small_ties.csv,seconds,scale,A time in seconds; no two are equal
+small_ties.csv,week1 to week3,ordinal,The same answer in three weeks: 1 to 5
+counts.csv,arm,nominal,A or B; 20 people each
+counts.csv,healed,nominal,Nobody of arm A and 5 of arm B
+counts.csv,before,nominal,yes or no
+counts.csv,after,nominal,yes or no: 6 people changed to yes; nobody changed to no
+counts.csv,colour,nominal,Chosen colour
+counts.csv,always,nominal,Everybody said yes
+counts.csv,site,nominal,Four sites of 17; 13; 6 and 4 people
+counts.csv,stage,nominal,early; middle or late
+unequal.csv,group,nominal,small (8 people); middle (20) and large (60)
+unequal.csv,pair,nominal,The same without the middle group
+unequal.csv,y,scale,Drawn with an SD of 12; 4 and 1.5 in the three groups
+unequal.csv,skewed,scale,Log-normal
+unequal.csv,typed,scale,y with one value typed ten times too large (row 40)
+missing.csv,x,scale,Complete
+missing.csv,y,scale,Missing for the 25 people with the highest x
+missing.csv,z,scale,10 values missing at random
+missing.csv,nothing,scale,No value at all
+missing.csv,first_half,scale,Only the first 40 people
+missing.csv,second_half,scale,Only the last 40 people
+missing.csv,group,nominal,p or q (3 missing)
+separated.csv,hours,scale,Hours
+separated.csv,passed_by_hours,nominal,1 exactly when hours is above 10
+separated.csv,course,nominal,A; B or C
+separated.csv,passed,nominal,Outcome: 0 no; 1 yes; everybody of course C passed
+separated.csv,part,scale,A score
+separated.csv,other,scale,Another score: the sum of both decides about passed and neither does alone
+separated.csv,noise,scale,Normal noise
+collinear.csv,x,scale,A measurement
+collinear.csv,double,scale,2 x + 3 exactly
+collinear.csv,almost,scale,x with a change of up to three millionths
+collinear.csv,near,scale,x with an error of SD 0.25
+collinear.csv,free,scale,A predictor of its own
+collinear.csv,y,scale,Outcome
+units.csv,group,nominal,new or old
+units.csv,y,scale,A measurement
+units.csv,y_shifted,scale,y + 1000000000
+units.csv,y_tiny,scale,y / 1000000000
+units.csv,y_huge,scale,y x 1000000000000
+units.csv,x,scale,A second measurement
+units.csv,year,scale,A calendar year
+units.csv,passed,nominal,Outcome: 0 no; 1 yes
+paths.csv,x,scale,Predictor
+paths.csv,m1,scale,First mediator (its slope on x depends on w)
+paths.csv,m2,scale,Second mediator
+paths.csv,w,scale,Moderator
+paths.csv,female,scale,0 or 1
+paths.csv,y,scale,Outcome (its slope on m1 depends on w)
+clustered.csv,class,nominal,12 classes of 10 pupils
+clustered.csv,method,nominal,The method was given to whole classes
+clustered.csv,score,scale,Score
+constructed_mean.csv,even,scale,10000000.2 once; then 10000000.1 and 10000000.3 by turns (after Simon & Lesage 1989)
+constructed_groups.csv,group,nominal,Five groups of 20
+constructed_groups.csv,plain,scale,group / 10 plus or minus 0.1
+constructed_groups.csv,plus_million,scale,The same + 1000000
+constructed_groups.csv,plus_billion,scale,The same + 1000000000
+constructed_powers.csv,x1 to x5,scale,Powers of 0 to 34 (after Wampler 1970)
+constructed_powers.csv,y,scale,1 + x1 + x2 + x3 + x4 + x5

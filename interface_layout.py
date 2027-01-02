@@ -4,6 +4,8 @@ The interface is divided into fifteen screens. Calculation logic stays in app.py
 existing controls are reused, so switching screens preserves user selections.
 """
 
+from pathlib import Path
+
 import flet as ft
 from localization import LANGUAGES, tr
 from statistical_guide import GUIDE_LABELS, method_guide_items
@@ -125,9 +127,44 @@ def build_interface(
     )
     cornered.append(home_banner)
 
+    preview_entry = []
+    if a.get("open_workspace_preview"):
+        preview_entry = [ft.Container(
+            padding=ft.Padding.symmetric(horizontal=16, vertical=12),
+            bgcolor="#FFFFFF", border=ft.Border.all(1, "#DBE4F0"),
+            border_radius=corner_radius(),
+            content=ft.Row(
+                controls=[
+                    ft.Icon(ft.Icons.SCIENCE_OUTLINED, color="#2755A1"),
+                    ft.Column(
+                        controls=[
+                            localized_text("Research workspace",
+                                           size=15, weight="bold", color="#172A43"),
+                            localized_text(
+                                "The normal start of the program: projects, guided analysis, "
+                                "results, reports and questionnaires. Same engine, same data; "
+                                "this classic interface stays available, and Settings in the "
+                                "workspace choose which interface opens at start.",
+                                size=13, color="#415570"),
+                        ],
+                        spacing=3, expand=True,
+                    ),
+                    ft.Button(
+                        content=localized_text("Open the research workspace"),
+                        on_click=a["open_workspace_preview"],
+                        data="open-workspace-preview",
+                    ),
+                ],
+                spacing=14, vertical_alignment=ft.CrossAxisAlignment.CENTER,
+            ),
+            data="workspace-preview-entry",
+        )]
+        cornered.append(preview_entry[0])
+
     home_screen = ft.Column(
         controls=[
             home_banner,
+            *preview_entry,
             localized_text("What would you like to do?", size=20,
                     weight="bold", color="#172A43"),
             ft.ResponsiveRow(
@@ -1040,6 +1077,9 @@ def build_interface(
 
     if a.get("register_import_navigation"):
         a["register_import_navigation"](switch_screen)
+    if a.get("register_language_setter"):
+        # Stage 37 (#68): the workspace's language choice reaches these screens.
+        a["register_language_setter"](lambda code: change_language(code))
 
     for key, label in labels.items():
         buttons[key] = ft.Button(
@@ -1268,6 +1308,30 @@ def build_interface(
         menu_notice.visible = True
         page.update()
 
+    async def show_ocr_status(e=None):
+        """Settings/About: bundled OCR version, languages and integrity."""
+        import asyncio
+        from ocr_runtime import ocr_readiness
+
+        menu_notice_label.value = shell_label(language, "ocr_checking")
+        menu_notice.visible = True
+        page.update()
+        ready = await asyncio.to_thread(ocr_readiness, full_hash=True, use_cache=False)
+        menu_notice_label.value = shell_label(language, "ocr_note") + ready.summary()
+        page.update()
+
+    def show_data_folder(e=None):
+        """Settings → Your data…: the data folder and earlier versions' data (#44)."""
+        import data_ui
+
+        data_ui.show_data_folder(page, Path(__file__).resolve().parent, language)
+
+    def show_updates(e=None):
+        """Settings → Check for updates… / Help → About and updates… (#45)."""
+        import update_ui
+
+        update_ui.open_dialog(page, Path(__file__).resolve().parent, language)
+
     def navigate_and_open(section, registered_action):
         switch_screen(section)
         if registered_action in a:
@@ -1322,6 +1386,9 @@ def build_interface(
             group("settings", [
                 ("windows", lambda e: change_appearance("windows")),
                 ("macos", lambda e: change_appearance("macos")),
+                ("ocr_status", show_ocr_status),
+                ("data_folder", show_data_folder),
+                ("updates", show_updates),
             ]),
             group("ai", [
                 ("ai_status", lambda e: explain("ai_note")),
@@ -1330,6 +1397,8 @@ def build_interface(
             group("help", [
                 ("ai_status", lambda e: explain("ai_note")),
                 ("privacy", lambda e: explain("privacy_note")),
+                ("ocr_status", show_ocr_status),
+                ("about", show_updates),
             ]),
         ],
     )

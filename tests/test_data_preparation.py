@@ -105,13 +105,14 @@ class PreparationTests(unittest.TestCase):
                     completed.frame, [completed.step],
                     input_path, source_file=input_path
                 )
-            output = Path(folder) / "prepared.csv"
+            folder = Path(folder).resolve()                  # on a Mac /var is another name of /private/var
+            output = folder / "prepared.csv"
             csv, recipe = save_prepared_dataset(
                 completed.frame, [completed.step],
                 output, source_file=input_path,
             )
             self.assertEqual(csv, output)
-            self.assertEqual(recipe, Path(folder) / "prepared_steps.json")
+            self.assertEqual(recipe, folder / "prepared_steps.json")
             self.assertIn("q1_clean", csv.read_text(encoding="utf-8-sig"))
             self.assertEqual(
                 json.loads(recipe.read_text(encoding="utf-8"))["steps"][0]["type"],

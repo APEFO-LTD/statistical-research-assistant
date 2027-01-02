@@ -8,9 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import alone, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_omega_chart(result, ci=None) -> bytes:
     labels = [q.name for q in result.diagnostics]
     corrected = np.array(
@@ -44,6 +46,7 @@ def make_omega_chart(result, ci=None) -> bytes:
                     va="center", ha=ha, fontsize=8.2,
                 )
         first.set_yticks(y, labels=labels)
+        first.set_ylabel("Item")
         first.invert_yaxis()
         fig.text(.055, .98, "Figure 13", weight="bold", va="top", fontsize=11)
         fig.text(
@@ -70,7 +73,7 @@ def make_omega_chart(result, ci=None) -> bytes:
         )
         fig.tight_layout(rect=(.01, .105, .99, .865))
         buffer = BytesIO()
-        fig.savefig(buffer, format="png", dpi=125)
+        savefig(fig, buffer, format="png", dpi=125)
         return buffer.getvalue()
     finally:
         plt.close(fig)

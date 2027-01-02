@@ -17,7 +17,11 @@ from statsmodels.tools.sm_exceptions import (
     ConvergenceWarning, PerfectSeparationError, PerfectSeparationWarning
 )
 
+from logistic_model import separated
+from model_design import refusal
 from variable_rules import looks_like_identifier
+
+FURTHEST = 22.0         # a log-odds beyond it (3.6 billion to one) has no counterpart in data
 
 
 @dataclass
@@ -29,9 +33,10 @@ class LogisticCoefficient:
     p: float
     ci_low: float
     ci_high: float
-    odds_ratio: float
-    or_low: float
-    or_high: float
+    # None where no reader could use them: the odds of a constant for the year 0.
+    odds_ratio: float | None
+    or_low: float | None
+    or_high: float | None
 
 
 @dataclass
@@ -120,18 +125,23 @@ def binary_logistic_regression(
             "Categorical/dummy-coded predictors are not supported yet."
         )
     matrix = np.column_stack((np.ones(n), values))
-    if np.linalg.matrix_rank(matrix) != p + 1:
-        raise ValueError("Predictors are perfectly collinear. Remove redundant variables.")
+    refused = refusal(matrix, ["Intercept", *predictors])
+    if refused:
+        raise ValueError(refused)
 
-    # This obvious one-variable separation check avoids an unstable MLE.
-    if p == 1:
-        zero = values[y == 0, 0]
-        one = values[y == 1, 0]
-        if one.min() > zero.max() or zero.min() > one.max():
-            raise ValueError(
-                "Perfect separation: a predictor completely distinguishes the "
-                "outcome classes. Standard logistic MLE is not reliable."
-            )
+    # Separated outcomes have no finite estimate. Whether they are is a linear
+    # programme (docs D55C), not a guess from the size of the coefficients.
+    kind, places = separated(matrix, y == 1)
+    if kind:
+        splitting = [predictors[j - 1] for j in places if j] or list(predictors)
+        raise ValueError(
+            ("Perfect separation: a predictor completely distinguishes the outcome classes"
+             if kind == "complete" and len(splitting) == 1 else
+             "Perfect separation: predictors together completely distinguish the outcome classes"
+             if kind == "complete" else
+             "Quasi-complete separation: predictors split people with the event from those without it")
+            + f" ({', '.join(splitting)}). Standard logistic MLE is not reliable."
+        )
 
     with warnings.catch_warnings(record=True) as captured:
         warnings.simplefilter("always")
@@ -155,22 +165,35 @@ def binary_logistic_regression(
             "Results would be unreliable."
         )
 
+    # Almost separated outcomes. Judged on the scale of the data (docs D55D): the
+    # log-odds at the means, and the effect of one SD of what a predictor has of
+    # its own. b and the constant themselves depend on the unit and the zero of
+    # the predictors: with a calendar year the constant is the odds of the year 0.
+    middle = np.append(1.0, values.mean(axis=0))
+    covariance = np.asarray(fitted.cov_params(), dtype=float)
+    judged = [(float(middle @ fitted.params), math.sqrt(max(0.0, middle @ covariance @ middle)))]
+    together = np.linalg.inv(np.corrcoef(values, rowvar=False).reshape(p, p))
+    own = values.std(axis=0, ddof=1) / np.sqrt(np.diag(together))
+    judged += [(float(fitted.params[j + 1]) * spread, float(fitted.bse[j + 1]) * spread)
+               for j, spread in enumerate(own)]
+    if any(not se > 0 or abs(b) + 1.96 * se > FURTHEST for b, se in judged):
+        raise ValueError(
+            "Extreme coefficient/interval suggests unstable estimation or "
+            "quasi-separation; revise the model."
+        )
+
     coef_ci = np.asarray(fitted.conf_int(alpha=0.05), dtype=float)
     coefficients = []
     for j, name in enumerate(["Intercept", *predictors]):
         b = float(fitted.params[j])
         se = float(fitted.bse[j])
         low, high = (float(v) for v in coef_ci[j])
-        if max(abs(b), abs(low), abs(high)) > 22 or se <= 0:
-            raise ValueError(
-                "Extreme coefficient/interval suggests unstable estimation or "
-                "quasi-separation; revise the model."
-            )
+        usable = max(abs(low), abs(high)) <= FURTHEST
         coefficients.append(LogisticCoefficient(
             name=name, b=b, se=se, z=float(fitted.tvalues[j]),
             p=float(fitted.pvalues[j]), ci_low=low, ci_high=high,
-            odds_ratio=math.exp(b), or_low=math.exp(low),
-            or_high=math.exp(high),
+            odds_ratio=math.exp(b) if usable else None, or_low=math.exp(low) if usable else None,
+            or_high=math.exp(high) if usable else None,
         ))
 
     probabilities = np.asarray(fitted.predict(matrix), dtype=float)
@@ -190,8 +213,8 @@ def binary_logistic_regression(
     for coef in coefficients:
         numbers.extend([
             coef.b, coef.se, coef.z, coef.p,
-            coef.ci_low, coef.ci_high, coef.odds_ratio,
-            coef.or_low, coef.or_high,
+            coef.ci_low, coef.ci_high,
+            *(v for v in (coef.odds_ratio, coef.or_low, coef.or_high) if v is not None),
         ])
     if not all(math.isfinite(v) for v in numbers):
         raise ValueError("Logistic model produced non-finite estimates.")
@@ -206,6 +229,11 @@ def binary_logistic_regression(
         "ROC AUC is calculated on the SAME data used to fit the model; it is optimistic and NOT validated predictive performance.",
         "No causal conclusions or clinical decision thresholds can be drawn from this analysis.",
     ]
+    beyond = [c.name for c in coefficients if c.odds_ratio is None]
+    if beyond:
+        notes += [f"Too large or too small to be written as a number: the odds ratio of "
+                  f"{', '.join(beyond)}.",
+                  "Give the predictors a unit and a zero that occur in the data."]
     if n < len(df):
         notes.append(f"Excluded {len(df) - n} observations with missing values (listwise).")
     if min(positive, negative) < 10 * p:

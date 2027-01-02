@@ -1,0 +1,233 @@
+case,quantity,reference,within,how
+COR-01,n,156,1.56e-06,cor.test
+COR-01,r,0.18936092168458754,1.89e-09,cor.test
+COR-01,r:low,0.033208327478231409,3.32e-10,cor.test
+COR-01,r:high,0.33648899988549469,3.36e-09,cor.test
+COR-01,p,0.01790594984332922,1.79e-10,cor.test
+COR-03,n,55,5.5e-07,cor.test
+COR-03,r,0.58310176844476069,5.83e-09,cor.test
+COR-03,r:low,0.37596451665611008,3.76e-09,cor.test
+COR-03,r:high,0.73473840288309133,7.35e-09,cor.test
+COR-03,p,2.9894148165461254e-06,2.99e-14,cor.test
+COR-04,n,240,2.4e-05,cor.test of x and y before the shift
+COR-04,r,0.5264817778550811,5.26e-08,cor.test of x and y before the shift
+COR-04,r:low,0.42841348223051334,4.28e-08,cor.test of x and y before the shift
+COR-04,r:high,0.61229124788122424,6.12e-08,cor.test of x and y before the shift
+COR-04,p,1.6277363884665667e-18,1.63e-25,cor.test of x and y before the shift
+COR-06,n,88,8.8e-07,cor.test
+COR-06,r,0.041235206177909954,4.12e-10,cor.test
+COR-06,r:low,-0.16967240721616259,1.7e-09,cor.test
+COR-06,r:high,0.24853104950115049,2.49e-09,cor.test
+COR-06,p,0.70286790312713721,7.03e-09,cor.test
+COR-07,n,60,6e-07,cor.test
+COR-07,r,0.99999999999998779,1e-08,cor.test
+COR-07,r:low,0.99999999999997946,1e-08,cor.test
+COR-07,r:high,0.99999999999999278,1e-08,cor.test
+COR-07,p,0,1e-300,cor.test
+COR-02,n,156,1.56e-06,"cor(method = ""spearman"")"
+COR-02,r,-0.18765604187756618,1.88e-09,"cor(method = ""spearman"")"
+COR-02,p,0.018999050047497624,0.0182,"20,000 random orders"
+COR-05,n,12,1.2e-07,"cor(method = ""spearman"")"
+COR-05,r,0.40195834712133149,4.02e-09,"cor(method = ""spearman"")"
+COR-05,p,0.19709014549272535,0.0559,"20,000 random orders"
+MAT-01,study_hours~sleep_hours,0.055273996004772868,5.53e-10,cor on the complete pairs
+MAT-01,study_hours~sleep_hours:n,157,1.57e-06,cor on the complete pairs
+MAT-01,study_hours~exam_1,0.097676366187264635,9.77e-10,cor on the complete pairs
+MAT-01,study_hours~exam_1:n,160,1.6e-06,cor on the complete pairs
+MAT-01,sleep_hours~exam_1,0.03928510846519314,3.93e-10,cor on the complete pairs
+MAT-01,sleep_hours~exam_1:n,157,1.57e-06,cor on the complete pairs
+MAT-01,study_hours~exam_2,0.18936092168458754,1.89e-09,cor on the complete pairs
+MAT-01,study_hours~exam_2:n,156,1.56e-06,cor on the complete pairs
+MAT-01,sleep_hours~exam_2,0.22276289326075877,2.23e-09,cor on the complete pairs
+MAT-01,sleep_hours~exam_2:n,153,1.53e-06,cor on the complete pairs
+MAT-01,exam_1~exam_2,0.6691501403002873,6.69e-09,cor on the complete pairs
+MAT-01,exam_1~exam_2:n,156,1.56e-06,cor on the complete pairs
+MAT-02,x~y,0.4308599887243254,4.31e-09,cor on the complete pairs
+MAT-02,x~y:n,55,5.5e-07,cor on the complete pairs
+MAT-02,x~z,-0.024624681435882985,2.46e-10,cor on the complete pairs
+MAT-02,x~z:n,70,7e-07,cor on the complete pairs
+MAT-02,y~z,0.043018936411719735,4.3e-10,cor on the complete pairs
+MAT-02,y~z:n,48,4.8e-07,cor on the complete pairs
+CTB-01,x~y,0.58310176844476069,5.83e-09,cor.test
+CTB-01,x~y:low,0.37596451665611008,3.76e-09,cor.test
+CTB-01,x~y:high,0.73473840288309133,7.35e-09,cor.test
+CTB-01,x~z,-0.043556279336283713,4.36e-10,cor.test
+CTB-01,x~z:low,-0.27570853604073886,2.76e-09,cor.test
+CTB-01,x~z:high,0.19339708298038413,1.93e-09,cor.test
+CTB-01,y~z,0.016599209432808675,1.66e-10,cor.test
+CTB-01,y~z:low,-0.26880327548913657,2.69e-09,cor.test
+CTB-01,y~z:high,0.29932218099737412,2.99e-09,cor.test
+CTB-01,x~y:p_unadjusted,2.9894148165461254e-06,2.99e-14,cor.test
+CTB-01,x~z:p_unadjusted,0.72032357942253356,7.2e-09,cor.test
+CTB-01,y~z:p_unadjusted,0.91084013936132813,9.11e-09,cor.test
+CTB-01,x~y:p,8.9682444496383771e-06,8.97e-14,p.adjust
+CTB-01,x~z:p,1,1e-08,p.adjust
+CTB-01,y~z:p,1,1e-08,p.adjust
+CTB-01,x:n,80,8e-07,"length, mean, sd"
+CTB-01,x:mean,50.692500000000003,5.07e-07,"length, mean, sd"
+CTB-01,x:sd,8.8689013633259606,8.87e-08,"length, mean, sd"
+CTB-01,y:n,55,5.5e-07,"length, mean, sd"
+CTB-01,y:mean,36.61272727272727,3.66e-07,"length, mean, sd"
+CTB-01,y:sd,7.1724796720844486,7.17e-08,"length, mean, sd"
+CTB-01,z:n,70,7e-07,"length, mean, sd"
+CTB-01,z:mean,4.7842857142857138,4.78e-08,"length, mean, sd"
+CTB-01,z:sd,1.6725954589673433,1.67e-08,"length, mean, sd"
+CTB-02,x~y,0.58949528065989365,5.89e-09,cor.test
+CTB-02,x~y:low,0.36679776420193788,3.67e-09,cor.test
+CTB-02,x~y:high,0.74829372534632144,7.48e-09,cor.test
+CTB-02,x~z,-0.001775904500589384,1e-10,cor.test
+CTB-02,x~z:low,-0.28576640598930858,2.86e-09,cor.test
+CTB-02,x~z:high,0.28250134267168203,2.83e-09,cor.test
+CTB-02,y~z,0.016599209432808675,1.66e-10,cor.test
+CTB-02,y~z:low,-0.26880327548913657,2.69e-09,cor.test
+CTB-02,y~z:high,0.29932218099737412,2.99e-09,cor.test
+CTB-02,x~y:p_unadjusted,1.04080106132611e-05,1.04e-13,cor.test
+CTB-02,x~z:p_unadjusted,0.9904419690927011,9.9e-09,cor.test
+CTB-02,y~z:p_unadjusted,0.91084013936132813,9.11e-09,cor.test
+CTB-02,x~y:p,3.1224031839783303e-05,3.12e-13,p.adjust
+CTB-02,x~z:p,0.9904419690927011,9.9e-09,p.adjust
+CTB-02,y~z:p,0.9904419690927011,9.9e-09,p.adjust
+CTB-02,x:n,48,4.8e-07,"length, mean, sd"
+CTB-02,x:mean,46.318750000000001,4.63e-07,"length, mean, sd"
+CTB-02,x:sd,6.5843675684605989,6.58e-08,"length, mean, sd"
+CTB-02,y:n,48,4.8e-07,"length, mean, sd"
+CTB-02,y:mean,36.335416666666667,3.63e-07,"length, mean, sd"
+CTB-02,y:sd,6.9389891220163324,6.94e-08,"length, mean, sd"
+CTB-02,z:n,48,4.8e-07,"length, mean, sd"
+CTB-02,z:mean,4.8458333333333332,4.85e-08,"length, mean, sd"
+CTB-02,z:sd,1.5852992647652517,1.59e-08,"length, mean, sd"
+CTB-03,stress_1~study_hours,0.0036474907020915466,1e-10,cor of ranks
+CTB-03,stress_1~study_hours:low,-0.15151731080024197,0.0217,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~study_hours:high,0.15451105914546481,0.0234,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~exam_1,-0.064296470645524351,6.43e-10,cor of ranks
+CTB-03,stress_1~exam_1:low,-0.21446915390537685,0.0162,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~exam_1:high,0.095979456217984593,0.0188,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~exam_2,-0.18765604187756618,1.88e-09,cor of ranks
+CTB-03,stress_1~exam_2:low,-0.33242639220458697,0.0173,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~exam_2:high,-0.036935444823897899,0.0212,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,study_hours~exam_1,0.11244523919579784,1.12e-09,cor of ranks
+CTB-03,study_hours~exam_1:low,-0.033973124940982861,0.024,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,study_hours~exam_1:high,0.2566963147591641,0.0184,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,study_hours~exam_2,0.17153874141349515,1.72e-09,cor of ranks
+CTB-03,study_hours~exam_2:low,0.016321812143400102,0.0222,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,study_hours~exam_2:high,0.32517464870656837,0.0194,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,exam_1~exam_2,0.65423464693286315,6.54e-09,cor of ranks
+CTB-03,exam_1~exam_2:low,0.5518746850741546,0.0173,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,exam_1~exam_2:high,0.73495054103814594,0.011,"percentile bootstrap, 10,000 samples of its own"
+CTB-03,stress_1~study_hours:p_unadjusted,0.96348885757853786,9.63e-09,t with n - 2 df
+CTB-03,stress_1~exam_1:p_unadjusted,0.41923301322593709,4.19e-09,t with n - 2 df
+CTB-03,stress_1~exam_2:p_unadjusted,0.018983613497596977,1.9e-10,t with n - 2 df
+CTB-03,study_hours~exam_1:p_unadjusted,0.15687096843248555,1.57e-09,t with n - 2 df
+CTB-03,study_hours~exam_2:p_unadjusted,0.032259184380269604,3.23e-10,t with n - 2 df
+CTB-03,exam_1~exam_2:p_unadjusted,2.0241720558411847e-20,2.02e-28,t with n - 2 df
+CTB-03,stress_1~study_hours:p,1,1e-08,p.adjust
+CTB-03,stress_1~exam_1:p,1,1e-08,p.adjust
+CTB-03,stress_1~exam_2:p,0.11390168098558187,1.14e-09,p.adjust
+CTB-03,study_hours~exam_1:p,0.94122581059491328,9.41e-09,p.adjust
+CTB-03,study_hours~exam_2:p,0.19355510628161762,1.94e-09,p.adjust
+CTB-03,exam_1~exam_2:p,1.2145032335047108e-19,1.21e-27,p.adjust
+CTB-03,stress_1:n,160,1.6e-06,"length, mean, sd"
+CTB-03,stress_1:mean,3.0125000000000002,3.01e-08,"length, mean, sd"
+CTB-03,stress_1:sd,1.1102014095700476,1.11e-08,"length, mean, sd"
+CTB-03,study_hours:n,160,1.6e-06,"length, mean, sd"
+CTB-03,study_hours:mean,13.505625,1.35e-07,"length, mean, sd"
+CTB-03,study_hours:sd,4.6872803512479351,4.69e-08,"length, mean, sd"
+CTB-03,exam_1:n,160,1.6e-06,"length, mean, sd"
+CTB-03,exam_1:mean,58.274999999999999,5.83e-07,"length, mean, sd"
+CTB-03,exam_1:sd,11.651085732331488,1.17e-07,"length, mean, sd"
+CTB-03,exam_2:n,156,1.56e-06,"length, mean, sd"
+CTB-03,exam_2:mean,59.275641025641029,5.93e-07,"length, mean, sd"
+CTB-03,exam_2:sd,10.489671551762449,1.05e-07,"length, mean, sd"
+PAR-01,exam_1~exam_2,0.66977767035824254,6.7e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,exam_1~exam_2:p,5.3011428343417563e-21,5.3e-28,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,zero:exam_1~exam_2,0.66166433706798233,6.62e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,n:exam_1~exam_2,153,1.53e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,df:exam_1~exam_2,149,1.49e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,share:exam_1~exam_2,6.1308179793433952,6.13e-07,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,exam_1~exam_2:low,0.57115256381373014,5.71e-08,Fisher's z with n - k - 3
+PAR-01,exam_1~exam_2:high,0.74933984470942916,7.49e-08,Fisher's z with n - k - 3
+PAR-01,exam_1~study_hours,0.091340042020021661,9.13e-09,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,exam_1~study_hours:p,0.25833551672372185,2.58e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,zero:exam_1~study_hours,0.096355404073865697,9.64e-09,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,n:exam_1~study_hours,157,1.57e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,df:exam_1~study_hours,153,1.53e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,share:exam_1~study_hours,0.94556918469808016,9.46e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-01,exam_1~study_hours:low,-0.067276954233570024,6.73e-09,Fisher's z with n - k - 3
+PAR-01,exam_1~study_hours:high,0.24545384102954765,2.45e-08,Fisher's z with n - k - 3
+PAR-01,exam_1~exam_2:p_unadjusted,5.3011428343417563e-21,5.3e-28,p.adjust
+PAR-01,exam_1~study_hours:p_unadjusted,0.25833551672372185,2.58e-08,p.adjust
+PAR-01,exam_1~exam_2:p_adjusted,1.0602285668683513e-20,1.06e-27,p.adjust
+PAR-01,exam_1~study_hours:p_adjusted,0.25833551672372185,2.58e-08,p.adjust
+PAR-01,share:x,0.33821397451009877,3.38e-08,"R squared of lm, per cent"
+PAR-03,x~y,0.084380009041289061,8.44e-09,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,x~y:p,0.52516606832069612,5.25e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,zero:x~y,0.80173022091021784,8.02e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,n:x~y,60,6e-06,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,df:x~y,57,5.7e-06,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,share:x~y,64.061918615875342,6.41e-06,cor of the residuals of lm; t with n - 2 - k df
+PAR-03,x~y:low,-0.17549438919185911,1.75e-08,Fisher's z with n - k - 3
+PAR-03,x~y:high,0.33326110422161387,3.33e-08,Fisher's z with n - k - 3
+PAR-03,share:x,99.855900541698546,9.99e-06,"R squared of lm, per cent"
+PAR-02,stress_1~exam_2,-0.18984730199657912,1.9e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,stress_1~exam_2:p,0.017981117240800912,1.8e-09,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,zero:stress_1~exam_2,-0.18765604187756618,1.88e-08,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,n:stress_1~exam_2,156,1.56e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,df:stress_1~exam_2,153,1.53e-05,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,share:stress_1~exam_2,2.9425539805725984,2.94e-07,cor of the residuals of lm; t with n - 2 - k df
+PAR-02,stress_1~exam_2:low,-0.34029107317541618,0.0196,"percentile bootstrap of rows, 4,000 samples of its own"
+PAR-02,stress_1~exam_2:high,-0.036962821461975402,0.021,"percentile bootstrap of rows, 4,000 samples of its own"
+PAR-02,share:x,0.0013304188421844176,1.33e-10,"R squared of lm, per cent"
+BCO-01,exam_1:n,160,1.6e-06,cor.test
+BCO-01,exam_1:r,0.097676366187264635,9.77e-10,cor.test
+BCO-01,exam_1:low,-0.058366950297608099,5.84e-10,cor.test
+BCO-01,exam_1:high,0.24906051417578587,2.49e-09,cor.test
+BCO-01,exam_1:p,0.21915717642461424,2.19e-09,cor.test
+BCO-01,exam_2:n,156,1.56e-06,cor.test
+BCO-01,exam_2:r,0.18936092168458754,1.89e-09,cor.test
+BCO-01,exam_2:low,0.033208327478231409,3.32e-10,cor.test
+BCO-01,exam_2:high,0.33648899988549469,3.36e-09,cor.test
+BCO-01,exam_2:p,0.01790594984332922,1.79e-10,cor.test
+BCO-01,sleep_hours:n,157,1.57e-06,cor.test
+BCO-01,sleep_hours:r,0.055273996004772868,5.53e-10,cor.test
+BCO-01,sleep_hours:low,-0.10224941859056172,1.02e-09,cor.test
+BCO-01,sleep_hours:high,0.21009314376422639,2.1e-09,cor.test
+BCO-01,sleep_hours:p,0.49172196957975323,4.92e-09,cor.test
+BCO-01,exam_1:p_adjusted,0.43831435284922848,4.38e-09,p.adjust
+BCO-01,exam_2:p_adjusted,0.053717849529987663,5.37e-10,p.adjust
+BCO-01,sleep_hours:p_adjusted,0.49172196957975323,4.92e-09,p.adjust
+BCO-02,exam_1:n,160,1.6e-06,cor of ranks; t with n - 2 df
+BCO-02,exam_1:r,-0.064296470645524351,6.43e-10,cor of ranks; t with n - 2 df
+BCO-02,exam_1:p,0.41923301322593709,4.19e-09,cor of ranks; t with n - 2 df
+BCO-02,exam_1:low,-0.21608012331888027,0.0217,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,exam_1:high,0.09402703224658665,0.0201,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,exam_2:n,156,1.56e-06,cor of ranks; t with n - 2 df
+BCO-02,exam_2:r,-0.18765604187756618,1.88e-09,cor of ranks; t with n - 2 df
+BCO-02,exam_2:p,0.018983613497596977,1.9e-10,cor of ranks; t with n - 2 df
+BCO-02,exam_2:low,-0.33254854660486477,0.0171,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,exam_2:high,-0.037221996142172586,0.0204,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,engagement_1:n,160,1.6e-06,cor of ranks; t with n - 2 df
+BCO-02,engagement_1:r,-0.19503240010515815,1.95e-09,cor of ranks; t with n - 2 df
+BCO-02,engagement_1:p,0.013457619661561664,1.35e-10,cor of ranks; t with n - 2 df
+BCO-02,engagement_1:low,-0.34308393620723449,0.0206,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,engagement_1:high,-0.038791118742328497,0.0175,"percentile bootstrap, 10,000 samples of its own"
+BCO-02,exam_1:p_adjusted,0.41923301322593709,4.19e-09,p.adjust
+BCO-02,exam_2:p_adjusted,0.028475420246395468,2.85e-10,p.adjust
+BCO-02,engagement_1:p_adjusted,0.028475420246395468,2.85e-10,p.adjust
+BCO-03,before:n,12,1.2e-07,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,before:r,-0.017236256333167305,1.72e-10,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,before:p,0.94221668213545351,9.42e-09,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,before:low,-0.61631124729335085,0.0752,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,before:high,0.57474825582915168,0.0672,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,after:n,12,1.2e-07,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,after:r,0.11618357280412615,1.16e-09,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,after:p,0.61915370668903802,6.19e-09,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,after:low,-0.45969958181761378,0.0757,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,after:high,0.61132079068877243,0.0588,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,answer:n,12,1.2e-07,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,answer:r,0.25361874927309169,2.54e-09,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,answer:p,0.28356698124748825,2.84e-09,"cor.test(method = ""kendall"", exact = FALSE)"
+BCO-03,answer:low,-0.2375482872964379,0.0966,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,answer:high,0.6590881300103707,0.0483,"percentile bootstrap, 10,000 samples of its own"
+BCO-03,before:p_adjusted,1,1e-08,p.adjust
+BCO-03,after:p_adjusted,1,1e-08,p.adjust
+BCO-03,answer:p_adjusted,0.85070094374246474,8.51e-09,p.adjust

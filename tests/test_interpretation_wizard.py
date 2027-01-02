@@ -122,6 +122,35 @@ class InterpretationEvidenceTests(unittest.TestCase):
         self.assertEqual(difference.ci, "[.360, 2.150]")
         self.assertEqual(evidence.method, "Welch independent-samples t test")
 
+    def test_every_result_names_the_test_that_ran(self):
+        """The two-group t test and the ANOVA both call their method "welch":
+        a Welch ANOVA was named a Welch t test on Results, in the exported
+        workbook, in the Word draft and in an AI request."""
+        import pandas as pd
+
+        import analysis_runs as ar
+
+        rng = np.random.default_rng(3)
+        base = rng.normal(size=90)
+        df = pd.DataFrame({"three": np.repeat(["a", "b", "c"], 30), "two": np.tile(["x", "y"], 45),
+                           **{f"m{i}": base + rng.normal(size=90) for i in (1, 2, 3)}})
+        three = {m: ar.run_omnibus(df, "three", "m1", m, "scale", True, True)
+                 for m in ("anova", "welch", "kruskal")}
+        named = {
+            "Welch independent-samples t test": ar.run_groups(df, "two", "m1", "welch", "scale", True, True),
+            "Mann–Whitney U test": ar.run_groups(df, "two", "m1", "mannwhitney", "scale", True, True),
+            "One-way analysis of variance": three["anova"],
+            "Welch analysis of variance": three["welch"],
+            "Kruskal–Wallis test": three["kruskal"],
+        }
+        for name, run in named.items():
+            with self.subTest(name):
+                self.assertEqual(run.evidence().method, name)
+        # The post-hoc run keeps the name of its overall test.
+        self.assertEqual(ar.run_posthoc(three["welch"]).evidence().method, "Welch analysis of variance")
+        summary = interpretation_summary(three["welch"].evidence(), set())
+        self.assertTrue(summary.startswith("Method: Welch analysis of variance."), summary[:80])
+
     def test_numpy_scalar_estimates_and_counts_are_preserved(self):
         result = fake_correlation()
         result.n_complete = np.int64(94)

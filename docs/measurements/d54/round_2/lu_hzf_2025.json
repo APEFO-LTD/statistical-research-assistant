@@ -1,0 +1,38 @@
+{
+ "document": "lu_hzf_2025",
+ "about": "University of Latvia, Faculty of Humanities: guidelines for papers and final theses in history and archaeology, 2025",
+ "language": "lv",
+ "pages": 24,
+ "url": "https://www.hzf.lu.lv/fileadmin/user_upload/lu_portal/projekti/hzf/studijas/Metodiskie_noradijumi_vesture_arheologija_2025.pdf",
+ "sha256": "5d2856d2c3b779a45d87c31f35850c3d0ba3ece4db0d20cb622aea3a320aacef",
+ "rules": [
+  {"page": 6, "kind": "plagiarism", "strength": ["required"]},
+  {"page": 6, "kind": "ai_use", "value": "allowed", "strength": ["optional", "conditional"]},
+  {"page": 6, "kind": "ai_use", "value": "disclose", "strength": ["required", "conditional"]},
+  {"page": 7, "kind": "parts", "strength": ["required"]},
+  {"page": 7, "kind": "length_signs", "value": 850, "strength": ["required"], "relation": "at_most", "place": "abstract", "limits": "atstarpes"},
+  {"page": 11, "kind": "citation_style", "value": ["Chicago"], "strength": ["required"]},
+  {"page": 13, "kind": "length_signs", "value": [120000, 140000], "strength": ["required"], "relation": "between", "works": ["bachelor"], "limits": "pielikumiem"},
+  {"page": 13, "kind": "length_signs", "value": [140000, 160000], "strength": ["required"], "relation": "between", "works": ["master"], "limits": "pielikumiem"},
+  {"page": 13, "kind": "margin_left", "value": 30, "strength": ["required"]},
+  {"page": 13, "kind": "margin_right", "value": 20, "strength": ["required"]},
+  {"page": 13, "kind": "margin_top", "value": 20, "strength": ["required"]},
+  {"page": 13, "kind": "margin_bottom", "value": 20, "strength": ["required"]},
+  {"page": 13, "kind": "line_spacing", "value": 1.5, "strength": ["required"], "place": "text"},
+  {"page": 13, "kind": "paragraph_spacing", "value": 0, "strength": ["optional", "required"], "place": "text", "maybe": true, "note": "no extra space is needed"},
+  {"page": 13, "kind": "font_size", "value": 12, "strength": ["required"], "place": "text"},
+  {"page": 13, "kind": "font_size", "value": 10, "strength": ["required"], "place": "footnotes"},
+  {"page": 13, "kind": "font", "value": ["Times New Roman"], "strength": ["required"], "place": "text"},
+  {"page": 13, "kind": "page_size", "value": "a4", "strength": ["required"]},
+  {"page": 13, "kind": "page_number", "strength": ["required"], "maybe": true, "note": "numbered, no place said"},
+  {"page": 13, "kind": "first_line", "value": 10, "strength": ["required"]},
+  {"page": 13, "kind": "headings", "strength": ["required"]},
+  {"page": 14, "kind": "table_title", "value": "above", "strength": ["required"], "maybe": true, "note": "the number is above"},
+  {"page": 14, "kind": "figure_title", "value": "below", "strength": ["required"], "maybe": true, "note": "the number is below"},
+  {"page": 14, "kind": "font_size", "value": 11, "strength": ["required"], "place": "captions"},
+  {"page": 14, "kind": "length_signs", "value": 850, "strength": ["required"], "place": "abstract", "maybe": true, "note": "said again as an exact length"}
+ ],
+ "judged": [
+  {"page": 13, "kind": "font_size", "place": "headings", "value": 14, "verdict": "right", "why": "chapter headings; its sentence says so"}
+ ]
+}

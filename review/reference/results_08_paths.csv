@@ -1,0 +1,800 @@
+case,quantity,reference,within,how
+MED-01,n,195,1.95e-06,length
+MED-01,[m0] model:r2,0.39369509700764532,3.94e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:F,41.341005797214905,4.13e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:df2,191,0.000191,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:p,1.2364013561134052e-20,1.24e-26,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:mse,2.2253951641115015,2.23e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:breusch_pagan_p,0.77882573386795495,7.79e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:shapiro_p,0.79009992854011135,7.9e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:cook_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m0] const:b,1.9565440370408795,1.96e-08,"summary(lm), confint"
+MED-01,[m0] const:se,0.65756938951411292,6.58e-09,"summary(lm), confint"
+MED-01,[m0] const:t,2.9754183638119116,2.98e-08,"summary(lm), confint"
+MED-01,[m0] const:p,0.0033039475588914468,3.3e-11,"summary(lm), confint"
+MED-01,[m0] const:low,0.65951341058986346,6.6e-09,"summary(lm), confint"
+MED-01,[m0] const:high,3.2535746634918956,3.25e-08,"summary(lm), confint"
+MED-01,[m0] x:b,0.50978657115998216,5.1e-09,"summary(lm), confint"
+MED-01,[m0] x:se,0.052360213686523181,5.24e-10,"summary(lm), confint"
+MED-01,[m0] x:t,9.7361438250049464,9.74e-08,"summary(lm), confint"
+MED-01,[m0] x:p,1.9138316910306749e-18,1.91e-26,"summary(lm), confint"
+MED-01,[m0] x:low,0.40650803988722639,4.07e-09,"summary(lm), confint"
+MED-01,[m0] x:high,0.61306510243273793,6.13e-09,"summary(lm), confint"
+MED-01,[m0] x:vif,1.0042692176500807,1e-07,1 / (1 - R squared) of each column on the others
+MED-01,[m0] x:beta,0.54971920892218484,5.5e-09,b sd(x) / sd(y)
+MED-01,[m0] c0:b,0.33247000895646384,3.32e-09,"summary(lm), confint"
+MED-01,[m0] c0:se,0.068699720415284993,6.87e-10,"summary(lm), confint"
+MED-01,[m0] c0:t,4.8394666957406223,4.84e-08,"summary(lm), confint"
+MED-01,[m0] c0:p,2.6774084074012366e-06,2.68e-14,"summary(lm), confint"
+MED-01,[m0] c0:low,0.19696242172967984,1.97e-09,"summary(lm), confint"
+MED-01,[m0] c0:high,0.46797759618324786,4.68e-09,"summary(lm), confint"
+MED-01,[m0] c0:vif,1.0051499625746967,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,[m0] c0:beta,0.27336429692976333,2.73e-09,b sd(x) / sd(y)
+MED-01,[m0] c1:b,0.45369592660813218,4.54e-09,"summary(lm), confint"
+MED-01,[m0] c1:se,0.21513920817725249,2.15e-09,"summary(lm), confint"
+MED-01,[m0] c1:t,2.1088481753374011,2.11e-08,"summary(lm), confint"
+MED-01,[m0] c1:p,0.036261076821189564,3.63e-10,"summary(lm), confint"
+MED-01,[m0] c1:low,0.029342015969886892,2.93e-10,"summary(lm), confint"
+MED-01,[m0] c1:high,0.87804983724637742,8.78e-09,"summary(lm), confint"
+MED-01,[m0] c1:vif,1.0094204804329341,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,[m1] model:r2,0.10803083409084348,1.08e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:F,7.7109875168983066,7.71e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:df2,191,0.000191,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:p,6.8684258706995708e-05,6.87e-11,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:mse,4.1715345821644005,4.17e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:breusch_pagan_p,0.10936877653845313,1.09e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:shapiro_p,0.826903896926376,8.27e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:cook_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[m1] const:b,8.6329893940699787,8.63e-08,"summary(lm), confint"
+MED-01,[m1] const:se,0.90029728885652716,9e-09,"summary(lm), confint"
+MED-01,[m1] const:t,9.5890429760538201,9.59e-08,"summary(lm), confint"
+MED-01,[m1] const:p,5.0214141612639685e-18,5.02e-26,"summary(lm), confint"
+MED-01,[m1] const:low,6.8571872123100093,6.86e-08,"summary(lm), confint"
+MED-01,[m1] const:high,10.408791575829948,1.04e-07,"summary(lm), confint"
+MED-01,[m1] x:b,-0.34147541848864688,3.41e-09,"summary(lm), confint"
+MED-01,[m1] x:se,0.071687884469131796,7.17e-10,"summary(lm), confint"
+MED-01,[m1] x:t,-4.7633630287372108,4.76e-08,"summary(lm), confint"
+MED-01,[m1] x:p,3.7580660161334751e-06,3.76e-14,"summary(lm), confint"
+MED-01,[m1] x:low,-0.48287704573083234,4.83e-09,"summary(lm), confint"
+MED-01,[m1] x:high,-0.20007379124646138,2e-09,"summary(lm), confint"
+MED-01,[m1] x:vif,1.0042692176500807,1e-07,1 / (1 - R squared) of each column on the others
+MED-01,[m1] x:beta,-0.32620979273790601,3.26e-09,b sd(x) / sd(y)
+MED-01,[m1] c0:b,0.0096661478174608698,1e-10,"summary(lm), confint"
+MED-01,[m1] c0:se,0.094058776186015047,9.41e-10,"summary(lm), confint"
+MED-01,[m1] c0:t,0.10276710169335652,1.03e-09,"summary(lm), confint"
+MED-01,[m1] c0:p,0.91825563169107738,9.18e-09,"summary(lm), confint"
+MED-01,[m1] c0:low,-0.17586121301347496,1.76e-09,"summary(lm), confint"
+MED-01,[m1] c0:high,0.19519350864839669,1.95e-09,"summary(lm), confint"
+MED-01,[m1] c0:vif,1.0051499625746967,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,[m1] c0:beta,0.007040893513124525,1e-10,b sd(x) / sd(y)
+MED-01,[m1] c1:b,-0.099490043036824752,9.95e-10,"summary(lm), confint"
+MED-01,[m1] c1:se,0.29455331853546302,2.95e-09,"summary(lm), confint"
+MED-01,[m1] c1:t,-0.33776581955177176,3.38e-09,"summary(lm), confint"
+MED-01,[m1] c1:p,0.73591060208780967,7.36e-09,"summary(lm), confint"
+MED-01,[m1] c1:low,-0.68048526780781871,6.8e-09,"summary(lm), confint"
+MED-01,[m1] c1:high,0.48150518173416923,4.82e-09,"summary(lm), confint"
+MED-01,[m1] c1:vif,1.0094204804329341,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,[y] model:r2,0.50401356468365255,5.04e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:F,38.411761670237219,3.84e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:df1,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:df2,189,0.000189,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:p,4.2689646594447758e-27,4.27e-33,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:mse,4.1884928773105399,4.19e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:breusch_pagan_p,0.99853425430003817,9.99e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:shapiro_p,0.59418570746092059,5.94e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:cook_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] model:leverage_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[y] const:b,5.8621138117657381,5.86e-08,"summary(lm), confint"
+MED-01,[y] const:se,1.1117777563686102,1.11e-08,"summary(lm), confint"
+MED-01,[y] const:t,5.2727388888523086,5.27e-08,"summary(lm), confint"
+MED-01,[y] const:p,3.6521142067689456e-07,3.65e-15,"summary(lm), confint"
+MED-01,[y] const:low,3.6690264805005501,3.67e-08,"summary(lm), confint"
+MED-01,[y] const:high,8.055201143030926,8.06e-08,"summary(lm), confint"
+MED-01,[y] x:b,0.18506294901825385,1.85e-09,"summary(lm), confint"
+MED-01,[y] x:se,0.091742755243991295,9.17e-10,"summary(lm), confint"
+MED-01,[y] x:t,2.0171941482035942,2.02e-08,"summary(lm), confint"
+MED-01,[y] x:p,0.045089977254074903,4.51e-10,"summary(lm), confint"
+MED-01,[y] x:low,0.004091641480911512,1e-10,"summary(lm), confint"
+MED-01,[y] x:high,0.36603425655559618,3.66e-09,"summary(lm), confint"
+MED-01,[y] x:vif,1.6380993839324682,1.64e-07,1 / (1 - R squared) of each column on the others
+MED-01,[y] x:beta,0.13225796028230283,1.32e-09,b sd(x) / sd(y)
+MED-01,[y] m0:b,0.71284606716673016,7.13e-09,"summary(lm), confint"
+MED-01,[y] m0:se,0.099317875016609602,9.93e-10,"summary(lm), confint"
+MED-01,[y] m0:t,7.1774196442233187,7.18e-08,"summary(lm), confint"
+MED-01,[y] m0:p,1.5754489733691449e-11,1.58e-19,"summary(lm), confint"
+MED-01,[y] m0:low,0.51693211564233033,5.17e-09,"summary(lm), confint"
+MED-01,[y] m0:high,0.90876001869112999,9.09e-09,"summary(lm), confint"
+MED-01,[y] m0:vif,1.65099775817051,1.65e-07,1 / (1 - R squared) of each column on the others
+MED-01,[y] m0:beta,0.47243882234766188,4.72e-09,b sd(x) / sd(y)
+MED-01,[y] m1:b,-0.40871289118719284,4.09e-09,"summary(lm), confint"
+MED-01,[y] m1:se,0.072540920927863184,7.25e-10,"summary(lm), confint"
+MED-01,[y] m1:t,-5.6342390744339861,5.63e-08,"summary(lm), confint"
+MED-01,[y] m1:p,6.3042982553742672e-08,6.3e-16,"summary(lm), confint"
+MED-01,[y] m1:low,-0.5518067548428538,5.52e-09,"summary(lm), confint"
+MED-01,[y] m1:high,-0.26561902753153194,2.66e-09,"summary(lm), confint"
+MED-01,[y] m1:vif,1.1222451110043357,1.12e-07,1 / (1 - R squared) of each column on the others
+MED-01,[y] m1:beta,-0.30576173197415152,3.06e-09,b sd(x) / sd(y)
+MED-01,[y] c0:b,0.17011968050579601,1.7e-09,"summary(lm), confint"
+MED-01,[y] c0:se,0.099861782246678604,9.99e-10,"summary(lm), confint"
+MED-01,[y] c0:t,1.7035514155512099,1.7e-08,"summary(lm), confint"
+MED-01,[y] c0:p,0.09010856418917787,9.01e-10,"summary(lm), confint"
+MED-01,[y] c0:low,-0.026867179744124614,2.69e-10,"summary(lm), confint"
+MED-01,[y] c0:high,0.36710654075571664,3.67e-09,"summary(lm), confint"
+MED-01,[y] c0:vif,1.1284151431538039,1.13e-07,1 / (1 - R squared) of each column on the others
+MED-01,[y] c0:beta,0.09270298021322218,9.27e-10,b sd(x) / sd(y)
+MED-01,[y] c1:b,-0.13141338452938203,1.31e-09,"summary(lm), confint"
+MED-01,[y] c1:se,0.29869299421988077,2.99e-09,"summary(lm), confint"
+MED-01,[y] c1:t,-0.43996138869143675,4.4e-09,"summary(lm), confint"
+MED-01,[y] c1:p,0.66046777109747801,6.6e-09,"summary(lm), confint"
+MED-01,[y] c1:low,-0.72061371508906391,7.21e-09,"summary(lm), confint"
+MED-01,[y] c1:high,0.4577869460302999,4.58e-09,"summary(lm), confint"
+MED-01,[y] c1:vif,1.0337902024115884,1.03e-07,1 / (1 - R squared) of each column on the others
+MED-01,[total] model:r2,0.29203899575131986,2.92e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:F,26.262956977269173,2.63e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:df2,191,0.000191,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:p,2.871604474378212e-14,2.87e-20,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:mse,5.9159671750092668,5.92e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:breusch_pagan_p,0.65469161897982175,6.55e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:shapiro_p,0.9575196627960989,9.58e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:cook_above,12,1.2e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MED-01,[total] const:b,3.7284144789701337,3.73e-08,"summary(lm), confint"
+MED-01,[total] const:se,1.0721385108631751,1.07e-08,"summary(lm), confint"
+MED-01,[total] const:t,3.4775492543108069,3.48e-08,"summary(lm), confint"
+MED-01,[total] const:p,0.00062653826837631113,6.27e-12,"summary(lm), confint"
+MED-01,[total] const:low,1.6136620185269028,1.61e-08,"summary(lm), confint"
+MED-01,[total] const:high,5.843166939413365,5.84e-08,"summary(lm), confint"
+MED-01,[total] x:b,0.68802770692391091,6.88e-09,"summary(lm), confint"
+MED-01,[total] x:se,0.085371068704745062,8.54e-10,"summary(lm), confint"
+MED-01,[total] x:t,8.0592607936471712,8.06e-08,"summary(lm), confint"
+MED-01,[total] x:p,8.1630464352223573e-14,8.16e-22,"summary(lm), confint"
+MED-01,[total] x:low,0.51963651887799633,5.2e-09,"summary(lm), confint"
+MED-01,[total] x:high,0.85641889496982548,8.56e-09,"summary(lm), confint"
+MED-01,[total] x:vif,1.0042692176500807,1e-07,1 / (1 - R squared) of each column on the others
+MED-01,[total] x:beta,0.49170912718185916,4.92e-09,b sd(x) / sd(y)
+MED-01,[total] c0:b,0.40316893962018124,4.03e-09,"summary(lm), confint"
+MED-01,[total] c0:se,0.11201192926146589,1.12e-09,"summary(lm), confint"
+MED-01,[total] c0:t,3.5993393050045306,3.6e-08,"summary(lm), confint"
+MED-01,[total] c0:p,0.00040647439187030751,4.06e-12,"summary(lm), confint"
+MED-01,[total] c0:low,0.18222966675144636,1.82e-09,"summary(lm), confint"
+MED-01,[total] c0:high,0.62410821248891613,6.24e-09,"summary(lm), confint"
+MED-01,[total] c0:vif,1.0051499625746967,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,[total] c0:beta,0.21969805093139741,2.2e-09,b sd(x) / sd(y)
+MED-01,[total] c1:b,0.23266483557670928,2.33e-09,"summary(lm), confint"
+MED-01,[total] c1:se,0.3507751941644961,3.51e-09,"summary(lm), confint"
+MED-01,[total] c1:t,0.66328759686353722,6.63e-09,"summary(lm), confint"
+MED-01,[total] c1:p,0.50794611388645849,5.08e-09,"summary(lm), confint"
+MED-01,[total] c1:low,-0.45922590186597179,4.59e-09,"summary(lm), confint"
+MED-01,[total] c1:high,0.92455557301939029,9.25e-09,"summary(lm), confint"
+MED-01,[total] c1:vif,1.0094204804329341,1.01e-07,1 / (1 - R squared) of each column on the others
+MED-01,a:m0:value,0.50978657115998216,5.1e-09,lm
+MED-01,a:m0:se,0.052360213686523181,5.24e-10,lm
+MED-01,a:m0:t,9.7361438250049464,9.74e-08,lm
+MED-01,a:m0:p,1.9138316910306749e-18,1.91e-26,lm
+MED-01,a:m0:low,0.40650803988722639,4.07e-09,lm
+MED-01,a:m0:high,0.61306510243273793,6.13e-09,lm
+MED-01,b:m0:value,0.71284606716673016,7.13e-09,lm
+MED-01,b:m0:se,0.099317875016609602,9.93e-10,lm
+MED-01,b:m0:t,7.1774196442233187,7.18e-08,lm
+MED-01,b:m0:p,1.5754489733691449e-11,1.58e-19,lm
+MED-01,b:m0:low,0.51693211564233033,5.17e-09,lm
+MED-01,b:m0:high,0.90876001869112999,9.09e-09,lm
+MED-01,a:m1:value,-0.34147541848864688,3.41e-09,lm
+MED-01,a:m1:se,0.071687884469131796,7.17e-10,lm
+MED-01,a:m1:t,-4.7633630287372108,4.76e-08,lm
+MED-01,a:m1:p,3.7580660161334751e-06,3.76e-14,lm
+MED-01,a:m1:low,-0.48287704573083234,4.83e-09,lm
+MED-01,a:m1:high,-0.20007379124646138,2e-09,lm
+MED-01,b:m1:value,-0.40871289118719284,4.09e-09,lm
+MED-01,b:m1:se,0.072540920927863184,7.25e-10,lm
+MED-01,b:m1:t,-5.6342390744339861,5.63e-08,lm
+MED-01,b:m1:p,6.3042982553742672e-08,6.3e-16,lm
+MED-01,b:m1:low,-0.5518067548428538,5.52e-09,lm
+MED-01,b:m1:high,-0.26561902753153194,2.66e-09,lm
+MED-01,direct:value,0.18506294901825385,1.85e-09,lm
+MED-01,direct:se,0.091742755243991295,9.17e-10,lm
+MED-01,direct:t,2.0171941482035942,2.02e-08,lm
+MED-01,direct:p,0.045089977254074903,4.51e-10,lm
+MED-01,direct:low,0.004091641480911512,1e-10,lm
+MED-01,direct:high,0.36603425655559618,3.66e-09,lm
+MED-01,total:value,0.68802770692391091,6.88e-09,lm
+MED-01,total:se,0.085371068704745062,8.54e-10,lm
+MED-01,total:t,8.0592607936471712,8.06e-08,lm
+MED-01,total:p,8.1630464352223573e-14,8.16e-22,lm
+MED-01,total:low,0.51963651887799633,5.2e-09,lm
+MED-01,total:high,0.85641889496982548,8.56e-09,lm
+MED-01,indirect:m0:value,0.36339935234580573,3.63e-09,product of the coefficients of lm
+MED-01,indirect:m0:se,0.061661989364345769,0.00301,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect:m0:low,0.24976263975515359,0.0104,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect:m0:high,0.4914272395000282,0.0105,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect:m1:value,0.13956540555985147,1.4e-09,product of the coefficients of lm
+MED-01,indirect:m1:se,0.037593945191623471,0.00199,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect:m1:low,0.069329872381754781,0.00582,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect:m1:high,0.21736866697568419,0.00857,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_total:value,0.5029647579056572,5.03e-09,product of the coefficients of lm
+MED-01,indirect_total:se,0.072731675298344942,0.0035,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_total:low,0.36594852867148492,0.0115,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_total:high,0.6503946029057579,0.0162,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m0:value,0.25970869568508531,2.6e-09,product of the coefficients of lm
+MED-01,indirect_std:m0:se,0.041008880209867052,0.00205,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m0:low,0.18170432876921672,0.00652,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m0:high,0.3418871241268252,0.00883,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m1:value,0.099742471214471135,9.97e-10,product of the coefficients of lm
+MED-01,indirect_std:m1:se,0.027411477535557296,0.00143,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m1:low,0.047835485844571542,0.00423,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std:m1:high,0.15688679116840476,0.00788,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std_total:value,0.35945116689955647,3.59e-09,product of the coefficients of lm
+MED-01,indirect_std_total:se,0.049829832073742072,0.00244,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std_total:low,0.2619009415541228,0.0087,"percentile bootstrap, 10,000 samples of its own"
+MED-01,indirect_std_total:high,0.45613095459618114,0.00907,"percentile bootstrap, 10,000 samples of its own"
+MOD-01,n,197,1.97e-06,length
+MOD-01,w.minus,3.5294804884212105,3.53e-08,"mean, sd, quantile(type = 7)"
+MOD-01,w.mean,5.0889340101522844,5.09e-08,"mean, sd, quantile(type = 7)"
+MOD-01,w.plus,6.6483875318833583,6.65e-08,"mean, sd, quantile(type = 7)"
+MOD-01,w.p16,3.6171999999999995,3.62e-08,"mean, sd, quantile(type = 7)"
+MOD-01,w.p50,4.9900000000000002,4.99e-08,"mean, sd, quantile(type = 7)"
+MOD-01,w.p84,6.3292000000000002,6.33e-08,"mean, sd, quantile(type = 7)"
+MOD-01,[y] model:r2,0.40749569286815934,4.07e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:F,33.012069317024078,3.3e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:df1,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:df2,192,0.000192,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:p,6.0498077712269007e-21,6.05e-27,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:mse,2.1634246112473714,2.16e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:breusch_pagan_p,0.67723452882464608,6.77e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:shapiro_p,0.72343647743787121,7.23e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:cook_above,11,1.1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] model:leverage_above,18,1.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-01,[y] const:b,7.0095033819104904,7.01e-08,"summary(lm), confint"
+MOD-01,[y] const:se,2.208082174383843,2.21e-08,"summary(lm), confint"
+MOD-01,[y] const:t,3.1744757795830068,3.17e-08,"summary(lm), confint"
+MOD-01,[y] const:p,0.0017486265406693035,1.75e-11,"summary(lm), confint"
+MOD-01,[y] const:low,2.6542898486193227,2.65e-08,"summary(lm), confint"
+MOD-01,[y] const:high,11.364716915201658,1.14e-07,"summary(lm), confint"
+MOD-01,[y] x:b,0.018272885871575925,1.83e-10,"summary(lm), confint"
+MOD-01,[y] x:se,0.21211990425283725,2.12e-09,"summary(lm), confint"
+MOD-01,[y] x:t,0.086144135959044549,8.61e-10,"summary(lm), confint"
+MOD-01,[y] x:p,0.9314416058426862,9.31e-09,"summary(lm), confint"
+MOD-01,[y] x:low,-0.4001116690149169,4e-09,"summary(lm), confint"
+MOD-01,[y] x:high,0.43665744075806878,4.37e-09,"summary(lm), confint"
+MOD-01,[y] x:vif,17.059200637030358,1.71e-06,1 / (1 - R squared) of each column on the others
+MOD-01,[y] x:beta,0.019765153857287287,1.98e-10,b sd(x) / sd(y)
+MOD-01,[y] w:b,-0.68147367725287833,6.81e-09,"summary(lm), confint"
+MOD-01,[y] w:se,0.43227279989952788,4.32e-09,"summary(lm), confint"
+MOD-01,[y] w:t,-1.5764898402380896,1.58e-08,"summary(lm), confint"
+MOD-01,[y] w:p,0.11655917812202098,1.17e-09,"summary(lm), confint"
+MOD-01,[y] w:low,-1.5340870310658685,1.53e-08,"summary(lm), confint"
+MOD-01,[y] w:high,0.17113967656011198,1.71e-09,"summary(lm), confint"
+MOD-01,[y] w:vif,41.169443309015747,4.12e-06,1 / (1 - R squared) of each column on the others
+MOD-01,[y] w:beta,-0.56191912684069667,5.62e-09,b sd(x) / sd(y)
+MOD-01,[y] c0:b,0.45016160501901276,4.5e-09,"summary(lm), confint"
+MOD-01,[y] c0:se,0.21118791563443254,2.11e-09,"summary(lm), confint"
+MOD-01,[y] c0:t,2.1315689568064351,2.13e-08,"summary(lm), confint"
+MOD-01,[y] c0:p,0.034313745456112689,3.43e-10,"summary(lm), confint"
+MOD-01,[y] c0:low,0.033615301213407445,3.36e-10,"summary(lm), confint"
+MOD-01,[y] c0:high,0.86670790882461812,8.67e-09,"summary(lm), confint"
+MOD-01,[y] c0:vif,1.0108978246448876,1.01e-07,1 / (1 - R squared) of each column on the others
+MOD-01,[y] x*w:b,0.098508891214870858,9.85e-10,"summary(lm), confint"
+MOD-01,[y] x*w:se,0.04158563440108029,4.16e-10,"summary(lm), confint"
+MOD-01,[y] x*w:t,2.3688202099980913,2.37e-08,"summary(lm), confint"
+MOD-01,[y] x*w:p,0.018837634635108635,1.88e-10,"summary(lm), confint"
+MOD-01,[y] x*w:low,0.016485531833047642,1.65e-10,"summary(lm), confint"
+MOD-01,[y] x*w:high,0.18053225059669409,1.81e-09,"summary(lm), confint"
+MOD-01,[y] x*w:vif,57.070287364174824,5.71e-06,1 / (1 - R squared) of each column on the others
+MOD-01,b:x:value,0.018272885871575925,1.83e-10,lm
+MOD-01,b:x:se,0.21211990425283725,2.12e-09,lm
+MOD-01,b:x:t,0.086144135959044549,8.61e-10,lm
+MOD-01,b:x:p,0.9314416058426862,9.31e-09,lm
+MOD-01,b:x:low,-0.4001116690149169,4e-09,lm
+MOD-01,b:x:high,0.43665744075806878,4.37e-09,lm
+MOD-01,b:w:value,-0.68147367725287833,6.81e-09,lm
+MOD-01,b:w:se,0.43227279989952788,4.32e-09,lm
+MOD-01,b:w:t,-1.5764898402380896,1.58e-08,lm
+MOD-01,b:w:p,0.11655917812202098,1.17e-09,lm
+MOD-01,b:w:low,-1.5340870310658685,1.53e-08,lm
+MOD-01,b:w:high,0.17113967656011198,1.71e-09,lm
+MOD-01,interaction:value,0.098508891214870858,9.85e-10,lm
+MOD-01,interaction:se,0.04158563440108029,4.16e-10,lm
+MOD-01,interaction:t,2.3688202099980913,2.37e-08,lm
+MOD-01,interaction:p,0.018837634635108635,1.88e-10,lm
+MOD-01,interaction:low,0.016485531833047642,1.65e-10,lm
+MOD-01,interaction:high,0.18053225059669409,1.81e-09,lm
+MOD-01,cond:x@w.minus:value,0.36595809535047025,3.66e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.minus:se,0.078305560734358695,7.83e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.minus:t,4.6734624197626893,4.67e-08,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.minus:p,5.5643867876761772e-06,5.56e-14,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.minus:low,0.21150848210752216,2.12e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.minus:high,0.52040770859341834,5.2e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:value,0.51957813267732389,5.2e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:se,0.051814959897417738,5.18e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:t,10.02756990849698,1e-07,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:p,2.6844490027814344e-19,2.68e-27,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:low,0.41737848757799967,4.17e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.mean:high,0.62177777777664811,6.22e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:value,0.67319817000417748,6.73e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:se,0.087459067138569879,8.75e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:t,7.6972941974965767,7.7e-08,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:p,7.1362742847376244e-13,7.14e-21,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:low,0.50069421284632853,5.01e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.plus:high,0.84570212716202642,8.46e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:value,0.37459924717400678,3.75e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:se,0.07559502316195367,7.56e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:t,4.9553427131237306,4.96e-08,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:p,1.5801307734602316e-06,1.58e-14,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:low,0.22549588872844942,2.25e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p16:high,0.52370260561956417,5.24e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:value,0.50983225303378155,5.1e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:se,0.051512971643781574,5.15e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:t,9.897162535280108,9.9e-08,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:p,6.3744560738247113e-19,6.37e-27,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:low,0.40822824850634787,4.08e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p50:high,0.61143625756121522,6.11e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:value,0.64175536014873658,6.42e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:se,0.077125765842592522,7.71e-10,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:t,8.3208944914531884,8.32e-08,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:p,1.5981274606282753e-14,1.6e-22,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:low,0.48963277021078011,4.9e-09,"b1 + b3 w, variance from vcov"
+MOD-01,cond:x@w.p84:high,0.79387795008669304,7.94e-09,"b1 + b3 w, variance from vcov"
+MOD-01,product x × w on m1:r2_change,0.017316275323546793,1.73e-09,anova of the models with and without the product
+MOD-01,product x × w on m1:F,5.6113091872953884,5.61e-07,anova of the models with and without the product
+MOD-01,product x × w on m1:df1,1,1e-07,anova of the models with and without the product
+MOD-01,product x × w on m1:df2,192,1.92e-05,anova of the models with and without the product
+MOD-01,product x × w on m1:p,0.018837634635108753,1.88e-09,anova of the models with and without the product
+MOD-01,product x × w on m1:f2,0.029225568683830132,2.92e-09,anova of the models with and without the product
+MOD-01,johnson_neyman:1:w,2.2707371956022762,2.27e-07,where |t| crosses its critical value (uniroot)
+MOD-01,johnson_neyman:1:share_below,0.015228426395939087,1.52e-09,where |t| crosses its critical value (uniroot)
+MOD-02,n,197,1.97e-06,length
+MOD-02,w.low,0,1e-10,"mean, sd, quantile(type = 7)"
+MOD-02,w.high,1,1e-08,"mean, sd, quantile(type = 7)"
+MOD-02,[y] model:r2,0.22511049926328766,2.25e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:F,18.68925669036626,1.87e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:df2,193,0.000193,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:p,1.1008068004855903e-10,1.1e-16,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:mse,6.6699943220614735,6.67e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:breusch_pagan_p,0.0035090213085065378,3.51e-09,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:shapiro_p,0.16715694818850454,1.67e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:cook_above,8,8e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] model:leverage_above,17,1.7e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+MOD-02,[y] const:b,12.924663560279974,1.29e-07,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] const:se,0.18983643496976949,1.9e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] const:t,68.083155703688618,6.81e-07,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] const:p,6.8763852230698239e-137,6.88e-145,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] const:low,12.550243146368958,1.26e-07,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] const:high,13.299083974190991,1.33e-07,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:b,0.62128374254652174,6.21e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:se,0.085255894240223562,8.53e-10,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:t,7.2872819889255389,7.29e-08,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:p,7.8902083872942138e-12,7.89e-20,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:low,0.45313084178823659,4.53e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:high,0.7894366433048069,7.89e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x:vif,1.0608663692940974,1.06e-07,1 / (1 - R squared) of each column on the others
+MOD-02,[y] x:beta,0.43742264476253168,4.37e-09,b sd(x) / sd(y)
+MOD-02,[y] w:b,0.27375990824548385,2.74e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:se,0.38476153773430349,3.85e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:t,0.71150539073510088,7.12e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:p,0.47763019113429317,4.78e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:low,-0.4851174602557638,4.85e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:high,1.0326372767467316,1.03e-08,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] w:vif,1.003475212113196,1e-07,1 / (1 - R squared) of each column on the others
+MOD-02,[y] x*w:b,-0.27244346436609868,2.72e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:se,0.17084808832650422,1.71e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:t,-1.5946532796166712,1.59e-08,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:p,0.11242604377561202,1.12e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:low,-0.60941256072161276,6.09e-09,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:high,0.064525631989415355,6.45e-10,"coef(lm), car::hccm(type = ""hc3"")"
+MOD-02,[y] x*w:vif,1.0572934846005846,1.06e-07,1 / (1 - R squared) of each column on the others
+MOD-02,b:x:value,0.62128374254652174,6.21e-09,lm
+MOD-02,b:x:se,0.085255894240223562,8.53e-10,lm
+MOD-02,b:x:t,7.2872819889255389,7.29e-08,lm
+MOD-02,b:x:p,7.8902083872942138e-12,7.89e-20,lm
+MOD-02,b:x:low,0.45313084178823659,4.53e-09,lm
+MOD-02,b:x:high,0.7894366433048069,7.89e-09,lm
+MOD-02,b:w:value,0.27375990824548385,2.74e-09,lm
+MOD-02,b:w:se,0.38476153773430349,3.85e-09,lm
+MOD-02,b:w:t,0.71150539073510088,7.12e-09,lm
+MOD-02,b:w:p,0.47763019113429317,4.78e-09,lm
+MOD-02,b:w:low,-0.4851174602557638,4.85e-09,lm
+MOD-02,b:w:high,1.0326372767467316,1.03e-08,lm
+MOD-02,interaction:value,-0.27244346436609868,2.72e-09,lm
+MOD-02,interaction:se,0.17084808832650422,1.71e-09,lm
+MOD-02,interaction:t,-1.5946532796166712,1.59e-08,lm
+MOD-02,interaction:p,0.11242604377561202,1.12e-09,lm
+MOD-02,interaction:low,-0.60941256072161276,6.09e-09,lm
+MOD-02,interaction:high,0.064525631989415355,6.45e-10,lm
+MOD-02,cond:x@w.low:value,0.76511176434385297,7.65e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.low:se,0.12456317243938773,1.25e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.low:t,6.1423593294892624,6.14e-08,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.low:p,4.5506782375141592e-09,4.55e-17,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.low:low,0.51943187370404065,5.19e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.low:high,1.0107916549836653,1.01e-08,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:value,0.49266829997775435,4.93e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:se,0.11693196892491105,1.17e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:t,4.2132900395624562,4.21e-08,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:p,3.8607470307980526e-05,3.86e-13,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:low,0.26203967375398823,2.62e-09,"b1 + b3 w, variance from vcov"
+MOD-02,cond:x@w.high:high,0.72329692620152053,7.23e-09,"b1 + b3 w, variance from vcov"
+MOD-02,product x × female on y:r2_change,0.0088715956073333602,8.87e-10,anova of the models with and without the product
+MOD-02,product x × female on y:F,2.2096285348910727,2.21e-07,anova of the models with and without the product
+MOD-02,product x × female on y:df1,1,1e-07,anova of the models with and without the product
+MOD-02,product x × female on y:df2,193,1.93e-05,anova of the models with and without the product
+MOD-02,product x × female on y:p,0.13878345497774966,1.39e-08,anova of the models with and without the product
+MOD-02,product x × female on y:f2,0.011448852512388991,1.14e-09,anova of the models with and without the product
+MOD-02,product x × female on y:robust_F,2.5429190821922059,2.54e-08,car::linearHypothesis with HC3
+MOD-02,product x × female on y:robust_p,0.11242604377561186,1.12e-09,car::linearHypothesis with HC3
+CPR-01,[m0] model:r2,0.41161806372721294,4.12e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:F,33.229874715218884,3.32e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:df1,4,4e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:df2,190,0.00019,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:p,5.2580059518109297e-21,5.26e-27,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:mse,2.1709766736297813,2.17e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:breusch_pagan_p,0.6636555583176732,6.64e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:shapiro_p,0.70477966083478094,7.05e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:cook_above,11,1.1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] model:leverage_above,18,1.8e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[m0] const:b,7.0441152420042572,7.04e-08,"summary(lm), confint"
+CPR-01,[m0] const:se,2.2122338853005798,2.21e-08,"summary(lm), confint"
+CPR-01,[m0] const:t,3.1841638846641036,3.18e-08,"summary(lm), confint"
+CPR-01,[m0] const:p,0.0016966678153210301,1.7e-11,"summary(lm), confint"
+CPR-01,[m0] const:low,2.6804215580705959,2.68e-08,"summary(lm), confint"
+CPR-01,[m0] const:high,11.407808925937918,1.14e-07,"summary(lm), confint"
+CPR-01,[m0] x:b,0.013861991670141995,1.39e-10,"summary(lm), confint"
+CPR-01,[m0] x:se,0.21252882251053035,2.13e-09,"summary(lm), confint"
+CPR-01,[m0] x:t,0.065224055289983845,6.52e-10,"summary(lm), confint"
+CPR-01,[m0] x:p,0.94806418352350996,9.48e-09,"summary(lm), confint"
+CPR-01,[m0] x:low,-0.40535710021943488,4.05e-09,"summary(lm), confint"
+CPR-01,[m0] x:high,0.43308108355971892,4.33e-09,"summary(lm), confint"
+CPR-01,[m0] x:vif,16.960356844982638,1.7e-06,1 / (1 - R squared) of each column on the others
+CPR-01,[m0] x:beta,0.014947830182456859,1.49e-10,b sd(x) / sd(y)
+CPR-01,[m0] w:b,-0.6971113951677822,6.97e-09,"summary(lm), confint"
+CPR-01,[m0] w:se,0.43331118032160404,4.33e-09,"summary(lm), confint"
+CPR-01,[m0] w:t,-1.6088008498889537,1.61e-08,"summary(lm), confint"
+CPR-01,[m0] w:p,0.10932020714727575,1.09e-09,"summary(lm), confint"
+CPR-01,[m0] w:low,-1.5518299099284003,1.55e-08,"summary(lm), confint"
+CPR-01,[m0] w:high,0.15760711959283602,1.58e-09,"summary(lm), confint"
+CPR-01,[m0] w:vif,40.989506929112324,4.1e-06,1 / (1 - R squared) of each column on the others
+CPR-01,[m0] w:beta,-0.57318062167442385,5.73e-09,b sd(x) / sd(y)
+CPR-01,[m0] x*w:b,0.10029202391179945,1e-09,"summary(lm), confint"
+CPR-01,[m0] x*w:se,0.041688312092779373,4.17e-10,"summary(lm), confint"
+CPR-01,[m0] x*w:t,2.4057588056958186,2.41e-08,"summary(lm), confint"
+CPR-01,[m0] x*w:p,0.017097584171146107,1.71e-10,"summary(lm), confint"
+CPR-01,[m0] x*w:low,0.018060653448725858,1.81e-10,"summary(lm), confint"
+CPR-01,[m0] x*w:high,0.18252339437487303,1.83e-09,"summary(lm), confint"
+CPR-01,[m0] x*w:vif,56.719407337665153,5.67e-06,1 / (1 - R squared) of each column on the others
+CPR-01,[m0] c0:b,0.46320626109946972,4.63e-09,"summary(lm), confint"
+CPR-01,[m0] c0:se,0.21252925305682471,2.13e-09,"summary(lm), confint"
+CPR-01,[m0] c0:t,2.1794941375699493,2.18e-08,"summary(lm), confint"
+CPR-01,[m0] c0:p,0.030524965309504788,3.05e-10,"summary(lm), confint"
+CPR-01,[m0] c0:low,0.043986319945193531,4.4e-10,"summary(lm), confint"
+CPR-01,[m0] c0:high,0.88242620225374591,8.82e-09,"summary(lm), confint"
+CPR-01,[m0] c0:vif,1.0097698397892843,1.01e-07,1 / (1 - R squared) of each column on the others
+CPR-01,[y] model:r2,0.41291530605982679,4.13e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:F,44.778788177970476,4.48e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:df1,3,3e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:df2,191,0.000191,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:p,5.8367893261474174e-22,5.84e-28,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:mse,4.9058828910870789,4.91e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:breusch_pagan_p,0.91172680565386266,9.12e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:shapiro_p,0.96772092169519797,9.68e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:cook_above,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] model:leverage_above,9,9e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-01,[y] const:b,3.054393196734722,3.05e-08,"summary(lm), confint"
+CPR-01,[y] const:se,0.90099287717846088,9.01e-09,"summary(lm), confint"
+CPR-01,[y] const:t,3.3900303477423988,3.39e-08,"summary(lm), confint"
+CPR-01,[y] const:p,0.00084905849511403416,8.49e-12,"summary(lm), confint"
+CPR-01,[y] const:low,1.2772189934492124,1.28e-08,"summary(lm), confint"
+CPR-01,[y] const:high,4.8315674000202318,4.83e-08,"summary(lm), confint"
+CPR-01,[y] x:b,0.3048787185468072,3.05e-09,"summary(lm), confint"
+CPR-01,[y] x:se,0.093360168435250065,9.34e-10,"summary(lm), confint"
+CPR-01,[y] x:t,3.2656187714384406,3.27e-08,"summary(lm), confint"
+CPR-01,[y] x:p,0.0012946184539862713,1.29e-11,"summary(lm), confint"
+CPR-01,[y] x:low,0.12072933495001206,1.21e-09,"summary(lm), confint"
+CPR-01,[y] x:high,0.48902810214360237,4.89e-09,"summary(lm), confint"
+CPR-01,[y] x:vif,1.4483067233747404,1.45e-07,1 / (1 - R squared) of each column on the others
+CPR-01,[y] x:beta,0.21788606343080458,2.18e-09,b sd(x) / sd(y)
+CPR-01,[y] m0:b,0.75161982795557958,7.52e-09,"summary(lm), confint"
+CPR-01,[y] m0:se,0.10139625832183964,1.01e-09,"summary(lm), confint"
+CPR-01,[y] m0:t,7.4126978686913629,7.41e-08,"summary(lm), confint"
+CPR-01,[y] m0:p,3.9078346923129845e-12,3.91e-20,"summary(lm), confint"
+CPR-01,[y] m0:low,0.55161956251113387,5.52e-09,"summary(lm), confint"
+CPR-01,[y] m0:high,0.95162009340002529,9.52e-09,"summary(lm), confint"
+CPR-01,[y] m0:vif,1.469183723707177,1.47e-07,1 / (1 - R squared) of each column on the others
+CPR-01,[y] m0:beta,0.49813613727833328,4.98e-09,b sd(x) / sd(y)
+CPR-01,[y] c0:b,-0.14263188316922668,1.43e-09,"summary(lm), confint"
+CPR-01,[y] c0:se,0.32092613243136336,3.21e-09,"summary(lm), confint"
+CPR-01,[y] c0:t,-0.44443835747695437,4.44e-09,"summary(lm), confint"
+CPR-01,[y] c0:p,0.65722885556702093,6.57e-09,"summary(lm), confint"
+CPR-01,[y] c0:low,-0.77564648091308852,7.76e-09,"summary(lm), confint"
+CPR-01,[y] c0:high,0.49038271457463511,4.9e-09,"summary(lm), confint"
+CPR-01,[y] c0:vif,1.0189036266334315,1.02e-07,1 / (1 - R squared) of each column on the others
+CPR-01,n,195,1.95e-06,length
+CPR-01,w.minus,3.5156003129685747,3.52e-08,"mean, sd, quantile(type = 7)"
+CPR-01,w.mean,5.078615384615385,5.08e-08,"mean, sd, quantile(type = 7)"
+CPR-01,w.plus,6.6416304562621953,6.64e-08,"mean, sd, quantile(type = 7)"
+CPR-01,w.p16,3.6107999999999998,3.61e-08,"mean, sd, quantile(type = 7)"
+CPR-01,w.p50,4.9900000000000002,4.99e-08,"mean, sd, quantile(type = 7)"
+CPR-01,w.p84,6.3087999999999997,6.31e-08,"mean, sd, quantile(type = 7)"
+CPR-01,a:m0:value,0.013861991670141995,1.39e-10,lm
+CPR-01,a:m0:se,0.21252882251053035,2.13e-09,lm
+CPR-01,a:m0:t,0.065224055289983845,6.52e-10,lm
+CPR-01,a:m0:p,0.94806418352350996,9.48e-09,lm
+CPR-01,a:m0:low,-0.40535710021943488,4.05e-09,lm
+CPR-01,a:m0:high,0.43308108355971892,4.33e-09,lm
+CPR-01,b:m0:value,0.75161982795557958,7.52e-09,lm
+CPR-01,b:m0:se,0.10139625832183964,1.01e-09,lm
+CPR-01,b:m0:t,7.4126978686913629,7.41e-08,lm
+CPR-01,b:m0:p,3.9078346923129845e-12,3.91e-20,lm
+CPR-01,b:m0:low,0.55161956251113387,5.52e-09,lm
+CPR-01,b:m0:high,0.95162009340002529,9.52e-09,lm
+CPR-01,direct:value,0.3048787185468072,3.05e-09,lm
+CPR-01,direct:se,0.093360168435250065,9.34e-10,lm
+CPR-01,direct:t,3.2656187714384406,3.27e-08,lm
+CPR-01,direct:p,0.0012946184539862713,1.29e-11,lm
+CPR-01,direct:low,0.12072933495001206,1.21e-09,lm
+CPR-01,direct:high,0.48902810214360237,4.89e-09,lm
+CPR-01,interaction:m0:value,0.10029202391179945,1e-09,lm
+CPR-01,interaction:m0:se,0.041688312092779373,4.17e-10,lm
+CPR-01,interaction:m0:t,2.4057588056958186,2.41e-08,lm
+CPR-01,interaction:m0:p,0.017097584171146107,1.71e-10,lm
+CPR-01,interaction:m0:low,0.018060653448725858,1.81e-10,lm
+CPR-01,interaction:m0:high,0.18252339437487303,1.83e-09,lm
+CPR-01,cond:a:m0@w.minus:value,0.36644866232271595,3.66e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.minus:se,0.078895283543703482,7.89e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.minus:t,4.6447473899973284,4.64e-08,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.minus:p,6.3452361237691429e-06,6.35e-14,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.minus:low,0.21082549210577614,2.11e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.minus:high,0.52207183253965572,5.22e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:value,0.52320660726282076,5.23e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:se,0.052016037041070523,5.2e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:t,10.05856341669609,1.01e-07,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:p,2.3679897060779819e-19,2.37e-27,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:low,0.42060350828328474,4.21e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.mean:high,0.62580970624235677,6.26e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:value,0.67996455220292562,6.8e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:se,0.087626371246260673,8.76e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:t,7.7598163946785839,7.76e-08,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:p,5.085038933878588e-13,5.09e-21,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:low,0.50711906543316665,5.07e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.plus:high,0.85281003897268459,8.53e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:value,0.37599643161086743,3.76e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:se,0.075942710190869955,7.59e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:t,4.9510536385369974,4.95e-08,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:p,1.6235978310471006e-06,1.62e-14,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:low,0.22619729554181786,2.26e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p16:high,0.52579556767991698,5.26e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:value,0.51431919099002132,5.14e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:se,0.051750366563306859,5.18e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:t,9.9384646939814107,9.94e-08,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:p,5.2409208455386298e-19,5.24e-27,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:low,0.41224013451499991,4.12e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p50:high,0.61639824746504268,6.16e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:value,0.64658431212490231,6.47e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:se,0.07686291629015117,7.69e-10,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:t,8.4121751207578424,8.41e-08,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:p,9.4904995173764861e-15,9.49e-23,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:low,0.49497004359177105,4.95e-09,"b1 + b3 w, variance from vcov"
+CPR-01,cond:a:m0@w.p84:high,0.79819858065803362,7.98e-09,"b1 + b3 w, variance from vcov"
+CPR-01,index:m0:value,0.075381473757903578,7.54e-10,product of the coefficients of lm
+CPR-01,index:m0:se,0.035287761579547106,0.00176,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,index:m0:low,0.015127650326748086,0.00602,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,index:m0:high,0.15347045318220937,0.0098,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.minus:value,0.27543008052955203,2.75e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.minus:se,0.078179842366720001,0.00392,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.minus:low,0.13086601571331921,0.0131,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.minus:high,0.43471674751033795,0.0174,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.mean:value,0.39325246013610382,3.93e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.mean:se,0.067732636953920566,0.00333,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.mean:low,0.27229062373132856,0.00959,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.mean:high,0.53651504906417069,0.0167,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.plus:value,0.51107483974265566,5.11e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.plus:se,0.095642811573658573,0.00523,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.plus:low,0.34090957499805802,0.0141,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.plus:high,0.71852522852900025,0.021,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p16:value,0.28260637323927201,2.83e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.p16:se,0.076454162789307806,0.00379,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p16:low,0.14166079705630594,0.015,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p16:high,0.43958128549453418,0.0197,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p50:value,0.3865725018461727,3.87e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.p50:se,0.067167258008421382,0.00351,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p50:low,0.2666553105025482,0.00946,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p50:high,0.52855362651662052,0.0175,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p84:value,0.48598558943809583,4.86e-09,product of the coefficients of lm
+CPR-01,cond_indirect:m0@w.p84:se,0.087559812342270338,0.00481,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p84:low,0.32967916271814995,0.0127,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,cond_indirect:m0@w.p84:high,0.67497335511717971,0.0188,"percentile bootstrap, 10,000 samples of its own"
+CPR-01,product x × w on m1:r2_change,0.017922966719567612,1.79e-09,anova of the models with and without the product
+CPR-01,product x × w on m1:F,5.787675431182941,5.79e-07,anova of the models with and without the product
+CPR-01,product x × w on m1:df1,1,1e-07,anova of the models with and without the product
+CPR-01,product x × w on m1:df2,190,1.9e-05,anova of the models with and without the product
+CPR-01,product x × w on m1:p,0.017097584171146398,1.71e-09,anova of the models with and without the product
+CPR-01,product x × w on m1:f2,0.030461449637804859,3.05e-09,anova of the models with and without the product
+CPR-02,[m0] model:r2,0.31934993298407244,3.19e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:F,45.041637475888997,4.5e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:df1,2,2e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:df2,192,0.000192,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:p,9.1346854036407619e-17,9.13e-23,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:mse,2.4852614874349568,2.49e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:breusch_pagan_p,0.36382581852603796,3.64e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:shapiro_p,0.22472849728298058,2.25e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:cook_above,8,8e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] model:leverage_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[m0] const:b,3.6843273862028449,3.68e-08,"summary(lm), confint"
+CPR-02,[m0] const:se,0.58356048779947733,5.84e-09,"summary(lm), confint"
+CPR-02,[m0] const:t,6.3135312675056419,6.31e-08,"summary(lm), confint"
+CPR-02,[m0] const:p,1.849233501610661e-09,1.85e-17,"summary(lm), confint"
+CPR-02,[m0] const:low,2.533314727596748,2.53e-08,"summary(lm), confint"
+CPR-02,[m0] const:high,4.8353400448089419,4.84e-08,"summary(lm), confint"
+CPR-02,[m0] x:b,0.50982280874758601,5.1e-09,"summary(lm), confint"
+CPR-02,[m0] x:se,0.055332957153473535,5.53e-10,"summary(lm), confint"
+CPR-02,[m0] x:t,9.2137278572248107,9.21e-08,"summary(lm), confint"
+CPR-02,[m0] x:p,5.5785414601384643e-17,5.58e-25,"summary(lm), confint"
+CPR-02,[m0] x:low,0.40068427820395952,4.01e-09,"summary(lm), confint"
+CPR-02,[m0] x:high,0.61896133929121255,6.19e-09,"summary(lm), confint"
+CPR-02,[m0] x:vif,1.0042691971114788,1e-07,1 / (1 - R squared) of each column on the others
+CPR-02,[m0] x:beta,0.54975828507506475,5.5e-09,b sd(x) / sd(y)
+CPR-02,[m0] c0:b,0.37931891348122693,3.79e-09,"summary(lm), confint"
+CPR-02,[m0] c0:se,0.22677284884024493,2.27e-09,"summary(lm), confint"
+CPR-02,[m0] c0:t,1.6726822255006657,1.67e-08,"summary(lm), confint"
+CPR-02,[m0] c0:p,0.096018515885934103,9.6e-10,"summary(lm), confint"
+CPR-02,[m0] c0:low,-0.067967057896910432,6.8e-10,"summary(lm), confint"
+CPR-02,[m0] c0:high,0.82660488485936434,8.27e-09,"summary(lm), confint"
+CPR-02,[m0] c0:vif,1.0042691971114788,1e-07,1 / (1 - R squared) of each column on the others
+CPR-02,[y] model:r2,0.44499354424381743,4.45e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:F,30.307315884278193,3.03e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:df1,5,5e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:df2,189,0.000189,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:p,1.4629929534071141e-22,1.46e-28,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:mse,4.6869035547584037,4.69e-06,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:breusch_pagan_p,0.54573450164966997,5.46e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:shapiro_p,0.83329653181842656,8.33e-07,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:cook_above,10,1e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] model:leverage_above,12,1.2e-05,summary(lm); Koenker's test; shapiro.test; cooks.distance above 4 / n; hatvalues above 2 p / n
+CPR-02,[y] const:b,9.4308444876047037,9.43e-08,"summary(lm), confint"
+CPR-02,[y] const:se,2.6426730931983902,2.64e-08,"summary(lm), confint"
+CPR-02,[y] const:t,3.5686761680351031,3.57e-08,"summary(lm), confint"
+CPR-02,[y] const:p,0.00045482181898645613,4.55e-12,"summary(lm), confint"
+CPR-02,[y] const:low,4.217920548292466,4.22e-08,"summary(lm), confint"
+CPR-02,[y] const:high,14.643768426916942,1.46e-07,"summary(lm), confint"
+CPR-02,[y] x:b,0.33052713459438721,3.31e-09,"summary(lm), confint"
+CPR-02,[y] x:se,0.092956507939742639,9.3e-10,"summary(lm), confint"
+CPR-02,[y] x:t,3.5557180655779947,3.56e-08,"summary(lm), confint"
+CPR-02,[y] x:p,0.00047634711445989264,4.76e-12,"summary(lm), confint"
+CPR-02,[y] x:low,0.14716158446216182,1.47e-09,"summary(lm), confint"
+CPR-02,[y] x:high,0.51389268472661254,5.14e-09,"summary(lm), confint"
+CPR-02,[y] x:vif,1.5028929750482738,1.5e-07,1 / (1 - R squared) of each column on the others
+CPR-02,[y] x:beta,0.23621608145397041,2.36e-09,b sd(x) / sd(y)
+CPR-02,[y] m0:b,-0.066918152892946864,6.69e-10,"summary(lm), confint"
+CPR-02,[y] m0:se,0.28501811209724714,2.85e-09,"summary(lm), confint"
+CPR-02,[y] m0:t,-0.23478561555454636,2.35e-09,"summary(lm), confint"
+CPR-02,[y] m0:p,0.81462930163798442,8.15e-09,"summary(lm), confint"
+CPR-02,[y] m0:low,-0.62914347827025363,6.29e-09,"summary(lm), confint"
+CPR-02,[y] m0:high,0.49530717248435985,4.95e-09,"summary(lm), confint"
+CPR-02,[y] m0:vif,12.150896685748716,1.22e-06,1 / (1 - R squared) of each column on the others
+CPR-02,[y] m0:beta,-0.0443500144036428,4.44e-10,b sd(x) / sd(y)
+CPR-02,[y] w:b,-1.2072253179862686,1.21e-08,"summary(lm), confint"
+CPR-02,[y] w:se,0.49111240661284017,4.91e-09,"summary(lm), confint"
+CPR-02,[y] w:t,-2.458144615633715,2.46e-08,"summary(lm), confint"
+CPR-02,[y] w:p,0.014866491384409585,1.49e-10,"summary(lm), confint"
+CPR-02,[y] w:low,-2.1759912345555517,2.18e-08,"summary(lm), confint"
+CPR-02,[y] w:high,-0.23845940141698574,2.38e-09,"summary(lm), confint"
+CPR-02,[y] w:vif,24.38955383555167,2.44e-06,1 / (1 - R squared) of each column on the others
+CPR-02,[y] w:beta,-0.65785089904615124,6.58e-09,b sd(x) / sd(y)
+CPR-02,[y] m0*w:b,0.14596053430853223,1.46e-09,"summary(lm), confint"
+CPR-02,[y] m0*w:se,0.050754187407120281,5.08e-10,"summary(lm), confint"
+CPR-02,[y] m0*w:t,2.8758323552246545,2.88e-08,"summary(lm), confint"
+CPR-02,[y] m0*w:p,0.0044923169606954855,4.49e-11,"summary(lm), confint"
+CPR-02,[y] m0*w:low,0.045843073985544519,4.58e-10,"summary(lm), confint"
+CPR-02,[y] m0*w:high,0.24607799463151994,2.46e-09,"summary(lm), confint"
+CPR-02,[y] m0*w:vif,43.005670288599283,4.3e-06,1 / (1 - R squared) of each column on the others
+CPR-02,[y] c0:b,0.012281335297531715,1.23e-10,"summary(lm), confint"
+CPR-02,[y] c0:se,0.3175546683306143,3.18e-09,"summary(lm), confint"
+CPR-02,[y] c0:t,0.038674711860149077,3.87e-10,"summary(lm), confint"
+CPR-02,[y] c0:p,0.96919055600528514,9.69e-09,"summary(lm), confint"
+CPR-02,[y] c0:low,-0.61412544079656461,6.14e-09,"summary(lm), confint"
+CPR-02,[y] c0:high,0.63868811139162807,6.39e-09,"summary(lm), confint"
+CPR-02,[y] c0:vif,1.044217835135725,1.04e-07,1 / (1 - R squared) of each column on the others
+CPR-02,n,195,1.95e-06,length
+CPR-02,w.minus,3.5156003129685747,3.52e-08,"mean, sd, quantile(type = 7)"
+CPR-02,w.mean,5.078615384615385,5.08e-08,"mean, sd, quantile(type = 7)"
+CPR-02,w.plus,6.6416304562621953,6.64e-08,"mean, sd, quantile(type = 7)"
+CPR-02,w.p16,3.6107999999999998,3.61e-08,"mean, sd, quantile(type = 7)"
+CPR-02,w.p50,4.9900000000000002,4.99e-08,"mean, sd, quantile(type = 7)"
+CPR-02,w.p84,6.3087999999999997,6.31e-08,"mean, sd, quantile(type = 7)"
+CPR-02,a:m0:value,0.50982280874758601,5.1e-09,lm
+CPR-02,a:m0:se,0.055332957153473535,5.53e-10,lm
+CPR-02,a:m0:t,9.2137278572248107,9.21e-08,lm
+CPR-02,a:m0:p,5.5785414601384643e-17,5.58e-25,lm
+CPR-02,a:m0:low,0.40068427820395952,4.01e-09,lm
+CPR-02,a:m0:high,0.61896133929121255,6.19e-09,lm
+CPR-02,b:m0:value,-0.066918152892946864,6.69e-10,lm
+CPR-02,b:m0:se,0.28501811209724714,2.85e-09,lm
+CPR-02,b:m0:t,-0.23478561555454636,2.35e-09,lm
+CPR-02,b:m0:p,0.81462930163798442,8.15e-09,lm
+CPR-02,b:m0:low,-0.62914347827025363,6.29e-09,lm
+CPR-02,b:m0:high,0.49530717248435985,4.95e-09,lm
+CPR-02,direct:value,0.33052713459438721,3.31e-09,lm
+CPR-02,direct:se,0.092956507939742639,9.3e-10,lm
+CPR-02,direct:t,3.5557180655779947,3.56e-08,lm
+CPR-02,direct:p,0.00047634711445989264,4.76e-12,lm
+CPR-02,direct:low,0.14716158446216182,1.47e-09,lm
+CPR-02,direct:high,0.51389268472661254,5.14e-09,lm
+CPR-02,interaction:m0:value,0.14596053430853223,1.46e-09,lm
+CPR-02,interaction:m0:se,0.050754187407120281,5.08e-10,lm
+CPR-02,interaction:m0:t,2.8758323552246545,2.88e-08,lm
+CPR-02,interaction:m0:p,0.0044923169606954855,4.49e-11,lm
+CPR-02,interaction:m0:low,0.045843073985544519,4.58e-10,lm
+CPR-02,interaction:m0:high,0.24607799463151994,2.46e-09,lm
+CPR-02,cond:b:m0@w.minus:value,0.44622074720318938,4.46e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.minus:se,0.13607154859923468,1.36e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.minus:t,3.2793096852114396,3.28e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.minus:p,0.0012388026082272158,1.24e-11,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.minus:low,0.17780668003086797,1.78e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.minus:high,0.7146348143755108,7.15e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:value,0.67435926219304665,6.74e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:se,0.10525519244613137,1.05e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:t,6.4068978120787481,6.41e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:p,1.1513917710832932e-09,1.15e-17,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:low,0.46673338752411953,4.67e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.mean:high,0.88198513686197377,8.82e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:value,0.9024977771829038,9.02e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:se,0.1273899637835755,1.27e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:t,7.0845280929364991,7.08e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:p,2.6813165970149832e-11,2.68e-19,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:low,0.65120896149673801,6.51e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.plus:high,1.1537865928690696,1.15e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:value,0.46011614438830128,4.6e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:se,0.13305093032577936,1.33e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:t,3.4581956192391328,3.46e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:p,0.0006718624744290508,6.72e-12,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:low,0.19766053395803634,1.98e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p16:high,0.72257175481856617,7.23e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:value,0.661424913306629,6.61e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:se,0.1056585175913744,1.06e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:t,6.2600245430721948,6.26e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:p,2.5254481127664558e-09,2.53e-17,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:low,0.45300344144091831,4.53e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p50:high,0.8698463851723397,8.7e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:value,0.85391766595272123,8.54e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:se,0.11864624629173812,1.19e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:t,7.1971738899605073,7.2e-08,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:p,1.4063176703823708e-11,1.41e-19,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:low,0.61987666436399158,6.2e-09,"b1 + b3 w, variance from vcov"
+CPR-02,cond:b:m0@w.p84:high,1.087958667541451,1.09e-08,"b1 + b3 w, variance from vcov"
+CPR-02,index:m0:value,0.074414009567474293,7.44e-10,product of the coefficients of lm
+CPR-02,index:m0:se,0.032683423488674854,0.00169,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,index:m0:low,0.011703087244511391,0.00536,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,index:m0:high,0.14086167109904912,0.00708,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.minus:value,0.22749351466057655,2.27e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.minus:se,0.076303284493673032,0.00446,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.minus:low,0.098213258989526986,0.0103,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.minus:high,0.39630129892365773,0.0162,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.mean:value,0.34380373315620882,3.44e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.mean:se,0.065301950762476871,0.00336,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.mean:low,0.23078938258326265,0.00894,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.mean:high,0.48883187419808333,0.0159,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.plus:value,0.46011395165184105,4.6e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.plus:se,0.089026895374521006,0.00412,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.plus:low,0.31160113669507605,0.012,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.plus:high,0.65742038675588954,0.0194,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p16:value,0.23457770508215359,2.35e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.p16:se,0.074686276874044999,0.00432,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p16:low,0.10840454521494716,0.0101,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p16:high,0.40039713191520254,0.0154,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p50:value,0.33720950707761416,3.37e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.p50:se,0.064908406112486008,0.00347,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p50:low,0.22427791686539988,0.0112,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p50:high,0.48205314382076619,0.0167,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p84:value,0.43534670289519922,4.35e-09,product of the coefficients of lm
+CPR-02,cond_indirect:m0@w.p84:se,0.081906936032314109,0.00475,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p84:low,0.29796213555590545,0.0101,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,cond_indirect:m0@w.p84:high,0.6163345327111579,0.0175,"percentile bootstrap, 10,000 samples of its own"
+CPR-02,product m1 × w on y:r2_change,0.024286412195157758,2.43e-09,anova of the models with and without the product
+CPR-02,product m1 × w on y:F,8.2704117353569675,8.27e-07,anova of the models with and without the product
+CPR-02,product m1 × w on y:df1,1,1e-07,anova of the models with and without the product
+CPR-02,product m1 × w on y:df2,189,1.89e-05,anova of the models with and without the product
+CPR-02,product m1 × w on y:p,0.0044923169606955254,4.49e-10,anova of the models with and without the product
+CPR-02,product m1 × w on y:f2,0.043758792250566024,4.38e-09,anova of the models with and without the product

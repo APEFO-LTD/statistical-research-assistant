@@ -1,0 +1,141 @@
+﻿response_number,consent,programme,sources,works,work_reasons,sources_1,sources_2,sources_3,sources_4,sources_5,sources_6,work_reasons_1,work_reasons_2,work_reasons_3,work_reasons_4
+1,1,Business,"[""AI assistant""]",Yes,,0,0,0,0,1,0,,,,
+2,1,Psychology,,No,,,,,,,,,,,
+3,1,Psychology,"[""University library""]",No,,1,0,0,0,0,0,,,,
+4,1,Sociology,"[""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,1,0,0,0,1,1,0,0
+5,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,1,1,1,1,0,,,,
+6,1,Business,"[""AI assistant""]",No,,0,0,0,0,1,0,,,,
+7,1,Psychology,"[""None of these""]",Yes,"[""To pay for living"", ""To gain experience""]",0,0,0,0,0,1,1,1,0,0
+8,1,Business,,No,,,,,,,,,,,
+9,1,Psychology,"[""None of these""]",No,,0,0,0,0,0,1,,,,
+10,1,Business,"[""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To make contacts""]",0,0,1,1,1,0,1,0,1,0
+11,1,Psychology,"[""University library"", ""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living""]",1,1,0,1,0,0,1,0,0,0
+12,1,Education,"[""Academic search engine"", ""Course materials""]",No,,0,1,0,1,0,0,,,,
+13,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To gain experience""]",0,1,0,1,1,0,0,1,0,0
+14,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",No,,0,1,0,1,1,0,,,,
+15,1,Business,"[""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience"", ""To make contacts"", ""To support my family""]",0,1,0,1,0,0,1,1,1,1
+16,1,Sociology,"[""University library""]",Yes,"[""To pay for living""]",1,0,0,0,0,0,1,0,0,0
+17,1,Sociology,"[""University library"", ""Academic search engine""]",No,,1,1,0,0,0,0,,,,
+18,1,Education,"[""University library""]",No,,1,0,0,0,0,0,,,,
+19,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To make contacts""]",0,1,0,1,1,0,1,1,1,0
+20,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",1,1,1,1,1,0,1,0,0,0
+21,1,Business,"[""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",0,0,0,1,1,0,1,1,0,0
+22,1,Education,"[""University library"", ""Academic search engine"", ""Course materials""]",No,,1,1,0,1,0,0,,,,
+23,1,Education,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",No,,0,1,0,1,1,0,,,,
+24,1,Education,"[""AI assistant""]",Yes,"[""To pay for living"", ""To make contacts""]",0,0,0,0,1,0,1,0,1,0
+25,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""AI assistant""]",Yes,"[""To pay for living""]",1,1,1,0,1,0,1,0,0,0
+26,1,Education,"[""University library"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",1,0,0,0,1,0,1,1,0,0
+27,1,Psychology,"[""University library"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",1,0,0,1,1,0,1,0,0,0
+28,1,Psychology,"[""University library"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,0,1,1,1,0,,,,
+29,1,Business,"[""Course materials"", ""AI assistant""]",No,,0,0,0,1,1,0,,,,
+30,1,Sociology,"[""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,0,1,0,0,1,1,0,0
+31,1,Psychology,"[""Academic search engine"", ""Course materials""]",No,,0,1,0,1,0,0,,,,
+32,1,Education,"[""University library"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To make contacts""]",1,0,0,1,1,0,1,1,1,0
+33,1,Business,"[""University library"", ""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",1,1,0,1,0,0,1,0,1,0
+34,1,Psychology,"[""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,"[""To gain experience""]",0,1,1,1,0,0,0,1,0,0
+35,1,Education,,Yes,"[""To pay for living"", ""To support my family""]",,,,,,,1,0,0,1
+36,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience""]",1,0,0,1,0,0,1,1,0,0
+37,1,Business,"[""Academic search engine"", ""Course materials""]",No,,0,1,0,1,0,0,,,,
+38,1,Business,"[""University library"", ""Course materials""]",No,,1,0,0,1,0,0,,,,
+39,1,Business,,Yes,"[""To pay for living""]",,,,,,,1,0,0,0
+40,1,Education,"[""University library"", ""Course materials""]",No,,1,0,0,1,0,0,,,,
+41,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To gain experience"", ""To make contacts"", ""To support my family""]",1,0,0,1,0,0,0,1,1,1
+42,1,Business,"[""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To make contacts"", ""To support my family""]",0,1,0,0,1,0,1,1,1,1
+43,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living""]",1,1,1,0,0,0,1,0,0,0
+44,1,Psychology,"[""AI assistant""]",No,,0,0,0,0,1,0,,,,
+45,1,Business,"[""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",0,0,0,1,1,0,1,0,0,0
+46,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",1,1,1,1,0,0,1,0,1,0
+47,1,Psychology,"[""University library"", ""Academic search engine""]",Yes,"[""To pay for living""]",1,1,0,0,0,0,1,0,0,0
+48,1,Education,"[""Course materials""]",No,,0,0,0,1,0,0,,,,
+49,1,Business,"[""University library"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,0,1,1,1,0,,,,
+50,1,Business,"[""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,0,0,1,1,1,0,,,,
+51,1,Education,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",No,,1,1,1,1,0,0,,,,
+52,1,Education,"[""AI assistant""]",No,,0,0,0,0,1,0,,,,
+53,1,Psychology,"[""University library"", ""Academic search engine""]",No,,1,1,0,0,0,0,,,,
+54,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,0,1,1,0,1,1,0,0
+55,1,Education,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",0,1,0,1,1,0,1,0,0,0
+56,1,Psychology,"[""University library"", ""Academic search engine""]",No,,1,1,0,0,0,0,,,,
+57,1,Business,"[""Course materials""]",No,,0,0,0,1,0,0,,,,
+58,1,Psychology,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,,0,1,0,1,1,0,,,,
+59,1,Business,"[""University library"", ""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",1,1,0,1,1,0,1,0,0,0
+60,1,Business,"[""Course materials"", ""AI assistant""]",No,,0,0,0,1,1,0,,,,
+61,1,Education,"[""Course materials""]",Yes,"[""To pay for living""]",0,0,0,1,0,0,1,0,0,0
+62,1,Psychology,"[""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,0,1,0,0,1,1,0,0
+63,1,Psychology,"[""University library"", ""AI assistant""]",Yes,"[""To pay for living""]",1,0,0,0,1,0,1,0,0,0
+64,1,Psychology,"[""University library"", ""Course materials"", ""AI assistant""]",No,,1,0,0,1,1,0,,,,
+65,1,Education,"[""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",0,0,0,1,0,0,1,0,1,0
+66,1,Education,"[""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",0,0,0,1,1,0,1,1,0,0
+67,1,Psychology,"[""University library"", ""Academic search engine""]",No,,1,1,0,0,0,0,,,,
+68,1,Education,"[""Course materials""]",Yes,"[""To pay for living""]",0,0,0,1,0,0,1,0,0,0
+69,1,Education,"[""University library"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,0,1,1,1,0,,,,
+70,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience""]",1,1,1,1,0,0,1,1,0,0
+71,1,Sociology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,"[""To pay for living""]",1,1,1,1,0,0,1,0,0,0
+72,1,Psychology,,Yes,"[""To pay for living"", ""To gain experience""]",,,,,,,1,1,0,0
+73,1,Education,"[""Academic search engine""]",No,,0,1,0,0,0,0,,,,
+74,1,Psychology,"[""University library"", ""Course materials"", ""AI assistant""]",Yes,"[""To gain experience""]",1,0,0,1,1,0,0,1,0,0
+75,1,Psychology,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",No,,0,1,0,1,1,0,,,,
+76,1,Psychology,"[""Academic search engine""]",Yes,"[""To pay for living""]",0,1,0,0,0,0,1,0,0,0
+77,1,Sociology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,"[""To make contacts""]",1,1,1,1,0,0,0,0,1,0
+78,1,Sociology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials""]",No,,1,1,1,1,0,0,,,,
+79,1,Psychology,"[""University library"", ""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",1,0,0,1,0,0,1,0,1,0
+80,1,Business,"[""None of these""]",No,,0,0,0,0,0,1,,,,
+81,1,Business,"[""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,0,1,1,1,1,0,,,,
+82,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",1,0,0,1,0,0,1,0,1,0
+83,1,Education,"[""University library"", ""Course materials""]",No,,1,0,0,1,0,0,,,,
+84,1,Psychology,"[""University library"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,0,1,1,1,0,,,,
+85,1,Business,"[""University library"", ""AI assistant""]",Yes,"[""To pay for living"", ""To support my family""]",1,0,0,0,1,0,1,0,0,1
+86,1,Business,"[""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To support my family""]",0,1,0,0,1,0,1,1,0,1
+87,1,Sociology,"[""Academic search engine"", ""Open-access journals""]",No,,0,1,1,0,0,0,,,,
+88,1,Business,"[""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living""]",0,1,0,1,0,0,1,0,0,0
+89,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To pay for living"", ""To support my family""]",1,0,0,1,0,0,1,0,0,1
+90,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To make contacts""]",0,1,0,1,1,0,1,0,1,0
+91,1,Sociology,"[""University library"", ""Open-access journals""]",Yes,"[""To pay for living""]",1,0,1,0,0,0,1,0,0,0
+92,1,Sociology,"[""University library"", ""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living""]",1,1,0,0,1,0,1,0,0,0
+93,1,Business,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,0,1,1,0,1,1,0,0
+94,1,Education,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To support my family""]",0,1,0,1,1,0,1,1,0,1
+95,1,Psychology,"[""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,0,0,1,1,1,0,,,,
+96,1,Education,"[""Academic search engine""]",No,,0,1,0,0,0,0,,,,
+97,1,Sociology,"[""University library"", ""Course materials"", ""AI assistant""]",No,,1,0,0,1,1,0,,,,
+98,1,Sociology,"[""University library"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience""]",1,0,0,1,1,0,1,1,0,0
+99,1,Business,"[""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living""]",0,1,0,0,1,0,1,0,0,0
+100,1,Psychology,"[""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,1,0,0,0,1,1,0,0
+101,1,Business,"[""University library"", ""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living""]",1,1,1,0,0,0,1,0,0,0
+102,1,Psychology,"[""Academic search engine"", ""Open-access journals"", ""AI assistant""]",No,,0,1,1,0,1,0,,,,
+103,1,Psychology,"[""University library"", ""Academic search engine"", ""Course materials""]",No,,1,1,0,1,0,0,,,,
+104,1,Business,"[""Open-access journals""]",No,,0,0,1,0,0,0,,,,
+105,1,Sociology,"[""University library"", ""Open-access journals"", ""AI assistant""]",Yes,"[""To pay for living""]",1,0,1,0,1,0,1,0,0,0
+106,1,Business,"[""Course materials""]",Yes,"[""To pay for living"", ""To support my family""]",0,0,0,1,0,0,1,0,0,1
+107,1,Psychology,"[""University library"", ""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living"", ""To support my family""]",1,1,0,0,1,0,1,0,0,1
+108,1,Psychology,"[""University library"", ""Academic search engine"", ""Course materials""]",No,,1,1,0,1,0,0,,,,
+109,1,Psychology,"[""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",0,1,1,1,1,0,1,0,0,0
+110,1,Sociology,,Yes,"[""To pay for living"", ""To gain experience"", ""To make contacts"", ""To support my family""]",,,,,,,1,1,1,1
+111,1,Education,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To gain experience"", ""To support my family""]",1,1,1,1,1,0,1,1,0,1
+112,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,,1,1,1,1,1,0,,,,
+113,1,Psychology,"[""University library"", ""AI assistant""]",Yes,"[""To gain experience""]",1,0,0,0,1,0,0,1,0,0
+114,1,Business,"[""Course materials""]",No,,0,0,0,1,0,0,,,,
+115,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living"", ""To support my family""]",1,1,1,0,0,0,1,0,0,1
+116,1,Sociology,"[""Academic search engine"", ""Open-access journals"", ""AI assistant""]",Yes,"[""To pay for living""]",0,1,1,0,1,0,1,0,0,0
+117,1,Sociology,"[""University library""]",No,,1,0,0,0,0,0,,,,
+118,1,Psychology,"[""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To make contacts"", ""To support my family""]",0,1,1,1,1,0,0,0,1,1
+119,1,Psychology,"[""Course materials"", ""AI assistant""]",Yes,"[""To gain experience"", ""To make contacts""]",0,0,0,1,1,0,0,1,1,0
+120,1,Education,"[""University library"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",1,0,1,1,1,0,1,0,0,0
+121,1,Sociology,"[""Academic search engine"", ""Open-access journals""]",Yes,"[""To pay for living"", ""To gain experience""]",0,1,1,0,0,0,1,1,0,0
+122,1,Psychology,"[""University library"", ""Open-access journals""]",Yes,"[""To pay for living"", ""To gain experience""]",1,0,1,0,0,0,1,1,0,0
+123,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To pay for living""]",1,0,0,1,0,0,1,0,0,0
+124,1,Psychology,"[""University library"", ""Academic search engine""]",No,,1,1,0,0,0,0,,,,
+125,1,Psychology,,Yes,,,,,,,,,,,
+126,1,Sociology,"[""University library"", ""Open-access journals"", ""Course materials""]",No,,1,0,1,1,0,0,,,,
+127,1,Education,"[""University library"", ""Course materials""]",Yes,"[""To pay for living"", ""To gain experience""]",1,0,0,1,0,0,1,1,0,0
+128,1,Business,"[""Course materials"", ""AI assistant""]",Yes,"[""To pay for living""]",0,0,0,1,1,0,1,0,0,0
+129,1,Business,"[""University library"", ""Open-access journals"", ""AI assistant""]",No,,1,0,1,0,1,0,,,,
+130,1,Psychology,"[""University library"", ""Academic search engine"", ""Open-access journals"", ""Course materials"", ""AI assistant""]",No,,1,1,1,1,1,0,,,,
+131,1,Sociology,"[""Academic search engine"", ""Course materials"", ""AI assistant""]",No,,0,1,0,1,1,0,,,,
+132,1,Business,"[""AI assistant""]",No,,0,0,0,0,1,0,,,,
+133,1,Sociology,"[""University library"", ""Academic search engine"", ""Course materials""]",Yes,"[""To pay for living"", ""To make contacts""]",1,1,0,1,0,0,1,0,1,0
+134,1,Psychology,"[""University library"", ""Academic search engine"", ""AI assistant""]",Yes,"[""To pay for living""]",1,1,0,0,1,0,1,0,0,0
+135,1,Psychology,"[""University library"", ""Academic search engine""]",Yes,"[""To support my family""]",1,1,0,0,0,0,0,0,0,1
+136,1,Education,"[""Course materials"", ""AI assistant""]",Yes,"[""To gain experience""]",0,0,0,1,1,0,0,1,0,0
+137,1,Education,"[""Academic search engine"", ""Open-access journals"", ""Course materials""]",No,,0,1,1,1,0,0,,,,
+138,1,Psychology,"[""Academic search engine"", ""Open-access journals"", ""Course materials""]",Yes,,0,1,1,1,0,0,,,,
+139,1,Education,"[""University library""]",No,,1,0,0,0,0,0,,,,
+140,1,Sociology,"[""University library"", ""Academic search engine"", ""Course materials"", ""AI assistant""]",Yes,"[""To pay for living"", ""To make contacts""]",1,1,0,1,1,0,1,0,1,0

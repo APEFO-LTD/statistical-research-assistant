@@ -1,6 +1,7 @@
 """Concise APA-style PCA and principal-axis EFA output."""
 
 from correlation_reporting import apa_p_value
+from decimals import cell
 
 
 def factor_main(result) -> str:
@@ -12,7 +13,7 @@ def factor_main(result) -> str:
     return (
         f"{method} | Complete N = {result.n_complete}/{result.n_total}\n"
         f"Items = {len(result.items)} | Retained = {result.n_components}\n"
-        f"KMO = {result.kmo:.3f} | "
+        f"KMO = {cell(result.kmo)} | "
         f"Bartlett χ²({result.bartlett_df}) = "
         f"{result.bartlett_chi2:.2f}, {apa_p_value(result.bartlett_p)}\n"
         f"PCA parallel-analysis heuristic: {result.parallel_count} "
@@ -39,7 +40,7 @@ def format_factor_report(result) -> str:
     for i, (eigen, threshold) in enumerate(
         zip(result.eigenvalues, result.parallel_threshold), 1
     ):
-        rows.append(f"Component {i} | {eigen:.3f} | {threshold:.3f}")
+        rows.append(f"Component {i} | {cell(eigen)} | {cell(threshold)}")
     rows.extend([
         "",
         "Pattern/loadings matrix (unthresholded):",
@@ -49,12 +50,12 @@ def format_factor_report(result) -> str:
         ) + (" | Uniqueness" if result.uniqueness is not None else " | MSA (item KMO)"),
     ])
     for j, name in enumerate(result.items):
-        numbers = [f"{v:+.3f}" for v in result.loadings[j, :]]
+        numbers = [cell(v, sign="+") for v in result.loadings[j, :]]
         extra = (
             result.uniqueness[j] if result.uniqueness is not None
             else result.item_kmo[j]
         )
-        rows.append(f"{name} | " + " | ".join(numbers) + f" | {extra:.3f}")
+        rows.append(f"{name} | " + " | ".join(numbers) + f" | {cell(extra)}")
     if result.factor_correlations is not None:
         rows.extend([
             "",
@@ -66,7 +67,7 @@ def format_factor_report(result) -> str:
         for i in range(result.n_components):
             rows.append(
                 f"F{i+1} | " + " | ".join(
-                    f"{v:+.3f}" for v in result.factor_correlations[i, :]
+                    cell(v, sign="+") for v in result.factor_correlations[i, :]
                 )
             )
         rows.extend([
@@ -79,7 +80,7 @@ def format_factor_report(result) -> str:
         for i, name in enumerate(result.items):
             rows.append(
                 name + " | " + " | ".join(
-                    f"{v:+.3f}" for v in result.structure_loadings[i, :]
+                    cell(v, sign="+") for v in result.structure_loadings[i, :]
                 )
             )
         rows.append(
@@ -92,9 +93,9 @@ def format_factor_report(result) -> str:
             "PCA proportion of TOTAL standardized variance explained:",
         ])
         for j, proportion in enumerate(result.component_variance_share, 1):
-            rows.append(f"PC{j}: {proportion:.3f}")
+            rows.append(f"PC{j}: {cell(proportion)}")
         rows.append(
-            f"Cumulative: {sum(result.component_variance_share):.3f}"
+            f"Cumulative: {cell(sum(result.component_variance_share))}"
         )
     rows.extend([
         "",

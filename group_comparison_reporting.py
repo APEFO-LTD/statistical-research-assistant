@@ -1,5 +1,6 @@
 """APA 7-style reporting for independent-group comparisons."""
 
+import effect_intervals
 from reliability_reporting import apa_coefficient
 from correlation_reporting import apa_p_value
 
@@ -40,7 +41,8 @@ def format_group_comparison(result) -> str:
                 f"95% CI [{number(result.ci_low)}, {number(result.ci_high)}]."
             ),
             (
-                f"Hedges’ g (pooled SD) = {number(result.effect_size)} "
+                f"Hedges’ g (pooled SD) = {number(result.effect_size)}"
+                f"{effect_intervals.text(result, number)} "
                 "(descriptive standardized difference)."
             ),
         ]
@@ -53,7 +55,8 @@ def format_group_comparison(result) -> str:
                 f"{apa_p_value(result.p_value)}."
             ),
             (
-                f"Rank-biserial r = {apa_coefficient(result.effect_size)}; "
+                f"Rank-biserial r = {apa_coefficient(result.effect_size)}"
+                f"{effect_intervals.text(result, apa_coefficient)}; "
                 "positive values indicate higher ranks in the first group."
             ),
             (

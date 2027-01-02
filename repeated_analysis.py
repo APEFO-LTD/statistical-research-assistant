@@ -16,6 +16,7 @@ import pandas as pd
 from scipy import stats
 
 from posthoc_analysis import holm_adjust
+from rounding import tidy
 from variable_rules import looks_like_identifier
 
 
@@ -130,7 +131,7 @@ def analyze_repeated(
 
         df1 = float(k - 1)
         df2 = float((n - 1) * (k - 1))
-        if ss_error <= 1e-12 or ss_occasion < 0:
+        if ss_error <= 1e-12 * ss_total or ss_occasion < 0:
             raise ValueError("Cannot estimate within-subject error variance.")
         statistic = (ss_occasion / df1) / (ss_error / df2)
         p_uncorrected = float(stats.f.sf(statistic, df1, df2))
@@ -141,7 +142,7 @@ def analyze_repeated(
         center = np.eye(k) - np.ones((k, k)) / k
         matrix = center @ covariance @ center
         denom = (k - 1) * float(np.square(matrix).sum())
-        if denom <= 1e-15:
+        if not denom > 0:
             raise ValueError("Cannot estimate Greenhouse–Geisser epsilon.")
         raw_epsilon = float(np.trace(matrix) ** 2 / denom)
         epsilon = float(np.clip(raw_epsilon, 1 / (k - 1), 1))
@@ -160,7 +161,7 @@ def analyze_repeated(
     preliminary = []
     pvalues = []
     for i, j in combinations(range(k), 2):
-        diff = np.round(values[:, j] - values[:, i], decimals=10)
+        diff = tidy(values[:, j] - values[:, i], values)
         if method == "friedman":
             nonzero = diff[diff != 0]
             if len(nonzero) == 0:
@@ -178,7 +179,7 @@ def analyze_repeated(
             estimate = float(np.median(diff))
         else:
             sd = float(np.std(diff, ddof=1))
-            if sd <= 1e-12:
+            if np.ptp(diff) == 0:
                 raise ValueError(
                     "At least one occasion pair has constant difference scores; "
                     "paired t post-hoc results are undefined for that pair."

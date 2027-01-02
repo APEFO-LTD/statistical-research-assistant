@@ -1,5 +1,6 @@
 """APA 7-style text and concise results for categorical associations."""
 
+import effect_intervals
 from correlation_reporting import apa_p_value
 from reliability_reporting import apa_coefficient
 
@@ -8,7 +9,8 @@ def summarize_chi_square(result) -> str:
     return (
         f"Pearson χ²({result.df}) = {result.chi2:.2f}\n"
         f"{apa_p_value(result.p_value)}  |  "
-        f"Cramér’s V = {apa_coefficient(result.cramers_v)}  |  "
+        f"Cramér’s V = {apa_coefficient(result.cramers_v)}"
+        f"{effect_intervals.text(result, apa_coefficient)}  |  "
         f"N = {result.n_complete}"
     )
 
@@ -38,7 +40,8 @@ def format_chi_square_report(result) -> str:
             f"{result.variable_a} and {result.variable_b} yielded "
             f"χ²({result.df}, N = {result.n_complete}) = {result.chi2:.2f}, "
             f"{apa_p_value(result.p_value)}, "
-            f"Cramér’s V = {apa_coefficient(result.cramers_v)}."
+            f"Cramér’s V = {apa_coefficient(result.cramers_v)}"
+            f"{effect_intervals.text(result, apa_coefficient)}."
         ),
         "Observed counts with expected counts in parentheses:",
     ]

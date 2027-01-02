@@ -8,9 +8,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
+from figure_numbers import alone, ink_on, savefig
 from reliability_reporting import apa_coefficient
 
 
+@alone
 def make_correlation_matrix_chart(result) -> bytes:
     k = len(result.names)
     fig_size = max(7.5, 1.05 * k + 3.4)
@@ -33,7 +35,7 @@ def make_correlation_matrix_chart(result) -> bytes:
                     f"{apa_coefficient(value)}\nN = {n}"
                     if np.isfinite(value) else f"N/A\nN = {n}"
                 )
-                color = "white" if np.isfinite(value) and abs(value) > 0.65 else "black"
+                color = ink_on(plot.to_rgba(value)) if np.isfinite(value) else "black"
                 ax.text(col, row, label, ha="center", va="center",
                         color=color, fontsize=9)
 
@@ -58,7 +60,7 @@ def make_correlation_matrix_chart(result) -> bytes:
         )
         fig.tight_layout(rect=(0.03, 0.085, 0.98, 0.86))
         image = BytesIO()
-        fig.savefig(image, format="png", dpi=110)
+        savefig(fig, image, format="png", dpi=110)
         return image.getvalue()
     finally:
         plt.close(fig)

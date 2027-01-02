@@ -7,7 +7,12 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from effect_intervals import rank_biserial, standardized_two, with_interval
 from variable_rules import looks_like_identifier
+
+
+# What versions before docs D55 said in the place of the interval.
+NO_INTERVAL = ("No confidence interval for the rank-biserial effect is reported in this version.")
 
 
 @dataclass
@@ -38,6 +43,12 @@ class GroupComparisonResult:
     warnings: list[str]
     values_a: np.ndarray
     values_b: np.ndarray
+    # The 95 % interval of the effect size and what it assumes (docs D55); the
+    # sentence is one of the warnings too. None and a reason where it has none.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
+    effect_before: str = ""         # the sentence of earlier versions that it replaces
 
 
 def recommend_group_test(outcome_scale: str, independent: bool) -> str:
@@ -202,12 +213,9 @@ def compare_independent_groups(
             "Mann–Whitney U tests rank/distribution differences; it is "
             "not generally a test of median differences unless shapes are comparable."
         )
-        warnings.append(
-            "No confidence interval for the rank-biserial effect is reported "
-            "in this version."
-        )
+        warnings.append(NO_INTERVAL)
 
-    return GroupComparisonResult(
+    found = GroupComparisonResult(
         group_name=group_name,
         outcome_name=outcome_name,
         group_a=label_a,
@@ -235,3 +243,7 @@ def compare_independent_groups(
         values_a=a,
         values_b=b,
     )
+    if method == "welch":
+        return with_interval(found, standardized_two(
+            mean_difference, math.sqrt(pooled_var), len(a), len(b)), "g")
+    return with_interval(found, rank_biserial(a, b), "r", "r_none", before=NO_INTERVAL)

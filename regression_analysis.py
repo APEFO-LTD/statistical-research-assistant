@@ -12,6 +12,8 @@ import statsmodels.api as sm
 from scipy import stats
 from statsmodels.stats.diagnostic import het_breuschpagan
 
+from model_design import refusal
+from rounding import ALONE, EXACT, NO_ROBUST, influence, nothing_left
 from variable_rules import looks_like_identifier
 
 
@@ -99,10 +101,14 @@ def analyze_regression(
     if any(np.unique(x_raw[:, j]).size < 3 for j in range(p)):
         raise ValueError("Each quantitative predictor needs meaningful variation.")
     x = np.column_stack((np.ones(n), x_raw))
-    if np.linalg.matrix_rank(x) != p + 1:
-        raise ValueError("Predictors are perfectly collinear. Remove redundant columns.")
+    refused = refusal(x, ["Intercept", *predictors])
+    if refused:
+        raise ValueError(refused)
 
     model = sm.OLS(y, x).fit()
+    cooks, _, deciding = influence(model)
+    if robust_hc3 and deciding:
+        raise ValueError(NO_ROBUST.format(n=deciding))
     inferred = (
         model.get_robustcov_results(cov_type="HC3", use_t=True)
         if robust_hc3 else model
@@ -133,7 +139,6 @@ def analyze_regression(
     shapiro_p = float(shapiro.pvalue)
     bp = het_breuschpagan(residuals, x)
     bp_p = float(bp[1])
-    cooks = np.asarray(model.get_influence().cooks_distance[0], dtype=float)
     high_cook = int(np.sum(cooks > 4 / n))
 
     numbers = [
@@ -147,7 +152,10 @@ def analyze_regression(
     if not all(math.isfinite(float(v)) for v in numbers):
         raise ValueError("Regression returned non-finite estimates; inspect the data.")
 
+    exact = nothing_left(residuals, y)
     warnings = [
+        *([EXACT] if exact else []),
+        *([ALONE.format(n=deciding)] if deciding else []),
         "OLS estimates associations conditional on the included predictors, NOT causal effects.",
         "Confirm linearity, independent observations, measurement scales, and study design.",
         "Residual normality matters for small-sample inference, not for OLS coefficients alone.",
@@ -161,11 +169,11 @@ def analyze_regression(
             "HC3 heteroskedasticity-robust standard errors and t-based confidence "
             "intervals apply to coefficients; model F remains the conventional OLS F."
         )
-    if shapiro_p < 0.05:
+    if shapiro_p < 0.05 and not exact:
         warnings.append("Residual Shapiro–Wilk p < .05; examine the Q–Q plot.")
-    if bp_p < 0.05:
+    if bp_p < 0.05 and not exact:
         warnings.append("Breusch–Pagan p < .05 suggests nonconstant residual variance.")
-    if high_cook:
+    if high_cook and not exact:
         warnings.append(
             f"{high_cook} observations have Cook's D > 4/N; review influence, "
             "do not automatically delete them."

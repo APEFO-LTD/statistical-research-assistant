@@ -195,6 +195,22 @@ def score_scale(
     )
 
 
+# The function that made each kind of step, as the project history names it.
+HISTORY_KINDS = {"missing": "mark_missing", "recode": "recode_column",
+                 "reverse": "reverse_item", "scale": "score_scale"}
+
+
+def history_record(step: dict[str, Any]) -> dict[str, Any]:
+    """A preparation step as a project history record (Stage 36.8, K3):
+    ``kind`` (the function that made it), ``params`` (the step's own fields)
+    and ``output_columns`` — the shape ``Project.add_transformation`` and
+    the report's data-preparation section use."""
+    kind = str(step.get("type", ""))
+    params = {key: value for key, value in step.items() if key != "type"}
+    return {"kind": HISTORY_KINDS.get(kind, kind or "preparation"), "params": params,
+            "output_columns": [str(step["target"])] if step.get("target") else []}
+
+
 def save_prepared_dataset(
     df: pd.DataFrame,
     steps: list[dict[str, Any]],
@@ -218,9 +234,19 @@ def save_prepared_dataset(
         "final_columns": [str(x) for x in df.columns],
         "rows": int(len(df)),
     }
-    text = json.dumps(payload, ensure_ascii=False, indent=2)
+    import csv_safety
+
     # The user explicitly selected the CSV path through a desktop save dialog.
-    # Original dataframe and original file are never modified.
-    df.to_csv(path, index=False, encoding="utf-8-sig")
+    # Original dataframe and original file are never modified. A text cell
+    # that begins with = + - @ gets a leading apostrophe (csv_safety); the
+    # log records it, so the program's importer gives the text back.
+    from project_rows import without_codes
+
+    df = without_codes(df)                      # no code of a participant leaves the program (docs D56C)
+    payload["final_columns"] = [str(x) for x in df.columns]
+    protected, cells = csv_safety.protect_frame(df)
+    protected.to_csv(path, index=False, encoding="utf-8-sig")
+    payload["data_file"] = csv_safety.data_file(path, cells)
+    text = json.dumps(payload, ensure_ascii=False, indent=2)
     recipe.write_text(text, encoding="utf-8")
     return path, recipe

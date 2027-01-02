@@ -1,0 +1,67 @@
+{
+  "dataset": "tests/fixtures/stage37/generate_master_fixture.py (v1, synthetic, 180 cases)",
+  "complete_cases_on": [
+    "SYN_LON_TOTAL",
+    "SYN_COPE_DIM1_MEAN",
+    "SYN_SUP_MEAN",
+    "SYN_WELL_0_100"
+  ],
+  "n": 175,
+  "model": "4",
+  "x": "SYN_LON_TOTAL",
+  "m": "SYN_COPE_DIM1_MEAN",
+  "y": "SYN_WELL_0_100",
+  "covariates": [],
+  "bootstrap": {
+    "resamples": 5000,
+    "seed": 37066,
+    "level": 0.95,
+    "interval": "percentile"
+  },
+  "a": {
+    "value": 0.0195,
+    "p": 0.0001,
+    "ci": [
+      0.0101,
+      0.0288
+    ],
+    "ci_method": "t distribution"
+  },
+  "b": {
+    "value": 3.6799,
+    "p": 0.0333,
+    "ci": [
+      0.294,
+      7.0659
+    ],
+    "ci_method": "t distribution"
+  },
+  "direct_c_prime": {
+    "value": -0.48,
+    "p": 0.0,
+    "ci": [
+      -0.7015,
+      -0.2584
+    ],
+    "ci_method": "t distribution"
+  },
+  "total_c": {
+    "value": -0.4084,
+    "p": 0.0002,
+    "ci": [
+      -0.622,
+      -0.1947
+    ],
+    "ci_method": "t distribution"
+  },
+  "indirect_ab": {
+    "value": 0.0716,
+    "ci": [
+      0.0045,
+      0.1539
+    ],
+    "ci_method": "percentile bootstrap, 5000 of 5000 resamples, seed 37066"
+  },
+  "indirect_ci_excludes_zero": true,
+  "design": "cross-sectional; associations only, no causal claim"
+}

@@ -1,0 +1,1785 @@
+{
+ "samples": 1200,
+ "seed": 55,
+ "scenarios": [
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.98,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 22,
+   "held": 0.969,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.969,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.98,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 22,
+   "held": 0.969,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.969,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.936,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 23,
+   "held": 0.975,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 40,
+   "held": 0.976,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.977,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 38,
+   "held": 0.974,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 32,
+   "held": 0.973,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.977,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.952,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.956,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 34,
+   "held": 0.943,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 29,
+   "held": 0.872,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 19,
+   "held": 0.897,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 30,
+   "held": 0.901,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 29,
+   "held": 0.872,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "no difference",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.839,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.944,
+   "true": 0.057
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "true": 0.038
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 35,
+   "held": 0.978,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.944,
+   "true": 0.057
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "true": 0.038
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 35,
+   "held": 0.978,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.963,
+   "true": -0.4
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.953,
+   "true": 0.052
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.948,
+   "true": 0.034
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.979,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.947,
+   "true": 0.042
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.957,
+   "true": 0.031
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 28,
+   "held": 0.979,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.955,
+   "true": -0.4
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.922,
+   "true": 0.052
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 7,
+   "held": 0.934,
+   "true": 0.034
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 18,
+   "held": 0.882,
+   "true": 0.0
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.89,
+   "true": 0.042
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 4,
+   "held": 0.898,
+   "true": 0.031
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 18,
+   "held": 0.882,
+   "true": 0.0
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "both variables",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.857,
+   "true": -0.4
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.947,
+   "true": 0.041
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.958,
+   "true": 0.027
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.952,
+   "true": 0.053
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.947,
+   "true": 0.041
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 2,
+   "held": 0.958,
+   "true": 0.027
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 1,
+   "held": 0.952,
+   "true": 0.053
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "equal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.948,
+   "true": -0.333
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 11,
+   "held": 0.965,
+   "true": 0.011
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 17,
+   "held": 0.964,
+   "true": 0.009
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.94,
+   "true": 0.034
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 6,
+   "held": 0.951,
+   "true": 0.029
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 8,
+   "held": 0.948,
+   "true": 0.022
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 3,
+   "held": 0.94,
+   "true": 0.034
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "equal"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.943,
+   "true": -0.333
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 15,
+   "held": 0.956,
+   "true": 0.011
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 19,
+   "held": 0.953,
+   "true": 0.009
+  },
+  {
+   "what": "partial η², Type II",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 8,
+   "held": 0.846,
+   "true": 0.034
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "first",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 6,
+   "held": 0.895,
+   "true": 0.029
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 5,
+   "held": 0.905,
+   "true": 0.022
+  },
+  {
+   "what": "partial η², Type III",
+   "effect": "interaction",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 8,
+   "held": 0.846,
+   "true": 0.034
+  },
+  {
+   "what": "difference of two estimated means",
+   "effect": "second",
+   "scenario": [
+    "interaction",
+    "unequal",
+    "twice as large in the smallest"
+   ],
+   "samples": 1200,
+   "without interval": 0,
+   "held": 0.841,
+   "true": -0.333
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.953
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.947
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    120,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.941
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.948
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.955
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.937
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.955
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    120,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.942
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.947
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.974
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 8,
+   "separated": 4,
+   "held": 0.955
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 8,
+   "separated": 4,
+   "held": 0.96
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    120,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 8,
+   "separated": 4,
+   "held": 0.952
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 8,
+   "separated": 4,
+   "held": 0.964
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 8,
+   "separated": 4,
+   "held": 0.96
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.955
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.951
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    120,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.962
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    120,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.957
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    120,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.954
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.956
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.95
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    240,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.948
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.957
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.956
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.956
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.953
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    240,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.958
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.953
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.956
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.953
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.959
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    240,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.944
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.942
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.965
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.938
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.942
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    240,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.944
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    240,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    240,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.958
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.951
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    600,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.946
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.5,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.945
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.955
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    600,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.958
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.951
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.5,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.955
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.944
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    600,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.935
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.956
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.2,
+    [
+     1.0,
+     1.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.95
+  },
+  {
+   "what": "odds ratio of a category",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.95
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "0",
+   "scenario": [
+    600,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.952
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "1",
+   "scenario": [
+    600,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.948
+  },
+  {
+   "what": "adjusted percentage",
+   "effect": "2",
+   "scenario": [
+    600,
+    0.2,
+    [
+     2.0,
+     4.0
+    ]
+   ],
+   "samples": 1200,
+   "refused": 0,
+   "separated": 0,
+   "held": 0.957
+  }
+ ]
+}

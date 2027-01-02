@@ -15,7 +15,9 @@ import pandas as pd
 from scipy import stats
 import statsmodels.api as sm
 
+from model_design import determined
 from posthoc_analysis import holm_adjust
+from rounding import ALONE, EXACT, influence, nothing_left
 from variable_rules import looks_like_identifier
 
 
@@ -118,6 +120,8 @@ def analyze_ancova(
     labels = df.loc[complete_mask, group].map(str)
     categories = sorted(labels.unique().tolist())
     k = len(categories)
+    if not k:                       # or the groups would be blamed for having nobody
+        raise ValueError("No row has a value of every variable of the model.")
     if not 2 <= k <= 6:
         raise ValueError("Grouping factor must contain 2–6 observed categories.")
     if len(set(categories)) < k:
@@ -155,7 +159,7 @@ def analyze_ancova(
     ]
     full = np.column_stack([additive, *interaction_cols])
 
-    if np.linalg.matrix_rank(full) != full.shape[1]:
+    if np.linalg.matrix_rank(full) != full.shape[1] or determined(full) is not None:
         raise ValueError(
             "Model is rank deficient. Group covariate ranges may have insufficient "
             "variation or covariates may be collinear."
@@ -249,7 +253,7 @@ def analyze_ancova(
         for cat in categories
     ], center="median")
     levene_p = float(levene.pvalue)
-    cooks = np.asarray(fitted.get_influence().cooks_distance[0])
+    cooks, _, deciding = influence(fitted)
     high_cook_count = int(np.sum(cooks > 4 / n))
 
     # Curves vary in their slopes only in interaction mode. Other covariates
@@ -269,7 +273,10 @@ def analyze_ancova(
             curves.append(float(row @ fitted.params))
         lines[cat] = np.asarray(curves)
 
+    exact = nothing_left(np.asarray(fitted.resid), y)
     notes = [
+        *([EXACT] if exact else []),
+        *([ALONE.format(n=deciding)] if deciding else []),
         "General Linear Model means an identity-link Gaussian linear model, NOT generalized linear models.",
         "Grouping is a categorical factor; covariates are treated as quantitative.",
         "All group contrasts and adjusted means are estimated at the COMPLETE-CASE grand mean of each covariate.",
@@ -290,13 +297,13 @@ def analyze_ancova(
         )
     if n < len(df):
         notes.append(f"{len(df)-n} rows excluded listwise due to missing values.")
-    if shapiro_p < .05:
+    if shapiro_p < .05 and not exact:
         notes.append("Residual Shapiro–Wilk p < .05; inspect residual Q–Q plot.")
-    if levene_p < .05:
+    if levene_p < .05 and not exact:
         notes.append(
             "Median-centered Levene p < .05 suggests unequal residual spreads."
         )
-    if high_cook_count:
+    if high_cook_count and not exact:
         notes.append(
             f"{high_cook_count} observations have Cook’s D > 4/N; "
             "review influence before reporting."

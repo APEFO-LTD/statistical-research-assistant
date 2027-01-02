@@ -4,7 +4,6 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-import pingouin as pg
 
 from variable_rules import looks_like_identifier
 
@@ -19,6 +18,9 @@ class ReliabilityResult:
     items: list[str]
     alpha_if_deleted: dict[str, float]
     warnings: list[str]
+    # The bounds before they were rounded to three decimals: what a text or a
+    # table is written from, so that no number is rounded twice (docs D40).
+    interval: tuple[float, float] | None = None
 
 
 def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResult:
@@ -52,21 +54,25 @@ def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResu
     if complete.sum(axis=1).var(ddof=1) <= 0:
         raise ValueError("The total score has no variation.")
 
-    alpha, ci = pg.cronbach_alpha(data=complete, nan_policy="listwise")
+    # Stage 37: α, Feldt's interval and α if deleted are computed in-house
+    # from the published formulas (cronbach.py; pingouin is a test-only
+    # oracle). The interval bounds are rounded to three decimals, as every
+    # earlier version reported them.
+    from cronbach import alpha_if_deleted as _alpha_if_deleted
+    from cronbach import cronbach_alpha, feldt_interval
+
+    values = complete.to_numpy(dtype=float)
+    alpha = cronbach_alpha(values)
+    interval = feldt_interval(alpha, len(complete), len(items))
+    ci = np.round(interval, 3)
     if not np.isfinite(alpha) or not np.all(np.isfinite(ci)):
         raise ValueError("Could not calculate a finite alpha and confidence interval.")
 
     alpha_if_deleted = {}
     if len(items) >= 4:
-        for name in items:
-            reduced = complete.drop(columns=name)
-            if (reduced.sum(axis=1).var(ddof=1) > 0
-                    and (reduced.var(ddof=1) > 0).all()):
-                reduced_alpha, _ = pg.cronbach_alpha(
-                    data=reduced, nan_policy="listwise"
-                )
-                if np.isfinite(reduced_alpha):
-                    alpha_if_deleted[name] = float(reduced_alpha)
+        for name, reduced_alpha in zip(items, _alpha_if_deleted(values)):
+            if reduced_alpha is not None and np.isfinite(reduced_alpha):
+                alpha_if_deleted[name] = float(reduced_alpha)
 
     warnings = [
         "Alpha describes internal consistency, not validity or unidimensionality.",
@@ -98,4 +104,5 @@ def analyze_cronbach(df: pd.DataFrame, item_names: list[str]) -> ReliabilityResu
         items=items,
         alpha_if_deleted=alpha_if_deleted,
         warnings=warnings,
+        interval=(float(interval[0]), float(interval[1])),
     )

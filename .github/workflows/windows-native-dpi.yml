@@ -1,0 +1,78 @@
+name: Windows native display scale 100/125/150/175 % (packaged program)
+
+# Stage 35 (#46): the packaged program at real Windows display scales, set
+# the way Settings -> Display -> Scale sets them. This is not browser zoom:
+# the screenshots of the browser checks at device scale 1.25/1.5 remain a
+# separate, weaker check. Measures the DPI Windows gives the window and
+# checks Home, the sidebar and right-edge clipping at every scale.
+
+on:
+  workflow_dispatch:
+  # main: every check, whatever a merge changed (tools/release_checks.py)
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "workspace_*.py"
+      - "app.py"
+      - "window_guard.py"
+      - "tools/set_display_scale.py"
+      - "tools/check_native_dpi.py"
+      - "requirements.txt"
+      - "requirements-dev.txt"
+      - ".github/actions/pinned-windows-toolchain/**"
+      - "tools/build_toolchain.py"
+      - ".github/workflows/windows-native-dpi.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  native-dpi:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+      MPLBACKEND: Agg
+      RUNTIME_DIR: bundled_ocr\windows-x64
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+      - name: Pinned build toolchain (exact Python, hashed locks, verified Flutter and template)
+        uses: ./.github/actions/pinned-windows-toolchain
+      - name: Cache pinned OCR packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}\ocr-cache
+          key: ocr-msys2-${{ hashFiles('packaging/windows_ocr_runtime.lock.json') }}
+      - name: Prepare pinned Tesseract runtime (SHA-256 verified)
+        run: python tools/prepare_windows_ocr_runtime.py fetch --out "${{ env.RUNTIME_DIR }}" --cache "${{ runner.temp }}\ocr-cache"
+      - name: Use a 1920x1080 desktop
+        shell: pwsh
+        continue-on-error: true
+        run: Set-DisplayResolution -Width 1920 -Height 1080 -Force
+      - name: What scales this display offers
+        run: python tools/set_display_scale.py --get
+      - name: Build the Windows application
+        run: >-
+          flet build windows .
+          --template "$env:SRA_FLET_TEMPLATE"
+          --module-name app
+          --python-version 3.12
+          --product "Statistical Research Assistant"
+          --artifact "StatisticalResearchAssistant"
+          --no-rich-output --yes
+      - name: The program at 100, 125, 150 and 175 %
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true   # any failing command fails the step
+          $exe = Get-ChildItem -Path build/windows -Filter StatisticalResearchAssistant.exe -Recurse | Select-Object -First 1
+          python tools/check_native_dpi.py $exe.FullName native-dpi
+      - name: Upload screenshots and measurements
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-native-dpi
+          path: native-dpi/
+          if-no-files-found: warn
+          retention-days: 14

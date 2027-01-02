@@ -9,3 +9,22 @@ __pycache__/
 data/
 reports/
 *.sav
+!examples/sample_volunteering.sav
+
+# Bundled OCR runtime is generated from the pinned lock file in CI.
+bundled_ocr/
+
+# Written by tools/write_build_info.py and tools/build_installer.py in CI.
+build_info.json
+packaging/windows/generated-layout.iss
+dist/
+
+# Private research acceptance documents; never commit participant data or licensed instruments.
+private-test-data/
+.stage36-fixtures/
+
+# Generated fictional Stage 37 datasets; avoid committing large fixture outputs.
+.stage37-fixtures/
+
+# Written by review/compare.R.
+review/comparison_again.csv

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: A weakness that could harm people who use the program
+    url: https://github.com/APEFO-LTD/statistical-research-assistant/security/advisories/new
+    about: Please report it in private, not as an issue.
+  - name: How do I …? The Research Handbook
+    url: https://github.com/APEFO-LTD/statistical-research-assistant#documentation
+    about: Methods, questionnaires, reports and five tutorials, in English, Latvian and Russian.

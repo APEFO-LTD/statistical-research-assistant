@@ -7,7 +7,14 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
+from effect_intervals import rank_biserial_paired, standardized_one, with_interval
+from rounding import tidy
 from variable_rules import looks_like_identifier
+
+
+# What versions before docs D55 said in the place of the interval.
+NO_INTERVAL = ("Ties/zero differences affect exact inference. SciPy selects the p-value method "
+               "automatically; no confidence interval is shown.")
 
 
 @dataclass
@@ -37,6 +44,12 @@ class PairedResult:
     warnings: list[str]
     before_values: np.ndarray
     after_values: np.ndarray
+    # The 95 % interval of the effect size and what it assumes (docs D55); the
+    # sentence is one of the warnings too. None and a reason where it has none.
+    effect_low: float | None = None
+    effect_high: float | None = None
+    effect_note: str = ""
+    effect_before: str = ""         # the sentence of earlier versions that it replaces
 
 
 def recommend_paired_test(outcome_scale: str, paired: bool) -> str:
@@ -102,14 +115,14 @@ def analyze_paired(
 
     before = complete[before_name].to_numpy(dtype=float)
     after = complete[after_name].to_numpy(dtype=float)
-    diff = after - before
+    diff = tidy(after - before, before, after)
     zeros = int(np.count_nonzero(diff == 0))
     if np.count_nonzero(diff) < 5 and method == "wilcoxon":
         raise ValueError("Wilcoxon requires at least five nonzero differences in this prototype.")
 
     if method == "paired_t":
         sd_diff = float(np.std(diff, ddof=1))
-        if sd_diff <= 0:
+        if np.ptp(diff) == 0:
             raise ValueError("Difference scores have no variation for a paired t-test.")
         test = stats.ttest_rel(after, before, alternative="two-sided")
         statistic, p_value = float(test.statistic), float(test.pvalue)
@@ -120,17 +133,16 @@ def analyze_paired(
         effect_size = float(np.mean(diff) / sd_diff)
         p_method = "Two-sided paired Student t-test (SciPy)"
     else:
-        # SciPy's auto choice accounts for ties and zero differences.
-        # Compute differences first, so roundoff does not split tied ranks.
-        rounded_diff = np.round(diff, decimals=10)
+        # SciPy's auto choice accounts for ties and zero differences. The
+        # differences are tidy already, so roundoff does not split tied ranks.
         test = stats.wilcoxon(
-            rounded_diff,
+            diff,
             zero_method="wilcox",
             alternative="two-sided",
             method="auto",
         )
         statistic, p_value = float(test.statistic), float(test.pvalue)
-        nz = rounded_diff[rounded_diff != 0]
+        nz = diff[diff != 0]
         ranks = stats.rankdata(np.abs(nz), method="average")
         positive = float(np.sum(ranks[nz > 0]))
         negative = float(np.sum(ranks[nz < 0]))
@@ -171,12 +183,9 @@ def analyze_paired(
             warnings.append(
                 f"{zeros} unchanged pairs were excluded from Wilcoxon ranking."
             )
-        warnings.append(
-            "Ties/zero differences affect exact inference. SciPy selects the "
-            "p-value method automatically; no confidence interval is shown."
-        )
+        warnings.append(NO_INTERVAL)
 
-    return PairedResult(
+    found = PairedResult(
         before_name=before_name,
         after_name=after_name,
         method=method,
@@ -203,3 +212,7 @@ def analyze_paired(
         before_values=before,
         after_values=after,
     )
+    if method == "paired_t":
+        return with_interval(found, standardized_one(found.mean_change, sd_diff, n), "dz")
+    return with_interval(found, rank_biserial_paired(nz), "r_paired", "r_paired_none",
+                         before=NO_INTERVAL)

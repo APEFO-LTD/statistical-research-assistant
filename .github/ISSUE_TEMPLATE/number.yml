@@ -1,0 +1,33 @@
+name: A number or a method looks wrong
+description: A result differs from another program, a definition is doubtful, or an explanation misleads
+labels: [statistics]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This is the most valuable report of all. Please use a small **invented** table that shows the difference. Issues are public.
+  - type: input
+    id: method
+    attributes:
+      label: Which analysis, with which options?
+      placeholder: Two-way ANOVA, Type III
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: What SAYVIQ says, and what you expect
+      description: With the source of the other number - a program and its version, its options, or a formula with its reference.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: The invented data, or a script that makes them
+      description: A few rows as text are best. An R script is welcome.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of SAYVIQ, or the commit
