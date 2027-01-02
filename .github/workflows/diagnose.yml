@@ -1,0 +1,46 @@
+name: Diagnosis (temporary) — the page for participants in Firefox on Windows
+on:
+  push:
+    branches: ["claude/diagnose-firefox"]
+permissions:
+  contents: read
+jobs:
+  repeat:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4, 5]
+    defaults:
+      run:
+        shell: bash
+    env:
+      MPLBACKEND: Agg
+      PYTHONIOENCODING: utf-8
+      SRA_WAYS: all
+      SRA_BROWSERS: chromium,firefox
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install
+        run: |
+          python -m pip install --require-hashes -r requirements.txt
+          npm install -g playwright@1.63.0 axe-core@4.14.1
+          npx playwright install chromium firefox
+          echo "SRA_AXE=$(npm root -g)/axe-core/axe.min.js" >> "$GITHUB_ENV"
+      - name: The same module again and again for 25 minutes
+        run: |
+          end=$((SECONDS + 1500)); n=0; bad=0
+          while [ $SECONDS -lt $end ]; do
+            n=$((n + 1)); python -W ignore -m unittest discover -s tests -p "test_page_ways.py" > out.txt 2>&1 || { bad=$((bad + 1)); echo "::group::run $n stopped"; grep -v "^Diff is\|^$" out.txt | cut -c1-2600 | head -60; echo "::endgroup::"; }
+            tail -3 out.txt | tr '\n' ' '; echo " (run $n)"
+          done
+          echo "RESULT $n runs, $bad stopped"

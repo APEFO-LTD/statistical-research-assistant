@@ -17,6 +17,9 @@ async function open(file, width, height, more = {}) {
   const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, hasTouch: touch, ...(touch && what.engine !== 'firefox' ? { isMobile: true } : {}), ...more });
   const page = await context.newPage(), said = [];
   page.on('console', (one) => said.push(one.text())); page.on('pageerror', (one) => said.push(String(one)));
+  // When the timer of a new screen was set, and how much later it came.
+  await page.addInitScript(() => { const real = window.setTimeout; window.timers = []; window.setTimeout = (does, ms, ...more) => { if (ms !== 300) return real(does, ms, ...more); const set = performance.now(), entry = [Math.round(set), 'waits']; window.timers.push(entry); window.timers.splice(0, window.timers.length - 6);
+    return real(() => { entry[1] = Math.round((performance.now() - set) * 10) / 10; does(); entry.push('fresh' in document.querySelector('main').dataset); }, ms); }; });
   await page.goto(pathToFileURL(file).href); await context.setOffline(true);
   await page.waitForSelector('#next');                                     // the page tries its encryption before it shows anything
   return { page, context, said };
@@ -105,7 +108,11 @@ async function one({ name, file, questions, given, chosen, language, width, heig
 }
 
 // --------------------------------------------------- with a finger and with keys
-const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'));
+const settled = (page) => page.waitForFunction(() => !document.querySelector('main[data-fresh]'), undefined, { timeout: 15000 }).catch(async (error) => {
+  const told = await page.evaluate(() => Promise.race([new Promise((done) => requestAnimationFrame(() => done('frames come'))), new Promise((done) => setTimeout(() => done('no frame in two seconds'), 2000))])
+    .then((frames) => ({ frames, fresh: 'fresh' in document.querySelector('main').dataset, now: Math.round(performance.now()), seen: document.visibilityState, focus: document.hasFocus(), asked: document.querySelector('.question')?.id, timers: window.timers }))).catch((other) => String(other));
+  console.error('DIAGNOSIS ' + JSON.stringify(told)); throw new Error(`DIAGNOSIS ${JSON.stringify(told)} ${error.message}`);
+});
 const at = (page) => page.evaluate(() => [...document.querySelectorAll('.question[id^="q-"]')].filter((one) => one.offsetParent !== null).map((one) => +one.id.slice(2)));
 // An overloaded computer can hold the page for a third of a second between the
 // finger down and up. Firefox makes no click of that, the page rightly chooses
