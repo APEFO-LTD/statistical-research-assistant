@@ -245,8 +245,14 @@ const scenes = {
   },
 };
 
+// Windows gives a page of Firefox that stands behind other windows the lowest
+// priority. With four browsers at work such a page got no turn for up to fifty
+// seconds (2027-01-02). Mozilla switches it off for its own automated runs "to
+// not cause stalled processes in background tabs when the overall CPU load on
+// the machine is high"; the page of a person who answers stands in front.
+const SETTINGS = { firefox: { firefoxUserPrefs: { 'dom.ipc.processPriorityManager.enabled': false, 'threads.lower_mainthread_priority_in_background.enabled': false } } };
 (async () => {
-  browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
+  browser = await playwright[what.engine].launch({ ...SETTINGS[what.engine], ...(what.executable ? { executablePath: what.executable } : {}) });
   told.version = browser.version();
   try {
     told.people = []; told.seconds = {};
