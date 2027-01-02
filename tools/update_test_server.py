@@ -32,8 +32,10 @@ class UpdateTestServer:
             def do_GET(self):
                 owner.requests.append((self.path, self.headers.get("Range")))
                 name = self.path.lstrip("/").split("?")[0]
-                path = owner.root / owner.scenario / name
-                if not name or "/" in name or ".." in name or not path.is_file():
+                # Only what lies in the folder itself: on Windows a name such as
+                # C:\file would lead out of it without a slash or two dots.
+                path = next((one for one in (owner.root / owner.scenario).iterdir() if one.name == name and one.is_file()), None)
+                if path is None:
                     self.send_error(404)
                     return
                 body = path.read_bytes()

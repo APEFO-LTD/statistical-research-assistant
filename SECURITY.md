@@ -34,4 +34,4 @@ No version has been published yet.
 - **Projects and backups are not encrypted.** Whoever can read your files can read them.
 - The questionnaire as a file for participants is for trying out with invented answers only. What its encryption protects and what it cannot: [`docs/REMOTE_COLLECTION_SECURITY.md`](docs/REMOTE_COLLECTION_SECURITY.md).
 - The part that draws PDF pages runs inside the program's own process, not apart from it.
-- Every part of the program is asked about in the open lists of known weaknesses before a release is built ([`tools/known_weaknesses.py`](tools/known_weaknesses.py)).
+- Automatic checks look too, and replace nobody: GitHub's CodeQL reads the code for every pull request into `main`, and every part of the program is asked about in the open lists of known weaknesses before a release is built ([`tools/known_weaknesses.py`](tools/known_weaknesses.py)).

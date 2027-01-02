@@ -53,6 +53,7 @@ class ScalesCard:
         self._loaded_for = object()
         self._saved: dict | None = None
         self._shown: tuple = ()          # what the last render showed beside the fields
+        self._same_people: dict = {}     # see _of_these_people
 
     # ------------------------------------------------------------- storage
     def _project(self):
@@ -330,9 +331,33 @@ class ScalesCard:
         items = definition.scored_items()
         for entry in reversed(s.results):
             if entry.method == "item_diagnostics" and list((entry.roles or {}).get("items")
-                                                         or []) == items:
+                                                         or []) == items \
+                    and self._of_these_people(entry, items):
                 return entry
         return None
+
+    def _of_these_people(self, entry, items: list[str]) -> bool:
+        """Whether a result is one of the answers on screen: of this very
+        table, or of one that has only got new columns since. A pilot study
+        and the main study ask the same questions."""
+        s = self.app.session
+        if (entry.provenance or {}).get("dataset_sha256") == s.dataset_sha256():
+            return True
+        key = (entry.id, id(s.df), s.df.shape)
+        if key not in self._same_people:
+            from cronbach import cronbach_alpha
+
+            self._same_people = {k: v for k, v in self._same_people.items() if k[1:] == key[1:]}
+            result, same = entry.run.result, False
+            if all(name in s.df.columns for name in items):
+                try:
+                    answers = s.df[items].dropna().to_numpy(dtype=float)
+                    same = len(answers) == result.n_complete and \
+                        abs(cronbach_alpha(answers) - result.alpha.value) < 1e-9
+                except (TypeError, ValueError, AttributeError):
+                    pass                                    # words, or a result without a coefficient
+            self._same_people[key] = same
+        return self._same_people[key]
 
     def _open_result(self, entry_id: int) -> None:
         self.app.session.selected_result = entry_id

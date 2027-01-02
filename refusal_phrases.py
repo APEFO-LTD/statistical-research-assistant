@@ -223,6 +223,11 @@ SENTENCES: dict[str, tuple[str, str]] = {
     "At least two groups of “{x:own}” with answers are needed.": (
         "Vajag vismaz divas “{x}” grupas ar atbildēm.",
         "Нужны не меньше двух групп «{x}» с ответами."),
+    "Within every group all people gave the same answers.": (
+        "Katrā grupā visi atbildēja vienādi.", "Внутри каждой группы все ответили одинаково."),
+    "The Rao–Scott correction needs differences within a group: compare the groups by permutations.": (
+        "Rao–Skota korekcijai vajag atšķirības grupas iekšienē: salīdziniet grupas ar permutācijām.",
+        "Поправке Рао–Скотта нужны различия внутри группы: сравните группы перестановками."),
     "Everyone gave the same answers, so there is nothing to compare.": (
         "Visi atbildēja vienādi, tāpēc nav ko salīdzināt.",
         "Все ответили одинаково, поэтому сравнивать нечего."),

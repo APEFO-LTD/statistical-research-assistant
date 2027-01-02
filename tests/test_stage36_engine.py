@@ -14,7 +14,9 @@ import json
 import math
 from pathlib import Path
 import sys
+import tracemalloc
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -25,6 +27,7 @@ import pandas as pd  # noqa: E402
 from scipy import stats  # noqa: E402
 from statsmodels.stats.multitest import multipletests  # noqa: E402
 
+import batch_correlation  # noqa: E402
 import stage36_fixtures as fx  # noqa: E402
 from batch_correlation import bootstrap_ci, correlate_many, CorrelationFamily  # noqa: E402
 from batch_groups import (GroupFamily, check_grouping, compare_many,  # noqa: E402
@@ -205,6 +208,26 @@ class BatchCorrelationTests(unittest.TestCase):
         self.assertIn("without variation", first[3])
         if first[2] > 100:
             self.assertIsNone(first[0], "too many failures: no interval")
+
+    def test_a_large_table_is_resampled_in_parts_with_the_same_numbers(self):
+        """All resamples of 100,000 people at once asked for gigabytes. In
+        parts the same numbers are drawn, so no interval changes."""
+        rng = np.random.default_rng(7)
+        for n in (57, 1001):
+            x = rng.normal(size=n)
+            y = np.round(x + rng.normal(size=n), 1)
+            for method, resamples in (("spearman", 300), ("kendall", 40)):
+                found = []
+                for most in (10 ** 9, 5 * n, n, 1):
+                    with mock.patch.object(batch_correlation, "AT_ONCE", most):
+                        found.append(bootstrap_ci(x, y, method, resamples=resamples, seed=[36, 1, 2], level=.95))
+                self.assertEqual(len(set(found)), 1, (n, method))
+        x = rng.normal(size=100_000)
+        tracemalloc.start()
+        bootstrap_ci(x, x + rng.normal(size=x.size), "spearman", resamples=40, seed=[36, 1, 2], level=.95)
+        most = tracemalloc.get_traced_memory()[1]
+        tracemalloc.stop()
+        self.assertLess(most, 400_000_000, "40 resamples at once needed 190 MB, and 2,000 would need fifty times that")
 
     def test_percentile_bootstrap_coverage_of_spearman(self):
         """Simulation: bivariate normal, population ρ_s = 6/π·asin(ρ/2)."""

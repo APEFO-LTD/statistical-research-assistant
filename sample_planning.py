@@ -363,7 +363,9 @@ def _z_power(p1: float, p2: float, n1: int, n2: int, alpha: float, side: str) ->
     cut = stats.norm.ppf(1 - alpha / (2 if side == "two-sided" else 1))
     null = math.sqrt(pooled * (1 - pooled) * (1 / n1 + 1 / n2))
     real = math.sqrt(p1 * (1 - p1) / n1 + p2 * (1 - p2) / n2)
-    return float(stats.norm.cdf((abs(p1 - p2) - cut * null) / real)) if real else 1.0
+    beyond = abs(p1 - p2) - cut * null
+    # Nobody against everybody: no chance is left, and the test rejects always or never.
+    return float(stats.norm.cdf(beyond / real)) if real else float(beyond >= 0)
 
 
 def _mcnemar_power(gained: float, lost: float, n: int, alpha: float, side: str) -> float:

@@ -249,6 +249,40 @@ class StoredTableTests(StoreCase):
         pd.testing.assert_frame_equal(version, frame, check_exact=True)
         self.assertEqual(ps.frame_sha256(back), ps.frame_sha256(frame))
 
+    def test_two_tables_with_the_same_text_keep_their_own_types(self):
+        """A code as a word or as a number, an empty cell or a missing one: the
+        CSV text is the same, and the second table came back as the first."""
+        words = pd.DataFrame({"code": ["1", "2", "3"], "note": ["a", "", "c"]})
+        numbers = pd.DataFrame({"code": [1, 2, 3], "note": ["a", None, "c"]})
+        self.assertEqual(words.to_csv(index=False), numbers.to_csv(index=False))
+        info = self.store.create("Two types")
+        with self.store.open(info.id) as project:
+            first = project.add_frame(words, "words", origin="copy")
+            second = project.add_frame(numbers, "numbers", origin="copy")
+            self.assertFalse(project.holds(first, numbers))
+            third = project.add_frame(words, "changed", origin="copy")
+            project.replace_dataset(third.id, frame=numbers)
+            again = project.add_frame(numbers, "numbers again", origin="copy")
+            self.assertEqual(again.stored_path, second.stored_path, "the same table is not stored twice")
+            project.close()
+        with self.restart().open(info.id) as project:
+            for record, frame in ((first, words), (second, numbers), (third, numbers), (again, numbers)):
+                pd.testing.assert_frame_equal(project.load_frame(record.id), frame)
+                self.assertTrue(project.holds(project.dataset(record.id), frame), record.name)
+                self.assertEqual(project.check_source(record.id).state, "stored")
+
+    def test_the_names_of_text_types_of_another_version_are_the_same_table(self):
+        frame = pd.DataFrame({"code": ["a", "b"], "n": [1, 2]})
+        info = self.store.create("Older")
+        with self.store.open(info.id) as project:
+            record = project.add_frame(frame, "table", origin="copy")
+            schema = next(p for p in (project.path / "datasets").iterdir() if p.name.endswith(ps.TABLE_SCHEMA_SUFFIX))
+            schema.write_text(schema.read_text(encoding="utf-8").replace('"str"', '"object"'), encoding="utf-8")
+            self.assertTrue(project.holds(record, frame))
+            self.assertEqual(project.add_frame(frame, "again", origin="copy").stored_path, record.stored_path)
+            schema.unlink()
+            self.assertTrue(project.holds(record, frame), "an original file has no types to compare")
+
     def test_original_files_without_stored_types_use_the_normal_importer(self):
         info = self.store.create("Original file")
         with self.store.open(info.id) as project:

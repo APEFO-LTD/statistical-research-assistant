@@ -307,10 +307,10 @@ def generate(provider: str, key: str, model: str, prompt: str, *, max_output_tok
                       provider, usage)
     else:
         raise ProviderError("unknown_provider", provider)
+    if budget is not None:                      # the provider has counted them, whether or not a text came
+        budget.spend(reply.input_tokens + reply.output_tokens)
     if not reply.text.strip():
         raise ProviderError("empty", "the provider returned no text")
-    if budget is not None:
-        budget.spend(reply.input_tokens + reply.output_tokens)
     return reply
 
 

@@ -361,8 +361,7 @@ def _go_on(root: Path, projects: Path, survey_id: str, found: Found | None = Non
     with closing(sc._open(root, survey_id)) as db:
         db.execute("PRAGMA secure_delete=ON")
         db.execute("VACUUM")
-    if not left:
-        (root / OPEN).unlink(missing_ok=True)
+    _tell(root)
     return Done(len(found.responses) if found else 0, totals["rows"], touched, totals["results"], totals["dropped"], tuple(left))
 
 
@@ -381,13 +380,22 @@ def _finish(root: Path, projects: Path) -> list[tuple[str, str]]:
         return []
     left = []
     for survey in list_surveys(root):
-        with closing(sc._open(root, survey.survey_id)) as db:
-            waits = sc._rows(db, "SELECT 1 FROM open_work LIMIT 1")
-        if waits:
+        if _waits(root, survey.survey_id):
             left += _go_on(root, projects, survey.survey_id).left
-    if not left:
-        (root / OPEN).unlink(missing_ok=True)
+    _tell(root)
     return left
+
+
+def _waits(root: Path, survey_id: str) -> bool:
+    with closing(sc._open(root, survey_id)) as db:
+        return bool(sc._rows(db, "SELECT 1 FROM open_work LIMIT 1"))
+
+
+def _tell(root: Path) -> None:
+    """The mark that something is still to do belongs to all questionnaires:
+    it goes when nothing waits in any of them."""
+    if not any(_waits(root, survey.survey_id) for survey in list_surveys(root)):
+        (root / OPEN).unlink(missing_ok=True)
 
 
 def end(root: str | Path, survey: SurveyDefinition) -> None:

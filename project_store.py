@@ -1870,14 +1870,29 @@ class Project:
     def _write_table(self, frame) -> tuple[str, str]:
         """Store a table as CSV plus its column types; (stored path, SHA-256 of the CSV)."""
         data = frame.to_csv(index=False, lineterminator="\n").encode("utf-8")
-        digest = sha256_bytes(data)
-        stored = f"datasets/{digest}.csv"
-        schema = self.path / "datasets" / f"{digest}{TABLE_SCHEMA_SUFFIX}"
+        name = digest = sha256_bytes(data)
+        types = table_schema(frame)
+        schema = self.path / "datasets" / f"{name}{TABLE_SCHEMA_SUFFIX}"
+        if schema.exists() and not _same_types(_stored_types(schema), types):
+            # Another table with the same text: a code as a word or as a
+            # number, an empty cell or a missing one. It gets files of its own.
+            name = f"{digest}.{sha256_bytes(json.dumps(types, sort_keys=True).encode('utf-8'))[:12]}"
+            schema = self.path / "datasets" / f"{name}{TABLE_SCHEMA_SUFFIX}"
+        stored = f"datasets/{name}.csv"
         if not schema.exists():
-            _atomic_write(schema, json.dumps(table_schema(frame), ensure_ascii=False).encode("utf-8"))
+            _atomic_write(schema, json.dumps(types, ensure_ascii=False).encode("utf-8"))
         if not (self.path / stored).exists():
             _atomic_write(self.path / stored, data)
         return stored, digest
+
+    def holds(self, record: DatasetRecord, frame, digest: str | None = None) -> bool:
+        """Whether the project's copy is this very table: its text (``digest``:
+        its SHA-256, when it is known already) and its types."""
+        if record.sha256 != (digest or sha256_bytes(frame.to_csv(index=False, lineterminator="\n").encode("utf-8"))):
+            return False
+        stored = self.path / (record.stored_path or "")
+        types = _stored_types(stored.with_name(stored.stem + TABLE_SCHEMA_SUFFIX))
+        return types is None or _same_types(types, table_schema(frame))
 
     def _insert_dataset(self, name, origin, source, stored, digest, frame, *, parent_id=None,
                         survey_id=None) -> DatasetRecord:
@@ -2706,6 +2721,23 @@ def table_schema(frame) -> dict:
                     entry["missing_rows"] = [int(i) for i in np.flatnonzero(missing)]
         columns.append(entry)
     return {"format": 1, "columns": columns}
+
+
+def _stored_types(schema: Path) -> dict | None:
+    """What ``table_schema`` has written beside a table; None without it."""
+    try:
+        found = json.loads(schema.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return found if isinstance(found, dict) and isinstance(found.get("columns"), list) else None
+
+
+def _same_types(one: dict | None, other: dict) -> bool:
+    """Text has had several names in the versions of pandas; they are one type."""
+    def plain(types):
+        return [{**column, "dtype": "text" if _is_text_type(str(column.get("dtype"))) else column.get("dtype")} for column in types["columns"]]
+
+    return one is not None and plain(one) == plain(other)
 
 
 def _is_text_type(kind: str) -> bool:

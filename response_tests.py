@@ -140,6 +140,9 @@ def compare(df, definition, group: str, base: str, names: dict[str, str], *, met
     found = answer_chi2(chosen, where, k)
     total, free = float(found.sum()), (k - 1) * len(tested)
     smallest = float((sizes.min() * np.minimum(share[varies], 1 - share[varies])).min())
+    if method == "asymptotic" and not any(np.ptp(chosen[where == g], axis=0).any() for g in range(k)):
+        raise ValueError("Within every group all people gave the same answers. The Rao–Scott correction needs "
+                         "differences within a group: compare the groups by permutations.")
     if method == "asymptotic":
         raw = [float(stats.chi2.sf(x, k - 1)) for x in found]
         corrected, df_whole, p_whole = rao_scott(chosen, where, k, total)

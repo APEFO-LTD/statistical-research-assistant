@@ -380,7 +380,8 @@ def _store(folder: Path, kept) -> tuple[str, str, int]:
 
 def _unlink(folder: Path, sha256: str, kept: set) -> None:
     for path in (folder / "datasets").glob(f"{sha256}.*"):
-        if f"datasets/{path.name}" not in kept and f"datasets/{sha256}.csv" not in kept:
+        table = path.name.removesuffix(ps.TABLE_SCHEMA_SUFFIX).removesuffix(".csv") + ".csv"     # the types stay beside their table
+        if not {f"datasets/{path.name}", f"datasets/{table}", f"datasets/{sha256}.csv"} & kept:
             path.unlink(missing_ok=True)
 
 

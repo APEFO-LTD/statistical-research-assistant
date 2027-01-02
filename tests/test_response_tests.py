@@ -165,6 +165,24 @@ class ResultTests(unittest.TestCase):
         self.assertIn("Not tested, because everyone or nobody selected it: Source 4.", result.warnings)
         self.assertIn("3 tests", " ".join(result.warnings))
 
+    def test_groups_in_which_all_say_the_same(self):
+        """Group A chose only the first answer, group B only the second: inside
+        the groups nothing differs, and the correction divided by zero."""
+        frame = table([[1, 0]] * 10 + [[0, 1]] * 10, ["A"] * 10 + ["B"] * 10)
+        with self.assertRaises(ValueError) as caught:
+            rs.analyze(frame, question(2), group="group", compare="asymptotic")
+        self.assertIn("by permutations", str(caught.exception))
+        self.assertLess(rs.analyze(frame, question(2), group="group", compare="permutation").quantity("whole_corrected").p, .01)
+        # One person who differs is enough for the correction.
+        self.assertLess(rs.analyze(table([[1, 0]] * 9 + [[1, 1]] + [[0, 1]] * 10, ["A"] * 10 + ["B"] * 10), question(2), group="group",
+                                   compare="asymptotic").quantity("whole_corrected").p, .01)
+        from result_language import Wording
+
+        for language in ("lv", "ru"):
+            said = Wording(language)(str(caught.exception))
+            self.assertRegex(said, "permut|перестановк")
+            self.assertNotIn("Within", said)
+
     def test_the_result_comes_back_as_it_was(self):
         result = rs.analyze(self.frame, question(4), group="group", compare="permutation")
         again = type(result).from_dict(result.to_dict())

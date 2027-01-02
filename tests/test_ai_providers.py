@@ -180,6 +180,18 @@ class ProviderTests(unittest.TestCase):
                         budget=budget, **self.http)
         self.assertEqual(caught.exception.reason, "budget")
 
+    def test_an_empty_reply_counts_too(self):
+        """The provider has counted its tokens whether or not a text came."""
+        budget, self.mock.text = ap.Budget(Path(tempfile.mkdtemp()) / "usage.json", daily_tokens=500), "  "
+        for provider, model, used in (("anthropic", "claude-test-1", 140), ("openai", "gpt-test-1", 300), ("gemini", "gemini-test-1", 420)):
+            with self.assertRaises(ap.ProviderError) as caught:
+                ap.generate(provider, KEY, model, "x", max_output_tokens=50, budget=budget, **self.http)
+            self.assertEqual(caught.exception.reason, "empty")
+            self.assertEqual(budget.used(), used)
+        with self.assertRaises(ap.ProviderError) as caught:
+            ap.generate("anthropic", KEY, "claude-test-1", "x", max_output_tokens=200, budget=budget, **self.http)
+        self.assertEqual(caught.exception.reason, "budget")
+
     def test_only_the_providers_own_https_host_is_contacted(self):
         seen = []
 

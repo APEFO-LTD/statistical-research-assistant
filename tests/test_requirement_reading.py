@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+import re
 import sys
 import unittest
 
@@ -440,9 +441,26 @@ class WhatItIsAboutTests(unittest.TestCase):
     def test_the_type_of_code_and_of_a_sample_is_not_the_type_of_the_text(self):
         for text in ("Program code is set in Courier New, 9 pt.",
                      "FACULTY OF ARTS (Times New Roman, 14 pt, bold)",
+                     "ФАКУЛЬТЕТ ИСКУССТВ (Times New Roman, 14 pt, bold)",
+                     "MĀKSLAS FAKULTĀTE (Times New Roman, 14 pt, bold)",
                      "The slides use Arial, at least 24 pt."):
             with self.subTest(text):
                 self.assertEqual(short(text, "font"), [])
+
+    def test_no_range_of_letters_goes_from_one_alphabet_into_another(self):
+        """A Latin "a" looks like the Cyrillic one. The range from it to the
+        last Cyrillic letter has every capital of Russian in it, and so a line
+        of a sample in capitals was read as a rule (found on 2027-01-02)."""
+        import unicodedata
+
+        root, found = Path(__file__).resolve().parents[1], []
+        for path in [*root.glob("*.py"), *root.glob("tools/*.py")]:
+            for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+                for kind in re.findall(r"\[[^\]\[]*\]", line):
+                    for first, last in re.findall(r"([^\W\d_])-([^\W\d_])", kind):
+                        if unicodedata.name(first).split()[0] != unicodedata.name(last).split()[0]:
+                            found.append(f"{path.name}:{number} {first}-{last}")
+        self.assertEqual(found, [])
 
     def test_a_rule_that_was(self):
         for text in ("The margins were 40 mm until 2020; now all margins are 25 mm.",

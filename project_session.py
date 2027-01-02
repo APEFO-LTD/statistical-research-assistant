@@ -774,7 +774,7 @@ class ProjectBinding:
             record = next((d for d in project.datasets() if d.survey_id == survey_id), None)
             if record is None:
                 record = project.add_frame(frame, name, origin="survey", survey_id=survey_id)
-            elif record.sha256 != digest:
+            elif not project.holds(record, frame, digest):
                 record = project.replace_dataset(record.id, frame=frame,
                                                  reason="questionnaire responses loaded again")
                 self.message = ("project.new_version", "warning")
@@ -785,7 +785,7 @@ class ProjectBinding:
                 record = None              # a linked file versions itself; store a copy
             if record is None:
                 record = project.import_table(frame, name, source_path=path)
-            elif record.sha256 != digest:
+            elif not project.holds(record, frame, digest):
                 record = project.replace_dataset(record.id, frame=frame,
                                                  reason="loaded again from the same file")
                 self.message = ("project.new_version", "warning")
@@ -801,7 +801,7 @@ class ProjectBinding:
             # A sample, an uploaded copy or the classic interface's table:
             # the same content is not stored twice.
             record = next((d for d in project.datasets()
-                           if d.sha256 == digest and d.origin == "copy"), None)
+                           if d.origin == "copy" and project.holds(d, frame, digest)), None)
             if record is None:
                 record = project.add_frame(frame, name, origin="copy")
         project.set_active_dataset(record.id)

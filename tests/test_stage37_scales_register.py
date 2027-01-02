@@ -218,6 +218,34 @@ class RegisterWorkspaceTests(OpenedMaster, unittest.TestCase):
             self.define(ws, name, items, method, minimum,
                         by="SYN_COPE_01..SYN_COPE_07" if items is DIM1 else None)
 
+    def test_a_check_belongs_to_the_people_it_was_made_with(self):
+        """A pilot study and the main study ask the same questions. The scales
+        of the second showed the coefficients of the first as if they were
+        checked, and could put them into the report."""
+        with tempfile.TemporaryDirectory() as root, warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            ws = self.opened(Path(root))
+            name, items, method, minimum = SCALES[0]
+            self.define(ws, name, items, method, minimum)
+            ws.click("scales-check-all")
+            entry, card = ws.app.session.results[-1], ws.app.pages["data"].scales
+            shown = lambda: ws.has_text(T("scales.state.checked", alpha=entry.run.result.alpha.text(),  # noqa: E731
+                                          omega=entry.run.result.omega.text(), n=entry.run.result.n_complete))
+            self.assertTrue(shown())
+            ws.click("scales-score-all")                 # a new column: still the same people
+            self.assertTrue(shown())
+            self.assertIs(card.latest_result(card.definitions[0]), entry)
+            main = Path(root) / "main_study.csv"
+            other = self.frame.copy()
+            other[items[0]] = other[items[0]].to_numpy()[::-1]
+            other.to_csv(main, index=False)              # as many people, with other answers
+            self.assertTrue(ws.run(ws.app.load_path(str(main))))
+            ws.click("nav-data")
+            card = ws.app.pages["data"].scales
+            self.assertEqual([d.name for d in card.definitions], [name], "the definition is the same")
+            self.assertIsNone(card.latest_result(card.definitions[0]))
+            self.assertFalse(shown())
+
     def test_four_scales_defined_scored_and_checked_in_one_action_each(self):
         with tempfile.TemporaryDirectory() as root:
             ws = self.opened(Path(root))

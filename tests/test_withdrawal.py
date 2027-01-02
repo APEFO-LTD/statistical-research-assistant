@@ -359,6 +359,34 @@ class TogetherTests(unittest.TestCase):
             one.withdraw()
         self.assertEqual(caught.exception.reason, "no_space")
 
+    def test_what_waits_in_one_questionnaire_is_not_forgotten_by_another(self):
+        """Something is still to do in one study, and the other one is ready:
+        the mark that something waits went with it, and the answers stayed in
+        the tables for ever."""
+        one, real = world(self), pr.rewrite
+        with closing(sc._open(one.root, one.other.survey_id)) as db:
+            code = db.execute("SELECT response_id FROM responses ORDER BY response_id").fetchone()[0]
+
+        mine = set()                                # the tables of the first study
+
+        def rewrite(database, work, **more):
+            if one.copy in str(database) and (not mine or mine & set(work["tables"])):
+                mine.update(work["tables"])
+                raise OSError(5, "a disk that fails")
+            return real(database, work, **more)
+
+        with mock.patch.object(pr, "rewrite", side_effect=rewrite):
+            self.assertIn("A copy", [title for title, _ in one.withdraw().left])
+            found = sw.find(one.root, one.projects, one.other, sw.shown(code))
+            self.assertEqual(sw.withdraw(one.root, one.projects, found).left, ())
+            self.assertTrue((one.root / sw.OPEN).is_file(), "the first study still waits")
+            self.assertTrue(one.search(WORDS))
+            self.assertTrue(sw.finish(one.root, one.projects))
+            self.assertTrue((one.root / sw.OPEN).is_file())
+        self.assertEqual(sw.finish(one.root, one.projects), [])
+        self.assertFalse((one.root / sw.OPEN).exists())
+        self.assertEqual(one.search(WORDS, NOTE, one.name), [])
+
     def test_what_fails_in_the_middle_is_done_at_the_next_start(self):
         one, real = world(self), pr.rewrite
         with mock.patch.object(pr, "rewrite", side_effect=lambda database, work, **more: real(database, work, **more) if one.id in str(database) else (_ for _ in ()).throw(OSError(5, "a disk that fails"))):

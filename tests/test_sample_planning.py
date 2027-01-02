@@ -250,6 +250,21 @@ class AnswerTests(unittest.TestCase):
         near = plan("one_proportion", "detect", n=20, values={"reference": 90})
         self.assertNotIn("above", near.detect, "no share above 90% can be found with 20 people")
 
+    def test_nobody_against_everybody_still_needs_enough_people(self):
+        """0 % against 100 % leaves no chance, so the test rejects always or
+        never. Three people a group were called enough at α = .001, where the
+        p of that table is .014."""
+        from scipy import stats
+
+        for alpha in (.05, .01, .001):
+            n = sp.people(Assumptions("two_proportions", test="z", alpha=alpha, values={"share": 0, "share2": 100}))
+            p = lambda people: 2 * stats.norm.sf(math.sqrt(2 * people))  # noqa: E731
+            self.assertLessEqual(p(n), alpha)
+            if n > 2:
+                self.assertEqual(sp._z_power(0.0, 1.0, n - 1, n - 1, alpha, "two-sided"), float(p(n - 1) <= alpha))
+        self.assertEqual(sp._z_power(0.0, 1.0, 3, 3, .001, "two-sided"), 0.0)
+        self.assertEqual(sp._z_power(0.0, 1.0, 6, 6, .001, "two-sided"), 1.0)
+
     def test_people_that_can_be_reached_and_the_effect_that_is_expected(self):
         found = plan("two_means", "detect", n=50, values={"difference": 5, "sd": 10}, dropout=20)
         self.assertEqual((found.groups, found.recruit), ((50, 50), (63, 63)))

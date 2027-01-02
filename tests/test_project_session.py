@@ -14,6 +14,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -175,6 +176,27 @@ class StaleResultTests(BindingCase):
         self.assertIn("data changed after this result", restored.stale_reasons)
         self.assertTrue(asyncio.run(again.ensure_result(restored)))
         self.assertEqual(restored.run.report, report)
+
+    def test_the_same_text_with_other_types_is_kept_as_it_is(self):
+        """The same file again, and now an empty cell is an empty text and no
+        missing answer: the text of the table did not change, and the project
+        went on with the first table."""
+        binding = self.binding()
+        binding.create("Notes")
+        pd.DataFrame({"note": ["a", None, "c"], "n": [4, 5, 6]}).to_csv(self.data, index=False)
+        load(binding.session, self.data)
+        binding.session.confirm_level("n", "scale")
+        empty = binding.session.df.assign(note=["a", "", "c"])
+        self.assertEqual(empty.to_csv(index=False), binding.session.df.to_csv(index=False))
+        with mock.patch(f"{__name__}.load_dataset", return_value=empty):
+            load(binding.session, self.data)
+        self.assertEqual(len(binding.project.datasets()), 1)
+        project_id = binding.project.id
+        binding.close(clear=False)
+        again = self.binding()
+        again.open(project_id)
+        pd.testing.assert_frame_equal(again.session.df, empty)
+        self.assertEqual(again.session.level("n"), "scale")
 
     def test_changing_a_measurement_level_marks_only_results_that_used_it(self):
         binding = self.binding()

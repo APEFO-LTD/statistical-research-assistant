@@ -50,6 +50,8 @@ The other two jobs of `release.yml` write a draft of a release and tell installe
 
 In a pull request every check runs on the merge of its head with the branch that it goes into. A commit with `[skip ci]` in its message starts none; the last commit with checks is named in `IMPLEMENTATION_STATUS.md`.
 
+**CodeQL** is not in this list, because it has no workflow here: GitHub runs it by the settings of the repository, for a pull request into `main` and once a week. It reads the code for weaknesses and runs nothing. What it finds is for the maintainers, under *Security → Code scanning*; what became of its first 19 findings is in [`INTEGRATION_PLAN.md`](INTEGRATION_PLAN.md), section 2.
+
 ## When a check stops
 
 - **It was cancelled, and nobody cancelled it.** GitHub had no free computer: *The job was not acquired by Runner of type hosted*. That happened to two checks on a Mac on 2026-12-31. Run them again; until then they count as not passed, also for a release.

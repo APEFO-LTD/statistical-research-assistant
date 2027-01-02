@@ -1906,7 +1906,7 @@ def _in_a_sample(s: Statement, start: int) -> bool:
     if len(notes) > 1 and not _places_in(s.folded, max(0, begin - 40), begin):
         return True                     # line after line of a title page, each with its type
     ahead = re.sub(r"^[^()]*\)|<[^>]*>|\([^)]*\)", " ", s.text[:begin])
-    return not re.search(r"\b[a-zāčēģīķļņšūža-яё]{3,}", ahead)
+    return not re.search(r"\b[a-zāčēģīķļņšūžа-яё]{3,}", ahead)
 
 
 def _row_after_row(s: Statement) -> bool:

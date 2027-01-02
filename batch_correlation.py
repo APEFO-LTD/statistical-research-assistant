@@ -204,29 +204,37 @@ def _rank_rows(matrix: np.ndarray) -> np.ndarray:
     return stats.rankdata(matrix, axis=1)
 
 
+# Values drawn at once by ``bootstrap_ci``: a table of more people is resampled
+# in parts, or 100,000 people would need several gigabytes.
+AT_ONCE = 4_000_000
+
+
 def bootstrap_ci(x: np.ndarray, y: np.ndarray, method: str, *, resamples: int, seed,
                  level: float) -> tuple[float | None, float | None, int, str]:
     """Percentile bootstrap CI of ρ or τ over paired resamples.
 
     Returns (low, high, failed resamples, method text); low/high are None
     when too many resamples failed."""
+    if method not in ("spearman", "kendall"):
+        raise ValueError("The bootstrap interval is used for Spearman and Kendall only.")
     rng = np.random.default_rng(seed)
     n = x.size
-    index = rng.integers(0, n, size=(resamples, n))
-    xs, ys = x[index], y[index]
-    varied = (np.ptp(xs, axis=1) > 0) & (np.ptp(ys, axis=1) > 0)
     values = np.full(resamples, np.nan)
-    if method == "spearman":
-        rx, ry = _rank_rows(xs[varied]), _rank_rows(ys[varied])
-        rx -= rx.mean(axis=1, keepdims=True)
-        ry -= ry.mean(axis=1, keepdims=True)
-        values[varied] = (rx * ry).sum(axis=1) / np.sqrt((rx ** 2).sum(axis=1) *
-                                                         (ry ** 2).sum(axis=1))
-    elif method == "kendall":
-        for i in np.flatnonzero(varied):
-            values[i] = stats.kendalltau(xs[i], ys[i], variant="b").statistic
-    else:
-        raise ValueError("The bootstrap interval is used for Spearman and Kendall only.")
+    step = max(1, min(resamples, AT_ONCE // max(1, n)))
+    for start in range(0, resamples, step):             # the numbers are drawn in the same order as all at once
+        part = values[start:start + step]
+        index = rng.integers(0, n, size=(part.size, n))
+        xs, ys = x[index], y[index]
+        varied = (np.ptp(xs, axis=1) > 0) & (np.ptp(ys, axis=1) > 0)
+        if method == "spearman":
+            rx, ry = _rank_rows(xs[varied]), _rank_rows(ys[varied])
+            rx -= rx.mean(axis=1, keepdims=True)
+            ry -= ry.mean(axis=1, keepdims=True)
+            part[varied] = (rx * ry).sum(axis=1) / np.sqrt((rx ** 2).sum(axis=1) *
+                                                           (ry ** 2).sum(axis=1))
+        else:
+            for i in np.flatnonzero(varied):
+                part[i] = stats.kendalltau(xs[i], ys[i], variant="b").statistic
     finite = values[np.isfinite(values)]
     failed = resamples - int(finite.size)
     text = (f"percentile bootstrap, {resamples:,} paired resamples, seed {seed[0]}"
