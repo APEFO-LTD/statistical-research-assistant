@@ -314,6 +314,10 @@ async function measured({ file, questions, given, language, advance }) {
   } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 2600) }; } finally { await context.close(); }
 }
 
+// Diagnosis: how late this program gets its own turn, with the priority of a workflow's step and with a higher one.
+const os = require('os'), lag = { worst: 0, over: 0, all: 0 }; let last = Date.now();
+if (process.env.RAISE === '1' && process.platform === 'win32') os.setPriority(os.constants.priority.PRIORITY_ABOVE_NORMAL);
+setInterval(() => { const now = Date.now(), late = now - last - 100; last = now; lag.worst = Math.max(lag.worst, late); if (late > 1000) { lag.over += 1; lag.all += late; } }, 100);
 (async () => {
   browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
   const told = { walks: [], scenes: {}, measured: {}, version: browser.version() };
@@ -321,5 +325,5 @@ async function measured({ file, questions, given, language, advance }) {
     ...what.walks.map((data, n) => async () => { told.walks[n] = await one(data); }),
     ...Object.entries(what.scenes).map(([name, data]) => async () => { told.scenes[name] = await scenes[name](data).catch((error) => ({ stopped: String(error.stack ?? error).slice(0, 900) })); })];
   await Promise.all(Array.from({ length: what.together }, async () => { while (waiting.length) await waiting.shift()(); }));
-  await browser.close(); writeFileSync(process.argv[3], JSON.stringify(told)); process.exit(0);
+  await browser.close(); writeFileSync(process.argv[3], JSON.stringify(told)); if (process.env.SRA_LAG) require('fs').appendFileSync(process.env.SRA_LAG, `LAG ${what.engine} priority ${os.getPriority()}: longest wait for a turn ${lag.worst} ms, ${lag.over} over a second, ${Math.round(lag.all / 1000)} s together\n`); process.exit(0);
 })().catch((error) => { console.error(String(error.stack ?? error).slice(0, 2500)); process.exit(1); });
