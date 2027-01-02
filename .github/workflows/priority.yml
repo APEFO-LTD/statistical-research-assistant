@@ -1,0 +1,22 @@
+name: Diagnosis (temporary) — the priority of Firefox's pages on Windows
+on:
+  push:
+    branches: ["claude/diagnose-priority"]
+permissions:
+  contents: read
+jobs:
+  priority:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: |
+          npm install -g playwright@1.63.0
+          npx playwright install firefox
+          NODE_PATH="$(npm root -g)" node diagnose/priority.js
