@@ -95,7 +95,7 @@
   "explore": {"status": "verified", "evidence": ["tests/test_explore_and_output.py", "tests/test_review_package.py"]},
   "alpha": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "omega": {"status": "verified", "limits": "3 to 12 items of one scale.", "evidence": ["tests/test_engine_ground_truth.py", "tests/test_omega.py"]},
-  "item_diagnostics": {"status": "verified", "limits": "α for any number of items; ω for 3 to 12.", "evidence": ["tests/test_stage36_scales.py"]},
+  "item_diagnostics": {"status": "verified", "limits": "3 to 40 items; ω only for scales of 3 to 12. For more than 40 items there is Cronbach’s α alone.", "evidence": ["tests/test_stage36_scales.py"]},
   "factor": {"status": "verified", "limits": "3 to 12 items. Exploratory: there is no confirmatory factor analysis.", "evidence": ["tests/test_engine_ground_truth.py"]},
   "correlation": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},
   "matrix": {"status": "verified", "evidence": ["tests/test_engine_ground_truth.py"]},

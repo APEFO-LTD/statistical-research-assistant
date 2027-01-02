@@ -157,6 +157,17 @@ const scenes = {
     await tap(page, '.advance'); out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1'); await page.waitForTimeout(500); out.stays = await at(page);
     await context.close(); return out;
   },
+  // "Next", and at once the browser's own way back. What keeps the second of
+  // two presses away belongs to the screen that a press has brought: it must
+  // not stay with the one that comes instead, or its buttons are dead.
+  async hurried({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {};
+    await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1');
+    await page.evaluate(() => addEventListener('click', () => setTimeout(() => history.back(), 50), { once: true }));
+    await tap(page, '#next'); await page.waitForFunction(() => history.state?.at === 1 && document.querySelector('#q-1'), undefined, { polling: 50 });
+    await page.waitForTimeout(500); out.back = await at(page); await tap(page, '#next'); await page.waitForTimeout(500); out.on = await at(page);
+    await context.close(); return out;
+  },
   // The next question comes under the finger or the mouse that answered the
   // last one. None of its answers may look chosen, or it suggests itself.
   async rests({ file }) {
@@ -314,8 +325,15 @@ async function measured({ file, questions, given, language, advance }) {
   } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 2600) }; } finally { await context.close(); }
 }
 
+// Firefox takes pages that it believes to stand behind others for less
+// important, and on a busy Windows such a page or the answer about it was kept
+// waiting for up to fifty seconds (2027-01-02: 19 of 58 runs, with this 2 of
+// 56). Mozilla switches it off for its own automated runs, "to not cause
+// stalled processes in background tabs when the overall CPU load on the machine
+// is high". The page of a person who answers stands in front.
+const SETTINGS = { firefox: { firefoxUserPrefs: { 'dom.ipc.processPriorityManager.enabled': false, 'threads.lower_mainthread_priority_in_background.enabled': false } } };
 (async () => {
-  browser = await playwright[what.engine].launch({ ...(what.executable ? { executablePath: what.executable } : {}) });
+  browser = await playwright[what.engine].launch({ ...SETTINGS[what.engine], ...(what.executable ? { executablePath: what.executable } : {}) });
   const told = { walks: [], scenes: {}, measured: {}, version: browser.version() };
   const waiting = [...Object.entries(what.measured).map(([name, data]) => async () => { told.measured[name] = await measured(data); }),
     ...what.walks.map((data, n) => async () => { told.walks[n] = await one(data); }),

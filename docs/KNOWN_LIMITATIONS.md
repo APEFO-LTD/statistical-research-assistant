@@ -66,7 +66,7 @@ What SAYVIQ cannot do, does only in part, or has not been tried with. The lists 
 ## Limits of single analyses
 
 - **McDonald’s ω + item analysis.** 3 to 12 items of one scale.
-- **Scale quality: α, ω and item diagnostics.** α for any number of items; ω for 3 to 12.
+- **Scale quality: α, ω and item diagnostics.** 3 to 40 items; ω only for scales of 3 to 12. For more than 40 items there is Cronbach’s α alone.
 - **Exploratory factor / component analysis.** 3 to 12 items. Exploratory: there is no confirmatory factor analysis.
 - **One sample against a known value (t / Wilcoxon / sign test).** A reference value that comes from the same data makes the test meaningless; the program asks where it comes from.
 - **Distribution against an expected one (chi-square goodness of fit).** The expected distribution is stated by the researcher; one estimated from the same data is not supported.

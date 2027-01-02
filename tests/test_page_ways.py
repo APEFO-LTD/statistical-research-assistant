@@ -120,7 +120,7 @@ SCENES = {
     "turned": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 12)],
     "list": [{"key": f"l{n}", "kind": "single_choice", "prompt": f"Which one, {n}?", "options": [f"Answer {k}" for k in range(1, 8)]} for n in range(1, 4)],
 }
-SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
+SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "hurried": ("taps", "single", False), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
          "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False), "arrows": ("list", "classic", False)}
 
 
@@ -183,7 +183,9 @@ class Walks:
                 return json.loads(back.read_text(encoding="utf-8")) if done == 0 else {"stopped": f"{done}: {log.read()[-2000:]}"}
 
         jobs = [(engine, part, 2, scenes if part == 0 else {}, measured if part == 1 else {}) for engine in engines() for part in range(2)]
-        with ThreadPoolExecutor(4) as pool:
+        # A browser is five to ten programs. Four of them on four processors left
+        # one or the other without a turn for half a minute; two do not.
+        with ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 4) // 2))) as pool:
             parts = list(pool.map(drive, jobs))
         self.told = {}
         for (engine, part, of, *_), told in zip(jobs, parts):
@@ -292,6 +294,10 @@ class InABrowser:
         self.assertEqual(compact["presses"], 60 + 7, "an answer each, and one press for each of the screens")
         self.assertLess(single["scrolled"], .1)
         self.assertEqual(advance["presses"], 60 + 2, "with the press that begins, and the one that ends")
+
+    def test_the_buttons_work_after_a_quick_way_back(self):
+        """The browser's own button within a third of a second after *Next*."""
+        self.assertEqual(self.scene("hurried"), {"back": [1], "on": [2]})
 
     # ------------------------------------------------------- going on by itself
     def test_a_tap_brings_the_next_question_and_nothing_else_does(self):
