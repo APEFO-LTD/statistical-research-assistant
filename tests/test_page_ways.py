@@ -183,7 +183,9 @@ class Walks:
                 return json.loads(back.read_text(encoding="utf-8")) if done == 0 else {"stopped": f"{done}: {log.read()[-2000:]}"}
 
         jobs = [(engine, part, 2, scenes if part == 0 else {}, measured if part == 1 else {}) for engine in engines() for part in range(2)]
-        with ThreadPoolExecutor(4) as pool:
+        # A browser is five to ten programs. Four of them on four processors left
+        # one or the other without a turn for half a minute; two do not.
+        with ThreadPoolExecutor(max(1, min(4, (os.cpu_count() or 4) // 2))) as pool:
             parts = list(pool.map(drive, jobs))
         self.told = {}
         for (engine, part, of, *_), told in zip(jobs, parts):

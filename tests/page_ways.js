@@ -321,11 +321,12 @@ async function measured({ file, questions, given, language, advance }) {
   } catch (error) { return { stopped: String(error.stack ?? error).slice(0, 2600) }; } finally { await context.close(); }
 }
 
-// Windows gives a page of Firefox that stands behind other windows the lowest
-// priority. With four browsers at work such a page got no turn for up to fifty
-// seconds (2027-01-02). Mozilla switches it off for its own automated runs "to
-// not cause stalled processes in background tabs when the overall CPU load on
-// the machine is high"; the page of a person who answers stands in front.
+// Firefox takes pages that it believes to stand behind others for less
+// important, and on a busy Windows such a page or the answer about it was kept
+// waiting for up to fifty seconds (2027-01-02: 19 of 58 runs, with this 2 of
+// 56). Mozilla switches it off for its own automated runs, "to not cause
+// stalled processes in background tabs when the overall CPU load on the machine
+// is high". The page of a person who answers stands in front.
 const SETTINGS = { firefox: { firefoxUserPrefs: { 'dom.ipc.processPriorityManager.enabled': false, 'threads.lower_mainthread_priority_in_background.enabled': false } } };
 (async () => {
   browser = await playwright[what.engine].launch({ ...SETTINGS[what.engine], ...(what.executable ? { executablePath: what.executable } : {}) });
