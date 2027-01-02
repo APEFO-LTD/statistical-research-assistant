@@ -120,7 +120,7 @@ SCENES = {
     "turned": [{"key": f"t{n}", "kind": "rating_scale", "prompt": f"Invented statement {n}.", "value_labels": dict(zip("12345", ("no", "rather no", "so-so", "rather yes", "yes")))} for n in range(1, 12)],
     "list": [{"key": f"l{n}", "kind": "single_choice", "prompt": f"Which one, {n}?", "options": [f"Answer {k}" for k in range(1, 8)]} for n in range(1, 4)],
 }
-SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
+SHOWN = {"advance": ("advance", "single", True), "refused": ("advance", "single", True), "off": ("advance", "single", True), "taps": ("taps", "single", True), "rests": ("taps", "single", True), "hurried": ("taps", "single", False), "keys": ("advance", "single", True), "turned": ("turned", "compact", False),
          "head": ("turned", "compact", False), "large": ("turned", "compact", False), "older": ("turned", "compact", False), "arrows": ("list", "classic", False)}
 
 
@@ -292,6 +292,10 @@ class InABrowser:
         self.assertEqual(compact["presses"], 60 + 7, "an answer each, and one press for each of the screens")
         self.assertLess(single["scrolled"], .1)
         self.assertEqual(advance["presses"], 60 + 2, "with the press that begins, and the one that ends")
+
+    def test_the_buttons_work_after_a_quick_way_back(self):
+        """The browser's own button within a third of a second after *Next*."""
+        self.assertEqual(self.scene("hurried"), {"back": [1], "on": [2]})
 
     # ------------------------------------------------------- going on by itself
     def test_a_tap_brings_the_next_question_and_nothing_else_does(self):

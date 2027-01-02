@@ -26,7 +26,7 @@ let returning = false;                          // from the look at all, to chan
 let finished = null;                            // the file, once it was made
 let complaints = new Map();                     // what this screen has marked as missing or not clear
 let going = presentation.auto_advance;          // on by itself; a person can switch it off
-let hand = false, moving = 0, drawnAt = 0, unanswered = false, itself = false, pressed = false, quiet = 0;
+let hand = false, moving = 0, guard = 0, drawnAt = 0, unanswered = false, itself = false, pressed = false, quiet = 0;
 
 const here = () => all[at - FIRST];             // the screen, when there is one
 const placeOf = (question) => FIRST + all.findIndex(({ items }) => items.includes(question));
@@ -158,10 +158,14 @@ function screen(title, ...parts) {
   main.replaceChildren(top, ...parts);
   document.title = at === 0 ? study.title : `${top.textContent} · ${study.title}`;
   drawnAt = performance.now();
+  // The guard belongs to this screen. That of the screen before goes with it:
+  // left to its own clock it could stay for good, and "Next" did nothing more.
+  clearTimeout(guard);
+  delete main.dataset.fresh;
   if (hand && pressed) {
     main.dataset.fresh = "";
     quiet = itself ? SOON : FRESH;
-    setTimeout(() => { if (performance.now() - drawnAt >= FRESH - 20) delete main.dataset.fresh; }, FRESH);
+    guard = setTimeout(() => { delete main.dataset.fresh; }, FRESH);
   }
   top.focus({ preventScroll: true });
   window.scrollTo(0, 0);

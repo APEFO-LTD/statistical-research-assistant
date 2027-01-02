@@ -157,6 +157,17 @@ const scenes = {
     await tap(page, '.advance'); out.told = await page.isChecked('#advance'); await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1'); await page.waitForTimeout(500); out.stays = await at(page);
     await context.close(); return out;
   },
+  // "Next", and at once the browser's own way back. What keeps the second of
+  // two presses away belongs to the screen that a press has brought: it must
+  // not stay with the one that comes instead, or its buttons are dead.
+  async hurried({ file }) {
+    const { page, context } = await open(file, 390, 844), out = {};
+    await tap(page, '#next'); await settled(page); await tap(page, '#q-1 .choice >> nth=1');
+    await page.evaluate(() => addEventListener('click', () => setTimeout(() => history.back(), 50), { once: true }));
+    await tap(page, '#next'); await page.waitForFunction(() => history.state?.at === 1 && document.querySelector('#q-1'), undefined, { polling: 50 });
+    await page.waitForTimeout(500); out.back = await at(page); await tap(page, '#next'); await page.waitForTimeout(500); out.on = await at(page);
+    await context.close(); return out;
+  },
   // The next question comes under the finger or the mouse that answered the
   // last one. None of its answers may look chosen, or it suggests itself.
   async rests({ file }) {
